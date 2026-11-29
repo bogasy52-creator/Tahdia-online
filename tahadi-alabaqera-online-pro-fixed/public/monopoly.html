@@ -1,0 +1,73 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>احتكار — لعبة العباقرة</title><meta name="description" content="احتكار: اشترِ مدن السعودية، ابنِ البيوت والفنادق، واجمع الإيجار. زايد في المزاد، ارهن وقت الحاجة، وافلس خصومك. ضد منافسين أو مع أصحابك على جوال واحد."><meta name="theme-color" content="#160c2b"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
+<link rel="stylesheet" href="assets/css/app-monopoly.css?v=33.22.0-f3381894ee"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.22.0"></head>
+<body class="release-v26 ng-page mp-page">
+<main class="ng-app mp-app">
+  <header class="ng-top"><a class="ng-icon" href="/" aria-label="رجوع للرئيسية">→</a><div class="ng-title"><b>احتكار</b><small id="mpSub">اشترِ المدن واجمع الإيجار</small></div><button id="mpSound" class="ng-icon" type="button" aria-label="الصوت">🔊</button></header>
+
+  <section id="mpIntro" class="ng-intro mp-intro" aria-labelledby="mpIntroTitle">
+    <img class="ng-cover" src="/assets/brand/monopoly-cover-v33-22.svg?v=33.22.0" width="1000" height="600" alt="لوحة احتكار ذهبية فيها مدن سعودية ونردين وبيوت وفنادق">
+    <h1 id="mpIntroTitle">اشترِ… ابنِ… واحتكر</h1>
+    <ul class="ng-rules">
+      <li><b>1</b><span>ارمِ النردين وامشِ. توقف على مدينة ما لها مالك؟ اشترها أو تدخل المزاد.</span></li>
+      <li><b>2</b><span>كمّل مدن اللون كلها: إيجارها يتضاعف وتقدر تبني بيوت ثم فندق.</span></li>
+      <li><b>3</b><span>كروت «حظ» و«صندوق الخير»، المطارات والشركات، السجن، والرهن وقت الضيق.</span></li>
+      <li><b>4</b><span>اللي يفلس يطلع. يفوز آخر واحد يبقى، أو الأغنى إذا خلصت الجولات.</span></li>
+    </ul>
+    <div class="ng-levels mp-opp" role="group" aria-label="الخصم">
+      <button type="button" data-mp-opp="ai" class="on">ضد منافسين<small>بمستويات مختلفة</small></button>
+      <button type="button" data-mp-opp="pass">على جوال واحد<small>مع أصحابك</small></button>
+    </div>
+    <div class="ng-levels mp-count" role="group" aria-label="عدد اللاعبين">
+      <button type="button" data-mp-count="2">2</button>
+      <button type="button" data-mp-count="3">3</button>
+      <button type="button" data-mp-count="4" class="on">4</button>
+    </div>
+    <div class="ng-levels mp-length" role="group" aria-label="طول اللعبة">
+      <button type="button" data-mp-length="20" class="on">سريعة ⚡<small>20 جولة، الأغنى يفوز</small></button>
+      <button type="button" data-mp-length="0">كلاسيك<small>لين يبقى واحد</small></button>
+    </div>
+    <p id="mpResume" class="mp-resume" hidden></p>
+    <button id="mpPlay" class="ng-play" type="button">العب الحين</button>
+  </section>
+
+  <section id="mpGame" class="mp-game" hidden aria-label="لوحة احتكار">
+    <div id="mpPlayers" class="mp-players" aria-label="اللاعبين"></div>
+    <div class="mp-board-wrap">
+      <div id="mpBoard" class="mp-board" dir="ltr">
+        <div class="mp-center">
+          <div class="mp-logo"><b>احتكار</b><small id="mpRound">الجولة 1</small></div>
+          <div class="mp-dice" aria-hidden="true"><div id="mpDieA" class="die" data-value="1"></div><div id="mpDieB" class="die" data-value="1"></div></div>
+          <p id="mpTicker" class="mp-ticker" role="status" aria-live="polite"></p>
+        </div>
+        <div id="mpTokens" class="mp-tokens" aria-hidden="true"></div>
+        <div id="mpFx" class="mp-fx" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="mp-dock">
+      <p id="mpStatus" class="mp-status"></p>
+      <div class="mp-actions">
+        <button id="mpMine" class="mp-btn ghost" type="button">🏘️ عقاراتي</button>
+        <button id="mpSecondary" class="mp-btn ghost" type="button" hidden></button>
+        <button id="mpPrimary" class="mp-btn primary" type="button">🎲 ارمِ النرد</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="mpSheet" class="mp-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mpSheetTitle"><div class="mp-sheet-card"><header><h2 id="mpSheetTitle"></h2><button id="mpSheetClose" class="ng-icon" type="button" aria-label="إغلاق">✕</button></header><div id="mpSheetBody"></div></div></div>
+  <div id="mpCard" class="mp-cardfx" hidden aria-live="polite"><div class="mp-card-face"><small id="mpCardDeck"></small><p id="mpCardText"></p><button id="mpCardOk" class="mp-btn primary" type="button">تمام</button></div></div>
+  <div id="mpAuction" class="mp-sheet mp-auction" hidden role="dialog" aria-modal="true" aria-labelledby="mpAuctionTitle"><div class="mp-sheet-card"><header><h2 id="mpAuctionTitle">🔨 المزاد</h2></header><div id="mpAuctionBody"></div></div></div>
+
+  <section id="mpResult" class="ng-result" hidden role="dialog" aria-modal="true" aria-labelledby="mpResultTitle">
+    <div class="ng-result-card mp-result">
+      <h2 id="mpResultTitle"></h2>
+      <p id="mpResultNote"></p>
+      <ol id="mpRanking" class="mp-ranking"></ol>
+      <div class="ng-result-actions">
+        <button id="mpAgain" class="ng-play" type="button">لعبة جديدة</button>
+        <a class="ng-ghost" href="/">الرئيسية</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/compact/audio-manager.js?v=33.22.0"></script><script src="assets/js/compact/platform.js?v=33.22.0"></script><script src="assets/js/compact/social-client.js?v=33.22.0"></script><script src="assets/js/compact/profile-core.js?v=33.22.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.22.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.22.0"></script><script src="assets/js/pro-dice.js?v=33.22.0"></script><script type="module" src="assets/js/monopoly-v33-22.js?v=33.22.0"></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.22.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.22.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.22.0"></script></body></html>

@@ -48,7 +48,8 @@ test('the shop sells Ludo stones and block skins, free defaults are owned and eq
   const items = ids.map((id) => Career.CATALOG.find((item) => item.id === id));
   items.forEach((item, i) => assert.ok(item, ids[i]));
   assert.ok(Career.SLOTS.includes('ludoset') && Career.SLOTS.includes('blockset'));
-  for (const item of items) { assert.ok(Career.STOREFRONT.includes(item.id), item.id); assert.ok(item.description.length > 20, item.id); assert.doesNotMatch(item.name + item.description, /بوت|كمبيوتر/); }
+  // 33.22.0: the block skins left the shelves with «رص البلوكات» (owners keep them)
+  for (const item of items) { assert.equal(Career.STOREFRONT.includes(item.id), !item.id.startsWith('blocks-'), item.id); assert.ok(item.description.length > 20, item.id); assert.doesNotMatch(item.name + item.description, /بوت|كمبيوتر/); }
   assert.deepEqual(items.filter((item) => item.price === 0).map((item) => item.id), ['ludo-royal', 'blocks-jewel']);
   const fresh = Career.normalize({});
   assert.equal(fresh.equipped.ludoset, 'ludo-royal');

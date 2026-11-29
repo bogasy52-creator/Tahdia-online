@@ -141,8 +141,8 @@ export function createSocialUserClass(DurableObject) {
     }
     if (url.pathname.startsWith('/career/')) {
       const action=url.pathname.split('/')[2];
-      if (!['get','practice','purchase','equip','rename','verified','daily','claim','bundle','cart','journey','prize'].includes(action)) return json({ok:false,error:'not_found'},404);
-      if(action!=='verified' && !(await this.sessionValid(body.secret)))return json({ok:false,error:'unauthorized'},401);
+      if (!['get','practice','purchase','equip','rename','verified','daily','claim','bundle','cart','journey','prize','gems','spend','roomspend'].includes(action)) return json({ok:false,error:'not_found'},404);
+      if(action!=='verified'&&action!=='roomspend' && !(await this.sessionValid(body.secret)))return json({ok:false,error:'unauthorized'},401);
       if(!this.profile)return json({ok:false,error:'account_not_found'},404);
       return this.ctx.blockConcurrencyWhile(async()=>{
         let career=accountCareer(await this.ctx.storage.get('career')||{name:this.profile.displayName},this.profile);
@@ -165,6 +165,10 @@ export function createSocialUserClass(DurableObject) {
           if(action==='prize')career=Career.grant(career,{id:body.id,coins:body.coins});
           if(action==='purchase')career=Career.purchase(career,body.id,{expectedPrice:body.expectedPrice});
           if(action==='equip')career=Career.equip(career,body.id);
+          // 33.22.0: gems — a pack bought with coins, a re-roll in a practice game, or one a Ludo room
+          // asks for (only the Worker's rooms reach «roomspend»; the public API never routes to it)
+          if(action==='gems')career=Career.buyGems(career,body.id,{expectedPrice:body.expectedPrice});
+          if(action==='spend'||action==='roomspend')career=Career.spendGems(career,{id:body.id,amount:Career.REROLL_GEMS});
           if(action==='claim')career=Career.claimObjective(career,body.id);
           if(action==='bundle')career=Career.purchaseBundle(career,body.id,{expectedPrice:body.expectedPrice});
           if(action==='cart')career=Career.purchaseCart(career,body.ids,{expectedPrice:body.expectedPrice,requestId:body.requestId});
@@ -220,7 +224,7 @@ export function createSocialUserClass(DurableObject) {
     await this.ctx.storage.put("profile", this.profile);
     await this.ctx.storage.put("presence", this.presence);
     const session = await this.createSession();
-    return json({ ok: true, token: session.token, profile: publicProfile(this.profile, this.presence) }, 201);
+    return json({ ok: true, token: session.token, profile: { ...publicProfile(this.profile, this.presence), photo: publicPhoto(this.profile) } }, 201);
   }
 
   async login(body) {
@@ -229,7 +233,7 @@ export function createSocialUserClass(DurableObject) {
     const ok = await verifyPassword(String(body.password || ""), this.profile.password);
     if (!ok) return json({ ok: false, error: "بيانات الدخول غير صحيحة" }, 401);
     const session = await this.createSession();
-    return json({ ok: true, token: session.token, profile: publicProfile(this.profile, this.presence) });
+    return json({ ok: true, token: session.token, profile: { ...publicProfile(this.profile, this.presence), photo: publicPhoto(this.profile) } });
   }
 
   async createSession() {
@@ -391,7 +395,7 @@ export function createSocialUserClass(DurableObject) {
 
   async validateSession(secret) {
     if (!(await this.sessionValid(secret))) return json({ ok: false, error: "unauthorized" }, 401);
-    return json({ ok: true, profile: publicProfile(this.profile, this.presence) });
+    return json({ ok: true, profile: { ...publicProfile(this.profile, this.presence), photo: publicPhoto(this.profile) } });
   }
 
   async logout(secret) {
@@ -421,11 +425,12 @@ export function createSocialUserClass(DurableObject) {
 
   async photoGet() {
     const photo = this.profile?.photo;
-    if (!photo || photo.hidden) return new Response(null, { status: 404, headers: { "cache-control": "public, max-age=120" } });
-    if (photo.kind === "preset") return new Response(null, { status: 302, headers: { location: PHOTO_PRESETS[photo.id] || "", "cache-control": "public, max-age=300" } });
+    // 33.22.0: short caches, so a new picture shows for everyone straight away
+    if (!photo || photo.hidden) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
+    if (photo.kind === "preset") return new Response(null, { status: 302, headers: { location: PHOTO_PRESETS[photo.id] || "", "cache-control": "public, max-age=30" } });
     const data = await this.ctx.storage.get("photo-data");
     if (!data?.bytes) return new Response(null, { status: 404 });
-    return new Response(data.bytes, { headers: { "content-type": data.type, "cache-control": "public, max-age=300", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+    return new Response(data.bytes, { headers: { "content-type": data.type, "cache-control": "public, max-age=30", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
   }
 
   async photoSet(body) {
@@ -790,7 +795,7 @@ export function createSocialUserClass(DurableObject) {
     try {
       server.send(JSON.stringify({
         type: "social_welcome",
-        profile: publicProfile(this.profile, this.presence),
+        profile: { ...publicProfile(this.profile, this.presence), photo: publicPhoto(this.profile) },
       }));
     } catch {}
     return new Response(null, {

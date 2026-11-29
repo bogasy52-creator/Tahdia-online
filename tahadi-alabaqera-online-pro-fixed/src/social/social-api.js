@@ -187,7 +187,7 @@ export async function handleSocialRequest(request, env, options = {}) {
     const result=await call(auth.stub,'/admin/'+action,{...body,secret:auth.secret});
     return json(result.data,result.response.status);
   }
-  if (/^\/api\/social\/career(?:\/(practice|purchase|equip|rename|daily|claim|bundle|cart|journey))?$/.test(url.pathname)) {
+  if (/^\/api\/social\/career(?:\/(practice|purchase|equip|rename|daily|claim|bundle|cart|journey|gems|spend))?$/.test(url.pathname)) {
     const {response, auth}=await requireAuth(request,env);
     if(response)return response;
     const action=url.pathname.split('/')[4]||'get';

@@ -158,7 +158,21 @@ export function seatLook(room,seat){
   const id=room?.order?.[seat];
   const p=(room?.players||[]).find(x=>x.index===seat)||(room?.players||[])[seat];
   const look=p?.look||{};
-  return {frame:look.frame||'frame-none',dice:look.dice||'dice-ivory',pawn:look.pawn||'pawn-classic',character:look.character||'fox',bot:Boolean(p?.bot),level:p?.level||null,name:p?.name||'',id};
+  return {frame:look.frame||'frame-none',dice:look.dice||'dice-ivory',pawn:look.pawn||'pawn-classic',character:look.character||'fox',bot:Boolean(p?.bot),level:p?.level||null,name:p?.name||'',id,photo:p?.photo||null,username:p?.username||''};
+}
+/** 33.22.0: the picture a seat shows: the player's own photo (a ready picture or an uploaded one),
+    and the character's face only for a player who has no picture. Your own seat uses your account picture. */
+const PICTURE_ID=/^[hg]-[a-z-]{2,24}$/;
+export function photoSrc(username,photo){
+  if(photo?.kind==='preset'&&PICTURE_ID.test(String(photo.id||'')))return photo.id.startsWith('h-')?'/assets/heroes/face/'+photo.id.slice(2)+'.webp':'/assets/avatars-v33-9-4/'+photo.id.slice(2)+'.webp';
+  if(photo?.kind==='upload'&&username)return '/api/social/photo/'+encodeURIComponent(username)+'?v='+Number(photo.v||0);
+  return '';
+}
+export function seatFace(room,seat,{mine=false}={}){
+  const look=seatLook(room,seat),hero=window.BS_CAREER_CORE?.heroFace?.(look.character)||'';
+  let own=null;if(mine){try{const me=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;if(me)own={username:me.username,photo:me.photo};}catch{}}
+  const src=photoSrc(own?.username||look.username,own?.photo||look.photo);
+  return {src:src||hero,hero,photo:Boolean(src)};
 }
 export const BOT_LEVEL_NAMES=Object.freeze({easy:'سهل',medium:'متوسط',hard:'صعب'});
 /** Keep the shared renderer API; player rows use names without extra badges. */

@@ -25,7 +25,7 @@ import { CATEGORIES } from "./questions.js";
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from "./games/snakes-server.js";
 import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from "../public/assets/js/engines/ludo-engine.js";
 import { createJackarooGame, getJackarooActions, playJackarooAction } from "../public/assets/js/engines/jackaroo-engine.js";
-import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, startTable, resetTable, playerMove, timeoutMove, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
+import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, startTable, resetTable, playerMove, timeoutMove, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
 import { publicJewelsRace, finishJewelsRace } from '../public/assets/js/engines/jewels-race-engine.js';
 import { BALOOT_LOBBY_MS, freeBalootSeat, startBalootRoom, applyBalootMove, balootAlarm, balootPlayers, balootRoomView, balootWinFor } from "./games/baloot-server.js";
 import { validTalk } from "../public/assets/js/engines/baloot-talk.js";
@@ -50,7 +50,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.21.3';
+const RELEASE='33.22.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -184,6 +184,14 @@ function json(data, status = 200) {
   });
 }
 
+/** 33.22.0: a seat's picture as the room may show it: a ready picture, or an uploaded one with its version. */
+function seatPhoto(raw) {
+  let photo = raw; if (typeof raw === 'string') { try { photo = JSON.parse(raw); } catch { return null; } }
+  if (!photo || typeof photo !== 'object') return null;
+  if (photo.kind === 'preset' && /^[hg]-[a-z-]{2,24}$/.test(String(photo.id || ''))) return { kind: 'preset', id: photo.id };
+  if (photo.kind === 'upload' && Number.isSafeInteger(Number(photo.v)) && Number(photo.v) > 0) return { kind: 'upload', v: Number(photo.v) };
+  return null;
+}
 function cleanName(value) {
   return String(value || "").normalize("NFKC").trim().replace(/[\u0000-\u001F\u007F<>]/g, "").slice(0, 20) || "لاعب";
 }
@@ -1973,8 +1981,31 @@ export class BoardRoom extends DurableObject {
     return true;
   }
 
+  // 33.22.0: an exactly fair die for everyone at the table, people and computer players alike
+  // (values from the top of the 32-bit range that would favour 1–4 are drawn again)
   randomDie() {
-    return (crypto.getRandomValues(new Uint32Array(1))[0] % 6) + 1;
+    const limit = 4294967296 - (4294967296 % 6);
+    for (;;) { const n = crypto.getRandomValues(new Uint32Array(1))[0]; if (n < limit) return (n % 6) + 1; }
+  }
+
+  async ludoReroll(ws, player, msg) {
+    const seat = this.playerIndex(player.id), why = canReroll(this.room, seat);
+    const reasons = { wrong_turn: 'مو دورك الآن', roll_first: 'ارمِ النرد أول', reroll_used: 'أعدت الرمية مرة في هالدور', match_not_playing: 'المباراة غير نشطة' };
+    if (why) return this.sendError(ws, reasons[why] || 'تعذرت إعادة الرمية');
+    if (msg.expectedVersion !== undefined && msg.expectedVersion !== this.room.version) return this.sendError(ws, 'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
+    if (!player.username) return this.sendError(ws, 'سجّل دخولك عشان تستخدم الجواهر');
+    const stub = getSocialStub(this.env, player.username); if (!stub) return this.sendError(ws, 'تعذرت إعادة الرمية');
+    const key = rerollKey(this.room), receipt = 'ludo:' + this.room.code + ':' + key.replace(/[^0-9:]/g, '');
+    let paid;
+    try { paid = await (await stub.fetch('https://social.internal/career/roomspend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: receipt }) })).json(); }
+    catch { return this.sendError(ws, 'تعذرت إعادة الرمية — جرّب مرة ثانية'); }
+    if (!paid?.ok) return this.sendError(ws, paid?.error === 'insufficient_gems' ? 'ما عندك جواهر 💎 — تقدر تشتريها من المتجر' : 'تعذرت إعادة الرمية');
+    // the room may have moved on while the gem was being taken (a timeout): the gem stays spent only for this turn's key
+    if (rerollKey(this.room) !== key || canReroll(this.room, seat)) return this.sendError(ws, 'انتهى دورك قبل إعادة الرمية');
+    let steps;
+    try { steps = rerollZahra(this.room, seat, secureUnit, () => this.randomDie()); }
+    catch { return this.sendError(ws, 'تعذرت إعادة الرمية'); }
+    return await this.settleTable(steps);
   }
 
   publicGameState(playerId) {
@@ -2032,7 +2063,7 @@ export class BoardRoom extends DurableObject {
       players: this.room.order.map((id, index) => {
         const p = this.room.players[id];
         const look = p.look || { ...DEFAULT_LOOK, character: p.character || DEFAULT_LOOK.character };
-        return { id: p.id, index, name: p.name,poolAccepted:p.poolAccepted||0, username: p.bot ? undefined : p.username || undefined, role: p.role, ready: Boolean(p.ready), connected: Boolean(p.connected), bot: Boolean(p.bot), level: p.bot ? p.level : undefined, look, character: look.character };
+        return { id: p.id, index, name: p.name,poolAccepted:p.poolAccepted||0, username: p.bot ? undefined : p.username || undefined, photo: p.photo || undefined, role: p.role, ready: Boolean(p.ready), connected: Boolean(p.connected), bot: Boolean(p.bot), level: p.bot ? p.level : undefined, look, character: look.character };
       }),
       me: me ? { id: me.id, index: this.playerIndex(me.id), role: me.role } : null,
       publicMatch: Boolean(this.room.publicMatch),humansOnly:Boolean(this.room.humansOnly),
@@ -2137,6 +2168,8 @@ export class BoardRoom extends DurableObject {
       let ms = person?.bot ? 700 : person && !person.connected ? TABLE_TURN_MS.away : this.room.publicMatch ? TABLE_TURN_MS.quick : TABLE_TURN_MS.room;
       // 33.10.1: a roll or a pawn in «شطرنج الذاكرة» is one tap, so the clock is shorter
       if (this.room.game === 'pegs' && !person?.bot) ms = Math.min(ms, isColorState(this.room.state)?10_000:20_000);
+      // 33.22.0: a Ludo roll kept for a gem re-roll waits only a few seconds, then passes
+      if (isHeldRoll(this.room) && !person?.bot) ms = Math.min(ms, HELD_ROLL_MS);
       this.room.turnTotal = ms;
       this.room.turnDeadline = Date.now() + stepsTime(this.room, steps) + ms;
     }
@@ -2209,6 +2242,8 @@ export class BoardRoom extends DurableObject {
         }
       }
       if(request.headers.get('x-bs-account'))player.username=request.headers.get('x-bs-account');
+      // 33.22.0: the account's own picture, so every seat shows the player's photo (not the character)
+      player.photo=request.headers.get('x-bs-account')?seatPhoto(request.headers.get('x-bs-photo')):null;
       {let bought=[];try{bought=JSON.parse(request.headers.get('x-bs-reactions')||'[]')}catch{}player.reactions=(Array.isArray(bought)?bought:[]).filter((id,index,list)=>PAID_REACTIONS.has(id)&&list.indexOf(id)===index);}
       for (const old of this.ctx.getWebSockets()) {
         try { if (old.deserializeAttachment()?.playerId === player.id) old.close(4001, "reconnected"); } catch {}
@@ -2392,8 +2427,10 @@ export class BoardRoom extends DurableObject {
         return await this.resetForRematch();
       }
       if (this.room.status !== "playing" || !this.room.state) return this.sendError(ws, "المباراة غير نشطة");
+      // 33.22.0: «أعد الرمية» in لودو costs one gem from the player's account
+      if (msg.type === 'ludo_reroll') return await this.ludoReroll(ws, player, msg);
       const independentJewels = isJewelsRaceTable(this.room) && ['jewels_swap','jewels_booster','jewels_finish'].includes(msg.type)||isPegsRaceTable(this.room)&&['pegs_roll','pegs_pick','pegs_peek'].includes(msg.type);
-      if(!independentJewels&&['roll','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
+      if(!independentJewels&&['roll','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
       if (TABLE_GAMES.includes(this.room.game)) {
         let steps;
         try { steps = playerMove(this.room, this.playerIndex(player.id), msg, secureUnit, () => this.randomDie()); }

@@ -321,7 +321,8 @@
   function handleMessage(raw) {
     let message; try { message = JSON.parse(raw); } catch { return; }
     if (message.type === 'social_welcome') {
-      state.profile = message.profile || state.profile;
+      // 33.22.0: a welcome without a picture must not wipe the picture this device already knows
+      { const prev = state.profile, next = message.profile; state.profile = next ? (prev && prev.username === next.username && !('photo' in next) && 'photo' in prev ? { ...next, photo: prev.photo } : next) : prev; }
       if (state.profile) writeStorage(PROFILE_KEY, JSON.stringify(state.profile));
       decorate(); emit('connected', message); return;
     }

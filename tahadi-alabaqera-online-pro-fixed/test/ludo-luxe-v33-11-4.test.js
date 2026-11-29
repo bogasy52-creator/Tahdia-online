@@ -43,7 +43,8 @@ test('every classic six progress maps to its track, five home tiles and finish f
  for(let i=0;i<78;i++)for(let j=i+1;j<78;j++)assert.ok(Math.hypot(Six.SIX_TRACK[i].x-Six.SIX_TRACK[j].x,Six.SIX_TRACK[i].y-Six.SIX_TRACK[j].y)>21,'separate tiles');
 });
 test('all twelve signature items are purchasable, persist and cannot be equipped without ownership',()=>{
- let p=Career.normalize({coins:50000});
+ // 33.22.0: the legendary frames now cost 7,000–20,000 each
+ let p=Career.normalize({coins:150000});
  for(const id of ids)for(const type of ['dice','frame']){
   const key=type+'-'+id,item=Career.CATALOG.find(i=>i.id===key);assert.ok(item);assert.ok(Career.STOREFRONT.includes(key));assert.equal(item.features.length,type==='frame'?6:3);
   assert.throws(()=>Career.equip(Career.normalize({}),key),/not_owned/);

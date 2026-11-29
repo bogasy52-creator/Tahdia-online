@@ -5,7 +5,7 @@
 import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.19.0';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.11.4';
 import { getLegalLudoMoves, ludoGeometry } from '../engines/ludo-engine.js?v=33.11.4';
-import { createTable, seatLook, skinDie } from '../board-table-v33.js?v=33.19.0';
+import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
 import { ludoSound } from './sound-v33-13.js?v=33.13.0';
 
 const $ = (s) => document.querySelector(s);
@@ -29,10 +29,11 @@ const colourName = (seat) => LUDO_NAMES[ludoGeometry(state).corners[seat]];
 const colourOf = (seat) => LUDO_COLORS[ludoGeometry(state).corners[seat]];
 
 /* ---------- the players' corners ---------- */
+// 33.22.0: the seat shows the player's own picture; the character's face only when there is none
 function face(seat) {
-  const look = seatLook(room, seat), url = window.BS_CAREER_CORE?.heroFace?.(look.character) || '';
+  const pic = seatFace(room, seat, { mine: seat === me() && room?.localMode !== 'pass' });
   const name = state.players[seat]?.name || '؟';
-  return url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(String(name).trim().slice(0, 1))}</b>`;
+  return pic.src ? `<img src="${esc(pic.src)}" alt="" decoding="async" onerror="if(this.dataset.hero&&this.src.indexOf(this.dataset.hero)<0)this.src=this.dataset.hero;else this.remove()" data-hero="${esc(pic.hero)}">` : `<b>${esc(String(name).trim().slice(0, 1))}</b>`;
 }
 function renderPlates() {
   document.body.classList.toggle('ludo-six',state.players.length===6);
@@ -49,7 +50,7 @@ function renderPlates() {
     plate.classList.toggle('is-winner', state.winner === seat);
     plate.dataset.seat = String(seat);
     const card = plate.querySelector('.lp-card');
-    const key = [seat, p.name, done, mine, seatLook(room, seat).character,seatLook(room,seat).frame].join('|');
+    const key = [seat, p.name, done, mine, seatLook(room, seat).character,seatLook(room,seat).frame,seatFace(room,seat,{mine}).src].join('|');
     if (card.dataset.key !== key) {
       card.dataset.key = key;
       card.dataset.playerTag = String(seat);
@@ -82,13 +83,19 @@ function render(move = null) {
   if (!state) return Promise.resolve();
   renderPlates();
   const drawn = renderBoard(move);
-  const roll = $('#roll');
-  roll.disabled = busy || currentRoll !== null || state.winner !== null || !canAct();
+  const roll = $('#roll'), held = heldMine();
+  roll.dataset.face ??= roll.innerHTML;
+  // 33.22.0: a roll kept because it cannot move: the big button passes it (or «أعد الرمية» spends a gem)
+  if (held) { if (roll.dataset.mode !== 'pass') { roll.dataset.mode = 'pass'; roll.innerHTML = '<span aria-hidden="true">⏭</span> مرّر'; } }
+  else if (roll.dataset.mode === 'pass') { roll.dataset.mode = ''; roll.innerHTML = roll.dataset.face; }
+  roll.disabled = held ? busy : busy || currentRoll !== null || state.winner !== null || !canAct();
   roll.hidden = state.winner !== null;
+  armHeldPass(held);
   if (!busy) {
     const seat = state.lastEvent?.player ?? state.turn, value = currentRoll || state.lastRoll;
     if (value) window.BS_DICE?.set(diceOf(currentRoll ? state.turn : seat), value);
   }
+  paintReroll();
   document.body.classList.toggle('ludo-quick', state.quick === true);
   document.body.classList.toggle('ludo-my-turn', canAct());
   $('#ludoQuickTag').hidden = state.quick !== true;
@@ -96,7 +103,9 @@ function render(move = null) {
   $('#winnerOverlay').classList.remove('show');
   const p = state.players[state.turn], mine = state.turn === me();
   const legal = currentRoll ? getLegalLudoMoves(state, currentRoll) : [];
-  $('#status').textContent = currentRoll
+  $('#status').textContent = currentRoll && !legal.length
+    ? (mine ? `طلع لك ${currentRoll} وما فيه حركة — أعد الرمية 💎 أو مرّر` : `${p.name} طلع له ${currentRoll} ويفكّر…`)
+    : currentRoll
     ? (mine ? (legal.length > 1 ? `طلع لك ${currentRoll} — اختر حجر من اللي يلمعون` : `طلع لك ${currentRoll} — المس الحجر اللي يلمع`) : `${p.name} طلع له ${currentRoll} ويختار…`)
     : mine ? (room?.localMode === 'pass' ? `دور ${p.name} (${colourName(state.turn)}) — ارمِ النرد` : 'دورك — المس النرد وارمِ') : `دور ${p.name}…`;
   return drawn;
@@ -134,15 +143,76 @@ async function spin(seat, value) {
   renderPlates();
   await window.BS_DICE?.roll(diceOf(seat), value);
 }
+function heldMine() { return Boolean(state && canAct() && currentRoll !== null && !getLegalLudoMoves(state, currentRoll).length); }
+let heldTimer = null, heldFor = '';
+function armHeldPass(held) {
+  // practice has no server clock: a kept roll passes on its own after a few seconds, like online
+  if (!held || !practice?.active) { if (!held) { clearTimeout(heldTimer); heldFor = ''; } return; }
+  const key = (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll;
+  if (heldFor === key) return;
+  heldFor = key; clearTimeout(heldTimer);
+  heldTimer = setTimeout(() => { if (heldMine() && !busy) passHeld(); }, 6000);
+}
+function passHeld() {
+  if (!heldMine() || busy) return;
+  busy = true; clearTimeout(heldTimer); render();
+  if (!(practice?.active ? practice.send('ludo_pass') : table.send('ludo_pass'))) { busy = false; render(); }
+}
 function roll() {
+  if (heldMine()) { passHeld(); return; }
   if (busy || currentRoll !== null || state?.winner !== null || !canAct()) return;
   busy = true; render();
-  if (!(practice?.active ? practice.send('roll') : table.send('roll'))) { busy = false; render(); return; }
+  // online the gem is taken from the account, so a guest keeps nothing
+  const keep = gems() >= 1 && room?.localMode !== 'pass' && (practice?.active || Boolean(window.BS_SOCIAL?.isLoggedIn?.()));
+  if (!(practice?.active ? practice.send('roll', { keep }) : table.send('roll', { keep }))) { busy = false; render(); return; }
   if (practice?.active) return;
   clearTimeout(remoteTimer);
   remoteTimer = setTimeout(() => { busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
 }
 $('#roll').addEventListener('click', roll);
+
+/* ---------- 33.22.0: «أعد الرمية» with a gem ---------- */
+let rerollSent = '';
+const rerollKey = () => state ? (room?.startedAt || 0) + ':' + (state.rollCount || 0) + ':' + state.turn : '';
+const gems = () => Number(window.BS_CAREER?.get?.()?.gems) || 0;
+const rerollBtn = (() => {
+  const b = document.createElement('button'); b.id = 'reroll'; b.type = 'button'; b.className = 'bs-btn ludo-reroll'; b.hidden = true;
+  b.innerHTML = '<span class="lr-icon" aria-hidden="true">🔁</span><span class="lr-text">أعد الرمية</span><span class="lr-cost"><i aria-hidden="true">💎</i><b>1</b></span><small class="lr-have" data-career-gems></small>';
+  $('#roll')?.after(b); return b;
+})();
+function rerollAvailable() {
+  if (!state || !canAct() || busy || currentRoll === null || state.winner !== null || room?.localMode === 'pass') return false;
+  if (rerollSent === rerollKey()) return false;
+  return practice?.active ? practice.canReroll() : !room?.local && Boolean(window.BS_SOCIAL?.isLoggedIn?.());
+}
+function paintReroll() {
+  const show = rerollAvailable();
+  rerollBtn.hidden = !show;
+  if (!show) return;
+  const have = gems(); rerollBtn.querySelector('.lr-have').textContent = have.toLocaleString('en-US');
+  rerollBtn.classList.toggle('is-empty', have < 1);
+  rerollBtn.setAttribute('aria-label', `أعد رمية النرد بجوهرة واحدة — عندك ${have} جوهرة`);
+}
+async function reroll() {
+  if (!rerollAvailable()) return;
+  if (gems() < 1) { window.BS_PLATFORM?.toast('ما عندك جواهر 💎 — تجيك من الهدية اليومية والفوز أونلاين، أو من المتجر'); window.BS_AUDIO?.play?.('error'); return; }
+  const key = rerollKey(); rerollSent = key; busy = true; render();
+  try {
+    if (practice?.active) {
+      await window.BS_CAREER.spendGems('ludo-practice:' + key.replace(/[^0-9:]/g, ''));
+      busy = false;
+      if (!practice.send('ludo_reroll')) { render(); return; }
+    } else {
+      if (!table.send('ludo_reroll')) { busy = false; rerollSent = ''; render(); return; }
+      clearTimeout(remoteTimer);
+      remoteTimer = setTimeout(() => { busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
+    }
+  } catch (error) {
+    busy = false; rerollSent = ''; render();
+    window.BS_PLATFORM?.toast(error?.message === 'insufficient_gems' ? 'ما عندك جواهر 💎' : 'ما قدرنا نعيد الرمية، جرّب مرة ثانية');
+  }
+}
+rerollBtn.addEventListener('click', reroll);
 for (const corner of CORNERS) $('#die-' + corner)?.addEventListener('click', () => { const seat = Number(document.querySelector(`.ludo-plate[data-corner="${corner}"]`)?.dataset.seat); if (seat === state?.turn) roll(); });
 function moveToken(token) {
   if (busy || currentRoll === null || !canAct() || !getLegalLudoMoves(state, currentRoll).includes(token)) return;
@@ -211,7 +281,13 @@ async function apply(next, { animate, signal } = {}) {
     busy = true;
     const event = state.lastEvent, moved = (state.rollCount || 0) === (prev.rollCount || 0) + 1;
     try {
-      if (currentRoll !== null && currentRoll !== prevPending) {
+      const rerolled = (state.rerolls || 0) > (prev.rerolls || 0) && state.lastReroll;
+      if (rerolled) {
+        burst('💎 رمية جديدة', 'gem'); window.BS_AUDIO?.play?.('combo', { volume: 0.45 });
+        if (state.lastReroll.player !== me()) window.BS_PLATFORM?.toast(`💎 ${state.players[state.lastReroll.player]?.name || 'لاعب'} أعاد رمية النرد`);
+        else if (!room?.local) window.BS_CAREER?.refresh?.()?.catch?.(() => {});
+      }
+      if (currentRoll !== null && currentRoll !== prevPending || rerolled && currentRoll !== null) {
         await spin(state.turn, currentRoll); if (!valid()) return;
         if (currentRoll === 6) { burst('6!', 'six'); ludoSound.six(); }
       } else if (moved && event?.pass) {
@@ -258,7 +334,7 @@ const table = createTable({
   onLobby: (next) => { if (!elsewhere(next)) showMenu(); },
   onMenu: showMenu,
   onStatus: net,
-  onError: (m) => { clearTimeout(remoteTimer); busy = false; render(); window.BS_AUDIO?.play?.('error'); window.BS_PLATFORM?.toast(m); },
+  onError: (m) => { clearTimeout(remoteTimer); busy = false; if (/جواهر|سجّل|الرمية/.test(String(m))) rerollSent = ''; render(); window.BS_AUDIO?.play?.('error'); window.BS_PLATFORM?.toast(m); },
 });
 
 let leaveArmed = 0;
@@ -278,6 +354,7 @@ $('#again').onclick = () => (practice?.active ? startPractice() : table.again())
 $('#toMenu').onclick = leaveCurrent;
 window.addEventListener('pagehide', () => practice?.leave());
 window.addEventListener('bs-career-change', () => { if (state && !busy) render(); });
+window.addEventListener('bs-photo-change', () => { if (state && !busy) render(); });
 document.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body && canAct() && currentRoll === null) { e.preventDefault(); roll(); } });
 
 // the picture on the menu: the board as it looks to the yellow player, with a game under way

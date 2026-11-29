@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="احتكار">
+<defs>
+<radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#5a2aa8"/><stop offset=".55" stop-color="#26105a"/><stop offset="1" stop-color="#0e0624"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#f3c45f"/><stop offset=".7" stop-color="#a4711f"/><stop offset="1" stop-color="#ffd77a"/></linearGradient>
+<radialGradient id="felt" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1f8a66"/><stop offset=".6" stop-color="#0f5a43"/><stop offset="1" stop-color="#062c22"/></radialGradient>
+<linearGradient id="cell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe0bf"/></linearGradient>
+<linearGradient id="die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dbe6"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".55"/></filter>
+<filter id="glow"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="1000" height="600" fill="url(#bg)"/>
+<g opacity=".35" fill="#ffd77a"><circle cx="120" cy="90" r="3"/><circle cx="860" cy="70" r="2.5"/><circle cx="930" cy="250" r="3"/><circle cx="70" cy="420" r="2.5"/><circle cx="780" cy="520" r="3"/><circle cx="210" cy="540" r="2"/></g>
+<g transform="translate(500 312) rotate(-14) skewX(10) scale(1 .62)" filter="url(#sh)">
+  <rect x="-300" y="-300" width="600" height="600" rx="26" fill="url(#gold)"/>
+  <rect x="-210" y="-210" width="420" height="420" rx="10" fill="url(#felt)"/>
+  <g fill="url(#cell)" stroke="#0002">
+    <rect x="-292" y="-292" width="78" height="78" rx="6"/><rect x="214" y="-292" width="78" height="78" rx="6"/><rect x="-292" y="214" width="78" height="78" rx="6"/><rect x="214" y="214" width="78" height="78" rx="6"/>
+  </g>
+  <g id="row">
+    <rect x="-206" y="214" width="44" height="78" rx="4" fill="url(#cell)"/><rect x="-206" y="214" width="44" height="18" fill="#2b4fd6"/>
+    <rect x="-158" y="214" width="44" height="78" rx="4" fill="url(#cell)"/><rect x="-158" y="214" width="44" height="18" fill="#2b4fd6"/>
+    <rect x="-110" y="214" width="44" height="78" rx="4" fill="url(#cell)"/>
+    <rect x="-62" y="214" width="44" height="78" rx="4" fill="url(#cell)"/><rect x="-62" y="214" width="44" height="18" fill="#22a65a"/>
+    <rect x="-14" y="214" width="44" height="78" rx="4" fill="url(#cell)"/><rect x="-14" y="214" width="44" height="18" fill="#22a65a"/>
+    <rect x="34" y="214" width="44" height="78" rx="4" fill="url(#cell)"/>
+    <rect x="82" y="214" width="44" height="78" rx="4" fill="url(#cell)"/><rect x="82" y="214" width="44" height="18" fill="#f2cf2b"/>
+    <rect x="130" y="214" width="44" height="78" rx="4" fill="url(#cell)"/><rect x="130" y="214" width="44" height="18" fill="#f2cf2b"/>
+    <rect x="178" y="214" width="32" height="78" rx="4" fill="url(#cell)"/>
+  </g>
+  <use href="#row" transform="rotate(90)"/><use href="#row" transform="rotate(180)"/><use href="#row" transform="rotate(270)"/>
+  <g transform="rotate(90)"><rect x="-206" y="214" width="44" height="18" fill="#e45ca8"/><rect x="-158" y="214" width="44" height="18" fill="#e45ca8"/><rect x="82" y="214" width="44" height="18" fill="#55c3f0"/><rect x="130" y="214" width="44" height="18" fill="#55c3f0"/></g>
+  <g transform="rotate(180)"><rect x="-206" y="214" width="44" height="18" fill="#f39233"/><rect x="-158" y="214" width="44" height="18" fill="#f39233"/><rect x="82" y="214" width="44" height="18" fill="#8a5a3c"/><rect x="130" y="214" width="44" height="18" fill="#8a5a3c"/></g>
+  <g transform="rotate(270)"><rect x="-206" y="214" width="44" height="18" fill="#e23b3b"/><rect x="-158" y="214" width="44" height="18" fill="#e23b3b"/></g>
+</g>
+<g transform="translate(500 250)" text-anchor="middle" font-family="Tajawal,Arial,sans-serif" font-weight="900">
+  <text y="0" font-size="118" fill="#7a4a0a" transform="translate(0 7) rotate(-6)">احتكار</text>
+  <text y="0" font-size="118" fill="url(#gold)" stroke="#fff6" stroke-width="1.5" transform="rotate(-6)">احتكار</text>
+</g>
+<g filter="url(#sh)">
+  <g transform="translate(250 430) rotate(-18)"><rect x="-46" y="-46" width="92" height="92" rx="20" fill="url(#die)"/><g fill="#c21d3a"><circle cx="-22" cy="-22" r="9"/><circle cx="22" cy="22" r="9"/><circle cx="0" cy="0" r="9"/></g></g>
+  <g transform="translate(345 470) rotate(14)"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="url(#die)"/><g fill="#1d1230"><circle cx="-19" cy="-19" r="8"/><circle cx="19" cy="-19" r="8"/><circle cx="-19" cy="19" r="8"/><circle cx="19" cy="19" r="8"/></g></g>
+</g>
+<g filter="url(#sh)">
+  <g transform="translate(700 420)"><path d="M-40 10 0-28 40 10V48H-40Z" fill="#3fd17a"/><path d="M-48 12 0-34 48 12" fill="none" stroke="#1d7a44" stroke-width="10" stroke-linecap="round"/><rect x="-10" y="20" width="20" height="28" fill="#1d7a44"/></g>
+  <g transform="translate(800 400)"><rect x="-44" y="-60" width="88" height="110" rx="6" fill="#e23b3b"/><g fill="#ffe08a"><rect x="-30" y="-44" width="16" height="16"/><rect x="-8" y="-44" width="16" height="16"/><rect x="14" y="-44" width="16" height="16"/><rect x="-30" y="-18" width="16" height="16"/><rect x="-8" y="-18" width="16" height="16"/><rect x="14" y="-18" width="16" height="16"/></g><rect x="-12" y="16" width="24" height="34" fill="#7a1220"/></g>
+</g>
+<g fill="url(#gold)" stroke="#7a4a0a" stroke-width="3" filter="url(#sh)"><ellipse cx="150" cy="300" rx="38" ry="12"/><ellipse cx="150" cy="288" rx="38" ry="12"/><ellipse cx="150" cy="276" rx="38" ry="12"/><ellipse cx="880" cy="200" rx="34" ry="11"/><ellipse cx="880" cy="189" rx="34" ry="11"/></g>
+</svg>

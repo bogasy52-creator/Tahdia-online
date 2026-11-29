@@ -20,7 +20,8 @@ test('the store shows every storefront design once, without retired or duplicate
  const shelf=Career.STOREFRONT.filter(id=>Career.CATALOG.find(i=>i.id===id).source!=='owner');
  assert.equal(h.doc.querySelectorAll('.atelier-product').length,shelf.length);assert.equal(new Set(Career.STOREFRONT).size,Career.STOREFRONT.length);
  // 33.9.10: the identity colours (stage) left the shelves; everything else is there
- for(const item of [...Career.COLLECTION.filter(i=>i.type!=='stage'),...Career.REACTIONS.filter(i=>!i.source)])assert.ok(h.doc.querySelector('[data-item="'+item.id+'"]'),item.id);
+ // 33.22.0: the block skins left the shelves with «رص البلوكات»
+ for(const item of [...Career.COLLECTION.filter(i=>i.type!=='stage'&&i.type!=='blockset'),...Career.REACTIONS.filter(i=>!i.source)])assert.ok(h.doc.querySelector('[data-item="'+item.id+'"]'),item.id);
  for(const id of ['stage-aurora','stage-solar'])assert.ok(!h.doc.querySelector('[data-item="'+id+'"]'),id);
  for(const id of ['snake-gold','character-princess','board-cyber'])assert.ok(h.doc.querySelector('[data-item="'+id+'"]'),id);
  for(const id of ['pawn-jade','pawn-prism','dice-copper','table-cyber','title-manager','snake-sovereign','move-sovereign'])assert.ok(!h.doc.querySelector('[data-item="'+id+'"]'),id);

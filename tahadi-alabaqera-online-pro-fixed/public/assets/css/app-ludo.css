@@ -663,6 +663,56 @@ body.game-snakes:has(#game.neon-arena:not(.hidden)) .bs-shell{
 @keyframes signatureReveal{from{filter:brightness(1.6);transform:scale(.92)}to{filter:brightness(1);transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){[class*="bs-frame-"]::before,[class*="bs-frame-"]{animation:none!important}}
 
+/* assets/css/ludo-v33-22.css */
+/* 33.22.0 — لودو, tidied: every player's picture and frame stay on the table (also on the turn of
+   a six-seat table), the dock is laid out in two clear rows, and «أعد الرمية» spends a gem. */
+
+/* ---------- the seats: picture + frame always visible ---------- */
+html body#ludoPage.ludo-page #game .lp-card{overflow:visible!important}
+html body#ludoPage.ludo-page #game .lp-meta{min-width:0;overflow:hidden}
+html body#ludoPage.ludo-page #game .lp-meta b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+html body#ludoPage.ludo-page #game .lp-face{position:relative;overflow:visible!important;isolation:isolate}
+html body#ludoPage.ludo-page #game .lp-face>img{position:relative;z-index:1}
+html body#ludoPage.ludo-page.ludo-six #game .ludo-plate.show-die .lp-face{display:grid!important;width:28px!important;height:28px!important}
+html body#ludoPage.ludo-page.ludo-six #game .ludo-plate.show-die .lp-home{display:none}
+html body#ludoPage.ludo-page.ludo-six #game .ludo-plate.show-die .lp-die{width:36px!important;height:38px!important;flex-basis:36px!important}
+html body#ludoPage.ludo-page.ludo-six #game .ludo-plate.show-die .lp-die .die{--die-size:28px!important}
+html body#ludoPage.ludo-page.ludo-six #game .lp-face.legend-decorated{width:30px!important;height:30px!important;margin:6px 2px 0}
+html body#ludoPage.ludo-page:not(.ludo-six) #game .lp-face.legend-decorated{margin:10px 4px 2px}
+
+/* whose turn it is reads at a glance: the seat glows and breathes */
+html body#ludoPage.ludo-page #game .ludo-plate.is-turn .lp-card{animation:ludo22Turn 1.6s ease-in-out infinite}
+@keyframes ludo22Turn{0%,100%{box-shadow:0 0 0 2px var(--seat),0 0 14px color-mix(in srgb,var(--seat) 55%,transparent),0 8px 18px #0007}50%{box-shadow:0 0 0 3px var(--seat),0 0 30px color-mix(in srgb,var(--seat) 85%,transparent),0 8px 18px #0007}}
+html body#ludoPage.ludo-page #game .ludo-plate:not(.is-turn) .lp-card{opacity:.88}
+
+/* ---------- the dock: the status on top, the buttons below ---------- */
+html body#ludoPage.ludo-page #game .ludo-dock{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto!important;grid-template-areas:"status status status" "reroll roll rx";row-gap:8px!important}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-status{grid-area:status;text-align:center;font-size:clamp(13px,3.6vw,16px);line-height:1.45;min-height:1.45em;white-space:normal}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-roll{grid-area:roll;min-width:0}
+html body#ludoPage.ludo-page #game .ludo-dock .rx-fab{grid-area:rx}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-reroll{grid-area:reroll}
+html body#ludoPage.ludo-page #game .ludo-dock:not(:has(.ludo-reroll:not([hidden]))){grid-template-areas:"status status status" "roll roll rx"}
+
+/* ---------- «أعد الرمية» with a gem ---------- */
+html body#ludoPage.ludo-page #game .ludo-reroll{white-space:nowrap;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 12px;border-radius:16px;color:#fff;font-weight:900;font-size:clamp(13px,3.6vw,15px);
+  background:linear-gradient(160deg,#5fd3ff 0,#3b7bff 45%,#6a2bd6 100%);border:1px solid #bdeeff99;box-shadow:0 6px 0 #2a1a77,0 10px 20px #3b7bff55,inset 0 1px 0 #ffffff88;animation:ludo22Gem 1.8s ease-in-out infinite}
+html body#ludoPage.ludo-page #game .ludo-reroll[hidden]{display:none!important}
+html body#ludoPage.ludo-page #game .ludo-reroll:active{transform:translateY(3px);box-shadow:0 3px 0 #2a1a77,0 6px 14px #3b7bff55}
+html body#ludoPage.ludo-page #game .ludo-reroll .lr-cost{display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border-radius:999px;background:#0b123a99;font-size:.9em}
+html body#ludoPage.ludo-page #game .ludo-reroll .lr-cost i{font-style:normal}
+html body#ludoPage.ludo-page #game .ludo-reroll .lr-have{position:absolute;top:-9px;inset-inline-end:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:#fff;color:#2b4bd6;font-size:11px;font-weight:900;box-shadow:0 2px 8px #0006}
+html body#ludoPage.ludo-page #game .ludo-reroll .lr-have:empty{display:none}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-empty{filter:saturate(.35) brightness(.85);animation:none}
+@keyframes ludo22Gem{0%,100%{box-shadow:0 6px 0 #2a1a77,0 10px 20px #3b7bff55,inset 0 1px 0 #ffffff88}50%{box-shadow:0 6px 0 #2a1a77,0 10px 30px #5fd3ffaa,inset 0 1px 0 #ffffff88}}
+@media (max-width:370px){html body#ludoPage.ludo-page #game .ludo-reroll .lr-text{display:none}}
+
+/* the word in the middle of the board for a re-roll */
+.ludo-page .ludo-burst-word.gem{color:#dff7ff;text-shadow:0 0 12px #5fd3ff,0 0 26px #3b7bff,0 3px 0 #2a1a77}
+
+@media (prefers-reduced-motion:reduce){
+  html body#ludoPage.ludo-page #game .ludo-plate.is-turn .lp-card,html body#ludoPage.ludo-page #game .ludo-reroll{animation:none}
+}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

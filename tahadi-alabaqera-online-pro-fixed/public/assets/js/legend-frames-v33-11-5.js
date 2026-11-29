@@ -10,10 +10,14 @@
  try{for(const key of JSON.parse(root.sessionStorage?.getItem('bs-legend-seen-v1')||'[]'))if(typeof key==='string')seen.add(key);}catch{}
  function remember(key){seen.add(key);while(seen.size>96)seen.delete(seen.values().next().value);try{root.sessionStorage?.setItem('bs-legend-seen-v1',JSON.stringify([...seen]));}catch{}}
  function theme(el,item){const [edge,bed]=palettes[item.design]||palettes.eclipse;el.style.setProperty('--legend-edge',edge);el.style.setProperty('--legend-bed',bed);el.dataset.legendKind=item.entryEffect;el.dataset.legendFont=item.nameFont||'royal';}
+ const auraOf=el=>[...(el.children||[])].find(c=>c.classList?.contains('legend-aura'))||null;
  function decorateAvatar(el,id){
   if(!el)return;const item=spec(id),old=el.querySelector('.legend-ornament');
-  if(!item){old?.remove();el.classList.remove('legend-decorated');delete el.dataset.legendFrame;return;}
-  el.classList.add('legend-decorated');theme(el,item);if(el.dataset.legendFrame===id&&old)return;old?.remove();el.dataset.legendFrame=id;
+  if(!item){old?.remove();auraOf(el)?.remove();el.classList.remove('legend-decorated');delete el.dataset.legendFrame;return;}
+  el.classList.add('legend-decorated');theme(el,item);if(el.dataset.legendFrame===id&&old&&auraOf(el))return;old?.remove();el.dataset.legendFrame=id;
+  auraOf(el)?.remove();
+  // 33.22.0: a legendary frame never stands still: a turning ring of light and sparks circle the picture
+  const aura=node('span','legend-aura');aura.setAttribute('aria-hidden','true');for(let i=0;i<6;i++){const spark=node('i');spark.style.setProperty('--k',String(i));aura.append(spark);}el.append(aura);
   const art=node('span','legend-ornament');art.setAttribute('aria-hidden','true');art.innerHTML=root.BS_LEGEND_ART?.markup(id,'legend-'+(++serial)+'-')||'';el.append(art);
  }
  function decorateName(el,id){if(!el)return;const item=spec(id);el.classList.toggle('legend-name',Boolean(item));if(item){theme(el,item);el.dataset.legendFrame=id;}else{delete el.dataset.legendFrame;}}
@@ -55,6 +59,7 @@
  function roster(container,room){if(!container||!room?.players)return;for(const p of room.players){const parent=container.querySelector('[data-player-tag="'+p.index+'"]');if(!parent||parent.tagName?.toLowerCase()==='g')continue;decorateAvatar(parent.querySelector('.room-avatar,.lp-face,.bs-avatar'),p.look?.frame);decorateName(parent.querySelector('b'),p.look?.frame);}}
  const refresh=()=>{for(const el of doc.querySelectorAll('.bs-frame')){const cls=el.className?.split?.(/\s+/).find(c=>c.startsWith('bs-frame-'));if(cls)decorateAvatar(el,'frame-'+cls.slice(9));}};
  if(!doc.getElementById('legendFramesStyle')){const css=node('link');css.id='legendFramesStyle';css.rel='stylesheet';css.href='/assets/css/legend-frames-v33-11-5.css?v=33.11.5';(doc.head||doc.documentElement)?.append(css);}
+ if(!doc.getElementById('framesV3322Style')){const css=node('link');css.id='framesV3322Style';css.rel='stylesheet';css.href='/assets/css/frames-gems-v33-22.css?v=33.22.0';(doc.head||doc.documentElement)?.append(css);}
  root.BS_LEGEND_FRAMES=Object.freeze({enabled,setEnabled,spec,decorateAvatar,decorateName,play,frame,cancel,roster,refresh});
  root.addEventListener?.('bs-board-room',e=>frame(e.detail?.state||null));root.addEventListener?.('pagehide',cancel);root.addEventListener?.('bs-career-change',()=>root.setTimeout(refresh,0));
  refresh();if(root.BS_BOARD_ROOM?.state)frame(root.BS_BOARD_ROOM.state);

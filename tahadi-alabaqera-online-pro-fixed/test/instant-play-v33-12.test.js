@@ -139,7 +139,7 @@ test('home: the library in order, the newer games, the cards fit, and the games 
   // 33.15.0: «خدعة الألوان» and «خزنة الألوان» are retired, «رص البلوكات» replaced «جسر الألوان»
   // 33.18.0: «برج التحديات» joins, right after لودو
   assert.equal(order.length, 27);
-  assert.deepEqual(order.slice(0, 8), ['/ludo', '/tower', '/blocks', '/ten', '/jackaroo', '/baloot', '/uno', '/pegs']);
+  assert.deepEqual(order.slice(0, 8), ['/ludo', '/tower', '/monopoly', '/ten', '/jackaroo', '/baloot', '/uno', '/pegs']);
   assert.doesNotMatch(home, /href="\/(?:bridge|colorbluff)/);
   assert.equal(order.at(-1), '/party');
   assert.doesNotMatch(home, /table-feature/, 'the two wide table cards spilled off the phone');

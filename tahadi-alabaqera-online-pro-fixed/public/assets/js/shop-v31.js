@@ -46,7 +46,7 @@ const tidy=value=>String(value||'').normalize('NFKD').replace(/[ً-ٟـ]/g,'').r
 const key=()=>{try{return api()?.account?.()||'guest'}catch{return 'guest'}};
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const reduced=()=>{try{return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true}catch{return false}};
-function tier(item){return item.source?'exclusive':item.price>=450?'legendary':item.price>=300?'epic':item.price>=150?'rare':'common';}
+function tier(item){if(item.source)return 'exclusive';if(item.tier)return item.tier;return item.price>=450?'legendary':item.price>=300?'epic':item.price>=150?'rare':'common';}
 function coin(){const i=make('i','sx-coin');i.setAttribute('aria-hidden','true');return i;}
 function subtitle(item){if(item.subtitle)return item.subtitle;if(item.type==='phrase')return item.text;const d=String(item.description||'');return d.split(/[.،]/)[0].slice(0,60);}
 function locked(item){return Boolean(item.source)&&item.source!=='owner';}
@@ -193,7 +193,7 @@ function lazyArt(slot,item){
 async function operate(work,success){
  if(pending)return;pending=true;render();
  try{await work();message(success);window.BS_AUDIO?.play?.('reward',{volume:.4});}
- catch(error){const errors={insufficient_coins:'رصيدك لا يكفي. افتح المكافآت واجمع العملات من اللعب.',price_changed:'تغيّر السعر؛ حدّثنا السعر، راجعه قبل التأكيد.',unauthorized:'انتهت جلسة الحساب. سجّل الدخول مرة أخرى.',account_changed:'تغيّر الحساب؛ راجع مقتنيات الحساب الحالي.',checkout_conflict:'تغيّرت السلة؛ راجعها قبل الشراء.',item_not_owned:'هذه القطعة غير مملوكة.',item_locked:'هذه القطعة تُفتح بإنجاز ولا تُشترى.',item_retired:'هذه القطعة لم تعد تُباع.'};if(error.message==='price_changed')checkout=null;message(errors[error.message]||'لم تكتمل العملية. أعد المحاولة بعد التحقق من الاتصال.',true);}
+ catch(error){const errors={insufficient_coins:'رصيدك لا يكفي. افتح المكافآت واجمع العملات من اللعب.',insufficient_gems:'ما عندك جواهر كفاية.',price_changed:'تغيّر السعر؛ حدّثنا السعر، راجعه قبل التأكيد.',unauthorized:'انتهت جلسة الحساب. سجّل الدخول مرة أخرى.',account_changed:'تغيّر الحساب؛ راجع مقتنيات الحساب الحالي.',checkout_conflict:'تغيّرت السلة؛ راجعها قبل الشراء.',item_not_owned:'هذه القطعة غير مملوكة.',item_locked:'هذه القطعة تُفتح بإنجاز ولا تُشترى.',item_retired:'هذه القطعة لم تعد تُباع.'};if(error.message==='price_changed')checkout=null;message(errors[error.message]||'لم تكتمل العملية. أعد المحاولة بعد التحقق من الاتصال.',true);}
  finally{pending=false;render();}
 }
 function buy(item,quotedPrice=cost(item)){
@@ -246,6 +246,8 @@ function renderCollection(p){
  const rows=filter==='all';
  for(const g of groups){if(!g.items.length)continue;const section=make('section','sx-section');section.dataset.section=g.id;const head=make('header','sx-section-head'),title=make('div');title.append(make('h3',null,(g.icon?g.icon+' ':'')+g.label),make('p',null,g.about));head.append(title);
   if(rows){const more=make('button','sx-see-all');more.type='button';more.append(make('span',null,'عرض الكل'),make('small',null,String(g.items.length)));more.setAttribute('aria-label','عرض كل '+g.label);more.onclick=()=>{filter=g.id;render();$('collection').scrollIntoView?.({block:'start'});};head.append(more);}else head.append(make('span','sx-count',g.items.length+' قطعة'));
+  // 33.22.0: the frames shelf is split by tier, from عادي up to أسطوري
+  if(!rows&&g.id==='frame'&&sort==='featured'){section.append(head);for(const t of ['common','rare','epic','legendary']){const tierItems=g.items.filter(i=>tier(i)===t);if(!tierItems.length)continue;const band=make('div','sx-tier-band tier-'+t);band.append(make('b',null,TIER[t]),make('small',null,t==='legendary'?'أغلى قطع المتجر · تاج متحرك ودخول وفوز خاص':t==='epic'?'حركة وبريق حول صورتك':t==='rare'?'ألوان لامعة':'صورتك كما هي'));const list=make('div','sx-grid');for(const item of tierItems)list.append(card(item,p));section.append(band,list);}grid.append(section);continue;}
   const list=make('div',rows?'sx-row':'sx-grid');for(const item of g.items)list.append(card(item,p));section.append(head,list);grid.append(section);}
  $('collectionCount').textContent=items.length+' قطعة';$('collectionEmpty').hidden=items.length>0;
 }
@@ -273,7 +275,29 @@ function renderHero(p){
 }
 
 /* ---------- sets, rewards, loadout ---------- */
+/* ---------- 33.22.0: gems (الجواهر) — a gem re-rolls the Ludo die once in a turn ---------- */
+function renderGems(p){
+ let shelf=document.getElementById('gemShelf');
+ if(!shelf){shelf=make('section','sx-gems');shelf.id='gemShelf';shelf.setAttribute('aria-labelledby','gemShelfTitle');$('setsSection').before(shelf);}
+ shelf.hidden=view!=='shop'||!core.GEM_PACKS;if(shelf.hidden)return;
+ const head=make('div','sx-gems-head'),title=make('div');const h=make('h2',null,'💎 الجواهر');h.id='gemShelfTitle';
+ title.append(make('span','sx-eyebrow','إعادة رمية النرد في لودو'),h,make('p',null,'كل جوهرة تعيد رمية النرد مرة وحدة في دورك. تجيك جواهر من الهدية اليومية ومن كل فوز أونلاين، أو اشترها بالعملات.'));
+ const have=make('div','sx-gems-have');have.append(make('small',null,'عندك'),make('b',null,fmt(p.gems||0)),make('span',null,'💎'));
+ head.append(title,have);
+ const row=make('div','sx-gems-row');
+ for(const pack of core.GEM_PACKS){
+  const card=make('article','sx-gem-pack');card.dataset.pack=pack.id;
+  const gem=make('div','sx-gem-art');gem.setAttribute('aria-hidden','true');for(let i=0;i<Math.min(5,Math.ceil(pack.gems/8));i++)gem.append(make('i'));
+  const copy=make('div','sx-gem-copy');copy.append(make('b',null,pack.gems+' جوهرة'),make('small',null,pack.name));
+  const button=make('button','sx-button primary');button.type='button';button.append(coin(),make('b',null,fmt(pack.price)));button.disabled=pending||p.coins<pack.price;
+  button.setAttribute('aria-label','شراء '+pack.gems+' جوهرة مقابل '+pack.price+' عملة');
+  button.onclick=()=>operate(()=>api().buyGems(pack.id,{expectedPrice:pack.price}),'وصلتك '+pack.gems+' جوهرة 💎');
+  card.append(gem,copy,button);row.append(card);
+ }
+ shelf.replaceChildren(head,row);
+}
 function renderSets(p){
+ try{renderGems(p);}catch{}
  const target=$('setsGrid');target.replaceChildren();const shelf=new Set(core.STOREFRONT||[]);
  for(const set of core.BUNDLES.filter(row=>row.items.every(id=>shelf.has(id)))){
   const quote=core.bundleQuote(p,set.id,{now:now()}),card=make('article','atelier-set sx-set');card.dataset.bundle=set.id;card.style.setProperty('--set-color',set.color);

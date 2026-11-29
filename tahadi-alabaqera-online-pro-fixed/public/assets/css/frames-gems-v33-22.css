@@ -1,0 +1,86 @@
+/* 33.22.0 — frames that stay on, legendary frames that move, and gems (الجواهر).
+   Loaded on every page that shows a picture, next to the legendary frames' own styles. */
+
+/* ---------- every framed picture keeps its frame (nothing clips it) ---------- */
+.bs-avatar.bs-frame,.bs-avatar.legend-decorated{overflow:visible!important}
+.bs-avatar.legend-decorated>img,.bs-avatar.legend-decorated>b{position:relative;z-index:1}
+.bs-avatar.bs-frame>img{border-radius:50%}
+
+/* ---------- legendary: a turning ring of light with sparks, under the moving crown ---------- */
+.legend-decorated>.legend-aura{position:absolute;inset:-16%;border-radius:50%;pointer-events:none;z-index:0;display:block;
+  --aura:var(--legend-edge,#f6cf71)}
+.legend-decorated>.legend-aura::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 8%,var(--aura) 14%,#fff 18%,var(--aura) 22%,transparent 30% 50%,var(--aura) 58%,#fff 62%,var(--aura) 66%,transparent 74% 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  animation:bsAuraSpin 3.2s linear infinite;filter:drop-shadow(0 0 4px var(--aura))}
+.legend-decorated>.legend-aura::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 14px 2px color-mix(in srgb,var(--aura) 70%,transparent),inset 0 0 10px color-mix(in srgb,var(--aura) 45%,transparent);animation:bsAuraBreath 2.4s ease-in-out infinite}
+.legend-decorated>.legend-aura>i{position:absolute;inset:0;transform:rotate(calc(var(--k,0)*60deg));pointer-events:none}
+.legend-decorated>.legend-aura>i::before{content:"";position:absolute;left:50%;top:-3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--aura);opacity:0;animation:bsSpark 2.6s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.43s)}
+.legend-decorated>.legend-aura{animation:bsAuraSpin 9s linear infinite reverse}
+@keyframes bsAuraSpin{to{transform:rotate(360deg)}}
+@keyframes bsAuraBreath{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}
+@keyframes bsSpark{0%,100%{opacity:0;scale:.4}30%{opacity:1;scale:1.15}60%{opacity:.6;scale:.8}}
+.legend-decorated .legend-ornament{animation:bsCrownFloat 3.6s ease-in-out infinite}
+@keyframes bsCrownFloat{0%,100%{translate:0 0}50%{translate:0 -3%}}
+
+/* ---------- epic: light that keeps moving round the picture ---------- */
+.bs-avatar.bs-frame-diamond{animation:bsFrameDiamond 2.6s ease-in-out infinite}
+.bs-avatar.bs-frame-crown{animation:bsFrameCrown 3s ease-in-out infinite}
+.bs-avatar.bs-frame-diamond::after,.bs-avatar.bs-frame-crown::after,.bs-avatar.bs-frame-flame::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;z-index:2;
+  background:conic-gradient(from 0deg,transparent 0 70%,#ffffffcc 80%,transparent 90%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:bsAuraSpin 2.2s linear infinite}
+.bs-avatar.bs-frame-flame::after{background:conic-gradient(from 0deg,transparent 0 60%,#ffd36b 72%,#fff 76%,transparent 88%)}
+.bs-avatar.bs-frame-crown::after{background:conic-gradient(from 0deg,transparent 0 62%,#d7b3ff 74%,#fff 78%,transparent 90%)}
+@keyframes bsFrameDiamond{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 5px #9fdcff,0 0 0 7px #fff,0 0 0 8px #2a6fa8,0 0 12px #bfe9ff}50%{box-shadow:0 0 0 2px #fff,0 0 0 5px #c9f0ff,0 0 0 7px #fff,0 0 0 8px #3d8ccc,0 0 24px #e3f7ff}}
+@keyframes bsFrameCrown{0%,100%{box-shadow:0 0 0 2px #fff6c8,0 0 0 5px #f0b81c,0 0 0 8px #6a2bd0,0 0 0 9px #2a0a6a,0 0 14px #b07aff}50%{box-shadow:0 0 0 2px #fff6c8,0 0 0 5px #ffd24a,0 0 0 8px #8a4cf0,0 0 0 9px #2a0a6a,0 0 26px #c9a0ff}}
+.bs-avatar.bs-frame-neon,.bs-avatar.bs-frame-flame,.bs-avatar.bs-frame-diamond,.bs-avatar.bs-frame-crown{position:relative}
+
+/* a gentle, still version for people who asked their phone for less motion */
+@media (prefers-reduced-motion:reduce){
+  .legend-decorated>.legend-aura::before{animation-duration:14s}
+  .legend-decorated>.legend-aura,.legend-decorated>.legend-aura::after,.legend-decorated>.legend-aura>i::before,.legend-decorated .legend-ornament{animation:none}
+  .legend-decorated>.legend-aura>i::before{opacity:.7}
+  .bs-avatar.bs-frame-diamond::after,.bs-avatar.bs-frame-crown::after,.bs-avatar.bs-frame-flame::after{animation-duration:9s}
+}
+
+/* ---------- the home page picture with its frame ---------- */
+.palace-profile>.palace-face{width:46px;height:46px;flex:none;position:relative;border-radius:50%;display:grid;place-items:center;isolation:isolate}
+.palace-profile>.palace-face>img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.palace-profile>.palace-face:not(.bs-frame)>img{border:2px solid #e4be68;box-shadow:0 0 0 3px #5a2b76}
+.palace-profile>.palace-face.legend-decorated{margin:8px 6px 2px}
+@media (max-width:380px){.palace-profile>.palace-face{width:42px;height:42px}}
+
+/* ---------- shop: frames by tier, and the gem shelf ---------- */
+.sx-tier-band{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px;padding:10px 14px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff17}
+.sx-tier-band b{font-size:1.05rem}
+.sx-tier-band small{opacity:.75;font-size:.82rem}
+.sx-tier-band.tier-rare{border-color:#4aa3ff55;background:linear-gradient(90deg,#1f5fb033,transparent)}
+.sx-tier-band.tier-rare b{color:#7cc1ff}
+.sx-tier-band.tier-epic{border-color:#b07aff66;background:linear-gradient(90deg,#6a2bd044,transparent)}
+.sx-tier-band.tier-epic b{color:#d0adff}
+.sx-tier-band.tier-legendary{border-color:#f6cf71aa;background:linear-gradient(90deg,#b8862a55,#58233c33 60%,transparent);box-shadow:0 0 22px #f6cf7122 inset}
+.sx-tier-band.tier-legendary b{color:#ffd978;text-shadow:0 0 10px #ffcf5a88}
+.sx-card.tier-legendary[data-type="frame"]{border-color:#f6cf71!important;box-shadow:0 0 0 1px #f6cf7166,0 10px 30px #f6cf7122}
+.sx-card.tier-legendary[data-type="frame"] .sx-tier{background:linear-gradient(90deg,#ffe08a,#f0b81c,#ffe08a);background-size:200% 100%;color:#3a2300;animation:bsTierShine 2.8s linear infinite}
+@keyframes bsTierShine{to{background-position:-200% 0}}
+
+.sx-gems{margin:22px 0 8px;padding:16px;border-radius:22px;background:radial-gradient(120% 140% at 100% 0,#3d2a9a 0,#1c0f4a 55%,#120a33 100%);border:1px solid #8e7bff55;box-shadow:0 14px 34px #0007}
+.sx-gems[hidden]{display:none!important}
+.sx-gems-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sx-gems-head h2{margin:2px 0 4px;font-size:1.35rem}
+.sx-gems-head p{margin:0;opacity:.8;font-size:.86rem;line-height:1.6}
+.sx-gems-have{display:grid;justify-items:center;min-width:76px;padding:8px 10px;border-radius:16px;background:#0006;border:1px solid #9fe8ff55}
+.sx-gems-have b{font-size:1.5rem;color:#bff3ff;line-height:1.1}
+.sx-gems-have small{opacity:.7;font-size:.72rem}
+.sx-gems-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.sx-gem-pack{display:grid;justify-items:center;gap:6px;padding:12px 8px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c;text-align:center}
+.sx-gem-copy{display:grid}
+.sx-gem-copy b{font-size:1rem}
+.sx-gem-copy small{opacity:.7;font-size:.75rem}
+.sx-gem-pack .sx-button{display:inline-flex;align-items:center;gap:6px;justify-content:center;width:100%}
+.sx-gem-art{position:relative;height:42px;width:64px;display:flex;justify-content:center;align-items:flex-end}
+.sx-gem-art i{width:22px;height:26px;margin:0 -5px;clip-path:polygon(50% 100%,0 35%,22% 0,78% 0,100% 35%);background:linear-gradient(160deg,#e9fdff 0,#7ee3ff 30%,#2b8cff 62%,#5b2bd6 100%);filter:drop-shadow(0 3px 6px #39b6ff88);animation:bsGemBob 2.4s ease-in-out infinite}
+.sx-gem-art i:nth-child(2){height:32px;animation-delay:-.6s}.sx-gem-art i:nth-child(3){animation-delay:-1.2s}.sx-gem-art i:nth-child(4){height:30px;animation-delay:-1.8s}
+@keyframes bsGemBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media (max-width:380px){.sx-gems-row{grid-template-columns:1fr}.sx-gem-pack{grid-template-columns:auto 1fr auto;justify-items:start;align-items:center}.sx-gem-pack .sx-button{width:auto}}
+@media (prefers-reduced-motion:reduce){.sx-gem-art i,.sx-card.tier-legendary[data-type="frame"] .sx-tier{animation:none}}

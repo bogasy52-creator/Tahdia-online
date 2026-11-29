@@ -44,6 +44,10 @@ export const TURN_MS = Object.freeze({ room: 60_000, quick: 35_000, away: 9_000 
 export const MAX_STEPS = 60;
 export const BOT_NAMES = Object.freeze(['سلطان', 'نايف', 'بندر', 'مشعل', 'تركي', 'فيصل', 'ريان', 'فهد', 'عبدالله', 'خالد', 'نورة', 'ريم', 'سارة', 'هيا', 'لمى', 'جود', 'منيرة', 'عبير']);
 export const BOT_LEVELS = Object.freeze(['easy', 'medium', 'hard']);
+const BOT_FEMALE = new Set(['نورة', 'ريم', 'سارة', 'هيا', 'لمى', 'جود', 'منيرة', 'عبير']);
+const BOT_BOY_PICTURES = Object.freeze(['h-falcon', 'h-desert', 'h-knight', 'h-samurai', 'h-ninja', 'h-viking', 'h-gladiator', 'h-astronaut', 'h-diver', 'h-racer', 'h-cyber', 'h-robot']);
+const BOT_GIRL_PICTURES = Object.freeze(['g-princess', 'g-fairy', 'g-princess-pink', 'g-fairy-pink', 'g-princess-blue', 'g-fairy-blue', 'g-cat', 'g-fox']);
+const BOT_FRAMES = Object.freeze(['frame-emerald', 'frame-gold', 'frame-neon', 'frame-diamond', 'frame-flame']);
 
 const items = (type) => (Career?.CATALOG || []).filter((item) => item.type === type).map((item) => item.id);
 const DICE = items('dice'), PAWNS = items('pawn'), HEROES = (Career?.HEROES || []).map((hero) => hero.id);
@@ -104,7 +108,10 @@ function makeBot(seat, rng, taken) {
   return {
     id: 'bot:' + seat + ':' + Math.floor(rng() * 1e9).toString(36),
     bot: true, level: pickBotLevel(rng), name, role: 'bot', ready: true, connected: true, disconnectedAt: null,
-    look: cleanLook({ dice: pick(DICE), pawn: rng() < 0.6 ? 'pawn-character' : pick(PAWNS), character: pick(HEROES) }),
+    // 33.22.0: a computer player looks like anyone else at the table: a picture of its own, and now
+    // and then a frame (never a legendary one — those stay a real collector's prize)
+    photo: { kind: 'preset', id: pick(BOT_FEMALE.has(name) ? BOT_GIRL_PICTURES : BOT_BOY_PICTURES) },
+    look: cleanLook({ dice: pick(DICE), pawn: rng() < 0.6 ? 'pawn-character' : pick(PAWNS), character: pick(HEROES), frame: rng() < 0.35 ? pick(BOT_FRAMES) : null }),
   };
 }
 
@@ -214,15 +221,55 @@ export const seatIsBot = (room, seat) => Boolean(room.players[room.order[seat]]?
 function playSnakes(room, seat, roll, power = null) {
   room.state = rollSnakesServer(room.state, seat, unitOf(roll), { power }).state;
 }
-function rollZahra(room, roll) {
+// 33.22.0: a person who has gems may keep a roll that cannot move (`hold`), to re-roll it with a gem
+// or pass it; the room passes it on its own after a few seconds.
+export const HELD_ROLL_MS = 6000;
+export const isHeldRoll = (room) => room?.game === 'zahra' && room.pendingRoll !== null && room.pendingRoll !== undefined && Boolean(room.state) && !getLegalLudoMoves(room.state, room.pendingRoll).length;
+function rollZahra(room, roll, hold = false) {
   const value = roll(), legal = getLegalLudoMoves(room.state, value);
+  if (!legal.length && hold && isLudoVariant(room.variant) && room.rerolledAt !== rerollKey(room)) { room.pendingRoll = value; return value; }
   if (!legal.length) { room.state = passLudoTurn(room.state, value); room.pendingRoll = null; return null; }
   room.pendingRoll = value;
   return value;
 }
 function moveZahra(room, token) {
+  if (isHeldRoll(room)) { passHeldRoll(room); return; }
   room.state = applyLudoMove(room.state, token, room.pendingRoll);
   room.pendingRoll = null;
+}
+function passHeldRoll(room) { room.state = passLudoTurn(room.state, room.pendingRoll); room.pendingRoll = null; }
+
+/** 33.22.0: a gem re-roll in لودو. Only the seat whose turn it is, after its roll and before its move,
+    and once a turn. The caller has already taken the gem from the player's account. */
+export function rerollKey(room) { return room?.state ? (room.startedAt || 0) + ':' + (room.state.rollCount || 0) + ':' + room.state.turn : ''; }
+export function canReroll(room, seat) {
+  if (room?.game !== 'zahra' || room.status !== 'playing' || !room.state || tableOver(room)) return 'match_not_playing';
+  if (seat !== room.state.turn) return 'wrong_turn';
+  if (room.pendingRoll === null || room.pendingRoll === undefined) return 'roll_first';
+  if (room.rerolledAt === rerollKey(room)) return 'reroll_used';
+  return '';
+}
+export function rerollZahra(room, seat, rng, roll = rollWith(rng)) {
+  const why = canReroll(room, seat); if (why) throw new Error(why);
+  const steps = beginSteps(room);
+  room.rerolledAt = rerollKey(room);
+  room.state = { ...room.state, rerolls: (room.state.rerolls || 0) + 1, lastReroll: { player: seat, from: room.pendingRoll } };
+  room.pendingRoll = null;
+  rollZahra(room, roll);
+  recordStep(room, steps);
+  if (room.pendingRoll === null) runBots(room, steps, rng, roll);
+  return steps;
+}
+
+// 33.22.0: a computer player is a fair opponent that plays like a person: the same die as everyone,
+// only what is on the board, and now and then a plain move instead of the very best one.
+const LUDO_SLIP = Object.freeze({ medium: 0.12, hard: 0.04 });
+export function humanLudoMove(state, value, level = 'medium', rng = Math.random) {
+  const best = chooseLudoMove(state, value, level, rng);
+  if (level === 'easy' || best === null) return best;
+  const legal = getLegalLudoMoves(state, value);
+  if (legal.length > 1 && rng() < (LUDO_SLIP[level] ?? 0.12)) { const other = legal.filter((t) => t !== best); return other[Math.floor(rng() * other.length)] ?? best; }
+  return best;
 }
 
 /** One bot turn (Zahra: the roll and the move are two steps). */
@@ -240,7 +287,7 @@ export function botTurn(room, steps, rng, roll = rollWith(rng)) {
   } else if (room.game === 'zahra') {
     const value = room.pendingRoll ?? rollZahra(room, roll);
     recordStep(room, steps);
-    if (value !== null) { moveZahra(room, chooseLudoMove(room.state, value, level, rng)); recordStep(room, steps); }
+    if (value !== null) { moveZahra(room, humanLudoMove(room.state, value, level, rng)); recordStep(room, steps); }
   } else if (room.game === 'jackaroo') {
     const move = chooseJackarooMove(s, level, rng) || firstJackarooMove(s, seat);
     if (!move) return false;
@@ -328,8 +375,9 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
     }
     playSnakes(room, seat, roll, power);
   } else if (room.game === 'zahra') {
-    if (msg.type === 'roll') { if (room.pendingRoll !== null) throw new Error('move_first'); rollZahra(room, roll); }
-    else if (msg.type === 'ludo_move') { if (room.pendingRoll === null) throw new Error('roll_first'); moveZahra(room, Number(msg.token)); }
+    if (msg.type === 'roll') { if (room.pendingRoll !== null) throw new Error('move_first'); rollZahra(room, roll, msg.keep === true); }
+    else if (msg.type === 'ludo_pass') { if (!isHeldRoll(room)) throw new Error('invalid_action'); passHeldRoll(room); }
+    else if (msg.type === 'ludo_move') { if (room.pendingRoll === null) throw new Error('roll_first'); if (isHeldRoll(room)) throw new Error('invalid_action'); moveZahra(room, Number(msg.token)); }
     else throw new Error('invalid_action');
   } else if (room.game === 'jewels') {
     if (msg.type === 'jewels_swap') room.state = playJewelsSwap(room.state, seat, Number(msg.a), Number(msg.b));
@@ -398,6 +446,7 @@ export function timeoutMove(room, rng, roll = rollWith(rng), now=Date.now()) {
     else playSnakes(room,seat,roll,null);recordStep(room,steps);
   }
   else if (room.game === 'zahra') {
+    if (isHeldRoll(room)) { passHeldRoll(room); recordStep(room, steps); runBots(room, steps, rng, roll); return steps; }
     const value = room.pendingRoll ?? rollZahra(room, roll);
     recordStep(room, steps);
     if (value !== null) { moveZahra(room, chooseLudoMove(room.state, value, 'medium', rng)); recordStep(room, steps); }
