@@ -148,7 +148,7 @@ function drawBoard(k, active) {
     yard.append(el('rect', { x: mid.x - 84, y: mid.y - 80, width: 168, height: 170, rx: 34, fill: 'none', stroke: '#ffe8a3', 'stroke-width': 7, opacity: .25 }));
     yard.append(el('rect', { x: mid.x - 84, y: mid.y - 80, width: 168, height: 170, rx: 34, fill: DEEP[corner], 'fill-opacity': .3, stroke: 'url(#' + ID + 'gold)', 'stroke-width': 3 }));
     crown(yard, mid.x, mid.y - 84, .95);
-    laurel(yard, mid.x - 98, mid.y + 6, 1, false); laurel(yard, mid.x + 98, mid.y + 6, 1, true);
+    // 33.23.0: no laurel branches on the sides of the yards (they cluttered each colour's home)
     for (const [sy, sx] of YARD_SPOTS) {
       const s = P({ x: ox + sx, y: oy + sy });
       yard.append(el('ellipse', { cx: s.x, cy: s.y + 15.5, rx: 20, ry: 7.5, fill: DEEP[corner], 'fill-opacity': .45, stroke: '#ffd667', 'stroke-width': 2.2 }));
@@ -190,7 +190,7 @@ function drawSix(P,active,viewer){
   if(on)plate.append(el('rect',{x:-43,y:-43,width:86,height:86,rx:18,fill:'none',stroke:'#fff2b0','stroke-width':4,class:'lw-yard-glow'}));
   plate.append(el('rect',{x:-40,y:-40,width:80,height:80,rx:16,fill:'url(#'+ID+'y'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':2.6}));
   plate.append(el('rect',{x:-39,y:-39,width:78,height:78,rx:15,fill:'url(#'+ID+'lattice)'}));
-  plate.append(el('rect',{x:-31,y:-31,width:62,height:62,rx:14,fill:DEEP[seat],'fill-opacity':.3,stroke:'url(#'+ID+'gold)','stroke-width':1.8}));crown(plate,0,-34,.38);laurel(plate,-35,0,.32,false);laurel(plate,35,0,.32,true);g.append(plate);
+  plate.append(el('rect',{x:-31,y:-31,width:62,height:62,rx:14,fill:DEEP[seat],'fill-opacity':.3,stroke:'url(#'+ID+'gold)','stroke-width':1.8}));crown(plate,0,-34,.38);g.append(plate);
   for(const slot of yard.slots){const q=P(slot);g.append(el('ellipse',{cx:q.x,cy:q.y+10,rx:11.5,ry:4.4,fill:DEEP[seat],'fill-opacity':.45,stroke:'#ffd667','stroke-width':1.4}));}});
  SIX_LANES.forEach((lane,seat)=>{const a=sixAngle(seat),left=P({x:300+Math.cos(a-.5)*64,y:300+Math.sin(a-.5)*64}),right=P({x:300+Math.cos(a+.5)*64,y:300+Math.sin(a+.5)*64});g.append(el('polygon',{points:`300,300 ${left.x},${left.y} ${right.x},${right.y}`,fill:'url(#'+ID+'c'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':1.5,'stroke-linejoin':'round','data-finish':seat}));});
  // A continuous bed joins all 78 steps, including the six bends between arms.
@@ -306,6 +306,19 @@ export function renderLudoBoard(host, state, options = {}) {
       node.append(hit);
     }
     layer.append(node); nodes.push({ node, ...s });
+  }
+  // 33.23.0: where each movable pawn would land — a glowing ring on the square (tap it to move that pawn)
+  for (const t of options.targets || []) {
+    if (!legal.has(t.token) || !Number.isFinite(t.progress)) continue;
+    const spot = ludoSpot(state, options.active, t.token, t.progress), at = P(spot), r = six ? 11 : 17;
+    const mark = el('g', { class: 'ludo-target', 'data-target': t.token, transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})` });
+    mark.append(el('circle', { r, class: 'ludo-target-ring', fill: 'none', stroke: '#fff', 'stroke-width': 2.5, 'stroke-dasharray': six ? '4 3' : '6 4' }));
+    mark.append(el('circle', { r: r * .38, class: 'ludo-target-dot', fill: '#fff', 'fill-opacity': .85 }));
+    if (t.capture) mark.append(el('text', { y: -r - 3, 'text-anchor': 'middle', 'font-size': six ? 11 : 16, 'pointer-events': 'none' }, [document.createTextNode('⚔️')]));
+    const hit = el('circle', { r: r + 6, fill: 'transparent', class: 'ludo-hit', role: 'button', tabindex: 0, 'aria-label': `حرّك الحجر ${t.token + 1} لهنا` });
+    hit.addEventListener('click', (e) => { e.stopPropagation(); options.onPick?.(t.token); });
+    mark.append(hit);
+    layer.insertBefore(mark, layer.firstChild);
   }
   // a gold count on each colour's pile in the middle (×2, ×3, ×4)
   const home = new Map();

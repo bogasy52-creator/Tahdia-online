@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createDOM} from './dom-harness.mjs';
 
 test('changing a table preserves the live board and score, saves per game, and returns focus',async()=>{
-  for(const page of ['jewels','memory','puzzle','logic','dice','blocks']){
+  for(const page of ['jewels','memory','puzzle','logic','dice']){ // 33.23.0: «رص البلوكات» is gone
     const h=await createDOM(page+'.html');
     const board=h.doc.getElementById(page==='blocks'?'bkBoard':page==='jewels'?'jwWrap':'arena')||h.doc.getElementById('game');
     const score=h.doc.getElementById(page==='blocks'?'bkScore':page==='jewels'?'jwMovesText':'score');

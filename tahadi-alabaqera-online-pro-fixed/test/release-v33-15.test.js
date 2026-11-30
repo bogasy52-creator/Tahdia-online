@@ -14,46 +14,18 @@ import { createDOM, MiniElement } from './dom-harness.mjs';
 
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
-test('رص البلوكات: the page, its bundle, the art and the rules', async () => {
-  const html = await read('public/blocks.html'), js = await read('public/assets/js/blocks-v33-15.js');
-  assert.match(html, /<title>رص البلوكات — لعبة العباقرة<\/title>/);
-  for (const id of ['bkPlay', 'bkBoard', 'bkTray', 'bkSwap', 'bkBomb', 'bkScore', 'bkBest', 'bkResult', 'bkAgain']) assert.match(html, new RegExp('id="' + id + '"'), id);
-  assert.match(html, /data-bk-mode="classic"/); assert.match(html, /data-bk-mode="timed"/);
-  assert.match(html, /href="\/party\?game=blocks"/);
-  assert.doesNotMatch(html + js, /بوت|كمبيوتر/);
-  assert.match(js, /link\.report\(\{ progress/);
-  assert.match(js, /prefers-reduced-motion/);
-  assert.match(js, /pointerdown/);
-  const svg = await read('public/assets/brand/blocks-cover-v33-15.svg');
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.doesNotMatch(svg, /<script|<image|href="http/);
+// 33.23.0: «رص البلوكات» is gone from everything: its old address leads to «احتكار», and the
+// rooms no longer list it (the bridge stays gone too).
+test('رص البلوكات is retired: the old page sends players to احتكار', async () => {
+  const html = await read('public/blocks.html');
+  assert.match(html, /location\.replace\('\/monopoly'/);
+  assert.match(html, /<meta http-equiv="refresh" content="0;url=\/monopoly">/);
 });
 
-test('رص البلوكات plays: a board of 64, three pieces, every piece inside 5×5', async () => {
-  const h = await createDOM('blocks.html');
-  await h.runFile('assets/js/blocks-v33-15.js');
-  const B = h.context.BS_BLOCKS;
-  assert.ok(B.SHAPES.length >= 30, 'rotations of every base piece');
-  for (const s of B.SHAPES) { assert.ok(s.every(([r, c]) => r >= 0 && c >= 0 && r < 5 && c < 5)); assert.equal(new Set(s.map(String)).size, s.length); }
-  assert.deepEqual(Object.keys(B.MODES), ['classic', 'timed']);
-  const grid = Array.from({ length: 8 }, () => Array(8).fill(null));
-  assert.equal(B.fits(grid, [[0, 0], [0, 1]], 7, 6), true);
-  assert.equal(B.fits(grid, [[0, 0], [0, 1]], 7, 7), false, 'off the edge');
-  grid[3][3] = 1; assert.equal(B.fits(grid, [[0, 0]], 3, 3), false, 'a taken square');
-  h.doc.getElementById('bkPlay').click();
-  assert.equal(h.doc.getElementById('bkBoard').children.length, 64);
-  assert.equal(h.doc.getElementById('bkTray').children.length, 3);
-  assert.equal(h.doc.getElementById('bkIntro').hidden, true);
-});
-
-test('الغرف: everyone plays the same pieces on the clock; the bridge is gone from the rooms', () => {
-  assert.ok(partyGame('blocks')); assert.ok(PARTY_MODES.blocks?.length);
-  assert.equal(LOCAL_GAMES.blocks, '/blocks'); assert.equal(LOCAL_GAMES.bridge, undefined);
-  assert.equal(partyGame('bridge'), null); assert.equal(PARTY_GAMES.some((g) => g.id === 'bridge'), false);
-  const room = createParty({ code: '123456', hostKey: 'x'.repeat(40), capacity: 4, playlist: ['blocks'], now: 1000 });
-  for (let i = 0; i < 3; i++) addPartyPlayer(room, { name: 'P' + i, now: 1000 + i });
-  room.roster = [...room.order]; startPartyRound(room, 2000, 42);
-  assert.equal(room.round.local.page, '/blocks'); assert.equal(room.round.local.seed, 42);
+test('الغرف: neither the blocks nor the bridge is in the rooms any more', () => {
+  assert.equal(partyGame('blocks'), null); assert.equal(PARTY_MODES.blocks, undefined);
+  assert.equal(LOCAL_GAMES.blocks, undefined); assert.equal(LOCAL_GAMES.bridge, undefined);
+  assert.equal(partyGame('bridge'), null); assert.equal(PARTY_GAMES.some((g) => g.id === 'bridge' || g.id === 'blocks'), false);
 });
 
 test('the colour bluff and vault are retired, and old addresses lead somewhere new', async () => {
@@ -62,7 +34,7 @@ test('the colour bluff and vault are retired, and old addresses lead somewhere n
   assert.doesNotMatch(pegs, /colorbluff/);
   assert.doesNotMatch(modes, /bluff|vault/);
   assert.equal(PARTY_MODES.pegs.some((m) => ['bluff', 'vault'].includes(m.id)), false);
-  assert.match(worker, /const MOVED_PAGES=Object\.freeze\(\{'\/bridge':'\/blocks','\/colorbluff':'\/pegs','\/zahra':'\/ludo','\/crowd':'\/tanks','\/v5':'\/','\/reaction-classic':'\/reaction','\/local':'\/online'\}\);/);
+  assert.match(worker, /const MOVED_PAGES=Object\.freeze\(\{'\/bridge':'\/monopoly','\/blocks':'\/monopoly','\/colorbluff':'\/pegs','\/zahra':'\/ludo','\/crowd':'\/tanks','\/v5':'\/','\/reaction-classic':'\/reaction','\/local':'\/online'\}\);/);
   assert.match(worker, /to\.search=url\.search;return Response\.redirect\(to\.href,302\)/);
   assert.match(await read('public/assets/js/pegs/main.js'), /function openColorRoom\(\)\{ return false; \}/);
 });

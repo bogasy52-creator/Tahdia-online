@@ -9,7 +9,7 @@ let packageRevision=null;try{packageRevision=JSON.parse(await readFile(new URL('
 const check=process.argv.includes('--check');let count=0;
 const requested=process.argv.find(arg=>arg.startsWith('--pages='));
 const selection=requested?requested.slice('--pages='.length).split(','):null;
-const pages=(await readdir(root)).filter(name=>name.endsWith('.html')&&!['offline.html','accuracy.html'].includes(name));
+const pages=(await readdir(root)).filter(name=>name.endsWith('.html')&&!['offline.html','accuracy.html','blocks.html'].includes(name));
 if(selection&&(!selection.length||selection.some(page=>!pages.includes(page))||new Set(selection).size!==selection.length))throw Error('Invalid CSS page selection.');
 for(const page of pages.filter(page=>!selection||selection.includes(page))){
  const pagePath=path.join(root,page),originalHtml=await readFile(pagePath,'utf8'),html=page==='index.html'&&packageRevision?originalHtml.replace(/الإصدار [0-9.]+/,'الإصدار '+packageRevision):originalHtml;
@@ -18,6 +18,7 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
  for(const file of ['assets/css/premium-refinements-v33-9-11.css','assets/css/game-quality-v33-9-12.css','assets/css/uno-pro-v33-9-12.css','assets/css/jewels-studio-v33-10.css','assets/css/zahra-studio-v33-10.css','assets/css/cue-controls-v33-10-3.css','assets/css/jackaroo-v33-10-4.css','assets/css/tanks-v33-10-4.css','assets/css/ludo-v33-10-5.css','assets/css/jewels-mm-v33-10-5.css','assets/css/party-v33-10-6.css','assets/css/home-v33-10-3.css','assets/css/pegs-v33-11.css','assets/css/home-v33-11.css','assets/css/party-v33-11-2.css','assets/css/six-tables-v33-11-3.css','assets/css/signature-v33-11-4.css'])finalStyles.add(file);
  for(const f of ['palace-lobby-v33-11-6.css','palace-lobby-v33-11-7.css','palace-lobby-v33-11-8.css','home-motion-v33-12.css','instant-play-v33-12.css','rooms-v33-13.css','ludo-world-v33-13.css','blocks-v33-15.css','block-skins-v33-17.css','shop-royal-v33-17.css','tower-v33-18.css','ludo-viewport-v33-11-8.css','ludo-polish-v33-11-6.css','wallet-v33-11-6.css','pool-club-v33-11-6.css'])finalStyles.add('assets/css/'+f);
  finalStyles.add('assets/css/color-tables-v33-14.css');
+ finalStyles.add('assets/css/home-v33-23.css');
  for(const file of ['table-studio-v33-16.css','game-craft-v33-16.css'])finalStyles.add('assets/css/'+file);
  const files=[...new Set([...sources[page].filter(x=>!finalStyles.has(x)),'assets/css/design-system.css',...sources[page].filter(x=>finalStyles.has(x))])];
  const chunks=await Promise.all(files.map(async file=>'/* '+file+' */\n'+await readFile(path.join(root,file),'utf8'))),small=['index.html','sudoku.html','journey.html'].includes(page);

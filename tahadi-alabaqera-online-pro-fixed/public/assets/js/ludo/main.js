@@ -2,9 +2,9 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.19.0';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.23.0';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.11.4';
-import { getLegalLudoMoves, ludoGeometry } from '../engines/ludo-engine.js?v=33.11.4';
+import { getLegalLudoMoves, ludoGeometry, applyLudoMove } from '../engines/ludo-engine.js?v=33.11.4';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
 import { ludoSound } from './sound-v33-13.js?v=33.13.0';
 
@@ -68,11 +68,32 @@ function renderPlates() {
   }
 }
 
+/* ---------- 33.23.0: landing preview and the single-move shortcut ---------- */
+function landing(token) {
+  try {
+    const seat = state.turn, next = applyLudoMove(state, token, currentRoll);
+    const before = state.players.reduce((n, p, i) => n + (i === seat ? 0 : p.tokens.filter((t) => t >= 0).length), 0);
+    const after = next.players.reduce((n, p, i) => n + (i === seat ? 0 : p.tokens.filter((t) => t >= 0).length), 0);
+    return { token, progress: next.players[seat].tokens[token], capture: after < before };
+  } catch { return null; }
+}
+let autoTimer = 0;
+function autoMove() {
+  clearTimeout(autoTimer);
+  if (!state || busy || !canAct() || currentRoll === null || state.winner !== null) return;
+  const legal = getLegalLudoMoves(state, currentRoll);
+  if (legal.length !== 1) return;
+  const key = (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll;
+  autoTimer = setTimeout(() => { if (canAct() && !busy && currentRoll !== null && (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll === key) moveToken(legal[0]); }, rerollAvailable() ? 2400 : 900); // with a gem in reach you get longer to choose a re-roll
+}
+
 /* ---------- the board ---------- */
 function renderBoard(move = null) {
   const legal = canAct() && !busy && currentRoll ? getLegalLudoMoves(state, currentRoll) : [];
+  // 33.23.0: show where each movable pawn lands (and whether it takes someone there)
+  const targets = move ? [] : legal.map((token) => landing(token)).filter(Boolean);
   motion = renderLudoBoard($('#board'), state, {
-    viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move,
+    viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move, targets,
     onPick: (token) => moveToken(token),
     onStep: (n) => ludoSound.step(n),
   });
@@ -96,6 +117,7 @@ function render(move = null) {
     if (value) window.BS_DICE?.set(diceOf(currentRoll ? state.turn : seat), value);
   }
   paintReroll();
+  autoMove();
   document.body.classList.toggle('ludo-quick', state.quick === true);
   document.body.classList.toggle('ludo-my-turn', canAct());
   $('#ludoQuickTag').hidden = state.quick !== true;

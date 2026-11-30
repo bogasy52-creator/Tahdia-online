@@ -713,6 +713,12 @@ html body#ludoPage.ludo-page #game .ludo-reroll.is-empty{filter:saturate(.35) br
   html body#ludoPage.ludo-page #game .ludo-plate.is-turn .lp-card,html body#ludoPage.ludo-page #game .ludo-reroll{animation:none}
 }
 
+/* 33.23.0: where a pawn would land — a breathing ring, a sword where it takes someone */
+.ludo-page .ludo-target{animation:ludo23Target 1.1s ease-in-out infinite}
+.ludo-page .ludo-target-ring{filter:drop-shadow(0 0 4px #fff)}
+@keyframes ludo23Target{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ludo-page .ludo-target{animation:none;opacity:.85}}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

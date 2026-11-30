@@ -47,7 +47,7 @@ export const LINK_ONLY = Object.freeze(new Set(['zahra','ludo', 'billiards', 'ca
 // room: every player gets the same board (one seed for all) and each page sends its
 // result back to the room as it plays.
 // 33.12.0: جسر الألوان and عشر ثواني are played the same way, everyone on the same seed
-export const LOCAL_GAMES = Object.freeze({ memory: '/memory', logic: '/logic', puzzle: '/puzzle', jewels: '/journey', blocks: '/blocks' });
+export const LOCAL_GAMES = Object.freeze({ memory: '/memory', logic: '/logic', puzzle: '/puzzle', jewels: '/journey' });
 export function localGame(game) { return LOCAL_GAMES[game] || null; }
 
 // 33.10.6: الزهرة made way for لودو; a round that still names it is played as لودو

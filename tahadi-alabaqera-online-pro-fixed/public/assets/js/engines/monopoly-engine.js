@@ -418,6 +418,42 @@ export function ranking(s) {
     .sort((a, b) => a.out - b.out || b.worth - a.worth);
 }
 
+/* ---------- 33.23.0: trades between players ---------- */
+// offer = { from, to, give: { lots: [], cash }, take: { lots: [], cash } } — lots without buildings only
+export function tradeProblem(s, offer) {
+  const { from, to } = offer || {}, give = offer?.give || {}, take = offer?.take || {};
+  if (!s.players[from] || !s.players[to] || from === to || s.players[to].bankrupt || s.players[from].bankrupt) return 'bad_players';
+  const lots = (list, owner) => (list || []).every((sq) => s.owners[sq] === owner && !(BOARD[sq].group && groupSquares(BOARD[sq].group).some((x) => housesOf(s, x) > 0)));
+  if (!lots(give.lots, from) || !lots(take.lots, to)) return 'bad_lots';
+  const gc = Math.floor(Number(give.cash) || 0), tc = Math.floor(Number(take.cash) || 0);
+  if (gc < 0 || tc < 0 || gc > s.players[from].cash || tc > s.players[to].cash) return 'bad_cash';
+  if (!(give.lots || []).length && !(take.lots || []).length) return 'empty';
+  return '';
+}
+export function trade(s, offer) {
+  const why = tradeProblem(s, offer); if (why) throw new Error(why);
+  const { from, to, give, take } = offer, gc = Math.floor(Number(give.cash) || 0), tc = Math.floor(Number(take.cash) || 0);
+  for (const sq of give.lots || []) s.owners[sq] = to;
+  for (const sq of take.lots || []) s.owners[sq] = from;
+  s.players[from].cash += tc - gc; s.players[to].cash += gc - tc;
+  emit(s, 'trade', { from, to, give: { lots: [...(give.lots || [])], cash: gc }, take: { lots: [...(take.lots || [])], cash: tc } });
+  return s;
+}
+/** How a computer player weighs an offer made to it: what it gets against what it gives up. */
+export function tradeValue(s, offer) {
+  const { from, to } = offer, value = (sq, who) => groupValue(s, who, sq) * (s.mortgaged[sq] ? 0.5 : 1);
+  let gain = Math.floor(Number(offer.give.cash) || 0) - Math.floor(Number(offer.take.cash) || 0);
+  for (const sq of offer.give.lots || []) gain += value(sq, to);
+  const after = { ...s.owners };
+  for (const sq of offer.give.lots || []) after[sq] = to;
+  for (const sq of offer.take.lots || []) { after[sq] = from; gain -= value(sq, to); }
+  // handing the other side a full colour set costs far more than the lots themselves
+  const groups = new Set((offer.take.lots || []).map((sq) => BOARD[sq].group).filter(Boolean));
+  for (const g of groups) if (groupSquares(g).every((x) => after[x] === from)) gain -= groupSquares(g).reduce((n, x) => n + BOARD[x].price, 0);
+  return Math.round(gain);
+}
+export function botAcceptsTrade(s, offer) { return !tradeProblem(s, offer) && s.players[offer.to].bot && tradeValue(s, offer) >= 25; }
+
 /* ---------- computer players: fair, using only what is on the table ---------- */
 const RESERVE = { easy: 60, medium: 150, hard: 220 };
 function groupValue(s, i, sq) {

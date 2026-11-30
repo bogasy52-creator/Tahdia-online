@@ -105,7 +105,8 @@ try {
     assert.equal(final.players.filter(p=>p.place===1).length,1);
     console.log('Ten: live friends room, room-code resolution, invitation, reconnect, and the result shared by both players');
   }
-  for(const game of ['blocks']){
+  // 33.23.0: «رص البلوكات» left the rooms; no page-only party game remains to check here
+  for(const game of []){
     const party=await api('/api/party/rooms',{capacity:4,playlist:[{game}]},a);
     assert.ok(party.data.code,JSON.stringify(party));
     const sent=await api('/api/social/invites',{username:'towercharlie',game:'party',roomCode:party.data.code},a);

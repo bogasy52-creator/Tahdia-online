@@ -12,11 +12,11 @@ function registry() { const values = new Map(); return new PresenceRegistry({ st
 test('the home offers a prominent Ludo table, other live games, room entry and the complete library', async () => {
  const home=await read('public/index.html');
  for(const marker of ['home-palace','palace-ludo','palace-jewels','palace-pool','palace-room-actions','id="homeJoinOpen"','id="games"','data-career-coins','data-career-xp','data-open-profile','data-invite-list'])assert.ok(home.includes(marker),marker);
- const cards=[...home.matchAll(/class="palace-game [^"]+" href="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(cards,['/ludo','/jewels','/billiards']);
+ const cards=[...home.matchAll(/class="palace-game [^"]+" href="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(cards,['/ludo','/monopoly','/billiards','/jewels','/baloot','/jackaroo']); // 33.23.0: a swipeable showcase
  for(const href of ['/party','/tournament','/jackaroo','/social'])assert.ok(home.includes('href="'+href+'"'));
  assert.ok(home.indexOf('palace-room-actions')<home.indexOf('id="games"'));
  assert.doesNotMatch(home,/1,250,000|8,430|Lv\. 56/);
- const bundles=JSON.parse(await read('scripts/style-bundles.json'));assert.equal(bundles['index.html'].at(-1),'assets/css/home-motion-v33-12.css');assert.equal(bundles['index.html'].at(-2),'assets/css/palace-lobby-v33-11-8.css');
+ const bundles=JSON.parse(await read('scripts/style-bundles.json'));assert.equal(bundles['index.html'].at(-1),'assets/css/home-v33-23.css');assert.equal(bundles['index.html'].at(-2),'assets/css/home-motion-v33-12.css');assert.equal(bundles['index.html'].at(-3),'assets/css/palace-lobby-v33-11-8.css');
  const css=await read('public/assets/css/palace-lobby-v33-11-8.css');assert.match(css,/prefers-reduced-motion/);assert.match(css,/max-width:350px/);
 });
 

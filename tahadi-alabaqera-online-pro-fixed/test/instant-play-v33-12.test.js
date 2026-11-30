@@ -84,8 +84,7 @@ test('الغرف opens with only the game it was asked for', async () => {
 
 test('the newer games: their pages, art and rules (33.15: «رص البلوكات» took the bridge\'s place)', async () => {
   const bundles = JSON.parse(await read('scripts/style-bundles.json'));
-  assert.deepEqual(bundles['blocks.html'], ['assets/css/instant-play-v33-12.css', 'assets/css/new-games-v33-12.css', 'assets/css/blocks-v33-15.css', 'assets/css/block-skins-v33-17.css', 'assets/css/game-interaction-v34.css', 'assets/css/table-studio-v33-16.css', 'assets/css/game-craft-v33-16.css']);
-  for (const [page, script, cover] of [['blocks', 'blocks-v33-15.js', 'blocks-cover-v33-15.svg'], ['ten', 'ten-v33-12.js', 'ten-cover-v33-12.svg']]) {
+  for (const [page, script, cover] of [['ten', 'ten-v33-12.js', 'ten-cover-v33-12.svg']]) { // 33.23.0: «رص البلوكات» is retired
     const html = await read('public/' + page + '.html');
     assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">/);
     assert.match(html, /assets\/js\/party-link-v32\.js/);
@@ -111,7 +110,7 @@ test('the newer games: their pages, art and rules (33.15: «رص البلوكا�
 test('a group room plays the new games on their own pages, the same seed for everyone', () => {
   // 33.21.0: «عشر ثواني» left this list: the group room now seats everyone at one live table
   assert.ok(partyGame('ten')); assert.equal(localGame('ten'), null); assert.equal(LOCAL_GAMES.ten, undefined);
-  for (const id of ['blocks']) {
+  for (const id of []) { // 33.23.0: «رص البلوكات» was the last page-only room game
     assert.ok(partyGame(id), id);
     assert.ok(PARTY_MODES[id]?.length, id);
     assert.equal(localGame(id), '/' + id);

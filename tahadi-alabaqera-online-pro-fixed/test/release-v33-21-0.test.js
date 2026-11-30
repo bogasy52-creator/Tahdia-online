@@ -138,7 +138,7 @@ test('codes, invites and the page', async () => {
   assert.ok(html.indexOf('social-client.js') < html.indexOf('ten-v33-12.js'));
   assert.match(js, /bs-ten-v1/); assert.match(js, /openInvitePicker\(\{ game: 'ten'/);
   const instant = await read('public/assets/js/instant-play-v33-12.js'); assert.match(instant, /key === 'ten' \? loc\.pathname \+ '\?play=room'/); assert.match(instant, /start: '#tsPlay', running: 'body\.ts-running', online: true \}/);
-  const engine = await read('src/party/party-engine.js'); assert.match(engine, /const PAGE_ONLY=new Set\(\['blocks'\]\)/);
+  const engine = await read('src/party/party-engine.js'); assert.match(engine, /const PAGE_ONLY=new Set\(\[\]\)/); // 33.23.0: «رص البلوكات» left the rooms
 });
 
 // 33.21.0: the owner (BoSraG) can set a new password for any account

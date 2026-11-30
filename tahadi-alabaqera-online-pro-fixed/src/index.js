@@ -50,7 +50,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.22.0';
+const RELEASE='33.23.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -301,7 +301,7 @@ function speedBonus(deadline, answeredAt) {
   return Math.min(50, Math.max(0, Math.round(remain / 1000 * 2)));
 }
 
-const MOVED_PAGES=Object.freeze({'/bridge':'/blocks','/colorbluff':'/pegs','/zahra':'/ludo','/crowd':'/tanks','/v5':'/','/reaction-classic':'/reaction','/local':'/online'});
+const MOVED_PAGES=Object.freeze({'/bridge':'/monopoly','/blocks':'/monopoly','/colorbluff':'/pegs','/zahra':'/ludo','/crowd':'/tanks','/v5':'/','/reaction-classic':'/reaction','/local':'/online'});
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

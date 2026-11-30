@@ -46,3 +46,9 @@ html body#ludoPage.ludo-page #game .ludo-reroll.is-empty{filter:saturate(.35) br
 @media (prefers-reduced-motion:reduce){
   html body#ludoPage.ludo-page #game .ludo-plate.is-turn .lp-card,html body#ludoPage.ludo-page #game .ludo-reroll{animation:none}
 }
+
+/* 33.23.0: where a pawn would land — a breathing ring, a sword where it takes someone */
+.ludo-page .ludo-target{animation:ludo23Target 1.1s ease-in-out infinite}
+.ludo-page .ludo-target-ring{filter:drop-shadow(0 0 4px #fff)}
+@keyframes ludo23Target{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ludo-page .ludo-target{animation:none;opacity:.85}}
