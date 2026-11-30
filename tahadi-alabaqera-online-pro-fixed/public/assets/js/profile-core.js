@@ -270,7 +270,9 @@
   // 33.22.0: the six legendary frames are the dearest pieces in the shop: a prize for real collectors
   const LEGEND_FRAME_PRICES=Object.freeze({'frame-tide':7000,'frame-sakura':8500,'frame-eclipse':10000,'frame-arabesque':12500,'frame-forge':15000,'frame-astral':20000});
   const SIGNATURE_PRICED=SIGNATURE_COLLECTION.map(item=>LEGEND_FRAME_PRICES[item.id]?Object.freeze({...item,price:LEGEND_FRAME_PRICES[item.id],tier:'legendary',rarity:'legendary'}):item);
-  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED]);
+  // 33.24.0: the owner's own frame. source:'owner' means it is never sold, never gifted and the server strips it from every other account
+  const OWNER_FRAME=Object.freeze({"id": "frame-sovereign", "type": "frame", "name": "عرش المدير", "subtitle": "إطار حصري لحساب المدير فقط — لا يُباع", "description": "إطار المدير الموثّق: تاج ملكي بزمرد وياقوت، جناحان من ذهب، حلقتان تدوران، ودخول «موكب المدير» وفوز «تتويج العرش» مع احتفال كامل. لا يُشترى ولا يُهدى، ويظهر فقط لحساب المدير.", "price": 0, "color": "#ffd86b", "design": "sovereign", "collection": "legend-frames-33-11-5", "rarity": "legendary", "tier": "legendary", "source": "owner", "features": ["تاج وجناحان وحلقات تدور", "الاسم بخط ملكي ذهبي", "دخول: موكب المدير", "فوز: تتويج العرش", "احتفال ألعاب نارية ومطر ذهب", "حصري للمدير — لا يُباع"], "sound": "legend-sovereign-entry", "retired": false, "entryEffect": "sovereign", "winEffect": "sovereign", "nameFont": "royal"});
+  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME]);
   // 33.22.0: frames shelved by tier, cheapest first inside each tier
   const FRAME_TIERS=Object.freeze(['common','rare','epic','legendary']);
   const FRAME_ORDER=Object.freeze(CATALOG.filter(i=>i.type==='frame').sort((a,b)=>FRAME_TIERS.indexOf(a.tier||a.rarity)-FRAME_TIERS.indexOf(b.tier||b.rarity)||a.price-b.price).map(i=>i.id));
@@ -278,6 +280,9 @@
   // frames, carrom strikers and billiards cues came in.
   // What the 31.0.0 storefront shows: every design with its own look, no
   // retired pieces and no second copy of an identical shape or material.
+  // 33.24.0: the shelves were tidied: look-alike dice, a second «يا ساتر», a second tomato, a second grinning devil
+  // and the six plain «✦» phrases left the shop. Whoever owns them keeps them in «خزانتي».
+  const OFF_SHELF=Object.freeze(['dice-porcelain','dice-smoke','dice-milled','phrase-club-1','phrase-club-2','phrase-club-3','phrase-club-4','phrase-club-5','phrase-club-6','phrase-shock','move-tomato','emote-devil']);
   const STOREFRONT=Object.freeze([
     ...SIGNATURE_COLLECTION.filter(i=>i.type!=='frame').map(i=>i.id),
     ...FRAME_ORDER,
@@ -297,7 +302,7 @@
     'trail-pencil','trail-ripple','trail-comet','trail-meteor','trail-echo','trail-plasma',
     'victory-studio','victory-aurora','victory-nova','victory-bloom','victory-royal','victory-orbit',
     'title-player','title-tactician','title-virtuoso','title-legend','title-starfinder','title-pathmaster','title-manager'
-  ]);
+  ].filter(id=>!OFF_SHELF.includes(id)));
   const isReaction=item=>Boolean(item)&&REACTION_TYPES.includes(item.type);
   const reactionOf=value=>{const id=LEGACY_REACTIONS[value]||value;return REACTIONS.find(item=>item.id===id)||null;};
   const SLOTS=['character','pawn','dice','board','table','jboard','deck','snake','trail','victory','title','stage','frame','striker','cue','ludoset','blockset'];

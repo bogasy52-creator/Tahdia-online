@@ -1,0 +1,49 @@
+/* 33.24.0 — entrances with presence, the owner's procession and the win fireworks */
+.legend-scene{--lfx-life:1.8s;animation:legendSceneIn .3s ease-out,legendSceneOut .35s ease-in calc(var(--lfx-life) - .35s) both!important}
+.legend-scene[data-pose=win]{--lfx-life:2.6s}
+.legend-scene-veil{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--legend-bed) 55%,transparent),#03060ecc 70%);animation:lfxVeil var(--lfx-life,1.8s) ease both}
+.legend-scene.is-preview .legend-scene-veil{display:none}
+.legend-scene-sweep{position:absolute;inset:-20% -60%;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--legend-edge) 40%,#fff0) 49%,#fff9 50%,color-mix(in srgb,var(--legend-edge) 40%,#fff0) 51%,transparent 58%);mix-blend-mode:screen;transform:translateX(-60%);animation:lfxSweep 1.1s .25s cubic-bezier(.3,.6,.2,1) both}
+.legend-scene-wave{position:absolute;left:50%;top:42%;width:120px;height:120px;border-radius:50%;border:3px solid var(--legend-edge);transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:0;box-shadow:0 0 30px var(--legend-edge),inset 0 0 20px var(--legend-edge);animation:lfxWave 1.2s .1s ease-out both}
+.legend-scene-wave.is-late{animation-delay:.45s;border-width:2px}
+.legend-scene-stage{animation:lfxStage .6s cubic-bezier(.2,1.4,.4,1) both}
+.legend-scene .legend-scene-avatar{width:118px;height:118px;margin-top:30px;box-shadow:0 0 0 3px #0008,0 0 40px color-mix(in srgb,var(--legend-edge) 70%,transparent);animation:lfxAvatar .7s .1s cubic-bezier(.2,1.5,.4,1) both}
+.legend-scene .legend-scene-avatar .legend-ornament{inset:-62% -62% -64%}
+.legend-scene-name{margin-top:84px;font-family:"Aref Ruqaa","Amiri",Tajawal,serif;font-weight:700;letter-spacing:.5px;background:linear-gradient(180deg,#fffbe6,var(--legend-edge) 55%,color-mix(in srgb,var(--legend-edge) 55%,#3a2000));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #0009) drop-shadow(0 0 14px color-mix(in srgb,var(--legend-edge) 55%,transparent));clip-path:inset(0 50% 0 50%);animation:lfxName .7s .35s cubic-bezier(.3,.8,.3,1) forwards}
+.legend-scene-caption{letter-spacing:.3px;opacity:0;animation:lfxFade .5s .75s ease forwards}
+@keyframes lfxVeil{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}
+@keyframes lfxSweep{to{transform:translateX(60%)}}
+@keyframes lfxWave{0%{opacity:.95;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+@keyframes lfxStage{0%{transform:scale(.82) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lfxAvatar{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lfxName{to{clip-path:inset(0 0 0 0)}}
+@keyframes lfxFade{to{opacity:1}}
+
+/* the owner: «موكب المدير» */
+.legend-scene.is-sovereign{--lfx-life:2.6s}
+.legend-scene.is-sovereign[data-pose=win]{--lfx-life:3.6s}
+.legend-scene.is-sovereign .legend-scene-veil{background:radial-gradient(ellipse at 50% 42%,#0b5a43cc,#021710ee 62%,#000d 100%)}
+.legend-scene.is-sovereign .legend-scene-stage{width:min(94vw,600px);min-height:430px}
+.legend-scene.is-sovereign .legend-scene-avatar{width:136px;height:136px}
+.legend-scene.is-sovereign .legend-scene-halo{width:330px;height:330px;border:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffd86b44 0 6deg,transparent 6deg 18deg);opacity:1;animation:lfxSpin 6s linear infinite;mask:radial-gradient(circle,transparent 38%,#000 40%,#000 66%,transparent 70%)}
+.legend-scene.is-sovereign .legend-scene-name{font-size:clamp(32px,8vw,46px);margin-top:96px;border-color:#ffd86b}
+.legend-sovereign-crest{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 18px 6px 14px;border-radius:999px;background:linear-gradient(180deg,#0d4d3a,#021a12);border:2px solid #ffd86b;box-shadow:0 0 0 3px #0007,0 0 28px #ffd86b88;z-index:6;opacity:0;animation:lfxCrest .6s .2s cubic-bezier(.2,1.5,.4,1) forwards}
+.legend-sovereign-crest i{font-style:normal;font-size:20px;filter:drop-shadow(0 0 6px #ffd86b)}
+.legend-sovereign-crest b{font:900 16px/1.2 Tajawal,sans-serif;color:#ffe08a;letter-spacing:1px}
+@keyframes lfxCrest{0%{opacity:0;transform:translate(-50%,30px) scale(.6)}100%{opacity:1;transform:translate(-50%,0)}}
+@keyframes lfxSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.legend-gold-rain{position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none}
+.legend-gold-rain i{position:absolute;top:-30px;left:var(--x);width:9px;height:14px;border-radius:2px;background:linear-gradient(135deg,#fff6cf,#ffd86b 45%,#a86d0e);transform:scale(var(--s));animation:lfxRain 2.2s var(--d) cubic-bezier(.4,.1,.6,1) both}
+.legend-gold-rain i:nth-child(3n){border-radius:50%;width:11px;height:11px;background:radial-gradient(circle at 35% 30%,#fff8d0,#f6c545 45%,#9a6210)}
+.legend-gold-rain i:nth-child(4n){width:6px;height:6px;background:#7cf0c0;box-shadow:0 0 8px #7cf0c0}
+@keyframes lfxRain{0%{transform:translateY(0) rotate(0) scale(var(--s));opacity:0}10%{opacity:1}100%{transform:translateY(110vh) rotate(540deg) scale(var(--s));opacity:.2}}
+
+/* fireworks: the win of every player, louder for legends and the owner */
+.legend-celebration{background:none}
+.legend-firework{position:absolute;left:var(--fx);top:var(--fy);width:0;height:0;z-index:2}
+.legend-firework i{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--fc);box-shadow:0 0 10px var(--fc),0 0 2px #fff;opacity:0;transform:rotate(var(--a)) translateY(0);animation:lfxBurst 1.25s var(--fd) cubic-bezier(.1,.7,.3,1) both}
+.legend-firework::before{content:"";position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff,var(--fc) 30%,transparent 65%);opacity:0;animation:lfxFlash .5s var(--fd) ease-out both}
+@keyframes lfxBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-120px) scale(.5)}}
+@keyframes lfxFlash{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}
+
+@media(prefers-reduced-motion:reduce){.legend-scene{animation:none!important}.legend-scene-sweep,.legend-scene-wave,.legend-gold-rain,.legend-firework{display:none}.legend-scene-name{clip-path:none}.legend-scene-caption,.legend-sovereign-crest{opacity:1}}

@@ -7,6 +7,8 @@ import {loadAtelier} from './atelier-harness.mjs';
 import {Career} from '../src/career/core.js';
 import * as Arcade from '../public/assets/js/engines/arcade-engine.js';
 import {environment,api,signup} from './worker-harness.mjs';
+// 33.24.0: pieces taken off the shelves (owners keep them)
+const OFF_SHELF=new Set(['dice-porcelain','dice-smoke','dice-milled','phrase-club-1','phrase-club-2','phrase-club-3','phrase-club-4','phrase-club-5','phrase-club-6','phrase-shock','move-tomato','emote-devil']);
 const now=Date.parse('2026-10-23T12:00:00Z');
 const state=seats=>({turn:0,players:Array.from({length:seats},(_,i)=>({name:'لاعب '+(i+1),tokens:[-1,-1,-1,-1]}))});
 test('the store shows every storefront design once, without retired or duplicate pieces or the manager items',async()=>{
@@ -21,7 +23,8 @@ test('the store shows every storefront design once, without retired or duplicate
  assert.equal(h.doc.querySelectorAll('.atelier-product').length,shelf.length);assert.equal(new Set(Career.STOREFRONT).size,Career.STOREFRONT.length);
  // 33.9.10: the identity colours (stage) left the shelves; everything else is there
  // 33.22.0: the block skins left the shelves with «رص البلوكات»
- for(const item of [...Career.COLLECTION.filter(i=>i.type!=='stage'&&i.type!=='blockset'),...Career.REACTIONS.filter(i=>!i.source)])assert.ok(h.doc.querySelector('[data-item="'+item.id+'"]'),item.id);
+ for(const item of [...Career.COLLECTION.filter(i=>i.type!=='stage'&&i.type!=='blockset'),...Career.REACTIONS.filter(i=>!i.source)].filter(i=>!OFF_SHELF.has(i.id)))assert.ok(h.doc.querySelector('[data-item="'+item.id+'"]'),item.id);
+ for(const id of [...OFF_SHELF])assert.ok(!h.doc.querySelector('[data-item="'+id+'"]'),id);
  for(const id of ['stage-aurora','stage-solar'])assert.ok(!h.doc.querySelector('[data-item="'+id+'"]'),id);
  for(const id of ['snake-gold','character-princess','board-cyber'])assert.ok(h.doc.querySelector('[data-item="'+id+'"]'),id);
  for(const id of ['pawn-jade','pawn-prism','dice-copper','table-cyber','title-manager','snake-sovereign','move-sovereign'])assert.ok(!h.doc.querySelector('[data-item="'+id+'"]'),id);

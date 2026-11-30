@@ -26,7 +26,7 @@
   for(const id of signatureIds)samples['luxe-'+id]='assets/sounds/luxe-v33-11-4/'+id+'-reveal.wav';
   const signatureAudio={};
   function signatureDie(name,skin){const id=String(skin||'').replace(/^dice-/,'');if(!signatureIds.has(id))return null;const key=id+'-'+(name==='diceImpact'?'land':'roll');if(!signatureAudio[key])signatureAudio[key]=new Audio('assets/sounds/luxe-v33-11-4/'+key+'.wav');return signatureAudio[key];}
-  for(const id of ["eclipse", "tide", "sakura", "forge", "astral", "arabesque"])for(const pose of ['entry','win'])samples['legend-'+id+'-'+pose]='assets/sounds/legend-frames-v33-11-5/'+id+'-'+pose+'.wav';
+  for(const id of ["eclipse", "tide", "sakura", "forge", "astral", "arabesque"])for(const pose of ['entry','win'])samples['legend-'+id+'-'+pose]='assets/sounds/legend-frames-v33-11-5/'+id+'-'+pose+'.wav';for(const pose of ['entry','win'])samples['legend-sovereign-'+pose]='assets/sounds/legend-frames-v33-11-5/eclipse-'+pose+'.wav';
   for(const family of ['ball','rail','cue','pocket'])for(let i=1;i<=3;i++)samples['pool-'+family+'-'+i]='assets/sounds/pool-v33-17/'+family+'-'+i+'.wav';
   function sample(name){const src=samples[name]||samples.click;if(!samplePool[src]){const a=new Audio(src);a.preload='none';a.volume=settings.volume*.9;samplePool[src]=a;}return audio[name]=samplePool[src];}
   const diceSamples={soft:['soft-1','soft-2'],wood:['wood-1','wood-2'],crystal:['crystal-1','crystal-2']},diceAudio={},diceCursor={dice:-1,diceImpact:-1};

@@ -7,7 +7,7 @@ export const SOCIAL_MAX_REQUESTS = 100;
 export const SOCIAL_MAX_NOTIFICATIONS = 60;
 export const SOCIAL_INVITE_TTL_MS = 5 * 60 * 1000;
 // 33.0.0: تحدي النرد has rooms too
-export const SOCIAL_ONLINE_GAMES = new Set(["party", "quiz", "picture", "jackaroo", "snakes", "zahra", "serpent", "sudoku", "paths", "baloot", "dice", "focus", "cipher", "wordbomb", "chaos", "tanks", "hockey", "billiards", "jewels", "carrom", "pegs", "tower", "ten"]);
+export const SOCIAL_ONLINE_GAMES = new Set(["monopoly", "party", "quiz", "picture", "jackaroo", "snakes", "zahra", "serpent", "sudoku", "paths", "baloot", "dice", "focus", "cipher", "wordbomb", "chaos", "tanks", "hockey", "billiards", "jewels", "carrom", "pegs", "tower", "ten"]);
 export const SOCIAL_CHALLENGE_GAMES = new Set([
   ...SOCIAL_ONLINE_GAMES,
   "dice", "journey", "local", "logic", "memory", "puzzle", "reaction", "blocks", "ten",
@@ -60,8 +60,8 @@ export function parseSessionToken(value) {
   return { username, secret, token };
 }
 
-const GAME_ALIASES = new Map([['ludo','zahra'], ['uno','chaos'], ['race','carrom'], ['paths-online','paths'], ['online','quiz'], ['bridge','blocks']]);
-const JOIN_ROUTES = new Map([['zahra','/ludo'], ['carrom','/race'], ['chaos','/chaos'], ['paths','/paths-online'], ['quiz','/online'], ['local','/online']]);
+const GAME_ALIASES = new Map([['ludo','zahra'], ['uno','chaos'], ['race','carrom'], ['paths-online','paths'], ['online','quiz'], ['bridge','monopoly'],['blocks','monopoly']]);
+const JOIN_ROUTES = new Map([['monopoly','/monopoly'],['zahra','/ludo'], ['carrom','/race'], ['chaos','/chaos'], ['paths','/paths-online'], ['quiz','/online'], ['local','/online']]);
 export function normalizeGame(value) {
   const key = String(value || "").trim().toLowerCase();
   const game = GAME_ALIASES.get(key) || key;

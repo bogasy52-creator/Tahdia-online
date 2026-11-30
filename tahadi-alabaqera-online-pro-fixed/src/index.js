@@ -25,7 +25,7 @@ import { CATEGORIES } from "./questions.js";
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from "./games/snakes-server.js";
 import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from "../public/assets/js/engines/ludo-engine.js";
 import { createJackarooGame, getJackarooActions, playJackarooAction } from "../public/assets/js/engines/jackaroo-engine.js";
-import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, startTable, resetTable, playerMove, timeoutMove, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
+import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, startTable, resetTable, playerMove, timeoutMove, actingSeat, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
 import { publicJewelsRace, finishJewelsRace } from '../public/assets/js/engines/jewels-race-engine.js';
 import { BALOOT_LOBBY_MS, freeBalootSeat, startBalootRoom, applyBalootMove, balootAlarm, balootPlayers, balootRoomView, balootWinFor } from "./games/baloot-server.js";
 import { validTalk } from "../public/assets/js/engines/baloot-talk.js";
@@ -50,7 +50,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.23.0';
+const RELEASE='33.24.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -891,7 +891,7 @@ export default {
         let body = {};
         try { body = await request.json(); } catch {}
         const game = String(body.game || "");
-        if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
+        if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs", "monopoly"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
         let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
         if(poolStake&&(game!=='billiards'||!await authenticate(request,env)))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
         let variant = tableVariant(game, body.variant);
@@ -1876,7 +1876,7 @@ export class BoardRoom extends DurableObject {
 
   async initializeRoom(body){
     if(this.room){if(body.tournament?.token&&this.room.tournament?.token===body.tournament.token&&this.room.tournament.match===body.tournament.match)return json({ok:true},201);return json({ok:false,error:'room_exists'},409);}
-    const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs'].includes(game))return json({ok:false,error:'invalid_game'},400);
+    const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly'].includes(game))return json({ok:false,error:'invalid_game'},400);
     let variant=tableVariant(game,body.variant);if(game==='snakes')try{variant=normalizeSnakesVariant(body.variant)}catch{return json({ok:false,error:'invalid_variant'},400)}
     let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);if(poolStake&&game!=='billiards')throw Error();}catch{return json({ok:false,error:'invalid_pool_entry'},400);}
     const tournament=game==='billiards'?cleanTournamentLink(body.tournament):null;if(body.tournament&&!tournament)return json({ok:false,error:'invalid_tournament'},400);
@@ -2018,6 +2018,8 @@ export class BoardRoom extends DurableObject {
     if(isPegsRaceTable(this.room))return publicPegsRace(source,this.playerIndex(playerId));
     if (isJewelsRaceTable(this.room)) return publicJewelsRace(source, this.playerIndex(playerId));
     const state = structuredClone(source);
+    // 33.24.0: «احتكار» — the order of the cards stays in the room
+    if (this.room.game === "monopoly") state.decks = { chance: state.decks?.chance?.length || 0, chest: state.decks?.chest?.length || 0 };
     if (this.room.game === "jackaroo") {
       const me = this.playerIndex(playerId);
       state.deck = Array(state.deck?.length || 0).fill("?");
@@ -2163,7 +2165,7 @@ export class BoardRoom extends DurableObject {
       this.room.turnDeadline = this.room.state.endsAt;
     }
     else {
-      const seat = this.room.state.turn, id = this.room.order[seat], person = this.room.players[id];
+      const seat = actingSeat(this.room), id = this.room.order[seat], person = this.room.players[id];
       // 33.9.0: a computer player still on turn (billiards plays a few shots at a time) goes on right after the animation
       let ms = person?.bot ? 700 : person && !person.connected ? TABLE_TURN_MS.away : this.room.publicMatch ? TABLE_TURN_MS.quick : TABLE_TURN_MS.room;
       // 33.10.1: a roll or a pawn in «شطرنج الذاكرة» is one tap, so the clock is shorter
@@ -2186,7 +2188,7 @@ export class BoardRoom extends DurableObject {
     if (url.hostname === "balootvoice.internal") { this.voiceBank ??= new BalootVoiceBank(this.ctx, this.env); return this.voiceBank.fetch(request); }
     if (url.hostname === "balootquick.internal") { const body = await request.json().catch(() => ({})); return this.ctx.blockConcurrencyWhile(() => this.balootQuick(body?.open !== false)); }
     if (url.hostname === "tablequick.internal") { const body = await request.json().catch(() => ({})); return this.ctx.blockConcurrencyWhile(() => this.tableQuick(String(body.game || ''), String(body.variant || 'classic'), chosenSeats(String(body.game || ''), body.seats, tableVariant(String(body.game || ''), body.variant)),body.humansOnly===true,body.poolStake||0)); }
-    if(url.pathname==='/health'&&request.method==='GET')return json({ok:true,engine:'BoardRoom',release:RELEASE,games:['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs'],snakesVariants:['classic','clash','choice','adventure','strategy','portals']});
+    if(url.pathname==='/health'&&request.method==='GET')return json({ok:true,engine:'BoardRoom',release:RELEASE,games:['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly'],snakesVariants:['classic','clash','choice','adventure','strategy','portals']});
     if (url.pathname === "/init" && request.method === "POST") {
       const body=await request.json().catch(()=>({}));
       return this.ctx.blockConcurrencyWhile(()=>this.initializeRoom(body));
@@ -2430,7 +2432,7 @@ export class BoardRoom extends DurableObject {
       // 33.22.0: «أعد الرمية» in لودو costs one gem from the player's account
       if (msg.type === 'ludo_reroll') return await this.ludoReroll(ws, player, msg);
       const independentJewels = isJewelsRaceTable(this.room) && ['jewels_swap','jewels_booster','jewels_finish'].includes(msg.type)||isPegsRaceTable(this.room)&&['pegs_roll','pegs_pick','pegs_peek'].includes(msg.type);
-      if(!independentJewels&&['roll','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
+      if(!independentJewels&&['roll','mono','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
       if (TABLE_GAMES.includes(this.room.game)) {
         let steps;
         try { steps = playerMove(this.room, this.playerIndex(player.id), msg, secureUnit, () => this.randomDie()); }

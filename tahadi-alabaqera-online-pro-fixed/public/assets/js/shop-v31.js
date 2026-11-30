@@ -33,7 +33,7 @@ const SLOTS=['ludoset','blockset','frame','pawn','dice','table','jboard','board'
 const TABLE_MATERIAL={'table-club':'club','table-gallery':'ivory','table-nocturne':'carbon','table-botanic':'jade','table-royal':'royal','table-walnut':'walnut','table-cyber':'reactor','table-majlis':'majlis'};
 const BOARD_LOOK={'board-forest':{cell:'#18323e',alt:'#213f4a',num:'#e0edf0',frame:'#1b303e',dark:'#0c1d28',hi:'#45606c',snake:'#52f1c5',ladder:'#8fe2ef'},'board-lava':{cell:'#1d1513',alt:'#261b17',num:'#ffb27a',frame:'#24140d',dark:'#0b0604',hi:'#ff7a2e',snake:'#ff2d55',ladder:'#ff8a3d'},'board-galaxy':{cell:'#141238',alt:'#1a1745',num:'#d6ceff',frame:'#2f2868',dark:'#0c0a22',hi:'#a59cec',snake:'#ff4fa3',ladder:'#cdc4ff'},'board-royal':{cell:'#fbf8f1',alt:'#efe6d2',num:'#8a6a2f',frame:'#c8a159',dark:'#7c5a1c',hi:'#fff0c4',snake:'#8b5cf6'},'board-cyber':{cell:'#13283c',alt:'#0f2131',num:'#7fe7ff',frame:'#0e3550',dark:'#061a28',hi:'#3fd0f5',snake:'#34e0ff'}};
 const DIE_ONE={'dice-obsidian':'#ebc677','dice-crystal':'#d6fff1','dice-smoke':'#ffdf9d','dice-nebula':'#ffdf9d'};
-const TRY={ludoset:['/ludo','جرّبها في لودو'],blockset:['/blocks','جرّبها في رص البلوكات'],frame:['/','شوفه في شريطك فوق'],striker:['/carrom','جرّبه في الكيرم'],cue:['/billiards','جرّبها في البلياردو'],stage:['/focus','جرّب هويتك في ساحة التركيز'],deck:['/baloot','جرّبه في البلوت'],pawn:['/snakes','جرّبها في الثعابين والسلالم'],character:['/snakes','جرّبها في الثعابين والسلالم'],dice:['/dice','افتح تحدي النرد'],table:['/jackaroo','جرّبها في الجاكارو'],board:['/snakes','افتح الثعابين والسلالم'],snake:['/serpent','افتح حلبة الثعبان'],emote:['/snakes','استخدمه في غرفة لعب'],phrase:['/snakes','استخدمها في غرفة لعب'],move:['/snakes','أطلقها في غرفة لعب'],trail:['/snakes','جرّبه في الثعابين والسلالم'],victory:['/snakes','العب واربح'],title:['/social','ملفك الشخصي']};
+const TRY={ludoset:['/ludo','جرّبها في لودو'],frame:['/','شوفه في شريطك فوق'],striker:['/carrom','جرّبه في الكيرم'],cue:['/billiards','جرّبها في البلياردو'],stage:['/focus','جرّب هويتك في ساحة التركيز'],deck:['/baloot','جرّبه في البلوت'],pawn:['/snakes','جرّبها في الثعابين والسلالم'],character:['/snakes','جرّبها في الثعابين والسلالم'],dice:['/dice','افتح تحدي النرد'],table:['/jackaroo','جرّبها في الجاكارو'],board:['/snakes','افتح الثعابين والسلالم'],snake:['/serpent','افتح حلبة الثعبان'],emote:['/snakes','استخدمه في غرفة لعب'],phrase:['/snakes','استخدمها في غرفة لعب'],move:['/snakes','أطلقها في غرفة لعب'],trail:['/snakes','جرّبه في الثعابين والسلالم'],victory:['/snakes','العب واربح'],title:['/social','ملفك الشخصي']};
 let missionKind='daily';
 let heroParts=null,view='shop',filter='all',query='',sort='featured',pending=false,previewId=null,previewCleanup=()=>{},bag=[],favorites=[],accountKey='',checkout=null,observer=null,clock=null,artSequence=0;
 
@@ -254,6 +254,25 @@ function renderCollection(p){
 /* ---------- daily offer ---------- */
 function nextReset(){const day=core.riyadhDay(now());return Date.parse(day+'T00:00:00Z')-10800000+86400000;}
 function clockText(){const left=Math.max(0,nextReset()-now()),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':');}
+// 33.24.0: the legendary hall: the dearest frames side by side under the daily offer, each with its moving art
+function renderShowcase(p){
+ let hall=$('legendShowcase');
+ if(!hall){hall=make('section','sx-legend-hall');hall.id='legendShowcase';hall.setAttribute('aria-labelledby','legendHallTitle');$('shopHero')?.after(hall);}
+ const owned=new Set(p.owned),items=catalogue(p).filter(i=>i.type==='frame'&&(i.tier||i.rarity)==='legendary').sort((a,b)=>(b.source==='owner')-(a.source==='owner')||b.price-a.price);
+ hall.hidden=view!=='shop'||!items.length;if(hall.hidden)return;
+ const sig=items.map(i=>i.id+(owned.has(i.id)?1:0)+(p.equipped.frame===i.id?1:0)).join();if(hall.dataset.sig===sig)return;hall.dataset.sig=sig;hall.replaceChildren();
+ const head=make('header','sx-legend-head'),title=make('h2',null,'القاعة الأسطورية');title.id='legendHallTitle';head.append(make('span','sx-eyebrow','إطارات بتاج ودخول وفوز خاص'),title);
+ const rail=make('div','sx-legend-rail');
+ for(const item of items){
+  const card=make('button','sx-legend-card'+(item.source==='owner'?' is-owner':''));card.type='button';card.dataset.legendItem=item.id;card.style.setProperty('--edge',item.color||'#f6cf71');
+  const art=make('span','sx-legend-art'),img=make('img');img.alt='';img.decoding='async';img.loading='lazy';img.src=window.BS_LEGEND_ART?.url?.(item.id)||'';art.append(img);
+  const state=item.source==='owner'?'حصري للمدير':p.equipped.frame===item.id?'مجهّز ✓':owned.has(item.id)?'في خزانتك':null;
+  const price=make('span','sx-legend-price');if(state)price.textContent=state;else price.append(coin(),make('b',null,fmt(cost(item))));
+  card.append(art,make('b','sx-legend-name',item.name),make('small',null,(item.features||[]).find(f=>f.startsWith('دخول:'))?.slice(6)||TIER.legendary),price);
+  card.onclick=()=>openPreview(item);rail.append(card);
+ }
+ hall.append(head,rail);
+}
 function renderHero(p){
  const hero=$('shopHero'),offer=core.dailyOffer(now()),item=core.CATALOG.find(i=>i.id===offer.id);hero.hidden=view!=='shop'||!item;if(hero.hidden||!item)return;
  if(hero.dataset.offer!==item.id||!heroParts){heroParts?.stage?.dispose?.();hero.replaceChildren();hero.dataset.offer=item.id;
@@ -347,7 +366,7 @@ function render(){
  $('collection').hidden=rewards;$('rewardsSection').hidden=!rewards;
  $('collectionTitle').textContent=view==='inventory'?'خزانتي':'المجموعة';$('collectionEyebrow').textContent=view==='inventory'?'كل ما تملكه، جاهز للتجهيز':'كل ما يظهر داخل اللعب';
  document.querySelectorAll('[data-view]').forEach(button=>{const selected=button.dataset.view===view;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));button.disabled=pending;});
- renderHero(p);if(!rewards){renderRail(p);renderCollection(p);}renderSets(p);renderLoadout(p);if(rewards)renderRewards(p);
+ renderHero(p);renderShowcase(p);if(!rewards){renderRail(p);renderCollection(p);}renderSets(p);renderLoadout(p);if(rewards)renderRewards(p);
  $('bagCount').textContent=String(bag.length);$('bagCount').hidden=!bag.length;
  if($('previewDialog').open)updatePreviewControls();if($('bagDialog').open)renderBag();
 }

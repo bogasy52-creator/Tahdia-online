@@ -18,7 +18,7 @@ test('frames are shelved by tier, cheapest first, and the legendary ones are the
   const shelf = Career.STOREFRONT.filter((id) => id.startsWith('frame-')).map((id) => Career.CATALOG.find((i) => i.id === id));
   const rank = (t) => Career.FRAME_TIERS.indexOf(t);
   for (let k = 1; k < shelf.length; k++) assert.ok(rank(shelf[k - 1].tier) < rank(shelf[k].tier) || (shelf[k - 1].tier === shelf[k].tier && shelf[k - 1].price <= shelf[k].price), shelf[k].id);
-  const legendary = frames.filter((f) => f.tier === 'legendary');
+  const legendary = frames.filter((f) => f.tier === 'legendary' && !f.source); // 33.24.0: the owner's frame is not for sale
   assert.equal(legendary.length, 6);
   assert.ok(Math.min(...legendary.map((f) => f.price)) >= 7000);
   assert.ok(Math.max(...frames.filter((f) => f.tier !== 'legendary').map((f) => f.price)) < Math.min(...legendary.map((f) => f.price)));

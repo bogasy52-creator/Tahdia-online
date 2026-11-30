@@ -33,7 +33,7 @@ test('reactions are sold in their own shelves and stay owned without taking a sl
 test('a link from the game opens the matching shelf and the rail shows each count',async()=>{
  const h=await shop(undefined,{location:{search:'?filter=move',href:'https://game.test/shop?filter=move',pathname:'/shop',hash:'#collection',origin:'https://game.test'}});
  const sections=h.doc.querySelectorAll('[data-section]');assert.equal(sections.length,1);assert.equal(sections[0].dataset.section,'move');
- assert.equal(h.doc.querySelectorAll('.atelier-product').length,Career.REACTIONS.filter(i=>i.type==='move'&&!i.source).length);
+ assert.equal(h.doc.querySelectorAll('.atelier-product').length,Career.REACTIONS.filter(i=>i.type==='move'&&!i.source&&i.id!=='move-tomato').length);
  const rail=h.doc.querySelector('[data-filter="move"]');assert.equal(rail.getAttribute('aria-pressed'),'true');assert.match(rail.textContent,/حركات/);
 });
 

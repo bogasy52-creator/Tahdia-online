@@ -7,7 +7,7 @@
    game (`apply`) and sends its moves (`send`). */
 import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.11.6';
 
-const QUICK_SEATS={snakes:4,zahra:6,jackaroo:6,dice:3,billiards:2,carrom:2,pegs:2};
+const QUICK_SEATS={snakes:4,zahra:6,jackaroo:6,dice:3,billiards:2,carrom:2,pegs:2,monopoly:4};
 
 export function createTable({game,page=null,title=null,modes=null,modesLabel,seats=null,seatsDefault,quickNote,roomNote,lobbyNote,apply,onLobby,onMenu,onStatus,onError,onResync,roomOptions}={}){
   // 33.10.5: a page that plays another game's rooms (لودو on the tables of الزهرة) keeps its own address and name

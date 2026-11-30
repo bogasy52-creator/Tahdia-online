@@ -1,0 +1,14 @@
+/* 33.24.0 — a bot that thinks before it rolls, and a mark where every stone lands */
+#players .player-row.bot-thinking{box-shadow:0 0 0 2px var(--pc),0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)}
+.think-bubble{position:absolute;inset-inline-end:8px;top:-10px;display:inline-flex;gap:3px;padding:5px 8px;border-radius:12px 12px 12px 3px;background:#fff;box-shadow:0 4px 10px #0006;z-index:3}
+.think-bubble i{width:6px;height:6px;border-radius:50%;background:var(--pc,#555);animation:snkThink 1s ease-in-out infinite}
+.think-bubble i:nth-child(2){animation-delay:.15s}.think-bubble i:nth-child(3){animation-delay:.3s}
+#players .player-row{position:relative}
+@keyframes snkThink{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}
+.land-mark{position:absolute;width:0;height:0;z-index:6;pointer-events:none}
+.land-mark i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:3px solid var(--pc);box-shadow:0 0 14px var(--pc);animation:snkRing .8s ease-out both}
+.land-mark i+i{animation-delay:.16s;border-width:2px}
+.land-mark b{position:absolute;left:50%;top:-34px;transform:translateX(-50%);padding:1px 8px;border-radius:999px;background:var(--pc);color:#fff;font:900 13px/1.5 Tajawal,sans-serif;text-shadow:0 1px 0 #0006;box-shadow:0 3px 8px #0006;white-space:nowrap;animation:snkCount 1.1s ease-out both}
+@keyframes snkRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes snkCount{0%{transform:translate(-50%,8px) scale(.6);opacity:0}20%{transform:translate(-50%,0) scale(1.08);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.think-bubble i,.land-mark{animation:none!important}.land-mark{display:none}}

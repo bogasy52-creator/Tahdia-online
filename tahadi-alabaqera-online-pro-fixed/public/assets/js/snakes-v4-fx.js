@@ -70,7 +70,8 @@ export function createBoardMovePlan(from,to,{reducedMotion=false}={}){
   const direction=end>=start?1:-1;
   const cells=[];
   for(let cell=start+direction;direction>0?cell<=end:cell>=end;cell+=direction)cells.push(cell);
-  const duration=reducedMotion?clamp(110+cells.length*18,130,260):clamp(130+cells.length*52,200,480);
+  // 33.24.0: the stone walks cell by cell at a pace you can follow (about 150 ms a cell, was 52)
+  const duration=reducedMotion?clamp(110+cells.length*18,130,260):clamp(180+cells.length*150,330,1250);
   const pulses=cells.map((cell,index)=>Object.freeze({cell,at:Math.round((index+1)/Math.max(1,cells.length)*duration)}));
   return Object.freeze({from:start,to:end,cells:Object.freeze(cells),pulses:Object.freeze(pulses),duration});
 }
@@ -102,6 +103,10 @@ export function createPawnAnimationFrames(frames,{width,height,left,top}){
 
 // The server reserves the same display time as the client, so a long snake or
 // bonus turn never eats into the following human player's decision time.
+// 33.24.0: a bot is a player: it takes a breath before it rolls. The same pause, worked out from the
+// move number, is added on the server (so the pace stays in step) and shown on the page.
+export const BOT_THINK_MS=Object.freeze({min:550,spread:600});
+export function botThinkMs(moveCount){const n=Math.abs(Math.trunc(Number(moveCount)||0));return BOT_THINK_MS.min+((n*389+211)%BOT_THINK_MS.spread);}
 export function snakesTurnDisplayMs(event){
   if(!event)return 0;
   const walk=(from,to)=>from===to?0:createBoardMovePlan(from,to).duration;

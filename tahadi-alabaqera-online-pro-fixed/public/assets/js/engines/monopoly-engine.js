@@ -117,7 +117,7 @@ export function createGame({ names = ['أنت', 'سلطان'], bots = [], levels
     owners: {}, houses: {}, mortgaged: {},
     bank: { houses: HOUSES_IN_BANK, hotels: HOTELS_IN_BANK },
     turn: 0, phase: 'roll', dice: [0, 0], doubles: 0, rolled: false,
-    pending: null, auction: null, debt: null, card: null,
+    pending: null, auction: null, debt: null, card: null, offer: null,
     decks: { chance: shuffle(CHANCE.map((c) => c.id), rng), chest: shuffle(CHEST.map((c) => c.id), rng) },
     round: 1, rounds: Number(rounds) > 0 ? Math.floor(rounds) : 0, maxRounds: 80,
     winner: null, endedBy: null, events: [], log: [],
@@ -403,7 +403,7 @@ export function endTurn(s) {
   let next = s.turn;
   do { next = (next + 1) % s.players.length; } while (s.players[next].bankrupt);
   if (next <= s.turn) s.round++;
-  s.turn = next; s.doubles = 0; s.phase = 'roll'; s.card = null;
+  s.turn = next; s.doubles = 0; s.phase = 'roll'; s.card = null; s.offer = null;
   emit(s, 'turn', { player: next, round: s.round });
   if ((s.rounds && s.round > s.rounds) || s.round > s.maxRounds) finish(s, 'rounds');
   return s;
@@ -524,4 +524,39 @@ export function botStep(s, rng = Math.random) {
   if (s.phase === 'end') { if (botImprove(s, i, p.level)) return 'improve'; endTurn(s); return 'endTurn'; }
   return null;
 }
+/** 33.24.0: who must act now: the bidder in an auction, the debtor with a debt, else the player on turn. */
+export const actor = (s) => (s.phase === 'auction' ? auctionTurn(s) : s.phase === 'debt' && s.debt ? s.debt.player : s.turn);
+
+/* ---------- 33.24.0: an offer waits for the other player's answer (online and on one phone) ---------- */
+export function proposeTrade(s, offer) {
+  const why = tradeProblem(s, offer); if (why) throw new Error(why);
+  if (offer.from !== s.turn || !['roll', 'end'].includes(s.phase)) throw new Error('not_now');
+  s.offer = { from: offer.from, to: offer.to, give: { lots: [...(offer.give.lots || [])], cash: Math.floor(Number(offer.give.cash) || 0) }, take: { lots: [...(offer.take.lots || [])], cash: Math.floor(Number(offer.take.cash) || 0) } };
+  emit(s, 'offer', { from: offer.from, to: offer.to });
+  return s;
+}
+export function answerTrade(s, accept) {
+  const o = s.offer; if (!o) throw new Error('not_now');
+  s.offer = null;
+  if (accept && !tradeProblem(s, o)) trade(s, o);
+  else emit(s, 'refused', { from: o.from, to: o.to });
+  return s;
+}
+
+/** What the room does for a person whose time ran out: the safe choice, never a purchase. */
+export function autoAct(s, rng = Math.random) {
+  if (s.winner !== null) return null;
+  if (s.phase === 'auction') { pass(s); return 'pass'; }
+  if (s.phase === 'buy') { decline(s); return 'decline'; }
+  if (s.phase === 'debt') {
+    const i = s.debt.player;
+    if (s.players[i].cash >= s.debt.amount) { payDebt(s); return 'payDebt'; }
+    if (botRaise(s, i)) return 'raise';
+    bankrupt(s, i); return 'bankrupt';
+  }
+  if (s.phase === 'roll') { roll(s, rng); return 'roll'; }
+  if (s.phase === 'end') { endTurn(s); return 'endTurn'; }
+  return null;
+}
+
 export const needsHuman = (s) => s.winner === null && (s.phase === 'auction' ? !s.players[auctionTurn(s)].bot : !s.players[s.phase === 'debt' ? s.debt.player : s.turn].bot);

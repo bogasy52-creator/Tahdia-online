@@ -10,12 +10,14 @@ import {isColorState,createColorTable,playColorTable,colorTimeout,chooseColorMov
 // - Each seat carries its owner's dice, stone and character from the shop.
 import {chooseChoiceTurn,bestChoice} from '../../public/assets/js/engines/snakes-choice.js';
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from './snakes-server.js';
-import { snakesTurnDisplayMs } from '../../public/assets/js/snakes-v4-fx.js';
+import { snakesTurnDisplayMs, botThinkMs } from '../../public/assets/js/snakes-v4-fx.js';
 import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from '../../public/assets/js/engines/ludo-engine.js';
 import { createJackarooGame, getJackarooActions, playJackarooAction, jackarooArm, burnJackarooHand } from '../../public/assets/js/engines/jackaroo-engine.js';
 import { createRaceDiceGame, rollRaceDice, bankRaceDice } from '../../public/assets/js/engines/dice-engine.js';
 import { createPoolGame, playPoolShot, poolTimeout, choosePoolShot, poolProgress } from '../../public/assets/js/engines/pool-engine.js';
 // 33.9.10: carrom is a table of two like billiards: the room plays each shot to its end
+// 33.24.0: «احتكار» online — the same rules engine as the page, the decks stay in the room
+import * as Mono from '../../public/assets/js/engines/monopoly-engine.js';
 import { createCarromDuel, playCarromShot, carromTimeout, chooseCarromShot, carromProgress } from '../../public/assets/js/carrom/engine.js';
 // 33.10.1: «شطرنج الذاكرة» — two to four players, the room keeps the colours under the pawns
 import {createPegsRace,playPegsRace,advancePegsRace,choosePegsRaceMove} from '../../public/assets/js/engines/pegs-race-engine.js';
@@ -28,16 +30,16 @@ import { Career } from '../career/core.js';
 
 // 33.9.0: billiards (8-ball pool) is a table of two: a quick table gives you a person or a computer player
 // 33.9.5: «ماستر الجواهر» is a duel too: one board, two players
-export const TABLE_GAMES = Object.freeze(['snakes', 'zahra', 'jackaroo', 'dice', 'billiards', 'jewels', 'carrom', 'pegs']);
-export const MAX_SEATS = Object.freeze({ snakes: 10, zahra: 6, jackaroo: 6, dice: 10, billiards: 2, jewels: 2, carrom: 2, pegs: 6 });
-export const QUICK_SEATS = Object.freeze({ snakes: 4, zahra: 6, jackaroo: 6, dice: 3, billiards: 2, jewels: 2, carrom: 2, pegs: 2 });
+export const TABLE_GAMES = Object.freeze(['snakes', 'zahra', 'jackaroo', 'dice', 'billiards', 'jewels', 'carrom', 'pegs', 'monopoly']);
+export const MAX_SEATS = Object.freeze({ snakes: 10, zahra: 6, jackaroo: 6, dice: 10, billiards: 2, jewels: 2, carrom: 2, pegs: 6, monopoly: 4 });
+export const QUICK_SEATS = Object.freeze({ snakes: 4, zahra: 6, jackaroo: 6, dice: 3, billiards: 2, jewels: 2, carrom: 2, pegs: 2, monopoly: 4 });
 export const TABLE_LOBBY_MS = 10_000;
 // a group room's table starts when all its players are in, or this long after the first one came
 // 33.9.1: the group room's players come straight in, so a missing one is waited for 15 seconds
 export const PARTY_TABLE_WAIT_MS = 15_000;
 export const DICE_TARGET = 50;
 // how long a table needs on screen for one step (dice, walk, ladder or snake…)
-export const STEP_MS = Object.freeze({ snakes: 2700, zahra: 1250, jackaroo: 1500, dice: 900, billiards: 900, jewels: 900, carrom: 900, pegs: 350 });
+export const STEP_MS = Object.freeze({ snakes: 2700, zahra: 1250, jackaroo: 1500, dice: 900, billiards: 900, jewels: 900, carrom: 900, pegs: 350, monopoly: 700 });
 // a computer player at the billiards table takes at most this many shots at once; the rest follow on the alarm
 export const POOL_BOT_SHOTS = 2;
 export const TURN_MS = Object.freeze({ room: 60_000, quick: 35_000, away: 9_000 });
@@ -73,7 +75,7 @@ export function pickBotLevel(rng = Math.random) {
 }
 
 // 33.4.0: snakes & ladders lets you pick the table size: 2, 3 or 4 players
-export const TABLE_SIZES = Object.freeze({ snakes: [2, 3, 4], dice:[2,3,4,5,6,7,8,9,10], zahra:[4,6],jackaroo:[4,6], pegs: [2, 3, 4, 5, 6], ludo: [2, 3, 4, 6] });
+export const TABLE_SIZES = Object.freeze({ snakes: [2, 3, 4], dice:[2,3,4,5,6,7,8,9,10], zahra:[4,6],jackaroo:[4,6], pegs: [2, 3, 4, 5, 6], ludo: [2, 3, 4, 6], monopoly: [2, 3, 4] });
 /** A table size the player picked, when this game offers one; otherwise null. */
 export function chosenSeats(game, value, variant = null) {
   const n = Number(value);
@@ -120,6 +122,7 @@ function makeBot(seat, rng, taken) {
 export function tableVariant(game, variant) {
   if(game==='pegs')return PEG_VARIANTS.includes(variant)?variant:'classic';
   if (game === 'snakes') { try { return normalizeSnakesVariant(variant || 'classic'); } catch { return 'classic'; } }
+  if (game === 'monopoly') return variant === 'classic' ? 'classic' : 'quick';
   if ((game === 'jackaroo' || game === 'zahra') && variant === 'quick') return 'quick';
   // 33.10.5: «لودو» is a zahra table on the classic cross board (2–4 players), with its own «سريع»
   if (game === 'zahra' && (variant === 'ludo' || variant === 'ludo-quick')) return variant;
@@ -138,6 +141,7 @@ function createState(game, names, variant, rng, now=Date.now()) {
   if (game === 'billiards') return createPoolGame(names, { rng, first: rng() < 0.5 ? 0 : 1 });
   if (game === 'jewels') return createJewelsRace(names, { rng,now });
   if (game === 'carrom') return createCarromDuel(names, { rng, first: rng() < 0.5 ? 0 : 1 });
+  if (game === 'monopoly') return Mono.createGame({ names, rounds: variant === 'classic' ? 0 : 20, rng });
   if (game === 'pegs') { if(['bluff','vault'].includes(variant))return createColorTable(names,{mode:variant,rng,now});if(variant==='race'||variant==='race-large')return createPegsRace(names,{rng,now,...pegsOptions(variant)});const g = createPegsGame(names, { rng, now,...pegsOptions(variant) }); g.salt = Math.floor(rng() * 1e6); return g; }
   return createRaceDiceGame(names, DICE_TARGET);
 }
@@ -162,13 +166,14 @@ export function recordStep(room, steps) {
   if (steps.list.length > MAX_STEPS) steps.list.splice(0, steps.list.length - MAX_STEPS);
 }
 export const stepsTime = (room, steps) => isColorState(room.state)?(steps?.list||[]).reduce((n,x)=>n+(x.state.last?.ms||0),0): (isJewelsRaceTable(room)||isPegsRaceTable(room))?0:room.game==='snakes'
-  ? (steps?.list||[]).reduce((total,step)=>total+(step.state?.pendingChoice?650:snakesTurnDisplayMs(step.state?.lastEvent)),0)
+  ? (steps?.list||[]).reduce((total,step)=>total+(step.state?.pendingChoice?650:snakesTurnDisplayMs(step.state?.lastEvent)+(step.state?.lastEvent&&room.players?.[room.order?.[step.state.lastEvent.player]]?.bot?botThinkMs(step.state.moveCount):0)),0)
   // a billiards shot takes as long as its balls roll, and a moment to read what happened
   : room.game==='jewels' ? (steps?.list||[]).reduce((total,step)=>total+(step.state?.last?jewelsMoveMs(step.state.last):300),0)
   : room.game==='billiards' ? (steps?.list||[]).reduce((total,step)=>total+(step.state?.last?(step.state.last.ms||0)+STEP_MS.billiards:300),0)
   : room.game==='carrom' ? (steps?.list||[]).reduce((total,step)=>total+(step.state?.last?(step.state.last.ms||0)+STEP_MS.carrom:300),0)
   // the opening look at the colours, then each roll and each pawn turned over
   : room.game==='pegs' ? (steps?.list||[]).reduce((total,step)=>total+(step.state?.last?(step.state.last.ms||0)+STEP_MS.pegs:step.state?.seq===0?(step.state.showMs||0)+600:300),0)
+  : room.game==='monopoly' ? (steps?.list||[]).reduce((total,step)=>total+monoStepMs(step.state),0)
   : (steps?.list?.length || 0) * (STEP_MS[room.game] || 1000);
 
 /* ---------- starting a table ---------- */
@@ -215,7 +220,9 @@ export function resetTable(room) {
 }
 
 /* ---------- moves ---------- */
-const seatOf = (room) => room.state.turn;
+// in «احتكار» the one who acts may be a bidder or a debtor, not the player on turn
+const seatOf = (room) => (room.game === 'monopoly' ? Mono.actor(room.state) : room.state.turn);
+export const actingSeat = (room) => (room?.state ? seatOf(room) : null);
 export const seatIsBot = (room, seat) => Boolean(room.players[room.order[seat]]?.bot);
 
 function playSnakes(room, seat, roll, power = null) {
@@ -273,13 +280,74 @@ export function humanLudoMove(state, value, level = 'medium', rng = Math.random)
 }
 
 /** One bot turn (Zahra: the roll and the move are two steps). */
+/* ---------- 33.24.0: «احتكار» ---------- */
+// every engine action is one step, carrying the events it made (dice, moves, money, cards)
+function monoAct(room, steps, fn) {
+  room.state.events = [];
+  const done = fn();
+  room.state.seq = (room.state.seq || 0) + 1;
+  recordStep(room, steps);
+  room.state.events = [];
+  return done;
+}
+const MONO_ACTIONS = Object.freeze(['roll', 'buy', 'decline', 'bid', 'pass', 'build', 'sell', 'mortgage', 'unmortgage', 'payJail', 'useCard', 'payDebt', 'bankrupt', 'endTurn', 'trade', 'answer']);
+function monoPlayer(room, seat, msg, rng) {
+  const s = room.state, action = String(msg.action || ''), sq = Number(msg.sq);
+  if (!MONO_ACTIONS.includes(action)) throw new Error('invalid_action');
+  const steps = beginSteps(room);
+  if (action === 'answer') {
+    if (!s.offer || s.offer.to !== seat) throw new Error('wrong_turn');
+    monoAct(room, steps, () => Mono.answerTrade(s, msg.accept === true));
+    return steps;
+  }
+  if (seat !== Mono.actor(s)) throw new Error('wrong_turn');
+  monoAct(room, steps, () => {
+    if (action === 'roll') return Mono.roll(s, rng);
+    if (action === 'buy') return Mono.buy(s);
+    if (action === 'decline') return Mono.decline(s);
+    if (action === 'bid') return Mono.bid(s, Number(msg.amount));
+    if (action === 'pass') return Mono.pass(s);
+    if (['build', 'sell', 'mortgage', 'unmortgage'].includes(action)) { if (!['roll', 'end', 'debt'].includes(s.phase)) throw new Error('not_now'); return Mono[action](s, sq, seat); }
+    if (action === 'payJail') return Mono.payJail(s);
+    if (action === 'useCard') return Mono.useJailCard(s);
+    if (action === 'payDebt') return Mono.payDebt(s);
+    if (action === 'bankrupt') { if (s.phase !== 'debt') throw new Error('not_now'); return Mono.bankrupt(s); }
+    if (action === 'endTurn') return Mono.endTurn(s);
+    if (action === 'trade') {
+      const o = msg.offer || {};
+      Mono.proposeTrade(s, { from: seat, to: Number(o.to), give: { lots: (o.give?.lots || []).map(Number), cash: Number(o.give?.cash) || 0 }, take: { lots: (o.take?.lots || []).map(Number), cash: Number(o.take?.cash) || 0 } });
+      // a computer player answers at once, by the same fair measure as on the page
+      if (seatIsBot(room, s.offer.to)) Mono.answerTrade(s, Mono.botAcceptsTrade(s, s.offer));
+      return true;
+    }
+    return null;
+  });
+  return steps;
+}
+/** How long a step of «احتكار» plays on the screen (the room waits for it before the next turn). */
+export function monoStepMs(state) {
+  let ms = 250;
+  for (const e of state?.events || []) {
+    if (e.type === 'dice') ms += 950;
+    else if (e.type === 'move') ms += Math.min(12, Math.abs(((e.to - e.from) + 40) % 40) || 1) * 170 + 300;
+    else if (e.type === 'card') ms += 1900;
+    else if (e.type === 'buy' || e.type === 'won') ms += 1600;
+    else if (e.type === 'pay' || e.type === 'gain') ms += 450;
+    else if (e.type === 'jail' || e.type === 'bankrupt' || e.type === 'trade') ms += 1100;
+    else ms += 200;
+  }
+  return Math.min(ms, 9000);
+}
+
 export function botTurn(room, steps, rng, roll = rollWith(rng)) {
   const seat = seatOf(room), bot = room.players[room.order[seat]], level = bot?.level || 'medium';
   const s = room.state;
   if (room.game === 'snakes') {
     if(s.variant==='choice'){
       if(!s.pendingChoice){playSnakes(room,seat,roll);recordStep(room,steps);}
-      room.state=chooseChoiceTurn(room.state,bestChoice(room.state));recordStep(room,steps);return true;
+      // 33.24.0: like a person: the strong bot always takes the better roll, the others sometimes misjudge a close call
+      const best=bestChoice(room.state),rolls=room.state.pendingChoice.rolls,close=Math.abs(rolls[0]-rolls[1])<=2,slip=level==='easy'?(close?.45:.2):level==='medium'?(close?.18:.05):0;
+      room.state=chooseChoiceTurn(room.state,rng()<slip?1-best:best);recordStep(room,steps);return true;
     }
     const want = chooseSnakePower(s, level, rng);
     playSnakes(room, seat, roll, s.variant==='portals'?(s.players[seat].double>0&&s.players[seat].position<90&&rng()<.25?'double':null):s.variant==='strategy'?want:want === 'double' && s.rulesVersion === 2 && s.players[seat].double > 0 && s.players[seat].position > 0 ? 'double' : null);
@@ -300,6 +368,8 @@ export function botTurn(room, steps, rng, roll = rollWith(rng)) {
     try { room.state = playPoolShot(s, seat, choosePoolShot(s, level, rng)); }
     catch { room.state = poolTimeout(s); }
     recordStep(room, steps);
+  } else if (room.game === 'monopoly') {
+    monoAct(room, steps, () => Mono.botStep(room.state, rng));
   } else if (room.game === 'carrom') {
     try { room.state = playCarromShot(s, seat, chooseCarromShot(structuredClone(s), level)); }
     catch { room.state = carromTimeout(s); }
@@ -355,6 +425,7 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
     else throw Error('invalid_action');
     recordStep(room,steps);return steps;
   }
+  if (room.game === 'monopoly') { const steps = monoPlayer(room, seat, msg, rng); runBots(room, steps, rng, roll); return steps; }
   if (seat !== seatOf(room)) throw new Error('wrong_turn');
   const steps = beginSteps(room);
   if(isColorState(room.state)){room.state=playColorTable(room.state,seat,msg,{rng,now});recordStep(room,steps);runBots(room,steps,rng,roll);return steps;}
@@ -462,6 +533,9 @@ export function timeoutMove(room, rng, roll = rollWith(rng), now=Date.now()) {
     // a computer player whose shots were left for the alarm plays on; a person out of time gives a foul
     if (seatIsBot(room, seat)) { botTurn(room, steps, rng, roll); }
     else { room.state = poolTimeout(s); recordStep(room, steps); }
+  } else if (room.game === 'monopoly') {
+    if (seatIsBot(room, seat)) botTurn(room, steps, rng, roll);
+    else monoAct(room, steps, () => Mono.autoAct(room.state, rng));
   } else if (room.game === 'carrom') {
     if (seatIsBot(room, seat)) { botTurn(room, steps, rng, roll); }
     else { room.state = carromTimeout(s); recordStep(room, steps); }
@@ -497,6 +571,7 @@ export function seatProgress(room, seat) {
   if (room.game === 'billiards') return poolProgress(room.state, seat);
   if (room.game === 'jewels') return jewelsProgress(room.state, seat);
   if (room.game === 'carrom') return carromProgress(room.state, seat);
+  if (room.game === 'monopoly') return Mono.netWorth(room.state, seat);
   if (room.game === 'pegs') return isColorState(room.state)?Number(sp.score)||0:pegsProgress(room.state, seat);
   return Number(sp.score) || 0;
 }

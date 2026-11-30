@@ -41,6 +41,7 @@ export const PRESENCE_PAGES = Object.freeze({
   billiards: { key: 'billiards', label: 'بلياردو' },
   jewels: { key: 'jewels', label: 'ماستر الجواهر' },
   carrom: { key: 'carrom', label: 'كيرم' },
+  monopoly: { key: 'monopoly', label: 'احتكار' },
   pegs: { key: 'pegs', label: 'شطرنج الذاكرة' },
   ludo: { key: 'ludo', label: 'لودو' },
   shop: { key: 'shop', label: 'المتجر' },

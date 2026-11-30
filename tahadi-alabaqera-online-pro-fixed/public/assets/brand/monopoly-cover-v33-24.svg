@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="احتكار">
+<defs>
+<radialGradient id="sky" cx="50%" cy="18%" r="95%"><stop offset="0" stop-color="#ffb35c"/><stop offset=".18" stop-color="#d8487a"/><stop offset=".45" stop-color="#5a2296"/><stop offset=".8" stop-color="#1c0a45"/><stop offset="1" stop-color="#0b041f"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".3" stop-color="#ffd76a"/><stop offset=".62" stop-color="#d4921f"/><stop offset=".8" stop-color="#ffe49a"/><stop offset="1" stop-color="#9a6210"/></linearGradient>
+<linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffefb0"/><stop offset=".5" stop-color="#b47a16"/><stop offset="1" stop-color="#5a3606"/></linearGradient>
+<radialGradient id="felt" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2aa57c"/><stop offset=".55" stop-color="#11684d"/><stop offset="1" stop-color="#06301f"/></radialGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbef"/><stop offset="1" stop-color="#ead8ad"/></linearGradient>
+<linearGradient id="dieTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e6f2"/></linearGradient>
+<linearGradient id="dieSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d4e6"/><stop offset="1" stop-color="#a8a2bd"/></linearGradient>
+<linearGradient id="hotel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".55" stop-color="#d92a3a"/><stop offset="1" stop-color="#8a1020"/></linearGradient>
+<linearGradient id="house" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ff29a"/><stop offset=".55" stop-color="#22b55a"/><stop offset="1" stop-color="#0f6a31"/></linearGradient>
+<linearGradient id="bill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ffe7"/><stop offset="1" stop-color="#7fd6a2"/></linearGradient>
+<radialGradient id="coin" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff8d0"/><stop offset=".45" stop-color="#f6c545"/><stop offset="1" stop-color="#9a6210"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+<linearGradient id="city" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1670"/><stop offset="1" stop-color="#160733"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#05010f" flood-opacity=".7"/></filter>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".5"/></filter>
+<filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+<pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="none"/><path d="M0 0v10" stroke="#ffffff10" stroke-width="3"/></pattern>
+</defs>
+<rect width="1000" height="600" fill="url(#sky)"/>
+<!-- skyline of towers at dusk -->
+<g fill="url(#city)" opacity=".95">
+  <path d="M0 330h40v-60h22v-30h18v30h20v80h30v-120l18-26 18 26v120h26v-70h40v70h22v-150c0-20 14-38 26-44 12 6 26 24 26 44v150h30v-90h34v90h24v-60h40v60h20V340H0z"/>
+  <path d="M600 340v-80h30v-40h24v40h26v-110h20v-30h12v30h20v190h26v-70h30v70h24v-140l28-60 28 60v140h30v-90h36v90h30v-60h36v80z"/>
+  <!-- the tower with a sky bridge -->
+  <path d="M492 340V150c0-28 10-54 28-74 18 20 28 46 28 74v190h-14V176c0-14-6-26-14-34-8 8-14 20-14 34v164z"/>
+</g>
+<g fill="#ffd77a" opacity=".55"><rect x="70" y="262" width="4" height="6"/><rect x="152" y="236" width="4" height="6"/><rect x="152" y="252" width="4" height="6"/><rect x="262" y="214" width="4" height="6"/><rect x="262" y="234" width="4" height="6"/><rect x="742" y="196" width="4" height="6"/><rect x="742" y="214" width="4" height="6"/><rect x="852" y="236" width="4" height="6"/><rect x="652" y="250" width="4" height="6"/></g>
+<ellipse cx="500" cy="380" rx="430" ry="120" fill="url(#glow)" filter="url(#blur)"/>
+<!-- the board, in perspective -->
+<g filter="url(#sh)">
+  <path d="M150 470 500 300 850 470 500 640Z" fill="url(#goldEdge)"/>
+  <path d="M150 458 500 288 850 458 500 628Z" fill="url(#gold)"/>
+  <path d="M200 458 500 312 800 458 500 604Z" fill="url(#paper)"/>
+  <path d="M262 458 500 342 738 458 500 574Z" fill="url(#felt)"/>
+  <path d="M262 458 500 342 738 458 500 574Z" fill="url(#weave)"/>
+  <g opacity=".95">
+    <path d="M238 446 262 458 500 342 476 330Z" fill="#f39233"/>
+    <path d="M762 446 738 458 500 342 524 330Z" fill="#e45ca8"/>
+    <path d="M238 470 262 458 500 574 476 586Z" fill="#55c3f0"/>
+    <path d="M762 470 738 458 500 574 524 586Z" fill="#8a5a3c"/>
+  </g>
+  <g stroke="#6e4a0e" stroke-width="1" opacity=".55"><path d="M233.3 441.8L288.4 445.1"/><path d="M533.3 328.2L526.4 354.9"/><path d="M766.7 474.2L711.6 470.9"/><path d="M466.7 587.8L473.6 561.1"/><path d="M266.7 425.6L314.9 432.2"/><path d="M566.7 344.4L552.9 367.8"/><path d="M733.3 490.4L685.1 483.8"/><path d="M433.3 571.6L447.1 548.2"/><path d="M300.0 409.3L341.3 419.3"/><path d="M600.0 360.7L579.3 380.7"/><path d="M700.0 506.7L658.7 496.7"/><path d="M400.0 555.3L420.7 535.3"/><path d="M333.3 393.1L367.8 406.4"/><path d="M633.3 376.9L605.8 393.6"/><path d="M666.7 522.9L632.2 509.6"/><path d="M366.7 539.1L394.2 522.4"/><path d="M366.7 376.9L394.2 393.6"/><path d="M666.7 393.1L632.2 406.4"/><path d="M633.3 539.1L605.8 522.4"/><path d="M333.3 522.9L367.8 509.6"/><path d="M400.0 360.7L420.7 380.7"/><path d="M700.0 409.3L658.7 419.3"/><path d="M600.0 555.3L579.3 535.3"/><path d="M300.0 506.7L341.3 496.7"/><path d="M433.3 344.4L447.1 367.8"/><path d="M733.3 425.6L685.1 432.2"/><path d="M566.7 571.6L552.9 548.2"/><path d="M266.7 490.4L314.9 483.8"/><path d="M466.7 328.2L473.6 354.9"/><path d="M766.7 441.8L711.6 445.1"/><path d="M533.3 587.8L526.4 561.1"/><path d="M233.3 474.2L288.4 470.9"/></g>
+  <g fill="none" stroke="#6e4a0e" stroke-width="1.5" opacity=".7"><path d="M200 458 500 312 800 458 500 604Z"/><path d="M262 458 500 342 738 458 500 574Z"/></g>
+</g>
+<!-- the title on the felt -->
+<g transform="translate(500 470) scale(1 .58) rotate(-6)" text-anchor="middle" font-family="Tajawal,Arial,sans-serif" font-weight="900">
+  <text y="22" font-size="128" fill="#05301f" opacity=".55">احتكار</text>
+  <text y="10" font-size="128" fill="#5a3606">احتكار</text>
+  <text y="0" font-size="128" fill="url(#gold)" stroke="#fff3c4" stroke-width="2">احتكار</text>
+</g>
+<!-- a hotel and houses standing on the board -->
+<g filter="url(#soft)">
+  <g transform="translate(640 300)">
+    <path d="M0 40 46 18 92 40 46 62Z" fill="#ff8a8a"/><path d="M0 40 46 62v70L0 108Z" fill="#c21f33"/><path d="M46 62 92 40v68l-46 24Z" fill="url(#hotel)"/>
+    <g fill="#ffe08a"><path d="M8 58l10 5v10l-10-5z"/><path d="M26 67l10 5v10l-10-5z"/><path d="M8 80l10 5v10l-10-5z"/><path d="M26 89l10 5v10l-10-5z"/><path d="M56 70l10-5v10l-10 5z"/><path d="M74 61l10-5v10l-10 5z"/><path d="M56 92l10-5v10l-10 5z"/><path d="M74 83l10-5v10l-10 5z"/></g>
+  </g>
+  <g transform="translate(740 352) scale(.62)">
+    <path d="M0 40 40 22 80 40 40 58Z" fill="#9dffbf"/><path d="M0 40 40 58v42L0 82Z" fill="#159447"/><path d="M40 58 80 40v42l-40 18Z" fill="url(#house)"/><path d="M0 40 40 0 80 40 40 22Z" fill="#0c5a2a"/><path d="M40 0 80 40 40 22Z" fill="#1d8a45"/>
+  </g>
+  <g transform="translate(580 362) scale(.55)">
+    <path d="M0 40 40 22 80 40 40 58Z" fill="#9dffbf"/><path d="M0 40 40 58v42L0 82Z" fill="#159447"/><path d="M40 58 80 40v42l-40 18Z" fill="url(#house)"/><path d="M0 40 40 0 80 40 40 22Z" fill="#0c5a2a"/><path d="M40 0 80 40 40 22Z" fill="#1d8a45"/>
+  </g>
+</g>
+<!-- two dice in the air -->
+<g filter="url(#sh)">
+  <g transform="translate(250 300) rotate(-14)">
+    <path d="M0 26 46 4 92 26 46 48Z" fill="url(#dieTop)"/><path d="M0 26 46 48v52L0 78Z" fill="url(#dieSide)"/><path d="M46 48 92 26v52l-46 22Z" fill="#c9c3da"/>
+    <g fill="#c21d3a"><ellipse cx="46" cy="26" rx="7" ry="4"/><ellipse cx="24" cy="18" rx="6" ry="3.4"/><ellipse cx="68" cy="34" rx="6" ry="3.4"/></g>
+    <g fill="#1d1230"><circle cx="14" cy="50" r="5"/><circle cx="32" cy="76" r="5"/><circle cx="60" cy="58" r="5"/><circle cx="78" cy="50" r="5"/><circle cx="60" cy="82" r="5"/><circle cx="78" cy="74" r="5"/></g>
+  </g>
+  <g transform="translate(340 360) rotate(12) scale(.82)">
+    <path d="M0 26 46 4 92 26 46 48Z" fill="url(#dieTop)"/><path d="M0 26 46 48v52L0 78Z" fill="url(#dieSide)"/><path d="M46 48 92 26v52l-46 22Z" fill="#c9c3da"/>
+    <g fill="#1d1230"><ellipse cx="30" cy="20" rx="6" ry="3.4"/><ellipse cx="62" cy="32" rx="6" ry="3.4"/><ellipse cx="30" cy="32" rx="6" ry="3.4"/><ellipse cx="62" cy="20" rx="6" ry="3.4"/></g>
+    <g fill="#1d1230"><circle cx="23" cy="63" r="5"/><circle cx="69" cy="63" r="5"/></g>
+  </g>
+</g>
+<!-- coins and notes -->
+<g filter="url(#soft)">
+  <g transform="translate(120 430)"><g transform="rotate(-18)"><rect x="0" y="0" width="120" height="58" rx="6" fill="url(#bill)" stroke="#2e8a55" stroke-width="2"/><circle cx="60" cy="29" r="16" fill="none" stroke="#2e8a55" stroke-width="3"/><text x="60" y="36" text-anchor="middle" font-size="20" font-weight="900" fill="#2e8a55" font-family="system-ui">﷼</text></g></g>
+  <g fill="url(#coin)" stroke="#7a4a0a" stroke-width="2.5">
+    <ellipse cx="860" cy="520" rx="40" ry="14"/><ellipse cx="860" cy="506" rx="40" ry="14"/><ellipse cx="860" cy="492" rx="40" ry="14"/><ellipse cx="860" cy="478" rx="40" ry="14"/>
+    <ellipse cx="800" cy="545" rx="34" ry="12"/><ellipse cx="800" cy="533" rx="34" ry="12"/>
+    <ellipse cx="150" cy="545" rx="34" ry="12"/><ellipse cx="150" cy="533" rx="34" ry="12"/><ellipse cx="150" cy="521" rx="34" ry="12"/>
+  </g>
+  <g fill="#7a4a0a" opacity=".7" font-family="system-ui" font-weight="900" font-size="14" text-anchor="middle"><text x="860" y="483">﷼</text><text x="150" y="526">﷼</text></g>
+</g>
+<!-- sparkles -->
+<g fill="#fff6cf"><path d="M430 250l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" opacity=".9"/><path d="M720 270l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" opacity=".8"/><path d="M200 380l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" opacity=".7"/><path d="M900 400l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" opacity=".75"/></g>
+</svg>

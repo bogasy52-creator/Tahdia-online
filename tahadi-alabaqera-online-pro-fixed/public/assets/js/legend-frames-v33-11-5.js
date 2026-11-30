@@ -1,6 +1,6 @@
 (function(root){
  'use strict';if(root.BS_LEGEND_FRAMES)return;
- const doc=root.document,live=new Set(),seen=new Set(),palettes={eclipse:['#f6cf71','#58233c'],tide:['#68e5df','#12435c'],sakura:['#efb4cb','#60384b'],forge:['#ec9850','#4b171a'],astral:['#b8b0ff','#2c2355'],arabesque:['#e8c77d','#164f4f']};
+ const doc=root.document,live=new Set(),seen=new Set(),palettes={eclipse:['#f6cf71','#58233c'],tide:['#68e5df','#12435c'],sakura:['#efb4cb','#60384b'],forge:['#ec9850','#4b171a'],astral:['#b8b0ff','#2c2355'],arabesque:['#e8c77d','#164f4f'],sovereign:['#ffd86b','#073a2b']};
  let serial=0,generation=0,queue=[],running=false,currentMatch='';
  const enabled=()=>{try{return root.localStorage?.getItem('bs-legend-scenes-v1')!=='off';}catch{return true;}};
  const setEnabled=value=>{try{root.localStorage?.setItem('bs-legend-scenes-v1',value?'on':'off');}catch{}if(!value)cancel();return enabled();};
@@ -32,12 +32,18 @@
   const scene=node('div','legend-scene'+(preview?' is-preview':''));scene.dataset.pose=pose;scene.dataset.legendFrame=id;scene.setAttribute('aria-hidden','true');theme(scene,item);
   const stage=node('div','legend-scene-stage'),halo=node('i','legend-scene-halo'),rays=node('div','legend-scene-rays');
   if(['royal','gate'].includes(item.entryEffect)){stage.append(node('i','legend-gate is-left'),node('i','legend-gate is-right'));}
+  // 33.24.0: an entrance with presence: the room dims, a light sweeps across, two shock rings open and the name is unveiled
+  const owner=item.design==='sovereign';if(owner)scene.classList.add('is-sovereign');
+  scene.append(node('i','legend-scene-veil'),node('i','legend-scene-sweep'));stage.append(node('i','legend-scene-wave'),node('i','legend-scene-wave is-late'));
+  if(owner){const crest=node('span','legend-sovereign-crest');crest.append(node('i',null,'👑'),node('b',null,'مدير الحلبة'));stage.append(crest);}
   stage.append(halo,rays,makePortrait(id,{name,character}));
   const title=node('strong','legend-scene-name',name);decorateName(title,id);stage.append(title,node('span','legend-scene-caption',pose==='win'?item.name+' · '+item.features.find(x=>x.startsWith('فوز:'))?.slice(4):item.name+' · '+item.features.find(x=>x.startsWith('دخول:'))?.slice(6)));
   if(!reduced())for(let i=0;i<(pose==='win'?18:10);i++){const p=node('i','legend-particle'),a=i*Math.PI*2/(pose==='win'?18:10);p.style.setProperty('--dx',Math.round(Math.cos(a)*(pose==='win'?210:150))+'px');p.style.setProperty('--dy',Math.round(item.entryEffect==='bloom'&&pose==='win'?Math.abs(Math.sin(a))*170+60:item.entryEffect==='wave'?-Math.abs(Math.sin(a))*160:Math.sin(a)*(pose==='win'?150:100))+'px');p.style.setProperty('--delay',i%5*.035+'s');rays.append(p);}
+  if(owner&&!reduced()){const rain=node('div','legend-gold-rain');for(let i=0;i<26;i++){const g=node('i');g.style.setProperty('--x',(i*37%100)+'%');g.style.setProperty('--d',(i%7)*.12+'s');g.style.setProperty('--s',(.7+(i%5)*.18).toFixed(2));rain.append(g);}scene.append(rain);}
+  if(pose==='win'&&!reduced())for(let b=0;b<(owner?5:3);b++){const burst=node('div','legend-firework');burst.style.setProperty('--fx',[22,78,50,32,68][b]+'%');burst.style.setProperty('--fy',[26,30,14,52,56][b]+'%');burst.style.setProperty('--fd',b*.32+.15+'s');burst.style.setProperty('--fc',['#ffd86b','#ff5f8a','#7cf0c0','#9db8ff','#ffd86b'][b]);for(let i=0;i<14;i++){const p=node('i');p.style.setProperty('--a',i*360/14+'deg');burst.append(p);}scene.append(burst);}
   scene.append(stage);host.append(scene);let resolve,ended=false,timer;const finished=new Promise(r=>{resolve=r;});
   const result={finished,destroy(){if(ended)return;ended=true;root.clearTimeout(timer);scene.remove();live.delete(result);resolve();}};live.add(result);
-  timer=root.setTimeout(result.destroy,reduced()?850:pose==='win'?2200:1450);
+  timer=root.setTimeout(result.destroy,reduced()?850:owner?(pose==='win'?3600:2600):pose==='win'?2600:1800);
   root.BS_AUDIO?.play?.('legend-'+item.design+'-'+pose,{volume:pose==='win'?.42:.32});
   try{root.dispatchEvent?.(new root.CustomEvent('bs-legend-effect',{detail:{id,pose,name,preview}}));}catch{}
   return result;
@@ -59,6 +65,20 @@
  function roster(container,room){if(!container||!room?.players)return;for(const p of room.players){const parent=container.querySelector('[data-player-tag="'+p.index+'"]');if(!parent||parent.tagName?.toLowerCase()==='g')continue;decorateAvatar(parent.querySelector('.room-avatar,.lp-face,.bs-avatar'),p.look?.frame);decorateName(parent.querySelector('b'),p.look?.frame);}}
  const refresh=()=>{for(const el of doc.querySelectorAll('.bs-frame')){const cls=el.className?.split?.(/\s+/).find(c=>c.startsWith('bs-frame-'));if(cls)decorateAvatar(el,'frame-'+cls.slice(9));}};
  if(!doc.getElementById('legendFramesStyle')){const css=node('link');css.id='legendFramesStyle';css.rel='stylesheet';css.href='/assets/css/legend-frames-v33-11-5.css?v=33.11.5';(doc.head||doc.documentElement)?.append(css);}
+ if(!doc.getElementById('framesV3324Style')){const css=node('link');css.id='framesV3324Style';css.rel='stylesheet';css.href='/assets/css/frames-fx-v33-24.css?v=33.24.0';(doc.head||doc.documentElement)?.append(css);}
+ // 33.24.0: one celebration for every win. A legendary frame plays its own crowning; everyone gets the fireworks.
+ function mine(){const p=root.BS_CAREER?.get?.();return {frame:p?.equipped?.frame||'',name:p?.name||'أنت',character:p?.equipped?.character||'character-fox'};}
+ function fireworks(host=doc.body,{count=3}={}){if(!host||reduced()||doc.visibilityState==='hidden')return;const sky=node('div','legend-scene legend-celebration');sky.setAttribute('aria-hidden','true');for(let b=0;b<count;b++){const burst=node('div','legend-firework');burst.style.setProperty('--fx',[24,76,50,36,64][b%5]+'%');burst.style.setProperty('--fy',[28,24,16,46,40][b%5]+'%');burst.style.setProperty('--fd',b*.3+'s');burst.style.setProperty('--fc',['#ffd86b','#ff5f8a','#7cf0c0','#9db8ff','#ffb35c'][b%5]);for(let i=0;i<14;i++){const p=node('i');p.style.setProperty('--a',i*360/14+'deg');burst.append(p);}sky.append(burst);}host.append(sky);root.setTimeout(()=>sky.remove(),2400+count*300);}
+ const celebrate=Object.freeze({
+  fireworks,
+  win({name,frame,character}={}){const me=mine(),id=frame??me.frame;if(spec(id)){const job=play(id,'win',{name:name||me.name,character:String(character||me.character).replace(/^character-/,'')});return job;}fireworks(doc.body,{count:3});return null;},
+  entry({name,frame,character}={}){const me=mine(),id=frame??me.frame;if(!spec(id))return null;return play(id,'entry',{name:name||me.name,character:String(character||me.character).replace(/^character-/,'')});}
+ });
+ root.BS_CELEBRATE=celebrate;
+ // The owner arrives like an owner: once per visit, the home page opens with «موكب المدير».
+ const home=['/','/index','/index.html'].includes(root.location?.pathname||'');
+ function ownerHome(){const me=mine();if(spec(me.frame)?.source!=='owner')return;const key='owner-home:'+new Date().toDateString();if(seen.has(key))return;remember(key);celebrate.entry();}
+ if(home){root.setTimeout(()=>Promise.resolve(root.BS_CAREER?.ready).then(ownerHome).catch(()=>{}),700);root.addEventListener?.('bs-career-change',()=>root.setTimeout(ownerHome,300));}
  if(!doc.getElementById('framesV3322Style')){const css=node('link');css.id='framesV3322Style';css.rel='stylesheet';css.href='/assets/css/frames-gems-v33-22.css?v=33.22.0';(doc.head||doc.documentElement)?.append(css);}
  root.BS_LEGEND_FRAMES=Object.freeze({enabled,setEnabled,spec,decorateAvatar,decorateName,play,frame,cancel,roster,refresh});
  root.addEventListener?.('bs-board-room',e=>frame(e.detail?.state||null));root.addEventListener?.('pagehide',cancel);root.addEventListener?.('bs-career-change',()=>root.setTimeout(refresh,0));

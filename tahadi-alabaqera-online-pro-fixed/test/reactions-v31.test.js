@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {environment,api} from './worker-harness.mjs';
 import {createDOM} from './dom-harness.mjs';
 import {Career} from '../src/career/core.js';
+// 33.24.0: pieces taken off the shelves (owners keep them)
+const OFF_SHELF=new Set(['dice-porcelain','dice-smoke','dice-milled','phrase-club-1','phrase-club-2','phrase-club-3','phrase-club-4','phrase-club-5','phrase-club-6','phrase-shock','move-tomato','emote-devil']);
 
 async function boardRoom(game='zahra'){
  const env=environment(),created=await api(env,'/api/board/rooms',{game,name:'A',playerLimit:2});
@@ -16,7 +18,7 @@ async function boardRoom(game='zahra'){
 
 test('emoji, phrases and moves are owned with coins but never take an equipment slot',()=>{
  assert.deepEqual([...new Set(Career.REACTIONS.map(i=>i.type))].sort(),['emote','move','phrase']);
- for(const item of Career.REACTIONS){assert.ok(Career.CATALOG.includes(item));assert.ok(item.glyph,item.id);if(item.type==='phrase')assert.ok(item.text,item.id);assert.ok(Career.STOREFRONT.includes(item.id));}
+ for(const item of Career.REACTIONS){assert.ok(Career.CATALOG.includes(item));assert.ok(item.glyph,item.id);if(item.type==='phrase')assert.ok(item.text,item.id);assert.ok(Career.STOREFRONT.includes(item.id)||OFF_SHELF.has(item.id),item.id);}
  assert.equal(new Set(Career.CATALOG.map(i=>i.id)).size,Career.CATALOG.length);
  let p=Career.normalize({coins:5000});
  for(const item of Career.REACTIONS.filter(i=>i.price===0&&!i.source))assert.ok(p.owned.includes(item.id),item.id);
