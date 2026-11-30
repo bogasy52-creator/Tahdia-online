@@ -1,6 +1,6 @@
-import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry} from './engines/ludo-engine.js?v=33.11.4';
+import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry} from './engines/ludo-engine.js?v=33.27.0';
 import {boardGeometry} from './engines/board-geometry-v29.js?v=33.9.10';
-import {chooseLudoMove} from './engines/bot-strategy.js?v=33.22.0';
+import {chooseLudoMove} from './engines/bot-strategy.js?v=33.27.0';
 const BOT_NAMES=['نورة','ماجد','ليان','فهد','سارة'];
 const BOT_PICTURES=Object.freeze({'نورة':'g-princess','ماجد':'h-knight','ليان':'g-fairy-pink','فهد':'h-falcon','سارة':'g-princess-blue'}),BOT_FRAMES=Object.freeze(['frame-emerald','frame-gold','frame-neon','frame-diamond','frame-flame']);
 function random(){const bytes=new Uint32Array(1);globalThis.crypto.getRandomValues(bytes);return bytes[0]/4294967296;}

@@ -1,5 +1,5 @@
 import {previewJackarooAction} from './engines/jackaroo-engine.js?v=33.11.3';
-import {applyLudoMove} from './engines/ludo-engine.js?v=33.11.4';
+import {applyLudoMove} from './engines/ludo-engine.js?v=33.27.0';
 import {boardGeometry} from './engines/board-geometry-v29.js?v=33.9.10';
 import {paintBoardPreview,clearBoardPreview} from './board-petals-v29.js?v=33.11.6';
 export function previewBoardAction(game,state,action,{card='',roll=0}={}){

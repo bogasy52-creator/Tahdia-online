@@ -2,9 +2,9 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.25.0';
-import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.11.4';
-import { getLegalLudoMoves, ludoGeometry, applyLudoMove } from '../engines/ludo-engine.js?v=33.11.4';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.27.0';
+import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.27.0';
+import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked } from '../engines/ludo-engine.js?v=33.27.0';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
 import { ludoSound } from './sound-v33-13.js?v=33.13.0';
 
@@ -121,6 +121,8 @@ function render(move = null) {
   document.body.classList.toggle('ludo-quick', state.quick === true);
   document.body.classList.toggle('ludo-my-turn', canAct());
   $('#ludoQuickTag').hidden = state.quick !== true;
+  // 33.26.1: quick Ludo: your home stays shut until you take a rival stone
+  if (state.quick === true) { const seat = me() >= 0 ? me() : state.turn, locked = homeLocked(state, seat); $('#ludoQuickTag').textContent = locked ? '⚡ سريع · 🔒 أكل خصم يفتح بيتك' : '⚡ سريع · 🔓 بيتك مفتوح'; $('#ludoQuickTag').classList.toggle('locked', locked); }
   if (state.winner !== null) { showWinner(); return drawn; }
   $('#winnerOverlay').classList.remove('show');
   const p = state.players[state.turn], mine = state.turn === me();
@@ -326,7 +328,7 @@ async function apply(next, { animate, signal } = {}) {
         ludoSound.land();
         if (caps) {
           ludoSound.capture(); window.BS_AUDIO?.vibrate?.([50, 30, 70]);
-          burst('💥 أكل!', 'capture');
+          burst(event.unlocked ? '🔓 انفتح البيت!' : '💥 أكل!', 'capture');
           window.BS_PLATFORM?.toast(event.player === me() ? '💥 أكلت حجر! لك رمية زيادة' : `💥 ${state.players[event.player].name} أكل حجر ${caps > 1 ? caps : ''}`.trim());
         } else if (event.home) { ludoSound.home(); burst('★ وصل!', 'home'); }
         await wait(caps ? 380 : 140); if (!valid()) return;
@@ -347,11 +349,11 @@ const table = createTable({
   game: 'zahra', page: '/ludo', title: 'لودو',
   modes: [
     { id: 'ludo', label: 'الكلاسيك', hint: 'اللي يدخّل أحجاره الأربعة للوسط يفوز' },
-    { id: 'ludo-quick', label: 'سريع ⚡', hint: 'أول واحد يوصّل حجر واحد للوسط يفوز' },
+    { id: 'ludo-quick', label: 'سريع ⚡', hint: 'أكل خصم يفتح بيتك، وأول حجر يوصل الوسط يفوز' },
   ],
   modesLabel: 'طريقة اللعب',
   seats: [2, 3, 4, 6], seatsDefault: 6,
-  lobbyNote: (r, quick) => (r?.variant === 'ludo-quick' ? '⚡ سريع: أول حجر يوصل الوسط يفوز. ' : '') + (quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
+  lobbyNote: (r, quick) => (r?.variant === 'ludo-quick' ? '⚡ سريع: لازم تاكل خصم قبل ما يفتح بيتك، وأول حجر يوصل الوسط يفوز. ' : '') + (quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
   apply,
   onLobby: (next) => { if (!elsewhere(next)) showMenu(); },
   onMenu: showMenu,

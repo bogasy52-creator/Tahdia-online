@@ -32,7 +32,7 @@ test('the long-press guard script runs on every page once, and leaves editable t
     assert.match(source, /selectstart/);
     assert.match(source, /nodeType\s*===\s*3/);
   }
-  const html = (await readdir(new URL('public/', root))).filter((f) => f.endsWith('.html') && !['offline.html', 'accuracy.html', 'labyrinth.html', 'survival.html', 'territory.html'].includes(f));
+  const html = (await readdir(new URL('public/', root))).filter((f) => f.endsWith('.html') && !['offline.html', 'accuracy.html', 'labyrinth.html', 'survival.html', 'territory.html', 'privacy.html', 'delete-account.html'].includes(f));
   for (const page of html) {
     const text = await read('public/' + page);
     if (/http-equiv="refresh"/.test(text)) continue;

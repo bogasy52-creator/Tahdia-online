@@ -1871,6 +1871,7 @@ body.ludo-page.ludo-my-turn .ludo-roll:not(:disabled){animation:ludo-ready 1.1s 
 @media (prefers-reduced-motion:reduce){
   .ludo-page .ludo-pawn-at.can-pick .ludo-bob,.ludo-page .ludo-pick-ring,.ludo-page .ludo-yard.on>rect:first-child,.ludo-page .ludo-plate.show-die .lp-die:has(.can-roll),body.ludo-page.ludo-my-turn .ludo-roll:not(:disabled){animation:none}
 }
+.ludo-page .ludo-quick-tag.locked{background:linear-gradient(180deg,#ff9aa9,#e0344f)!important;color:#fff!important}
 
 /* assets/css/signature-v33-11-4.css */
 /* Six-player Ludo keeps the four-player controls and makes room for every player. */

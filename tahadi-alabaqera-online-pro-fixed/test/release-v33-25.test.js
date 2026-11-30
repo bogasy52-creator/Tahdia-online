@@ -7,9 +7,10 @@ import { monoStepMs } from '../src/games/board-tables.js';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const game = (round = 1) => { const g = M.createGame({ names: ['أ', 'ب'], rng: () => 0.3 }); g.round = round; return g; };
 
-test('33.25.0 is the release everywhere', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '33.25.0');
-  assert.match(read('src/index.js'), /const RELEASE='33\.25\.0'/);
+test('33.25.0 or later is the release everywhere', () => {
+  const v = JSON.parse(read('package.json')).version.split('.').map(Number);
+  assert.ok(v[0] > 33 || (v[0] === 33 && v[1] >= 25));
+  assert.match(read('src/index.js'), new RegExp("const RELEASE='" + v.join('\\.') + "'"));
 });
 
 test('round events run two rounds, rest one, from round 3, the same on every phone and the server', () => {

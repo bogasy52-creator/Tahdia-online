@@ -265,7 +265,7 @@
 .mp-ranking li.out{opacity:.55}
 
 @media (min-width:700px) and (orientation:landscape){.mp-board{width:min(100%,calc(100dvh - 220px))}}
-@media (prefers-reduced-motion:reduce){.mp-token.active,.mp-token.active::after,.mp-cell.stamp,.mp-cell.landed,.mp-game.my-turn .mp-btn.primary{animation:none!important}.mp-token{transition:none}}
+@media (prefers-reduced-motion:reduce){.mp-game.my-turn .mp-btn.primary{animation:none!important}}
 /* layout polish */
 .mp-sheet-card .mp-deed header,.mp-deedfx .mp-deed header{display:grid!important;place-items:center;justify-content:center;text-align:center;margin:6px}
 .mp-players{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -401,7 +401,7 @@
 .mp-land-group{margin:6px 14px 10px;font-size:12px;font-weight:800;color:#7a5410;text-align:center}
 .mp-land-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;padding:0 12px 12px}
 .mp-land-actions .mp-btn{min-height:48px}
-@media (prefers-reduced-motion:reduce){.mp-clockbox,.mp-streak .mp-flame,.mp-event.on::after,.mp-alert,.mp-bubble,.mp-board.shake,.mode-rent{animation:none!important}.mp-landcard{transition:none}}
+@media (prefers-reduced-motion:reduce){.mp-clockbox,.mp-board.shake,.mode-rent{animation:none!important}}
 .mp-dock .mp-tray{grid-column:auto!important;grid-row:auto!important;margin:0!important;min-width:0}
 .mp-cell.side-left.t-property .mp-in{padding-inline-start:17%}.mp-cell.side-right.t-property .mp-in{padding-inline-end:17%}
 .mp-cell.side-left .band,.mp-cell.side-right .band{width:16%}
@@ -411,3 +411,25 @@
 .mp-dock{gap:6px!important;padding:8px 8px!important}
 .mp-dock .mp-actions .mp-btn{min-height:50px}
 .mp-dice-note{bottom:auto!important;top:3px}
+
+/* ---------- 33.26.0: a walk you can follow, nerves on the clock, squares in reach ---------- */
+.mp-token.walking{transition:left .2s cubic-bezier(.3,.7,.4,1),top .2s cubic-bezier(.3,.7,.4,1)!important}
+.mp-token svg{transform-origin:50% 100%}
+.mp-ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 12px var(--c);pointer-events:none;animation:mpRipple .8s ease-out both;z-index:7}
+@keyframes mpRipple{from{transform:scale(.4);opacity:1}to{transform:scale(5.5);opacity:0}}
+.mp-cell.reach-hot{z-index:2;animation:mpReachHot 1s ease-in-out infinite}
+.mp-cell.reach-mine{z-index:2;animation:mpReachMine 1.1s ease-in-out infinite}
+@keyframes mpReachHot{50%{box-shadow:inset 0 0 0 3px #ff3b5c,0 0 14px #ff3b5c;filter:brightness(1.08)}}
+@keyframes mpReachMine{50%{box-shadow:inset 0 0 0 3px #3ddc97,0 0 14px #3ddc97}}
+.mp-dock .mp-tray.rolling{box-shadow:inset 0 0 0 2px #ffe08a,inset 0 8px 18px #0008,0 0 22px #ffe08a88!important}
+.mp-game.tense-warn .mp-dock{border-color:#ffb020!important;box-shadow:0 0 0 1px #ffb02088,0 0 26px #ffb02055!important}
+.mp-game.tense-danger .mp-dock{border-color:#ff3b5c!important;animation:mpDockAlarm .5s ease-in-out infinite}
+.mp-game.tense-danger::after{content:"";position:fixed;inset:0;z-index:55;pointer-events:none;box-shadow:inset 0 0 60px 12px #ff1f4b88;animation:mpVignette .5s ease-in-out infinite alternate}
+@keyframes mpDockAlarm{50%{box-shadow:0 0 0 2px #ff3b5c,0 0 30px #ff3b5caa}}
+@keyframes mpVignette{from{opacity:.45}to{opacity:1}}
+.mp-game.tense-danger .mp-clockbox .bs-clock{scale:1.12}
+.mp-flash{position:fixed;inset:0;z-index:80;pointer-events:none;animation:mpFlash .6s ease-out forwards}
+.mp-flash.red{background:radial-gradient(circle,#ff1f4b00 30%,#ff1f4b88)}
+.mp-flash.gold{background:radial-gradient(circle,#ffd86b00 30%,#ffd86b99)}
+@keyframes mpFlash{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mp-game.tense-danger .mp-dock,.mp-clockbox,.mp-board.shake,.mode-rent{animation:none!important}}

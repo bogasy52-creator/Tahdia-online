@@ -5,7 +5,7 @@ import {SIX_CELL,SIX_TRACK,SIX_LANES,SIX_YARDS,sixAngle,sixRotate,sixSpot} from 
    the arrow into its own column and ends in its triangle in the middle. The whole board turns so the
    player holding the phone always has his yard at the bottom left, nearest to him; the pawns stay
    upright. Pawns hop square by square when they move, and a taken pawn flies home. */
-import { ludoGeometry, globalLudoPosition } from '../engines/ludo-engine.js?v=33.11.4';
+import { ludoGeometry, globalLudoPosition } from '../engines/ludo-engine.js?v=33.27.0';
 
 // 33.13.0: the colours go red, blue, yellow, green round the board (then purple and orange for six)
 export const LUDO_COLORS = Object.freeze(['#e8262f', '#1f63e6', '#f2b200', '#1f9d3d', '#8b3fe0', '#f27a1a']);
@@ -345,6 +345,7 @@ export function renderLudoBoard(host, state, options = {}) {
     if (mover) {
       const path = [], from = m.from, to = m.to;
       if (from < 0) path.push(ludoSpot(state, m.seat, m.token, -1), ludoSpot(state, m.seat, m.token, 0));
+      else if (to < from) { const lane = ludoGeometry(state).lane; for (let p = from; p < lane; p++) path.push(ludoSpot(state, m.seat, m.token, p)); for (let p = 0; p <= to; p++) path.push(ludoSpot(state, m.seat, m.token, p)); } // 33.26.1: another lap in quick Ludo
       else for (let p = from; p <= to; p++) path.push(ludoSpot(state, m.seat, m.token, p));
       const pts = path.map((s) => P(s));
       pts[pts.length - 1] = mover.at;

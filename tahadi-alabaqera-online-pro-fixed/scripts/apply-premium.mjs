@@ -6,7 +6,7 @@ let count=0;const css='<link rel="stylesheet" href="/assets/css/tahdia-premium-v
 const js='<script src="/assets/js/tahdia-premium-v25.js?v='+release+'"></script>';
 const changed=new Set(['arcade-games','journey-ui','paths-online-v24','picture-ui','play-feedback-v24-1','serpent-ui','social-client','sudoku-online','sudoku-ui','home-v19']);
 for(const name of await readdir(root)){
- if(!name.endsWith('.html')||['offline.html','accuracy.html','blocks.html'].includes(name))continue;
+ if(!name.endsWith('.html')||['offline.html','accuracy.html','blocks.html','privacy.html','delete-account.html'].includes(name))continue;
  const target=path.join(root,name);const raw=await readFile(target,'utf8'),atelier=raw.includes('atelier-shop-v30')||raw.includes('<body class="shop31');const isolatedHome=name==='index.html'&&raw.includes('home-palace');let next=(atelier||isolatedHome)?raw.replace(/release-v26 /g,''):raw.replace(/<body class="(?![^"]*release-v26)/,'<body class="release-v26 ');
  next=next.replace(/<link\b[^>]*href=["']\/?assets\/css\/tahdia-premium-v25\.css[^"']*["'][^>]*>/g,'');
  next=next.replace(/<script\b[^>]*src=["']\/?assets\/js\/tahdia-premium-v25\.js[^"']*["'][^>]*><\/script>/g,'');

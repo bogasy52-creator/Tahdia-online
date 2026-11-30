@@ -22,15 +22,19 @@ export function globalLudoPosition(player,progress,state=4){
  if(state?.layout==='classic'){const g=ludoGeometry(state);return progress<0||progress>=g.lane?null:(g.starts[player]+progress)%g.track;}
  return boardStonePosition(player,progress,state);
 }
+/* 33.26.1: in quick Ludo the home column stays shut until you have taken at least one rival stone;
+   until then a stone that reaches the mouth of its column walks on round the board for another lap. */
+export function lapTo(state,from,roll){const g=ludoGeometry(state),t=from+roll;return t>=g.track?t-g.track:t>=g.lane?0:t;}
+export function homeLocked(state,playerIndex=state.turn){return state?.quick===true&&state.layout==='classic'&&!(state.players?.[playerIndex]?.kills>0);}
 export function getLegalLudoMoves(state,roll,playerIndex=state.turn){
  if(state.winner!==null||!Number.isInteger(roll)||roll<1||roll>6||!state.players[playerIndex])return[];
- const {finish}=ludoGeometry(state);return state.players[playerIndex].tokens.flatMap((pos,i)=>((pos===-1?roll===6:pos<finish&&pos+roll<=finish)?[i]:[]));
+ const {finish,lane}=ludoGeometry(state),locked=homeLocked(state,playerIndex);return state.players[playerIndex].tokens.flatMap((pos,i)=>((pos===-1?roll===6:locked&&pos<lane?true:pos<finish&&pos+roll<=finish)?[i]:[]));
 }
 export function applyLudoMove(state,tokenIndex,roll){
  if(state.winner!==null)return state;if(!getLegalLudoMoves(state,roll).includes(tokenIndex))throw Error('illegal_ludo_move');
- const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=from===-1?0:from+roll,captured=[];p.tokens[tokenIndex]=to;
+ const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=from===-1?0:homeLocked(s,actor)&&from<g.lane&&from+roll>=g.lane?lapTo(s,from,roll):from+roll,captured=[];p.tokens[tokenIndex]=to;
  if(to>=0&&to<g.lane){const cell=globalLudoPosition(actor,to,s);if(!g.safe.has(cell))s.players.forEach((op,pi)=>{if(pi===actor)return;op.tokens.forEach((pos,ti)=>{if(pos>=0&&pos<g.lane&&globalLudoPosition(pi,pos,s)===cell){op.tokens[ti]=-1;captured.push({player:pi,token:ti});}});});}
- if(s.quick?p.tokens.some(x=>x===g.finish):p.tokens.every(x=>x===g.finish))s.winner=actor;const home=g.classic&&to===g.finish,extra=(roll===6||captured.length>0||home)&&s.winner===null;s.lastRoll=roll;s.rollCount++;s.lastEvent={player:actor,token:tokenIndex,from,to,captured,extraTurn:extra,...(home?{home:true}:{})};if(!extra&&s.winner===null)s.turn=(s.turn+1)%s.players.length;return s;
+ if(s.quick&&captured.length)p.kills=(p.kills||0)+captured.length;if(s.quick?p.tokens.some(x=>x===g.finish):p.tokens.every(x=>x===g.finish))s.winner=actor;const home=g.classic&&to===g.finish,extra=(roll===6||captured.length>0||home)&&s.winner===null;s.lastRoll=roll;s.rollCount++;s.lastEvent={player:actor,token:tokenIndex,from,to,captured,extraTurn:extra,...(home?{home:true}:{}),...(s.quick&&captured.length&&p.kills===captured.length?{unlocked:true}:{})};if(!extra&&s.winner===null)s.turn=(s.turn+1)%s.players.length;return s;
 }
 export function passLudoTurn(state,roll){
  if(!Number.isInteger(roll)||roll<1||roll>6)throw Error('invalid_roll');

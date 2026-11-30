@@ -9,7 +9,7 @@ let packageRevision=null;try{packageRevision=JSON.parse(await readFile(new URL('
 const check=process.argv.includes('--check');let count=0;
 const requested=process.argv.find(arg=>arg.startsWith('--pages='));
 const selection=requested?requested.slice('--pages='.length).split(','):null;
-const pages=(await readdir(root)).filter(name=>name.endsWith('.html')&&!['offline.html','accuracy.html','blocks.html'].includes(name));
+const pages=(await readdir(root)).filter(name=>name.endsWith('.html')&&!['offline.html','accuracy.html','blocks.html','privacy.html','delete-account.html'].includes(name));
 if(selection&&(!selection.length||selection.some(page=>!pages.includes(page))||new Set(selection).size!==selection.length))throw Error('Invalid CSS page selection.');
 for(const page of pages.filter(page=>!selection||selection.includes(page))){
  const pagePath=path.join(root,page),originalHtml=await readFile(pagePath,'utf8'),html=page==='index.html'&&packageRevision?originalHtml.replace(/الإصدار [0-9.]+/,'الإصدار '+packageRevision):originalHtml;

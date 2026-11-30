@@ -111,6 +111,8 @@ export function createSocialUserClass(DurableObject) {
     if (url.pathname === "/login" && request.method === "POST") return this.ctx.blockConcurrencyWhile(()=>this.login(body));
     if (url.pathname === "/validate" && request.method === "POST") return this.validateSession(body.secret);
     if (url.pathname === "/logout" && request.method === "POST") return this.logout(body.secret);
+    // 33.26.1: the player can delete the account for good (Google Play: account deletion must be possible in the app and on the web)
+    if (url.pathname === "/account/delete" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.deleteAccount(body));
     if(url.pathname==='/pool/ledger'&&request.method==='POST'){if(!this.profile||body.action==='hold'&&this.profile.suspended)return json({ok:false,error:'account_unavailable'},403);try{return await this.ctx.blockConcurrencyWhile(async()=>json({ok:true,receipt:await poolLedger(this.ctx.storage,this.profile,body)}));}catch(error){return json({ok:false,error:error.message},409);}}
     if(url.pathname==='/reactions'&&request.method==='GET'){const p=accountCareer(await this.ctx.storage.get('career')||{},this.profile);return json({owned:p.owned.filter(id=>Career.reactionOf(id))});}
     if (url.pathname === "/public" && request.method === "GET") return this.publicData(url.searchParams.get("card") === "1");
@@ -396,6 +398,28 @@ export function createSocialUserClass(DurableObject) {
   async validateSession(secret) {
     if (!(await this.sessionValid(secret))) return json({ ok: false, error: "unauthorized" }, 401);
     return json({ ok: true, profile: { ...publicProfile(this.profile, this.presence), photo: publicPhoto(this.profile) } });
+  }
+
+  async deleteAccount(body) {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    if (!(await this.sessionValid(body.secret))) return json({ ok: false, error: "unauthorized" }, 401);
+    if (isOwner(this.profile)) return json({ ok: false, error: "حساب المدير ما ينحذف من التطبيق" }, 403);
+    if (!(await verifyPassword(String(body.password || ""), this.profile.password))) return json({ ok: false, error: "كلمة المرور غير صحيحة" }, 401);
+    const me = this.profile.username;
+    const friends = [...(await this.ctx.storage.list({ prefix: "friend:" })).keys()].map((key) => key.slice(7));
+    const requests = [];
+    for (const prefix of ["incoming:", "outgoing:"]) for (const key of (await this.ctx.storage.list({ prefix })).keys()) requests.push(key.slice(prefix.length));
+    for (const other of new Set([...friends, ...requests])) {
+      const stub = this.userStub(other); if (!stub) continue;
+      for (const path of ["/friend/remove", "/friend/remove-incoming", "/friend/remove-outgoing"]) {
+        try { await stub.fetch("https://social.internal" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: me }) }); } catch { /* the other account cleans up on its own later */ }
+      }
+    }
+    for (const ws of this.ctx.getWebSockets()) { try { ws.close(4003, "account_deleted"); } catch { /* gone */ } }
+    try { await this.ctx.storage.deleteAlarm(); } catch { /* none */ }
+    await this.ctx.storage.deleteAll();
+    this.profile = null; this.presence = { online: false, lastSeen: null };
+    return json({ ok: true, deleted: true });
   }
 
   async logout(secret) {

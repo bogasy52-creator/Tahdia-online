@@ -158,6 +158,16 @@ export async function handleSocialRequest(request, env, options = {}) {
     return json({ ok: true });
   }
 
+  if (request.method === "POST" && url.pathname === "/api/social/account/delete") {
+    const parsed = parseSessionToken(bearer(request));
+    if (!parsed) return json({ ok: false, error: "سجّل دخولك أول" }, 401);
+    const stub = stubFor(env, parsed.username);
+    if (!stub) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const body = await request.json().catch(() => ({}));
+    const result = await call(stub, "/account/delete", { secret: parsed.secret, password: String(body?.password || "").slice(0, 200) });
+    return json(result.data, result.response.status);
+  }
+
   if (request.method === "GET" && url.pathname === "/api/social/me") {
     const { response, auth } = await requireAuth(request, env);
     if (response) return response;

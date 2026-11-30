@@ -2,13 +2,16 @@
    hop square by square, coins that fly between players, a title deed on every purchase, trades
    with the other players, and a faster pace for the rivals when you want it. The rules live in
    the engine; computer players use the same fair dice and only what is on the table. */
-import * as M from './engines/monopoly-engine.js?v=33.25.0';
-import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.25.0';
+import * as M from './engines/monopoly-engine.js?v=33.27.0';
+import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.27.0';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+// 33.26.0: the walk, the land and the effects are the game itself, so they always play;
+// the phone's «reduce motion» only calms the shaking (see calm())
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const reduced = () => false;
 let speed = 1;
 const wait = (ms) => new Promise((r) => setTimeout(r, Math.round(ms / speed)));
 const sfx = (name, volume = 0.5) => { if (!muted) window.BS_AUDIO?.play?.(name, { volume }); };
@@ -209,10 +212,11 @@ async function play(events) {
     const p = Number.isInteger(e.player) ? game.players[e.player] : null, who = p ? p.name : '';
     switch (e.type) {
       case 'dice': {
-        sfx('dice', 0.6); say(`${who} يرمي…`); $('mpBoard').classList.add('rolling');
+        sfx('dice', 0.6); say(`${who} يرمي…`); $('mpBoard').classList.add('rolling'); $('mpTray').classList.add('rolling');
+        for (let k = 0; k < 8; k++) note(150 + (k % 2) * 30 + k * 6, .05, .07, 'triangle', k * .075);
         const a = $('mpDieA'), b = $('mpDieB');
         await Promise.all([window.BS_DICE?.roll?.(a, e.dice[0]), window.BS_DICE?.roll?.(b, e.dice[1])].map((x) => x || wait(reduced() ? 50 : 700)));
-        $('mpBoard').classList.remove('rolling');
+        $('mpBoard').classList.remove('rolling'); $('mpTray').classList.remove('rolling'); note(e.dice[0] === e.dice[1] ? 880 : 660, .12, .07, 'sine', 0, e.dice[0] === e.dice[1] ? 1320 : 720);
         say(`${who}: ${e.dice[0]} + ${e.dice[1]} = ${e.dice[0] + e.dice[1]}`);
         diceNote(e.dice[0] === e.dice[1] ? 'دبل! ارمِ مرة ثانية' : `${e.dice[0]} + ${e.dice[1]} = ${e.dice[0] + e.dice[1]}`, e.dice[0] === e.dice[1]);
         if (e.dice[0] === e.dice[1]) { sfx('combo', 0.5); await banner('دبل! 🎲', 'fire', 800); }
@@ -236,14 +240,14 @@ async function play(events) {
       case 'land': await landCard(e.square, e.player); break;
       case 'season': await seasonStart(e); break;
       case 'taxfree': say(`🎉 ${who} نجا من ${M.BOARD[e.square].name} — إعفاء ضريبي`); floatAt(cells[e.square], 'معفى!', 'up'); sfx('reward', 0.4); await wait(350); break;
-      case 'rent': botBanter('rent', e); say(`💸 ${who} يدفع إيجار ${fmt(e.amount)} لـ ${game.players[e.owner].name}`); floatAt(cells[e.square], '−' + fmt(e.amount), 'down'); cells[e.square].classList.add('hit'); setTimeout(() => cells[e.square].classList.remove('hit'), 700); buzz(30); await wait(300); break;
+      case 'rent': botBanter('rent', e); if (e.amount >= 150) { flashScreen('red'); banner(`💥 ضربة! −${fmt(e.amount)}`, 'red', 1000); } say(`💸 ${who} يدفع إيجار ${fmt(e.amount)} لـ ${game.players[e.owner].name}`); floatAt(cells[e.square], '−' + fmt(e.amount), 'down'); cells[e.square].classList.add('hit'); setTimeout(() => cells[e.square].classList.remove('hit'), 700); buzz(30); await wait(300); break;
       case 'card': await showCard(e); break;
       case 'buy': case 'won': {
         streakBuy(e.player);
         say(e.type === 'won' ? `🔨 ${who} كسب المزاد على ${M.BOARD[e.square].name} بـ ${fmt(e.amount)}` : `🏷️ ${who} اشترى ${M.BOARD[e.square].name}`);
         paintBoard(); cells[e.square].classList.add('stamp'); setTimeout(() => cells[e.square].classList.remove('stamp'), 900);
         burst(e.square, p.color); sfx('reward', 0.5); await deedShow(e.square, e.player);
-        const g = M.BOARD[e.square].group; if (g && M.ownsGroup(game, e.player, g)) { sfx('levelUp', 0.5); await banner(`👑 ${who} كمّل ${M.GROUPS[g].name}!`, 'gold', 1300); }
+        const g = M.BOARD[e.square].group; if (g && M.ownsGroup(game, e.player, g)) { sfx('levelUp', 0.5); window.BS_CELEBRATE?.fireworks?.(document.body, { count: 3 }); flashScreen('gold'); await banner(`👑 ${who} كمّل ${M.GROUPS[g].name}!`, 'gold', 1300); }
         break;
       }
       case 'unsold': say(`ما أحد اشترى ${M.BOARD[e.square].name}`); await wait(300); break;
@@ -281,19 +285,31 @@ async function walk(i, from, to, back) {
   const t = $('mpTokens').querySelector(`[data-p="${i}"]`); if (!t) return;
   const steps = []; let at = from;
   while (at !== to && steps.length < 40) { at = back ? (at + 39) % 40 : (at + 1) % 40; steps.push(at); }
-  const fast = reduced() || steps.length > 12;
+  const per = steps.length > 15 ? 150 : 240, color = game.players[i].color;
   t.classList.add('walking');
-  for (const sq of steps) {
+  for (let k = 0; k < steps.length; k++) {
+    const sq = steps[k];
     game.players[i].pos = sq; positionToken(t, sq, i);
-    t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop');
-    cells[sq].classList.add('step'); setTimeout(() => cells[sq].classList.remove('step'), 260);
-    sfx('move', 0.22); await wait(fast ? 85 : 165);
+    t.firstElementChild?.animate?.([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-60%) scale(1.1)', offset: .45 }, { transform: 'translateY(0) scale(1.12,.86)', offset: .82 }, { transform: 'none' }], { duration: (per * 0.92) / speed, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    cells[sq].animate?.([{ boxShadow: `inset 0 0 0 0 ${color}00`, filter: 'brightness(1)' }, { boxShadow: `inset 0 0 0 3px ${color}`, filter: 'brightness(1.3)', offset: .25 }, { boxShadow: `inset 0 0 0 0 ${color}00`, filter: 'brightness(1)' }], { duration: 700 / speed });
+    if (sq === 0 && k < steps.length - 1) burst(0, '#7dffa6', 10);
+    note(560 + Math.min(k, 12) * 45, .07, .06, 'triangle'); sfx('move', 0.18);
+    await wait(per);
   }
   t.classList.remove('walking');
   game.players[i].pos = to; placeTokens(); paintBoard();
   focusToken();
   cells[to].classList.add('landed'); setTimeout(() => cells[to].classList.remove('landed'), 600);
-  sfx('boardLand', 0.4);
+  ripple(to, color); sfx('boardLand', 0.55); buzz(25);
+}
+function note(freq, dur = .06, gain = .05, type = 'sine', delay = 0, end = null) { if (muted) return; try { window.BS_AUDIO?.tone?.(freq, dur, gain, type, delay, end); } catch {} }
+function ripple(sq, color) {
+  const fx = $('mpFx'), box = $('mpBoard').getBoundingClientRect(), r = cells[sq].getBoundingClientRect();
+  for (let k = 0; k < 2; k++) {
+    const el = document.createElement('i'); el.className = 'mp-ripple'; el.style.setProperty('--c', color);
+    el.style.left = (r.left - box.left + r.width / 2) + 'px'; el.style.top = (r.top - box.top + r.height / 2) + 'px'; el.style.animationDelay = k * 140 + 'ms';
+    fx.append(el); setTimeout(() => el.remove(), 1000);
+  }
 }
 function showCard(e) {
   return new Promise((done) => {
@@ -684,7 +700,7 @@ function dangerFor() {
   let best = null;
   for (let d = 2; d <= 12; d++) {
     const sq = (pos + d) % 40, o = M.ownerOf(game, sq); if (o === null || o === a || game.mortgaged[sq]) continue;
-    const rent = M.rentFor(game, sq, 7); if (rent < 60 || (best && best.rent >= rent)) continue;
+    const rent = M.rentFor(game, sq, 7); if (rent < 1 || (best && best.rent >= rent)) continue;
     best = { sq, d, rent, o };
   }
   if (!best) return null;
@@ -704,6 +720,7 @@ function paintArena() {
   box.dataset.level = String(Math.min(3, n)); $('mpStreakNum').textContent = `سلسلة ${n}`; $('mpStreakNote').textContent = n >= 3 ? 'ما أحد يوقفك!' : n ? 'كمّل شراء' : 'اشترِ ورا بعض';
   const a = actor(), p = game.players[a];
   $('mpClockLabel').textContent = game.winner !== null ? 'انتهت' : humanActs(a) ? (onePhone() ? 'دور ' + p.name : 'دورك') : 'دور ' + (p?.name || '');
+  paintReach();
   const danger = dangerFor(), alert = $('mpAlert');
   alert.hidden = !danger; alert.dataset.tone = danger?.tone || '';
   if (danger) { alert.textContent = danger.text; if (danger.key !== alertKey) { alertKey = danger.key; heartbeat(); buzz([30, 60, 30]); } }
@@ -795,3 +812,39 @@ addEventListener('bs-board-emote', (event) => {
   const seat = (room?.players || []).find((p) => p.id === d.from)?.index; if (seat === undefined) return;
   chipBubble(seat, text, seat === me());
 });
+
+/* ---------- 33.26.0: nerves ----------
+   The turn clock is watched second by second: amber and a soft tick from ten seconds, red, a sharp
+   tick and a heartbeat in the last five (your turn only), a buzzer at zero, and the screen's edges
+   glow with it. Before a roll the squares within reach light up: red for a rival's hot street,
+   green for yours. */
+function flashScreen(tone) {
+  const f = document.createElement('i'); f.className = 'mp-flash ' + tone; document.body.append(f);
+  setTimeout(() => f.remove(), 700);
+}
+let tenseSec = -1;
+function watchClock() {
+  const host = $('status'), game_ = $('mpGame');
+  const read = () => {
+    const el = host.querySelector('.bs-clock'), tone = host.dataset.clockTone || '', sec = Number(el?.dataset.s ?? -1);
+    game_.classList.toggle('tense-warn', tone === 'warn'); game_.classList.toggle('tense-danger', tone === 'danger');
+    if (!el || sec === tenseSec) return; tenseSec = sec;
+    const mine = game && game.winner === null && humanActs(actor());
+    if (!mine) return;
+    if (tone === 'warn') note(880, .05, .045, 'square');
+    else if (tone === 'danger') { note(1250, .07, .08, 'square'); note(66, .12, .5, 'sine', .08, 42); buzz(18); }
+    else if (tone === 'out' || sec === 0) { note(160, .45, .12, 'sawtooth', 0, 90); flashScreen('red'); buzz([60, 40, 90]); }
+  };
+  new MutationObserver(read).observe(host, { attributes: true, subtree: true, childList: true, attributeFilter: ['data-s', 'data-tone', 'data-clock-tone'] });
+}
+watchClock();
+// the squares within reach of the player about to roll (2 to 12 ahead)
+function paintReach() {
+  for (const c of cells) c.classList.remove('reach-hot', 'reach-mine');
+  if (!game || game.winner !== null || game.phase !== 'roll' || busy) return;
+  const a = actor(), v = me(), pos = game.players[a]?.pos; if (pos === undefined) return;
+  for (let d = 2; d <= 12; d++) {
+    const sq = (pos + d) % 40, o = M.ownerOf(game, sq); if (o === null || o === a || game.mortgaged[sq]) continue;
+    if (a === v) cells[sq].classList.add('reach-hot'); else if (o === v) cells[sq].classList.add('reach-mine');
+  }
+}

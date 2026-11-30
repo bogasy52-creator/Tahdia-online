@@ -521,6 +521,7 @@ class TowerOnline {
 }
 let online = null;
 function leaveOnline(explicit = true) {
+  clearTimeout(lobbyView.timer);
   if (online?.code) $('twCode').value = online.code;
   if (explicit !== false) online?.send({ type: 'leave' });
   if (!LINK?.embedded) { const url = new URL(location.href); url.searchParams.delete('room'); history.replaceState(null,'',url); } online?.close(); online = null; game?.end?.(); body.classList.remove('tw-online'); $('twRound').hidden = true; show('twOnline'); onlineView(); }
@@ -540,6 +541,7 @@ function onlineView() {
   $('twName').value = $('twName').value || guestName(); $('twNameRow').hidden = Boolean(account());
 }
 function lobbyView(s, o) {
+  if (online !== o || o?.closed) { clearTimeout(lobbyView.timer); return; }
   show('twOnline'); $('twOnlineHome').hidden = true; $('twRoomBox').hidden = false;
   $('twRoomCode').textContent = s.party ? 'غرفة الأصدقاء' : s.quick ? 'سباق عام' : s.code; $('twRoomMode').textContent = MODES[s.mode] + ' · ' + s.players.length + '/' + s.capacity + (s.world ? ' · ' + worldById(s.world).name : '');
   const list = $('twRoomPlayers'); list.replaceChildren();
@@ -553,7 +555,8 @@ function lobbyView(s, o) {
   $('twRoomStart').hidden = !me?.host || s.quick || Boolean(s.party); $('twRoomStart').disabled = present < 2 || (s.mode === 'teams' && present % 2 !== 0);
   $('twRoomShare').hidden = s.quick || Boolean(s.party); $('twRoomFriend').hidden = s.quick || Boolean(s.party);
   $('twRoomNote').textContent = me?.host && s.mode==='teams' && present>1 && present%2 ? 'طور الفرق يحتاج عددًا زوجيًا. ادعُ لاعبًا آخر.' : s.party ? 'تبدأ الجولة عند اكتمال أصحابك أو انتهاء الانتظار' : s.quick ? (s.startsIn ? 'السباق يبدأ بعد ' + Math.max(1, Math.ceil((s.startsIn - o.now()) / 1000)) + ' ثانية' : 'ندوّر لك على لاعبين…') : me?.host ? (s.players.length < 2 ? 'ادعُ صديق من قائمة أصحابك أو شارك الرابط. تقدر تبدأ أول ما يدخل واحد.' : 'اضغط ابدأ لما يكتمل أصحابك') : 'انتظر صاحب الغرفة يبدأ';
-  clearTimeout(lobbyView.timer); if (s.quick && s.startsIn) lobbyView.timer = setTimeout(() => o.state?.status === 'lobby' && lobbyView(o.state, o), 500);
+  // 33.26.1: the countdown only redraws the room you are still in; after «اطلع» it stops for good
+  clearTimeout(lobbyView.timer); if (s.quick && s.startsIn) lobbyView.timer = setTimeout(() => { if (online === o && !o.closed && o.state?.status === 'lobby') lobbyView(o.state, o); }, 500);
 }
 // 33.21.2: the result, laid out: who won on a podium, your own place and time, then everyone else
 function roundView(s, o) {
