@@ -124,6 +124,24 @@ export function createGame({ names = ['أنت', 'سلطان'], bots = [], levels
   };
 }
 
+/* ---------- 33.25.0: round events (فعاليات) ----------
+   From round 3 a new event runs for two rounds, then one quiet round, in a fixed order.
+   They come from the round number alone, so the server and every phone always agree. */
+export const ROUND_EVENTS = Object.freeze([
+  Object.freeze({ id: 'gold-go', name: 'الانطلاق الذهبي', note: '«انطلق» يعطي 400' }),
+  Object.freeze({ id: 'rent-rush', name: 'موسم الإيجارات', note: 'الإيجارات ×2' }),
+  Object.freeze({ id: 'sale', name: 'تخفيضات العقار', note: 'خصم 25% على الأراضي' }),
+  Object.freeze({ id: 'tax-free', name: 'إعفاء ضريبي', note: 'بدون ضرائب' }),
+]);
+export function roundEvent(s) {
+  const r = Number(s?.round) || 1; if (r < 3) return null;
+  const k = r - 3; if (k % 3 === 2) return null;
+  return { ...ROUND_EVENTS[Math.floor(k / 3) % ROUND_EVENTS.length], left: 2 - (k % 3) };
+}
+const eventIs = (s, id) => roundEvent(s)?.id === id;
+export const priceOf = (s, sq) => (eventIs(s, 'sale') && ownerOf(s, sq) === null ? Math.round(BOARD[sq].price * 0.75) : BOARD[sq].price);
+export const salaryOf = (s) => (eventIs(s, 'gold-go') ? GO_SALARY * 2 : GO_SALARY);
+
 export function netWorth(s, i) {
   const p = s.players[i]; if (!p || p.bankrupt) return 0;
   let total = p.cash;
@@ -138,6 +156,10 @@ export function netWorth(s, i) {
 
 /* ---------- rent ---------- */
 export function rentFor(s, sq, diceTotal = 7) {
+  const base = baseRent(s, sq, diceTotal);
+  return eventIs(s, 'rent-rush') ? base * 2 : base;
+}
+function baseRent(s, sq, diceTotal) {
   const square = BOARD[sq], owner = ownerOf(s, sq);
   if (owner === null || s.mortgaged[sq]) return 0;
   if (square.type === 'property') {
@@ -163,7 +185,7 @@ function gain(s, i, amount, reason = '') { s.players[i].cash += amount; emit(s, 
 /* ---------- moving ---------- */
 function moveTo(s, i, target, { passGo = true, back = false } = {}) {
   const p = s.players[i], from = p.pos;
-  if (!back && passGo && target < from) gain(s, i, GO_SALARY, 'انطلق');
+  if (!back && passGo && target < from) gain(s, i, salaryOf(s), 'انطلق');
   p.pos = target; emit(s, 'move', { player: i, from, to: target, back });
 }
 function sendToJail(s, i) {
@@ -207,7 +229,7 @@ function land(s, i, { boost = null } = {}) {
   const p = s.players[i], square = BOARD[p.pos];
   emit(s, 'land', { player: i, square: p.pos });
   if (square.type === 'gotojail') { sendToJail(s, i); return; }
-  if (square.type === 'tax') { charge(s, i, square.amount, 'bank', square.name); return; }
+  if (square.type === 'tax') { if (eventIs(s, 'tax-free')) { emit(s, 'taxfree', { player: i, square: p.pos, amount: square.amount }); return; } charge(s, i, square.amount, 'bank', square.name); return; }
   if (square.type === 'chance' || square.type === 'chest') { applyCard(s, i, square.type); return; }
   if (!square.price) return;
   const owner = ownerOf(s, p.pos);
@@ -226,7 +248,7 @@ export function legalActions(s) {
   if (s.winner !== null) return [];
   const p = s.players[s.turn], out = [];
   if (s.phase === 'roll') { out.push('roll'); if (p.inJail) { if (p.cash >= JAIL_FINE) out.push('payJail'); if (p.jailCards) out.push('useCard'); } }
-  if (s.phase === 'buy') { if (p.cash >= BOARD[s.pending.square].price) out.push('buy'); out.push('decline'); }
+  if (s.phase === 'buy') { if (p.cash >= priceOf(s, s.pending.square)) out.push('buy'); out.push('decline'); }
   if (s.phase === 'auction') out.push('bid', 'pass');
   if (s.phase === 'debt') { out.push('bankrupt'); if (s.players[s.debt.player].cash >= s.debt.amount) out.push('payDebt'); }
   if (s.phase === 'end') out.push('endTurn');
@@ -279,7 +301,7 @@ export function useJailCard(s) {
 
 export function buy(s) {
   if (s.phase !== 'buy') throw new Error('not_now');
-  const { square, player } = s.pending, price = BOARD[square].price, p = s.players[player];
+  const { square, player } = s.pending, price = priceOf(s, square), p = s.players[player];
   if (p.cash < price) throw new Error('no_cash');
   p.cash -= price; s.owners[square] = player; s.pending = null;
   emit(s, 'buy', { player, square, amount: price });
@@ -402,9 +424,12 @@ export function endTurn(s) {
   if (s.phase !== 'end' || s.winner !== null) throw new Error('not_now');
   let next = s.turn;
   do { next = (next + 1) % s.players.length; } while (s.players[next].bankrupt);
+  const before = roundEvent(s)?.id || null;
   if (next <= s.turn) s.round++;
   s.turn = next; s.doubles = 0; s.phase = 'roll'; s.card = null; s.offer = null;
   emit(s, 'turn', { player: next, round: s.round });
+  const now = roundEvent(s);
+  if (now && now.id !== before && !(s.rounds && s.round > s.rounds)) emit(s, 'season', { id: now.id, name: now.name, note: now.note, round: s.round });
   if ((s.rounds && s.round > s.rounds) || s.round > s.maxRounds) finish(s, 'rounds');
   return s;
 }
@@ -468,7 +493,7 @@ function groupValue(s, i, sq) {
   return BOARD[sq].price * bonus;
 }
 export function botWantsToBuy(s, i, sq, level = 'medium', rng = Math.random) {
-  const p = s.players[i], price = BOARD[sq].price; if (p.cash < price) return false;
+  const p = s.players[i], price = priceOf(s, sq); if (p.cash < price) return false;
   if (level === 'easy') return p.cash - price >= RESERVE.easy && rng() < 0.75;
   const left = p.cash - price, need = RESERVE[level] ?? 150;
   return left >= need || (groupValue(s, i, sq) > price * 1.4 && left >= 40);

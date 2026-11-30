@@ -11,9 +11,10 @@ const Career = globalThis.BS_CAREER_CORE;
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const rng = (seed) => () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
 
-test('33.24.0 is the release everywhere', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '33.24.0');
-  assert.match(read('src/index.js'), /const RELEASE='33\.24\.0'/);
+test('33.24.0 or later is the release everywhere', () => {
+  const v = JSON.parse(read('package.json')).version.split('.').map(Number);
+  assert.ok(v[0] > 33 || (v[0] === 33 && v[1] >= 24));
+  assert.match(read('src/index.js'), new RegExp("const RELEASE='" + v.join('\\.') + "'"));
 });
 
 test('Monopoly plays online: its own room codes, page and seats', () => {

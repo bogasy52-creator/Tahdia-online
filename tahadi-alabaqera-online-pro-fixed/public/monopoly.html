@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>احتكار — لعبة العباقرة</title><meta name="description" content="احتكار: اشترِ مدن السعودية، ابنِ البيوت والفنادق، واجمع الإيجار. زايد في المزاد، ارهن وقت الحاجة، وافلس خصومك. ضد منافسين أو مع أصحابك على جوال واحد."><meta name="theme-color" content="#160c2b"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
-<link rel="stylesheet" href="assets/css/app-monopoly.css?v=33.24.0-8ba4adb85a"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.24.0"></head>
+<link rel="stylesheet" href="assets/css/app-monopoly.css?v=33.25.0-aeecb5f7e8"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.25.0"></head>
 <body class="release-v26 ng-page mp-page">
 <main class="ng-app mp-app">
   <header class="ng-top"><a class="ng-icon" href="/" aria-label="رجوع للرئيسية">→</a><button id="mpLeave" class="ng-icon mp-leave" type="button" aria-label="رجوع للقائمة" hidden>☰</button><div class="ng-title"><b>احتكار</b><small id="mpSub">اشترِ المدن واجمع الإيجار</small></div><button id="mpSpeed" class="ng-icon mp-speed" type="button" aria-label="سرعة الخصوم" aria-pressed="false">1×</button><button id="mpSound" class="ng-icon" type="button" aria-label="الصوت">🔊</button></header>
@@ -39,7 +39,7 @@
           <div class="mp-deck chance" aria-hidden="true"><i></i><i></i><b>حظ</b></div>
           <div class="mp-deck chest" aria-hidden="true"><i></i><i></i><b>صندوق<br>الخير</b></div>
           <div class="mp-logo"><b>احتكار</b><small id="mpRound">الجولة 1</small></div>
-          <div class="mp-tray" aria-hidden="true"><div id="mpDieA" class="die" data-value="1"></div><div id="mpDieB" class="die" data-value="1"></div></div>
+          <p id="mpAlert" class="mp-alert" hidden role="alert"></p>
           <p id="mpTicker" class="mp-ticker" role="status" aria-live="polite"></p>
         </div>
         <div id="mpTokens" class="mp-tokens" aria-hidden="true"></div>
@@ -47,7 +47,14 @@
       </div>
     </div></div>
     <div class="mp-dock">
-      <p id="mpStatus" class="mp-status"></p><p id="status" class="mp-clock" aria-live="polite"></p><span id="turnTimer" class="turn-timer hidden" hidden></span>
+      <div class="mp-arena">
+        <div class="mp-clockbox" id="mpClockBox"><p id="status" class="mp-clock" aria-live="polite"></p><small id="mpClockLabel">—</small></div>
+        <div class="mp-tray" id="mpTray" aria-hidden="true"><div id="mpDieA" class="die" data-value="1"></div><div id="mpDieB" class="die" data-value="1"></div><b id="mpDiceNote" class="mp-dice-note"></b></div>
+        <div class="mp-streak" id="mpStreak" data-level="0"><i class="mp-flame" aria-hidden="true"></i><b id="mpStreakNum">سلسلة 0</b><small id="mpStreakNote">اشترِ ورا بعض</small></div>
+      </div>
+      <div id="mpEvent" class="mp-event" role="status" aria-live="polite"><span id="mpEventText">الفعالية الجاية تبدأ الجولة 3</span><small id="mpEventLeft"></small></div>
+      <div id="mpTaunts" class="mp-taunts" role="group" aria-label="رسائل سريعة"></div>
+      <p id="mpStatus" class="mp-status"></p><span id="turnTimer" class="turn-timer hidden" hidden></span>
       <div class="mp-actions">
         <button id="mpMine" class="mp-btn ghost" type="button" aria-label="عقاراتي"><span aria-hidden="true">🏘️</span><small>عقاراتي</small></button>
         <button id="mpTrade" class="mp-btn ghost" type="button" aria-label="تبادل"><span aria-hidden="true">🤝</span><small>تبادل</small></button>
@@ -58,7 +65,7 @@
   </section>
 
   <div id="mpSheet" class="mp-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mpSheetTitle"><div class="mp-sheet-card"><header><h2 id="mpSheetTitle"></h2><button id="mpSheetClose" class="ng-icon" type="button" aria-label="إغلاق">✕</button></header><div id="mpSheetBody"></div></div></div>
-  <div id="mpCoins" class="mp-coins" aria-hidden="true"></div><div id="mpBanner" class="mp-banner" hidden aria-live="polite"></div><div id="mpDeed" class="mp-deedfx" hidden aria-live="polite"></div><div id="mpCard" class="mp-cardfx" hidden aria-live="polite"><div class="mp-card-face"><small id="mpCardDeck"></small><p id="mpCardText"></p><button id="mpCardOk" class="mp-btn primary" type="button">تمام</button></div></div>
+  <div id="mpCoins" class="mp-coins" aria-hidden="true"></div><div id="mpBanner" class="mp-banner" hidden aria-live="polite"></div><div id="mpDeed" class="mp-deedfx" hidden aria-live="polite"></div><div id="mpLand" class="mp-land" hidden role="dialog" aria-modal="false" aria-labelledby="mpLandName"></div><div id="mpCard" class="mp-cardfx" hidden aria-live="polite"><div class="mp-card-face"><small id="mpCardDeck"></small><p id="mpCardText"></p><button id="mpCardOk" class="mp-btn primary" type="button">تمام</button></div></div>
   <div id="mpAuction" class="mp-sheet mp-auction" hidden role="dialog" aria-modal="true" aria-labelledby="mpAuctionTitle"><div class="mp-sheet-card"><header><h2 id="mpAuctionTitle">🔨 المزاد</h2></header><div id="mpAuctionBody"></div></div></div>
 
   <section id="mpResult" class="ng-result" hidden role="dialog" aria-modal="true" aria-labelledby="mpResultTitle">
@@ -73,5 +80,5 @@
     </div>
   </section>
 </main>
-<script src="assets/js/compact/audio-manager.js?v=33.24.0"></script><script src="assets/js/compact/platform.js?v=33.24.0"></script><script src="assets/js/compact/social-client.js?v=33.24.0"></script><script src="assets/js/compact/profile-core.js?v=33.24.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.24.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.24.0"></script><script src="assets/js/pro-dice.js?v=33.24.0"></script><script src="assets/js/room-clock-v33-7.js?v=33.24.0"></script><script src="assets/js/player-card-v33-7.js?v=33.24.0"></script><script src="assets/js/game-menu-v33.js?v=33.24.0"></script><script type="module" src="assets/js/monopoly-v33-22.js?v=33.24.0"></script>
-<script src="/assets/js/tahdia-premium-v25.js?v=33.24.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.24.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.24.0"></script></body></html>
+<script src="assets/js/compact/audio-manager.js?v=33.25.0"></script><script src="assets/js/compact/platform.js?v=33.25.0"></script><script src="assets/js/compact/social-client.js?v=33.25.0"></script><script src="assets/js/compact/profile-core.js?v=33.25.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.25.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.25.0"></script><script src="assets/js/pro-dice.js?v=33.25.0"></script><script src="assets/js/room-clock-v33-7.js?v=33.25.0"></script><script src="assets/js/player-card-v33-7.js?v=33.25.0"></script><script src="assets/js/game-menu-v33.js?v=33.25.0"></script><script type="module" src="assets/js/monopoly-v33-22.js?v=33.25.0"></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.25.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.25.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.25.0"></script></body></html>

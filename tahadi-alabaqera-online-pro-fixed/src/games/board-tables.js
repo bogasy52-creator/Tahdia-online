@@ -331,6 +331,10 @@ export function monoStepMs(state) {
     if (e.type === 'dice') ms += 950;
     else if (e.type === 'move') ms += Math.min(12, Math.abs(((e.to - e.from) + 40) % 40) || 1) * 170 + 300;
     else if (e.type === 'card') ms += 1900;
+    // 33.25.0: the land on screen (rent shows longest), a new round event, a waived tax
+    else if (e.type === 'land') ms += 1300;
+    else if (e.type === 'season') ms += 1600;
+    else if (e.type === 'taxfree') ms += 400;
     else if (e.type === 'buy' || e.type === 'won') ms += 1600;
     else if (e.type === 'pay' || e.type === 'gain') ms += 450;
     else if (e.type === 'jail' || e.type === 'bankrupt' || e.type === 'trade') ms += 1100;

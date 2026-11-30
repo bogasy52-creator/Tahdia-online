@@ -2,8 +2,8 @@
    hop square by square, coins that fly between players, a title deed on every purchase, trades
    with the other players, and a faster pace for the rivals when you want it. The rules live in
    the engine; computer players use the same fair dice and only what is on the table. */
-import * as M from './engines/monopoly-engine.js?v=33.24.0';
-import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.24.0';
+import * as M from './engines/monopoly-engine.js?v=33.25.0';
+import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.25.0';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
@@ -214,6 +214,7 @@ async function play(events) {
         await Promise.all([window.BS_DICE?.roll?.(a, e.dice[0]), window.BS_DICE?.roll?.(b, e.dice[1])].map((x) => x || wait(reduced() ? 50 : 700)));
         $('mpBoard').classList.remove('rolling');
         say(`${who}: ${e.dice[0]} + ${e.dice[1]} = ${e.dice[0] + e.dice[1]}`);
+        diceNote(e.dice[0] === e.dice[1] ? 'دبل! ارمِ مرة ثانية' : `${e.dice[0]} + ${e.dice[1]} = ${e.dice[0] + e.dice[1]}`, e.dice[0] === e.dice[1]);
         if (e.dice[0] === e.dice[1]) { sfx('combo', 0.5); await banner('دبل! 🎲', 'fire', 800); }
         break;
       }
@@ -225,16 +226,20 @@ async function play(events) {
         break;
       }
       case 'gain':
-        if (e.reason === 'انطلق') { say(`🏁 ${who} عدّى «انطلق»: +200`); floatAt(cells[0], '+200', 'up'); burst(0, '#7dffa6', 12); }
+        if (e.reason === 'انطلق') { say(`🏁 ${who} عدّى «انطلق»: +${fmt(e.amount)}`); floatAt(cells[0], '+' + fmt(e.amount), 'up'); burst(0, e.amount > M.GO_SALARY ? '#ffd86b' : '#7dffa6', e.amount > M.GO_SALARY ? 22 : 12); if (e.amount > M.GO_SALARY) sfx('levelUp', 0.45); }
         floatChip(e.player, e.amount); await coinsFly(e.reason === 'انطلق' ? cells[0] : $('mpBoard').querySelector('.mp-logo'), chipOf(e.player), e.amount); break;
       case 'pay': {
         if (e.from !== undefined) floatChip(e.from, -e.amount);
         if (e.to !== 'bank' && e.to !== undefined) floatChip(e.to, e.amount);
         await coinsFly(chipOf(e.from), e.to === 'bank' || e.to === undefined ? $('mpBoard').querySelector('.mp-logo') : chipOf(e.to), e.amount); break;
       }
-      case 'rent': say(`💸 ${who} يدفع إيجار ${fmt(e.amount)} لـ ${game.players[e.owner].name}`); floatAt(cells[e.square], '−' + fmt(e.amount), 'down'); cells[e.square].classList.add('hit'); setTimeout(() => cells[e.square].classList.remove('hit'), 700); buzz(30); await wait(300); break;
+      case 'land': await landCard(e.square, e.player); break;
+      case 'season': await seasonStart(e); break;
+      case 'taxfree': say(`🎉 ${who} نجا من ${M.BOARD[e.square].name} — إعفاء ضريبي`); floatAt(cells[e.square], 'معفى!', 'up'); sfx('reward', 0.4); await wait(350); break;
+      case 'rent': botBanter('rent', e); say(`💸 ${who} يدفع إيجار ${fmt(e.amount)} لـ ${game.players[e.owner].name}`); floatAt(cells[e.square], '−' + fmt(e.amount), 'down'); cells[e.square].classList.add('hit'); setTimeout(() => cells[e.square].classList.remove('hit'), 700); buzz(30); await wait(300); break;
       case 'card': await showCard(e); break;
       case 'buy': case 'won': {
+        streakBuy(e.player);
         say(e.type === 'won' ? `🔨 ${who} كسب المزاد على ${M.BOARD[e.square].name} بـ ${fmt(e.amount)}` : `🏷️ ${who} اشترى ${M.BOARD[e.square].name}`);
         paintBoard(); cells[e.square].classList.add('stamp'); setTimeout(() => cells[e.square].classList.remove('stamp'), 900);
         burst(e.square, p.color); sfx('reward', 0.5); await deedShow(e.square, e.player);
@@ -260,11 +265,12 @@ async function play(events) {
         const a = game.players[e.from].name, b = game.players[e.to].name;
         say(`🤝 ${a} و${b} تبادلوا`); sfx('reward', 0.5); await banner('🤝 صفقة!', 'gold', 1000); break;
       }
-      case 'turn': say(`دور ${who}`); break;
+      case 'turn': streakTurn(e.player); say(`دور ${who}`); break;
       default: break;
     }
     paintPlayers(); paintBoard();
   }
+  paintArena();
 }
 function floatChip(i, amount) {
   const chip = $('mpPlayers').querySelector(`[data-p="${i}"]`); if (!chip) return;
@@ -320,6 +326,8 @@ let netTimer = 0;
 function setPrimary(text, fn, icon = '') { const b = $('mpPrimary'); b.innerHTML = (icon ? `<span aria-hidden="true">${icon}</span> ` : '') + esc(text); b.onclick = fn; }
 function paintDock() {
   const primary = $('mpPrimary'), second = $('mpSecondary'), status = $('mpStatus');
+  paintArena(); localClock();
+  if (game?.phase !== 'buy' || busy) closeOffer();
   if (!game || game.winner !== null) { primary.hidden = second.hidden = true; return; }
   const i = actor(), p = game.players[i], human = humanActs(i);
   primary.hidden = false; second.hidden = true; primary.disabled = busy || !human; second.disabled = busy || !human;
@@ -332,9 +340,9 @@ function paintDock() {
     setPrimary(p.inJail ? 'حاول دبل' : 'ارمِ النرد', () => run('roll', {}, (s) => M.roll(s, random)), '🎲');
     if (p.inJail && (p.jailCards || p.cash >= M.JAIL_FINE)) { second.hidden = false; second.textContent = p.jailCards ? '🎟️ الكرت' : `💰 ادفع ${M.JAIL_FINE}`; second.onclick = () => run(p.jailCards ? 'useCard' : 'payJail', {}, (s) => (p.jailCards ? M.useJailCard(s) : M.payJail(s))); }
   } else if (game.phase === 'buy') {
-    const sq = M.BOARD[game.pending.square], can = p.cash >= sq.price;
-    status.textContent = can ? `${sq.name} ما لها مالك — تشتريها بـ ${fmt(sq.price)}؟` : `ما تكفي فلوسك لـ ${sq.name} — تروح للمزاد`;
-    setPrimary(can ? `اشترِ ${fmt(sq.price)}` : 'للمزاد', () => run(can ? 'buy' : 'decline', {}, (s) => (can ? M.buy(s) : M.decline(s))), can ? '🏷️' : '🔨');
+    const sq = M.BOARD[game.pending.square], price = M.priceOf(game, sq.index), can = p.cash >= price;
+    status.textContent = can ? `${sq.name} ما لها مالك — تشتريها بـ ${fmt(price)}؟` : `ما تكفي فلوسك لـ ${sq.name} — تروح للمزاد`;
+    setPrimary(can ? `اشترِ ${fmt(price)}` : 'للمزاد', () => run(can ? 'buy' : 'decline', {}, (s) => (can ? M.buy(s) : M.decline(s))), can ? '🏷️' : '🔨');
     if (can) { second.hidden = false; second.textContent = '🔨 مزاد'; second.onclick = () => run('decline', {}, (s) => M.decline(s)); }
     if (human && !busy) showOffer(game.pending.square);
   } else if (game.phase === 'debt') {
@@ -354,6 +362,7 @@ function paintDock() {
 function showOffer(sq) {
   if ($('mpSheet').hidden === false || $('mpDeed').hidden === false) return;
   cells[sq].classList.add('offer'); setTimeout(() => cells[sq]?.classList.remove('offer'), 2400);
+  openOffer(sq);
 }
 
 /* ---------- one action, then the computer players ---------- */
@@ -527,6 +536,7 @@ function enter() {
   $('mpIntro').hidden = true; $('mpResult').hidden = true; $('mpGame').hidden = false; document.body.classList.add('mp-playing'); $('mpLeave').hidden = false;
   $('mpTokens').replaceChildren();
   buildBoard(); paintBoard(); paintPlayers();
+  streak.clear(); boughtThisTurn.clear(); lastTurnOf = game.turn; alertKey = ''; closeOffer(); $('mpLand').hidden = true;
   if (!online && game.round <= 1 && game.players.every((p) => p.pos === 0)) window.BS_CELEBRATE?.entry?.();
   const look = profileLook(); for (const id of ['mpDieA', 'mpDieB']) { window.BS_DICE?.mount?.($(id)); skinDie($(id), look.dice); }
   requestAnimationFrame(() => { sizeSides(); placeTokens(); paintDock(); say(game.winner === null ? `دور ${game.players[game.turn].name}` : ''); loop(); });
@@ -648,3 +658,140 @@ addEventListener('pagehide', () => { gen++; save(); });
   }
 }
 window.BS_MONOPOLY = Object.freeze({ get state() { return game; }, start });
+
+/* ---------- 33.25.0: a table that is alive ----------
+   The land on screen, a turn clock with nerves, a buying streak, the round's event,
+   a warning when someone walks towards a hotel, quick taunts and bots that answer back. */
+const streak = new Map(), boughtThisTurn = new Set();
+let lastTurnOf = null, clockKey = '', clockTimer = 0, alertKey = '', roomClient = null;
+function streakBuy(i) {
+  const n = (streak.get(i) || 0) + 1; streak.set(i, n); boughtThisTurn.add(i);
+  if (n >= 2 && i === me()) { sfx('combo', 0.5); buzz(25); $('mpStreak').classList.remove('pop'); void $('mpStreak').offsetWidth; $('mpStreak').classList.add('pop'); }
+}
+function streakTurn(next) {
+  if (lastTurnOf !== null && lastTurnOf !== next && !boughtThisTurn.has(lastTurnOf)) streak.set(lastTurnOf, 0);
+  if (lastTurnOf !== next) boughtThisTurn.clear();
+  lastTurnOf = next;
+}
+function diceNote(text, double) {
+  const n = $('mpDiceNote'); n.textContent = text; n.classList.toggle('double', double);
+  n.classList.remove('show'); void n.offsetWidth; n.classList.add('show');
+}
+function nextEventRound() { for (let r = game.round + 1; r < game.round + 4; r++) if (M.roundEvent({ round: r })) return r; return 0; }
+function dangerFor() {
+  if (!game || game.winner !== null || game.phase !== 'roll') return null;
+  const a = actor(), v = me(), pos = game.players[a]?.pos; if (v < 0 || pos === undefined) return null;
+  let best = null;
+  for (let d = 2; d <= 12; d++) {
+    const sq = (pos + d) % 40, o = M.ownerOf(game, sq); if (o === null || o === a || game.mortgaged[sq]) continue;
+    const rent = M.rentFor(game, sq, 7); if (rent < 60 || (best && best.rent >= rent)) continue;
+    best = { sq, d, rent, o };
+  }
+  if (!best) return null;
+  const place = M.BOARD[best.sq].name;
+  if (a === v) return { key: 'w' + game.round + ':' + a + ':' + best.sq, tone: 'warn', text: `انتبه! ${place} لـ${game.players[best.o].name} على بعد ${best.d} — إيجارها ${fmt(best.rent)}` };
+  if (best.o === v) return { key: 'h' + game.round + ':' + a + ':' + best.sq, tone: 'hot', text: `${game.players[a].name} على بعد ${best.d} من ${place} حقتك — يدفع لك ${fmt(best.rent)}` };
+  return null;
+}
+function heartbeat() { const a = window.BS_AUDIO; if (muted || !a?.tone) return; try { a.tone(66, .12, .55, 'sine', 0, 42); a.tone(60, .14, .45, 'sine', .2, 38); } catch {} }
+function paintArena() {
+  if (!game || $('mpGame').hidden) return;
+  const ev = M.roundEvent(game), bar = $('mpEvent');
+  bar.classList.toggle('on', Boolean(ev));
+  if (ev) { $('mpEventText').textContent = `فعالية: ${ev.name} — ${ev.note}`; $('mpEventLeft').textContent = ev.left === 2 ? 'باقي جولتين' : 'آخر جولة'; }
+  else { const r = nextEventRound(); $('mpEventText').textContent = r ? `الفعالية الجاية تبدأ الجولة ${r}` : 'جولة هادية… استعد'; $('mpEventLeft').textContent = ''; }
+  const n = streak.get(me()) || 0, box = $('mpStreak');
+  box.dataset.level = String(Math.min(3, n)); $('mpStreakNum').textContent = `سلسلة ${n}`; $('mpStreakNote').textContent = n >= 3 ? 'ما أحد يوقفك!' : n ? 'كمّل شراء' : 'اشترِ ورا بعض';
+  const a = actor(), p = game.players[a];
+  $('mpClockLabel').textContent = game.winner !== null ? 'انتهت' : humanActs(a) ? (onePhone() ? 'دور ' + p.name : 'دورك') : 'دور ' + (p?.name || '');
+  const danger = dangerFor(), alert = $('mpAlert');
+  alert.hidden = !danger; alert.dataset.tone = danger?.tone || '';
+  if (danger) { alert.textContent = danger.text; if (danger.key !== alertKey) { alertKey = danger.key; heartbeat(); buzz([30, 60, 30]); } }
+}
+// on one phone and against the computer, your turn has a clock too: 25 seconds, then it plays itself
+function localClock() {
+  if (online) return;
+  const clock = window.BS_CLOCK?.attach($('status')), a = game ? actor() : -1;
+  const live = game && game.winner === null && !busy && humanActs(a) && ['roll', 'end'].includes(game.phase) && $('mpSheet').hidden && $('mpAuction').hidden;
+  if (!live) { clock?.clear?.(); clearTimeout(clockTimer); clockKey = ''; return; }
+  const key = 'local:' + game.round + ':' + a + ':' + game.phase + ':' + game.doubles;
+  if (key === clockKey) return;
+  clockKey = key; clearTimeout(clockTimer);
+  const total = 25000; clock?.set?.({ end: Date.now() + total, total, mine: true, key, label: 'دورك' });
+  clockTimer = setTimeout(() => {
+    if (clockKey !== key || busy || !game || game.winner !== null || !$('mpSheet').hidden || !$('mpAuction').hidden) return;
+    if (game.phase === 'roll') run('roll', {}, (s) => M.roll(s, random)); else if (game.phase === 'end') run('endTurn', {}, (s) => M.endTurn(s));
+  }, total + 150);
+}
+function landHTML(sq, mode, who) {
+  const s = M.BOARD[sq], color = s.group ? M.GROUPS[s.group].color : '#3b4a6b', owner = M.ownerOf(game, sq), price = M.priceOf(game, sq);
+  const holder = mode === 'rent' ? owner : who, group = s.group ? M.groupSquares(s.group) : [], mine = group.filter((x) => M.ownerOf(game, x) === holder).length;
+  const tag = { sale: 'للبيع', offer: 'للبيع — قرارك', rent: 'إيجار!', mine: 'أرضك' }[mode];
+  const headline = mode === 'rent' ? `<p class="mp-land-big down">−${fmt(M.rentFor(game, sq, game.dice[0] + game.dice[1]))}<small>إلى ${esc(game.players[owner]?.name || '')}</small></p>`
+    : mode === 'mine' ? `<p class="mp-land-big up">ارتاح، أرضك<small>${M.housesOf(game, sq) ? 'عليها ' + (M.housesOf(game, sq) === 5 ? 'فندق' : M.housesOf(game, sq) + ' بيوت') : 'ابنِ عليها لو كمّلت اللون'}</small></p>`
+    : `<p class="mp-land-big">${price < s.price ? `<s>${fmt(s.price)}</s> ` : ''}${fmt(price)}<small>${price < s.price ? 'خصم الفعالية' : 'السعر'}</small></p>`;
+  const actions = mode === 'offer' ? `<div class="mp-land-actions"><button type="button" class="mp-btn primary" id="mpLandBuy"${game.players[who].cash < price ? ' disabled' : ''}>اشترِ بـ ${fmt(price)}</button><button type="button" class="mp-btn ghost wide" id="mpLandAuction">مزاد علني</button></div>` : '';
+  return `<article class="mp-landcard mode-${mode}" style="--tone:${color}"><header><small>${tag}</small><b id="mpLandName">${esc(s.name)}</b></header>${headline}<ul class="mp-rents">${rentRows(sq)}</ul>${group.length ? `<p class="mp-land-group">${M.GROUPS[s.group].name}: عند ${esc(game.players[holder]?.name || '')} ${mine} من ${group.length}</p>` : ''}${actions}</article>`;
+}
+function showLand(sq, who, mode, ms) {
+  const box = $('mpLand'); box.innerHTML = landHTML(sq, mode, who); box.dataset.mode = mode; box.hidden = false;
+  box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+  if (mode === 'rent') { sfx('error', 0.45); buzz([40, 30, 60]); $('mpBoard').classList.remove('shake'); void $('mpBoard').offsetWidth; $('mpBoard').classList.add('shake'); }
+  else sfx(mode === 'mine' ? 'reward' : 'select', 0.35);
+  if (!ms) return Promise.resolve();
+  return wait(ms).then(() => { if (box.dataset.mode === mode) { box.classList.remove('show'); return wait(200).then(() => { if (box.dataset.mode === mode) box.hidden = true; }); } });
+}
+async function landCard(sq, who) {
+  const s = M.BOARD[sq]; if (!s.price || reduced()) return;
+  const owner = M.ownerOf(game, sq);
+  if (owner === null) { if (!humanActs(who)) await showLand(sq, who, 'sale', 950); return; }
+  if (game.mortgaged[sq] || game.players[owner]?.bankrupt) return;
+  await showLand(sq, who, owner === who ? 'mine' : 'rent', owner === who ? 750 : 1250);
+}
+function openOffer(sq) {
+  if ($('mpLand').dataset.mode === 'offer' && !$('mpLand').hidden && $('mpLand').dataset.sq === String(sq)) return;
+  const who = game.pending?.player ?? actor();
+  showLand(sq, who, 'offer', 0); $('mpLand').dataset.sq = String(sq);
+  $('mpLandBuy').onclick = () => { closeOffer(); run('buy', {}, (s) => M.buy(s)); };
+  $('mpLandAuction').onclick = () => { closeOffer(); run('decline', {}, (s) => M.decline(s)); };
+}
+function closeOffer() { const box = $('mpLand'); if (box.dataset.mode === 'offer' && !box.hidden) { box.hidden = true; box.dataset.mode = ''; } }
+async function seasonStart(e) {
+  say(`🎉 ${e.name}: ${e.note}`); sfx('levelUp', 0.55); buzz([30, 40, 30]);
+  $('mpEvent').classList.remove('fresh'); void $('mpEvent').offsetWidth; $('mpEvent').classList.add('fresh');
+  await banner(`🎉 ${e.name}`, 'gold', 1500);
+}
+const TAUNTS = [['fast', 'يلا عجّل'], ['laugh', 'هههههه'], ['wow', 'ياحظّك!'], ['fire', 'نار!']];
+const TAUNT = new Map(TAUNTS);
+const BOT_REPLIES = ['انتظر دورك 😏', 'بنشوف مين يضحك آخر', 'الحظ معي اليوم', 'هدّي اللعب شوي', 'تونا بدينا'];
+function chipBubble(i, text, mine = false) {
+  const chip = $('mpPlayers').querySelector(`[data-p="${i}"]`); if (!chip) return;
+  const r = chip.getBoundingClientRect(), b = document.createElement('b');
+  b.className = 'mp-bubble' + (mine ? ' mine' : ''); b.textContent = text;
+  b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.bottom + 4) + 'px';
+  $('mpCoins').append(b); setTimeout(() => b.remove(), 2600);
+}
+let lastTaunt = 0;
+function taunt(id) {
+  const now = Date.now(); if (!game || now - lastTaunt < 1500) return; lastTaunt = now;
+  sfx('select', 0.4); buzz(15);
+  if (online) { roomClient?.react?.(id); return; }
+  const i = me() >= 0 ? me() : actor(); chipBubble(i, TAUNT.get(id), true);
+  const bots = game.players.filter((p) => p.bot && !p.bankrupt);
+  if (bots.length && random() < 0.75) { const b = bots[Math.floor(random() * bots.length)]; setTimeout(() => { chipBubble(b.index, BOT_REPLIES[Math.floor(random() * BOT_REPLIES.length)]); sfx('move', 0.3); }, (900 + random() * 800) / speed); }
+}
+// the computer players talk back when money changes hands
+function botBanter(kind, e) {
+  if (online || !game || random() > 0.55) return;
+  const payer = game.players[e.player], owner = game.players[e.owner];
+  if (payer?.bot && !owner?.bot) setTimeout(() => chipBubble(payer.index, ['قهر!', 'حرام عليك', 'خذها وانبسط', 'بترجع لي'][Math.floor(random() * 4)]), 500);
+  else if (owner?.bot && !payer?.bot) setTimeout(() => chipBubble(owner.index, ['شكراً على الهدية 😂', 'تعال مرة ثانية', 'أهلاً بالزبون'][Math.floor(random() * 3)]), 500);
+}
+$('mpTaunts').innerHTML = TAUNTS.map(([id, text]) => `<button type="button" class="mp-taunt" data-taunt="${id}">${esc(text)}</button>`).join('');
+$('mpTaunts').addEventListener('click', (event) => { const b = event.target.closest('[data-taunt]'); if (b) taunt(b.dataset.taunt); });
+addEventListener('bs-board-room', (event) => { roomClient = event.detail?.client || null; });
+addEventListener('bs-board-emote', (event) => {
+  const d = event.detail, text = TAUNT.get(d?.emote) || ({ clap: 'برافو', angry: 'قهر!', gg: 'لعب نظيف', luck: 'حظ أوفر' })[d?.emote]; if (!text || !game) return;
+  const seat = (room?.players || []).find((p) => p.id === d.from)?.index; if (seat === undefined) return;
+  chipBubble(seat, text, seat === me());
+});
