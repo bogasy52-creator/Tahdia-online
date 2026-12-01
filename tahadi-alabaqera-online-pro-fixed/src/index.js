@@ -50,7 +50,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.27.0';
+const RELEASE='33.28.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -538,8 +538,8 @@ export default {
         return json({ok:false,error:'تعذر إنشاء غرفة الآن'},503);
       }
       const m=url.pathname.match(/^\/api\/party\/rooms\/(\d{6})\/(ws|status)$/);if(!m)return json({ok:false,error:'not_found'},404);if(request.method!=='GET')return json({ok:false,error:'method_not_allowed'},405);
-      const headers=new Headers(request.headers);headers.delete('x-bs-account');
-      if(m[2]==='ws'){const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3),auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);/* 33.21.3: an expired sign-in joins as a guest */if(auth){headers.set('x-bs-account',auth.username);url.searchParams.set('name',accountRoomName(auth));}}
+      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');
+      if(m[2]==='ws'){const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3),auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);/* 33.21.3: an expired sign-in joins as a guest */if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));url.searchParams.set('name',accountRoomName(auth));}}
       return await env.ROOMS.get(env.ROOMS.idFromName('party:'+m[1])).fetch(new Request('https://party.internal/'+m[2]+url.search,{headers}));
     }
 
@@ -561,12 +561,12 @@ export default {
       }
       const m=url.pathname.match(/^\/api\/challenges\/rooms\/(\d{6})\/(ws|status)$/);if(!m)return json({ok:false,error:'not_found'},404);
       if(request.method!=='GET')return json({ok:false,error:'method_not_allowed'},405);
-      const headers=new Headers(request.headers);for(const key of ['x-bs-account','x-bs-character','x-bs-name'])headers.delete(key);
+      const headers=new Headers(request.headers);for(const key of ['x-bs-account','x-bs-character','x-bs-name','x-bs-photo'])headers.delete(key);
       if(m[2]==='ws'){
         const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);
         const auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);
         /* 33.21.3: an expired sign-in joins as a guest */
-        if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-name',accountRoomName(auth));const result=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});if(result.ok){const data=await result.json();headers.set('x-bs-character',String(data.career?.equipped?.character||'character-fox').replace(/^character-/,''));}}
+        if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));headers.set('x-bs-name',accountRoomName(auth));const result=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});if(result.ok){const data=await result.json();headers.set('x-bs-character',String(data.career?.equipped?.character||'character-fox').replace(/^character-/,''));}}
       }
       return await env.ROOMS.get(env.ROOMS.idFromName('challenge:'+m[1])).fetch(new Request('https://challenge.internal/'+m[2]+url.search,{headers}));
     }
@@ -584,12 +584,12 @@ export default {
       }
       const m=url.pathname.match(/^\/api\/paths\/rooms\/(\d{6})\/(ws|status)$/);if(!m)return json({ok:false,error:'not_found'},404);
       if(request.method!=='GET')return json({ok:false,error:'method_not_allowed'},405);
-      const headers=new Headers(request.headers);headers.delete('x-bs-account');
+      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');
       if(m[2]==='ws'){
         const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);
         const auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);
         /* 33.21.3: an expired sign-in joins as a guest */
-        if(auth){headers.set('x-bs-account',auth.username);url.searchParams.set('name',accountRoomName(auth));}
+        if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));url.searchParams.set('name',accountRoomName(auth));}
       }
       return await env.ROOMS.get(env.ROOMS.idFromName('paths:'+m[1])).fetch(new Request('https://paths.internal/'+m[2]+url.search,{headers}));
     }
@@ -607,12 +607,12 @@ export default {
       }
       const m=url.pathname.match(/^\/api\/sudoku\/rooms\/(\d{6})\/(ws|status)$/);if(!m)return json({ok:false,error:'not_found'},404);
       if(request.method!=='GET')return json({ok:false,error:'method_not_allowed'},405);
-      const headers=new Headers(request.headers);headers.delete('x-bs-account');
+      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');
       if(m[2]==='ws'){
         const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);
         const auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);
         /* 33.21.3: an expired sign-in joins as a guest */
-        if(auth){headers.set('x-bs-account',auth.username);url.searchParams.set('name',accountRoomName(auth));}
+        if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));url.searchParams.set('name',accountRoomName(auth));}
       }
       return await env.ROOMS.get(env.ROOMS.idFromName('sudoku:'+m[1])).fetch(new Request('https://sudoku.internal/'+m[2]+url.search,{headers}));
     }
@@ -686,7 +686,7 @@ export default {
       if(url.pathname==='/api/hockey/quick'&&request.method==='POST')return await env.ROOMS.get(env.ROOMS.idFromName('hockey:queue')).fetch('https://hockey.internal/queue',{method:'POST',body:'{}'});
       if(url.pathname==='/api/hockey/rooms'&&request.method==='POST'){const b=await request.json();for(let i=0;i<8;i++){const code=roomCodeFor('hockey'),hostKey=token(),r=await env.ROOMS.get(env.ROOMS.idFromName('hockey:'+code)).fetch('https://hockey.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,target:b?.target})});if(r.status===201)return json({ok:true,code,hostKey});}return json({ok:false,error:'تعذر فتح الغرفة'},503);}
       const m=url.pathname.match(/^\/api\/hockey\/rooms\/(95\d{4})\/(ws|status)$/);if(!m||request.method!=='GET')return json({ok:false},404);
-      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-name');const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);if(st){const auth=await authenticate(new Request(request.url,{headers:{authorization:'Bearer '+st}}),env);if(!auth)return json({ok:false},401);headers.set('x-bs-account',auth.username);headers.set('x-bs-name',accountRoomName(auth));}
+      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');headers.delete('x-bs-name');const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);if(st){const auth=await authenticate(new Request(request.url,{headers:{authorization:'Bearer '+st}}),env);if(!auth)return json({ok:false},401);headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));headers.set('x-bs-name',accountRoomName(auth));}
       return await env.ROOMS.get(env.ROOMS.idFromName('hockey:'+m[1])).fetch(new Request('https://hockey.internal/'+m[2]+url.search,{headers}));
     }
 
@@ -699,10 +699,10 @@ export default {
       }
       const m=url.pathname.match(/^\/api\/picture\/rooms\/(\d{6})\/(ws|status|generate|art\/[a-f0-9-]{36})$/);if(!m)return json({ok:false,error:'not_found'},404);
       if(request.method!==(m[2]==='generate'?'POST':'GET'))return json({ok:false,error:'method_not_allowed'},405);
-      const headers=new Headers(request.headers);headers.delete('x-bs-account');
+      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');
       if(m[2]==='ws'||m[2]==='generate'){
         const st=m[2]==='ws'?String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3):null;
-        const auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);if(auth){headers.set('x-bs-account',auth.username);if(m[2]==='ws')url.searchParams.set('name',accountRoomName(auth));}else if(m[2]==='generate')return json({ok:false,error:'سجّل الدخول لتوليد صورة'},401);
+        const auth=await authenticate(st?new Request(request.url,{headers:{authorization:'Bearer '+st}}):request,env);if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));if(m[2]==='ws')url.searchParams.set('name',accountRoomName(auth));}else if(m[2]==='generate')return json({ok:false,error:'سجّل الدخول لتوليد صورة'},401);
       }
       if(Number(headers.get('content-length'))>4096)return json({ok:false,error:'طلب كبير'},413);
       let payload;if(request.method==='POST'){payload=await request.text();if(payload.length>4096)return json({ok:false,error:'طلب كبير'},413);}const stub=env.ROOMS.get(env.ROOMS.idFromName('picture:'+m[1]));return await stub.fetch(new Request('https://picture.internal/'+m[2]+url.search,{method:request.method,headers,body:payload}));
@@ -789,10 +789,10 @@ export default {
         const id = env.ROOMS.idFromName(code);
         const stub = env.ROOMS.get(id);
         if (suffix === "/ws") {
-          const headers=new Headers(request.headers);headers.delete('x-bs-account');
+          const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');
           const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);
           let named=null;
-          if(st){const check=new Request(request.url,{headers:{authorization:'Bearer '+st}});const auth=await authenticate(check,env);if(auth){headers.set('x-bs-account',auth.username);named=new URL(request.url);named.searchParams.set('name',accountRoomName(auth));}}
+          if(st){const check=new Request(request.url,{headers:{authorization:'Bearer '+st}});const auth=await authenticate(check,env);if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));named=new URL(request.url);named.searchParams.set('name',accountRoomName(auth));}}
           return await stub.fetch(named?new Request(named,{method:request.method,headers}):new Request(request,{headers}));
         }
         return await stub.fetch("https://room.internal/status");
@@ -832,11 +832,11 @@ export default {
       if(!env.ROOMS||typeof env.ROOMS.idFromName!=='function')return json({ok:false,error:'محرك اللعب الجماعي غير مفعّل'},503);
       const stub=env.ROOMS.get(env.ROOMS.idFromName('__serpent__:'+serpentMatch[1]));
       if(serpentMatch[2]!=='/ws')return await stub.fetch('https://serpent.internal/status');
-      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-skin');
+      const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');headers.delete('x-bs-skin');
       const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(s=>s.trim()).find(s=>s.startsWith('st.'))?.slice(3);
       let accountName='';
       if(st){const auth=await authenticate(new Request(request.url,{headers:{authorization:'Bearer '+st}}),env);if(auth){
-        headers.set('x-bs-account',auth.username);accountName=accountRoomName(auth);
+        headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));accountName=accountRoomName(auth);
         const profile=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});
         if(profile.ok){const data=await profile.json();headers.set('x-bs-skin',data.career?.equipped?.snake||'snake-wild');}
       }}
@@ -933,10 +933,10 @@ export default {
         const id = env.BOARD_ROOMS.idFromName(code);
         const stub = env.BOARD_ROOMS.get(id);
         if (suffix === "/ws") {
-          const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-characters');headers.delete('x-bs-character');headers.delete('x-bs-reactions');headers.delete('x-bs-dice');headers.delete('x-bs-pawn');headers.delete('x-bs-frame');
+          const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');headers.delete('x-bs-characters');headers.delete('x-bs-character');headers.delete('x-bs-reactions');headers.delete('x-bs-dice');headers.delete('x-bs-pawn');headers.delete('x-bs-frame');
           const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);
           let named=null;
-          if(st){const check=new Request(request.url,{headers:{authorization:'Bearer '+st}});const auth=await authenticate(check,env);if(auth){headers.set('x-bs-account',auth.username);named=new URL(request.url);named.searchParams.set('name',accountRoomName(auth));const result=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});if(result.ok){const data=await result.json(),owned=(data.career?.owned||[]).filter(id=>id.startsWith('character-')).map(id=>id.slice(10));headers.set('x-bs-characters',JSON.stringify(owned));headers.set('x-bs-character',(data.career?.equipped?.character||'character-fox').slice(10));headers.set('x-bs-reactions',JSON.stringify((data.career?.owned||[]).filter(id=>PAID_REACTIONS.has(id))));headers.set('x-bs-dice',String(data.career?.equipped?.dice||''));headers.set('x-bs-pawn',String(data.career?.equipped?.pawn||''));headers.set('x-bs-frame',String(data.career?.equipped?.frame||''));}}}
+          if(st){const check=new Request(request.url,{headers:{authorization:'Bearer '+st}});const auth=await authenticate(check,env);if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));named=new URL(request.url);named.searchParams.set('name',accountRoomName(auth));const result=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});if(result.ok){const data=await result.json(),owned=(data.career?.owned||[]).filter(id=>id.startsWith('character-')).map(id=>id.slice(10));headers.set('x-bs-characters',JSON.stringify(owned));headers.set('x-bs-character',(data.career?.equipped?.character||'character-fox').slice(10));headers.set('x-bs-reactions',JSON.stringify((data.career?.owned||[]).filter(id=>PAID_REACTIONS.has(id))));headers.set('x-bs-dice',String(data.career?.equipped?.dice||''));headers.set('x-bs-pawn',String(data.career?.equipped?.pawn||''));headers.set('x-bs-frame',String(data.career?.equipped?.frame||''));}}}
           return await stub.fetch(named?new Request(named,{method:request.method,headers}):new Request(request,{headers}));
         }
         return await stub.fetch("https://board.internal/status");
@@ -1879,11 +1879,11 @@ export class BoardRoom extends DurableObject {
     const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly'].includes(game))return json({ok:false,error:'invalid_game'},400);
     let variant=tableVariant(game,body.variant);if(game==='snakes')try{variant=normalizeSnakesVariant(body.variant)}catch{return json({ok:false,error:'invalid_variant'},400)}
     let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);if(poolStake&&game!=='billiards')throw Error();}catch{return json({ok:false,error:'invalid_pool_entry'},400);}
-    const tournament=game==='billiards'?cleanTournamentLink(body.tournament):null;if(body.tournament&&!tournament)return json({ok:false,error:'invalid_tournament'},400);
+    const tournament=['billiards','zahra','monopoly','snakes','dice','pegs'].includes(game)?cleanTournamentLink(body.tournament):null;if(body.tournament&&!tournament)return json({ok:false,error:'invalid_tournament'},400);
     const partyLink=game==='baloot'?null:cleanPartyLink(body.party);
     // 33.0.0: a room takes as many as come (up to the game's table); a group room
     // still opens a table sized for exactly its players.
-    const tableSeats=partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
+    const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
     const playerLimit=game==='baloot'?4:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
     const now=Date.now(),room={code:body.code,hostKey:body.hostKey,game,variant,playerLimit:seatLimit(game,variant,playerLimit),createdAt:now,updatedAt:now,expiresAt:now+24*60*60*1000,status:'lobby',players:{},order:[],state:null,pendingRoll:null,turnDeadline:null,version:0};
     // A public table (Baloot quick, or «العب الحين») starts by itself after the lobby countdown.

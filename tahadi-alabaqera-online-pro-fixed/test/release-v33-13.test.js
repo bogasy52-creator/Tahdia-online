@@ -62,7 +62,7 @@ test('لودو: the royal board — gold frame, crowned yards, a medallion, and 
   assert.equal(svg.querySelectorAll('[data-medallion]').length, 1);
   assert.equal(svg.querySelectorAll('[data-pawns] [data-token]').length, 16);
   // the yard pieces stand larger than the ones on the track
-  assert.ok(svg.querySelectorAll('.ludo-pawn').every((p) => p.getAttribute('transform') === 'scale(1.3)'));
+  assert.ok(svg.querySelectorAll('.ludo-pawn').every((p) => p.getAttribute('transform') === 'scale(1.7)')); // 33.28.0: round stones, larger in the yard
   const six = await board(Ludo.createLudoGame(['A', 'B', 'C', 'D', 'E', 'F']), { viewer: 2, active: 1, legal: [] });
   assert.equal(six.getAttribute('viewBox'), '29 45 542 510');
   assert.equal(six.querySelectorAll('[data-track]').length, 78); assert.equal(six.querySelectorAll('[data-home]').length, 30);

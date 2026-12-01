@@ -2,11 +2,11 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.27.0';
-import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.27.0';
-import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked } from '../engines/ludo-engine.js?v=33.27.0';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.28.0';
+import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.28.0';
+import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked } from '../engines/ludo-engine.js?v=33.28.0';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
-import { ludoSound } from './sound-v33-13.js?v=33.13.0';
+import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -154,6 +154,8 @@ function showWinner() {
 }
 
 /* a word in the middle of the board: a capture, a stone home, a six */
+// 33.28.0: a capture shakes the whole board and flashes it
+function shake() { const b = $('#board'); if (!b) return; b.classList.remove('ludo-shake'); void b.offsetWidth; b.classList.add('ludo-shake'); setTimeout(() => b.classList.remove('ludo-shake'), 650); }
 function burst(text, tone = '') {
   const box = $('#ludoBurst'); if (!box) return;
   const el = document.createElement('div'); el.className = 'ludo-burst-word ' + tone; el.textContent = text;
@@ -313,9 +315,10 @@ async function apply(next, { animate, signal } = {}) {
       }
       if (currentRoll !== null && currentRoll !== prevPending || rerolled && currentRoll !== null) {
         await spin(state.turn, currentRoll); if (!valid()) return;
-        if (currentRoll === 6) { burst('6!', 'six'); ludoSound.six(); }
+        if (currentRoll === 6) { burst('6!', 'six'); ludoSound.six(); window.BS_AUDIO?.vibrate?.(30); }
       } else if (moved && event?.pass) {
-        await spin(event.player, event.roll); if (!valid()) return;
+        // 33.28.0: a kept roll was already shown when it was thrown; passing it does not throw the dice a second time
+        if (prevPending === null) { await spin(event.player, event.roll); if (!valid()) return; }
         if (event.player === me()) window.BS_PLATFORM?.toast(event.roll === 6 ? 'ما فيه حركة — لك رمية ثانية' : 'ما فيه حركة بهالرمية');
         await wait(320); if (!valid()) return;
       } else if (moved && event && !event.pass) {
@@ -327,10 +330,11 @@ async function apply(next, { animate, signal } = {}) {
         await drawn; if (!valid()) return;
         ludoSound.land();
         if (caps) {
-          ludoSound.capture(); window.BS_AUDIO?.vibrate?.([50, 30, 70]);
-          burst(event.unlocked ? '🔓 انفتح البيت!' : '💥 أكل!', 'capture');
+          ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake();
+          burst('💥 أكل!', 'capture');
+          if (event.unlocked) { setTimeout(() => { burst('🔓 انفتح البيت!', 'home'); ludoSound.unlock(); }, 650); }
           window.BS_PLATFORM?.toast(event.player === me() ? '💥 أكلت حجر! لك رمية زيادة' : `💥 ${state.players[event.player].name} أكل حجر ${caps > 1 ? caps : ''}`.trim());
-        } else if (event.home) { ludoSound.home(); burst('★ وصل!', 'home'); }
+        } else if (event.home) { ludoSound.home(); burst('★ وصل!', 'home'); window.BS_AUDIO?.vibrate?.(40); window.BS_CELEBRATE?.fireworks?.(document.body, { count: 2 }); }
         await wait(caps ? 380 : 140); if (!valid()) return;
       }
     } finally { if (valid()) visualTurn = null; }

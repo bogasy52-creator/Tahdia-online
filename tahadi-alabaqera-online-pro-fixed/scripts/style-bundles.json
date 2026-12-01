@@ -51,6 +51,7 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/six-tables-v33-11-3.css",
     "assets/css/signature-v33-11-4.css",
+    "assets/css/elements-dice-v33-28.css",
     "assets/css/dice-leaderboard-v33-11-5.css",
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css"
@@ -268,6 +269,7 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
     "assets/css/signature-v33-11-4.css",
+    "assets/css/elements-dice-v33-28.css",
     "assets/css/block-skins-v33-17.css",
     "assets/css/shop-royal-v33-17.css",
     "assets/css/shop-v33-24.css"
@@ -309,6 +311,7 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/snakes-v33-8.css",
     "assets/css/signature-v33-11-4.css",
+    "assets/css/elements-dice-v33-28.css",
     "assets/css/snakes-v33-24.css"
   ],
   "social.html": [
@@ -371,7 +374,8 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/zahra-studio-v33-10.css",
     "assets/css/six-tables-v33-11-3.css",
-    "assets/css/signature-v33-11-4.css"
+    "assets/css/signature-v33-11-4.css",
+    "assets/css/elements-dice-v33-28.css"
   ],
   "picture.html": [
     "assets/css/instant-play-v33-12.css",
@@ -670,7 +674,8 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/pegs-v33-10-2.css",
     "assets/css/pegs-v33-11.css",
-    "assets/css/signature-v33-11-4.css"
+    "assets/css/signature-v33-11-4.css",
+    "assets/css/elements-dice-v33-28.css"
   ],
   "ludo.html": [
     "assets/css/instant-play-v33-12.css",
@@ -704,6 +709,7 @@
     "assets/css/ludo-v33-10-5.css",
     "assets/css/profile-pro-v33-9-4.css",
     "assets/css/signature-v33-11-4.css",
+    "assets/css/elements-dice-v33-28.css",
     "assets/css/ludo-polish-v33-11-6.css",
     "assets/css/ludo-v33-22.css",
     "assets/css/ludo-world-v33-13.css",
@@ -740,6 +746,7 @@
     "assets/css/game-menu-v33.css",
     "assets/css/room-clock-v33-7.css",
     "assets/css/player-card-v33-7.css",
+    "assets/css/elements-dice-v33-28.css",
     "assets/css/monopoly-v33-22.css"
   ]
 }

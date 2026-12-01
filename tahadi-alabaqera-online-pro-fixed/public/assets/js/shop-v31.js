@@ -160,7 +160,7 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
   if(item.collection==='legend-frames-33-11-5'){const label=make('b','legend-nameplate',name);window.BS_LEGEND_FRAMES?.decorateName(label,item.id);stage.append(label);}
  }else if(item.type==='ludoset'){
   // 33.17.0: the four pieces of the set, drawn by the Ludo board itself
-  stage.classList.add('sx-ludoset-stage');import('./ludo/board.js?v=33.19.0').then(m=>{if(stage.isConnected!==false)stage.append(m.ludoPiecesPreview(item.design||'royal'))}).catch(()=>{});
+  stage.classList.add('sx-ludoset-stage');import('./ludo/board.js?v=33.28.0').then(m=>{if(stage.isConnected!==false)stage.append(m.ludoPiecesPreview(item.design||'royal'))}).catch(()=>{});
  }else if(item.type==='blockset'){
   const wrap=make('div','sx-blocks-art bk-skin-'+(item.design||'jewel')),grid=make('div','bk-piece');grid.style.setProperty('--rows','3');grid.style.setProperty('--cols','4');grid.style.setProperty('--cell','26px');
   for(const [r,c,col] of [[1,1,'#ef3b45'],[2,1,'#ef3b45'],[2,2,'#ef3b45'],[1,3,'#2f74ff'],[1,4,'#2f74ff'],[2,3,'#2f74ff'],[2,4,'#2f74ff'],[3,1,'#ffc21a'],[3,2,'#22b04b'],[3,3,'#22b04b'],[3,4,'#9b4dff']]){const b=make('i');b.style.gridRow=String(r);b.style.gridColumn=String(c);b.style.setProperty('--c',col);grid.append(b);}
@@ -296,7 +296,9 @@ function renderHero(p){
 /* ---------- 33.22.0: gems (الجواهر) — a gem re-rolls the Ludo die once in a turn ---------- */
 function renderGems(p){
  let shelf=document.getElementById('gemShelf');
- if(!shelf){shelf=make('section','sx-gems');shelf.id='gemShelf';shelf.setAttribute('aria-labelledby','gemShelfTitle');$('setsSection').before(shelf);}
+ if(!shelf){shelf=make('section','sx-gems');shelf.id='gemShelf';shelf.setAttribute('aria-labelledby','gemShelfTitle');}
+ // 33.28.0: the gems sit at the top of the shop, right under the daily offer, not 8000 px down
+ const anchor=$('shopHero');if(anchor&&shelf.previousElementSibling!==anchor)anchor.after(shelf);else if(!shelf.isConnected)$('setsSection').before(shelf);
  shelf.hidden=view!=='shop'||!core.GEM_PACKS;if(shelf.hidden)return;
  const head=make('div','sx-gems-head'),title=make('div');const h=make('h2',null,'💎 الجواهر');h.id='gemShelfTitle';
  title.append(make('span','sx-eyebrow','إعادة رمية النرد في لودو'),h,make('p',null,'كل جوهرة تعيد رمية النرد مرة وحدة في دورك. تجيك جواهر من الهدية اليومية ومن كل فوز أونلاين، أو اشترها بالعملات.'));
@@ -399,12 +401,12 @@ function characterShowcase(item){
 }
 
 function signatureShowcase(item){
- if(item.collection!=='signature-33-11-4')return;
+ const element=item.collection==='elements-33-28';if(item.collection!=='signature-33-11-4'&&!element)return;
  const panel=make('section','signature-panel'),list=make('ul','signature-features');
- panel.append(make('small','signature-kicker','إصدار التواقيع'),make('h3',null,'تفاصيل القطعة'));
+ panel.append(make('small','signature-kicker',element?'نرود العناصر':'إصدار التواقيع'),make('h3',null,'تفاصيل القطعة'));
  for(const feature of item.features||[])list.append(make('li',null,feature));panel.append(list);
  const sound=make('button','sx-try-button','اسمع التوقيع الصوتي');sound.type='button';
- sound.onclick=()=>{const settings=window.BS_AUDIO?.getSettings?.()||{};if(settings.muted||settings.effects===false||Number(settings.volume??1)===0){message('الصوت مكتوم في إعداداتك؛ فعّله ثم جرّب.');return;}window.BS_AUDIO?.play?.(item.sound,{volume:.65});};panel.append(sound);
+ sound.onclick=()=>{const settings=window.BS_AUDIO?.getSettings?.()||{};if(settings.muted||settings.effects===false||Number(settings.volume??1)===0){message('الصوت مكتوم في إعداداتك؛ فعّله ثم جرّب.');return;}if(element){window.BS_AUDIO?.play?.('dice',{skin:item.id,volume:.8});setTimeout(()=>window.BS_AUDIO?.play?.('diceImpact',{skin:item.id,volume:.8}),780);return;}window.BS_AUDIO?.play?.(item.sound,{volume:.65});};panel.append(sound);
  panel.append(make('p','signature-fair','الشكل والصوت لك؛ احتمالات النرد وقواعد اللعب متساوية للجميع.'));
  $('previewOptions').append(panel);
 }

@@ -157,3 +157,12 @@ body.ludo-page.ludo-my-turn .ludo-roll:not(:disabled){animation:ludo-ready 1.1s 
   .ludo-page .ludo-pawn-at.can-pick .ludo-bob,.ludo-page .ludo-pick-ring,.ludo-page .ludo-yard.on>rect:first-child,.ludo-page .ludo-plate.show-die .lp-die:has(.can-roll),body.ludo-page.ludo-my-turn .ludo-roll:not(:disabled){animation:none}
 }
 .ludo-page .ludo-quick-tag.locked{background:linear-gradient(180deg,#ff9aa9,#e0344f)!important;color:#fff!important}
+/* 33.28.0: round stones, a padlock on a closed home, a capture that shakes and flashes the board */
+.ludo-page #board.ludo-shake{animation:ludoShake .6s cubic-bezier(.36,.07,.19,.97)}
+.ludo-page #board.ludo-shake::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle,#ff3b5c00 35%,#ff3b5c66);animation:ludoFlash .6s ease-out forwards}
+@keyframes ludoShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-6px,2px) rotate(-.6deg)}40%,60%{transform:translate(6px,-1px) rotate(.6deg)}}
+@keyframes ludoFlash{from{opacity:1}to{opacity:0}}
+.ludo-page #board{position:relative}
+.ludo-lock{animation:ludoLock 1.6s ease-in-out infinite}
+@keyframes ludoLock{50%{opacity:.6}}
+.ludo-disc{filter:drop-shadow(0 2px 2px #0006)}

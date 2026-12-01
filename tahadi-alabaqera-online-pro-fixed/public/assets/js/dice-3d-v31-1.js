@@ -21,6 +21,13 @@
     'dice-forge':{"body": "#2c1b1a", "pip": "#ffdb9a", "edge": "#df713b", "edgeTint": 0.8, "round": 0.07, "pipRound": 0.25, "pipSize": 0.088, "metal": 0.7, "rough": 0.18, "coat": 1.2, "glass": 0, "pattern": 8},
     'dice-astral':{"body": "#302653", "pip": "#f3eaff", "edge": "#a9baff", "edgeTint": 0.8, "round": 0.13, "pipRound": 0.4, "pipSize": 0.088, "metal": 0.4, "rough": 0.18, "coat": 1.2, "glass": 0.45, "pattern": 9},
     'dice-arabesque':{"body": "#e8dfc7", "pip": "#165b60", "edge": "#b38b42", "edgeTint": 0.8, "round": 0.1, "pipRound": 0.3, "pipSize": 0.088, "metal": 0.25, "rough": 0.18, "coat": 1.2, "glass": 0, "pattern": 10},
+    'dice-wind':{"body": "#dceef6", "pip": "#1f4f6e", "edge": "#9fd6f0", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 11, "glass": 0.55, "metal": 0, "rough": 0.12, "round": 0.18},
+    'dice-fire':{"body": "#2b0a04", "pip": "#ffd27a", "edge": "#ff6a1a", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 12, "glass": 0, "metal": 0.15, "rough": 0.3, "round": 0.1},
+    'dice-water':{"body": "#0c5aa0", "pip": "#eafcff", "edge": "#6fd8ff", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 13, "glass": 0.85, "metal": 0, "rough": 0.05, "round": 0.2},
+    'dice-thunder':{"body": "#efe08a", "pip": "#2e2200", "edge": "#fff36a", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 14, "glass": 0, "metal": 0.35, "rough": 0.2, "round": 0.12},
+    'dice-earth':{"body": "#6b5a45", "pip": "#f3e7c8", "edge": "#7fae4c", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 15, "glass": 0, "metal": 0, "rough": 0.75, "round": 0.08},
+    'dice-shadow':{"body": "#120c1d", "pip": "#d4a6ff", "edge": "#9b4dff", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 16, "glass": 0, "metal": 0.25, "rough": 0.25, "round": 0.12},
+    'dice-light':{"body": "#fff4d6", "pip": "#a8700f", "edge": "#ffd86b", "edgeTint": 0.8, "pipRound": 1, "pipSize": 0.088, "coat": 1.2, "pattern": 17, "glass": 0.1, "metal": 0.35, "rough": 0.15, "round": 0.16},
     'dice-ivory':{body:'#f4efe4',pip:'#0b1424',edge:'#f4efe4',round:.16,pipRound:1,pipSize:.088,metal:0,rough:.32,coat:1,glass:0,pattern:0},
     'dice-studio':{body:'#efe9db',pip:'#182027',edge:'#efe9db',round:.17,pipRound:1,pipSize:.09,metal:0,rough:.26,coat:1,glass:0,pattern:0},
     'dice-porcelain':{body:'#f1ebdc',pip:'#24313b',edge:'#d9b25e',edgeTint:.85,round:.18,pipRound:1,pipSize:.086,metal:0,rough:.18,coat:1.2,glass:0,pattern:0},
@@ -110,6 +117,13 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
   if(uPattern==8.){vec2 sc=fract(o.xy*14.);float scale=abs(length(sc-.5)-.48);albedo=mix(albedo,uEdge,smoothstep(.06,.01,scale)*.5);}
   if(uPattern==9.){albedo+=uEdge*step(.987,hash(floor(o*90.)))*.8;float orbit=abs(length(o.xy)-.65);albedo=mix(albedo,uEdge,smoothstep(.018,.004,orbit)*.5);}
   if(uPattern==10.){vec2 g=abs(fract(o.xy*11.)-.5);float inlay=smoothstep(.025,.007,abs(g.x+g.y-.44));albedo=mix(albedo,uEdge,inlay*.6);}
+  if(uPattern==11.){float a=atan(o.y,o.x)+length(o.xy)*9.+noise(o*4.)*2.;float sw=smoothstep(.75,1.,sin(a*3.));albedo=mix(albedo,vec3(1.),sw*.55);}
+  if(uPattern==12.){float c=abs(noise(o*7.+1.)-.5);float gl=smoothstep(.07,.0,c);albedo=mix(albedo,vec3(1.,.55,.08),gl);albedo+=vec3(1.,.35,0.)*gl*.7;}
+  if(uPattern==13.){float w=sin(o.x*22.+noise(o*5.)*4.)*sin(o.y*22.+noise(o*6.+2.)*4.);albedo+=vec3(.55,.85,1.)*smoothstep(.75,1.,w)*.55;}
+  if(uPattern==14.){float v=abs(noise(o*9.)-.5)+abs(noise(o*17.+5.)-.5)*.5;float b=smoothstep(.05,.0,v);albedo=mix(albedo,vec3(1.,.98,.7),b);albedo+=vec3(1.,.95,.4)*b*.6;}
+  if(uPattern==15.){vec2 g=abs(fract(o.xy*6.+noise(o*3.)*.3)-.5);float crack=smoothstep(.47,.5,max(g.x,g.y));albedo*=1.-crack*.45;float moss=smoothstep(.55,.75,noise(o*5.+9.));albedo=mix(albedo,vec3(.33,.52,.2),moss*.8);rough=max(rough,.6);}
+  if(uPattern==16.){float r1=abs(length(o.xy)-.62),r2=abs(length(o.xy)-.42);float rune=smoothstep(.02,.005,min(r1,r2))+smoothstep(.97,1.,cos(atan(o.y,o.x)*6.))*smoothstep(.62,.42,length(o.xy))*.6;albedo=mix(albedo,uEdge,clamp(rune,0.,1.)*.85);albedo+=uEdge*clamp(rune,0.,1.)*.35;}
+  if(uPattern==17.){float rr=length(o.xy);float rays=smoothstep(.6,1.,cos(atan(o.y,o.x)*12.))*smoothstep(.75,.3,rr)+smoothstep(.22,.18,rr);albedo=mix(albedo,uEdge,clamp(rays,0.,1.)*.75);albedo+=vec3(1.,.9,.5)*clamp(rays,0.,1.)*.25;}
   if(uPattern==1.){float ring=sin(length(q)*230.)*.5+.5;rough=clamp(rough+ring*.08-.04,.05,1.);albedo*=.94+.06*ring;}
   if(uPattern==2.){float neb=noise(o*5.+3.)*.6+noise(o*11.)*.4;albedo=mix(albedo,vec3(.26,.1,.42),smoothstep(.45,.85,neb));albedo+=vec3(.9)*step(.985,hash(floor(o*70.)));}
   if(uPattern==3.){float vein=abs(noise(o*6.)-.5);albedo+=vec3(.08,.07,.06)*smoothstep(.06,.0,vein);}

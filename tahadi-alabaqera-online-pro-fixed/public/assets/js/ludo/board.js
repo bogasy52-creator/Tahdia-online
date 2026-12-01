@@ -5,7 +5,7 @@ import {SIX_CELL,SIX_TRACK,SIX_LANES,SIX_YARDS,sixAngle,sixRotate,sixSpot} from 
    the arrow into its own column and ends in its triangle in the middle. The whole board turns so the
    player holding the phone always has his yard at the bottom left, nearest to him; the pawns stay
    upright. Pawns hop square by square when they move, and a taken pawn flies home. */
-import { ludoGeometry, globalLudoPosition } from '../engines/ludo-engine.js?v=33.27.0';
+import { ludoGeometry, globalLudoPosition, homeLocked } from '../engines/ludo-engine.js?v=33.28.0';
 
 // 33.13.0: the colours go red, blue, yellow, green round the board (then purple and orange for six)
 export const LUDO_COLORS = Object.freeze(['#e8262f', '#1f63e6', '#f2b200', '#1f9d3d', '#8b3fe0', '#f27a1a']);
@@ -208,6 +208,25 @@ function drawSix(P,active,viewer){
 
 /** A royal piece standing on (0,0): a gold foot, a bell body with a gold diamond, and a head of
  *  its own — crown, gem, star or ball — so the four stones of a colour are told apart at a glance. */
+/** 33.28.0: a round stone, like the big Ludo apps: a thick coin seen a little from above — a dark rim,
+ *  a glossy face in the player's colour, a white ring, and a small emblem in the middle. Every piece set of
+ *  the shop keeps its own finish (crystal glass, pure gold, onyx, silver). */
+function disc(seat, number, scale = 1, design = 'royal') {
+  const g = el('g', { class: 'ludo-pawn ludo-disc' + (design !== 'royal' ? ' is-' + design : ''), transform: `scale(${scale})` });
+  const colour = 'url(#' + ID + 'pawn' + seat + ')', deep = DEEP[seat], bright = LUDO_COLORS[seat];
+  const face = design === 'crystal' ? 'url(#' + ID + 'glass' + seat + ')' : design === 'gold' ? 'url(#' + ID + 'gold)' : design === 'onyx' ? 'url(#' + ID + 'onyx)' : colour;
+  const rim = design === 'gold' ? '#8a5a10' : design === 'onyx' ? '#0b0b10' : deep;
+  const ring = design === 'gold' || design === 'onyx' ? bright : design === 'silver' ? 'url(#' + ID + 'silver)' : '#ffffff';
+  g.append(el('ellipse', { cx: 0, cy: 9, rx: 13.5, ry: 4.8, fill: '#000', opacity: .38 }));
+  g.append(el('ellipse', { cx: 0, cy: 3.2, rx: 13, ry: 11.6, fill: rim }));
+  g.append(el('circle', { cx: 0, cy: -1, r: 12.6, fill: face, stroke: rim, 'stroke-width': 1.2 }));
+  g.append(el('circle', { cx: 0, cy: -1, r: 9.6, fill: 'none', stroke: ring, 'stroke-width': 2.2, 'stroke-opacity': design === 'crystal' ? .9 : .95 }));
+  g.append(el('circle', { cx: 0, cy: -1, r: 7.2, fill: design === 'gold' || design === 'onyx' ? colour : face, stroke: rim, 'stroke-width': .6, 'stroke-opacity': .5 }));
+  const pts = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 2.2 : 4.9; return (Math.cos(a) * rr).toFixed(2) + ',' + (-1 + Math.sin(a) * rr).toFixed(2); }).join(' ');
+  g.append(el('polygon', { points: pts, fill: design === 'onyx' ? 'url(#' + ID + 'silver)' : 'url(#' + ID + 'gold)', stroke: '#fff7d0', 'stroke-width': .5 }));
+  g.append(el('path', { d: 'M-8.6 -6.8A10.5 10.5 0 0 1 4.5 -10.6', fill: 'none', stroke: '#fff', 'stroke-opacity': .75, 'stroke-width': 2, 'stroke-linecap': 'round' }));
+  return g;
+}
 function pawn(seat, number, scale = 1, design = 'royal') {
   // 33.17.0: the piece sets of the shop — royal (default), crystal, pure gold, onyx and silver
   const s = scale, g = el('g', { class: 'ludo-pawn' + (design !== 'royal' ? ' is-' + design : ''), transform: `scale(${s})` }), colour = 'url(#' + ID + 'pawn' + seat + ')';
@@ -246,7 +265,7 @@ export function ludoPiecesPreview(design = 'royal') {
   const previous = ID; ID = 'lp' + (++serial).toString(36) + '-';
   const svg = el('svg', { viewBox: '-58 -32 116 52', class: 'ludo-pieces-preview', role: 'img', 'aria-label': 'أحجار لودو' });
   defs(svg);
-  [0, 1, 2, 3].forEach((seat, i) => { const g = el('g', { transform: `translate(${-42 + i * 28} 4)` }); g.append(pawn(seat, i + 1, 1.05, design)); svg.append(g); });
+  [0, 1, 2, 3].forEach((seat, i) => { const g = el('g', { transform: `translate(${-42 + i * 28} 4)` }); g.append(disc(seat, i + 1, 1.05, design)); svg.append(g); });
   ID = previous; return svg;
 }
 const PIECE_SETS = { 'ludo-crystal': 'crystal', 'ludo-gold': 'gold', 'ludo-onyx': 'onyx' };
@@ -298,7 +317,7 @@ export function renderLudoBoard(host, state, options = {}) {
     const node = el('g', { class: 'ludo-pawn-at', 'data-seat': s.seat, 'data-token': s.token, transform: `translate(${s.at.x.toFixed(1)} ${s.at.y.toFixed(1)})` });
     const canPick = s.seat === options.active && legal.has(s.token);
     if (canPick) { node.classList.add('can-pick'); node.append(el('circle', { r: six?15:s.where==='yard'?26:21, class: 'ludo-pick-ring', fill: 'none', stroke: '#ffffff', 'stroke-width': 3 })); }
-    node.append(el('g', { class: 'ludo-bob' }, [pawn(g0.corners[s.seat] ?? s.seat, s.token + 1, s.where === 'yard' ? (six ? .85 : 1.3) : s.small || s.squeeze || six ? .72 : 1, s.seat === viewer ? mine : 'royal')]));
+    node.append(el('g', { class: 'ludo-bob' }, [disc(g0.corners[s.seat] ?? s.seat, s.token + 1, s.where === 'yard' ? (six ? 1.05 : 1.7) : s.small || s.squeeze || six ? .8 : 1.12, s.seat === viewer ? mine : 'royal')]));
     if (canPick) {
       const hit = el('circle', { r: six?18:s.where==='yard'?32:26, fill: 'transparent', class: 'ludo-hit', tabindex: 0, role: 'button', 'aria-label': `حرّك الحجر ${s.token + 1}` });
       hit.addEventListener('click', (e) => {if(six&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))return; e.stopPropagation(); options.onPick?.(s.token); });
@@ -306,6 +325,19 @@ export function renderLudoBoard(host, state, options = {}) {
       node.append(hit);
     }
     layer.append(node); nodes.push({ node, ...s });
+  }
+  // 33.28.0: quick Ludo: a padlock on the door of every home that is still shut (it opens with the first stone you take)
+  if (state.quick === true && !six) {
+    const lane = ludoGeometry(state).lane;
+    state.players.forEach((pl, seat) => {
+      if (!homeLocked(state, seat) || pl.finished) return;
+      const at = P(ludoSpot(state, seat, 0, lane)), lock = el('g', { class: 'ludo-lock', transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`, 'pointer-events': 'none' });
+      lock.append(el('circle', { r: 13, fill: '#1a0d2e', stroke: '#ff4d6d', 'stroke-width': 2.5 }));
+      lock.append(el('path', { d: 'M-4.5 -1V-4.5A4.5 4.5 0 0 1 4.5 -4.5V-1', fill: 'none', stroke: '#ffd86b', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+      lock.append(el('rect', { x: -6.5, y: -1.5, width: 13, height: 10, rx: 2.2, fill: '#ffd86b', stroke: '#8a5a10', 'stroke-width': .8 }));
+      lock.append(el('circle', { cx: 0, cy: 3, r: 1.6, fill: '#5a3604' }));
+      layer.append(lock);
+    });
   }
   // 33.23.0: where each movable pawn would land — a glowing ring on the square (tap it to move that pawn)
   for (const t of options.targets || []) {
@@ -340,7 +372,7 @@ export function renderLudoBoard(host, state, options = {}) {
   // the move: the pawn hops from where it was, square by square
   let motion = Promise.resolve();
   const m = options.move;
-  if (m && !matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+  if (m) { // 33.28.0: the hop is the game itself, so it plays even with the phone's «reduce motion»
     const mover = nodes.find((n) => n.seat === m.seat && n.token === m.token);
     if (mover) {
       const path = [], from = m.from, to = m.to;

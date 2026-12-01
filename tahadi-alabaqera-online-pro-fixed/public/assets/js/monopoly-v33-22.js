@@ -2,8 +2,8 @@
    hop square by square, coins that fly between players, a title deed on every purchase, trades
    with the other players, and a faster pace for the rivals when you want it. The rules live in
    the engine; computer players use the same fair dice and only what is on the table. */
-import * as M from './engines/monopoly-engine.js?v=33.27.0';
-import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.27.0';
+import * as M from './engines/monopoly-engine.js?v=33.28.0';
+import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.28.0';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');

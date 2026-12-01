@@ -70,7 +70,7 @@
     {id:'title-legend',type:'title',name:'أسطورة النيون',description:'لقب حصري يُفتح بإنجاز 50 جولة.',price:0,color:'#c79aff',source:'achievement',objective:'fifty-games'},
     {id:'title-starfinder',type:'title',name:'صائد النجوم',description:'لقب حصري لرحلة النجوم. اجمع 30 نجمة من المراحل لفتحه.',price:0,color:'#efd29b',source:'journey',unlockStars:30},
     {id:'title-pathmaster',type:'title',name:'سيّد المسارات',description:'لقب إنجاز حصري. اجمع 120 نجمة من مراحل المغامرة.',price:0,color:'#a5dfca',source:'journey',unlockStars:120},
-    {id:'title-manager',type:'title',name:'مدير الحلبة',description:'هوية المدير الموثّقة لحساب bosrag.',price:0,color:'#f2ce87',source:'owner'},
+    {id:'title-manager',type:'title',name:'المدير',description:'هوية المدير الموثّقة لحساب bosrag.',price:0,color:'#f2ce87',source:'owner'},
     {id:'dice-porcelain',type:'dice',design:'porcelain',name:'نرد البورسلان',description:'سيراميك عاجي بحواف ذهبية ونقاط محفورة. أناقة الطاولة الأصلية.',price:280,color:'#eee8d9'},
     {id:'dice-crystal',type:'dice',design:'crystal',name:'نرد الكريستال',description:'حواف مشطوفة ونقاط ماسية مضيئة داخل زجاج زمردي.',price:480,color:'#3da99a'},
     {id:'dice-obsidian',type:'dice',design:'obsidian',name:'نرد الأوبسيديان',description:'حجر أسود مصقول، زوايا نحاسية ونقاط ذهبية مربّعة.',price:520,color:'#17212b'},
@@ -272,7 +272,9 @@
   const SIGNATURE_PRICED=SIGNATURE_COLLECTION.map(item=>LEGEND_FRAME_PRICES[item.id]?Object.freeze({...item,price:LEGEND_FRAME_PRICES[item.id],tier:'legendary',rarity:'legendary'}):item);
   // 33.24.0: the owner's own frame. source:'owner' means it is never sold, never gifted and the server strips it from every other account
   const OWNER_FRAME=Object.freeze({"id": "frame-sovereign", "type": "frame", "name": "عرش المدير", "subtitle": "إطار حصري لحساب المدير فقط — لا يُباع", "description": "إطار المدير الموثّق: تاج ملكي بزمرد وياقوت، جناحان من ذهب، حلقتان تدوران، ودخول «موكب المدير» وفوز «تتويج العرش» مع احتفال كامل. لا يُشترى ولا يُهدى، ويظهر فقط لحساب المدير.", "price": 0, "color": "#ffd86b", "design": "sovereign", "collection": "legend-frames-33-11-5", "rarity": "legendary", "tier": "legendary", "source": "owner", "features": ["تاج وجناحان وحلقات تدور", "الاسم بخط ملكي ذهبي", "دخول: موكب المدير", "فوز: تتويج العرش", "احتفال ألعاب نارية ومطر ذهب", "حصري للمدير — لا يُباع"], "sound": "legend-sovereign-entry", "retired": false, "entryEffect": "sovereign", "winEffect": "sovereign", "nameFont": "royal"});
-  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME]);
+  // 33.28.0: the seven elemental dice — wind, fire, water, thunder, earth, shadow, light — each with its own sound and effect
+  const ELEMENT_DICE=Object.freeze([['wind','نرد الرياح','زجاج ضبابي تلفّه دوّامة رياح',420,'#9fd6f0','#dceef6','#1f4f6e','هبّة رياح'],['fire','نرد النار','حمم بركانية تتوهج بين الشقوق',520,'#ff6a1a','#2b0a04','#ffd27a','طقطقة جمر'],['water','نرد الماء','ماء صافٍ بانعكاسات متموّجة',460,'#6fd8ff','#0c5aa0','#eafcff','رشّة وفقاعات'],['thunder','نرد البرق','عروق برق على سطح ذهبي',560,'#fff36a','#efe08a','#2e2200','شرارة وصاعقة'],['earth','نرد الأرض','حجر عتيق تكسوه الطحالب',420,'#7fae4c','#6b5a45','#f3e7c8','هدير صخور'],['shadow','نرد الظلام','أسود بنقوش سحرية بنفسجية',600,'#9b4dff','#120c1d','#d4a6ff','همس وطنين'],['light','نرد النور','عاج مضيء بشمس ذهبية',600,'#ffd86b','#fff4d6','#a8700f','أجراس وبريق']].map((([k,name,subtitle,price,color,body,pip,sound])=>Object.freeze({id:'dice-'+k,type:'dice',name,subtitle,description:subtitle+'، بصوت خاص ('+sound+') ومؤثر وهو يتقلب.',price,color,design:k,collection:'elements-33-28',rarity:'epic',tier:'epic',features:[subtitle,'صوت خاص: '+sound,'مؤثر عند الرمي وعند الستة'],sound:'luxe-'+k,retired:false,body,pip}))));
+  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME,...ELEMENT_DICE]);
   // 33.22.0: frames shelved by tier, cheapest first inside each tier
   const FRAME_TIERS=Object.freeze(['common','rare','epic','legendary']);
   const FRAME_ORDER=Object.freeze(CATALOG.filter(i=>i.type==='frame').sort((a,b)=>FRAME_TIERS.indexOf(a.tier||a.rarity)-FRAME_TIERS.indexOf(b.tier||b.rarity)||a.price-b.price).map(i=>i.id));
@@ -285,6 +287,7 @@
   const OFF_SHELF=Object.freeze(['dice-porcelain','dice-smoke','dice-milled','phrase-club-1','phrase-club-2','phrase-club-3','phrase-club-4','phrase-club-5','phrase-club-6','phrase-shock','move-tomato','emote-devil']);
   const STOREFRONT=Object.freeze([
     ...SIGNATURE_COLLECTION.filter(i=>i.type!=='frame').map(i=>i.id),
+    ...ELEMENT_DICE.map(i=>i.id),
     ...FRAME_ORDER,
     'ludo-royal','ludo-crystal','ludo-gold','ludo-onyx',
     // 33.22.0: «رص البلوكات» left the home page for «احتكار»; its block looks stay with whoever owns them
@@ -355,6 +358,7 @@
     return [baloot[n%baloot.length],others[n%others.length]];
   }
   const COSMETIC_STYLES=Object.freeze({
+    ...Object.fromEntries(ELEMENT_DICE.map(i=>[i.id,{'--die-color':i.body,'--die-highlight':i.color,'--die-shade':i.body,'--die-pip':i.pip,'--die-pip-light':i.color,'--die-edge':i.color,'--die-radius':'14%','--die-pip-radius':'50%'}])),
     'dice-eclipse':{"--die-color": "#111c2c", "--die-highlight": "#657a93", "--die-shade": "#050912", "--die-pip": "#f4dab0", "--die-pip-light": "#d8b178", "--die-edge": "#d8b178", "--die-radius": "10%", "--die-pip-radius": "17%"},
     'dice-tide':{"--die-color": "#124d70", "--die-highlight": "#79d6e4", "--die-shade": "#062132", "--die-pip": "#d5fff3", "--die-pip-light": "#7ce6df", "--die-edge": "#7ce6df", "--die-radius": "17%", "--die-pip-radius": "50%"},
     'dice-sakura':{"--die-color": "#efe1e0", "--die-highlight": "#fffaf7", "--die-shade": "#a27387", "--die-pip": "#843b63", "--die-pip-light": "#d28caa", "--die-edge": "#d28caa", "--die-radius": "19%", "--die-pip-radius": "50%"},
