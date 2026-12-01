@@ -82,7 +82,7 @@ function arena(root,defs,id,state,L,active,material){
 }
 function characterPawn(seat,c,value){
  const heroes={fox:'desert',cat:'ninja',robot:'robot',princess:'knight',fairy:'falcon',astronaut:'astronaut',racer:'racer',diver:'diver',viking:'viking',gladiator:'gladiator',cyber:'cyber',samurai:'samurai'},hero=String(value||'fox').replace(/^character-/,'');
- const key=Object.hasOwn(heroes,hero)?hero:'fox',href=globalThis.BS_CAREER_CORE?.heroArt?.(key)||'/assets/heroes/'+heroes[key]+'.webp',color=ZAHRA_COLORS[seat],g=make('g',{transform:`scale(${num(c/12.8)})`,'data-character-piece':key});
+ const key=Object.hasOwn(heroes,hero)?hero:'fox',href=globalThis.BS_CAREER_CORE?.pieceArt?.(key)||'/assets/heroes/'+heroes[key]+'.webp',color=ZAHRA_COLORS[seat],g=make('g',{transform:`scale(${num(c/12.8)})`,'data-character-piece':key});
  g.append(make('ellipse',{cx:.4,cy:3.6,rx:4.6,ry:1.5,fill:'#142e36',opacity:'.22'}),make('path',{d:'M-4.3 1.8A4.3 1.5 0 0 0 4.3 1.8V3A4.3 1.5 0 0 1-4.3 3Z',fill:mix(color,'#102832',.4),stroke:'#dabd7b','stroke-width':'.3'}),make('ellipse',{cx:0,cy:1.8,rx:4.3,ry:1.5,fill:color,stroke:'#e8cd93','stroke-width':'.4','data-character-plinth':seat}),make('image',{href,x:-4.4,y:-10.4,width:8.8,height:12.1,preserveAspectRatio:'xMidYMax meet','data-character-art':key}));return g;
 }
 function sculptedPawn(defs,id,seat,c){

@@ -303,11 +303,13 @@ export function createPegsStage3D({large=false}={}) {
       const q = a.from.clone().slerp(a.to, e);
       const spin = new T.Quaternion().setFromAxisAngle(a.axis, (1 - e) * a.turns * TAU);
       die.quaternion.copy(spin.multiply(q));
-      const hop = Math.sin(Math.PI * Math.min(1, k * 1.15)) * a.height * (1 - k * 0.6);
+      // 33.29.0: a toss and two settling bounces instead of one small wobble
+      const hop = k < .55 ? Math.sin(Math.PI * k / .55) * a.height : k < .8 ? Math.sin(Math.PI * (k - .55) / .25) * a.height * .28 : Math.sin(Math.PI * (k - .8) / .2) * a.height * .08;
       die.position.copy(DIE_AT).add(tmp.set(0, Math.max(0, hop), 0));
       if (k >= 1) { dieState.anim = null; a.done(); }
     } else if (dieState.spin) {
-      die.rotateOnWorldAxis(tmp.set(1, 0.6, 0.2).normalize(), 0.22); die.position.copy(DIE_AT).add(tmp.set(0, 0.06 + Math.sin(t / 90) * 0.02, 0));
+      const dt = Math.min(48, t - (dieState.spinAt || t)); dieState.spinAt = t;
+      die.rotateOnWorldAxis(tmp.set(1, 0.6, 0.2).normalize(), dt * 0.012); die.position.copy(DIE_AT).add(tmp.set(0, 0.08 + Math.abs(Math.sin(t / 160)) * 0.05, 0));
     } else die.position.y = DIE_AT.y + Math.sin(t / 700) * 0.012;
     const ready = dieState.ready && !dieState.anim && !dieState.spin;
     dieHalo.position.copy(die.position); dieHalo.material.opacity = ready ? 0.4 + Math.sin(t / 260) * 0.2 : dieState.color !== null && !dieState.anim ? 0.45 : 0;
@@ -405,14 +407,15 @@ export function createPegsStage3D({large=false}={}) {
         cancelDie();const epoch=dieEpoch;dieState.color = null;
         for (let k = 0; k < faces.length; k++) {
           paintDieFace(faces[k]);
-          const to = faceQuat(faces[k]), axis = new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-          await new Promise((done) => { dieState.anim = { from: die.quaternion.clone(), to, axis, turns: k ? 1 : 2, height: k ? 0.12 : 0.28, start: performance.now(), ms: k ? 520 : 1000, done }; });
+          // tumble mostly end over end (a horizontal axis), like a die thrown across the table
+          const to = faceQuat(faces[k]), axis = new T.Vector3((Math.random() < .5 ? -1 : 1) * (0.7 + Math.random() * 0.3), (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.9).normalize();
+          await new Promise((done) => { dieState.anim = { from: die.quaternion.clone(), to, axis, turns: k ? 2 : 3, height: k ? 0.2 : 0.42, start: performance.now(), ms: k ? 640 : 1150, done }; });
           if(epoch!==dieEpoch)return;
           if (!quiet) api.onLand?.(faces[k], k === faces.length - 1);
         }
         dieState.color = faces[faces.length - 1];
       },
-      spin() { cancelDie();dieState.spin = true; dieState.color = null; },
+      spin() { cancelDie();dieState.spin = true; dieState.spinAt = 0; dieState.color = null; },
       stop() { cancelDie(); },
       show(c) { cancelDie();paintDieFace(c);dieState.spin = false; dieState.anim = null; die.quaternion.copy(faceQuat(c)); die.position.copy(DIE_AT); dieState.color = c; },
       clear() { cancelDie();dieState.color = null; },

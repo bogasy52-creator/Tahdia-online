@@ -24,9 +24,9 @@ async function homeAvatar({ photo = null, username = 'bosrag', character = 'ninj
 
 test('the home profile button shows your picture, and the character only when there is none', async () => {
   assert.equal((await homeAvatar()).src, '/assets/heroes/face/ninja.webp');
-  const preset = await homeAvatar({ photo: { kind: 'preset', id: 'g-cat' } });
-  assert.equal(preset.src, '/assets/avatars-v33-9-4/cat.webp'); assert.ok(preset.classList.set.has('is-photo'));
-  assert.equal((await homeAvatar({ photo: { kind: 'preset', id: 'h-falcon' } })).src, '/assets/heroes/face/falcon.webp');
+  // 33.29.0: the old ready-made pictures were characters and cartoons; they are gone, so such an account shows its initial
+  assert.equal((await homeAvatar({ photo: { kind: 'preset', id: 'g-cat' } })).src, '/assets/heroes/face/ninja.webp');
+  assert.equal((await homeAvatar({ photo: { kind: 'preset', id: 'h-falcon' } })).src, '/assets/heroes/face/ninja.webp');
   assert.equal((await homeAvatar({ photo: { kind: 'upload', v: 77 } })).src, '/api/social/photo/bosrag?v=77');
   assert.equal((await homeAvatar({ photo: { kind: 'upload', v: 77, hidden: true } })).src, '/assets/heroes/face/ninja.webp', 'a hidden (reported) photo is not shown');
   assert.equal((await homeAvatar({ photo: { kind: 'upload', v: 77 }, fail: true })).src, '/assets/heroes/face/ninja.webp', 'a photo that fails to load falls back to the character');

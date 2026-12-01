@@ -2,7 +2,7 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.28.0';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.29.0';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.28.0';
 import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked } from '../engines/ludo-engine.js?v=33.28.0';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
@@ -128,7 +128,7 @@ function render(move = null) {
   const p = state.players[state.turn], mine = state.turn === me();
   const legal = currentRoll ? getLegalLudoMoves(state, currentRoll) : [];
   $('#status').textContent = currentRoll && !legal.length
-    ? (mine ? `طلع لك ${currentRoll} وما فيه حركة — أعد الرمية 💎 أو مرّر` : `${p.name} طلع له ${currentRoll} ويفكّر…`)
+    ? (mine ? `طلع لك ${currentRoll} وما فيه حركة — يمرّر الدور…` : `${p.name} طلع له ${currentRoll} وما عنده حركة`)
     : currentRoll
     ? (mine ? (legal.length > 1 ? `طلع لك ${currentRoll} — اختر حجر من اللي يلمعون` : `طلع لك ${currentRoll} — المس الحجر اللي يلمع`) : `${p.name} طلع له ${currentRoll} ويختار…`)
     : mine ? (room?.localMode === 'pass' ? `دور ${p.name} (${colourName(state.turn)}) — ارمِ النرد` : 'دورك — المس النرد وارمِ') : `دور ${p.name}…`;
@@ -172,12 +172,12 @@ async function spin(seat, value) {
 function heldMine() { return Boolean(state && canAct() && currentRoll !== null && !getLegalLudoMoves(state, currentRoll).length); }
 let heldTimer = null, heldFor = '';
 function armHeldPass(held) {
-  // practice has no server clock: a kept roll passes on its own after a few seconds, like online
-  if (!held || !practice?.active) { if (!held) { clearTimeout(heldTimer); heldFor = ''; } return; }
+  // 33.29.0: a roll with nothing to move passes on its own straight away (practice and online), no tap needed
+  if (!held) { clearTimeout(heldTimer); heldFor = ''; return; }
   const key = (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll;
   if (heldFor === key) return;
   heldFor = key; clearTimeout(heldTimer);
-  heldTimer = setTimeout(() => { if (heldMine() && !busy) passHeld(); }, 6000);
+  heldTimer = setTimeout(() => { if (heldMine() && !busy) passHeld(); }, 1500);
 }
 function passHeld() {
   if (!heldMine() || busy) return;

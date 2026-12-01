@@ -11,8 +11,9 @@
 
   // ------------------------------------------------------------ pictures
   // the same list the server accepts: hero faces (h-) and cartoon girls and friends (g-)
-  const PRESETS = ['h-falcon', 'h-desert', 'g-princess', 'g-fairy', 'h-knight', 'h-samurai', 'g-princess-pink', 'g-fairy-pink', 'h-ninja', 'h-viking', 'g-princess-blue', 'g-fairy-blue', 'h-gladiator', 'h-astronaut', 'g-cat', 'g-fox', 'h-diver', 'h-racer', 'h-cyber', 'h-robot'];
-  const presetUrl = (id) => !PRESETS.includes(id) ? '' : id.startsWith('h-') ? '/assets/heroes/face/' + id.slice(2) + '.webp' : '/assets/avatars-v33-9-4/' + id.slice(2) + '.webp';
+  // 33.29.0: no character pictures as photos any more: upload your own, or keep your initial
+  const PRESETS = [];
+  const presetUrl = () => '';
   function photoUrl(username, photo) {
     if (photo?.kind === 'preset') return presetUrl(photo.id);
     if (!username) return '';
@@ -145,8 +146,8 @@
     openSheet('صورتك', (panel, done) => {
       const now = node('div', 'bs-pp-current');
       now.append(avatar({ username: me.username, photo: me.photo, name: me.displayName, self: true }, 'bs-avatar xl'));
-      const note = node('p', 'bs-pp-note', 'اختر صورة جاهزة (أبطال وبنات وغيرهم) أو ارفع صورتك. أول تغيير مجانًا، وبعدها 250 عملة.');
-      const grid = node('div', 'bs-pp-grid');
+      const note = node('p', 'bs-pp-note', 'ارفع صورتك من جوالك، وإذا ما رفعت صورة يطلع أول حرف من اسمك. أول تغيير مجانًا، وبعدها 250 عملة.');
+      const grid = node('div', 'bs-pp-grid'); grid.hidden = !PRESETS.length;
       const busy = (on) => panel.classList.toggle('busy', on);
       async function save(photo, label) {
         busy(true); note.textContent = 'نحفظ صورتك…';
@@ -217,7 +218,7 @@
     for(const b of doc.querySelectorAll('[data-open-profile]')){b.disabled=false;b.setAttribute('aria-label','حسابي · '+me.name);if(!b.dataset.boundProfile){b.dataset.boundProfile='1';b.addEventListener('click',openProfile);}}
     for (const brand of doc.querySelectorAll('.bs-topbar .bs-brand')) {
       brand.classList.add('bs-playerbar'); brand.setAttribute('href', '#profile'); brand.setAttribute('aria-label', 'ملفك: ' + me.name);
-      const pic = avatar({ username: me.username, photo: me.photo, name: me.name, fallback: me.hero ? (window.BS_CAREER_CORE?.heroFace?.(me.hero) || '') : '', self: true }, 'bs-avatar bs-pb-pic');
+      const pic = avatar({ username: me.username, photo: me.photo, name: me.name, fallback: '', self: true }, 'bs-avatar bs-pb-pic');
       const copy = node('span', 'bs-pb-copy');
       copy.append(node('b', '', me.name), node('span', '', 'المستوى ' + L.level + ' · ' + L.tier));
       const bar = node('i', 'bs-pb-xp'); bar.style.setProperty('--x', L.pct + '%'); bar.style.setProperty('--tier', L.color); copy.append(bar);
@@ -231,7 +232,7 @@
     openSheet('ملفك', (panel, done) => {
       panel.classList.add('bs-pp-profile');
       const top = node('div', 'bs-pp-top');
-      const pic = avatar({ username: me.username, photo: me.photo, name: me.name, fallback: me.hero ? (window.BS_CAREER_CORE?.heroFace?.(me.hero) || '') : '', self: true }, 'bs-avatar xl');
+      const pic = avatar({ username: me.username, photo: me.photo, name: me.name, fallback: '', self: true }, 'bs-avatar xl');
       const side = node('div', 'bs-pp-side');
       const nm = node('div', 'bs-pp-name'); nm.append(node('b', '', me.name)); if (me.username) nm.append(node('small', '', '@' + me.username));
       window.BS_LEGEND_FRAMES?.decorateName(nm.querySelector('b'),window.BS_CAREER?.get?.()?.equipped?.frame);

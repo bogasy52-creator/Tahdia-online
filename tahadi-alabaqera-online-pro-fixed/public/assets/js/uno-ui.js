@@ -377,10 +377,11 @@
     resultKey=key;
     const winner=m.players.find(p=>m.winners.includes(p.id));
     const portrait=make('div','uno-winner');
-    if(winner&&window.BS_CHARACTERS) {
-      winnerActor=window.BS_CHARACTERS.actor(winner.hero,{piece:true,staticIdle:true});
-      portrait.append(winnerActor);
-      window.BS_CHARACTERS.setState(winnerActor,'win',{returnIdle:false});
+    // 33.29.0: the winner is shown by their initial, not by a character
+    if(winner) {
+      const face=make('img','uno-winner-face');face.alt='';face.src=window.BS_CAREER_CORE?.avatarArt?.(String(winner.id||winner.name||''),winner.name||'')||'';
+      face.style.cssText='width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 4px #ffd25a,0 10px 30px #0008;display:block;margin:0 auto';
+      if(face.src)portrait.append(face);
     }
     const rows=make('div','uno-final-rows');
     for(const p of [...m.players].sort((a,b)=>b.score-a.score)) {

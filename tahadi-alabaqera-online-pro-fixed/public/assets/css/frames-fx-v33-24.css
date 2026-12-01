@@ -8,7 +8,8 @@
 .legend-scene-wave.is-late{animation-delay:.45s;border-width:2px}
 .legend-scene-stage{animation:lfxStage .6s cubic-bezier(.2,1.4,.4,1) both}
 .legend-scene .legend-scene-avatar{width:118px;height:118px;margin-top:30px;box-shadow:0 0 0 3px #0008,0 0 40px color-mix(in srgb,var(--legend-edge) 70%,transparent);animation:lfxAvatar .7s .1s cubic-bezier(.2,1.5,.4,1) both}
-.legend-scene .legend-scene-avatar .legend-ornament{inset:-62% -62% -64%}
+/* 33.29.0: the frame sits exactly round the picture (the old inset pushed it to one side) */
+.legend-scene .legend-scene-avatar .legend-ornament{inset:auto;left:-55%;top:-68.125%;width:210%;height:236.25%}
 .legend-scene-name{margin-top:84px;font-family:"Aref Ruqaa","Amiri",Tajawal,serif;font-weight:700;letter-spacing:.5px;background:linear-gradient(180deg,#fffbe6,var(--legend-edge) 55%,color-mix(in srgb,var(--legend-edge) 55%,#3a2000));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #0009) drop-shadow(0 0 14px color-mix(in srgb,var(--legend-edge) 55%,transparent));clip-path:inset(0 50% 0 50%);animation:lfxName .7s .35s cubic-bezier(.3,.8,.3,1) forwards}
 .legend-scene-caption{letter-spacing:.3px;opacity:0;animation:lfxFade .5s .75s ease forwards}
 @keyframes lfxVeil{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}
@@ -27,7 +28,7 @@
 .legend-scene.is-sovereign .legend-scene-avatar{width:136px;height:136px}
 .legend-scene.is-sovereign .legend-scene-halo{width:330px;height:330px;border:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffd86b44 0 6deg,transparent 6deg 18deg);opacity:1;animation:lfxSpin 6s linear infinite;mask:radial-gradient(circle,transparent 38%,#000 40%,#000 66%,transparent 70%)}
 .legend-scene.is-sovereign .legend-scene-name{font-size:clamp(32px,8vw,46px);margin-top:96px;border-color:#ffd86b}
-.legend-sovereign-crest{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 18px 6px 14px;border-radius:999px;background:linear-gradient(180deg,#0d4d3a,#021a12);border:2px solid #ffd86b;box-shadow:0 0 0 3px #0007,0 0 28px #ffd86b88;z-index:6;opacity:0;animation:lfxCrest .6s .2s cubic-bezier(.2,1.5,.4,1) forwards}
+.legend-sovereign-crest{position:absolute;bottom:-58px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 18px 6px 14px;border-radius:999px;background:linear-gradient(180deg,#0d4d3a,#021a12);border:2px solid #ffd86b;box-shadow:0 0 0 3px #0007,0 0 28px #ffd86b88;z-index:6;opacity:0;animation:lfxCrest .6s .2s cubic-bezier(.2,1.5,.4,1) forwards}
 .legend-sovereign-crest i{font-style:normal;font-size:20px;filter:drop-shadow(0 0 6px #ffd86b)}
 .legend-sovereign-crest b{font:900 16px/1.2 Tajawal,sans-serif;color:#ffe08a;letter-spacing:1px}
 @keyframes lfxCrest{0%{opacity:0;transform:translate(-50%,30px) scale(.6)}100%{opacity:1;transform:translate(-50%,0)}}

@@ -46,7 +46,7 @@ test('live counts: one person per device, counted by game; the endpoint sends nu
 });
 
 test('audit fixes: hero faces from the catalogue, the zahra arrows, Western digits', async () => {
-  for (const file of ['public/assets/js/profile-pro-v33-9-4.js', 'public/assets/js/carrom/main.js', 'public/assets/js/jewels/main.js', 'public/assets/js/pegs/main.js']) {
+  for (const file of ['public/assets/js/carrom/main.js', 'public/assets/js/jewels/main.js', 'public/assets/js/pegs/main.js']) {
     const src = await read(file);
     assert.match(src, /BS_CAREER_CORE\?\.heroFace\?\./, file);
     assert.doesNotMatch(src, /'\/assets\/heroes\/face\/' ?\+ ?(?:me\.hero|hero|character) ?\+ ?'\.webp'/, file);

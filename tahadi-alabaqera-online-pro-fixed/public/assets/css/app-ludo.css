@@ -2093,3 +2093,14 @@ body.ludo-page #game .ludo-status{min-width:0;overflow-wrap:anywhere}
   body.ludo-page #game .lp-die:has(.can-roll)::after{bottom:-13px;font-size:9px}
 }
 @media(max-width:350px) and (orientation:portrait){body.ludo-page #game .lp-face{width:32px;height:32px}body.ludo-page #game .lp-meta b{font-size:11px}body.ludo-page.ludo-six #game .lp-face{width:23px;height:23px}body.ludo-page.ludo-six #game .lp-meta b{font-size:10px}body.ludo-page #game .ludo-title{gap:4px}body.ludo-page #game .ludo-title h1{font-size:18px}body.ludo-page #game .ludo-title small{font-size:10px}body.ludo-page #game .ludo-tool{padding-inline:8px}}
+
+/* 33.29.0: your coins and gems at the top of the table */
+body.ludo-page #game .ludo-toolbar{gap:6px}
+body.ludo-page #game .ludo-wallet{display:flex;gap:6px;margin-inline:auto;flex:none}
+body.ludo-page #game .lw-chip{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 8px;border-radius:999px;text-decoration:none;color:#fff;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#3a2468,#1f1140);border:1.5px solid #ffd25a88;box-shadow:inset 0 1px 0 #ffffff26,0 4px 12px #0006}
+body.ludo-page #game .lw-chip.is-gems{border-color:#7fd8ff88}
+body.ludo-page #game .lw-chip i{font-style:normal;font-size:16px;filter:drop-shadow(0 1px 2px #0008)}
+body.ludo-page #game .lw-chip b{min-width:1ch}
+body.ludo-page #game .lw-chip.is-bump{animation:lwBump .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lwBump{40%{transform:scale(1.18)}}
+@media(max-width:380px){body.ludo-page #game .lw-chip{height:30px;padding:0 8px 0 6px;font-size:12.5px}body.ludo-page #game .lw-chip i{font-size:14px}}

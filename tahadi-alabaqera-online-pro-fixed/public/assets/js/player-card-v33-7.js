@@ -10,7 +10,8 @@
   let sheet = null, source = null, opened = 0;
   const node = (tag, cls, text) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
   const core = () => window.BS_CAREER_CORE;
-  function poster(character) { try { return (core()?.heroPoster || core()?.heroArt)?.(character || 'fox') || ''; } catch { return ''; } }
+  // 33.29.0: no character portraits on player cards: the photo, or else the player's initial
+  function poster() { return ''; }
   function heroName(character) { try { return core()?.heroOf?.(character || 'fox')?.name || ''; } catch { return ''; } }
   function titleName(id) { try { return id && id !== 'title-player' ? core()?.CATALOG?.find((i) => i.id === id)?.name || '' : ''; } catch { return ''; } }
   function seen(p) {

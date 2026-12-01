@@ -535,10 +535,10 @@ function profileLook() {
   let photo = '';
   if (ph?.kind === 'preset' && /^[hg]-[a-z-]+$/.test(ph.id || '')) photo = presetSrc(ph.id);
   else if (ph?.kind === 'upload' && social?.username) photo = '/api/social/photo/' + encodeURIComponent(social.username) + '?v=' + Number(ph.v || 0);
-  else photo = window.BS_CAREER_CORE?.heroFace?.(c.equipped?.character || 'fox') || '';
+  else photo = window.BS_CAREER_CORE?.avatarArt?.(social?.username || 'me', social?.displayName || c.name || '') || '';
   return { name: social?.displayName || c.name || 'أنت', photo, frame: c.equipped?.frame && c.equipped.frame !== 'frame-none' ? c.equipped.frame : '', dice: c.equipped?.dice || 'dice-ivory' };
 }
-function presetSrc(id) { return id.startsWith('h-') ? '/assets/heroes/face/' + id.slice(2) + '.webp' : '/assets/avatars-v33-9-4/' + id.slice(2) + '.webp'; }
+function presetSrc() { return ''; } // 33.29.0: no character pictures as faces
 function start() {
   const look = profileLook(), n = setup.count, ai = setup.opp === 'ai';
   const names = Array.from({ length: n }, (_, k) => (k === 0 ? (ai ? look.name : 'لاعب 1') : ai ? BOT_NAMES[k - 1][0] : 'لاعب ' + (k + 1)));
@@ -582,7 +582,7 @@ function decorate(next) {
   st.players.forEach((p, i) => {
     const r = (next.players || []).find((x) => x.index === i) || {};
     p.bot = Boolean(r.bot); p.token = p.token || '';
-    p.photo = photoSrc(r.username, r.photo) || window.BS_CAREER_CORE?.heroFace?.(r.look?.character || 'fox') || '';
+    p.photo = photoSrc(r.username, r.photo) || window.BS_CAREER_CORE?.avatarArt?.(r.username || 'seat' + i, r.name || p.name || '') || '';
     p.frame = r.look?.frame && r.look.frame !== 'frame-none' ? r.look.frame : '';
     if (i === next.me?.index) { const look = profileLook(); if (look.photo) p.photo = look.photo; if (look.frame) p.frame = look.frame; }
   });

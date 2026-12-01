@@ -186,8 +186,9 @@ body.pg-club .gm33-seat{border-radius:14px}
 .pg-die[hidden]{display:none}
 .pg-dock:has(.pg-die:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto}
 .pg-die-tilt{position:absolute;inset:6px;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(-28deg)}
-.pg-cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.75,.25,1.08)}
-.pg-cube.quick{transition-duration:.45s}
+.pg-cube{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.05s cubic-bezier(.16,.84,.3,1.04);will-change:transform}
+.pg-cube.quick{transition-duration:.55s}
+.pg-cube.is-spinning{transition:none}
 .pg-cube.spin{transition:none;animation:pg-spin .55s linear infinite}
 @keyframes pg-spin{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(720deg)}}
 .pg-side{position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7) 0 7%,transparent 32%),radial-gradient(circle at 50% 50%,var(--c) 0 58%,color-mix(in srgb,var(--c) 70%,#000) 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.2);backface-visibility:hidden}
@@ -249,5 +250,4 @@ body.pegs-running .bs-toast{bottom:130px}
 @media (min-width:700px){.pg-game{padding-inline:22px}.pg-hero{height:440px}}
 @media (prefers-reduced-motion:reduce){
   .pg-roll,.pg-seat-score.bump,.pg-tray i.new,.pg-banner,.pg-modal,.pg-result,.pg-art-look i,.pg-art-die i,.pg-tour-art *{animation:none!important}
-  .pg-cube{transition-duration:.2s}
 }

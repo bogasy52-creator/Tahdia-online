@@ -23,9 +23,9 @@
  function paint(){
   const p=window.BS_CAREER?.get?.(),social=window.BS_SOCIAL?.profile?.();if(!p)return;
   const avatar=document.querySelector('[data-palace-avatar]');
-  const hero=window.BS_CAREER_CORE?.heroFace?.(p.equipped?.character||'fox');
+  const hero=window.BS_CAREER_CORE?.heroFace?.(p.equipped?.character||'fox',social?.displayName||p.name||'')||''; // 33.29.0: an initial, not a character
   // 33.18.1: the player's own picture (a ready one or an uploaded photo) comes first; the character's face only when there is none
-  const ph=social?.photo,user=social?.username||'',face=(ph&&!ph.hidden?(window.BS_PROFILE_PRO?.photoUrl?.(user,ph)||(ph.kind==='preset'&&/^[hg]-[a-z-]+$/.test(ph.id||'')?(ph.id.startsWith('h-')?'/assets/heroes/face/'+ph.id.slice(2)+'.webp':'/assets/avatars-v33-9-4/'+ph.id.slice(2)+'.webp'):ph.kind==='upload'&&user?'/api/social/photo/'+encodeURIComponent(user)+'?v='+Number(ph.v||0):'')):'')||hero;
+  const ph=social?.photo,user=social?.username||'',face=(ph&&!ph.hidden?(window.BS_PROFILE_PRO?.photoUrl?.(user,ph)||(ph.kind==='upload'&&user?'/api/social/photo/'+encodeURIComponent(user)+'?v='+Number(ph.v||0):'')):'')||hero;
   show(avatar,face,hero);
   const frame=p.equipped?.frame||'frame-none';dress(holder(avatar),frame);
   try{if(face)localStorage.setItem(FACE_KEY,JSON.stringify({src:face,photo:face!==hero,frame}));}catch{}

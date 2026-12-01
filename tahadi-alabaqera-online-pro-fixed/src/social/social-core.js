@@ -8,6 +8,8 @@ export const SOCIAL_MAX_NOTIFICATIONS = 60;
 export const SOCIAL_INVITE_TTL_MS = 5 * 60 * 1000;
 // 33.0.0: تحدي النرد has rooms too
 export const SOCIAL_ONLINE_GAMES = new Set(["monopoly", "party", "quiz", "picture", "jackaroo", "snakes", "zahra", "serpent", "sudoku", "paths", "baloot", "dice", "focus", "cipher", "wordbomb", "chaos", "tanks", "hockey", "billiards", "jewels", "carrom", "pegs", "tower", "ten"]);
+// 33.29.0: a cup is a room too: friends are invited straight into it
+SOCIAL_ONLINE_GAMES.add("tournament");
 export const SOCIAL_CHALLENGE_GAMES = new Set([
   ...SOCIAL_ONLINE_GAMES,
   "dice", "journey", "local", "logic", "memory", "puzzle", "reaction", "blocks", "ten",

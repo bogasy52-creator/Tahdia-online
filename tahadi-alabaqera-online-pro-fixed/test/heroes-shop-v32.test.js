@@ -24,7 +24,7 @@ test('twelve 3D heroes replace the old characters and keep every purchase', asyn
     assert.doesNotMatch(hero.name, /قطة|أميرة|جنيّة|ثعلب/);
   }
   assert.equal(Core.heroArt('character-samurai'), '/assets/heroes/samurai.webp');
-  assert.equal(Core.heroFace('viking'), '/assets/heroes/face/viking.webp');
+  assert.match(Core.heroFace('viking'), /^data:image\/svg\+xml,/, '33.29.0: a face is an initial, never a character');
   assert.equal(Core.heroFace('../../forged'), '');
   // every bot seat gets a hero, and seats look different
   assert.ok(new Set([0, 1, 2, 3].map(Core.botHeroFace)).size === 4);

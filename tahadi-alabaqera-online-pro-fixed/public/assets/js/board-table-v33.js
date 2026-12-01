@@ -164,12 +164,13 @@ export function seatLook(room,seat){
     and the character's face only for a player who has no picture. Your own seat uses your account picture. */
 const PICTURE_ID=/^[hg]-[a-z-]{2,24}$/;
 export function photoSrc(username,photo){
-  if(photo?.kind==='preset'&&PICTURE_ID.test(String(photo.id||'')))return photo.id.startsWith('h-')?'/assets/heroes/face/'+photo.id.slice(2)+'.webp':'/assets/avatars-v33-9-4/'+photo.id.slice(2)+'.webp';
+  // 33.29.0: character presets are no longer photos: such a seat shows the player's initial instead
+  if(photo?.kind==='preset')return '';
   if(photo?.kind==='upload'&&username)return '/api/social/photo/'+encodeURIComponent(username)+'?v='+Number(photo.v||0);
   return '';
 }
 export function seatFace(room,seat,{mine=false}={}){
-  const look=seatLook(room,seat),hero=window.BS_CAREER_CORE?.heroFace?.(look.character)||'';
+  const look=seatLook(room,seat),hero=window.BS_CAREER_CORE?.avatarArt?.(look.username||(look.bot?'bot':'p')+seat,look.name)||'';
   let own=null;if(mine){try{const me=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;if(me)own={username:me.username,photo:me.photo};}catch{}}
   const src=photoSrc(own?.username||look.username,own?.photo||look.photo);
   return {src:src||hero,hero,photo:Boolean(src)};

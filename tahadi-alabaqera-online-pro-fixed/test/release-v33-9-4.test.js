@@ -79,7 +79,7 @@ test('levels have names and trophies have four grades', async () => {
   assert.equal(P.levelInfo({ xp: 1250 }).need, 750);
   const got = P.earned({ wins: 60, games: 120, rankedWins: 0, xp: 5000, streak: 3, stats: { baloot: [40, 30] } }).map((t) => t.id + ':' + t.tier);
   assert.deepEqual([...got].sort(), ['game-baloot:1', 'games:1', 'level:0', 'streak:0', 'wins:1']);
-  assert.equal(P.presetUrl('h-falcon'), '/assets/heroes/face/falcon.webp');
+  assert.equal(P.presetUrl('h-falcon'), '', '33.29.0: no character pictures as photos');
   assert.equal(P.photoUrl('saad_1', { kind: 'upload', v: 5 }), '/api/social/photo/saad_1?v=5');
 });
 

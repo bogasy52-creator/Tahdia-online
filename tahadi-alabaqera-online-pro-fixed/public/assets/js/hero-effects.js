@@ -6,7 +6,10 @@
  const core=()=>root.BS_CAREER_CORE;
  const current=()=>core()?.heroOf(root.BS_CAREER?.get?.()?.equipped?.character)?.id||'fox';
  const reduced=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
- const enabled=()=>root.BS_AUDIO?.getSettings?.().effects!==false;
+ // 33.29.0: characters live on the snakes & ladders board only (and as previews in the shop); everywhere else
+ // a player is their photo and frame, so the character entrance, walk and victory do not play there.
+ const heroPage=()=>/^\/(snakes|shop|characters)(\.html)?$/.test(root.location?.pathname||'');
+ const enabled=()=>heroPage()&&root.BS_AUDIO?.getSettings?.().effects!==false;
  const host=()=>doc.querySelector('dialog[open]')||doc.fullscreenElement||doc.querySelector('body.serpent-active #arenaPlay')||doc.body;
  const node=(tag,cls)=>{const el=doc.createElement(tag);if(cls)el.className=cls;return el;};
  function signature(value){const id=String(value||current()).replace(/^character-/,''),rows=core()?.HERO_SIGNATURES;return rows&&Object.hasOwn(rows,id)?rows[id]:rows?.fox;}
@@ -31,7 +34,7 @@
  function portrait(value,{piece=false,pose='idle',staticIdle=false}={}){
   if(root.BS_CHARACTERS)return root.BS_CHARACTERS.actor(value,{piece,pose,staticIdle});
   const spec=signature(value),el=node('span','hero-original'+(piece?' hero-original-piece':''));el.dataset.hero=spec.id;el.setAttribute('aria-hidden','true');
-  const img=node('img','hero-original-art');img.src=core().heroArt(spec.id);img.alt='';img.draggable=false;el.append(img);return el;
+  const img=node('img','hero-original-art');img.src=(core().pieceArt||core().heroArt)(spec.id);img.alt='';img.draggable=false;el.append(img);return el;
  }
  const MOTIFS={
   dust:'M8 70 Q45 48 90 70 M15 80 Q52 62 84 77 M25 88 Q52 80 74 87',

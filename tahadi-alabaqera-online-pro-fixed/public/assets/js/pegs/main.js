@@ -79,7 +79,7 @@ async function upgrade3d() {
   const ticket=++stageEpoch,large=stageLarge;
   if (params.has('flat')) return;
   try {
-    const mod = await import('./stage3d.js?v=33.11.1');
+    const mod = await import('./stage3d.js?v=33.29.0');
     if (!mod.webglAvailable()) return;
     const s3 = mod.createPegsStage3D({large});
     if(ticket!==stageEpoch){s3.dispose?.();return;}
@@ -268,13 +268,23 @@ const cssDie = { x: 0, y: 0 };
 function cssDieTo(c, quick = false) {
   pegsDiePalette(c).forEach((color,i)=>{const side=$('pegsCube').querySelector('.s'+i);if(side){side.style.setProperty('--c',PEG_COLORS[color].hex);side.replaceChildren(gem(color));}});
   const cube = $('pegsCube'), [tx, ty] = FACE_TURN[pegsDieFace(c)];
-  const turns = quick ? 1 : 2, nx = Math.round((cssDie.x - tx) / 360 + turns + 0.5) * 360 + tx, ny = Math.round((cssDie.y - ty) / 360 + turns) * 360 + ty;
-  cube.classList.remove('spin'); cube.classList.toggle('quick', quick);
+  // 33.29.0: always forward, whole turns plus the face, from wherever the spin left it; Reduce Motion no longer cuts it short
+  cssSpinStop();
+  const turns = quick ? 1 : 2, nx = (Math.floor(cssDie.x / 360) + turns + 1) * 360 + tx, ny = (Math.floor(cssDie.y / 360) + turns + 1) * 360 + ty;
+  cube.classList.remove('spin', 'is-spinning'); cube.classList.toggle('quick', quick);
+  void cube.offsetWidth;
   cssDie.x = nx; cssDie.y = ny; cube.style.transform = 'rotateX(' + nx + 'deg) rotateY(' + ny + 'deg)';
-  return wait(reduce ? 150 : quick ? 450 : 900);
+  return wait(quick ? 560 : 1060);
 }
-function dieSpin() { if (stage.die) stage.die.spin(); else $('pegsCube').classList.add('spin'); }
-function dieStop() { stage.die?.stop(); $('pegsCube').classList.remove('spin'); }
+let cssSpinRaf = 0;
+function cssSpinStop() { if (cssSpinRaf) cancelAnimationFrame(cssSpinRaf); cssSpinRaf = 0; }
+function cssSpin() {
+  const cube = $('pegsCube'); cssSpinStop(); cube.classList.add('is-spinning'); let last = performance.now();
+  const step = (t) => { const dt = Math.min(48, t - last); last = t; cssDie.x += dt * 0.62; cssDie.y += dt * 1.1; cube.style.transform = 'rotateX(' + cssDie.x + 'deg) rotateY(' + cssDie.y + 'deg)'; cssSpinRaf = requestAnimationFrame(step); };
+  cssSpinRaf = requestAnimationFrame(step);
+}
+function dieSpin() { if (stage.die) stage.die.spin(); else cssSpin(); }
+function dieStop() { stage.die?.stop(); cssSpinStop(); $('pegsCube').classList.remove('spin', 'is-spinning'); }
 function dieShow(c) { if (stage.die) stage.die.show(c); else cssDieTo(c, true); }
 
 /* ---------- effects ---------- */
@@ -453,7 +463,7 @@ function startLocal(mode) {
   if(prefs.variant==='teams')n=n>4?6:4;
   const meName = window.BS_GAME_MENU?.playerName?.() || 'أنت';
   ctl.names = mode === 'ai' ? [meName, ...Array.from({ length: n - 1 }, (_, k) => ['نورة','ماجد','ليان','فهد','سارة'][(k + RIVAL_SHIFT) % 5])] : Array.from({ length: n }, (_, k) => 'اللاعب ' + (k + 1));
-  ctl.users = mode === 'ai' ? [myUser(), ...HEROES.slice(0, n - 1).map((h) => ({ fallback: '/assets/heroes/face/' + h + '.webp' }))] : ctl.names.map(() => null);
+  ctl.users = mode === 'ai' ? [myUser(), ...HEROES.slice(0, n - 1).map((h, k) => ({ fallback: window.BS_CAREER_CORE?.avatarArt?.('bot' + k, ['نورة','ماجد','ليان','فهد','سارة'][(k + RIVAL_SHIFT) % 5]) || '' }))] : ctl.names.map(() => null);
   ctl.levels = ctl.names.map((_, k) => (mode === 'ai' && k > 0 ? prefs.level : null));
   let state;ctl.raceState=null;clearTimeout(raceTimer);
   if(prefs.variant.startsWith('race')&&mode==='ai'){ctl.raceState=createPegsRace(ctl.names,{...pegsOptions(prefs.variant),showMs:(Number(prefs.look)||7)*1000});state=publicPegsRace(ctl.raceState,0);}else state = createPegsGame(ctl.names, { ...pegsOptions(prefs.variant),showMs: (Number(prefs.look) || 7) * 1000, swaps: Boolean(prefs.swaps), first: mode === 'ai' ? 0 : null });

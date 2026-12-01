@@ -170,9 +170,9 @@ function drawBoard(k, active) {
   // starts: a white star (a safe square); the other safe squares: a gold star
   [0, 13, 26, 39].forEach((i) => { const { x, y } = P(cellXY(...LUDO_PATH[i])); star(marks, x, y, 12, '#ffffff', '#00000033'); });
   for (const i of SAFE) if (![0, 13, 26, 39].includes(i)) { const { x, y } = P(cellXY(...LUDO_PATH[i])); star(marks, x, y, 12, '#f1dc9f', '#c39443'); }
-  // the gate into each column, and the column's last square pointing at the middle
+  // the gate into each column
   [[7, 0, 0], [0, 7, 1], [7, 14, 2], [14, 7, 3]].forEach(([r, c, dir]) => arrow(marks, P, k, r, c, dir, '#ffffff'));
-  [[7, 5, 0], [5, 7, 1], [7, 9, 2], [9, 7, 3]].forEach(([r, c, dir]) => arrow(marks, P, k, r, c, dir, '#ffffff', true));
+  // 33.29.0: no arrow inside the home column any more: the coloured lane already leads home
   g.append(marks);
   medallion(g, 62, false);
   return g;
@@ -214,17 +214,19 @@ function drawSix(P,active,viewer){
 function disc(seat, number, scale = 1, design = 'royal') {
   const g = el('g', { class: 'ludo-pawn ludo-disc' + (design !== 'royal' ? ' is-' + design : ''), transform: `scale(${scale})` });
   const colour = 'url(#' + ID + 'pawn' + seat + ')', deep = DEEP[seat], bright = LUDO_COLORS[seat];
-  const face = design === 'crystal' ? 'url(#' + ID + 'glass' + seat + ')' : design === 'gold' ? 'url(#' + ID + 'gold)' : design === 'onyx' ? 'url(#' + ID + 'onyx)' : colour;
+  const flat = 'url(#' + ID + 'c' + seat + ')', dome = 'url(#' + ID + 'y' + seat + ')';
+  const face = design === 'crystal' ? 'url(#' + ID + 'glass' + seat + ')' : design === 'gold' ? 'url(#' + ID + 'gold)' : design === 'onyx' ? 'url(#' + ID + 'onyx)' : flat;
   const rim = design === 'gold' ? '#8a5a10' : design === 'onyx' ? '#0b0b10' : deep;
   const ring = design === 'gold' || design === 'onyx' ? bright : design === 'silver' ? 'url(#' + ID + 'silver)' : '#ffffff';
-  g.append(el('ellipse', { cx: 0, cy: 9, rx: 13.5, ry: 4.8, fill: '#000', opacity: .38 }));
-  g.append(el('ellipse', { cx: 0, cy: 3.2, rx: 13, ry: 11.6, fill: rim }));
-  g.append(el('circle', { cx: 0, cy: -1, r: 12.6, fill: face, stroke: rim, 'stroke-width': 1.2 }));
-  g.append(el('circle', { cx: 0, cy: -1, r: 9.6, fill: 'none', stroke: ring, 'stroke-width': 2.2, 'stroke-opacity': design === 'crystal' ? .9 : .95 }));
-  g.append(el('circle', { cx: 0, cy: -1, r: 7.2, fill: design === 'gold' || design === 'onyx' ? colour : face, stroke: rim, 'stroke-width': .6, 'stroke-opacity': .5 }));
-  const pts = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 2.2 : 4.9; return (Math.cos(a) * rr).toFixed(2) + ',' + (-1 + Math.sin(a) * rr).toFixed(2); }).join(' ');
-  g.append(el('polygon', { points: pts, fill: design === 'onyx' ? 'url(#' + ID + 'silver)' : 'url(#' + ID + 'gold)', stroke: '#fff7d0', 'stroke-width': .5 }));
-  g.append(el('path', { d: 'M-8.6 -6.8A10.5 10.5 0 0 1 4.5 -10.6', fill: 'none', stroke: '#fff', 'stroke-opacity': .75, 'stroke-width': 2, 'stroke-linecap': 'round' }));
+  // 33.29.0: a cleaner, chunkier game stone: a thick coloured coin with a white rim, a domed centre and one soft shine
+  g.append(el('ellipse', { cx: 0, cy: 10.4, rx: 13.2, ry: 4.2, fill: '#000', opacity: .34 }));
+  g.append(el('circle', { cx: 0, cy: 2.6, r: 12.8, fill: rim }));
+  g.append(el('circle', { cx: 0, cy: -1, r: 12.8, fill: face, stroke: rim, 'stroke-width': 1 }));
+  g.append(el('circle', { cx: 0, cy: -1, r: 10.9, fill: 'none', stroke: ring, 'stroke-width': 2.4, 'stroke-opacity': design === 'crystal' ? .85 : 1 }));
+  g.append(el('circle', { cx: 0, cy: -.2, r: 7.6, fill: rim, opacity: .45 }));
+  g.append(el('circle', { cx: 0, cy: -1, r: 7.2, fill: design === 'gold' || design === 'onyx' ? colour : design === 'crystal' ? face : dome }));
+  g.append(el('ellipse', { cx: -3.4, cy: -5.6, rx: 5.6, ry: 2.9, fill: '#fff', opacity: design === 'onyx' ? .3 : .55, transform: 'rotate(-28 -3.4 -5.6)' }));
+  g.append(el('circle', { cx: 4.6, cy: 3.2, r: 1.1, fill: '#fff', opacity: .45 }));
   return g;
 }
 function pawn(seat, number, scale = 1, design = 'royal') {
