@@ -47,6 +47,7 @@ test('a friends room: the owner starts, everyone stops their own clock, the fart
   assert.equal(last(host.ws).players.find((p) => p.id === h.sid).last, 9_980);
   room.r.goAt = Date.now() - 4_000; await say(room, a.ws, { type: 'stop', round: 1, ms: 10_000 });
   assert.ok(Math.abs(x.last - 4_000) < 200, 'a claim far from the room\'s clock is replaced by it');
+  const kept = x.last; // 33.31.0: the room measures on the real clock, so this can be 4001 on a busy machine
   assert.equal(last(a.ws).players.find((p) => p.id === h.sid).stopped, true);
   room.r.goAt = Date.now() - 11_000; await say(room, b.ws, { type: 'stop', round: 1, ms: 11_000 });
   assert.equal(room.r.status, 'reveal', 'the round ends when everyone has stopped');
@@ -58,7 +59,7 @@ test('a friends room: the owner starts, everyone stops their own clock, the fart
   assert.ok(room.r.goAt > Date.now(), 'a countdown before every round');
   goNow(room); room.r.goAt = Date.now() - 10_000;
   await say(room, host.ws, { type: 'stop', round: 2, ms: 10_000 });
-  await say(room, a.ws, { type: 'stop', round: 2, ms: 10_000 }); assert.equal(x.last, 4_000, 'a player who left watches: a press changes nothing');
+  await say(room, a.ws, { type: 'stop', round: 2, ms: 10_000 }); assert.equal(x.last, kept, 'a player who left watches: a press changes nothing');
   await say(room, b.ws, { type: 'stop', round: 2, ms: 10_000 + 900 });
   assert.equal(room.r.status, 'finished');
   assert.deepEqual(room.r.players.map((p) => p.place), [1, 3, 2]);

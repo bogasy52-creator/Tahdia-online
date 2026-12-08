@@ -4,7 +4,7 @@ import {createDOM,MiniElement} from './dom-harness.mjs';
 async function setupPool(){
   let id=0,table;const frames=new Map(),drawing=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createPattern:()=>'',measureText:t=>({width:String(t).length*8})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
   MiniElement.prototype.getContext=()=>drawing;
-  const h=await createDOM('billiards.html',{...pool,innerWidth:390,innerHeight:844,devicePixelRatio:1,matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},requestAnimationFrame:fn=>(frames.set(++id,fn),id),cancelAnimationFrame:id=>frames.delete(id),createTable:options=>(table={options,busy:false,sent:[],send(type,payload){this.sent.push({type,...payload});return true;},leave(){},again(){}})});
+  const h=await createDOM('billiards.html',{...pool,innerWidth:390,innerHeight:844,devicePixelRatio:1,matchMedia:()=>({matches:true}),BS_POOL_INSTANT:true,ResizeObserver:class{observe(){}},requestAnimationFrame:fn=>(frames.set(++id,fn),id),cancelAnimationFrame:id=>frames.delete(id),createTable:options=>(table={options,busy:false,sent:[],send(type,payload){this.sent.push({type,...payload});return true;},leave(){},again(){}})});
   await h.runFile('assets/js/billiards/main.js');return{...h,api:h.context.BS_BILLIARDS,table,frame:now=>{const jobs=[...frames.values()];frames.clear();for(const fn of jobs)fn(now);}};
 }
 async function completedShot(h){h.api.startLocal('two');h.api.ctl.aim.dir=[1,0];await h.api.shoot(.55);assert.ok(h.api.ctl.state.shot);assert.equal(h.api.ctl.busy,false);return JSON.stringify(h.api.ctl.state);}

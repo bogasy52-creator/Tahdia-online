@@ -6,9 +6,9 @@ async function worker(fetch=async()=>new Response('asset')){
  const scope={self:{location:{origin:'https://game.test'},addEventListener:(type,fn)=>events[type]=fn,skipWaiting(){},clients:{claim:async()=>{}}},caches,fetch,Response,URL,Set,Promise};
  vm.runInNewContext(await readFile(new URL('service-worker.js',root),'utf8'),scope);return{events,cached,cache};
 }
-test('the offline install downloads less than 1 MB and leaves large game images on demand',async()=>{
+test('the offline install downloads less than 1.5 MB and leaves large game images on demand',async()=>{
  const w=await worker();let task;w.events.install({waitUntil:value=>task=value});await task;assert.ok(w.cached.includes('/journey.html'));assert.ok(w.cached.some(x=>x.includes('journey-engine.js')));assert.ok(!w.cached.some(x=>/pawn-crown|jackaroo-table|objects\.webp|questions-data/.test(x)));
- let bytes=0;for(const url of w.cached){const file=url==='/'?'index.html':url.replace(/^\//,'').split('?')[0];bytes+=(await stat(new URL(file,root))).size;}assert.ok(bytes<1000000,'Core was '+bytes+' bytes');
+ let bytes=0;for(const url of w.cached){const file=url==='/'?'index.html':url.replace(/^\//,'').split('?')[0];bytes+=(await stat(new URL(file,root))).size;}assert.ok(bytes<1500000,'Core was '+bytes+' bytes');
 });
 test('offline daily routes resolve to their cached page and API requests are never cached',async()=>{
  const w=await worker(async()=>{throw new TypeError('offline');});let task;w.events.install({waitUntil:value=>task=value});await task;

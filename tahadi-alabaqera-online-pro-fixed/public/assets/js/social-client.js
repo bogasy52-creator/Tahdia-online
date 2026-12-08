@@ -336,8 +336,29 @@
       emit('notification', n); return;
     }
     if (message.type === 'friend_presence') { state.dashboard = null; emit('presence', message.friend); return; }
+    // 33.33.0: a message from a friend lands on any page; the chat page listens for the rest
+    if (message.type === 'dm') { emit('dm', message); if (!message.mine && !window.BS_CHAT?.isOpen?.(message.peer)) dmToast(message); return; }
+    if (message.type === 'dm_read') { emit('dm_read', message); return; }
     if (message.type === 'pong') emit('pong', message);
   }
+
+  function dmToast(m) {
+    try {
+      document.querySelector('.bs-dm-toast')?.remove();
+      const card = document.createElement('button'); card.type = 'button'; card.className = 'bs-dm-toast';
+      card.style.cssText = 'position:fixed;z-index:2147483600;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(92vw,380px);display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;text-align:start;padding:10px 14px;border:1px solid #ffffff2e;border-radius:18px;background:linear-gradient(180deg,#2f1a66f5,#1a0f3df5);color:#fff;font:inherit;box-shadow:0 14px 40px #000a;cursor:pointer;direction:rtl';
+      const icon = document.createElement('span'); icon.textContent = '💬'; icon.style.cssText = 'grid-row:span 2;font-size:24px';
+      const who = document.createElement('b'); who.textContent = m.displayName || m.peer; who.style.cssText = 'font-size:14px';
+      const text = document.createElement('span'); text.textContent = String(m.message?.text || '').slice(0, 90); text.style.cssText = 'font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      card.append(icon, who, text);
+      card.onclick = () => { if (window.BS_CHAT?.open) window.BS_CHAT.open(m.peer, m.displayName); else location.href = '/social?chat=' + encodeURIComponent(m.peer); card.remove(); };
+      document.body.append(card); setTimeout(() => card.remove(), 5200);
+      window.BS_AUDIO?.play?.('tap', { volume: 0.5 });
+    } catch {}
+  }
+  async function dmSend(username, text) { return api('/api/social/dm/send', { method: 'POST', body: JSON.stringify({ username, text }) }); }
+  async function dmList() { return api('/api/social/dm/list'); }
+  async function dmThread(username) { return api('/api/social/dm/thread?username=' + encodeURIComponent(username)); }
 
   function clearSocketTimers(){clearInterval(state.heartbeat);clearTimeout(state.welcomeTimer);state.heartbeat=null;state.welcomeTimer=null;}
   function scheduleRealtime(){
@@ -509,6 +530,7 @@
     settings, invite, readNotifications, connectRealtime, closeRealtime, openInvitePicker,
     invites: () => openInvites(), isLoggedIn: () => Boolean(token()), profile: () => (token() ? cachedProfile() : null), events,
     accountName: () => accountName(), gameLabel, bindInviteLink, setPhoto, reportPhoto, moderation,
+    dmSend, dmList, dmThread, sessionToken: () => token() || '',
   };
   window.BS_SOCIAL = apiPublic;
   decorate();

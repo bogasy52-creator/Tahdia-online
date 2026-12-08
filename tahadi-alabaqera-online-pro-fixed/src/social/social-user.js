@@ -5,6 +5,7 @@ import {Career} from '../career/core.js';
 import {normalizeJourney,commitJourney,journeyStats} from '../../public/assets/js/engines/journey-engine.js';
 import {OWNER_USERNAME,isOwner,accountAccess,accountCareer} from './account-policy.js';
 import {LEADERBOARD_OBJECT} from '../leaderboard/leaderboard.js';
+import {cleanChat,rateGate,DM_MAX} from './chat-policy.js';
 import {
   SOCIAL_INVITE_TTL_MS,
   SOCIAL_MAX_FRIENDS,
@@ -200,6 +201,12 @@ export function createSocialUserClass(DurableObject) {
     if (url.pathname === "/friend/unblock" && request.method === "POST") return this.unblockUser(body.username);
 
     if (url.pathname === "/invite/incoming" && request.method === "POST") return this.incomingInvite(body);
+    // 33.33.0: messages between friends (reached only through /api/social/dm/*, which sets the sender itself)
+    if (url.pathname === "/dm/rate" && request.method === "POST") return this.dmRate();
+    if (url.pathname === "/dm/incoming" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.dmStore(body, false));
+    if (url.pathname === "/dm/outgoing" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.dmStore(body, true));
+    if (url.pathname === "/dm/thread" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.dmThread(body));
+    if (url.pathname === "/dm/list" && request.method === "POST") return this.dmList();
     if (url.pathname === "/notifications/read" && request.method === "POST") return this.markNotificationsRead(body.ids);
 
     if (url.pathname === "/ws") return this.openWebSocket(request);
@@ -568,8 +575,9 @@ export function createSocialUserClass(DurableObject) {
       ? body.allowInvites
       : this.profile.settings?.allowInvites || "friends";
     const showOnline = typeof body.showOnline === "boolean" ? body.showOnline : this.profile.settings?.showOnline !== false;
+    const allowMessages = ["friends", "nobody"].includes(body.allowMessages) ? body.allowMessages : this.profile.settings?.allowMessages || "friends";
     const visibilityChanged = this.profile.settings?.showOnline !== showOnline;
-    this.profile.settings = { allowInvites, showOnline };
+    this.profile.settings = { allowInvites, showOnline, allowMessages };
     this.profile.updatedAt = Date.now();
     await this.ctx.storage.put("profile", this.profile);
     if (visibilityChanged) this.ctx.waitUntil(this.notifyFriendsPresence());
@@ -698,6 +706,49 @@ export function createSocialUserClass(DurableObject) {
     const normalized = normalizeUsername(username);
     if (validUsername(normalized)) await this.ctx.storage.delete(`block:${normalized}`);
     return json({ ok: true });
+  }
+
+  dmRate() {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    if (this.profile.suspended) return json({ ok: false, error: "account_unavailable" }, 403);
+    this.dmTimes ??= [];
+    return rateGate(this.dmTimes, Date.now(), { count: 12, windowMs: 30_000, gapMs: 600 }) ? json({ ok: true }) : json({ ok: false, error: "شوي شوي 🙂 أرسلت رسائل كثير ورا بعض" }, 429);
+  }
+  // one store for both sides: the receiver checks friendship, blocking and its own setting; the sender keeps its copy
+  async dmStore(body, outgoing) {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const peer = normalizeUsername(outgoing ? body.to : body.from);
+    if (!validUsername(peer) || peer === this.profile.username) return json({ ok: false, error: "invalid_user" }, 400);
+    if (!outgoing) {
+      if (await this.isBlocked(peer)) return json({ ok: false, error: "ما تقدر ترسل له" }, 403);
+      if (!(await this.hasFriend(peer))) return json({ ok: false, error: "الرسائل للأصدقاء بس" }, 403);
+      if (this.profile.settings?.allowMessages === "nobody") return json({ ok: false, error: "صاحبك قافل الرسائل" }, 403);
+    }
+    const clean = cleanChat(body.text, DM_MAX); if (!clean.ok) return json({ ok: false, error: clean.error }, 400);
+    const at = Number.isSafeInteger(body.at) ? body.at : Date.now(), id = /^[a-f0-9-]{36}$/.test(String(body.id || '')) ? body.id : crypto.randomUUID();
+    const message = { id, at, from: outgoing ? this.profile.username : peer, to: outgoing ? peer : this.profile.username, text: clean.text };
+    await this.ctx.storage.put(`dm:${peer}:${String(at).padStart(14, '0')}:${id}`, message);
+    const metaKey = `dmm:${peer}`, meta = (await this.ctx.storage.get(metaKey)) || { peer, unread: 0 };
+    meta.displayName = cleanDisplayName(body.displayName || meta.displayName || peer); meta.last = { text: message.text, at, from: message.from }; if (!outgoing) meta.unread = Math.min(99, (meta.unread || 0) + 1);
+    await this.ctx.storage.put(metaKey, meta);
+    // a conversation keeps its last 200 messages
+    const all = await this.ctx.storage.list({ prefix: `dm:${peer}:`, limit: 260 });
+    if (all.size > 200) await this.ctx.storage.delete([...all.keys()].slice(0, all.size - 200));
+    this.broadcast({ type: "dm", message, peer, displayName: meta.displayName, unread: meta.unread || 0, mine: outgoing });
+    return json({ ok: true, message });
+  }
+  async dmThread(body) {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const peer = normalizeUsername(body.username); if (!validUsername(peer)) return json({ ok: false, error: "invalid_user" }, 400);
+    const list = await this.ctx.storage.list({ prefix: `dm:${peer}:`, reverse: true, limit: 80 });
+    const metaKey = `dmm:${peer}`, meta = await this.ctx.storage.get(metaKey);
+    if (meta?.unread) { meta.unread = 0; await this.ctx.storage.put(metaKey, meta); this.broadcast({ type: "dm_read", peer }); }
+    return json({ ok: true, peer, friend: await this.hasFriend(peer), blocked: await this.isBlocked(peer), messages: [...list.values()].reverse() });
+  }
+  async dmList() {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const metas = [...(await this.ctx.storage.list({ prefix: "dmm:", limit: 300 })).values()].filter((m) => m.last).sort((a, b) => b.last.at - a.last.at).slice(0, 60);
+    return json({ ok: true, conversations: metas, unread: metas.reduce((n, m) => n + (m.unread || 0), 0) });
   }
 
   async incomingInvite(body) {

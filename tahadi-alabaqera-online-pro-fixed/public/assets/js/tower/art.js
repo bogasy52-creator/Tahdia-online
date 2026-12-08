@@ -155,3 +155,103 @@ export function disposeArt(node, extra=[], retained=[]) {
   });
   for(const item of resources) if(!skip.has(item))item.dispose?.();
 }
+
+/* 33.31.0: real ground on every step — each world paints its own top and sides (grass and earth, frost and ice
+   blocks, icing and sponge, rippled sand and sandstone, hull plates, basalt with glowing seams). Drawing only:
+   the steps keep exactly the same size and collision. */
+function seeded(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) + 0x9e3779b9 >>> 0) / 4294967296); }
+const tint = (hex, f) => { const c = new T.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString(); };
+function speckle(ctx, size, rnd, colors, n, r0, r1) {
+  for (let i = 0; i < n; i++) { ctx.fillStyle = colors[i % colors.length]; ctx.globalAlpha = .25 + rnd() * .45; const r = r0 + rnd() * (r1 - r0); ctx.beginPath(); ctx.arc(rnd() * size, rnd() * size, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+function bevel(ctx, size, light, dark, w = 10) {
+  const edge = (x0, y0, x1, y1, c) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); return g; };
+  ctx.fillStyle = edge(0, 0, 0, w, light); ctx.fillRect(0, 0, size, w);
+  ctx.fillStyle = edge(0, 0, w, 0, light); ctx.fillRect(0, 0, w, size);
+  ctx.fillStyle = edge(0, size, 0, size - w, dark); ctx.fillRect(0, size - w, size, w);
+  ctx.fillStyle = edge(size, 0, size - w, 0, dark); ctx.fillRect(size - w, 0, w, size);
+}
+export function paintTop(ctx, size, world) {
+  const id = world.id, rnd = seeded(size * 31 + id.length * 7919);
+  if (id === 'forest') {
+    ctx.fillStyle = '#5fae4e'; ctx.fillRect(0, 0, size, size);
+    speckle(ctx, size, rnd, ['#4c9a3f', '#7bcf62', '#3f8a35', '#8ddc6f'], 420, 1.5, 5);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 260; i++) { const x = rnd() * size, y = rnd() * size, h = 4 + rnd() * 7; ctx.strokeStyle = rnd() < .5 ? '#3d8433' : '#9be37a'; ctx.globalAlpha = .55; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - .5) * 4, y - h); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 9; i++) { const x = 20 + rnd() * (size - 40), y = 20 + rnd() * (size - 40); ctx.fillStyle = ['#fff7c2', '#ffd1e8', '#ffffff'][i % 3]; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6, 2, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = '#ffc93a'; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
+    bevel(ctx, size, 'rgba(220,255,170,.55)', 'rgba(20,60,20,.5)', 14);
+  } else if (id === 'ice') {
+    const g = ctx.createLinearGradient(0, 0, size, size); g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#cfe8fb'); ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = 'rgba(120,175,220,.55)'; ctx.lineWidth = 1.3;
+    for (let i = 0; i < 7; i++) { let x = rnd() * size, y = rnd() * size; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - .5) * 60; y += (rnd() - .5) * 60; ctx.lineTo(x, y); } ctx.stroke(); }
+    speckle(ctx, size, rnd, ['#ffffff'], 140, .6, 1.8);
+    bevel(ctx, size, 'rgba(255,255,255,.9)', 'rgba(70,120,180,.45)', 12);
+  } else if (id === 'candy') {
+    ctx.fillStyle = '#ffb6dd'; ctx.fillRect(0, 0, size, size);
+    speckle(ctx, size, rnd, ['#ffc6e6', '#ff9fd1'], 160, 3, 9);
+    for (let i = 0; i < 90; i++) { ctx.save(); ctx.translate(rnd() * size, rnd() * size); ctx.rotate(rnd() * Math.PI); ctx.fillStyle = ['#7ee7d0', '#fff27a', '#8fb7ff', '#ffffff', '#ff6f8f'][i % 5]; ctx.fillRect(-4, -1.3, 8, 2.6); ctx.restore(); }
+    ctx.fillStyle = '#fff5fb'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(size, 0);
+    for (let x = size; x >= 0; x -= size / 10) ctx.quadraticCurveTo(x - size / 20, 22 + rnd() * 10, x - size / 10, 10);
+    ctx.closePath(); ctx.globalAlpha = .85; ctx.fill(); ctx.globalAlpha = 1;
+    bevel(ctx, size, 'rgba(255,255,255,.6)', 'rgba(160,40,110,.4)', 12);
+  } else if (id === 'desert') {
+    ctx.fillStyle = '#efc27d'; ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = 'rgba(190,130,60,.45)'; ctx.lineWidth = 2;
+    for (let y = 8; y < size; y += 13) { ctx.beginPath(); for (let x = 0; x <= size; x += 8) ctx.lineTo(x, y + Math.sin(x / 19 + y) * 3.5); ctx.stroke(); }
+    speckle(ctx, size, rnd, ['#fff0c8', '#c98b45', '#ffd99a'], 300, .6, 2);
+    bevel(ctx, size, 'rgba(255,240,200,.6)', 'rgba(120,60,20,.45)', 12);
+  } else if (id === 'space') {
+    ctx.fillStyle = '#5e5fb8'; ctx.fillRect(0, 0, size, size);
+    const s = size / 2;
+    for (const [x, y] of [[0, 0], [s, 0], [0, s], [s, s]]) { const g = ctx.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, '#7f80dc'); g.addColorStop(1, '#4b4b9a'); ctx.fillStyle = g; ctx.fillRect(x + 3, y + 3, s - 6, s - 6); ctx.fillStyle = '#c9ccff'; for (const [a, b] of [[9, 9], [s - 9, 9], [9, s - 9], [s - 9, s - 9]]) { ctx.beginPath(); ctx.arc(x + a, y + b, 2.4, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.fillStyle = '#59f3ff'; ctx.globalAlpha = .9; ctx.fillRect(s - 2, 14, 4, size - 28); ctx.fillRect(14, s - 2, size - 28, 4); ctx.globalAlpha = 1;
+    bevel(ctx, size, 'rgba(210,215,255,.6)', 'rgba(10,10,50,.6)', 10);
+  } else if (id === 'lava') {
+    ctx.fillStyle = '#4a3c44'; ctx.fillRect(0, 0, size, size);
+    speckle(ctx, size, rnd, ['#5c4b55', '#3a2f36', '#6a5862'], 260, 2, 7);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { let x = rnd() * size, y = rnd() * size; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 50; y += (rnd() - .5) * 50; ctx.lineTo(x, y); } ctx.strokeStyle = '#ff6a1f'; ctx.lineWidth = 4; ctx.globalAlpha = .55; ctx.stroke(); ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 1.4; ctx.globalAlpha = .95; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    bevel(ctx, size, 'rgba(255,160,90,.35)', 'rgba(0,0,0,.6)', 12);
+  } else paintTiles(ctx, size, world);
+}
+export function paintSide(ctx, size, world) {
+  const id = world.id, rnd = seeded(size * 17 + id.length * 104729), lip = size * .2;
+  const layers = (cols, h) => { let y = lip; let i = 0; while (y < size) { ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(0, y, size, h); y += h; i++; } };
+  if (id === 'forest') {
+    ctx.fillStyle = '#8a5a35'; ctx.fillRect(0, 0, size, size);
+    speckle(ctx, size, rnd, ['#6f4528', '#a06d43', '#5d3a22'], 160, 2, 6);
+    for (let i = 0; i < 16; i++) { ctx.fillStyle = ['#9b9184', '#857a6d', '#b2a898'][i % 3]; ctx.beginPath(); ctx.ellipse(rnd() * size, lip + 10 + rnd() * (size - lip - 14), 6 + rnd() * 8, 4 + rnd() * 5, rnd() * 3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#4c9a3f'; ctx.fillRect(0, 0, size, lip);
+    ctx.beginPath(); ctx.moveTo(0, lip); for (let x = 0; x <= size; x += 10) ctx.lineTo(x, lip + 4 + rnd() * 12); ctx.lineTo(size, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7bcf62'; ctx.fillRect(0, 0, size, lip * .3);
+  } else if (id === 'ice') {
+    ctx.fillStyle = '#9cc8ec'; ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
+    for (let y = 0; y < size; y += size / 4) { const off = (y / (size / 4)) % 2 ? size / 6 : 0; ctx.strokeRect(-1, y, size + 2, size / 4); for (let x = off; x < size; x += size / 3) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + size / 4); ctx.stroke(); } }
+    ctx.fillStyle = '#f4fbff'; ctx.fillRect(0, 0, size, lip * .55);
+    for (let x = 4; x < size; x += 14) { const h = 8 + rnd() * 22; ctx.beginPath(); ctx.moveTo(x - 4, lip * .5); ctx.lineTo(x + 4, lip * .5); ctx.lineTo(x, lip * .5 + h); ctx.closePath(); ctx.fill(); }
+  } else if (id === 'candy') {
+    layers(['#f6d39a', '#fff5fb', '#c46a3c', '#fff5fb'], size * .12);
+    ctx.fillStyle = '#fff5fb'; ctx.fillRect(0, 0, size, lip);
+    for (let x = 6; x < size; x += 18) { const h = 10 + rnd() * 18; ctx.beginPath(); ctx.ellipse(x, lip + h * .5, 5, h * .55, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#ff6fb7'; ctx.fillRect(0, 0, size, lip * .35);
+  } else if (id === 'desert') {
+    layers(['#d9a066', '#e8b878', '#c98b45', '#e2ae6e'], size * .1);
+    speckle(ctx, size, rnd, ['#fff0c8', '#a86a32'], 120, .8, 2.4);
+    ctx.fillStyle = '#efc27d'; ctx.fillRect(0, 0, size, lip * .7);
+  } else if (id === 'space') {
+    ctx.fillStyle = '#2b2a6a'; ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = '#4f45d6'; ctx.lineWidth = 2; for (let x = 0; x < size; x += size / 4) ctx.strokeRect(x + 2, lip + 2, size / 4 - 4, size - lip - 4);
+    ctx.fillStyle = '#59f3ff'; ctx.fillRect(0, lip - 4, size, 4);
+    ctx.fillStyle = '#7f80dc'; ctx.fillRect(0, 0, size, lip - 4);
+  } else if (id === 'lava') {
+    ctx.fillStyle = '#2f252b'; ctx.fillRect(0, 0, size, size);
+    speckle(ctx, size, rnd, ['#3d3138', '#241c21'], 200, 3, 9);
+    for (let i = 0; i < 5; i++) { let x = rnd() * size, y = lip; ctx.beginPath(); ctx.moveTo(x, y); while (y < size) { x += (rnd() - .5) * 20; y += 12; ctx.lineTo(x, y); } ctx.strokeStyle = '#ff6a1f'; ctx.lineWidth = 2.4; ctx.globalAlpha = .8; ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.fillStyle = '#4a3c44'; ctx.fillRect(0, 0, size, lip * .6);
+  } else { ctx.fillStyle = worldArt(id).base; ctx.fillRect(0, 0, size, size); }
+  const shade = ctx.createLinearGradient(0, 0, 0, size); shade.addColorStop(0, 'rgba(255,255,255,0)'); shade.addColorStop(1, 'rgba(0,0,0,.35)'); ctx.fillStyle = shade; ctx.fillRect(0, 0, size, size);
+}

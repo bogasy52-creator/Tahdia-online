@@ -283,3 +283,7 @@ body.tower-page #twRound .tw-board{margin-top:0;max-height:34dvh;overflow-y:auto
 body.tower-page #twRound .tw-board li[data-team="0"]{box-shadow:inset -4px 0 0 #4a8dff}
 body.tower-page #twRound .tw-board li[data-team="1"]{box-shadow:inset -4px 0 0 #ff4a5a}
 @media (prefers-reduced-motion:reduce){body.tower-page .tw-step{animation:none}}
+/* 33.31.0: the gem slots pop when you pick one up */
+#twGemSlots.is-pop{animation:twGemPop .5s cubic-bezier(.2,1.6,.4,1)}
+#twGemSlots.is-pop i.got:last-of-type,#twGemSlots.is-pop i.got{filter:drop-shadow(0 0 6px #4fe3ff)}
+@keyframes twGemPop{40%{transform:scale(1.22)}}

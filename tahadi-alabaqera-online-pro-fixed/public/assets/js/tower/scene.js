@@ -5,7 +5,7 @@
 import * as T from '../../vendor/three-r187-pegs.js';
 import { worldById, offset, blinkOn, hammerAt, rollAt, ballAt, barAngle, windAt, rng } from './course.js?v=33.21.3';
 
-import {worldArt,paintTiles,addAtmosphere,installLandmarks,disposeArt,crystalGeometry} from './art.js?v=33.21.3';
+import {worldArt,paintTiles,paintTop,paintSide,addAtmosphere,installLandmarks,disposeArt,crystalGeometry} from './art.js?v=33.31.0';
 
 const TAU = Math.PI * 2;
 const col = (c) => new T.Color(c);
@@ -62,18 +62,26 @@ const sadu = () => saduTex || (saduTex = canvasTex(128, (g, s) => {
 const shmagh = () => shmaghTex || (shmaghTex = canvasTex(64, (g, s) => { g.fillStyle = '#fff'; g.fillRect(0, 0, s, s); g.fillStyle = '#d0202a'; for (let i = 0; i < s; i += 8) { g.fillRect(i, 0, 3, s); g.fillRect(0, i, s, 3); } }, [3, 3]));
 
 export function buildCharacter(look = {}) {
-  const ch = charById(look.char), root = new T.Group(), body = new T.Group(); root.add(body);
-  const mat = new T.MeshStandardMaterial({ color: ch.body, roughness: ch.metal ? 0.25 : 0.55, metalness: ch.metal ? 0.85 : 0.05, map: ch.pattern === 'sadu' ? sadu() : null });
+  // 33.32.0: the figure stands on short legs (hips lift the body), has a glossy toy finish and a dark outline
+  const ch = charById(look.char), root = new T.Group(), hips = new T.Group(), body = new T.Group(); hips.position.y = HIP_LIFT; hips.add(body); root.add(hips);
+  const mat = new T.MeshPhysicalMaterial({ color: ch.body, roughness: ch.metal ? 0.25 : 0.42, metalness: ch.metal ? 0.85 : 0.05, clearcoat: ch.metal ? 0.3 : 0.55, clearcoatRoughness: 0.35, map: ch.pattern === 'sadu' ? sadu() : null });
+  const ink = new T.MeshBasicMaterial({ color: ch.glow ? ch.trim : '#1b1230', side: T.BackSide });
+  const outline = (mesh, k) => { const o = new T.Mesh(mesh.geometry, ink); o.scale.setScalar(k); o.userData.outline = true; mesh.add(o); return o; };
   const trim = new T.MeshStandardMaterial({ color: ch.trim, roughness: 0.5, metalness: ch.metal ? 0.7 : 0.05 });
   const white = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 }), dark = new T.MeshStandardMaterial({ color: '#161226', roughness: 0.4 });
   const prof = [[0, 0.1], [0.3, 0.12], [0.42, 0.3], [0.45, 0.55], [0.4, 0.82], [0.27, 0.98], [0, 1.02]].map(([x, y]) => new T.Vector2(x, y));
-  const torso = new T.Mesh(new T.LatheGeometry(prof, 28), mat); torso.castShadow = true; body.add(torso);
+  const torso = new T.Mesh(new T.LatheGeometry(prof, 28), mat); torso.castShadow = true; body.add(torso); outline(torso, 1.045);
   const belt = new T.Mesh(new T.TorusGeometry(0.43, 0.05, 8, 28), trim); belt.rotation.x = Math.PI / 2; belt.position.y = 0.5; body.add(belt);
   const head = new T.Group(); head.position.y = 1.22; body.add(head);
-  const skull = new T.Mesh(new T.SphereGeometry(0.34, 28, 20), mat); skull.castShadow = true; head.add(skull);
+  const skull = new T.Mesh(new T.SphereGeometry(0.34, 28, 20), mat); skull.castShadow = true; head.add(skull); outline(skull, 1.04);
+  // eyes with a coloured iris and a shine, each in its own group so they can blink
+  const irisMat = new T.MeshStandardMaterial({ color: new T.Color(ch.trim).lerp(new T.Color('#241a3a'), ch.trim === '#ffffff' || ch.trim === '#e8fbff' ? 0.75 : 0.2), roughness: 0.3 }), eyes = [];
   for (const s of [-1, 1]) {
-    const eye = new T.Mesh(new T.SphereGeometry(0.095, 16, 12), white); eye.position.set(s * 0.12, 0.05, 0.28); eye.scale.z = 0.6; head.add(eye);
-    const pupil = new T.Mesh(new T.SphereGeometry(0.05, 12, 10), dark); pupil.position.set(s * 0.12, 0.05, 0.34); head.add(pupil);
+    const eg = new T.Group(); eg.position.set(s * 0.12, 0.05, 0); head.add(eg); eyes.push(eg);
+    const eye = new T.Mesh(new T.SphereGeometry(0.1, 16, 12), white); eye.position.z = 0.28; eye.scale.z = 0.6; eg.add(eye);
+    const iris = new T.Mesh(new T.SphereGeometry(0.066, 14, 10), irisMat); iris.position.z = 0.322; iris.scale.z = 0.5; eg.add(iris);
+    const pupil = new T.Mesh(new T.SphereGeometry(0.036, 12, 10), dark); pupil.position.z = 0.348; eg.add(pupil);
+    const sp = new T.Mesh(new T.SphereGeometry(0.02, 8, 6), new T.MeshBasicMaterial({ color: '#ffffff' })); sp.position.set(0.024, 0.03, 0.362); eg.add(sp);
     const cheek = new T.Mesh(new T.SphereGeometry(0.05, 10, 8), new T.MeshStandardMaterial({ color: '#ff8aa0', roughness: 0.8 })); cheek.position.set(s * 0.21, -0.07, 0.25); cheek.scale.z = 0.4; head.add(cheek);
   }
   const smile = new T.Mesh(new T.TorusGeometry(0.07, 0.016, 6, 16, Math.PI), dark); smile.position.set(0, -0.08, 0.31); smile.rotation.z = Math.PI; head.add(smile);
@@ -81,11 +89,11 @@ export function buildCharacter(look = {}) {
   // 33.18.1: arms join the hands to the shoulders, so the runner is one figure
   const arms = [-1, 1].map((s) => { const a = new T.Mesh(new T.CylinderGeometry(0.065, 0.08, 1, 10), mat); a.castShadow = true; a.userData.shoulder = new T.Vector3(s * 0.36, 0.84, 0); body.add(a); return a; });
   const shine = new T.MeshBasicMaterial({ color: '#ffffff' }), brow = new T.MeshStandardMaterial({ color: ch.glow ? ch.trim : '#2a1d2e', roughness: 0.6, emissive: ch.glow ? ch.trim : '#000000', emissiveIntensity: ch.glow ? 0.8 : 0 });
+  void shine;
   for (const s of [-1, 1]) {
-    const sp = new T.Mesh(new T.SphereGeometry(0.022, 8, 6), shine); sp.position.set(s * 0.12 + 0.025, 0.085, 0.365); head.add(sp);
     const b = new T.Mesh(new T.RoundedBoxGeometry(0.12, 0.028, 0.03, 1, 0.012), brow); b.position.set(s * 0.12, 0.19, 0.3); b.rotation.z = -s * 0.12; head.add(b);
   }
-  if (ch.glowEyes || ch.glow) head.children.forEach((m) => { if (m.material === dark) { m.material = new T.MeshStandardMaterial({ color: ch.trim, emissive: ch.trim, emissiveIntensity: 1.2 }); } });
+  if (ch.glowEyes || ch.glow) { const lit = new T.MeshStandardMaterial({ color: ch.trim, emissive: ch.trim, emissiveIntensity: 1.2 }); head.traverse((m) => { if (m.material === dark || m.material === irisMat) m.material = lit; }); }
   if (ch.beak) { const bk = new T.Mesh(new T.CylinderGeometry(0, 0.07, 0.16, 8), new T.MeshStandardMaterial({ color: '#ffb02e', roughness: 0.4 })); bk.rotation.x = Math.PI / 2; bk.position.set(0, -0.02, 0.38); head.add(bk); smile.visible = false; }
   if (ch.glow) { const neonLine = new T.MeshStandardMaterial({ color: ch.trim, emissive: ch.trim, emissiveIntensity: 1.4 }); for (const y of [0.3, 0.7]) { const ln = new T.Mesh(new T.TorusGeometry(0.44 - Math.abs(y - 0.5) * 0.1, 0.018, 6, 32), neonLine); ln.rotation.x = Math.PI / 2; ln.position.y = y; body.add(ln); } belt.material = neonLine; }
   if (ch.extra === 'scarf') { const sc = new T.Mesh(new T.TorusGeometry(0.3, 0.075, 10, 28), trim); sc.rotation.x = Math.PI / 2; sc.position.y = 0.98; body.add(sc); const tail = new T.Mesh(new T.RoundedBoxGeometry(0.13, 0.34, 0.05, 1, 0.025), trim); tail.position.set(0.16, 0.8, 0.3); tail.rotation.z = 0.25; body.add(tail); }
@@ -94,6 +102,17 @@ export function buildCharacter(look = {}) {
   if (ch.extra === 'light') { const l = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.03, 20), new T.MeshStandardMaterial({ color: ch.trim, emissive: ch.trim, emissiveIntensity: 1.5 })); l.rotation.x = Math.PI / 2; l.position.set(0, 0.68, 0.43); body.add(l); }
   if (ch.extra === 'band') { const bd = new T.Mesh(new T.TorusGeometry(0.335, 0.035, 8, 30), new T.MeshStandardMaterial({ color: '#f4e9d4', roughness: 0.7 })); bd.rotation.x = Math.PI / 2 - 0.12; bd.position.y = 0.12; head.add(bd); }
   if (ch.extra === 'cape') { const cape = new T.Mesh(new T.CylinderGeometry(0.36, 0.56, 0.95, 24, 1, true, Math.PI * 0.62, Math.PI * 0.76), new T.MeshStandardMaterial({ color: '#c8202c', roughness: 0.55, side: T.DoubleSide })); cape.position.set(0, 0.5, -0.04); cape.castShadow = true; body.add(cape); }
+  // 33.32.0: a little bag on the back (the view you play from), with a pocket and a star, and its straps on the chest
+  if (ch.extra !== 'cape') {
+    const bagMat = new T.MeshPhysicalMaterial({ color: ch.glow ? '#2b2950' : ch.trim, roughness: 0.55, clearcoat: 0.3, ...(ch.glow ? { emissive: ch.trim, emissiveIntensity: 0.12 } : {}) });
+    const bag = new T.Mesh(new T.RoundedBoxGeometry(0.44, 0.42, 0.2, 2, 0.08), bagMat); bag.position.set(0, 0.6, -0.43); bag.rotation.x = 0.08; bag.castShadow = true; body.add(bag); outline(bag, 1.06);
+    const pocket = new T.Mesh(new T.RoundedBoxGeometry(0.3, 0.15, 0.06, 1, 0.03), new T.MeshStandardMaterial({ color: new T.Color(ch.glow ? '#2b2950' : ch.trim).lerp(new T.Color('#ffffff'), 0.3), roughness: 0.6 })); pocket.position.set(0, -0.1, -0.11); bag.add(pocket);
+    const pts = [0, 0, 0]; for (let i = 0; i <= 10; i++) { const an = i / 10 * TAU + Math.PI / 2, r = i % 2 ? 0.032 : 0.075; pts.push(Math.cos(an) * r, Math.sin(an) * r, 0); }
+    const idx = []; for (let i = 1; i <= 10; i++) idx.push(0, i, i + 1);
+    const starGeo = new T.BufferGeometry(); starGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(pts), 3)); starGeo.setIndex(idx);
+    const star = new T.Mesh(starGeo, new T.MeshBasicMaterial({ color: ch.glow ? ch.trim : '#ffffff', side: T.DoubleSide })); star.position.set(0, 0.07, -0.105); star.rotation.y = Math.PI; bag.add(star);
+    for (const sd of [-1, 1]) { const strap = new T.Mesh(new T.RoundedBoxGeometry(0.075, 0.2, 0.04, 1, 0.018), bagMat); strap.position.set(sd * 0.19, 0.86, 0.29); strap.rotation.set(-0.75, 0, sd * 0.1); body.add(strap); }
+  }
   const sole = new T.MeshStandardMaterial({ color: '#f7f3ea', roughness: 0.7 });
   const feet = [-1, 1].map((s) => { const f = new T.Mesh(new T.RoundedBoxGeometry(0.22, 0.14, 0.34, 2, 0.06), trim); f.position.set(s * 0.17, 0.07, 0.04); f.castShadow = true; const so = new T.Mesh(new T.RoundedBoxGeometry(0.23, 0.04, 0.35, 1, 0.015), sole); so.position.y = -0.06; f.add(so); root.add(f); return f; });
   // the character's own top
@@ -109,7 +128,8 @@ export function buildCharacter(look = {}) {
   const hat = new T.Group(); head.add(hat); dressHat(hat, look.hat, ch);
   const face = new T.Group(); head.add(face); dressFace(face, look.face);
   if (look.hat && look.hat !== 'none' && ['shmagh', 'helmet', 'beanie', 'taqiya', 'cap', 'crown'].includes(look.hat)) top.visible = false;
-  root.userData = { body, head, hands, feet, arms, mat, spin: hat.userData.spin, float: hat.userData.float };
+  const legs = [-1, 1].map((s) => { const l = new T.Mesh(new T.CylinderGeometry(0.085, 0.075, 1, 12), trim); l.castShadow = true; l.userData.hip = new T.Vector3(s * 0.16, 0, 0.02); root.add(l); return l; });
+  root.userData = { body, hips, head, hands, feet, arms, legs, eyes, blink: Math.random() * 3, mat, spin: hat.userData.spin, float: hat.userData.float };
   placeArms(root);
   return root;
 }
@@ -120,7 +140,7 @@ function dressHat(g, id, ch) {
   if (id === 'beanie') { const b = new T.Mesh(new T.SphereGeometry(0.36, 24, 12, 0, TAU, 0, Math.PI / 2.1), m('#e3423c', { roughness: 0.9 })); b.position.y = 0.03; const p = new T.Mesh(new T.SphereGeometry(0.09, 12, 10), m('#fff', { roughness: 1 })); p.position.y = 0.42; const r = new T.Mesh(new T.TorusGeometry(0.34, 0.05, 8, 28), m('#fff', { roughness: 0.9 })); r.rotation.x = Math.PI / 2; r.position.y = 0.06; g.add(b, p, r); }
   if (id === 'shmagh') {
     const cloth = new T.Mesh(new T.LatheGeometry([[0.0, 0.42], [0.25, 0.38], [0.37, 0.22], [0.4, 0.0], [0.42, -0.25], [0.46, -0.42]].map(([x, y]) => new T.Vector2(x, y)), 28, Math.PI * 0.35, Math.PI * 1.3), new T.MeshStandardMaterial({ map: shmagh(), side: T.DoubleSide, roughness: 0.85 }));
-    cloth.rotation.y = Math.PI; g.add(cloth);
+    g.add(cloth); // 33.32.0: the opening faces forward (it used to cover the face and leave the back of the head bare)
     for (const y of [0.3, 0.35]) { const a = new T.Mesh(new T.TorusGeometry(0.27, 0.035, 8, 28), m('#141018', { roughness: 0.6 })); a.rotation.x = Math.PI / 2; a.position.y = y; g.add(a); }
   }
   if (id === 'horns') for (const s of [-1, 1]) { const h = new T.Mesh(new T.CylinderGeometry(0, 0.07, 0.34, 10), m(s > 0 ? '#ff6fb7' : '#7ee7d0')); h.position.set(s * 0.18, 0.36, 0); h.rotation.z = -s * 0.35; g.add(h); }
@@ -144,13 +164,17 @@ function dressFace(g, id) {
   if (id === 'litham') { const l = new T.Mesh(new T.SphereGeometry(0.352, 24, 12, -Math.PI * 0.55, Math.PI * 1.1, Math.PI * 0.52, Math.PI * 0.4), new T.MeshStandardMaterial({ color: '#1b1622', roughness: 0.9, side: T.DoubleSide })); g.add(l); }
 }
 /** Moves a figure's limbs: run, jump, fall, stunned or idle; `phase` is the stride. */
-const UP = new T.Vector3(0, 1, 0), tmp = new T.Vector3();
+const UP = new T.Vector3(0, 1, 0), tmp = new T.Vector3(), tmp2 = new T.Vector3();
+const HIP_LIFT = 0.16;
 function placeArms(fig) {
-  const { hands, arms } = fig.userData; if (!arms) return;
+  const { hands, arms, legs, feet, body, hips } = fig.userData;
+  if (legs) legs.forEach((l, i) => { const from = tmp2.copy(l.userData.hip); from.y = hips.position.y + body.position.y + 0.2; tmp.subVectors(feet[i].position, from); tmp.y += 0.05; const len = Math.max(0.04, tmp.length()); l.position.copy(from).addScaledVector(tmp, 0.5); l.scale.set(1, len, 1); l.quaternion.setFromUnitVectors(UP, tmp.normalize()); });
+  if (!arms) return;
   arms.forEach((a, i) => { const from = a.userData.shoulder, to = hands[i].position; tmp.subVectors(to, from); const len = Math.max(0.05, tmp.length() - 0.08); a.position.copy(from).addScaledVector(tmp, 0.5); a.scale.set(1, len, 1); a.quaternion.setFromUnitVectors(UP, tmp.normalize()); });
 }
 export function animateCharacter(fig, anim, phase, t, emote = null) {
-  const { body, head, hands, feet } = fig.userData, s = Math.sin(phase * 2.2);
+  const { body, head, hands, feet, eyes } = fig.userData, s = Math.sin(phase * 2.2);
+  if (eyes) { const k = (t + fig.userData.blink) % 3.7, y = k < 0.14 ? Math.max(0.1, Math.abs(1 - k / 0.07)) : 1; eyes.forEach((e) => { e.scale.y = y; }); }
   if (fig.userData.spin) fig.userData.spin.rotation.z = t * 7; if (fig.userData.float) fig.userData.float.position.y = 0.6 + Math.sin(t * 2.5) * 0.04;
   if (emote && anim !== 'run' && anim !== 'dash') {
     feet.forEach((f) => { f.position.z = 0.04; f.position.y = 0.07; });
@@ -216,6 +240,7 @@ export class TowerScene {
     if(this.ghost){this.scene.remove(this.ghost.fig);disposeArt(this.ghost.fig,[],[saduTex,shmaghTex]);}
     for(const burst of this.bursts){this.scene.remove(burst.p);disposeArt(burst.p,[],[dotTex]);}
     this.group=null;this.dyn=[];this.pads=[];this.doors=new Map();this.bumps=new Map();
+    for(const g of this.rings||[]){this.scene.remove(g.m);g.m.geometry.dispose();g.m.material.dispose();}this.rings=[];this.sq=null;this.shake=null;
     this.winds=[];this.gemMeshes=[];this.rises=[];this.bubbles=[];this.bursts=[];
     this.ghost=null;this.crownMesh=null;this.lavaTex=null;this.stars=null;this.dust=null;this.skyMesh=null;this.landmarks=null;
   }
@@ -239,11 +264,13 @@ export class TowerScene {
     const tile = (base, line, edge) => canvasTex(128, (g, s) => { g.fillStyle = base; g.fillRect(0, 0, s, s); g.fillStyle = line; g.fillRect(0, 0, s, 5); g.fillRect(0, 0, 5, s); g.fillStyle = edge; g.globalAlpha = 0.12; g.fillRect(8, 8, s / 2 - 12, s / 2 - 12); g.fillRect(s / 2 + 4, s / 2 + 4, s / 2 - 12, s / 2 - 12); g.globalAlpha = 1; });
     const std = (o) => new T.MeshStandardMaterial({ roughness: 0.6, metalness: 0.02, ...o });
     const M = this.M = {};
-    M.top = std({map:canvasTex(128,(ctx,size)=>paintTiles(ctx,size,W)),roughness:.56});
-    M.side = std({color:worldArt(W.id).base,roughness:.53,metalness:.23}); M.under = std({ color: W.stone, roughness: 0.9 });
+    // 33.31.0: each world has its own ground: textured tops and layered sides (lava seams glow)
+    M.top = std({map:canvasTex(256,(ctx,size)=>paintTop(ctx,size,W)),roughness:W.id==='ice'?.22:W.id==='space'?.35:.78,metalness:W.id==='space'?.45:.02});
+    M.side = std({map:canvasTex(256,(ctx,size)=>paintSide(ctx,size,W)),roughness:.82,metalness:W.id==='space'?.4:.02,...(W.id==='lava'?{emissive:'#ff5a14',emissiveIntensity:.18}:{})}); M.under = std({ color: W.stone, roughness: 0.9 });
     M.ice = new T.MeshPhysicalMaterial({ color: '#cfeeff', roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.92 });
     M.jelly = new T.MeshPhysicalMaterial({ color: '#ff7ac4', roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.9 });
-    M.start = std({ map: canvasTex(128, (g, s) => { g.fillStyle = '#3b1f8f'; g.fillRect(0, 0, s, s); for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#fff' : '#1b0b44'; g.fillRect(i * 16, s - 32 + j * 16, 16, 16); } }) });
+    // 33.31.0: the start is the world's own ground with a polished start line, not a purple slab
+    M.start = std({ map: canvasTex(256, (g, s) => { paintTop(g, s, W); const y = s - 46; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y - 4, s, 40); for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#fdfaf0' : '#1d1530'; g.fillRect(i * 16, y + j * 16, 16, 16); } g.fillStyle = '#ffd45a'; g.fillRect(0, y - 4, s, 3); g.fillRect(0, y + 32, s, 3); }), roughness: .7 });
     M.rest = std({map:canvasTex(128,(ctx,size)=>paintTiles(ctx,size,W,true)),roughness:.45});
     M.finish = std({ color: '#ffd45a', metalness: 0.75, roughness: 0.3 });
     M.conv = std({ map: canvasTex(64, (g, s) => { g.fillStyle = '#2a2a3a'; g.fillRect(0, 0, s, s); g.strokeStyle = W.accent; g.lineWidth = 7; g.beginPath(); g.moveTo(12, 40); g.lineTo(32, 22); g.lineTo(52, 40); g.stroke(); }, [3, 5]), roughness: 0.7 });
@@ -380,7 +407,7 @@ export class TowerScene {
   /** 33.19.0: your best run, running beside you as a see-through figure */
   addGhost(look, label = 'أفضل وقت لك') {
     if(this.ghost){this.scene.remove(this.ghost.fig);disposeArt(this.ghost.fig,[],[saduTex,shmaghTex]);}
-    const fig = buildCharacter(look); fig.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.material = [].concat(o.material).map((m) => { const c = m.clone(); m.dispose(); c.transparent = true; c.opacity = 0.36; c.depthWrite = false; if (c.color) c.color.lerp(new T.Color('#9fe7ff'), 0.45); return c; }); if (o.material.length === 1) o.material = o.material[0]; } });
+    const fig = buildCharacter(look); fig.traverse((o) => { if (o.userData.outline) o.visible = false; else if (o.isMesh) { o.castShadow = false; o.material = [].concat(o.material).map((m) => { const c = m.clone(); m.dispose(); c.transparent = true; c.opacity = 0.36; c.depthWrite = false; if (c.color) c.color.lerp(new T.Color('#9fe7ff'), 0.45); return c; }); if (o.material.length === 1) o.material = o.material[0]; } });
     const sp = new T.Sprite(new T.SpriteMaterial({ map: this.label(label, '#e9fbff', '#1a5d8acc'), transparent: true, depthWrite: false })); sp.scale.set(2.2, 2.2, 1); sp.position.y = 2.2; fig.add(sp);
     this.scene.add(fig); this.ghost = { fig, phase: 0 }; return this.ghost;
   }
@@ -403,11 +430,21 @@ export class TowerScene {
     if (anim === 'idle') r.vx = r.vy = r.vz = 0;
     Object.assign(r, { tx: x, ty: y, tz: z, tr: ry, anim, at: now });
   }
-  burst(x, y, z, color = '#ffd45a', n = 26) {
+  burst(x, y, z, color = '#ffd45a', n = 26, o = {}) {
     n = this.low || this.reduced ? Math.min(n,12) : n;
-    const pos = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; vel.push([(Math.random() - 0.5) * 8, Math.random() * 7 + 2, (Math.random() - 0.5) * 8]); }
-    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); const p = new T.Points(geo, new T.PointsMaterial({ color, map: dot(), size: 0.45, transparent: true, depthWrite: false })); this.scene.add(p); this.bursts.push({ p, pos, vel, life: 1.1 });
+    const spread = o.spread ?? 8, up = o.up ?? 7, lift = o.lift ?? 2;
+    const pos = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; vel.push([(Math.random() - 0.5) * spread, Math.random() * up + lift, (Math.random() - 0.5) * spread]); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); const p = new T.Points(geo, new T.PointsMaterial({ color, map: dot(), size: o.size ?? 0.45, transparent: true, depthWrite: false })); this.scene.add(p); this.bursts.push({ p, pos, vel, life: o.life ?? 1.1, max: o.life ?? 1.1, grav: o.grav ?? 14 });
   }
+  /* 33.31.0: the feel of a jump — dust off the feet, a squash on landing, a ring on a hard landing, a small camera jolt */
+  kickDust(x, y, z, n = 10) { this.burst(x, y + .08, z, this.W?.glow || '#fff', n, { spread: 5, up: 1.4, lift: .4, life: .5, size: .38, grav: 3 }); }
+  squash(amount = .18, kind = 'land') { this.sq = { at: performance.now(), amount, kind }; }
+  landRing(x, y, z) {
+    if (this.low) return;
+    const m = new T.Mesh(new T.RingGeometry(.35, .5, 32), new T.MeshBasicMaterial({ color: this.W?.glow || '#fff', transparent: true, opacity: .7, depthWrite: false, side: T.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y + .06, z); this.scene.add(m); (this.rings ??= []).push({ m, life: .38 });
+  }
+  jolt(amount = .12) { this.shake = { at: performance.now(), amount }; }
 
   /* ------------------------------------------------------------------ every frame */
   update(t, dt, me) {
@@ -457,16 +494,24 @@ export class TowerScene {
         }
       }
       r.fig.position.set(r.x, r.y, r.z); r.fig.rotation.y = r.ry; animateCharacter(r.fig, r.anim, r.phase, clock, r.emote);
+      if (r.me) { // 33.31.0: squash and stretch on take-off and landing
+        const q = this.sq, e = q ? (nowMs - q.at) / 240 : 1;
+        if (q && e < 1) { const w = Math.sin(Math.PI * e) * (1 - e * .5) * q.amount, sy = q.kind === 'jump' ? 1 + w : 1 - w; r.fig.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy)); }
+        else if (r.fig.scale.y !== 1) r.fig.scale.set(1, 1, 1);
+      }
     }
+    // 33.31.0: landing rings spread and fade
+    if (this.rings) for (let i = this.rings.length - 1; i >= 0; i--) { const g = this.rings[i]; g.life -= dt; const k = 1 - g.life / .38; g.m.scale.setScalar(1 + k * 3.2); g.m.material.opacity = .7 * (1 - k); if (g.life <= 0) { this.scene.remove(g.m); g.m.geometry.dispose(); g.m.material.dispose(); this.rings.splice(i, 1); } }
     // particles drift around the camera
     if (this.dust) { const { pos, n, kind } = this.dust, c = this.camera.position; for (let i = 0; i < n; i++) { const k = i * 3; if (kind === 'lava') pos[k + 1] += dt * 2.2; else if (kind === 'space') pos[k + 2] -= dt * 0.6; else if (kind === 'desert') pos[k] += dt * 5; else pos[k + 1] -= dt * (kind === 'ice' ? 1.6 : 0.5); for (const [a, lo, hi] of [[0, -30, 30], [1, -12, 28], [2, -10, 60]]) { const rel = pos[k + a] - (a === 0 ? c.x : a === 1 ? c.y : c.z); if (rel < lo) pos[k + a] += hi - lo; else if (rel > hi) pos[k + a] -= hi - lo; } } this.dust.pts.geometry.attributes.position.needsUpdate = true; }
-    for (let i = this.bursts.length - 1; i >= 0; i--) { const b = this.bursts[i]; b.life -= dt; b.vel.forEach((v, j) => { v[1] -= 14 * dt; b.pos[j * 3] += v[0] * dt; b.pos[j * 3 + 1] += v[1] * dt; b.pos[j * 3 + 2] += v[2] * dt; }); b.p.geometry.attributes.position.needsUpdate = true; b.p.material.opacity = Math.max(0, b.life); if (b.life <= 0) { this.scene.remove(b.p); disposeArt(b.p,[],[dotTex]); this.bursts.splice(i, 1); } }
+    for (let i = this.bursts.length - 1; i >= 0; i--) { const b = this.bursts[i]; b.life -= dt; b.vel.forEach((v, j) => { v[1] -= (b.grav ?? 14) * dt; b.pos[j * 3] += v[0] * dt; b.pos[j * 3 + 1] += v[1] * dt; b.pos[j * 3 + 2] += v[2] * dt; }); b.p.geometry.attributes.position.needsUpdate = true; b.p.material.opacity = Math.max(0, Math.min(1, b.life / Math.min(1, b.max ?? 1.1))); if (b.life <= 0) { this.scene.remove(b.p); disposeArt(b.p,[],[dotTex]); this.bursts.splice(i, 1); } }
     if (this.stars) this.stars.position.copy(this.camera.position);
     if (this.skyMesh) this.skyMesh.position.copy(this.camera.position);
   }
   follow(x, y, z, dt, intro = 0) {
     const want = new T.Vector3(x * 0.6, y + 5.6 + intro * 6, z - 9 - intro * 10), k = Math.min(1, dt * 5);
     this.camPos.lerp(want, k); this.camera.position.copy(this.camPos);
+    if (this.shake) { const e = (performance.now() - this.shake.at) / 220; if (e < 1) { const a = this.shake.amount * (1 - e); this.camera.position.x += (Math.random() - .5) * a; this.camera.position.y += (Math.random() - .5) * a; } else this.shake = null; }
     this.look.lerp(new T.Vector3(x * 0.85, y + 1.3, z + 5), k); this.camera.lookAt(this.look);
     this.sun.position.set(x + 8, y + 18, z - 6); this.sun.target.position.set(x, y, z + 3); this.sun.target.updateMatrixWorld();
   }

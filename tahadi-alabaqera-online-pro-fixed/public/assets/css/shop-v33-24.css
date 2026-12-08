@@ -15,3 +15,34 @@
 .sx-legend-card.is-owner{background:radial-gradient(circle at 50% 38%,#2be08f30,transparent 62%),linear-gradient(180deg,#073a2b,#021a12);border-color:#ffd86b;box-shadow:0 0 0 1px #ffd86b55,0 0 24px #ffd86b33}
 .sx-legend-card.is-owner .sx-legend-price{background:#ffd86b;color:#3a2200}
 @media(prefers-reduced-motion:reduce){.sx-legend-card{transition:none}}
+
+/* 33.31.0 — the shop: categories stay in reach, every tier glows its own colour, and a new item opens big */
+#collectionFilters{position:sticky;top:calc(var(--sx-head,64px) - 1px);z-index:6;background:linear-gradient(180deg,#140a33f2 70%,#140a3300);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:10px;margin-inline:-4px;padding-inline:4px}
+.sx-card{transition:transform .18s ease,box-shadow .25s ease}
+.sx-card:active{transform:scale(.97)}
+.sx-card.tier-rare{border-color:#5aa9ff88!important;box-shadow:0 0 0 1px #5aa9ff33,0 8px 24px #2f7dff1f}
+.sx-card.tier-epic{border-color:#b07aff99!important;box-shadow:0 0 0 1px #b07aff44,0 10px 28px #8a4dff2e}
+.sx-card.tier-legendary{border-color:#f6cf71!important;box-shadow:0 0 0 1px #f6cf7166,0 10px 30px #f6cf7130;position:relative;overflow:hidden}
+.sx-card.tier-legendary::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,#fff3c844 50%,transparent 58%);transform:translateX(-60%);animation:sxShine 4.2s ease-in-out infinite;pointer-events:none}
+.sx-card.tier-exclusive{border-color:#ff7ad1aa!important;box-shadow:0 0 0 1px #ff7ad144,0 10px 30px #ff3fb52a}
+@keyframes sxShine{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+.sx-unbox{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#3b1d7acc,#07031ae8 70%);animation:sxFade .25s ease both;padding:20px}
+.sx-unbox.is-out{animation:sxFade .25s ease reverse both}
+.sx-unbox-card{position:relative;display:grid;justify-items:center;gap:8px;width:min(320px,88vw);padding:26px 20px 20px;border-radius:26px;background:linear-gradient(180deg,#2a1560,#130a33);border:1.5px solid #ffffff2a;box-shadow:0 30px 80px #000a;animation:sxPop .55s cubic-bezier(.2,1.5,.35,1) both;overflow:hidden;isolation:isolate}
+.sx-unbox.tier-legendary .sx-unbox-card,.sx-unbox.tier-exclusive .sx-unbox-card{border-color:#f6cf71;box-shadow:0 0 0 1px #f6cf7166,0 0 60px #f6cf7155,0 30px 80px #000a}
+.sx-unbox.tier-epic .sx-unbox-card{border-color:#b07aff}
+.sx-unbox-rays{position:absolute;inset:-60%;z-index:-1;background:repeating-conic-gradient(from 0deg,#ffd45a22 0 10deg,transparent 10deg 24deg);animation:sxSpin 9s linear infinite;mask:radial-gradient(circle,#000 20%,transparent 62%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%)}
+.sx-unbox-kicker{font-weight:900;font-size:13px;letter-spacing:.5px;color:#ffd978;text-transform:uppercase}
+.sx-unbox-art{width:170px;height:170px;display:grid;place-items:center;filter:drop-shadow(0 12px 24px #0009);animation:sxFloat 2.6s ease-in-out infinite}
+.sx-unbox-art>*{max-width:100%;max-height:100%}
+.sx-unbox-name{font-size:24px;font-weight:900;color:#fff;text-align:center}
+.sx-unbox-tier{font-size:13px;color:#cdbdf5}
+.sx-unbox-ok{margin-top:8px;min-width:180px;height:48px;border:0;border-radius:999px;font:900 17px/1 inherit;color:#2b1a00;background:linear-gradient(180deg,#ffe08a,#f0b81c);box-shadow:0 6px 0 #a8740d,0 12px 24px #0007;cursor:pointer}
+.sx-unbox-ok:active{transform:translateY(3px);box-shadow:0 3px 0 #a8740d}
+@keyframes sxFade{from{opacity:0}}
+@keyframes sxPop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+@keyframes sxSpin{to{transform:rotate(1turn)}}
+@keyframes sxFloat{50%{transform:translateY(-8px)}}
+/* the page used overflow-x:hidden on <body>, which quietly turned off every sticky bar (the top bar too): clip keeps the
+   sideways overflow hidden without making the body its own scroller */
+html body.shop31{overflow-x:clip!important;overflow-y:visible!important}

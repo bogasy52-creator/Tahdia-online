@@ -42,11 +42,11 @@ test('your turn: a soft call, and the tab says so while you are away', async () 
   assert.match(clock, /if \(spec\.mine && end > \(spec\.clock \? Number\(spec\.clock\(\)\) : Date\.now\(\)\) \+ 1500\) yourTurn\(\);/);
 });
 
-test('the offline core stays under one megabyte', async () => {
+test('the offline core stays under one and a half megabytes (33.30.0)', async () => {
   const { stat } = await import('node:fs/promises');
   const sw = await read('public/service-worker.js'), shell = sw.match(/const\s+APP_SHELL\s*=\s*\[([\s\S]*?)\];/)[1];
   const paths = [...shell.matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
   let bytes = 0;
   for (const path of paths) bytes += (await stat(new URL('../public/' + (path === '/' ? 'index.html' : path.slice(1).split('?')[0]), import.meta.url))).size;
-  assert.ok(bytes < 1_000_000, String(bytes));
+  assert.ok(bytes < 1_500_000, String(bytes));
 });

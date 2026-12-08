@@ -8,7 +8,7 @@ import { normalizeRoomCode } from '../online/connection-utils.js';
 import { SEASONS } from './course.js?v=33.21.3';
 const SEASON_NAMES = Object.freeze(Object.fromEntries(SEASONS.map((x) => [x.id, x.name])));
 import { Runner } from './physics.js?v=33.21.3';
-import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.21.3';
+import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.32.0';
 
 const doc = document, $ = (id) => doc.getElementById(id), body = doc.body;
 const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -159,11 +159,11 @@ class Run {
   event(e, t) {
     const r = this.runner;
     switch (e.type) {
-      case 'jump': SFX.jump(); break;
-      case 'land': if (e.hard) { SFX.land(); buzz(12); } break;
+      case 'jump': SFX.jump(); scene.kickDust(r.x, r.y, r.z, 8); scene.squash(.16, 'jump'); break;
+      case 'land': scene.kickDust(r.x, r.y, r.z, e.hard ? 16 : 7); scene.squash(e.hard ? .3 : .15); if (e.hard) { SFX.land(); buzz(12); scene.landRing(r.x, r.y, r.z); scene.jolt(.16); } break;
       case 'pad': SFX.pad(); scene.padKick(r.x, r.z); break;
       case 'bounce': SFX.bounce(); break;
-      case 'gem': SFX.gem(); scene.burst(r.x, r.y + 1, r.z, '#4fe3ff'); this.hud(); break;
+      case 'gem': SFX.gem(); scene.burst(r.x, r.y + 1, r.z, '#4fe3ff', 34); scene.burst(r.x, r.y + 1, r.z, '#ffffff', 12, { spread: 3, up: 4, life: .6, size: .3 }); this.hud(); $('twGemSlots')?.classList.remove('is-pop'); void $('twGemSlots')?.offsetWidth; $('twGemSlots')?.classList.add('is-pop'); break;
       case 'hit': SFX.hit(); buzz(30); break;
       case 'crack': SFX.crack(); break;
       case 'door': SFX.door(); break;

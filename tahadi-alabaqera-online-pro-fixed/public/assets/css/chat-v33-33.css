@@ -1,0 +1,64 @@
+/* لعبة العباقرة 33.33.0 — رسائل الأصدقاء و«الساحة» */
+.social-tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:6px}
+.social-tabs::-webkit-scrollbar{display:none}
+.social-tabs>button{flex:0 0 auto;white-space:nowrap}
+.ch-tab-badge:not(:empty){display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:4px;border-radius:9px;background:#ff3d71;color:#fff;font:800 11px/1 inherit}
+.ch-face{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;background:#2a1a55;box-shadow:0 0 0 2px #ffffff22}
+.ch-face img{width:100%;height:100%;object-fit:cover;display:block}
+.ch-inbox-head,.ch-lounge-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 10px}
+.ch-inbox-head{flex-direction:column;align-items:flex-start;gap:2px}
+.ch-inbox-head b,.ch-lounge-head b{font-size:17px;color:#fff}
+.ch-inbox-head span,.ch-lounge-head div>span{display:block;font-size:12.5px;color:#cbbdf3;line-height:1.5}
+.ch-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px;margin-bottom:8px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff0a;color:#fff;font:inherit;text-align:start;cursor:pointer}
+.ch-row:active{transform:scale(.99)}
+.ch-row.has-unread{border-color:#59f3ff66;background:#59f3ff12}
+.ch-row-mid{flex:1;min-width:0;display:grid;gap:2px}
+.ch-row-mid b{font-size:15px}
+.ch-row-mid span{font-size:13px;color:#cbbdf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-row.has-unread .ch-row-mid span{color:#fff;font-weight:700}
+.ch-row-side{display:grid;justify-items:end;gap:4px;font-size:11px;color:#a99ad8}
+.ch-badge{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3d71;color:#fff;font:800 11px/1 inherit;font-style:normal}
+html.ch-lock,html.ch-lock body{overflow:hidden}
+.ch-sheet{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0,#2b1764,#120a2c 70%);color:#fff;animation:chIn .22s ease both}
+@keyframes chIn{from{transform:translateY(16px);opacity:0}}
+.ch-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid #ffffff1a;background:#140b33e6;backdrop-filter:blur(10px)}
+.ch-back{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer}
+.ch-who{display:flex;align-items:center;gap:10px;min-width:0}
+.ch-who div{display:grid}
+.ch-who b{font-size:16px}
+.ch-who span{font-size:12px;color:#a99ad8;direction:ltr;text-align:end}
+.ch-list{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:14px 12px}
+.ch-hint{margin:auto;padding:18px;color:#cbbdf3;text-align:center;font-size:14px}
+.ch-msg{align-self:flex-start;max-width:80%;padding:8px 12px 6px;border-radius:18px 18px 18px 6px;background:#ffffff16;box-shadow:0 2px 8px #0003}
+.ch-msg.is-mine{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(180deg,#7b4dff,#5a2fd6)}
+.ch-msg p,.ch-lbody p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
+.ch-msg time,.ch-lbody time{display:block;margin-top:2px;font-size:10.5px;color:#ffffffa0;text-align:end}
+.is-new{animation:chPop .28s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes chPop{from{transform:scale(.9);opacity:0}}
+.ch-compose{display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid #ffffff1a;background:#140b33f0}
+.ch-compose textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:11px 14px;border:1px solid #ffffff26;border-radius:22px;background:#ffffff10;color:#fff;font:inherit;font-size:15px;line-height:1.4;outline:none}
+.ch-compose textarea:focus{border-color:#59f3ff88}
+.ch-send{height:44px;padding:0 18px;border:0;border-radius:22px;background:linear-gradient(180deg,#59f3ff,#1fb4d8);color:#062033;font:900 15px/1 inherit;cursor:pointer}
+.ch-send:disabled{opacity:.5}
+.social-list.is-lounge{padding:0}
+.ch-lounge{display:flex;flex-direction:column;height:min(70vh,620px);border:1px solid #ffffff18;border-radius:20px;overflow:hidden;background:#0f0826}
+.ch-lounge-head{padding:12px 14px;background:#1a0f3d;border-bottom:1px solid #ffffff14}
+.ch-online{flex:none;font-size:12px;font-weight:800;color:#a99ad8;white-space:nowrap}
+.ch-online.is-live{color:#5cf2a0}
+.ch-lmsg{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-radius:14px}
+.ch-lmsg .ch-face{width:34px;height:34px}
+.ch-lbody{flex:1;min-width:0}
+.ch-lbody b{display:flex;align-items:center;gap:6px;font-size:13px;color:#ffd978}
+.ch-lmsg.is-mine .ch-lbody b{color:#59f3ff}
+.ch-lmsg.is-owner{background:linear-gradient(90deg,#f6cf7114,transparent)}
+.ch-crown{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#f6cf7133;color:#ffe08a}
+.ch-lbody time{text-align:start}
+.ch-more{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:#a99ad8;font-size:18px;cursor:pointer}
+.ch-more:active{background:#ffffff14}
+.ch-menu{position:fixed;inset:0;z-index:2147483100;display:grid;align-items:end;background:#0009;animation:chIn .18s ease both}
+.ch-menu-card{display:grid;gap:8px;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:22px 22px 0 0;background:#1d1145;color:#fff}
+.ch-menu-card>b{font-size:16px}
+.ch-menu-card>span{font-size:12px;color:#a99ad8;direction:ltr;text-align:end;margin-top:-6px}
+.ch-menu-btn{height:48px;border:1px solid #ffffff1f;border-radius:14px;background:#ffffff0d;color:#fff;font:800 15px/1 inherit;cursor:pointer}
+.ch-menu-btn.is-warn{color:#ff9db5}
+@media (prefers-reduced-motion:reduce){.ch-sheet,.is-new,.ch-menu{animation:none}}

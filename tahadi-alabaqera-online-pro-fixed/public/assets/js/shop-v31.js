@@ -10,7 +10,7 @@ const CATS=[
  ['ludoset','أحجار لودو','👑','أحجارك في لودو: أربع قطع بتاج وجوهرة ونجمة وكرة، بلبس يميزك عن الباقين.'],
  ['frame','إطارات الصورة','🖼️','إطار حول صورتك في شريطك فوق، وفي ملفك، وفي بطاقتك داخل الألعاب.'],
  ['pawn','الأحجار','♟️','أحجار مجسّمة تتلوّن بلونك في الثعابين والسلالم، وتصير كرات زجاجية في الجاكارو.'],
- ['character','الشخصيات','🪖','شخصيات مجسّمة بخوذ وأقنعة تمشي بدل الأحجار في الثعابين والسلالم، وتكون صورتك على طاولة البلوت.'],
+ ['character','الشخصيات','🪖','شخصيات مجسّمة بخوذ وأقنعة تمشي بدل الأحجار في الثعابين والسلالم.'],
  ['dice','النرد','🎲','نرد ثلاثي الأبعاد يظهر في كل ألعاب النرد.'],
  ['table','الطاولات','🪵','طاولتك في البلوت: الإطار والسطح والزخرفة.'],
  ['jboard','لوحات الجاكارو','🎯','لوحة الجاكارو نفسها بممشاها وأرقامها، بلبس ثاني: ذهب، زمرد، رخام، كربون، قصر، مجلس.'],
@@ -198,7 +198,22 @@ async function operate(work,success){
 function buy(item,quotedPrice=cost(item)){
  const owned=profile().owned.includes(item.id);
  if(owned&&REACTION.has(item.type))return Promise.resolve();
+ // 33.31.0: a new item gets its moment: it opens big on the screen with light, sparks and a sound
+ if(!owned)return operate(()=>api().purchase(item.id,{expectedPrice:quotedPrice}),REACTION.has(item.type)?'أصبح «'+item.name+'» في حسابك. تجده في زر التفاعل داخل الغرف.':'تم تجهيز '+item.name+' داخل ألعابك.').then(()=>{if(profile().owned.includes(item.id))unbox(item);});
  return operate(()=>owned?api().equip(item.id):api().purchase(item.id,{expectedPrice:quotedPrice}),REACTION.has(item.type)?'أصبح «'+item.name+'» في حسابك. تجده في زر التفاعل داخل الغرف.':'تم تجهيز '+item.name+' داخل ألعابك.');
+}
+function unbox(item){
+ document.querySelector('.sx-unbox')?.remove();
+ const t=tier(item),veil=make('div','sx-unbox tier-'+t);veil.setAttribute('role','dialog');veil.setAttribute('aria-label','صار لك '+item.name);
+ const card=make('div','sx-unbox-card'),rays=make('i','sx-unbox-rays'),slot=make('div','sx-unbox-art');rays.setAttribute('aria-hidden','true');
+ try{mountCollectible(slot,item);}catch{}
+ const ok=make('button','sx-unbox-ok','يا سلام! 🎉');ok.type='button';
+ card.append(rays,make('span','sx-unbox-kicker','صار لك'),slot,make('b','sx-unbox-name',item.name),make('span','sx-unbox-tier',TIER[t]+' · '+(TYPE_LABEL[item.type]||'')),ok);
+ veil.append(card);document.body.append(veil);
+ const close=()=>{veil.classList.add('is-out');setTimeout(()=>veil.remove(),260);};
+ ok.onclick=close;veil.onclick=e=>{if(e.target===veil)close();};setTimeout(()=>ok.focus(),50);
+ try{window.BS_CELEBRATE?.fireworks?.(veil,{count:t==='legendary'||t==='exclusive'?5:3});}catch{}
+ try{window.BS_AUDIO?.play?.(t==='legendary'||t==='exclusive'?'win':'reward',{volume:.55});window.BS_AUDIO?.vibrate?.([18,40,18]);}catch{}
 }
 function addToBag(item){if(bag.includes(item.id))return openBag();if(bag.length>=12)return message('السلة تستوعب 12 قطعة في العملية الواحدة.',true);bag.push(item.id);checkout=null;saveLists();message('أضفنا '+item.name+' إلى السلة.');render();}
 function heart(){const svg=svgNode('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});svg.append(svgNode('path',{d:'M20 5c-2-3-6-2-8 1C10 3 6 2 4 5c-4 5 2 10 8 14 6-4 12-9 8-14Z'}));return svg;}

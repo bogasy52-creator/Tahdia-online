@@ -16,7 +16,9 @@ const { L, W, R } = POOL;
 const RAIL = 9, CUSHION = 4;
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 33.30.0: the shot is the game: balls always roll, even with Reduce Motion on (it used to jump straight to the end).
+// Only the test bench asks for instant shots, by name.
+const reduced = () => window.BS_POOL_INSTANT === true;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const BALL = { 1: '#f4c21b', 2: '#1e4fd6', 3: '#d9262d', 4: '#5b2a8e', 5: '#f2791a', 6: '#13884a', 7: '#7d1f24', 8: '#141414' };
 const colorOf = (n) => BALL[n > 8 ? n - 8 : n] || '#f7f4ec';
@@ -177,8 +179,27 @@ class TableView {
       const hole = g.createRadialGradient(x, y, 0, x, y, r);
       hole.addColorStop(0, '#010303'); hole.addColorStop(0.75, '#070b0c'); hole.addColorStop(1, '#242a28');
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = hole; g.fill();
+      // 33.30.0: a bright brass lip round every hole, so its edge reads at a glance
+      g.beginPath(); g.arc(x, y, r + .15, 0, Math.PI * 2); g.lineWidth = .7; g.strokeStyle = '#e6c27a'; g.stroke();
+      g.beginPath(); g.arc(x, y, r - .45, 0, Math.PI * 2); g.lineWidth = .35; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
     }
-    void J;
+    // 33.30.0: the jaws (the cushion faces that lead into each pocket) and the mouth on the cloth, drawn plainly:
+    // the cream edges show exactly where a ball can go in and where it hits the jaw
+    {
+      const j = J, jaws = [[CM, 0, CM - j, -j], [0, CM, -j, CM - j], [L - CM, 0, L - CM + j, -j], [L, CM, L + j, CM - j],
+        [CM, W, CM - j, W + j], [0, W - CM, -j, W - CM + j], [L - CM, W, L - CM + j, W + j], [L, W - CM, L + j, W - CM + j],
+        [mid - SM, 0, mid - SM + SJx, -SJy], [mid + SM, 0, mid + SM - SJx, -SJy], [mid - SM, W, mid - SM + SJx, W + SJy], [mid + SM, W, mid + SM - SJx, W + SJy]];
+      g.lineCap = 'round';
+      for (const [ax, ay, bx, by] of jaws) {
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = 1.1; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = .55; g.strokeStyle = '#f6e3b4'; g.stroke();
+        g.beginPath(); g.arc(ax, ay, .55, 0, Math.PI * 2); g.fillStyle = '#fff4d6'; g.fill();
+      }
+      const mouths = [[CM, 0, 0, CM], [L - CM, 0, L, CM], [CM, W, 0, W - CM], [L - CM, W, L, W - CM], [mid - SM, 0, mid + SM, 0], [mid - SM, W, mid + SM, W]];
+      g.setLineDash([.9, .8]);
+      for (const [ax, ay, bx, by] of mouths) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = .3; g.strokeStyle = 'rgba(255,244,214,.55)'; g.stroke(); }
+      g.setLineDash([]); g.lineCap = 'butt';
+    }
     // brass sights on the rails
     const sight = (x, y) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = '#d7d5c6'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 1 * this.dpr; g.fillRect(-.70,-.70,1.4,1.4);g.lineWidth=.1;g.strokeStyle='#f5eee0';g.strokeRect(-.70,-.70,1.4,1.4);g.restore(); };
     const rm = CUSHION + (RAIL - CUSHION) / 2;
@@ -316,6 +337,14 @@ class TableView {
       if (ghostOnly) return;
       const [ox, oy] = gd.objectDir, [bx, by] = gd.ball, len = 14 + gd.cut * 62;
       line(bx, by, bx + ox * len, by + oy * len, 0.9);
+      // 33.30.0: the pocket this ball is heading for lights up: green if it goes in clean, amber if it is on the jaw
+      const aimP = this.pocketFor(bx, by, ox, oy, gd.n);
+      if (aimP) {
+        const p = POCKETS[aimP.i], pulse = .5 + .5 * Math.sin(performance.now() / 180), col = aimP.clean ? '120,255,170' : '255,200,90';
+        line(bx + ox * len, by + oy * len, bx + ox * aimP.t, by + oy * aimP.t, 0.35, [this.px(3), this.px(5)]);
+        g.beginPath(); g.arc(p.x, p.y, p.r + 1.2 + pulse * .8, 0, Math.PI * 2); g.strokeStyle = `rgba(${col},${.55 + .4 * pulse})`; g.lineWidth = this.px(2.6); g.stroke();
+        g.beginPath(); g.arc(p.x, p.y, p.r * .55, 0, Math.PI * 2); g.fillStyle = `rgba(${col},.18)`; g.fill();
+      }
       const [tx, ty] = gd.cueDir, tl = 8 + (1 - gd.cut) * 34;
       if (tx || ty) line(gx, gy, gx + tx * tl, gy + ty * tl, 0.45, [this.px(4), this.px(4)]);
     } else {
@@ -324,6 +353,24 @@ class TableView {
       g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = lw; g.stroke();
       if (!ghostOnly) line(x, y, x + gd.bounce[0] * 16, y + gd.bounce[1] * 16, 0.35, [this.px(4), this.px(4)]);
     }
+  }
+
+  // where a ball rolling from (bx,by) along (ox,oy) ends: a pocket it reaches with nothing in the way, or null
+  pocketFor(bx, by, ox, oy, skip) {
+    let best = null;
+    POCKETS.forEach((p, i) => {
+      const t = (p.x - bx) * ox + (p.y - by) * oy; if (t <= 0) return;
+      const off = Math.abs((p.x - bx) * oy - (p.y - by) * ox);
+      if (off > p.r + 1.5) return;
+      if (!best || t < best.t) best = { i, t, clean: off <= p.r - R * .6 };
+    });
+    if (!best) return null;
+    for (let n = 1; n < 16; n++) {
+      const b = this.balls[n]; if (!b || n === skip) continue;
+      const t = (b[0] - bx) * ox + (b[1] - by) * oy; if (t <= 0 || t >= best.t) continue;
+      if (Math.abs((b[0] - bx) * oy - (b[1] - by) * ox) < 2 * R) return null;
+    }
+    return best;
   }
 
   drawPlacing({ at, ok }) {
@@ -387,12 +434,28 @@ const myTurn = () => humanTurn() && !replay.active && !ctl.busy && !ctl.anim && 
 const cuePos = () => (ctl.state?.inHand && ctl.place ? ctl.place : ctl.state?.balls?.[0] || null);
 
 function invalidate() { dirty = true; if (!loopOn) { loopOn = true; requestAnimationFrame(loop); } }
+// 33.30.0: the other player's cue glides to each new aim instead of jumping a few times a second
+let remoteAt = 0;
+function stepRemote(now) {
+  const r = ctl.remote, t = ctl.remoteTarget; if (!r || !t) { remoteAt = now; return false; }
+  const dt = Math.min(64, now - (remoteAt || now)); remoteAt = now;
+  const k = 1 - Math.exp(-dt / 75);
+  let a = Math.atan2(r.dir[1], r.dir[0]); const b = Math.atan2(t.dir[1], t.dir[0]);
+  let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  a += d * k; r.dir = [Math.cos(a), Math.sin(a)];
+  r.power += ((t.power || 0) - (r.power || 0)) * k;
+  if (t.cue && r.cue) r.cue = [r.cue[0] + (t.cue[0] - r.cue[0]) * k, r.cue[1] + (t.cue[1] - r.cue[1]) * k]; else r.cue = t.cue;
+  const moving = Math.abs(d) > 0.0008 || Math.abs((t.power || 0) - (r.power || 0)) > 0.004 || (t.cue && r.cue && Math.hypot(t.cue[0] - r.cue[0], t.cue[1] - r.cue[1]) > 0.05);
+  if (!moving) { r.dir = t.dir.slice(); r.power = t.power || 0; r.cue = t.cue; }
+  return moving;
+}
 function loop(now) {
-  const animating = stepAnimation(now);
+  const animating = stepAnimation(now), remoteMoving = stepRemote(now);
+  if (remoteMoving) dirty = true;
   const placing = ctl.state?.inHand && myTurn() && ctl.place;
   if (dirty || animating || placing || view.sinking.length || view.flash.length) { dirty = false; render(); }
   if(now-clockAt>100){clockAt=now;updateClock();}
-  if (animating || placing || view.sinking.length || view.flash.length || ctl.display?.moving) requestAnimationFrame(loop);
+  if (animating || remoteMoving || placing || view.sinking.length || view.flash.length || ctl.display?.moving) requestAnimationFrame(loop);
   else {loopOn = false;if(ctl.mode==='online'&&room?.turnDeadline&&!document.hidden){clearTimeout(clockTimer);clockTimer=setTimeout(()=>invalidate(),100);}}
 }
 
@@ -633,7 +696,7 @@ function shareAim() {
   if (ctl.mode !== 'online' || !myTurn()) return;
   const send = () => { aimSent = Date.now(); table?.send('pool_aim', { dir: ctl.aim.dir.map((v) => Math.round(v * 1000) / 1000), power: Math.round(ctl.power * 100) / 100, cue: ctl.state?.inHand && ctl.place ? ctl.place.map((v) => Math.round(v * 10) / 10) : null }); };
   clearTimeout(aimTimer);
-  const gap = Date.now() - aimSent; if (gap > 260) send(); else aimTimer = setTimeout(send, 260 - gap);
+  const gap = Date.now() - aimSent; if (gap > 110) send(); else aimTimer = setTimeout(send, 110 - gap); // 33.30.0: ~9 a second (was 4)
 }
 async function shoot(power) {
   if (!myTurn() || power < 0.02) { setPower(0); invalidate(); return; }
@@ -945,7 +1008,9 @@ async function apply(next, { animate,signal }={}) {
 }
 window.addEventListener('bs-pool-aim', (ev) => {
   const d = ev.detail, s = ctl.state; if (ctl.mode !== 'online' || !s || d.seat !== s.turn || d.seat === ctl.me || ctl.anim) return;
-  ctl.remote = { dir: d.dir, power: d.power, cue: d.cue }; invalidate();
+  const at = { dir: d.dir, power: d.power || 0, cue: d.cue };
+  ctl.remoteTarget = at; if (!ctl.remote) ctl.remote = { dir: at.dir.slice(), power: at.power, cue: at.cue && at.cue.slice() };
+  invalidate();
 });
 const entryUI=createPoolEntryUI({doc:document,root:window,getClient:()=>table?.client,getRoom:()=>table?.room});
 window.addEventListener('bs-board-room',ev=>entryUI.frame(ev.detail?.state));

@@ -1,5 +1,7 @@
 import {OWNER_USERNAME,isOwner} from './account-policy.js';
 import {PRESENCE_OBJECT} from '../presence/presence-registry.js';
+import { cleanChat, DM_MAX } from './chat-policy.js';
+import { LOUNGE_OBJECT } from './lounge.js';
 import {
   cleanDisplayName,
   normalizeGame,
@@ -366,6 +368,7 @@ export async function handleSocialRequest(request, env, options = {}) {
       secret: auth.secret,
       allowInvites: body.allowInvites,
       showOnline: body.showOnline,
+      allowMessages: body.allowMessages,
     });
     return json(result.data, result.response.status);
   }
@@ -408,12 +411,70 @@ export async function handleSocialRequest(request, env, options = {}) {
     return json(result.data, result.response.status);
   }
 
+  // 33.33.0: messages between friends. The sender is always the signed-in account; the receiver decides
+  // (friends only, not blocked, messages not switched off) before the sender keeps its own copy.
+  if (request.method === "POST" && url.pathname === "/api/social/dm/send") {
+    const { response, auth } = await requireAuth(request, env);
+    if (response) return response;
+    const body = await request.json().catch(() => ({}));
+    const to = normalizeUsername(body?.username);
+    if (!validUsername(to) || to === auth.username) return json({ ok: false, error: "اختر صديق" }, 400);
+    const clean = cleanChat(body?.text, DM_MAX);
+    if (!clean.ok) return json({ ok: false, error: clean.error }, 400);
+    const targetStub = stubFor(env, to);
+    if (!targetStub) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const rate = await call(auth.stub, "/dm/rate", {});
+    if (!rate.response.ok) return json(rate.data, rate.response.status);
+    const message = { id: crypto.randomUUID(), at: Date.now(), text: clean.text };
+    const delivered = await call(targetStub, "/dm/incoming", { ...message, from: auth.username, displayName: cleanDisplayName(auth.profile.displayName) });
+    if (!delivered.response.ok) return json(delivered.data, delivered.response.status);
+    const peer = await publicProfile(env, to);
+    const kept = await call(auth.stub, "/dm/outgoing", { ...message, to, displayName: cleanDisplayName(peer?.displayName || to) });
+    return json(kept.data, kept.response.status);
+  }
+  if (request.method === "GET" && url.pathname === "/api/social/dm/list") {
+    const { response, auth } = await requireAuth(request, env);
+    if (response) return response;
+    const result = await call(auth.stub, "/dm/list", {});
+    return json(result.data, result.response.status);
+  }
+  if (request.method === "GET" && url.pathname === "/api/social/dm/thread") {
+    const { response, auth } = await requireAuth(request, env);
+    if (response) return response;
+    const result = await call(auth.stub, "/dm/thread", { username: url.searchParams.get("username") });
+    return json(result.data, result.response.status);
+  }
+
   if (request.method === "POST" && url.pathname === "/api/social/notifications/read") {
     const { response, auth } = await requireAuth(request, env);
     if (response) return response;
     const body = await request.json().catch(() => ({}));
     const result = await call(auth.stub, "/notifications/read", { ids: body.ids });
     return json(result.data, result.response.status);
+  }
+
+  // 33.33.0: «الساحة», the public room. Accounts only; the room is told who you are, you never tell it.
+  if (url.pathname === "/api/social/lounge/ws" || url.pathname === "/api/social/lounge/recent") {
+    const lounge = env.BOARD_ROOMS?.get(env.BOARD_ROOMS.idFromName(LOUNGE_OBJECT));
+    if (!lounge) return json({ ok: false, error: "الساحة غير متاحة الحين" }, 503);
+    if (url.pathname === "/api/social/lounge/recent") {
+      const { response } = await requireAuth(request, env);
+      if (response) return response;
+      return lounge.fetch(new Request("https://lounge.internal/recent"));
+    }
+    if (request.headers.get("Upgrade") !== "websocket") return json({ ok: false, error: "WebSocket required" }, 426);
+    const protocols = String(request.headers.get("Sec-WebSocket-Protocol") || "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (!protocols.includes("busraj-lounge-v1")) return json({ ok: false, error: "WebSocket protocol required" }, 426);
+    const token = protocols.find((x) => x.startsWith("st."))?.slice(3) || "";
+    const auth = await authenticate(new Request(request.url, { headers: { authorization: "Bearer " + token } }), env);
+    if (!auth) return json({ ok: false, error: "unauthorized" }, 401);
+    const headers = new Headers(request.headers);
+    headers.set("Sec-WebSocket-Protocol", "busraj-lounge-v1");
+    headers.set("x-lounge-user", auth.username);
+    headers.set("x-lounge-name", cleanDisplayName(auth.profile?.displayName || auth.username));
+    headers.set("x-lounge-photo", JSON.stringify(auth.profile?.photo || null));
+    headers.set("x-lounge-owner", auth.profile?.role === "owner" ? "1" : "0");
+    return lounge.fetch(new Request("https://lounge.internal/ws", { method: "GET", headers }));
   }
 
   if (request.method === "GET" && url.pathname === "/api/social/ws") {

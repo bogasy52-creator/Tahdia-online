@@ -32,6 +32,7 @@ import { validTalk } from "../public/assets/js/engines/baloot-talk.js";
 import { handleSocialRequest, authenticate, getSocialStub } from "./social/social-api.js";
 import { createQuickArenaClass } from "./quick/arena.js";
 import { createSocialUserClass } from "./social/social-user.js";
+import { Lounge } from "./social/lounge.js";
 import { generateSafeQuestions } from "./ai-questions.js";
 import {createRelay,relayView,answerRelay,relayResults,relayReveal} from '../public/assets/js/engines/quiz-relay-v28.js';
 import { SerpentRoom } from './serpent/serpent-room.js';
@@ -50,7 +51,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.29.0';
+const RELEASE='33.33.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -2182,6 +2183,7 @@ export class BoardRoom extends DurableObject {
     const url = new URL(request.url);
     if (url.hostname === "billing.internal") {this.billing ??= new BillingRegistry(this.ctx,this.env);return this.ctx.blockConcurrencyWhile(()=>this.billing.fetch(request));}
     if (url.hostname === "social.internal") return (await this.socialDelegate()).fetch(request);
+    if (url.hostname === "lounge.internal") { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.fetch(request); }
     if (url.hostname === "leaderboard.internal") { this.leaderboard ??= new LeaderboardStore(this.ctx); return this.leaderboard.fetch(request); }
     if (url.hostname === "presence.internal") { this.presence ??= new PresenceRegistry(this.ctx); return this.presence.fetch(request); }
     if (url.hostname === "quizai.internal") { this.quizBank ??= new QuizImageBank(this.ctx, this.env); return this.quizBank.fetch(request); }
@@ -2329,7 +2331,7 @@ export class BoardRoom extends DurableObject {
   // other player only (no storage, no version), a few times a second at most.
   relayAim(player,msg){
     const r=this.room;if(r?.game!=='billiards'||r.status!=='playing'||!r.state||r.order[r.state.turn]!==player.id)return;
-    const now=Date.now();if(now-(player.aimAt||0)<180)return;player.aimAt=now;
+    const now=Date.now();if(now-(player.aimAt||0)<80)return;player.aimAt=now; // 33.30.0: smoother cue for the opponent
     const num=(v,lo,hi)=>{const n=Number(v);return Number.isFinite(n)?Math.max(lo,Math.min(hi,Math.round(n*1000)/1000)):null};
     const dx=num(msg.dir?.[0],-1,1),dy=num(msg.dir?.[1],-1,1);if(dx===null||dy===null)return;
     const cue=Array.isArray(msg.cue)?[num(msg.cue[0],0,254),num(msg.cue[1],0,127)]:null;
@@ -2360,6 +2362,7 @@ export class BoardRoom extends DurableObject {
 
   async webSocketMessage(ws, raw) {
     try {
+      if (ws.deserializeAttachment()?.lounge) { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.webSocketMessage(ws, raw); }
       if (ws.deserializeAttachment()?.username) return (await this.socialDelegate()).webSocketMessage(ws, raw);
     } catch {}
     if (!this.room) return;
@@ -2522,6 +2525,7 @@ export class BoardRoom extends DurableObject {
 
   async webSocketClose(ws, code = 1000, reason = "closed") {
     try {
+      if (ws.deserializeAttachment()?.lounge) { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.webSocketClose(ws, code, reason); }
       if (ws.deserializeAttachment()?.username) return (await this.socialDelegate()).webSocketClose(ws, code, reason);
     } catch {}
     // Complete a peer-initiated close promptly, including runtimes which do
@@ -2546,6 +2550,7 @@ export class BoardRoom extends DurableObject {
   }
   async webSocketError(ws) {
     try {
+      if (ws.deserializeAttachment()?.lounge) { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.webSocketError(ws); }
       if (ws.deserializeAttachment()?.username) return (await this.socialDelegate()).webSocketError(ws);
     } catch {}
     await this.webSocketClose(ws);
