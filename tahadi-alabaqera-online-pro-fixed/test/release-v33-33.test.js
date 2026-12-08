@@ -33,7 +33,7 @@ test('legend frames keep their styles to themselves (one frame no longer moves a
 test('chat: friends page tabs, the 💬 button, the messages setting, the scripts and styles', () => {
   const html = read('public/social.html');
   assert.match(html, /data-tab="messages">💬 الرسائل <span id="dmUnread"/);
-  assert.match(html, /data-tab="lounge">🏟️ الساحة<\/button>/);
+  assert.match(html, /data-lounge-open>🏟️ الساحة<\/button>/);
   assert.match(html, /button\('💬','cyan',\(\)=>window\.BS_CHAT\?\.open\(f\.username,f\.displayName\)\)/);
   assert.match(html, /allowMessages:msel\.value/);
   assert.match(html, /<script src="\/assets\/js\/chat-v33-33\.js\?v=/);
@@ -54,4 +54,21 @@ test('chat: the server routes, the lounge object and its socket routing', () => 
   assert.equal((index.match(/ws\.deserializeAttachment\(\)\?\.lounge/g) || []).length, 3, 'message, close and error are routed to the lounge');
   const user = read('src/social/social-user.js');
   for (const r of ['/dm/rate', '/dm/incoming', '/dm/outgoing', '/dm/thread', '/dm/list']) assert.ok(user.includes(`"${r}"`), r);
+});
+
+test('33.33.1: «الساحة» is outside the friends page: home card, bottom bar, full screen anywhere', () => {
+  const client = read('public/assets/js/social-client.js'), chat = read('public/assets/js/chat-v33-33.js');
+  assert.match(client, /function loadChat\(\)/);
+  assert.match(client, /openLounge, loungeRecent,/);
+  assert.match(client, /closest\?\.\('\[data-lounge-open\]'\)/, 'one handler for every lounge button');
+  assert.match(chat, /function openLounge\(\)/);
+  assert.match(chat, /if \(location\.hash === '#lounge'\) \{ openLounge\(\); return; \}/, 'the link works signed out too (it shows the sign-in gate)');
+  const premium = read('public/assets/js/tahdia-premium-v25.js');
+  assert.match(premium, /\['lounge','الساحة','\/social#lounge','lounge'\]/);
+  assert.match(premium, /if\(key==='lounge'\)a\.dataset\.loungeOpen='';/);
+  const home = read('public/assets/js/palace-lobby-v33-11-6.js');
+  assert.match(home, /card\.className='palace-lounge';card\.dataset\.loungeOpen='';/);
+  assert.match(home, /window\.BS_SOCIAL\.loungeRecent\?\.\(\)/);
+  assert.match(read('public/social.html'), /<button type="button" data-lounge-open>🏟️ الساحة<\/button>/);
+  assert.match(read('public/assets/css/chat-v33-33.css'), /\.ch-sheet \.ch-lounge\{flex:1;/);
 });

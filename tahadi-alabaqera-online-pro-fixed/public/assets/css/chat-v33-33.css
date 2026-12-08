@@ -62,3 +62,12 @@ html.ch-lock,html.ch-lock body{overflow:hidden}
 .ch-menu-btn{height:48px;border:1px solid #ffffff1f;border-radius:14px;background:#ffffff0d;color:#fff;font:800 15px/1 inherit;cursor:pointer}
 .ch-menu-btn.is-warn{color:#ff9db5}
 @media (prefers-reduced-motion:reduce){.ch-sheet,.is-new,.ch-menu{animation:none}}
+/* 33.33.1: the lounge on its own full screen */
+.ch-lounge-host{flex:1;min-height:0;display:flex;flex-direction:column}
+.ch-sheet .ch-lounge{flex:1;min-height:0;height:auto;border:0;border-radius:0;background:transparent}
+.ch-sheet .ch-lounge-head{background:#ffffff08}
+.ch-sheet .ch-lounge-head b{display:none}
+.ch-gate{margin:auto;display:grid;justify-items:center;gap:12px;padding:24px;text-align:center;max-width:320px}
+.ch-gate b{font-size:54px}
+.ch-gate p{margin:0;color:#e2d8ff;line-height:1.7}
+.ch-gate .ch-send{display:grid;place-items:center;text-decoration:none;padding:0 26px}

@@ -162,6 +162,27 @@
     act('إلغاء', () => {});
     veil.append(card); veil.onclick = (e) => { if (e.target === veil) veil.remove(); }; document.body.append(veil);
   }
+  // 33.33.1: the lounge on its own full screen, from the home card, the bottom bar or a link
+  function openLounge() {
+    close(); document.querySelector('.ch-sheet.is-lounge')?.remove();
+    const sheet = el('div', 'ch-sheet is-lounge'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'الساحة');
+    const top = el('header', 'ch-top'), back = el('button', 'ch-back', '→'), title = el('div', 'ch-who');
+    back.type = 'button'; back.setAttribute('aria-label', 'رجوع'); back.onclick = () => closeLounge();
+    const t = el('div'); t.append(el('b', null, '🏟️ الساحة'), el('span', null, 'سوالف مع كل اللاعبين')); title.append(t); top.append(back, title);
+    const body = el('div', 'ch-lounge-host'); sheet.append(top, body); document.body.append(sheet); document.documentElement.classList.add('ch-lock');
+    if (!S()?.isLoggedIn?.()) {
+      const gate = el('div', 'ch-gate'), go = el('a', 'ch-send', 'سجّل دخولك'); go.href = '/social?next=' + encodeURIComponent(location.pathname + location.search);
+      gate.append(el('b', null, '🏟️'), el('p', null, 'الساحة للاعبين المسجّلين. سجّل دخولك أو سوّ حساب بثواني، وتعال سولف مع الكل.'), go); body.append(gate);
+    } else renderLounge(body);
+    try { history.pushState({ bsLounge: 1 }, ''); window.addEventListener('popstate', onLoungePop); } catch {}
+  }
+  function onLoungePop() { closeLounge(true); }
+  function closeLounge(fromHistory) {
+    const sheet = document.querySelector('.ch-sheet.is-lounge'); if (!sheet) return;
+    leave(); sheet.remove(); if (!document.querySelector('.ch-sheet')) document.documentElement.classList.remove('ch-lock');
+    window.removeEventListener('popstate', onLoungePop);
+    if (!fromHistory && history.state?.bsLounge) history.back();
+  }
   function leave() {
     if (!lounge) return;
     const st = lounge; lounge = null; st.closed = true; clearTimeout(st.timer); clearInterval(st.beat);
@@ -169,14 +190,15 @@
   }
   addEventListener('pagehide', leave);
 
-  window.BS_CHAT = Object.freeze({ renderInbox, renderLounge, open, close, leave, isOpen: (peer) => openPeer === peer });
+  window.BS_CHAT = Object.freeze({ renderInbox, renderLounge, openLounge, closeLounge, open, close, leave, isOpen: (peer) => openPeer === peer });
 
   // links from other pages: /social?chat=username opens that conversation, /social#lounge opens the lounge
   const deepLink = () => {
+    if (location.hash === '#lounge') { openLounge(); return; }
     if (!S()?.isLoggedIn?.()) return;
     const peer = new URLSearchParams(location.search).get('chat');
     if (peer && /^[a-z0-9_]{3,20}$/i.test(peer)) open(peer.toLowerCase(), '');
-    else if (location.hash === '#lounge') document.querySelector('[data-tab="lounge"]')?.click();
+    else if (location.hash === '#lounge') openLounge();
     else if (location.hash === '#messages') document.querySelector('[data-tab="messages"]')?.click();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(deepLink, 400)); else setTimeout(deepLink, 400);

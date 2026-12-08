@@ -33,5 +33,20 @@
  }
  for(const event of ['bs-career-change','bs-social-change','bs-social-ready','bs-photo-change','bs-social-session'])window.addEventListener(event,paint);
  paint();setTimeout(paint,900);
+ // 33.33.1: «الساحة» on the home screen: who is there and what they are saying; a tap opens it full screen
+ try{(function lounge(){
+  const games=document.getElementById?.('games');if(!games||document.querySelector('.palace-lounge'))return;
+  const css=document.createElement('style');css.textContent='.palace-lounge{display:flex;align-items:center;gap:12px;margin:6px 14px 18px;padding:12px 14px;border-radius:22px;border:1px solid #59f3ff44;background:linear-gradient(120deg,#1d3a8a,#4a1d9a 55%,#7a1f8a);box-shadow:0 10px 30px #0006,inset 0 1px 0 #ffffff26;color:#fff;cursor:pointer;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}.palace-lounge::after{content:"";position:absolute;inset:-60% -30%;background:radial-gradient(circle at 20% 50%,#59f3ff33,transparent 45%);animation:plGlow 6s ease-in-out infinite alternate;pointer-events:none}@keyframes plGlow{to{transform:translateX(30%)}}.palace-lounge:active{transform:scale(.985)}.pl-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#ffffff1f;font-size:28px}.pl-copy{flex:1;min-width:0;display:grid;gap:3px}.pl-copy b{font-size:17px}.pl-line{font-size:13px;color:#e2d8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}.pl-side{flex:none;display:grid;justify-items:center;gap:6px}.pl-online{font-size:12px;font-weight:800;color:#5cf2a0;white-space:nowrap}.pl-online:empty{display:none}.pl-go{padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f0b81c);color:#2b1a00;font-weight:900;font-size:13px}@media (prefers-reduced-motion:reduce){.palace-lounge::after{animation:none}}';document.head.append(css);
+  const card=document.createElement('section');card.className='palace-lounge';card.dataset.loungeOpen='';card.setAttribute('role','button');card.tabIndex=0;card.setAttribute('aria-label','افتح الساحة');
+  const icon=document.createElement('span');icon.className='pl-icon';icon.textContent='🏟️';
+  const copy=document.createElement('div');copy.className='pl-copy';const title=document.createElement('b');title.textContent='الساحة';const line=document.createElement('span');line.className='pl-line';line.textContent='سوالف مع كل اللاعبين، برا الألعاب';copy.append(title,line);
+  const side=document.createElement('div');side.className='pl-side';const online=document.createElement('span');online.className='pl-online';const go=document.createElement('span');go.className='pl-go';go.textContent='ادخل';side.append(online,go);
+  card.append(icon,copy,side);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}});
+  games.before(card);
+  let lines=[],k=0,timer=0;
+  const rotate=()=>{if(!lines.length)return;line.style.opacity='0';setTimeout(()=>{line.textContent=lines[k++%lines.length];line.style.opacity='1';},300);};
+  const load=()=>{if(!window.BS_SOCIAL?.isLoggedIn?.()||document.hidden)return;window.BS_SOCIAL.loungeRecent?.().then(d=>{online.textContent=d.online?'● '+d.online+' متواجد':'';lines=(d.messages||[]).map(m=>(m.n||m.u)+': '+m.t);k=0;rotate();clearInterval(timer);if(lines.length>1)timer=setInterval(rotate,4500);}).catch(()=>{});};
+  load();setInterval(load,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+ })();}catch{}
  document.querySelectorAll('.palace-game,.palace-shortcut,.palace-minis a').forEach(link=>link.addEventListener('pointerdown',()=>window.BS_AUDIO?.unlock?.(),{passive:true}));
 })();

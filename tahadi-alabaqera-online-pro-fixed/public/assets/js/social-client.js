@@ -1,5 +1,6 @@
 (() => {
   const STORAGE_KEY = 'bs_social_session';
+  const CHAT_V = '33.33.1';
   const PROFILE_KEY = 'bs_social_profile';
   const SEEN_INVITES_KEY = 'bs_seen_invites_v25_2';
   const INBOX_INTERVAL_MS = 30000;
@@ -358,6 +359,15 @@
   }
   async function dmSend(username, text) { return api('/api/social/dm/send', { method: 'POST', body: JSON.stringify({ username, text }) }); }
   async function dmList() { return api('/api/social/dm/list'); }
+  // 33.33.1: «الساحة» opens full screen on any page: the chat script and its styles load the first time
+  let chatLoad = null;
+  function loadChat() {
+    if (window.BS_CHAT?.openLounge) return Promise.resolve(window.BS_CHAT);
+    if (!document.querySelector('link[data-chat-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/chat-v33-33.css?v=' + CHAT_V; l.dataset.chatCss = ''; document.head.append(l); }
+    return chatLoad ??= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = '/assets/js/chat-v33-33.js?v=' + CHAT_V; s.onload = () => resolve(window.BS_CHAT); s.onerror = () => { chatLoad = null; reject(new Error('تعذر فتح الساحة، تأكد من الاتصال')); }; document.head.append(s); });
+  }
+  async function openLounge() { try { (await loadChat())?.openLounge(); } catch (e) { toast(e.message); } }
+  async function loungeRecent() { return api('/api/social/lounge/recent'); }
   async function dmThread(username) { return api('/api/social/dm/thread?username=' + encodeURIComponent(username)); }
 
   function clearSocketTimers(){clearInterval(state.heartbeat);clearTimeout(state.welcomeTimer);state.heartbeat=null;state.welcomeTimer=null;}
@@ -530,9 +540,11 @@
     settings, invite, readNotifications, connectRealtime, closeRealtime, openInvitePicker,
     invites: () => openInvites(), isLoggedIn: () => Boolean(token()), profile: () => (token() ? cachedProfile() : null), events,
     accountName: () => accountName(), gameLabel, bindInviteLink, setPhoto, reportPhoto, moderation,
-    dmSend, dmList, dmThread, sessionToken: () => token() || '',
+    dmSend, dmList, dmThread, sessionToken: () => token() || '', openLounge, loungeRecent,
   };
   window.BS_SOCIAL = apiPublic;
+  // any [data-lounge-open] (the bottom bar, the home card, the friends page) opens «الساحة» right where you are
+  document.addEventListener('click', (e) => { const t = e.target.closest?.('[data-lounge-open]'); if (!t) return; e.preventDefault(); openLounge(); });
   decorate();
   // pages fill their name fields while they load; lock them again after that
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { decorate(); renderInbox(); });
