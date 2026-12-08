@@ -88,6 +88,57 @@ body.release-v26.jw-studio #gameMenu .gm33-join input{background:#0d1e2f!importa
 /* assets/css/tournament.css */
 .tournament-page{background:radial-gradient(ellipse at 85% 0,#2b342e 0,transparent 45%),#0b121c;color:#eef0eb;font-family:Tajawal,Arial,sans-serif}.cup-shell{max-width:1160px;margin:auto;padding:20px 18px 70px}.cup-hero{padding:45px 0 20px;max-width:650px}.cup-hero>span{color:#d8bd85;font-size:13px}.cup-hero h1{font-size:clamp(35px,6vw,58px);line-height:1.25;margin:15px 0;color:#f2e3c3}.cup-hero p,.cup-note{color:#aabac7;line-height:1.9}.cup-entry{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}.cup-form{padding:24px;border:1px solid #a5b8be33;background:#13202acc;border-radius:22px}.cup-form label{display:grid;gap:8px;margin:18px 0}.cup-form input,.cup-form select{width:100%;min-height:50px;padding:10px 14px;font:inherit;background:#0b1520;border:1px solid #506472;border-radius:12px;color:#e7eced}.cup-form p{font-size:13px;line-height:1.9;color:#a6bac8}#cupMessage{min-height:26px;color:#dfc591;line-height:1.8}.cup-room-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px;border:1px solid #c6ab7044;border-radius:20px;background:#14212b}.cup-room-head h2{margin:10px 0}.cup-room-head p{color:#b8c8d5}.cup-room-head b{letter-spacing:.13em;color:#ecd6a4}.cup-room-actions{display:flex;gap:9px;flex-wrap:wrap;max-width:340px}.cup-players{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.cup-player{padding:9px 13px;background:#1a2b36;border-radius:99px;color:#c5d3d8;font-size:13px}.cup-bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:center;margin:30px 0}.cup-round{display:grid;gap:14px}.cup-round h3{font-size:15px;color:#d8bd85;margin:0 0 3px}.cup-match{border:1px solid #566c773f;border-radius:15px;padding:14px;background:linear-gradient(135deg,#182a35,#101b25);box-shadow:0 10px 30px #0002}.cup-seat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 3px;border-bottom:1px solid #ffffff0e;font-size:14px}.cup-seat small{font-size:10px;color:#a4b5c0}.cup-seat.is-winner{color:#f1d89b}.cup-match .bs-btn{width:100%;margin-top:12px;text-align:center}.cup-match-status{display:block;color:#94aab5;font-size:11px;padding-top:10px}.cup-match.is-finished{border-color:#d5b26c55}.cup-champion{padding:25px;margin:22px 0;text-align:center;border-radius:20px;background:linear-gradient(135deg,#5b4822,#24291e);border:1px solid #dfc08080;color:#f5dfaa;font-size:25px}.cup-note{font-size:13px}.cup-return{font:700 12px Tajawal,Arial,sans-serif!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:8px 12px!important;border:1px solid #d0b47166!important;border-radius:12px!important;color:#f0dca9!important;background:#19252de8!important;text-decoration:none!important;margin:6px}.tournament-page [hidden]{display:none!important}@media(max-width:700px){.cup-entry{grid-template-columns:1fr}.cup-room-head{align-items:stretch;flex-direction:column}.cup-bracket{grid-template-columns:1fr;gap:26px}.cup-round{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cup-round h3{grid-column:1/-1}.cup-round:last-child{grid-template-columns:1fr}.cup-hero{padding:30px 0 12px}.cup-shell{padding-inline:12px}.cup-match{padding:10px}.cup-seat{font-size:12px}.cup-room-actions{max-width:none}}@media(max-width:360px){.cup-round{grid-template-columns:1fr}}
 
+/* assets/css/tanks-v33-34.css */
+/* لعبة العباقرة 33.34.0 — حملة الدبابات: تبويب ثالث، فصول، شبكة مراحل بالنجوم، ونجوم شاشة النهاية */
+.tk-tabs{grid-template-columns:repeat(3,1fr)}
+.tk-tabs button span{color:#e0a326}
+.tk-tabs button[aria-selected=true] span{color:#ffd25a}
+.tk-campaign h2{margin:0;font-size:21px}
+.tk-camp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.tk-camp-total{margin:0;padding:4px 11px;border-radius:999px;background:#ffffff14;border:1px solid #ffd97755;color:#ffd977;font-weight:800;font-size:14px;white-space:nowrap;direction:ltr}
+.tk-chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 10px}
+.tk-chapters button{display:grid;gap:3px;align-content:center;padding:8px 5px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0d;color:#efe8ff;text-align:center;font:inherit;cursor:pointer;min-height:54px}
+.tk-chapters button b{font-size:12.5px;line-height:1.25}
+.tk-chapters button small{font-size:10.5px;color:#bfb3e6;line-height:1.25}
+.tk-chapters button[aria-selected=true]{background:linear-gradient(160deg,#2f8f74,#1d5a4a);border-color:#5fd0ab;color:#fff7de;box-shadow:0 3px 0 #123c31}
+.tk-chapters button[aria-selected=true] small{color:#ffd977}
+.tk-chapters button[data-locked]{opacity:.55}
+.tk-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tk-stage{position:relative;display:grid;justify-items:center;gap:3px;padding:10px 4px 8px;border-radius:14px;border:1px solid #ffffff26;background:linear-gradient(180deg,#ffffff17,#ffffff08);color:#f3eeff;font:inherit;cursor:pointer;min-height:86px;box-shadow:0 3px 0 #0000004d;transition:transform .12s ease,box-shadow .12s ease}
+.tk-stage em{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2f8f74;color:#fff3c9;font-weight:900;font-size:14px}
+.tk-stage b{font-size:12.5px;line-height:1.25;text-align:center}
+.tk-stage span{display:flex;gap:1px;font-size:13px;color:#ffffff30;direction:ltr}
+.tk-stage span i{font-style:normal}
+.tk-stage span i.on{color:#f0ac1d;text-shadow:0 1px 0 #9a6a07}
+.tk-stage.done{border-color:#5fd0ab66}
+.tk-stage.picked{border:2px solid #f2c14e;background:linear-gradient(180deg,#f2c14e30,#ffffff0a);box-shadow:0 0 0 3px #f2c14e33,0 3px 0 #9d6a0c;transform:translateY(-1px)}
+.tk-stage.picked em{background:linear-gradient(135deg,#f6c14b,#e09a1d);color:#2b2410}
+.tk-stage:disabled{cursor:not-allowed;opacity:.42;filter:grayscale(.7)}
+.tk-stage:disabled em{background:#ffffff22}
+.tk-stage:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0000004d}
+.tk-stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#1f5d4d,#173f37);border:1px solid #5fd0ab44;color:#f6ebcf}
+.tk-stage-info div{display:grid;gap:3px;min-width:0}
+.tk-stage-info small{color:#b9d3c0;font-size:11.5px}
+.tk-stage-info b{font-size:17px}
+.tk-stage-info .tk-primary{margin:0;min-height:46px;padding:0 16px;white-space:nowrap;background:linear-gradient(135deg,#f6c14b,#e09a1d);color:#2b2410;border-color:#c98a16;box-shadow:0 4px 0 #9d6a0c}
+.tk-stage-info .tk-primary:disabled{opacity:.5}
+.tk-foes{display:flex;flex-wrap:wrap;gap:4px}
+.tk-foes i{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff2e}
+.tk-foes i[data-kind=heavy]{background:#8a5a2a66}
+.tk-foes i[data-kind=rocket]{background:#7a3b5a66}
+.tk-foes i[data-kind=boss]{background:#b2861d;color:#22190a;font-weight:800}
+.tk-end-stars{display:flex;justify-content:center;gap:10px;direction:ltr;margin:2px 0 12px;font-size:44px;line-height:1}
+.tk-end-stars i{font-style:normal;color:#5a6660;opacity:.45;transform:scale(.8)}
+.tk-end-stars i.on{color:#ffc93a;opacity:1;text-shadow:0 3px 0 #9a6a07,0 0 18px #ffcf4a88;animation:tk-star-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.tk-end-stars i:nth-child(2){font-size:54px;transform:translateY(-6px) scale(.8)}
+.tk-end-stars i.on:nth-child(2){animation-name:tk-star-pop-mid}
+@keyframes tk-star-pop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes tk-star-pop-mid{0%{transform:translateY(-6px) scale(0) rotate(-40deg);opacity:0}100%{transform:translateY(-6px) scale(1) rotate(0);opacity:1}}
+@media (max-width:420px){.tk-chapters button b{font-size:11.5px}.tk-chapters button small{font-size:9.5px}.tk-stage{min-height:80px}.tk-stage-info{grid-template-columns:1fr}.tk-stage-info .tk-primary{width:100%}}
+@media (prefers-reduced-motion:reduce){.tk-end-stars i.on{animation:none}}
+.ip-more-ways a.ip-stages{grid-column:1/-1;order:-1;background:linear-gradient(135deg,#f6c14b,#e09a1d);color:#2b2410;border-color:#ffd977;box-shadow:0 3px 0 #9d6a0c}
+#tkEnd .tk-eyebrow{color:#8a5d06}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

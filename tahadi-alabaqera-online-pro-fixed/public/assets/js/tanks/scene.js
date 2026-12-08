@@ -1,5 +1,5 @@
 /* Orthographic solid geometry over the authoritative 2D simulation. */
-import {TANKS,TANK_COLORS} from './core.js?v=33.15.0';
+import {TANKS,TANK_COLORS} from './core.js?v=33.34.0';
 const {W,H}=TANKS,TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const hash=n=>{let x=Math.imul(n+31,1597334677);x^=x>>>13;return(x>>>0)/4294967296;};
 const shade=(hex,k)=>{const v=parseInt(hex.slice(1),16);return '#'+[v>>16,v>>8&255,v&255].map(n=>Math.round(clamp(n*k,0,255)).toString(16).padStart(2,'0')).join('');};
@@ -27,7 +27,7 @@ function box(c,v,x,y,w,d,z,h,color,a=0,bevel=0,options={}){const bx=w/2,by=d/2,b
 function cylinder(c,v,x,y,r,z,h,color,n=14){prism(c,v,Array.from({length:n},(_,i)=>[x+Math.cos(i*TAU/n)*r,y+Math.sin(i*TAU/n)*r]),z,h,color);}
 function halo(c,p,r,color){if(r<=0)return;const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(p.x-r,p.y-r,r*2,r*2);}
 export function paintTankTerrain(c,map=0){
-  const colors=[['#273e45','#142a33'],['#333e36','#1b2b2b'],['#54483a','#2c3536']][map%3],g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const colors=[['#273e45','#142a33'],['#333e36','#1b2b2b'],['#54483a','#2c3536'],['#2d3a4a','#161f2c'],['#4f3f33','#2a2320'],['#23403a','#0f2421'],['#4a3a3a','#2a1c1f']][map%7],g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
   for(let y=0;y<H;y+=100)for(let x=0;x<W;x+=100){c.fillStyle=(x+y)%200?'#ffffff03':'#00000008';c.fillRect(x+1,y+1,98,98);c.strokeStyle='#9bcbcb0c';c.lineWidth=1;c.strokeRect(x+.5,y+.5,99,99);c.fillStyle='#b6d4d315';for(const[dx,dy]of[[7,7],[93,7],[7,93],[93,93]])c.fillRect(x+dx,y+dy,2,2);}
   for(let i=0;i<1800;i++){c.fillStyle=i%3?'#cee8db0c':'#00000019';c.fillRect(hash(i*3)*W,hash(i*3+1)*H,1+hash(i)*3,1+hash(i+3)*2);}
   c.lineWidth=2;c.strokeStyle='#bce0c617';for(const y of[H*.17,H*.83]){c.beginPath();c.moveTo(30,y);c.lineTo(W-30,y);c.stroke();}
@@ -86,7 +86,7 @@ export function drawTankScene(c,g,w,h,{time=0,view=makeTankCamera(w,h),terrain=n
   for(const b of g.bullets){const q=projectTankPoint(view,b.x,b.y,45);c.save();c.globalCompositeOperation='lighter';if(!light)halo(c,q,24*view.scale,'#ffbf643f');line3(c,view,[[b.x-b.vx*.045,b.y-b.vy*.045,45],[b.x,b.y,45]],'#ffe2a0',6);c.fillStyle='#fff9e3';c.beginPath();c.arc(q.x,q.y,Math.max(2.2,4*view.scale),0,TAU);c.fill();c.restore();}effects(c,view,fx,time,light);
   // 33.10.4: a real health bar over every tank — long, coloured by what is left, the shield in blue over it
   const lifeColor=f=>f>.6?'#45e07a':f>.3?'#ffcf4a':'#ff5a4a',onScreen=[];
-  for(const p of g.players){if(!p.alive)continue;const q=projectTankPoint(view,p.x,p.y,87);if(q.x<0||q.x>w||q.y<0||q.y>h)continue;const mine=p.seat===localSeat,x=clamp(q.x,40,w-40),y=clamp(q.y,16,h-20),size=Math.max(mine?54:46,(mine?84:72)*view.scale),bh=mine?8:7,f=clamp(p.hp/TANKS.HP,0,1),sf=clamp((p.shield||0)/TANKS.SHIELD,0,1);onScreen.push({seat:p.seat,x,y});c.save();
+  for(const p of g.players){if(!p.alive)continue;const q=projectTankPoint(view,p.x,p.y,87);if(q.x<0||q.x>w||q.y<0||q.y>h)continue;const mine=p.seat===localSeat,x=clamp(q.x,40,w-40),y=clamp(q.y,16,h-20),size=Math.max(mine?54:46,(mine?84:72)*view.scale),bh=mine?8:7,f=clamp(p.hp/(p.maxHp||TANKS.HP),0,1),sf=clamp((p.shield||0)/TANKS.SHIELD,0,1);onScreen.push({seat:p.seat,x,y});c.save();
     c.font=`800 ${Math.max(10,12.5*view.scale)}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3.5;c.strokeStyle='#051b25';const label=mine?'أنت':p.name;c.strokeText(label,x,y-bh-4);c.fillStyle=mine?'#ffffff':'#f3f3dc';c.fillText(label,x,y-bh-4);
     c.fillStyle='#04121acc';c.beginPath();c.roundRect(x-size/2-2,y-bh-1,size+4,bh+4,4);c.fill();c.fillStyle=TANK_COLORS[p.seat];c.fillRect(x-size/2-2,y-bh-1,3,bh+4);
     c.fillStyle='#ffffff1a';c.fillRect(x-size/2,y-bh+1,size,bh);c.fillStyle=lifeColor(f);c.fillRect(x-size/2,y-bh+1,size*f,bh);c.fillStyle='#ffffff40';c.fillRect(x-size/2,y-bh+1,size*f,Math.max(1,bh*.35));
@@ -96,7 +96,7 @@ export function drawTankScene(c,g,w,h,{time=0,view=makeTankCamera(w,h),terrain=n
     c.restore();}
   // 33.10.4: an enemy off the screen shows as an arrow on the edge, in its colour, pointing where it is
   const lead=g.players[localSeat],selfQ=lead?.alive?projectTankPoint(view,lead.x,lead.y,20):{x:w/2,y:h/2};
-  if(view.zoomed)for(const p of g.players){if(!p.alive||p.seat===localSeat||(g.mode==='teams'&&lead&&p.team===lead.team))continue;const q=projectTankPoint(view,p.x,p.y,20);if(q.x>=8&&q.x<=w-8&&q.y>=8&&q.y<=h-8)continue;const a=Math.atan2(q.y-selfQ.y,q.x-selfQ.x),m=22,ex=clamp(selfQ.x+Math.cos(a)*9999,m,w-m),ey0=selfQ.y+Math.sin(a)*Math.abs((ex-selfQ.x)/(Math.cos(a)||1e-6)),ey=clamp(ey0,m,h-m),ex2=Math.abs(ey0-ey)>.5?clamp(selfQ.x+Math.cos(a)*Math.abs((ey-selfQ.y)/(Math.sin(a)||1e-6)),m,w-m):ex;c.save();c.translate(ex2,ey);c.rotate(a);c.globalAlpha=.92;c.fillStyle=TANK_COLORS[p.seat];c.strokeStyle='#04121a';c.lineWidth=2.5;c.beginPath();c.moveTo(12,0);c.lineTo(-7,-9);c.lineTo(-3,0);c.lineTo(-7,9);c.closePath();c.stroke();c.fill();c.restore();}
+  if(view.zoomed)for(const p of g.players){if(!p.alive||p.seat===localSeat||((g.mode==='teams'||g.mode==='solo')&&lead&&p.team===lead.team))continue;const q=projectTankPoint(view,p.x,p.y,20);if(q.x>=8&&q.x<=w-8&&q.y>=8&&q.y<=h-8)continue;const a=Math.atan2(q.y-selfQ.y,q.x-selfQ.x),m=22,ex=clamp(selfQ.x+Math.cos(a)*9999,m,w-m),ey0=selfQ.y+Math.sin(a)*Math.abs((ex-selfQ.x)/(Math.cos(a)||1e-6)),ey=clamp(ey0,m,h-m),ex2=Math.abs(ey0-ey)>.5?clamp(selfQ.x+Math.cos(a)*Math.abs((ey-selfQ.y)/(Math.sin(a)||1e-6)),m,w-m):ex;c.save();c.translate(ex2,ey);c.rotate(a);c.globalAlpha=.92;c.fillStyle=TANK_COLORS[p.seat];c.strokeStyle='#04121a';c.lineWidth=2.5;c.beginPath();c.moveTo(12,0);c.lineTo(-7,-9);c.lineTo(-3,0);c.lineTo(-7,9);c.closePath();c.stroke();c.fill();c.restore();}
   // the map of the arena sits in the corner farthest from your tank, and fades when a tank is under it
   if(view.zoomed){
     const rw=Math.min(84,w*.2),rh=rw*H/W,right=selfQ.x<w/2,mx=right?w-rw-10:10,my=12,under=onScreen.some(o=>o.x>mx-14&&o.x<mx+rw+14&&o.y>my-14&&o.y<my+rh+30);c.save();c.globalAlpha=under?.28:.82;c.fillStyle='#06141de0';c.beginPath();c.roundRect(mx-4,my-4,rw+8,rh+8,7);c.fill();c.strokeStyle='#b8c9b55c';c.lineWidth=1;c.stroke();

@@ -25,7 +25,7 @@
     pegs: { prep: ['?#pegsTourSkip'], groups: [OPPONENT('[data-mode="ai"]', '[data-mode="hotseat"]', ['[data-start="ai"]', '[data-start="hotseat"]']),
       ['الطور', [['الكلاسيكي', '=#pegsFormat=classic'], ['الطاولة الكبيرة', '=#pegsFormat=large'], ['الفرق', '=#pegsFormat=teams'], ['سباق الذاكرة', '=#pegsFormat=race'], ['السباق الكبير', '=#pegsFormat=race-large']]],
       LEVEL(), ['وقت الحفظ', [['4 ث', '[data-v="4"]', { text: 'ث' }], ['7 ث', '[data-v="7"]', { text: 'ث' }], ['12 ث', '[data-v="12"]', { text: 'ث' }]]]], running: 'body.pegs-running' },
-    tanks: { prep: ['#tkPracticeTab'], groups: [['الطور', [['كل دبابة لنفسها', '=#tkPracticeMode=ffa'], ['فريقان', '=#tkPracticeMode=teams']]], ['الدبابات', [['2', '=#tkPracticeCount=2'], ['4', '=#tkPracticeCount=4']]], ['المستوى', [['سهل', '=#tkPracticeLevel=0'], ['متوسط', '=#tkPracticeLevel=1'], ['صعب', '=#tkPracticeLevel=2']]]], start: '#tkPractice', running: 'body.game-running' },
+    tanks: { prep: ['#tkPracticeTab'], groups: [['الطور', [['كل دبابة لنفسها', '=#tkPracticeMode=ffa'], ['فريقان', '=#tkPracticeMode=teams']]], ['الدبابات', [['2', '=#tkPracticeCount=2'], ['4', '=#tkPracticeCount=4']]], ['المستوى', [['سهل', '=#tkPracticeLevel=0'], ['متوسط', '=#tkPracticeLevel=1'], ['صعب', '=#tkPracticeLevel=2']]]], start: '#tkPractice', stages: '?mode=campaign', running: 'body.game-running' },
     jewels: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="two"]', ['#jwStartAi', '#jwStartTwo']), LEVEL('', ['هادئ', 'منافس', 'محترف'])], running: 'body.game-running' },
     'paths-online': { prep: ['#pathModeSolo'], groups: [['الصعوبة', [['سهل', '=#pathDifficulty=1'], ['متوسط', '=#pathDifficulty=2'], ['صعب', '=#pathDifficulty=3'], ['خبير', '=#pathDifficulty=4'], ['ماستر', '=#pathDifficulty=5']]]], start: '#pathSoloStart', focus: '#pathMatch' },
     ludo: { groups: [['الخصم', [['ضد منافسين', '=#practiceMode=ai'], ['مع أصحابك على جوال واحد', '=#practiceMode=pass']]], ['اللاعبين', [['2', '=#practiceCount=2'], ['3', '=#practiceCount=3'], ['4', '=#practiceCount=4'], ['6', '=#practiceCount=6']]], ['الطور', [['الكلاسيك', '=#practiceSpeed=classic'], ['سريع ⚡', '=#practiceSpeed=quick']]]], start: '#practiceStart', running: 'body.game-running', online: true },
@@ -223,6 +223,8 @@
     card.append(go);
     const more = doc.createElement('div'); more.className = 'ip-more-ways';
     const link = (href, text) => { const a = doc.createElement('a'); a.href = href; a.textContent = text; return a; };
+    // 33.34.0: a game with a single-player campaign offers it right on the quick card
+    if (game.stages) { const st = link(loc.pathname + game.stages, '★ مراحل اللعب الفردي'); st.className = 'ip-stages'; more.append(st); }
     more.append(link(partyUrl, '👥 غرفة مع أصحابك'));
     if (hasOnline && !game.quick) more.append(link(root.BS_INSTANT.onlineUrl, '🌐 أونلاين'));
     more.append(link(root.BS_INSTANT.menuUrl, '⚙ كل الخيارات'));

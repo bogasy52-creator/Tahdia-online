@@ -44,7 +44,7 @@ export const CHALLENGES = Object.freeze({
 export const CHALLENGE_IDS = Object.freeze(Object.keys(CHALLENGES));
 /** 33.19.0: the boss at the summit of each world */
 export const BOSSES = Object.freeze({
-  forest: { id: 'bossroll', name: 'الجذع العملاق', tip: 'اقفز فوق الجذوع وأنت طالع، وكل وحدة أكبر من اللي قبلها' },
+  forest: { id: 'bossroll', name: 'الجذع العملاق', tip: 'اقفز فوق الجذوع الصغيرة، والعملاقة تنزل من جنب واحد: خلك بالجنب الثاني' },
   ice: { id: 'bosssweep', name: 'الذراع الجليدي', tip: 'ذراع تحت وذراع فوق، والأرض زلقة' },
   candy: { id: 'bossham', name: 'مطارق الحلوى', tip: 'المطارق عملاقة، اعبر بعد ما تمر' },
   desert: { id: 'bossrise', name: 'الرمال المتحركة', tip: 'الرمل يرتفع وراك، اطلع بسرعة' },
@@ -307,8 +307,13 @@ function section(kind, c) {
       const steps = 22, rise = 0.3, depth = 1.2, z0 = c.z, y0 = c.y;
       for (let i = 0; i < steps; i++) plat(0, c.y + rise * (i + 1), c.z + depth * (i + 0.5), 9, depth, { h: 0.9 + rise * (i + 1) });
       c.z += steps * depth; c.y += steps * rise;
-      for (let i = 0; i < 4; i++) P({ k: 'roll', x: 0, z0: c.z - 0.5, z1: z0, y0: c.y, y1: y0, w: 8.6, r: 1.15, p: 3.3, ph: i / 4, giant: true });
-      gem(3.4, c.y, c.z - 1); spine(0, c.y, c.z, steps * depth / 3.6, 0); break;
+      // 33.34.0: a giant log 2.3 m high across the whole ramp could never be jumped (a jump reaches about 2 m), so the boss
+      // was impossible. Now small logs you jump (1.4 m) take turns with giant ones that roll down one side of the ramp
+      // (left or right, it changes from climb to climb), so you keep to the other side and jump the small ones.
+      // A simulated climber: 30/30 reach the top with almost no knock-backs (the old logs: none ever did).
+      const side = c.r() < 0.5 ? -1 : 1;
+      for (let i = 0; i < 4; i++) { const giant = i % 2 === 1; P({ k: 'roll', x: giant ? side * 2.3 : 0, z0: c.z - 0.5, z1: z0, y0: c.y, y1: y0, w: giant ? 4.4 : 8.6, r: giant ? 1.4 : 0.7, p: 4.4, ph: i / 4, giant }); }
+      gem(-side * 3.4, c.y, c.z - 1); spine(0, c.y, c.z, steps * depth / 3.6, 0); break;
     }
     case 'bosssweep': { // الذراع الجليدي: a wide icy ring with a low and a high arm
       const R = 8.5, z = c.z + 1 + R;
