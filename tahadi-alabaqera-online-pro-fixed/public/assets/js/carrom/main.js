@@ -9,7 +9,7 @@
 import { createCarrom, placeStriker, shootCarrom, stepCarrom, chooseCarromShot, carromScore, replayCarromShot, readCarromAim, FIXED_DT } from './engine.js?v=33.9.12-quality1';
 import { createCarromRenderer } from './render.js?v=33.19.0';
 import { createTable } from '../board-table-v33.js?v=33.19.0';
-const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']); // 33.15.0: the practice rival has a name
+const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 
 const $ = (id) => document.getElementById(id), KEY = 'bs-carrom-settings-v1';
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -345,7 +345,7 @@ function showGame() {
 function startLocal(mode) {
   cancelPlayback();
   ctl.mode = mode; prefs.mode = mode; persist();
-  ctl.names = mode === 'ai' ? [window.BS_GAME_MENU?.playerName?.() || 'أنت', RIVAL_NAME] : ['اللاعب الأول', 'اللاعب الثاني'];
+  ctl.names = mode === 'ai' ? [window.BS_GAME_MENU?.playerName?.() || 'أنت', newRival(window.BS_GAME_MENU?.playerName?.())] : ['اللاعب الأول', 'اللاعب الثاني'];
   ctl.users = mode === 'ai' ? [myUser(), { photo: { kind: 'preset', id: 'h-robot' } }] : [null, null];
   ctl.bots = mode === 'ai' ? [false, true] : [false, false];
   ctl.state = createCarrom({ mode: mode === 'hotseat' ? 'hotseat' : 'ai', difficulty: prefs.level, seed: (Math.random() * 4294967296) >>> 0 });

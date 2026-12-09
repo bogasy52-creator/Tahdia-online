@@ -105,7 +105,7 @@ export function createPawnAnimationFrames(frames,{width,height,left,top}){
 // bonus turn never eats into the following human player's decision time.
 // 33.24.0: a bot is a player: it takes a breath before it rolls. The same pause, worked out from the
 // move number, is added on the server (so the pace stays in step) and shown on the page.
-export const BOT_THINK_MS=Object.freeze({min:550,spread:600});
+export const BOT_THINK_MS=Object.freeze({min:1000,spread:1200}); // 33.35.0: a person's breath before the roll, not a twitch
 export function botThinkMs(moveCount){const n=Math.abs(Math.trunc(Number(moveCount)||0));return BOT_THINK_MS.min+((n*389+211)%BOT_THINK_MS.spread);}
 export function snakesTurnDisplayMs(event){
   if(!event)return 0;

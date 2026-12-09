@@ -25,7 +25,7 @@ import { CATEGORIES } from "./questions.js";
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from "./games/snakes-server.js";
 import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from "../public/assets/js/engines/ludo-engine.js";
 import { createJackarooGame, getJackarooActions, playJackarooAction } from "../public/assets/js/engines/jackaroo-engine.js";
-import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, startTable, resetTable, playerMove, timeoutMove, actingSeat, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
+import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, botTurnMs, startTable, resetTable, playerMove, timeoutMove, actingSeat, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
 import { publicJewelsRace, finishJewelsRace } from '../public/assets/js/engines/jewels-race-engine.js';
 import { BALOOT_LOBBY_MS, freeBalootSeat, startBalootRoom, applyBalootMove, balootAlarm, balootPlayers, balootRoomView, balootWinFor } from "./games/baloot-server.js";
 import { validTalk } from "../public/assets/js/engines/baloot-talk.js";
@@ -51,7 +51,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.34.0';
+const RELEASE='33.35.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -2168,7 +2168,8 @@ export class BoardRoom extends DurableObject {
     else {
       const seat = actingSeat(this.room), id = this.room.order[seat], person = this.room.players[id];
       // 33.9.0: a computer player still on turn (billiards plays a few shots at a time) goes on right after the animation
-      let ms = person?.bot ? 700 : person && !person.connected ? TABLE_TURN_MS.away : this.room.publicMatch ? TABLE_TURN_MS.quick : TABLE_TURN_MS.room;
+      // 33.35.0: a computer player takes a person's moment to think (snakes counts it in the animation already)
+      let ms = person?.bot ? (this.room.game === 'snakes' ? 700 : botTurnMs()) : person && !person.connected ? TABLE_TURN_MS.away : this.room.publicMatch ? TABLE_TURN_MS.quick : TABLE_TURN_MS.room;
       // 33.10.1: a roll or a pawn in «شطرنج الذاكرة» is one tap, so the clock is shorter
       if (this.room.game === 'pegs' && !person?.bot) ms = Math.min(ms, isColorState(this.room.state)?10_000:20_000);
       // 33.22.0: a Ludo roll kept for a gem re-roll waits only a few seconds, then passes

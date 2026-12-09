@@ -78,8 +78,15 @@
     const box = host(); box.replaceChildren(panel); box.classList.add('open');
     source = doc.activeElement; const ticket = ++opened;
     setTimeout(() => shut.focus({ preventScroll: true }), 30);
-    // 33.9.2: a seat the computer plays reads like a guest's
-    if (!info.username || info.bot) {
+    // 33.35.0: at the table a computer player looks and plays like anyone; its card says plainly what it is
+    if (info.bot && !info.me) {
+      const lv = { easy: 'سهل', medium: 'متوسط', hard: 'محترف' }[info.level];
+      line.textContent = 'لاعب آلي' + (lv ? ' · مستوى ' + lv : '');
+      note.textContent = 'يكمّل الطاولة عشان ما تنتظر، ويلعب بنفس القوانين: نرده عادل، وما يشوف إلا اللي تشوفه.';
+      return;
+    }
+    // 33.9.2: a seat without an account reads like a guest's
+    if (!info.username) {
       line.textContent = info.me ? 'هذا أنت · تلعب كضيف' : 'ضيف · ما عنده حساب';
       note.textContent = info.me ? 'سجّل دخولك عشان يقدر أصحابك يضيفونك ويشوفون ملفك.' : 'الضيف ما عنده ملف يتحفظ، فما ينضاف للأصدقاء.';
       if (info.me) { const a = node('a', 'bs-btn primary', 'سجّل دخولك'); a.href = '/social?next=' + encodeURIComponent(location.pathname + location.search); actions.append(a); }

@@ -14,8 +14,10 @@ test('the play is never switched off by the phone\'s reduce-motion: the pawn wal
   assert.match(js, /const reduced = \(\) => false;/);
   const walk = js.slice(js.indexOf('async function walk('), js.indexOf('function note('));
   assert.match(walk, /for \(let k = 0; k < steps\.length; k\+\+\)/);
-  assert.match(walk, /await wait\(per\)/);
-  assert.match(walk, /steps\.length > 15 \? 150 : 240/);
+  // 33.35.0: every step is awaited at one natural pace (never rushed by the 2× button)
+  assert.match(walk, /await new Promise\(\(r\) => setTimeout\(r, per\)\)/);
+  const pace = walk.match(/steps\.length > 15 \? (\d+) : (\d+)/);
+  assert.ok(pace && Number(pace[1]) >= 200 && Number(pace[2]) >= 240, 'a stone hops square by square at a calm pace');
   assert.match(walk, /ripple\(to, color\)/);
   assert.doesNotMatch(css, /prefers-reduced-motion:reduce\)\{[^}]*\.mp-token\{transition:none\}/);
 });

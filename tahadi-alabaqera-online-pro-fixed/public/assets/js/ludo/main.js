@@ -2,8 +2,8 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.29.0';
-import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.28.0';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.35.0';
+import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.35.0';
 import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked } from '../engines/ludo-engine.js?v=33.28.0';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';

@@ -9,11 +9,11 @@ import { POOL, POCKETS, SHAPE, HEAD_X, FOOT, simulate, createPoolGame, playPoolS
 import { createTable } from '../board-table-v33.js?v=33.19.0';
 import {createPoolEntryUI} from './entry-tables-v33-11-6.js';
 import {createPoolSimulationClient} from './simulation-client-v33-11-6.js';
-const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']); // 33.15.0: the practice rival has a name
+const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 const poolJobs=createPoolSimulationClient();let poolEpoch=0;
 
 const { L, W, R } = POOL;
-const RAIL = 9, CUSHION = 4;
+const RAIL = 12, CUSHION = 4; // 33.35.0: a fuller rail, so every pocket sits inside the wood as on a club table
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // 33.30.0: the shot is the game: balls always roll, even with Reduce Motion on (it used to jump straight to the end).
@@ -122,7 +122,7 @@ class TableView {
       g.lineWidth=.16;g.strokeStyle=inset===1.4?'#d7bd8966':'#130e09aa';g.stroke();
     }
     const joints=[[-RAIL,-RAIL,-CUSHION,-CUSHION],[L+RAIL,-RAIL,L+CUSHION,-CUSHION],[-RAIL,W+RAIL,-CUSHION,W+CUSHION],[L+RAIL,W+RAIL,L+CUSHION,W+CUSHION]];
-    for(const [x,y,xx,yy] of joints){g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.lineWidth=.25;g.strokeStyle='#120d0aaa';g.stroke();}
+    // 33.35.0: no mitre lines across the corners — the pockets sit there now
     // bevels
     g.lineWidth = this.px(1.2); g.strokeStyle = 'rgba(255,220,180,.28)'; roundRect(g, -RAIL + 0.6, -RAIL + 0.6, L + 2 * RAIL - 1.2, W + 2 * RAIL - 1.2, 6.4); g.stroke();
     g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeRect(-CUSHION - 0.4, -CUSHION - 0.4, L + 2 * CUSHION + 0.8, W + 2 * CUSHION + 0.8);
@@ -158,47 +158,40 @@ class TableView {
     for (const [y0, y1] of [[-RAIL + 1.2, -RAIL + 3.2], [W + RAIL - 3.2, W + RAIL - 1.2]]) { const gl = g.createLinearGradient(0, y0, 0, y1); gl.addColorStop(0, 'rgba(255,230,200,0)'); gl.addColorStop(0.5, 'rgba(255,230,200,.22)'); gl.addColorStop(1, 'rgba(255,230,200,0)'); g.fillStyle = gl; g.fillRect(-RAIL, y0, L + 2 * RAIL, y1 - y0); }
     for (const [x0, x1] of [[-RAIL + 1.2, -RAIL + 3.2], [L + RAIL - 3.2, L + RAIL - 1.2]]) { const gl = g.createLinearGradient(x0, 0, x1, 0); gl.addColorStop(0, 'rgba(255,230,200,0)'); gl.addColorStop(0.5, 'rgba(255,230,200,.18)'); gl.addColorStop(1, 'rgba(255,230,200,0)'); g.fillStyle = gl; g.fillRect(x0, -RAIL, x1 - x0, W + 2 * RAIL); }
     g.restore();
-    // chrome caps over the corners and the middles, where the pockets cut the rail
-    const cap = (x, y, r) => {
-      g.save();roundRect(g,-RAIL,-RAIL,L+2*RAIL,W+2*RAIL,7);g.clip();
-      if(Math.abs(x-mid)<1){
-        const bottom=y>W/2;g.translate(x,bottom?W:0);if(bottom)g.scale(1,-1);
-        roundRect(g,-9.3,-RAIL+.7,18.6,RAIL+5.5,3);g.fillStyle='#201c18';g.fill();g.lineWidth=.25;g.strokeStyle='#ebc98c88';g.stroke();
-        roundRect(g,-8.6,-RAIL+1.6,17.2,RAIL+3.6,2.5);
-      }else{
-        const right=x>L/2,bottom=y>W/2;g.translate(right?L:0,bottom?W:0);g.scale(right?-1:1,bottom?-1:1);
-        g.beginPath();g.moveTo(-RAIL+1,-RAIL+1);g.lineTo(7,-RAIL+1);g.lineTo(7,-3);g.lineTo(-3,7);g.lineTo(-RAIL+1,7);g.closePath();g.fillStyle='#302820';g.fill();g.lineWidth=.3;g.strokeStyle='#e5c79799';g.stroke();
-        g.beginPath();g.moveTo(-RAIL+2.3,5);g.lineTo(-RAIL+2.3,-RAIL+2.3);g.lineTo(5,-RAIL+2.3);
-      }
-      g.lineWidth=.16;g.strokeStyle='#b5a48455';g.setLineDash([.45,.5]);g.stroke();g.restore();
-    };
-    for (const [x, y, r] of holes) cap(x, y, r + 1.65);
+    // 33.35.0: real pockets, like a club table (and 8 Ball Pool): a round hole cut through cushion and rail, a dark
+    // leather cup round it, depth falling into black — no brass rings, no drawn construction lines
+    g.save(); roundRect(g, -RAIL + .9, -RAIL + .9, L + 2 * RAIL - 1.8, W + 2 * RAIL - 1.8, 6.4); g.clip();
     for (const [x, y, r] of holes) {
-      g.beginPath(); g.arc(x, y, r + .8, 0, Math.PI * 2); g.fillStyle = '#171b19'; g.fill();
-      g.beginPath(); g.arc(x, y, r + .4, 0, Math.PI * 2); g.lineWidth = .55; g.strokeStyle = '#5d594c'; g.stroke();
-      const hole = g.createRadialGradient(x, y, 0, x, y, r);
-      hole.addColorStop(0, '#010303'); hole.addColorStop(0.75, '#070b0c'); hole.addColorStop(1, '#242a28');
+      const side = Math.abs(x - mid) < 1, out = side ? [0, y < 0 ? -1 : 1] : [x < 0 ? -0.7071 : 0.7071, y < 0 ? -0.7071 : 0.7071];
+      // the cup: a soft shadow on the wood, then the leather rim with a sheen on the side facing the light
+      g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 2.2 * this.dpr * this.s / 4;
+      g.beginPath(); g.arc(x, y, r + 1.9, 0, Math.PI * 2); g.fillStyle = '#16110d'; g.fill(); g.restore();
+      const cup = g.createRadialGradient(x - out[0] * 1.2, y - out[1] * 1.2, r * .5, x, y, r + 1.9);
+      cup.addColorStop(0, '#0d0a08'); cup.addColorStop(.78, '#1d1611'); cup.addColorStop(.9, '#3a2d22'); cup.addColorStop(1, '#120d0a');
+      g.beginPath(); g.arc(x, y, r + 1.8, 0, Math.PI * 2); g.fillStyle = cup; g.fill();
+      g.beginPath(); g.arc(x, y, r + 1.25, Math.PI * 1.05, Math.PI * 1.6); g.lineWidth = .45; g.strokeStyle = 'rgba(255,236,210,.16)'; g.stroke();
+      // the hole: black at the bottom, the far wall catching a little light
+      const hole = g.createRadialGradient(x + out[0] * r * .35, y + out[1] * r * .35, 0, x, y, r);
+      hole.addColorStop(0, '#000'); hole.addColorStop(.62, '#020202'); hole.addColorStop(.9, '#0b0b0b'); hole.addColorStop(1, '#1b1b1b');
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = hole; g.fill();
-      // 33.30.0: a bright brass lip round every hole, so its edge reads at a glance
-      g.beginPath(); g.arc(x, y, r + .15, 0, Math.PI * 2); g.lineWidth = .7; g.strokeStyle = '#e6c27a'; g.stroke();
-      g.beginPath(); g.arc(x, y, r - .45, 0, Math.PI * 2); g.lineWidth = .35; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+      const wall = g.createLinearGradient(x - out[0] * r, y - out[1] * r, x + out[0] * r, y + out[1] * r);
+      wall.addColorStop(0, 'rgba(0,0,0,0)'); wall.addColorStop(.7, 'rgba(0,0,0,0)'); wall.addColorStop(1, 'rgba(90,80,70,.28)');
+      g.fillStyle = wall; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
     }
-    // 33.30.0: the jaws (the cushion faces that lead into each pocket) and the mouth on the cloth, drawn plainly:
-    // the cream edges show exactly where a ball can go in and where it hits the jaw
+    g.restore();
+    // the cushion knuckles: where a cushion turns into the pocket, its nose rounds off into the hole
     {
-      const j = J, jaws = [[CM, 0, CM - j, -j], [0, CM, -j, CM - j], [L - CM, 0, L - CM + j, -j], [L, CM, L + j, CM - j],
+      const j = J, knuckles = [[CM, 0, CM - j, -j], [0, CM, -j, CM - j], [L - CM, 0, L - CM + j, -j], [L, CM, L + j, CM - j],
         [CM, W, CM - j, W + j], [0, W - CM, -j, W - CM + j], [L - CM, W, L - CM + j, W + j], [L, W - CM, L + j, W - CM + j],
         [mid - SM, 0, mid - SM + SJx, -SJy], [mid + SM, 0, mid + SM - SJx, -SJy], [mid - SM, W, mid - SM + SJx, W + SJy], [mid + SM, W, mid + SM - SJx, W + SJy]];
       g.lineCap = 'round';
-      for (const [ax, ay, bx, by] of jaws) {
-        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = 1.1; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
-        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = .55; g.strokeStyle = '#f6e3b4'; g.stroke();
-        g.beginPath(); g.arc(ax, ay, .55, 0, Math.PI * 2); g.fillStyle = '#fff4d6'; g.fill();
+      for (const [ax, ay, bx, by] of knuckles) {
+        // the jaw face: cloth in shade as it falls toward the hole
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = .9; g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke();
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .55, ay + (by - ay) * .55); g.lineWidth = .35; g.strokeStyle = 'rgba(170,255,215,.14)'; g.stroke();
       }
-      const mouths = [[CM, 0, 0, CM], [L - CM, 0, L, CM], [CM, W, 0, W - CM], [L - CM, W, L, W - CM], [mid - SM, 0, mid + SM, 0], [mid - SM, W, mid + SM, W]];
-      g.setLineDash([.9, .8]);
-      for (const [ax, ay, bx, by] of mouths) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = .3; g.strokeStyle = 'rgba(255,244,214,.55)'; g.stroke(); }
-      g.setLineDash([]); g.lineCap = 'butt';
+      g.lineCap = 'butt';
     }
     // brass sights on the rails
     const sight = (x, y) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = '#d7d5c6'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 1 * this.dpr; g.fillRect(-.70,-.70,1.4,1.4);g.lineWidth=.1;g.strokeStyle='#f5eee0';g.strokeRect(-.70,-.70,1.4,1.4);g.restore(); };
@@ -232,7 +225,7 @@ class TableView {
     // pocket flashes
     g.setTransform(...this.m);
     this.flash = this.flash.filter((f) => now - f.t < 420);
-    for (const f of this.flash) { const k = (now - f.t) / 420, p = POCKETS[f.p]; g.beginPath(); g.arc(p.x, p.y, p.r + 0.6 + k * 3.2, 0, Math.PI * 2); g.strokeStyle = `rgba(255,226,150,${0.55 * (1 - k)})`; g.lineWidth = this.px(2 * (1 - k) + 0.6); g.stroke(); }
+    for (const f of this.flash) { const k = (now - f.t) / 420, p = POCKETS[f.p]; g.beginPath(); g.arc(p.x, p.y, p.r * (0.55 + k * 0.4), 0, Math.PI * 2); g.fillStyle = `rgba(0,0,0,${0.35 * (1 - k)})`; g.fill(); } // 33.35.0: the ball drops, the hole darkens — no gold ring
     if (aim && guide && cue) this.drawGuide(aim, cue, illegal, ghostOnly);
     // balls: shadows first, then the balls
     const list = [];
@@ -337,16 +330,9 @@ class TableView {
       if (ghostOnly) return;
       const [ox, oy] = gd.objectDir, [bx, by] = gd.ball, len = 14 + gd.cut * 62;
       line(bx, by, bx + ox * len, by + oy * len, 0.9);
-      // 33.30.0: the pocket this ball is heading for lights up: green if it goes in clean, amber if it is on the jaw
-      const aimP = this.pocketFor(bx, by, ox, oy, gd.n);
-      if (aimP) {
-        const p = POCKETS[aimP.i], pulse = .5 + .5 * Math.sin(performance.now() / 180), col = aimP.clean ? '120,255,170' : '255,200,90';
-        line(bx + ox * len, by + oy * len, bx + ox * aimP.t, by + oy * aimP.t, 0.35, [this.px(3), this.px(5)]);
-        g.beginPath(); g.arc(p.x, p.y, p.r + 1.2 + pulse * .8, 0, Math.PI * 2); g.strokeStyle = `rgba(${col},${.55 + .4 * pulse})`; g.lineWidth = this.px(2.6); g.stroke();
-        g.beginPath(); g.arc(p.x, p.y, p.r * .55, 0, Math.PI * 2); g.fillStyle = `rgba(${col},.18)`; g.fill();
-      }
+      // 33.35.0: as in 8 Ball Pool — plain white lines: where the object ball goes and where the white goes; no coloured rings
       const [tx, ty] = gd.cueDir, tl = 8 + (1 - gd.cut) * 34;
-      if (tx || ty) line(gx, gy, gx + tx * tl, gy + ty * tl, 0.45, [this.px(4), this.px(4)]);
+      if (tx || ty) line(gx, gy, gx + tx * tl, gy + ty * tl, 0.55);
     } else {
       const [x, y] = gd.at;
       if (!ghostOnly) line(cue[0], cue[1], x, y, 0.8);
@@ -940,7 +926,7 @@ function startLocal(mode) {
   closeReplay();
   ended = false; ctl.mode = mode; ctl.endShown = false; ctl.rewarded = false; ctl.receipt = 'billiards:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const me = window.BS_GAME_MENU?.playerName?.() || 'أنت';
-  ctl.names = mode === 'ai' ? [me, RIVAL_NAME] : [$('#biName1').value.trim() || 'لاعب 1', $('#biName2').value.trim() || 'لاعب 2'];
+  ctl.names = mode === 'ai' ? [me, newRival(me)] : [$('#biName1').value.trim() || 'لاعب 1', $('#biName2').value.trim() || 'لاعب 2'];
   ctl.bots = mode === 'ai' ? [false, true] : [false, false];
   ctl.state = createPoolGame(ctl.names, { first: mode === 'ai' ? (Math.random() < 0.5 ? 0 : 1) : 0 });
   ctl.lastKey = ''; ctl.shownSeq = 0; view.axes.clear(); view.balls = ctl.state.balls.map((b) => (b ? b.slice() : null));

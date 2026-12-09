@@ -13,11 +13,11 @@ test('33.30.0 or later is the release everywhere', () => {
   assert.match(read('src/index.js'), /const RELEASE='33\.(?:3\d|[4-9]\d)\./);
 });
 
-test('billiards: every pocket shows its brass lip, its jaws and its mouth', () => {
-  assert.match(main, /g\.arc\(x, y, r \+ \.15, 0, Math\.PI \* 2\); g\.lineWidth = \.7; g\.strokeStyle = '#e6c27a'/);
-  assert.match(main, /const j = J, jaws = \[/);
-  assert.match(main, /const mouths = \[/);
-  assert.doesNotMatch(main, /\n    void J;/);
+test('billiards: every pocket is a real hole in a leather cup, with the cushion knuckles turning into it (33.35.0)', () => {
+  assert.match(main, /real pockets, like a club table/);
+  assert.doesNotMatch(main, /strokeStyle = '#e6c27a'/, 'no brass rings');
+  assert.match(main, /const j = J, knuckles = \[/);
+  assert.doesNotMatch(main, /const mouths = \[/, 'no dashed construction lines on the cloth');
 });
 
 test('billiards: the pocket a ball is heading for lights up, and nothing in the way means no light', () => {
@@ -30,7 +30,8 @@ test('billiards: the pocket a ball is heading for lights up, and nothing in the 
   assert.equal(pocketFor.call(view, 100, 60, ...dir(1, 0.3), 1), null);
   view.balls[5] = [20, 20];
   assert.equal(pocketFor.call(view, 40, 40, ...dir(-40, -40), 1), null);
-  assert.match(main, /const aimP = this\.pocketFor\(bx, by, ox, oy, gd\.n\);/);
+  // 33.35.0: the guide is plain white as in 8 Ball Pool — the pocket no longer lights up in colour
+  assert.doesNotMatch(main, /const aimP = this\.pocketFor\(bx, by, ox, oy, gd\.n\);/);
 });
 
 test('billiards: shots always roll, and the opponent cue glides online', () => {

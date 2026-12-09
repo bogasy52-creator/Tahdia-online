@@ -39,7 +39,9 @@ export const TABLE_LOBBY_MS = 10_000;
 export const PARTY_TABLE_WAIT_MS = 15_000;
 export const DICE_TARGET = 50;
 // how long a table needs on screen for one step (dice, walk, ladder or snake…)
-export const STEP_MS = Object.freeze({ snakes: 2700, zahra: 1250, jackaroo: 1500, dice: 900, billiards: 900, jewels: 900, carrom: 900, pegs: 350, monopoly: 700 });
+/** 33.35.0: how long a computer player at a table thinks before its move: a person's moment, now and then longer. */
+export function botTurnMs(rng = Math.random) { return Math.round(1100 + rng() * 1300 + (rng() < 0.12 ? 900 + rng() * 1400 : 0)); }
+export const STEP_MS = Object.freeze({ snakes: 2700, zahra: 1600, jackaroo: 1500, dice: 900, billiards: 900, jewels: 900, carrom: 900, pegs: 350, monopoly: 700 });
 // a computer player at the billiards table takes at most this many shots at once; the rest follow on the alarm
 export const POOL_BOT_SHOTS = 2;
 export const TURN_MS = Object.freeze({ room: 60_000, quick: 35_000, away: 9_000 });
@@ -329,7 +331,7 @@ export function monoStepMs(state) {
   let ms = 250;
   for (const e of state?.events || []) {
     if (e.type === 'dice') ms += 950;
-    else if (e.type === 'move') ms += Math.min(12, Math.abs(((e.to - e.from) + 40) % 40) || 1) * 170 + 300;
+    else if (e.type === 'move') ms += Math.min(12, Math.abs(((e.to - e.from) + 40) % 40) || 1) * 260 + 300; // 33.35.0: the stone's calm pace on screen
     else if (e.type === 'card') ms += 1900;
     // 33.25.0: the land on screen (rent shows longest), a new round event, a waived tax
     else if (e.type === 'land') ms += 1300;

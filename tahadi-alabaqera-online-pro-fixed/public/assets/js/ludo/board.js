@@ -387,7 +387,7 @@ export function renderLudoBoard(host, state, options = {}) {
         let i = 0;
         const hop = () => {
           if (i >= pts.length - 1 || !mover.node.isConnected) { mover.node.setAttribute('transform', `translate(${mover.at.x} ${mover.at.y})`); resolve(); return; }
-          const a = pts[i], b = pts[i + 1], t0 = performance.now(), dur = from < 0 ? 260 : 150;
+          const a = pts[i], b = pts[i + 1], t0 = performance.now(), dur = from < 0 ? 300 : 230; // 33.35.0: a calm hop, never rushed
           const frame = (now) => {
             const t = Math.min(1, (now - t0) / dur), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * 14;
             mover.node.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);

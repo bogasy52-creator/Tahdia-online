@@ -96,6 +96,8 @@ const seatEl = (seat) => document.querySelector(`.bl-seat[data-pos="${posOf(seat
 const slotEl = (seat) => document.querySelector(`.bl-slot[data-pos="${posOf(seat)}"]`);
 function seatName(view, seat) { return view?.names?.[seat] || 'لاعب'; }
 const playerAt = (seat) => ui.room?.players?.find((p) => p.index === seat) || null;
+// 33.35.0: how long a computer player at the table takes, around `base` ms, never the same twice
+const botMoment = (base) => Math.round(base + Math.random() * base * 0.85);
 function isBot(seat) {
   return Boolean(playerAt(seat)?.bot);
 }
@@ -651,6 +653,7 @@ async function playEvents(events, after, session = ui.session, delivery = {}) {
       play('balootFlip', { volume: 0.5 });
       await wait(300);
     } else if (e.type === 'bid') {
+      if (isBot(e.seat) && e.seat !== ui.me) await wait(botMoment(e.bid === 'pass' ? 420 : 650)); // 33.35.0: a person's moment before the call
       const [text, cls] = bidText(e);
       bubble(e.seat, text, cls);
       play(e.bid === 'pass' ? 'click' : 'balootBid', { volume: e.bid === 'pass' ? 0.35 : 0.7 });
@@ -687,6 +690,7 @@ async function playEvents(events, after, session = ui.session, delivery = {}) {
       play('balootChime', { volume: 0.4 });
       speak(e.projects.map((p) => PROJECT_NAME[p]).join(' و '), e.seat, voiceOptions);
     } else if (e.type === 'play') {
+      if (isBot(e.seat) && e.seat !== ui.me) await wait(botMoment(700)); // 33.35.0: a person picks a card, they do not flick it
       await animatePlay(e.seat, e.card);
     } else if (e.type === 'baloot') {
       bubble(e.seat, 'بلوت 👑', 'hot', 2000);

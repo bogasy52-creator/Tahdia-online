@@ -61,7 +61,8 @@ test('the challenge rooms and the party send the accounts with their players', a
 test('the card opens from every list of players, and a guest (or a seat the computer plays) gets a word instead of the button', async () => {
   const card = await read('public/assets/js/player-card-v33-7.js');
   assert.match(card, /window\.BS_PLAYER_CARD = Object\.freeze\(\{ open, close \}\);/);
-  assert.match(card, /if \(!info\.username \|\| info\.bot\) \{/, '33.9.2: a seat the computer plays reads like a guest');
+  assert.match(card, /if \(info\.bot && !info\.me\) \{[\s\S]*?line\.textContent = 'لاعب آلي'/, '33.35.0: a computer seat says what it is, on its card only');
+  assert.match(card, /if \(!info\.username\) \{/, 'a seat without an account reads like a guest');
   assert.doesNotMatch(card, /منافس آلي|المنافس الآلي/);
   assert.match(card, /'ضيف · ما عنده حساب'/);
   for (const text of ['أضف صديق', 'صديقك ✓', 'طلبك مرسل ✓', 'اقبل طلب صداقته', 'انرسل طلب الصداقة ✓', 'صرتوا أصدقاء ✓']) assert.ok(card.includes(text), text);

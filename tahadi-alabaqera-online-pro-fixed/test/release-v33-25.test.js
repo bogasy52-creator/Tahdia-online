@@ -50,7 +50,7 @@ test('the server leaves time for the land on screen and the event banner', () =>
 test('the play screen: a control panel under a bigger board, the land on screen, taunts and a clock', () => {
   const page = read('public/monopoly.html');
   for (const id of ['mpClockBox', 'mpTray', 'mpStreak', 'mpEvent', 'mpTaunts', 'mpLand', 'mpAlert']) assert.match(page, new RegExp('id="' + id + '"'), id);
-  assert.ok(page.indexOf('id="mpDieA"') > page.indexOf('class="mp-dock"'), 'the dice live in the panel now');
+  assert.ok(page.indexOf('id="mpDieA"') > page.indexOf('class="mp-center"'), '33.35.0: the dice roll in the middle of the board again, on a gold ring');
   const js = read('public/assets/js/monopoly-v33-22.js');
   for (const fn of ['function landCard', 'function openOffer', 'function paintArena', 'function localClock', 'function dangerFor', 'function taunt', 'function botBanter', 'function seasonStart']) assert.ok(js.includes(fn), fn);
   assert.match(js, /M\.priceOf\(game, sq\.index\)/);

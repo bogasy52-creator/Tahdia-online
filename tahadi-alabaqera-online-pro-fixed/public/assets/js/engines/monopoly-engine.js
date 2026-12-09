@@ -481,6 +481,11 @@ export function botAcceptsTrade(s, offer) { return !tradeProblem(s, offer) && s.
 
 /* ---------- computer players: fair, using only what is on the table ---------- */
 const RESERVE = { easy: 60, medium: 150, hard: 220 };
+// 33.35.0: a computer player's style. A table on the phone gives each bot one; without it a bot plays exactly as before.
+// tycoon buys nearly everything and bids high, careful keeps a fat wallet, dealer plays normally and hunts for deals.
+export const BOT_STYLES = Object.freeze({ tycoon: Object.freeze({ reserve: 0.5, bid: 1.15, build: 0.7 }), careful: Object.freeze({ reserve: 1.6, bid: 0.9, build: 1.4 }), dealer: Object.freeze({ reserve: 1, bid: 1, build: 1 }) });
+const styleOf = (p) => BOT_STYLES[p?.style] || null;
+const reserveFor = (p, level) => Math.round((RESERVE[level] ?? 150) * (styleOf(p)?.reserve ?? 1));
 function groupValue(s, i, sq) {
   const square = BOARD[sq]; let bonus = 1;
   if (square.type === 'property') {
@@ -494,13 +499,13 @@ function groupValue(s, i, sq) {
 }
 export function botWantsToBuy(s, i, sq, level = 'medium', rng = Math.random) {
   const p = s.players[i], price = priceOf(s, sq); if (p.cash < price) return false;
-  if (level === 'easy') return p.cash - price >= RESERVE.easy && rng() < 0.75;
-  const left = p.cash - price, need = RESERVE[level] ?? 150;
+  if (level === 'easy') return p.cash - price >= reserveFor(p, 'easy') && rng() < (p.style === 'tycoon' ? 0.9 : 0.75);
+  const left = p.cash - price, need = reserveFor(p, level);
   return left >= need || (groupValue(s, i, sq) > price * 1.4 && left >= 40);
 }
 function botMaxBid(s, i, sq, level) {
-  const p = s.players[i], cap = level === 'easy' ? 0.8 : level === 'hard' ? 1.25 : 1.05;
-  return Math.max(0, Math.min(p.cash - (RESERVE[level] ?? 150) / 2, Math.floor(groupValue(s, i, sq) * cap)));
+  const p = s.players[i], cap = (level === 'easy' ? 0.8 : level === 'hard' ? 1.25 : 1.05) * (styleOf(p)?.bid ?? 1);
+  return Math.max(0, Math.min(p.cash - reserveFor(p, level) / 2, Math.floor(groupValue(s, i, sq) * cap)));
 }
 function botRaise(s, i) {
   const d = s.debt; if (!d || d.player !== i) return false;
@@ -512,7 +517,7 @@ function botRaise(s, i) {
   return false;
 }
 function botImprove(s, i, level) {
-  const p = s.players[i], reserve = (RESERVE[level] ?? 150) + (level === 'hard' ? 80 : 120);
+  const p = s.players[i], reserve = reserveFor(p, level) + Math.round((level === 'hard' ? 80 : 120) * (styleOf(p)?.build ?? 1));
   // lift a mortgage first when money is easy
   const mortgaged = Object.keys(s.mortgaged).map(Number).filter((sq) => s.owners[sq] === i).sort((a, b) => unmortgageCost(a) - unmortgageCost(b));
   if (mortgaged.length && p.cash - unmortgageCost(mortgaged[0]) > reserve + 100) { unmortgage(s, mortgaged[0], i); return true; }
@@ -541,7 +546,7 @@ export function botStep(s, rng = Math.random) {
     if (p.inJail) {
       const late = s.round > 12; // later in the game a quiet cell is safer than walking the board
       if (p.jailCards && !late) { useJailCard(s); return 'useCard'; }
-      if (!late && p.cash >= JAIL_FINE + (RESERVE[p.level] ?? 150) && p.jailTurns < 2) { payJail(s); return 'payJail'; }
+      if (!late && p.cash >= JAIL_FINE + reserveFor(p, p.level) && p.jailTurns < 2) { payJail(s); return 'payJail'; }
     }
     if (botImprove(s, i, p.level)) return 'improve';
     roll(s, rng); return 'roll';
@@ -551,6 +556,26 @@ export function botStep(s, rng = Math.random) {
 }
 /** 33.24.0: who must act now: the bidder in an auction, the debtor with a debt, else the player on turn. */
 export const actor = (s) => (s.phase === 'auction' ? auctionTurn(s) : s.phase === 'debt' && s.debt ? s.debt.player : s.turn);
+
+/** 33.35.0: a computer player looking for a deal: the one street it lacks to finish a set, for cash above its price.
+ *  Nothing with houses in the set, nothing mortgaged, and never below its own reserve. Returns an offer or null. */
+export function botTradeIdea(s, i, rng = Math.random) {
+  const p = s.players[i]; if (!p?.bot || p.bankrupt || s.winner !== null) return null;
+  const reserve = reserveFor(p, p.level || 'medium'); let best = null;
+  for (const group of Object.keys(GROUPS)) {
+    const squares = groupSquares(group), mine = squares.filter((sq) => s.owners[sq] === i);
+    if (squares.length < 2 || mine.length !== squares.length - 1 || squares.some((sq) => housesOf(s, sq) > 0)) continue;
+    const missing = squares.find((sq) => s.owners[sq] !== i), owner = s.owners[missing];
+    if (owner === undefined || owner === null || s.players[owner]?.bankrupt || s.mortgaged[missing]) continue;
+    const premium = (p.style === 'dealer' ? 1.55 : p.style === 'tycoon' ? 1.7 : 1.4) + rng() * 0.25;
+    const cash = Math.round((BOARD[missing].price * premium) / 10) * 10;
+    if (p.cash - cash < reserve) continue;
+    const offer = { from: i, to: owner, give: { lots: [], cash }, take: { lots: [missing], cash: 0 } };
+    if (tradeProblem(s, offer)) continue;
+    if (!best || BOARD[missing].price > BOARD[best.take.lots[0]].price) best = offer;
+  }
+  return best;
+}
 
 /* ---------- 33.24.0: an offer waits for the other player's answer (online and on one phone) ---------- */
 export function proposeTrade(s, offer) {

@@ -689,6 +689,208 @@ body.ts-embedded :is(.ts-leave,#tsQuit,#tsResultSolo,#tsResultFriends,#tsAgain,.
 @keyframes mpFlash{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.mp-game.tense-danger .mp-dock,.mp-clockbox,.mp-board.shake,.mode-rent{animation:none!important}}
 
+/* assets/css/monopoly-v33-35.css */
+/* لعبة العباقرة 33.35.0 — «احتكار» بشكل جديد: لوحة ذهبية على طاولة خشب، مدينة بالليل في النص،
+   مربعات ورقية فخمة، كروت مكدّسة، وقطع فضية. الشكل بس تغيّر؛ قواعد اللعب والأونلاين مثل ما هي. */
+
+/* ---------- the table: warm wood under a soft light ---------- */
+:is(html,#mpx) body.mp-page.mp-playing{background:
+  radial-gradient(circle at 8% 5%,#ffd59a55 0,#ffd59a00 70px),radial-gradient(circle at 22% 2%,#ffe2b040 0,#ffe2b000 46px),radial-gradient(circle at 78% 4%,#ffcf8a4d 0,#ffcf8a00 80px),radial-gradient(circle at 93% 9%,#ffe7b83d 0,#ffe7b800 54px),radial-gradient(circle at 60% 1%,#fff0c833 0,#fff0c800 36px),
+  radial-gradient(70% 38% at 50% -4%,#ffd9a066 0,#ffb85a22 45%,transparent 72%),
+  radial-gradient(140% 90% at 50% 45%,transparent 52%,#0000008c 100%),
+  repeating-linear-gradient(91deg,#ffffff07 0 2px,transparent 2px 9px,#00000010 9px 11px,transparent 11px 27px),
+  repeating-linear-gradient(89.4deg,#2a0f0418 0 1px,transparent 1px 53px),
+  linear-gradient(180deg,#8a4a22 0,#6d3517 38%,#52260f 72%,#3a1a09 100%) fixed!important;background-attachment:fixed!important}
+.mp-page.mp-playing .ng-top .ng-icon{background:linear-gradient(180deg,#3b1f10e6,#1f0f07e6)!important;border:1px solid #e3b25c66!important;color:#ffe6a8!important;box-shadow:0 4px 10px #0007,inset 0 1px 0 #ffffff1a!important}
+.mp-page.mp-playing .ng-title b{color:#ffe08a;text-shadow:0 2px 0 #6b3a0e,0 0 14px #ffc65a55}
+
+/* the players: dark lacquer plaques with a gold edge */
+.mp-page.mp-playing .mp-chip{background:linear-gradient(180deg,#3d2010f2,#1d0e06f2)!important;border:1px solid #e3b25c40!important;box-shadow:0 6px 14px #0008,inset 0 1px 0 #ffffff14!important}
+.mp-page.mp-playing .mp-chip.on{border-color:var(--c)!important;box-shadow:0 0 0 2px var(--c),0 0 22px color-mix(in srgb,var(--c) 55%,transparent),0 6px 14px #0008!important}
+.mp-page.mp-playing .mp-chip .worth{background:#ffffff1c}
+
+/* ---------- the board: a gold frame on a mahogany rim ---------- */
+.mp-page .mp-board{background:linear-gradient(145deg,#fff0bf 0,#e9b54e 22%,#9a6418 48%,#f5cd6a 74%,#a8701f 100%)!important;padding:4px!important;border-radius:14px!important;
+  box-shadow:0 0 0 3px #5a2a10,0 0 0 6px #2c1307,0 0 0 7px #e3b25c55,0 28px 54px #000c,0 0 70px #ffb54a26!important}
+.mp-page .mp-board::before{background:#0b1d40 url(/assets/brand/monopoly-city-v33-35.svg?v=33.35.0) 50% 50%/cover no-repeat!important;box-shadow:inset 0 0 0 2px #c8913a,inset 0 0 0 4px #00000055,inset 0 0 36px #000a!important}
+.mp-page .mp-board::after{background:none!important}
+
+/* the squares: thick cream card, fine ruled edges, glossy colour bands */
+.mp-page .mp-cell{background:linear-gradient(180deg,#fffbf1,#f3e7c9)!important;box-shadow:inset 0 0 0 .75px #8a5a1470,inset 0 1px 0 #fff!important}
+.mp-page .mp-cell.t-chance{background:linear-gradient(180deg,#fffaf0,#fbe6c2)!important}
+.mp-page .mp-cell.t-chest{background:linear-gradient(180deg,#fbfdff,#e3eefb)!important}
+.mp-page .mp-cell.t-tax{background:linear-gradient(180deg,#fffaf3,#f8e1d6)!important}
+.mp-page .mp-cell.t-station,.mp-page .mp-cell.t-utility{background:linear-gradient(180deg,#fdfdff,#e9ebf6)!important}
+.mp-page .mp-cell.corner{background:radial-gradient(circle at 50% 38%,#fffdf6,#f1dfb4)!important;box-shadow:inset 0 0 0 .75px #8a5a1470,inset 0 0 14px #c8913a33!important}
+.mp-page .mp-cell.t-go{background:radial-gradient(circle at 50% 40%,#fffef6,#dff3cf)!important}
+.mp-page .mp-cell.t-gotojail{background:radial-gradient(circle at 50% 40%,#fffaf6,#f6d4cc)!important}
+.mp-page .mp-cell.t-jail{background:linear-gradient(135deg,#fffbf1 50%,#f6d58e 50%)!important}
+.mp-page .mp-cell .band{background:linear-gradient(180deg,color-mix(in srgb,var(--band) 62%,#fff) 0,var(--band) 42%,color-mix(in srgb,var(--band) 78%,#000) 100%)!important;box-shadow:inset 0 -1px 0 #0006,inset 0 1px 0 #fff8,0 1px 2px #0003!important}
+.mp-page .mp-cell.side-left .band{background:linear-gradient(270deg,color-mix(in srgb,var(--band) 62%,#fff) 0,var(--band) 42%,color-mix(in srgb,var(--band) 78%,#000) 100%)!important}
+.mp-page .mp-cell.side-right .band{background:linear-gradient(90deg,color-mix(in srgb,var(--band) 62%,#fff) 0,var(--band) 42%,color-mix(in srgb,var(--band) 78%,#000) 100%)!important}
+.mp-page .mp-cell b{color:#2a1a0e}
+.mp-page .mp-cell small{color:#8a5512}
+.mp-page .mp-cell .ic svg{filter:drop-shadow(0 1.5px 1px #0005)}
+
+/* a building on each street when there is room for it (a big screen, or the closer look) */
+.mp-cell .bld{display:none}
+@media (min-width:600px){.mp-page .mp-cell .bld{display:grid}}
+.mp-page .mp-board-wrap.zoomed .mp-cell .bld{display:grid}
+.mp-page .mp-cell .bld{place-items:center;flex:1 1 0;min-height:0;width:100%;padding:6% 14% 0}
+.mp-page .mp-cell .bld svg{width:100%;height:100%;max-width:44px;filter:drop-shadow(0 1.5px 1px #0004)}
+.mp-page .mp-cell.side-left .bld,.mp-page .mp-cell.side-right .bld{flex:0 1 46%;padding:4% 10% 0}
+.mp-page .mp-cell.t-property:has(.bld) b{margin-top:0}
+@media (max-width:599px){.mp-page .mp-board-wrap:not(.zoomed) .mp-cell.t-property b{margin-top:auto}}
+
+/* ---------- the middle: the city at night, stacked cards, a gold ring ---------- */
+.mp-page .mp-center{grid-template-rows:minmax(0,1fr) auto auto auto auto!important;align-content:stretch!important;gap:2% 10%!important;padding:4% 6% 5%!important}
+.mp-page .mp-center .mp-deck{align-self:start}
+.mp-page .mp-deck{width:clamp(50px,15vw,104px);aspect-ratio:1.32;rotate:-9deg;margin-top:2%}
+.mp-page .mp-deck.chest{rotate:9deg}
+.mp-page .mp-deck i{display:none}
+.mp-page .mp-deck b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;padding:4%;border-radius:clamp(6px,1.6vw,11px);border:clamp(1.5px,.4vw,2.5px) solid #fff;font:900 clamp(8.5px,2.5vw,15px)/1.05 Tajawal,system-ui;color:#fff;text-shadow:0 1px 2px #0006;
+  box-shadow:0 1.5px 0 #f4f2fb,0 2.5px 0 #9c9aad,0 4px 0 #f4f2fb,0 5px 0 #9c9aad,0 6.5px 0 #f4f2fb,0 7.5px 0 #8c8a9d,0 16px 18px #000b,inset 0 0 0 1px #ffffff40!important}
+.mp-page .mp-deck.chance b{background:radial-gradient(120% 90% at 30% 15%,#ffc16a,#f07b16 55%,#c4520a)!important}
+.mp-page .mp-deck.chest b{background:radial-gradient(120% 90% at 30% 15%,#7cc0ff,#2a7ee0 55%,#1652a8)!important}
+.mp-page .mp-deck .dk-ic{display:block;width:44%;aspect-ratio:1;font-style:normal}
+.mp-page .mp-deck .dk-ic svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1.5px #0006)}
+.mp-page .mp-logo{position:relative;padding:0;grid-row:3!important;margin-top:1%}
+.mp-page .mp-logo b{color:#ffe08a;text-shadow:0 2px 0 #8a5512,0 4px 0 #4a2a06,0 0 20px #ffcf5a99}
+.mp-page .mp-logo small{color:#e9f2ff}
+.mp-page .mp-ticker{text-shadow:0 2px 6px #000,0 0 2px #000}
+
+/* ---------- the pieces: the platform's studio-rendered stones (14 × 22, the base at 88.6% down) ---------- */
+.mp-page .mp-token{width:clamp(24px,7.4vw,48px);height:clamp(37.7px,11.63vw,75.4px);translate:-50% -86%;filter:drop-shadow(0 3px 2px #0008)}
+.mp-page .mp-token.crowd{width:clamp(19px,5.8vw,36px);height:clamp(29.9px,9.1vw,56.6px)}
+.mp-page .mp-token.active::after{bottom:5%;width:100%;height:17%;border-width:2.5px}
+.mp-page .mp-token svg.mp-stone{overflow:visible}
+.mp-page .mp-chip .face .tk svg{width:24px;height:38px}
+.mp-page .mp-chip .face .pc{width:13px!important;height:20.5px!important}
+.mp-page .mp-ranking li .tk svg{width:18px;height:28px}
+
+/* ---------- the control panel: lacquered wood with a gold edge, dice on the night-blue tray ---------- */
+.mp-page.mp-playing .mp-dock{background:linear-gradient(180deg,#3b1e0ef5,#1c0d05f5)!important;border:1px solid #c8913a!important;box-shadow:0 10px 26px #000a,inset 0 1px 0 #ffffff14!important}
+.mp-page.mp-playing .mp-game.my-turn .mp-dock{border-color:#ffd56a!important;box-shadow:0 0 0 1px #ffd56a88,0 10px 26px #000a,0 0 26px #ffc65a33!important}
+.mp-page.mp-playing .mp-dock .mp-tray{background:radial-gradient(ellipse at 50% 35%,#2d5da3,#122a57 70%,#0a1a3a)!important;box-shadow:inset 0 0 0 2px #e3b25c,inset 0 0 0 4px #00000040,inset 0 8px 18px #0009,0 0 14px #ffc65a22!important}
+.mp-page.mp-playing .mp-dock .mp-tray::before{content:"";position:absolute;left:50%;top:54%;width:78%;aspect-ratio:3.2;translate:-50% -50%;border-radius:50%;border:1.5px solid #f2c15a88;box-shadow:0 0 14px #ffc65a55,inset 0 0 12px #ffc65a33;pointer-events:none}
+.mp-page.mp-playing .mp-clockbox,.mp-page.mp-playing .mp-streak{background:#ffffff0a!important;border-color:#e3b25c3a!important}
+.mp-page.mp-playing .mp-clockbox small,.mp-page.mp-playing .mp-streak small{color:#f0dcc0!important}
+.mp-page .mp-zoom{background:linear-gradient(180deg,#3b1f10e6,#1f0f07e6)!important;border:1px solid #e3b25c77!important;color:#ffe6a8!important}
+.mp-page.mp-playing .mp-btn.ghost{background:linear-gradient(180deg,#4a2712,#2a1408)!important;border:1px solid #e3b25c55!important;color:#ffe6a8!important;box-shadow:0 4px 10px #0007,inset 0 1px 0 #ffffff14!important}
+.mp-page.mp-playing .mp-event{background:#00000026!important;border-color:#e3b25c55!important}
+.mp-page.mp-playing .mp-event span,.mp-page.mp-playing .mp-event small{color:#ffd98a!important}
+.mp-page.mp-playing .mp-taunts button{background:#00000033!important;border-color:#e3b25c44!important;color:#fff3dc!important}
+
+/* ---------- 33.35.0 (2): the dice float over the middle of the board, on a glowing gold ring ---------- */
+/* the tray lives beside the tilted board (sharp, not flattened into it); JS sets left/top over the spot kept for it */
+.mp-page .mp-board-wrap{perspective:none!important}
+.mp-page .mp-center .mp-tray-spot{grid-column:1/3;grid-row:2;height:clamp(54px,16vw,112px)}
+.mp-page .mp-board-wrap>.mp-tray{position:absolute!important;z-index:7;left:50%;top:56%;translate:-50% -50%;display:flex!important;align-items:center;justify-content:center;gap:clamp(12px,4.4vw,30px)!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;pointer-events:none;isolation:isolate}
+.mp-page .mp-board-wrap>.mp-tray::before{content:"";position:absolute;z-index:-1;left:50%;top:60%;width:clamp(130px,46vw,330px);aspect-ratio:2.9;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(closest-side,#ffd36b66 0,#ffb54a2e 55%,#ffb54a00 100%);box-shadow:0 0 0 2px #f6c95fdd,0 0 0 6px #f2c15a2e,0 0 28px #ffc65a99,inset 0 0 24px #ffc65a77;transition:box-shadow .3s}
+.mp-page .mp-board-wrap>.mp-tray::after{content:"";position:absolute;z-index:-2;left:50%;top:60%;width:clamp(160px,56vw,400px);aspect-ratio:2.9;translate:-50% -50%;border-radius:50%;border:1px solid #f2c15a55}
+.mp-page .mp-board-wrap>.mp-tray.rolling::before{box-shadow:0 0 0 2.5px #fff0b0,0 0 0 8px #f2c15a44,0 0 44px #ffd56acc,inset 0 0 30px #ffd56a99}
+.mp-page .mp-board-wrap>.mp-tray .die{--die-size:clamp(34px,10.4vw,64px)!important;filter:drop-shadow(0 8px 8px #000a)}
+.mp-page .mp-board-wrap>.mp-tray .mp-dice-note{position:absolute;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 8px)!important;translate:-50% 0;padding:2px 10px;border-radius:999px;background:#0b1d40b3;white-space:nowrap;font-size:clamp(11px,3vw,15px);color:#fff3c4;text-shadow:0 2px 6px #000}
+/* with the closer look the dice wait at the bottom of the view, on a dark glass, always in sight */
+.mp-page .mp-board-wrap.zoomed>.mp-tray{opacity:0;transition:opacity .3s}
+.mp-page .mp-board-wrap.zoomed>.mp-tray.rolling,.mp-page .mp-board-wrap.zoomed>.mp-tray.shown{opacity:1}
+.mp-page .mp-board-wrap.zoomed>.mp-tray{top:auto!important;bottom:12px;translate:-50% 0;padding:8px 22px!important;border-radius:999px!important;background:radial-gradient(closest-side,#0b1d40e6,#0b1d40a6 70%,#0b1d4000)!important}
+.mp-page .mp-board-wrap.zoomed>.mp-tray .die{--die-size:clamp(30px,9vw,52px)!important}
+.mp-page .mp-logo b{font-size:clamp(15px,4.6vw,30px)!important;rotate:0deg!important;letter-spacing:0}
+.mp-page .mp-logo small{margin-top:3px!important;font-size:clamp(9.5px,2.6vw,12.5px)!important;opacity:.85}
+.mp-page .mp-alert{grid-row:4!important}
+.mp-page .mp-ticker{grid-row:5!important;min-height:2.4em}
+
+/* the panel under the board: the clock and the streak side by side */
+.mp-page.mp-playing .mp-dock .mp-arena{grid-template-columns:1fr 1fr!important;height:64px!important}
+.mp-page.mp-playing .mp-dock .mp-clockbox,.mp-page.mp-playing .mp-dock .mp-streak{grid-auto-flow:column;align-content:center;justify-content:center;gap:10px}
+.mp-page.mp-playing .mp-dock .mp-clockbox .mp-clock{min-height:0!important}
+
+/* ---------- the board lies on the table, tilted, with its thickness showing ---------- */
+.mp-page{--mp-tilt:9deg;--mp-lift:-1.5%}
+@media (min-width:700px){.mp-page{--mp-tilt:18deg;--mp-lift:-12%}}
+@media (prefers-reduced-motion:reduce){.mp-page{--mp-tilt:6deg}}
+/* flat, not preserve-3d: a 3D context blurs the text, a flat layer stays sharp */
+.mp-page .mp-board-wrap:not(.zoomed) .mp-board{transform:perspective(1150px) rotateX(var(--mp-tilt));transform-origin:50% 100%;margin-block:var(--mp-lift,-4%) 0!important;
+  box-shadow:0 2px 0 #f5cd6a,0 9px 0 #6b3814,0 13px 0 #3a1a08,0 0 0 3px #5a2a10,0 0 0 6px #2c1307,0 34px 50px #000d,0 0 80px #ffb54a2e!important}
+.mp-page .mp-board-wrap:not(.zoomed) .mp-board.shake{animation:mpShakeTilt .45s ease}
+@keyframes mpShakeTilt{20%{translate:-4px 1px}40%{translate:4px -1px}60%{translate:-3px 0}80%{translate:2px 0}}
+.mp-page .mp-board-wrap.zoomed .mp-board{transform:none}
+
+/* ---------- props on the table around the board, where the screen is wide enough ---------- */
+.mp-props{display:none}
+@media (min-width:1700px){
+  .mp-page.mp-playing .mp-game{position:relative}
+  .mp-page.mp-playing .mp-props{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}
+  .mp-props-side{position:absolute;top:150px;display:grid;gap:34px;width:min(230px,calc((100vw - 840px) / 2 - 30px))}
+  .mp-props-side.left{right:calc(100% + 26px)}
+  .mp-props-side.right{left:calc(100% + 26px)}
+  .mp-prop{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px #0007)}
+  .mp-prop.houses{width:86%;justify-self:center}
+}
+:is(html,#mpx):has(body.mp-page.mp-playing){background:#3e1d0b!important}
+
+/* ---------- 33.35.0 (3): bigger squares that never cut a word, a tidy header, livelier player cards ---------- */
+/* deeper squares: corners 1.6 of a street, so every name has room; the middle stays the city */
+.mp-page .mp-board{grid-template-columns:minmax(0,1.6fr) repeat(9,minmax(0,1fr)) minmax(0,1.6fr)!important;grid-template-rows:minmax(0,1.6fr) repeat(9,minmax(0,1fr)) minmax(0,1.6fr)!important;padding:3px!important}
+.mp-page .mp-cell .mp-in{gap:0}
+.mp-page .mp-cell.t-property .mp-in>b{margin:0!important}
+.mp-page .mp-cell b{font-size:clamp(7.6px,2.35vw,14px);letter-spacing:-.1px}
+.mp-page .mp-cell small{font-size:clamp(7px,2.1vw,12px);margin:0 0 3%}
+.mp-page .mp-cell.side-top small{margin:3% 0 0}
+/* the street's building: on the top and bottom rows always, on the side rows when the board is big */
+.mp-page .mp-cell.side-top .bld,.mp-page .mp-cell.side-bottom .bld{display:grid;flex:1 1 0;min-height:0;padding:7% 10% 4%}
+.mp-page .mp-cell.side-top .bld{padding:4% 10% 7%}
+.mp-page .mp-cell.side-top .band,.mp-page .mp-cell.side-bottom .band{height:21%}
+.mp-page .mp-cell.side-left .band,.mp-page .mp-cell.side-right .band{width:15%!important;height:auto!important}
+/* the corners: art in the middle, the label underneath, never cut */
+.mp-page .mp-cell.corner .mp-in{padding:7%!important;gap:3%}
+.mp-page .mp-cell.corner .ic{width:62%!important;height:auto!important;aspect-ratio:1;flex:none}
+.mp-page .mp-cell.corner .ic svg{width:100%;height:100%}
+.mp-page .mp-cell.corner b{font-size:clamp(7.4px,2.25vw,14px);white-space:nowrap;-webkit-line-clamp:1}
+.mp-page .mp-cell.t-go .mp-in{rotate:0deg!important}
+
+/* the zoom button sits in the top bar, never over a square */
+.mp-page .ng-top{grid-template-columns:auto auto 1fr auto auto auto!important}
+.mp-page .ng-top .mp-zoom{position:static!important;inset:auto!important;width:44px;height:44px;border-radius:14px;font-size:18px;backdrop-filter:none!important;z-index:auto}
+.mp-page:not(.mp-playing) .ng-top .mp-zoom{display:none!important}
+
+/* player cards: tinted with each player's colour, a bigger face, the cash in a pill */
+.mp-page.mp-playing .mp-chip{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#2b1509),color-mix(in srgb,var(--c) 10%,#130803))!important;border:1px solid color-mix(in srgb,var(--c) 45%,#e3b25c40)!important;padding:7px 4px 6px!important;gap:3px!important}
+.mp-page.mp-playing .mp-chip .face{width:40px!important;height:40px!important;box-shadow:0 0 0 2.5px var(--c),0 3px 8px #0008!important}
+.mp-page.mp-playing .mp-chip .face .pc{top:-6px;bottom:auto;inset-inline-end:-10px;width:15px;height:20px}
+.mp-page.mp-playing .mp-chip .meta{gap:2px!important}
+.mp-page.mp-playing .mp-chip .meta b{font-size:11.5px!important;color:#fff7e6;max-width:100%;padding-inline:2px}
+.mp-page.mp-playing .mp-chip .cash{display:inline-block;justify-self:center;padding:1px 8px;border-radius:999px;background:#0000004d;box-shadow:inset 0 0 0 1px #ffffff14;font-size:12.5px!important}
+.mp-page.mp-playing .mp-chip .worth{height:4px}
+
+/* the ticker keeps clear of the board's edge */
+.mp-page .mp-ticker{padding-inline:4%}
+/* owner marks on the side rows sit inside the board, so nothing hangs past the screen edge */
+.mp-page .mp-cell.side-left .own{left:0!important;width:3.5px}
+.mp-page .mp-cell.side-right .own{right:0!important;width:3.5px}
+/* the side rows keep their words clear of the colour band (the band is on the inner edge) */
+.mp-page .mp-cell.side-left.t-property .mp-in{padding:0 17% 0 3%!important}
+.mp-page .mp-cell.side-right.t-property .mp-in{padding:0 3% 0 17%!important}
+.mp-page .mp-cell.side-left b,.mp-page .mp-cell.side-right b{font-size:clamp(8px,2.55vw,14.5px)}
+.mp-page .mp-cell.side-left small,.mp-page .mp-cell.side-right small{font-size:clamp(7.4px,2.3vw,13px);margin:1px 0 0}
+.mp-page .mp-board-wrap>.mp-tray .mp-dice-note:empty{display:none}
+
+/* ---------- wide screens (desktop, a tablet on its side): the board on one side, players and controls beside it ---------- */
+@media (min-width:1000px) and (min-aspect-ratio:5/4){
+  .mp-page.mp-playing .mp-app{max-width:min(1480px,100vw)!important}
+  .mp-page.mp-playing .mp-game{grid-template-columns:minmax(0,1fr) clamp(320px,27vw,400px)!important;grid-template-rows:auto minmax(0,1fr)!important;column-gap:clamp(18px,2.2vw,34px)!important;row-gap:12px!important;align-items:start!important;padding-inline:12px!important}
+  .mp-page.mp-playing #mpPlayers{grid-column:2;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .mp-page.mp-playing #mpWrap{grid-column:1;grid-row:1/3;align-self:start}
+  .mp-page.mp-playing .mp-dock{grid-column:2;grid-row:2;align-self:start}
+  .mp-page.mp-playing .mp-board{width:min(100%,calc(100dvh - 96px),1000px)!important;margin-inline:auto!important}
+  .mp-page.mp-playing .mp-board-wrap:not(.zoomed) .mp-board{margin-block:var(--mp-lift) 0!important}
+  .mp-page{--mp-tilt:16deg;--mp-lift:-7%}
+}
+/* the player's level, a small gold badge on the face */
+.mp-page .mp-chip .face .lv{position:absolute;bottom:-5px;inset-inline-start:-7px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#d89a1e);color:#3a2306;font:900 10px/1 Tajawal,system-ui;font-style:normal;box-shadow:0 0 0 1.5px #2b1509,0 2px 4px #0007;z-index:2}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

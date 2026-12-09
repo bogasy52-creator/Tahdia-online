@@ -1,8 +1,9 @@
 import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry} from './engines/ludo-engine.js?v=33.28.0';
 import {boardGeometry} from './engines/board-geometry-v29.js?v=33.9.10';
 import {chooseLudoMove} from './engines/bot-strategy.js?v=33.28.0';
-const BOT_NAMES=['نورة','ماجد','ليان','فهد','سارة'];
-const BOT_PICTURES=Object.freeze({'نورة':'g-princess','ماجد':'h-knight','ليان':'g-fairy-pink','فهد':'h-falcon','سارة':'g-princess-blue'}),BOT_FRAMES=Object.freeze(['frame-emerald','frame-gold','frame-neon','frame-diamond','frame-flame']);
+import * as People from './bot-people-v33-35.js?v=33.35.0';
+// 33.35.0: the computer players come from the platform's one list of people: a different table each game, the picture a
+// new account gets, their own stone and dice, sometimes a frame, and a person's time to think
 function random(){const bytes=new Uint32Array(1);globalThis.crypto.getRandomValues(bytes);return bytes[0]/4294967296;}
 function pause(ms,signal){return new Promise(resolve=>{if(signal.aborted){resolve();return;}let timer;const end=()=>{clearTimeout(timer);signal.removeEventListener('abort',end);resolve();};timer=setTimeout(end,ms);signal.addEventListener('abort',end,{once:true});});}
 export function chooseZahraBotMove(state,roll){
@@ -23,9 +24,9 @@ export function humanBotMove(state,roll,level='medium',rng=Math.random){
  return best;
 }
 export function botThinkMs(state,roll,rng=Math.random){
- if(roll===null)return 600+Math.floor(rng()*900);
+ if(roll===null)return People.think('roll',rng);
  const options=getLegalLudoMoves(state,roll).length;
- return options>1?750+Math.floor(rng()*1100):420+Math.floor(rng()*420);
+ return People.think(options>1?'choice':'easy',rng);
 }
 // Practice owns no network connection or account rewards. Every frame uses the same rules as online.
 export function createZahraPractice({onFrame=async()=>{},onError=()=>{},rng=random,delay=pause}={}){
@@ -49,8 +50,8 @@ export function createZahraPractice({onFrame=async()=>{},onError=()=>{},rng=rand
   get active(){return Boolean(session);},get busy(){return processing;},get snapshot(){return view();},get settled(){return lastTask;},
   start({count=2,mode='ai',name='أنت',look={},quick=false,layout}={}){
    if(!Number.isInteger(count)||count<2||count>6||layout==='classic'&&count===5)throw Error('ludo_requires_2_to_6_players');if(!['ai','pass'].includes(mode))throw Error('invalid_practice_mode');
-   leave();const names=Array.from({length:count},(_,i)=>i===0?String(name||'أنت').slice(0,20):mode==='ai'?BOT_NAMES[i-1]:'لاعب '+(i+1));
-   session={mode,quick:quick===true,layout:layout==='classic'?'classic':undefined,controller:new AbortController(),startedAt:Date.now(),players:names.map((name,index)=>({id:'local-'+index,index,name,bot:mode==='ai'&&index>0,look:index===0?{pawn:look.pawn||'pawn-classic',dice:look.dice||'dice-ivory',...(look.frame?{frame:look.frame}:{}),character:look.character||'character-fox'}:{pawn:'pawn-classic',dice:'dice-ivory',character:'character-fox',...(mode==='ai'&&rng()<.35?{frame:BOT_FRAMES[Math.floor(rng()*BOT_FRAMES.length)]}:{})},...(mode==='ai'&&index>0?{level:rng()<.35?'easy':rng()<.62?'medium':'hard',photo:{kind:'preset',id:BOT_PICTURES[name]||'h-falcon'}}:{})}))};game=createLudoGame(names,{quick:quick===true,...(layout==='classic'?{layout:'classic'}:{})});pendingRoll=null;sequence=0;
+   leave();const people=mode==='ai'?People.people(count-1,{exclude:[name],rng}):[],names=Array.from({length:count},(_,i)=>i===0?String(name||'أنت').slice(0,20):mode==='ai'?people[i-1]:'لاعب '+(i+1));
+   session={mode,quick:quick===true,layout:layout==='classic'?'classic':undefined,controller:new AbortController(),startedAt:Date.now(),players:names.map((name,index)=>({id:'local-'+index,index,name,bot:mode==='ai'&&index>0,look:index===0?{pawn:look.pawn||'pawn-classic',dice:look.dice||'dice-ivory',...(look.frame?{frame:look.frame}:{}),character:look.character||'character-fox'}:{character:'character-fox',...(mode==='ai'?People.look(rng):{pawn:'pawn-classic',dice:'dice-ivory'})},...(mode==='ai'&&index>0?{level:rng()<.35?'easy':rng()<.62?'medium':'hard'}:{})}))};game=createLudoGame(names,{quick:quick===true,...(layout==='classic'?{layout:'classic'}:{})});pendingRoll=null;sequence=0;
    return enqueue(async token=>{await frame(token,false);});
   },
   // 33.22.0: «أعد الرمية» (a gem, taken by the page before it asks): once a turn, after the roll

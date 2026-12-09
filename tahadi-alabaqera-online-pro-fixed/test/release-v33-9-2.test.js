@@ -62,7 +62,8 @@ test('reactions only rebuild their grid when something visible changes', async (
 
 test('no word, mark or icon tells a player the opponent is automated', async () => {
   const files = ['public/assets/js/hockey/main.js', 'public/hockey.html', 'public/assets/js/billiards/main.js', 'public/assets/js/challenge-client.js', 'public/assets/js/player-card-v33-7.js', 'public/online.html', 'src/challenges/challenge-room.js', 'public/assets/css/hockey-v33-8.css'];
-  for (const file of files) {
+  // 33.35.0: the table never says it; the player card, opened by a tap, says plainly «لاعب آلي» for a computer seat
+  for (const file of files.filter((f) => !f.endsWith('player-card-v33-7.js'))) {
     const text = await read(file);
     assert.doesNotMatch(text, /منافس آلي|رجل آلي|لاعب آلي|'آلي'|بوت(?!ن)/, file);
   }

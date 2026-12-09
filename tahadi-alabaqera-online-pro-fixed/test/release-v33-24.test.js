@@ -119,7 +119,7 @@ test('snakes & ladders: the stone walks slower, and a bot thinks before it rolls
   const FX = await import('../public/assets/js/snakes-v4-fx.js');
   const walk = FX.createBoardMovePlan(10, 16).duration;
   assert.ok(walk >= 1000 && walk <= 1150, 'about 150 ms a cell');
-  for (let n = 0; n < 50; n++) { const t = FX.botThinkMs(n); assert.ok(t >= 550 && t < 1150); }
+  for (let n = 0; n < 50; n++) { const t = FX.botThinkMs(n); assert.ok(t >= 1000 && t < 2200); } // 33.35.0: a person's pause
   const { stepsTime } = await import('../src/games/board-tables.js');
   const ev = { from: 10, landed: 16, to: 16, player: 1 };
   const room = { game: 'snakes', order: ['me', 'bot'], players: { me: { id: 'me' }, bot: { id: 'bot', bot: true } } };
