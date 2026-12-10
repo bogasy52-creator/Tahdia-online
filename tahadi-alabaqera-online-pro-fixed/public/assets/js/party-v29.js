@@ -1,4 +1,4 @@
-import {quickRoomModes,quickRoomSeats,normalizeQuickRoomChoice} from './engines/quick-room-options-v33-14-1.js?v=33.21.3';
+import {quickRoomModes,quickRoomSeats,normalizeQuickRoomChoice} from './engines/quick-room-options-v33-14-1.js?v=33.37.0';
 import {partyModes,partyMode,partyModeLabel} from './engines/party-modes.js?v=33.21.3';
 import {MEMORY_THEMES} from './memory-themes-v34.js?v=33.9.10';
 import {createLogicQuestion} from './cognitive-ui-v34.js?v=33.9.10';
@@ -81,8 +81,8 @@ async function task(button,fn){button.disabled=true;try{await fn();}catch(e){toa
 $('create').onclick=()=>task($('create'),async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const res=await fetch('/api/party/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({capacity:+$('capacity').value,playlist}),signal:controller.signal}),data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||'تعذر إنشاء الغرفة');await enterRoom(data.code,data.hostKey);}finally{clearTimeout(timer);}});
 /* 33.13.0: two kinds of room. «غرفة سريعة»: one game, ready in one tap (بلوت has its own room);
    «غرفة العشرين»: the series of games for up to twenty. */
-const QUICK_ORDER=['ludo','tower','ten','jackaroo','baloot','chaos','pegs','snakes','dice','billiards','carrom','hockey','quiz','wordbomb','cipher','focus','memory','logic','sudoku','puzzle','paths-online','picture','jewels','serpent','tanks'];
-const quickGames=()=>QUICK_ORDER.map(id=>id==='baloot'?{id,name:'بلوت',image:'assets/brand/baloot-cover-v32.webp',own:'/baloot?play=room',maxPlayers:4}:partyGame(id)).filter(Boolean);
+const QUICK_ORDER=['ludo','tower','ten','jackaroo','baloot','monopoly','chaos','pegs','snakes','dice','billiards','carrom','hockey','quiz','wordbomb','cipher','focus','memory','logic','sudoku','puzzle','paths-online','picture','jewels','serpent','tanks'];
+const quickGames=()=>QUICK_ORDER.map(id=>id==='baloot'?{id,name:'بلوت',image:'assets/brand/baloot-cover-v32.webp',own:'/baloot?play=room',maxPlayers:4}:id==='monopoly'?{id,name:'احتكار',image:'assets/brand/monopoly-cover-v33-36.webp',own:'/monopoly?play=room',maxPlayers:4}:partyGame(id)).filter(Boolean); // 33.37.0: احتكار opens its own room too
 let roomKind='quick',quickPick='',quickCreating=false,quickChoices={};try{quickChoices=JSON.parse(localStorage.getItem('bs-quick-room-choices')||'{}')||{};}catch{}
 const quickGame=id=>quickGames().find(g=>g.id===id);
 const quickChoice=id=>normalizeQuickRoomChoice(id,quickChoices[id],quickGame(id)?.maxPlayers||20);
@@ -102,6 +102,7 @@ function createQuick(id,button){
  if(!quickGame(id)||quickCreating)return;
  const choice=quickChoice(id);rememberQuick(id,choice);
  if(id==='baloot'){location.href='/baloot?play=room&rule='+encodeURIComponent(choice.mode);return;}
+ if(id==='monopoly'){location.href='/monopoly?play=room&mode='+encodeURIComponent(choice.mode)+'&seats='+encodeURIComponent(choice.seats);return;}
  quickCreating=true;renderQuick();
  return task(button,async()=>{
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -114,7 +115,7 @@ function createQuick(id,button){
 $('entry').addEventListener('click',e=>{const kind=e.target.closest('[data-room-kind]');if(kind){setRoomKind(kind.dataset.roomKind);return;}const create=e.target.closest('[data-quick-create]');if(create){createQuick(create.dataset.quickCreate,create);return;}const quick=e.target.closest('button[data-quick]');if(quick&&!quickCreating){quickPick=quick.dataset.quick;renderQuick();}});
 $('entry').addEventListener('change',e=>{const field=e.target.dataset.quickField;if(!field||quickCreating||!quickPick)return;const current=quickChoice(quickPick);current[field]=field==='seats'?Number(e.target.value):e.target.value;rememberQuick(quickPick,normalizeQuickRoomChoice(quickPick,current,quickGame(quickPick)?.maxPlayers||20));renderQuick();});
 {const params=new URLSearchParams(location.search),asked=params.get('game');let saved='';try{saved=localStorage.getItem('bs-room-kind')||'';}catch{}
- if(asked&&(partyGame(asked)||asked==='baloot')){quickPick=asked==='baloot'?'baloot':partyGame(asked).id;setRoomKind('quick');}else setRoomKind(saved||'quick');}
+ if(asked&&(partyGame(asked)||asked==='baloot'||asked==='monopoly')){quickPick=['baloot','monopoly'].includes(asked)?asked:partyGame(asked).id;setRoomKind('quick');}else setRoomKind(saved||'quick');}
 $('join').onclick=()=>task($('join'),async()=>{
  const code=safeCode($('joinCode').value);
  if(code.length!==6)throw Error('اكتب رمز الغرفة من 6 أرقام');

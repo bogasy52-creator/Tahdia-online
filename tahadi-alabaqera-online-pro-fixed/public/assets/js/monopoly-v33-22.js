@@ -753,18 +753,38 @@ function answerOffer() {
 function showIntro() {
   $('mpGame').hidden = true; $('mpResult').hidden = true; $('mpIntro').hidden = false; document.body.classList.remove('mp-playing'); $('mpLeave').hidden = true;
 }
+let lobbyInView = false;
 const table = createTable({
   game: 'monopoly', page: '/monopoly', title: 'احتكار',
   modes: [{ id: 'quick', label: 'سريعة ⚡', hint: '20 جولة — الأغنى يفوز' }, { id: 'classic', label: 'كلاسيك', hint: 'لين يبقى لاعب واحد' }],
   modesLabel: 'طول اللعبة', seats: [2, 3, 4], seatsDefault: 4,
   lobbyNote: (r) => (r?.variant === 'classic' ? 'كلاسيك: لين يبقى لاعب واحد. ' : '⚡ سريعة: 20 جولة والأغنى يفوز. ') + 'المقاعد الفاضية تكتمل بمنافسين.',
   apply,
-  onLobby: () => { online = true; showIntro(); },
-  onMenu: () => { online = false; room = null; game = null; showIntro(); },
+  // 33.37.0: the room's lobby sits under the cover: bring it into view when you arrive in it
+  onLobby: () => { online = true; showIntro(); if (!lobbyInView) { lobbyInView = true; requestAnimationFrame(() => $('gameMenu')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); } },
+  onMenu: () => { online = false; room = null; game = null; lobbyInView = false; showIntro(); },
   onStatus: () => {},
   onError: (m) => { clearTimeout(netTimer); busy = false; if (game) paintDock(); sfx('error', 0.4); window.BS_PLATFORM?.toast?.(m); },
 });
 $('mpLeave')?.addEventListener('click', () => { if (online) { table.leave(); } else { gen++; save(); showIntro(); } });
+// 33.37.0: «?play=room» (from «الغرف») opens a room for your friends, «?play=online» a table with people — the same
+// as the buttons under «أونلاين مع الناس», pressed for you once the menu is up
+{
+  const want = new URLSearchParams(location.search).get('play'), seats = Number(new URLSearchParams(location.search).get('seats')), mode = new URLSearchParams(location.search).get('mode');
+  if (want === 'room' || want === 'online') {
+    let tries = 0;
+    const press = () => {
+      const button = document.querySelector(want === 'room' ? '#gameMenu .gm33-create' : '#gameMenu .gm33-quick');
+      if (!button || button.disabled) { if (++tries < 40) setTimeout(press, 150); return; }
+      if (['quick', 'classic'].includes(mode)) document.querySelector(`#gameMenu .gm33-mode[data-mode="${mode}"]`)?.click();
+      if ([2, 3, 4].includes(seats)) document.querySelector(`#gameMenu .gm33-seat[data-seats="${seats}"]`)?.click();
+      button.closest('details')?.setAttribute('open', '');
+      button.click();
+      try { const u = new URL(location.href); ['play', 'mode', 'seats'].forEach((k) => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch {}
+    };
+    press();
+  }
+}
 
 /* ---------- the menu ---------- */
 document.querySelectorAll('[data-mp-opp]').forEach((b) => b.addEventListener('click', () => { setup.opp = b.dataset.mpOpp; document.querySelectorAll('[data-mp-opp]').forEach((x) => x.classList.toggle('on', x === b)); }));

@@ -107,11 +107,12 @@ function stepTweens(t) {
 }
 let raf = 0;
 function kick() { if (!raf && ctl.running && !document.hidden) raf = requestAnimationFrame(frame); }
-// a still table is drawn 30 times a second, a moving one every frame
+// a moving table is drawn every frame; a still one 15 times a second (33.37.0: it was 30 — half the GPU work on a quiet
+// table, no visible change: the only motion then is the slow glow on the seat whose turn it is)
 let lastDraw = 0;
 function frame(t) {
   raf = 0; if (!ctl.running) return;
-  if (tweens.size || particles.length || scan || ctl.look || stage.animating || t - lastDraw > 32) { lastDraw = t; render(t); }
+  if (tweens.size || particles.length || scan || ctl.look || stage.animating || t - lastDraw > 66) { lastDraw = t; render(t); }
   if (!document.hidden) raf = requestAnimationFrame(frame);
 }
 function render(t = performance.now()) {

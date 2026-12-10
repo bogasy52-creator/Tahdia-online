@@ -58,13 +58,27 @@
   function setGuestName(name){const clean=String(name||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,20);if(clean)store.set(NAME_KEY,clean);else store.remove(NAME_KEY);return playerName();}
 
   /* ---------- the match you are in ---------- */
+  // 33.37.0: the page's address follows the room you are in — «?room=…» in, «?play=…» out — so a reload, or the phone
+  // dropping the page, takes you back to your seat. A host who reloaded used to open a second, empty room.
+  function address(code){
+    try{
+      const u=new URL(root.location.href);
+      if(code)u.searchParams.set('room',String(code));else u.searchParams.delete('room');
+      u.searchParams.delete('play');u.searchParams.delete('rule');
+      const next=u.pathname+u.search+u.hash;
+      if(next!==root.location.pathname+root.location.search+root.location.hash)root.history.replaceState(root.history.state,'',next);
+    }catch{}
+  }
   function remember(game,code,{status='lobby',page}={}){
     if(!normalizeCode(code))return;
     store.set(LAST_KEY,JSON.stringify({game,code:String(code),status,page:page||roomUrl(game,code),at:Date.now()}));
+    address(code);
   }
   function forget(game,code){
     const last=lastMatch(true);
     if(last&&(!code||last.code===String(code))&&(!game||last.game===game))store.remove(LAST_KEY);
+    let here='';try{here=new URLSearchParams(root.location.search).get('room')||'';}catch{}
+    if(here&&(!code||here===String(code)))address(null);
   }
   function lastMatch(any=false){
     let last=null;try{last=JSON.parse(store.get(LAST_KEY)||'null')}catch{}

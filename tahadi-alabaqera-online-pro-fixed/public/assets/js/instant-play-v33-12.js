@@ -107,7 +107,10 @@
   }
   if (!instant) {
     // ?play=online / ?play=room from «الغرف» or the sheet: the page's own buttons, pressed for you
-    if (play === 'online' || play === 'room') ready(async() => {const rule=new URLSearchParams(loc.search).get('rule');if(key==='baloot'&&['open','strict'].includes(rule))await press(['.gm33-mode[data-mode="'+rule+'"]'],12);return press(play === 'online' ? ['[data-v="online"]', '[data-mode="online"]', '.gm33-quick', '#tkQuick', '#chQuick'] : ['.gm33-create', '#tkCreate', '#chCreate'], 12);});
+    if (play === 'online' || play === 'room') ready(async() => {const rule=new URLSearchParams(loc.search).get('rule');if(key==='baloot'&&['open','strict'].includes(rule))await press(['.gm33-mode[data-mode="'+rule+'"]'],12);const done=await press(play === 'online' ? ['[data-v="online"]', '[data-mode="online"]', '.gm33-quick', '#tkQuick', '#chQuick'] : ['.gm33-create', '#tkCreate', '#chCreate'], 12);
+      // 33.37.0: pressed once: «?play=…» leaves the address, so a reload never opens a second room
+      try{const u=new URL(loc.href);if(u.searchParams.get('play')===play){u.searchParams.delete('play');u.searchParams.delete('rule');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch{}
+      return done;});
     return;
   }
   if (game.go) { loc.replace(game.go); return; }

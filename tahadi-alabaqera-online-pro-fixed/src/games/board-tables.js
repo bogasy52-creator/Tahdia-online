@@ -193,6 +193,7 @@ export function startTable(room, { quick = false, rng = Math.random, roll = roll
   // a player beyond the table's seats (never more than the room allows) waits out this match
   room.order = plan;
   room.state = createState(room.game, plan.map((id) => room.players[id].name), room.variant, rng, now);
+  if (room.game === 'monopoly') monoSeats(room, rng);
   room.status = 'playing';
   room.startedAt = now;
   room.rewardsComplete = false;
@@ -284,6 +285,20 @@ export function humanLudoMove(state, value, level = 'medium', rng = Math.random)
 /** One bot turn (Zahra: the roll and the move are two steps). */
 /* ---------- 33.24.0: «احتكار» ---------- */
 // every engine action is one step, carrying the events it made (dice, moves, money, cards)
+/* 33.37.0: «احتكار» online: the engine's players learn which seats are computer players (with their strength and a
+   style of play). The state was made from the names alone, so a computer seat never moved — the table froze on its
+   first turn or bid. Tables already running are put right the next time a computer seat acts. */
+const MONO_STYLES = ['tycoon', 'careful', 'dealer'];
+function monoSeats(room, rng = Math.random) {
+  const s = room.state; if (!s?.players) return;
+  s.players.forEach((p, i) => {
+    const seat = room.players[room.order[i]];
+    if (!seat?.bot) { p.bot = false; return; }
+    if (p.bot) return;
+    p.bot = true; p.level = ['easy', 'medium', 'hard'].includes(seat.level) ? seat.level : 'medium';
+    p.style = MONO_STYLES[Math.floor(rng() * MONO_STYLES.length) % MONO_STYLES.length];
+  });
+}
 function monoAct(room, steps, fn) {
   room.state.events = [];
   const done = fn();
@@ -375,7 +390,9 @@ export function botTurn(room, steps, rng, roll = rollWith(rng)) {
     catch { room.state = poolTimeout(s); }
     recordStep(room, steps);
   } else if (room.game === 'monopoly') {
-    monoAct(room, steps, () => Mono.botStep(room.state, rng));
+    monoSeats(room, rng);
+    // the computer player's move; should the engine ever have none for this seat, the timeout move keeps the table going
+    monoAct(room, steps, () => Mono.botStep(room.state, rng) || Mono.autoAct(room.state, rng));
   } else if (room.game === 'carrom') {
     try { room.state = playCarromShot(s, seat, chooseCarromShot(structuredClone(s), level)); }
     catch { room.state = carromTimeout(s); }
