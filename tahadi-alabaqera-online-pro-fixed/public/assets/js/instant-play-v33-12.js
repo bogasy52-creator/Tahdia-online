@@ -19,7 +19,7 @@
   const GAMES = Object.freeze({
     // pages with their own practice table
     hockey: { groups: [OPPONENT('[data-v="ai"]', '[data-v="two"]', ['#startBtn', '#startBtn']), LEVEL('', ['سهل', 'متوسط', 'صعب'], ['easy', 'mid', 'hard']), ['الأهداف', [['3', '[data-v="3"]'], ['5', '[data-v="5"]'], ['7', '[data-v="7"]']]]], running: 'body.hockey-running' },
-    billiards: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="two"]', ['#biStartAi', '#biStartTwo']), LEVEL('', ['سهل', 'متوسط', 'محترف'])], running: 'body.bi-playing' },
+    billiards: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="two"]', ['#biStartAi', '#biStartTwo']), LEVEL('', ['سهل', 'متوسط', 'محترف']), ['لون الطاولة', [['أخضر ملكي', '#biCloth [data-v="green"]', { live: true }], ['أحمر فاخر', '#biCloth [data-v="red"]', { live: true }]]]], running: 'body.bi-playing' }, // 33.36.0: the table colour
     carrom: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="hotseat"]', ['[data-start="ai"]', '[data-start="hotseat"]']), LEVEL('', ['سهل', 'متوسط', 'محترف'], ['easy', 'normal', 'expert'])], running: 'body.carrom-running' },
     race: { alias: 'carrom' },
     pegs: { prep: ['?#pegsTourSkip'], groups: [OPPONENT('[data-mode="ai"]', '[data-mode="hotseat"]', ['[data-start="ai"]', '[data-start="hotseat"]']),
@@ -52,7 +52,7 @@
     quiz: { go: '/online' },
   });
   // the name and picture each game's sheet shows
-  const ART = Object.freeze({ ludo: ['لودو', 'brand/ludo-cover-v33-15.webp'], monopoly: ['احتكار', 'brand/monopoly-cover-v33-24.svg'], bridge: ['جسر الألوان', 'brand/bridge-cover-v33-12.svg'], ten: ['عشر ثواني', 'brand/ten-cover-v33-12.svg'], jackaroo: ['جاكارو', 'brand/jackaroo-cover-v33-8.webp'], baloot: ['بلوت', 'brand/baloot-cover-v32.webp'], uno: ['أونو', 'challenges/uno-table.svg'], pegs: ['سر الألوان', 'brand/pegs-cover-v33-10-3.webp'], snakes: ['الثعابين والسلالم', 'brand/snakes-studio-v29-1.webp'], billiards: ['بلياردو', 'brand/billiards-cover-33-10-nov14.webp'], carrom: ['كيرم', 'brand/carrom-cover-v33-9-6.webp'], hockey: ['هوكي الهواء', 'brand/air-hockey-cover-v33-7.svg'], memory: ['الذاكرة', 'game-cards-v27/memory.svg'], logic: ['المنطق', 'game-cards-v27/logic.svg'], puzzle: ['ترتيب الأرقام', 'game-cards-v27/puzzle.svg'], 'paths-online': ['توصيل الأرقام', 'game-cards-v27/paths-online.svg'], picture: ['سباق الصور', 'ai-v19/garden.webp'], jewels: ['ماستر الجواهر', 'brand/jewels-cover-v33-16.svg'], tanks: ['معركة الدبابات', 'brand/tanks-arena-cover-nov14.webp'] });
+  const ART = Object.freeze({ ludo: ['لودو', 'brand/ludo-cover-v33-15.webp'], monopoly: ['احتكار', 'brand/monopoly-cover-v33-36.webp'], bridge: ['جسر الألوان', 'brand/bridge-cover-v33-12.svg'], ten: ['عشر ثواني', 'brand/ten-cover-v33-12.svg'], jackaroo: ['جاكارو', 'brand/jackaroo-cover-v33-8.webp'], baloot: ['بلوت', 'brand/baloot-cover-v32.webp'], uno: ['أونو', 'challenges/uno-table.svg'], pegs: ['سر الألوان', 'brand/pegs-cover-v33-10-3.webp'], snakes: ['الثعابين والسلالم', 'brand/snakes-studio-v29-1.webp'], billiards: ['بلياردو', 'brand/billiards-cover-33-10-nov14.webp'], carrom: ['كيرم', 'brand/carrom-cover-v33-9-6.webp'], hockey: ['هوكي الهواء', 'brand/air-hockey-cover-v33-7.svg'], memory: ['الذاكرة', 'game-cards-v27/memory.svg'], logic: ['المنطق', 'game-cards-v27/logic.svg'], puzzle: ['ترتيب الأرقام', 'game-cards-v27/puzzle.svg'], 'paths-online': ['توصيل الأرقام', 'game-cards-v27/paths-online.svg'], picture: ['سباق الصور', 'ai-v19/garden.webp'], jewels: ['ماستر الجواهر', 'brand/jewels-cover-v33-16.svg'], tanks: ['معركة الدبابات', 'brand/tanks-arena-cover-nov14.webp'] });
   // one line under each game's name, saying what it is
   const ABOUT = Object.freeze({
     ludo: 'لوحة ملكية من لاعبين لين ستة: ارمِ النرد ووصّل أحجارك الأربعة للوسط.',
@@ -206,7 +206,7 @@
       list.forEach(([text], i) => {
         const b = doc.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('role', 'radio');
         const paint = () => { const on = chosen[g] === i; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); };
-        b.addEventListener('click', () => { chosen[g] = i; opts.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('is-on', j === i); x.setAttribute('aria-checked', String(j === i)); }); });
+        b.addEventListener('click', () => { chosen[g] = i; if (list[i][2]?.live) choose(list[i][1], list[i][2]); opts.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('is-on', j === i); x.setAttribute('aria-checked', String(j === i)); }); });
         paint(); opts.append(b);
       });
       row.append(opts); card.append(row);

@@ -64,7 +64,8 @@ test('effects play from decoded buffers once loaded, through one compressor', as
 });
 
 test('turns, starts and endings have their own sounds', async () => {
-  assert.match(await read('public/assets/js/room-clock-v33-7.js'), /a\.play\('yourTurn'/);
+  // 33.36.0: a turn is shown (and buzzed) but no longer sounded — players found the call tiresome
+  assert.doesNotMatch(await read('public/assets/js/room-clock-v33-7.js'), /a\.play\('yourTurn'/);
   assert.match(await read('public/assets/js/party-v29.js'), /'go'/);
   assert.match(await read('public/assets/js/chaos-ui.js'), /sound\('go'\)/);
   const code = await read('public/assets/js/sound-v33-9-3.js');

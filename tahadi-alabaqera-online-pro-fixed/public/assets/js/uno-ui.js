@@ -23,6 +23,7 @@
   const FACE_ORDER = ['0','1','2','3','4','5','6','7','8','9','skip','reverse','draw2','wild','draw4'];
   const COLOR_ORDER = ['red','gold','green','blue','wild'];
   let match = null, hooks = null, mounted = false, paused = false, armed = false;
+  let ringSpin = 0, ringTurn = null;
   let selected = null, handKey = '', topKey = '', seen = -1, resultKey = '', winnerActor = null, dockObserver = null;
   let dom = null, prev = null, lastFrom = null, pile = [], sorted = false, pickerReturn = null, shownTurn = '';
   const rivals = new Map();
@@ -337,6 +338,7 @@
     dom.tint.style.setProperty('--color',COLORS[u.color]);
     dom.table.style.setProperty('--uno-tint',COLORS[u.color]||'#1f6fdb');
     dom.ring.classList.toggle('back',u.direction!==1);
+    if(u.turn!==ringTurn){if(ringTurn!==null)ringSpin+=u.direction===1?36:-36;ringTurn=u.turn;dom.ring.style.setProperty('--spin',ringSpin+'deg');} // 33.36.0: a step per turn
     text(dom.turn,u.direction===1?'الدور مع عقارب الساعة':'الدور عكس عقارب الساعة');
     text(dom.feed,u.event?.text||'');
     if(u.event?.id!==seen) {
@@ -397,7 +399,7 @@
     dockObserver?.disconnect();dockObserver=null;
     if(winnerActor)window.BS_CHARACTERS?.dispose?.(winnerActor);
     winnerActor=null;mounted=false;match=null;hooks=null;dom=null;paused=false;armed=false;
-    selected=null;handKey='';topKey='';seen=-1;resultKey='';rivals.clear();prev=null;lastFrom=null;pile=[];sorted=false;pickerReturn=null;shownTurn='';
+    selected=null;handKey='';topKey='';seen=-1;ringTurn=null;resultKey='';rivals.clear();prev=null;lastFrom=null;pile=[];sorted=false;pickerReturn=null;shownTurn='';
     $('unoRecap')?.replaceChildren();
   }
   window.BS_UNO={render,tick,podium,clear};

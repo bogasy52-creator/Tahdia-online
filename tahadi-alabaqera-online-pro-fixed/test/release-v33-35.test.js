@@ -98,7 +98,7 @@ test('monopoly: the rules and the online room did not change', () => {
 
 test('billiards: a real club table — holes in leather cups inside the wood, no rings, plain white guides as in 8 Ball Pool', () => {
   const main = read('public/assets/js/billiards/main.js');
-  assert.match(main, /const RAIL = 12, CUSHION = 4;/, 'a fuller rail so the pockets sit inside the wood');
+  assert.match(main, /const RAIL = (?:12|15), CUSHION = 4;/, 'a fuller rail so the pockets sit inside the wood');
   assert.match(main, /real pockets, like a club table/);
   assert.doesNotMatch(main, /strokeStyle = '#e6c27a'/, 'no brass ring round a pocket');
   assert.doesNotMatch(main, /setLineDash\(\[\.9, \.8\]\)/, 'no dashed mouth lines on the cloth');

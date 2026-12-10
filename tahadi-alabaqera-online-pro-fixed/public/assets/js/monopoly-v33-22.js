@@ -314,6 +314,7 @@ async function play(events) {
       case 'rent': botBanter('rent', e); if (e.amount >= 150) { flashScreen('red'); banner(`💥 ضربة! −${fmt(e.amount)}`, 'red', 1000); } say(`💸 ${who} يدفع إيجار ${fmt(e.amount)} لـ ${game.players[e.owner].name}`); floatAt(cells[e.square], '−' + fmt(e.amount), 'down'); cells[e.square].classList.add('hit'); setTimeout(() => cells[e.square].classList.remove('hit'), 700); buzz(30); await wait(300); break;
       case 'card': await showCard(e); break;
       case 'buy': case 'won': {
+        if (e.type === 'won') $('mpAuction').hidden = true; // the hammer falls: the deed goes to its owner on the board
         streakBuy(e.player); botSay(e.player, ['صارت لي 😎', 'يا حلوها', 'استثمار ناجح', 'خلاص محجوزة', 'هذي كانت بخاطري'], 0.25, 700);
         say(e.type === 'won' ? `🔨 ${who} كسب المزاد على ${M.BOARD[e.square].name} بـ ${fmt(e.amount)}` : `🏷️ ${who} اشترى ${M.BOARD[e.square].name}`);
         paintBoard(); cells[e.square].classList.add('stamp'); setTimeout(() => cells[e.square].classList.remove('stamp'), 900);
@@ -321,7 +322,7 @@ async function play(events) {
         const g = M.BOARD[e.square].group; if (g && M.ownsGroup(game, e.player, g)) { if (!p.bot) botSay(someBot(), ['لا لا لا 😱', 'قوية!', 'بتجلدنا الحين', 'الله يعين'], 0.55, 1400); sfx('levelUp', 0.5); window.BS_CELEBRATE?.fireworks?.(document.body, { count: 3 }); flashScreen('gold'); await banner(`👑 ${who} كمّل ${M.GROUPS[g].name}!`, 'gold', 1300); }
         break;
       }
-      case 'unsold': say(`ما أحد اشترى ${M.BOARD[e.square].name}`); await wait(300); break;
+      case 'unsold': $('mpAuction').hidden = true; say(`ما أحد اشترى ${M.BOARD[e.square].name}`); await wait(300); break;
       case 'build': paintBoard(); cells[e.square].classList.add('rise'); setTimeout(() => cells[e.square].classList.remove('rise'), 800); burst(e.square, '#7cf29a', 10); say(`${e.level === 5 ? '🏨 فندق' : '🏠 بيت'} في ${M.BOARD[e.square].name}`); sfx('select', 0.5); await wait(320); break;
       case 'sell': paintBoard(); say(`${who} باع بيت في ${M.BOARD[e.square].name}`); await wait(200); break;
       case 'mortgage': paintBoard(); say(`${who} رهن ${M.BOARD[e.square].name} (+${e.amount})`); await wait(220); break;
@@ -461,7 +462,7 @@ async function act(fn) {
 }
 async function flush() {
   const events = game.events.splice(0); paintBoard(); paintPlayers();
-  await play(events); paintBoard(); placeTokens(); paintPlayers();
+  await play(events); paintBoard(); placeTokens(); paintPlayers(); auctionView();
 }
 async function loop() {
   const token = ++gen;
@@ -521,7 +522,7 @@ async function botDeal(token) {
 // then a long think. 2× trims it a little; it never becomes instant.
 function botPause() {
   const ph = game.phase, sq = game.pending?.square ?? game.auction?.square, price = sq != null ? M.priceOf(game, sq) || 0 : 0;
-  let ms = ph === 'roll' ? 1100 + random() * 1300 : ph === 'buy' ? 1400 + random() * 1300 + Math.min(1400, price * 3) : ph === 'auction' ? 900 + random() * 1300 : ph === 'debt' ? 1600 + random() * 1400 : 900 + random() * 900;
+  let ms = ph === 'roll' ? 1100 + random() * 1300 : ph === 'buy' ? 1400 + random() * 1300 + Math.min(1400, price * 3) : ph === 'auction' ? (game.auction?.active.some((i) => humanActs(i)) ? 900 + random() * 1300 : 420 + random() * 480) /* 33.36.0: once you fold, the rivals settle it quickly */ : ph === 'debt' ? 1600 + random() * 1400 : 900 + random() * 900;
   if (random() < 0.12) ms += 900 + random() * 1700;
   return Math.round(ms * (speed === 2 ? 0.75 : 1));
 }
@@ -530,7 +531,7 @@ function highlightTurn() {
   const i = actor(), p = game.players[i], key = game.round + ':' + game.turn;
   if (!humanActs(i) || game.phase !== 'roll' || game.doubles || lastTurnBanner === key) return;
   lastTurnBanner = key;
-  banner(onePhone() ? `📱 دور ${p.name}` : 'دورك!', 'turn', 900); sfx('select', 0.4); buzz(20);
+  banner(onePhone() ? `📱 دور ${p.name}` : 'دورك!', 'turn', 900); buzz(20); // 33.36.0: shown, not sounded
 }
 function errorText(error) {
   return { no_cash: 'فلوسك ما تكفي', cannot_build: 'تبني بالتساوي على مدن اللون كاملة وبدون رهن', cannot_sell: 'بع بالتساوي من مدن اللون', cannot_mortgage: 'بع البيوت أول قبل الرهن', cannot_unmortgage: 'فلوسك ما تكفي لفك الرهن', bad_bid: 'المزايدة لازم أعلى من الحالية وضمن فلوسك', bad_lots: 'ما تقدر تتبادل أرض عليها بيوت', bad_cash: 'المبلغ أكثر من الفلوس اللي عندكم', empty: 'اختر أرض وحدة على الأقل' }[error?.message] || 'ما تنفع هالحركة الحين';
@@ -630,17 +631,27 @@ async function offer() {
 function openAuction() {
   if (!game?.auction) return;
   const a = game.auction, who = M.auctionTurn(game), p = game.players[who], s = M.BOARD[a.square];
-  const human = humanActs(who), min = a.bid + 10, steps = [10, 50, 100].map((k) => a.bid + k).filter((v) => v <= p.cash);
+  const mine = humanActs(who), human = mine && !busy, min = a.bid + 10, steps = [10, 50, 100].map((k) => a.bid + k).filter((v) => v <= p.cash);
   $('mpAuction').hidden = false; $('mpAuction').style.setProperty('--tone', s.group ? M.GROUPS[s.group].color : '#ffd24a');
   $('mpAuctionBody').innerHTML = `${deedHTML(a.square)}
     <p class="mp-bid">أعلى مزايدة <b>${fmt(a.bid)}</b>${a.leader !== null ? '<small> — ' + esc(game.players[a.leader].name) + '</small>' : ''}</p>
-    <p class="mp-own">${human ? (onePhone() ? esc(p.name) + ': ' : '') + 'دورك تزايد. فلوسك ' + fmt(p.cash) : 'يفكر ' + esc(p.name) + '…'}</p>
+    <p class="mp-own">${mine ? (onePhone() ? esc(p.name) + ': ' : '') + 'دورك تزايد. فلوسك ' + fmt(p.cash) : 'يفكر ' + esc(p.name) + '…'}</p>
     <div class="mp-sheet-actions">${human ? steps.map((v) => `<button type="button" data-bid="${v}">+${v - a.bid}<small>${fmt(v)}</small></button>`).join('') + `<button type="button" data-fold class="danger">انسحب</button>` : ''}</div>
     ${human && min > p.cash ? '<p class="mp-own">فلوسك ما تكفي للمزايدة.</p>' : ''}`;
-  $('mpAuctionBody').querySelectorAll('[data-bid]').forEach((b) => { b.onclick = () => { run('bid', { amount: Number(b.dataset.bid) }, (g) => M.bid(g, Number(b.dataset.bid))); }; });
-  $('mpAuctionBody').querySelector('[data-fold]')?.addEventListener('click', () => run('pass', {}, (g) => M.pass(g)));
+  // one tap is one bid: the buttons lock at once and come back with the next turn to bid
+  const lock = () => $('mpAuctionBody').querySelectorAll('button').forEach((x) => { x.disabled = true; });
+  $('mpAuctionBody').querySelectorAll('[data-bid]').forEach((b) => { b.onclick = () => { if (b.disabled) return; lock(); run('bid', { amount: Number(b.dataset.bid) }, (g) => M.bid(g, Number(b.dataset.bid))); }; });
+  $('mpAuctionBody').querySelector('[data-fold]')?.addEventListener('click', (e) => { if (e.currentTarget.disabled) return; lock(); run('pass', {}, (g) => M.pass(g)); });
 }
-function closeAuctionView() { if (!game?.auction) $('mpAuction').hidden = true; else openAuction(); }
+// 33.36.0: the auction window follows the auction itself: it shows every bid as it lands (yours or a rival's) and
+// who is thinking, it opens for a rival's auction too, and it closes the moment the hammer falls — or when you fold
+// (the ticker carries the rest). It used to keep the last picture on screen until your next turn.
+function auctionView() {
+  const a = game?.auction, watching = Boolean(a && game.winner === null && a.active.some((i) => humanActs(i)));
+  if (!watching) { $('mpAuction').hidden = true; return; }
+  openAuction();
+}
+function closeAuctionView() { auctionView(); }
 
 /* ---------- start, save, finish ---------- */
 function profileLook() {

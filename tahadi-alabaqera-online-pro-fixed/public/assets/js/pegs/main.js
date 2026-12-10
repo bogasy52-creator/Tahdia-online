@@ -258,8 +258,8 @@ function banner(text, kind = '', color = '') {
 function announceTurn() {
   const s = ctl.state; if (!s || s.winner !== null || ctl.look) return;
   if (ctl.lastTurn === s.turn) return; ctl.lastTurn = s.turn;
-  if (ctl.mode === 'hotseat') { banner('دور ' + (ctl.names[s.turn] || 'لاعب'), '', SEATS[s.turn]); play('yourTurn', 0.5); }
-  else if (isHuman(s.turn)) { banner('دورك!', '', SEATS[s.turn]); play('yourTurn', 0.55); buzz(20); }
+  if (ctl.mode === 'hotseat') { banner('دور ' + (ctl.names[s.turn] || 'لاعب'), '', SEATS[s.turn]); } // 33.36.0: the turn is shown, not sounded
+  else if (isHuman(s.turn)) { banner('دورك!', '', SEATS[s.turn]); buzz(20); }
 }
 
 /* ---------- the colour die (the flat board's CSS cube; the 3D table has its own) ---------- */

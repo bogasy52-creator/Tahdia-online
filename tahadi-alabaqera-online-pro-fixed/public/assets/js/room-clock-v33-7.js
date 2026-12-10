@@ -23,13 +23,11 @@
     const a = audio(); if (!a?.tone || quiet()) return;
     try { a.unlock?.(); a.tone(660, .1, .05, 'triangle', 0); a.tone(880, .14, .05, 'triangle', .09); a.tone(1320, .18, .04, 'sine', .18); } catch {}
   }
-  // «دورك»: a soft two-note call and a short buzz when your turn starts, and the tab's title
-  // says so while you are in another app, so a turn is never lost to the clock unnoticed
+  // «دورك»: a short buzz when your turn starts, and the tab's title says so while you are in another app, so a turn is
+  // never lost to the clock unnoticed. 33.36.0: no sound for it any more — players found the call tiresome
   let title = '', titled = false;
   function yourTurn() {
     const a = audio();
-    if (a?.has?.('yourTurn') && !quiet()) { try { a.unlock?.(); a.play('yourTurn', { volume: .75 }); } catch {} }
-    else if (a?.tone && !quiet()) { try { a.unlock?.(); a.tone(523, .09, .045, 'sine', 0); a.tone(784, .14, .05, 'sine', .1); } catch {} }
     try { a?.vibrate?.(28); } catch {}
     if (document.hidden && !titled) { title = document.title; titled = true; document.title = '⏰ دورك! · ' + title; }
   }

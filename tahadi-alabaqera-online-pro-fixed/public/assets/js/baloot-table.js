@@ -151,13 +151,14 @@ function renderSeats(view) {
   }
 }
 
+// 33.36.0: at the baloot table — and only here — the players wear their characters again: the one you equipped in
+// the shop, each player's own online, the free «الملثّم» for anyone without one, and a character for each computer seat
+const BOT_CHARACTERS = ['robot', 'princess', 'samurai', 'viking', 'cyber', 'diver', 'racer', 'gladiator'];
+function characterPicture(value) { const h = window.BS_CAREER_CORE?.heroOf?.(value); return h && /^[a-z-]+$/.test(h.art || '') ? '/assets/heroes/face/' + h.art + '.webp' : ''; }
 function avatarFor(view, seat) {
-  // Heroes from the shop: yours, the other players' (sent by the room), and
-  // a hero for each bot by seat. A player without one gets the free hero.
-  const core = window.BS_CAREER_CORE;
   // online, everyone (you included) wears the hero the room accepted
   const character = seat === ui.me && ui.mode !== 'online' ? equipped('character') : (playerAt(seat)?.character || '');
-  const src = core?.heroFace?.(character) || (isBot(seat) ? core?.botHeroFace?.(seat) : core?.heroFace?.('fox')) || '';
+  const src = characterPicture(character) || (isBot(seat) ? characterPicture(BOT_CHARACTERS[seat % BOT_CHARACTERS.length]) : characterPicture('fox')) || '';
   if (src) return { key: 'img:' + src, html: `<img src="${esc(src)}" alt="">` };
   const name = seat === ui.me ? seatName(view, seat) : seatName(view, seat);
   const letter = esc(name.trim().slice(0, 1) || '؟');
@@ -186,7 +187,8 @@ function renderHand(view) {
   const legal = legalSet(view);
   hand.classList.toggle('waiting', !legal);hand.classList.toggle('open-play',Boolean(view.open));
   const width = hand.clientWidth || 360;
-  const cw = parseFloat(getComputedStyle(document.body).getPropertyValue('--bl-card-w')) || Math.min(92, width * 0.175);
+  if (!cardWidth) cardWidth = parseFloat(getComputedStyle(document.body).getPropertyValue('--bl-card-w')) || -1; // read once per size
+  const cw = cardWidth > 0 ? cardWidth : Math.min(92, width * 0.175);
   const n = ui.handOrder.length;
   const step = n > 1 ? Math.min(cw * 0.86, (width - cw - 28) / (n - 1)) : 0;
   const total = cw + step * (n - 1);
@@ -451,6 +453,8 @@ function cutLine(proof, view) {
 
 /* ---------- Animation helpers ---------- */
 function rectOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+let flyWidth = 0, cardWidth = 0;
+addEventListener('resize', () => { flyWidth = 0; cardWidth = 0; });
 async function fly(card, from, to, { duration = 420, rotate = 0, fromScale = 1, toScale = 1, fade = false } = {}) {
   if (!from || !to) return;
   const el = document.createElement('div');
@@ -459,8 +463,10 @@ async function fly(card, from, to, { duration = 420, rotate = 0, fromScale = 1, 
   img.src = cardUrl(card);
   img.alt = '';
   el.appendChild(img);
+  el.style.willChange = 'transform, opacity';
   document.body.appendChild(el);
-  const w = el.getBoundingClientRect().width || 70;
+  // 33.36.0: the flying card's size is measured once (and again after a resize), not on every card of the deal
+  const w = flyWidth || (flyWidth = el.getBoundingClientRect().width || 70);
   const h = w * 1.4;
   el.style.left = (from.x - w / 2) + 'px';
   el.style.top = (from.y - h / 2) + 'px';
@@ -1054,7 +1060,7 @@ function showLobby(room) {
     const card = document.createElement('div');
     card.className = 'bl-seat-card' + (p ? '' : ' empty');
     card.dataset.team = String(seat % 2);
-    const face = p ? (window.BS_CAREER_CORE?.heroFace?.(p.character) || '') : '';
+    const face = p ? (characterPicture(p.character) || (p.bot ? characterPicture(BOT_CHARACTERS[seat % BOT_CHARACTERS.length]) : characterPicture('fox'))) : '';
     card.innerHTML = p ? `<span class="bl-mini-face">${face ? `<img src="${esc(face)}" alt="">` : esc((p.name || '؟').slice(0, 1))}</span><span><b>${esc(p.name)}${p.id === room.me?.id ? ' (أنت)' : ''}</b><small>${seat % 2 === 0 ? 'الفريق الأول' : 'الفريق الثاني'} · ${p.connected ? 'متصل' : 'يعيد الاتصال'}</small></span>` : `<span class="bl-mini-face">؟</span><span><b>مقعد فاضي</b><small>يكتمل المقعد عند البداية</small></span>`;
     seats.appendChild(card);
   }
@@ -1067,9 +1073,16 @@ function showLobby(room) {
   paintLobbyRing();
 }
 
-function paintLobbyRing() {
+// 33.36.0: one loop for the lobby ring, at most ~15 paints a second. Each lobby update used to start another loop
+// on top of the last, and a full lobby ran several of them together — the lag on the way to the table.
+let ringLoop = 0, ringPainted = 0;
+function paintLobbyRing() { if (!ringLoop) ringLoop = requestAnimationFrame(lobbyRingFrame); }
+function lobbyRingFrame(now) {
+  ringLoop = 0;
   const room = ui.room;
-  if (!room || room.status !== 'lobby' || !room.publicMatch || !room.lobbyDeadline) return;
+  if (!room || room.status !== 'lobby' || !room.publicMatch || !room.lobbyDeadline || $('lobby').hidden) return;
+  if (now - ringPainted < 66) { ringLoop = requestAnimationFrame(lobbyRingFrame); return; }
+  ringPainted = now;
   const left = Math.max(0, room.lobbyDeadline - (room.serverNow + Date.now() - room.clientReceivedAt));
   $('lobbySeconds').textContent = String(Math.ceil(left / 1000));
   const canvas = $('lobbyRing');
@@ -1081,7 +1094,7 @@ function paintLobbyRing() {
   c.lineWidth = 6; c.lineCap = 'round';
   c.strokeStyle = '#ffffff1c'; c.beginPath(); c.arc(css / 2, css / 2, css / 2 - 5, 0, Math.PI * 2); c.stroke();
   c.strokeStyle = '#f1cf7e'; c.beginPath(); c.arc(css / 2, css / 2, css / 2 - 5, -Math.PI / 2, -Math.PI / 2 + Math.min(1, left / 10000) * Math.PI * 2); c.stroke();
-  if (left > 0) requestAnimationFrame(paintLobbyRing);
+  if (left > 0) ringLoop = requestAnimationFrame(lobbyRingFrame);
 }
 
 // 33.7.0: the room clock beside the turn line, the same one every room has
@@ -1106,16 +1119,27 @@ function nearWin(room, view) {
     window.BS_CLOCK.alert('baloot:' + room.code + ':' + (room.startedAt || 0) + ':' + team, ours ? 'قربتوا! عندكم ' + score + ' من ' + target : 'الخصوم وصلوا ' + score + ' من ' + target + ' — شدّوا حيلكم!', { tone: ours ? 'mine' : 'rival' });
   }
 }
-function paintTimer() {
-  const room = ui.room;
-  for (const el of document.querySelectorAll('.bl-seat')) el.querySelector('.bl-timer').style.setProperty('--t', '1');
-  if (!room || room.status !== 'playing' || !room.turnDeadline || !ui.view) return;
-  const seat = ui.view.turn;
+// 33.36.0: the seat timers: one loop for the whole table, only the seat whose turn it is moves, ~15 paints a second.
+// It used to restyle all four seats on every frame, a loop per update — the stutter on slower phones.
+let timerLoop = 0, timerSeat = null, timerPainted = 0;
+function paintTimer() { timerPainted = 0; if (!timerLoop) timerLoop = requestAnimationFrame(timerFrame); }
+function timerFrame(now) {
+  timerLoop = 0;
+  const room = ui.room, playing = room && room.status === 'playing' && room.turnDeadline && ui.view;
+  const seat = playing ? ui.view.turn : null;
+  if (seat !== timerSeat) {
+    if (timerSeat !== null && timerSeat !== undefined) seatEl(timerSeat)?.querySelector('.bl-timer')?.style.setProperty('--t', '1');
+    timerSeat = seat;
+  }
   if (seat === null || seat === undefined) return;
-  const total = room.turnTotal || 30000;
-  const left = Math.max(0, room.turnDeadline - (room.serverNow + Date.now() - room.clientReceivedAt));
-  seatEl(seat).querySelector('.bl-timer').style.setProperty('--t', String(Math.min(1, left / total)));
-  if (left > 0 && ui.room === room) requestAnimationFrame(paintTimer);
+  if (now - timerPainted >= 66) {
+    timerPainted = now;
+    const total = room.turnTotal || 30000;
+    const left = Math.max(0, room.turnDeadline - (room.serverNow + Date.now() - room.clientReceivedAt));
+    seatEl(seat)?.querySelector('.bl-timer')?.style.setProperty('--t', String(Math.min(1, left / total)));
+    if (left <= 0) return;
+  }
+  timerLoop = requestAnimationFrame(timerFrame);
 }
 
 async function startOnline(kind, code = '') {

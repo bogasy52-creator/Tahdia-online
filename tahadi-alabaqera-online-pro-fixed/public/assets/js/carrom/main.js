@@ -303,7 +303,7 @@ function onTurn() {
     const plan = chooseCarromShot(s, prefs.level); placeStriker(s, plan.x);
     ctl.bot = { ...plan, t: 0, at: performance.now() };
   }
-  if (canPlay() && ctl.mode !== 'online') play('yourTurn', 0.35);
+  // 33.36.0: no «your turn» sound
   renderStatus(); draw();
 }
 

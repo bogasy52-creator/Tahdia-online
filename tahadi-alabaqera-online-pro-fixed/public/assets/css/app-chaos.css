@@ -1726,8 +1726,8 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 /* the middle: the stock, the pile, the colour and the ring of the turn */
 .uno39 .uno-piles{position:relative}
 .uno39 .uno-ring{position:absolute;left:50%;top:50%;width:min(80vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);color:color-mix(in srgb,var(--uno-tint) 65%,#ffffff);opacity:.42;pointer-events:none;z-index:-1}
-.uno39 .uno-ring svg{width:100%;height:100%;display:block;animation:uno39-spin 16s linear infinite}
-.uno39 .uno-ring.back svg{animation-direction:reverse}
+/* 33.36.0: the ring turns a step each time the turn passes (never spinning on its own: that redrew the table every frame and lagged slower phones) */
+.uno39 .uno-ring svg{width:100%;height:100%;display:block;transform:rotate(var(--spin,0deg));transition:transform 1.1s cubic-bezier(.25,.8,.3,1);will-change:transform}
 .uno39 .uno-ring.back svg path{transform:scaleX(-1);transform-origin:100px 100px}
 .uno39 .uno-ring.flip{animation:uno39-flip .8s cubic-bezier(.3,1.4,.5,1)}
 .uno39 .uno-card-back{width:clamp(64px,19vw,104px);border:0;border-radius:10px;background:none;box-shadow:none;transform:rotate(-6deg);filter:drop-shadow(2px 2px 0 #ece4d2) drop-shadow(2px 2px 0 #cfc5b1) drop-shadow(2px 2px 0 #b3a891) drop-shadow(0 12px 14px #000b)}

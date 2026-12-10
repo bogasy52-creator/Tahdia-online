@@ -24,7 +24,7 @@
 
 
 
-<script src="/assets/js/instant-play-v33-12.js?v=33.35.0"></script><link rel="stylesheet" href="assets/css/app-billiards.css?v=33.35.0-7e2fb456d5"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.35.0"></head>
+<script src="/assets/js/instant-play-v33-12.js?v=33.36.0"></script><link rel="stylesheet" href="assets/css/app-billiards.css?v=33.36.0-4b53f226a6"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.36.0"></head>
 <body class="release-v26 billiards-page">
 <main id="app" class="bi-app">
 <section id="menu" class="bi-menu" aria-labelledby="biTitle">
@@ -35,6 +35,7 @@
 <button type="button" data-mode="ai" role="radio" aria-checked="false"><b>ضد منافس</b><small>تدريب</small></button>
 <button type="button" data-mode="two" role="radio" aria-checked="false"><b>مع خويّك</b><small>جهاز واحد</small></button>
 </div>
+<div id="biCloth" class="bi-cloth" role="radiogroup" aria-label="لون الطاولة"><span class="bi-cloth-title">لون الطاولة</span><button type="button" data-v="green" role="radio" aria-checked="true"><i class="bi-swatch green" aria-hidden="true"></i>أخضر ملكي</button><button type="button" data-v="red" role="radio" aria-checked="false"><i class="bi-swatch red" aria-hidden="true"></i>أحمر فاخر</button></div>
 <section class="bi-panel" data-panel="online"><section class="pool-entry-hall" aria-labelledby="poolEntryTitle"><div class="pool-entry-head"><div><h2 id="poolEntryTitle">اختر طاولتك</h2><p>مواجهة لاعبين · عملات داخل اللعبة</p></div><span class="pool-entry-wallet">✦ <b id="poolEntryBalance">—</b></span></div><div id="poolEntryTables" class="pool-entry-tables" role="group" aria-label="مبلغ دخول الطاولة"></div><p id="poolEntryNotice" class="pool-entry-notice" role="status">طاولة مجانية بدون خصم عملات. اختر مبلغًا إذا تبي تتحدى على عملات اللعبة.</p></section><section id="poolEntryConsent" class="pool-entry-consent" hidden><p id="poolEntryTerms"></p><button id="poolEntryAccept" type="button">أوافق على مبلغ الدخول</button></section><div id="gameMenu"></div></section>
 <section class="bi-panel" data-panel="ai" hidden>
 <h2>مستوى المنافس</h2>
@@ -77,7 +78,7 @@
 <div class="bi-context-foot"><span id="biAimInfo" class="bi-aim-info"></span><span id="biShotInfo" class="bi-shot-info" role="status" aria-live="polite" hidden></span></div>
 </div>
 <div class="bi-stage">
-<div class="bi-pocket-tray" aria-label="الكرات التي دخلت الجيوب"><span class="bi-tray-label">دخلت <b id="biPottedCount">0 / 15</b></span><div id="biPottedBalls" role="list" class="bi-collected-balls"></div></div>
+<div class="bi-pocket-tray" aria-label="الكرات التي دخلت الجيوب"><span class="bi-tray-label">دخلت <b id="biPottedCount">0 / 15</b></span><div id="biPottedBalls" role="list" class="bi-collected-balls"></div><button id="biClothBtn" class="bi-cloth-btn" type="button" aria-label="لون الطاولة" title="لون الطاولة"><i aria-hidden="true"></i></button></div>
 <div id="biWrap" class="bi-wrap"><canvas id="biTable" tabindex="0" aria-label="طاولة البلياردو: حرّك إصبعك على الطاولة للتصويب، واسحب العصا تحت للضرب"></canvas><div id="biToast" class="bi-toast" aria-hidden="true"></div></div>
 <div id="biFine" class="bi-fine" role="slider" tabindex="0" aria-label="ضبط دقيق للتصويب: اسحب يمين أو يسار، أو استخدم الأسهم" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"><span>اسحب هنا للتصويب الدقيق</span></div>
 <div class="bi-dock">
@@ -91,9 +92,9 @@
 </section>
 </main>
 <div class="bs-toast"></div>
-<script src="assets/js/party-link-v32.js?v=33.35.0-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.35.0"></script><script src="assets/js/room-clock-v33-7.js?v=33.35.0"></script><script src="assets/js/player-card-v33-7.js?v=33.35.0"></script><script src="assets/js/compact/platform.js?v=33.35.0"></script><script src="assets/js/compact/social-client.js?v=33.35.0"></script><script src="assets/js/compact/profile-core.js?v=33.35.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.35.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.35.0"></script><script src="assets/js/game-menu-v33.js?v=33.35.0"></script><script src="/assets/js/reaction-performers.js?v=33.35.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.35.0-club1"></script><script src="assets/js/reactions-v31.js?v=33.35.0-studio1"></script><script defer src="assets/js/client-health.js?v=33.35.0"></script>
-<script src="assets/js/cue-controls-v33-10-3.js?v=33.35.0"></script>
-<script type="module" src="assets/js/billiards/main.js?v=33.35.0"></script>
+<script src="assets/js/party-link-v32.js?v=33.36.0-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.36.0"></script><script src="assets/js/room-clock-v33-7.js?v=33.36.0"></script><script src="assets/js/player-card-v33-7.js?v=33.36.0"></script><script src="assets/js/compact/platform.js?v=33.36.0"></script><script src="assets/js/compact/social-client.js?v=33.36.0"></script><script src="assets/js/compact/profile-core.js?v=33.36.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.36.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.36.0"></script><script src="assets/js/game-menu-v33.js?v=33.36.0"></script><script src="/assets/js/reaction-performers.js?v=33.36.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.36.0-club1"></script><script src="assets/js/reactions-v31.js?v=33.36.0-studio1"></script><script defer src="assets/js/client-health.js?v=33.36.0"></script>
+<script src="assets/js/cue-controls-v33-10-3.js?v=33.36.0"></script>
+<script type="module" src="assets/js/billiards/main.js?v=33.36.0"></script>
 
-<script defer src="assets/js/tournament-return.js?v=33.35.0-club2"></script><script src="/assets/js/tahdia-premium-v25.js?v=33.35.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.35.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.35.0"></script></body>
+<script defer src="assets/js/tournament-return.js?v=33.36.0-club2"></script><script src="/assets/js/tahdia-premium-v25.js?v=33.36.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.36.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.36.0"></script></body>
 </html>

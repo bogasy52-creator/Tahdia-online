@@ -52,7 +52,8 @@ test('the clock: big seconds in a ring, amber then red, ticks for the last five 
   const ring = host.firstChild;
   assert.equal(ring.className, 'bs-clock'); assert.equal(ring.dataset.s, '9'); assert.ok(host.classList.contains('bs-clock-on'));
   assert.equal(ring.dataset.tone, 'warn', 'nine seconds left');
-  assert.ok(p.sounds.includes('tone523'), 'a call when the turn becomes yours');
+  // 33.36.0: the turn becoming yours is shown and buzzed, no longer sounded (players found the call tiresome)
+  assert.ok(!p.sounds.includes('tone523'), 'no call when the turn becomes yours');
   // the page rewrites its turn line: the clock comes back to its place
   host.replaceText('دورك — ارم الزهرة'); await Promise.resolve(); await Promise.resolve();
   assert.equal(host.firstChild, ring);
