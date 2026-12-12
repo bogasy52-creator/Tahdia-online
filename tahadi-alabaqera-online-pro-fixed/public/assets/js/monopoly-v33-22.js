@@ -440,12 +440,30 @@ function paintDock() {
     else setPrimary('بع وارهن', () => openMine(), '🏘️');
     second.hidden = false; second.textContent = '🏳️ إفلاس'; second.onclick = () => confirmBankrupt();
   } else if (game.phase === 'end') {
-    status.textContent = `خلص دورك. تقدر تبني أو ترهن أو تتبادل قبل ما تنهي.`;
+    // 33.38.0: when the turn is over it goes to the next player by itself; building, mortgaging and trading
+    // stay open at the start of your next turn (the button still ends it at once, and opening a sheet holds it)
+    status.textContent = `خلص دورك — ينتقل الدور للي بعدك…`;
     setPrimary('انهِ الدور', () => run('endTurn', {}, (s) => M.endTurn(s)), '⏭');
+    armAutoEnd(i);
   } else if (game.phase === 'auction') {
     status.textContent = 'المزاد شغال…'; setPrimary('زايد', () => openAuction(), '🔨');
   }
 }
+/* 33.38.0: the end of a turn passes on its own after a moment (enough to see where you landed), unless a
+   sheet is open or you opened «عقاراتي» or a trade: then the button ends it when you are done. */
+let autoEndTimer = 0, autoEndFor = '';
+const sheetOpen = () => ['mpSheet', 'mpAuction', 'mpDeed', 'mpCard'].some((id) => $(id) && $(id).hidden === false);
+function armAutoEnd(seat) {
+  const key = (online ? room?.code || '' : 'local') + ':' + (game.round || 0) + ':' + seat + ':' + game.players[seat].pos + ':' + game.players[seat].cash;
+  if (autoEndFor === key) return;
+  autoEndFor = key; clearTimeout(autoEndTimer);
+  autoEndTimer = setTimeout(() => {
+    if (!game || game.winner !== null || game.phase !== 'end' || actor() !== seat || !humanActs(seat) || busy || sheetOpen()) return;
+    run('endTurn', {}, (s) => M.endTurn(s));
+  }, 1100);
+}
+// opening «عقاراتي» or a trade at the end of your turn keeps the turn yours until you press «انهِ الدور»
+for (const id of ['mpMine', 'mpTrade']) $(id)?.addEventListener('click', () => clearTimeout(autoEndTimer), true);
 // the square on offer, as a deed, above the dock
 function showOffer(sq) {
   if ($('mpSheet').hidden === false || $('mpDeed').hidden === false) return;

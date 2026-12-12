@@ -41,3 +41,53 @@ export function passLudoTurn(state,roll){
  if(getLegalLudoMoves(state,roll).length)throw Error('legal_move_available');
  const s=structuredClone(state);s.lastRoll=roll;s.rollCount++;s.lastEvent={player:s.turn,pass:true,roll};if(roll!==6)s.turn=(s.turn+1)%s.players.length;return s;
 }
+/* 33.39.0 «ستة وارمِ» on the classic board: a 6 is kept and you throw again before you move anything. A throw that is
+   not a 6 (or the third die) closes the hand: you then play the dice you have, one at a time, each on the stone you
+   choose and in the order you like. A die that can move nothing once the others are played is dropped. Taking a rival
+   stone or bringing one home earns one more throw, taken when the hand is played out. Three sixes do not cost the turn:
+   you play all three. The older boards (layout other than «classic») keep one die a throw. */
+export const LUDO_MAX_DICE=3;
+export const ludoStacks=state=>state?.layout==='classic';
+export const ludoDice=state=>Array.isArray(state?.dice)?state.dice:[];
+export const ludoBank=state=>Array.isArray(state?.bank)?state.bank:[];
+/** The values of the hand that can move a stone now (each value once, in the order thrown). */
+export function usableLudoDice(state,playerIndex=state?.turn){const out=[];for(const v of ludoDice(state))if(!out.includes(v)&&getLegalLudoMoves(state,v,playerIndex).length)out.push(v);return out;}
+/** A hand that is complete and was not touched yet (the last die may be thrown again with a gem). */
+export const ludoHandFresh=state=>ludoDice(state).length>0&&!(state.used>0);
+function step(state,tokenIndex,roll){
+ const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=from===-1?0:homeLocked(s,actor)&&from<g.lane&&from+roll>=g.lane?lapTo(s,from,roll):from+roll,captured=[];p.tokens[tokenIndex]=to;
+ if(to>=0&&to<g.lane){const cell=globalLudoPosition(actor,to,s);if(!g.safe.has(cell))s.players.forEach((op,pi)=>{if(pi===actor)return;op.tokens.forEach((pos,ti)=>{if(pos>=0&&pos<g.lane&&globalLudoPosition(pi,pos,s)===cell){op.tokens[ti]=-1;captured.push({player:pi,token:ti});}});});}
+ if(s.quick&&captured.length)p.kills=(p.kills||0)+captured.length;if(s.quick?p.tokens.some(x=>x===g.finish):p.tokens.every(x=>x===g.finish))s.winner=actor;
+ return{s,from,to,captured,home:g.classic&&to===g.finish,unlocked:Boolean(s.quick&&captured.length&&p.kills===captured.length)};
+}
+// the hand is over: unused dice go, a throw earned on the way is taken now, otherwise the next player
+function closeHand(s){const bonus=s.bonus||0;s.dice=[];s.bank=[];s.used=0;s.chain=(s.chain||0)+1;if(s.winner!==null){s.bonus=0;return s;}if(bonus>0){s.bonus=bonus-1;return s;}s.bonus=0;s.turn=(s.turn+1)%s.players.length;return s;}
+/** One throw. A 6 is kept (up to two) and the same player throws again; anything else completes the hand. */
+export function throwLudoDie(state,value){
+ if(!Number.isInteger(value)||value<1||value>6)throw Error('invalid_roll');
+ if(state.winner!==null)return state;if(ludoDice(state).length)throw Error('move_first');
+ const s=structuredClone(state),bank=ludoBank(s),seat=s.turn;s.lastRoll=value;s.rollCount=(s.rollCount||0)+1;
+ if(value===6&&bank.length<LUDO_MAX_DICE-1){s.bank=[...bank,6];s.lastEvent={player:seat,roll:6,banked:true,kept:s.bank.length};return s;}
+ s.bank=[];s.dice=[...bank,value];s.used=0;s.lastEvent={player:seat,roll:value,dice:[...s.dice]};return s;
+}
+/** Play the die `value` of the hand on stone `tokenIndex`. */
+export function moveLudoDie(state,tokenIndex,value){
+ if(state.winner!==null)return state;const dice=ludoDice(state),at=dice.indexOf(value);
+ if(at<0)throw Error('invalid_die');if(!getLegalLudoMoves(state,value).includes(tokenIndex))throw Error('illegal_ludo_move');
+ const r=step(state,tokenIndex,value),s=r.s,actor=state.turn;s.dice=dice.filter((_,i)=>i!==at);s.used=(state.used||0)+1;
+ s.bonus=(state.bonus||0)+(r.captured.length?1:0)+(r.home?1:0);s.lastRoll=value;s.rollCount=(s.rollCount||0)+1;
+ const left=s.winner===null&&usableLudoDice(s,actor).length>0;
+ s.lastEvent={player:actor,token:tokenIndex,from:r.from,to:r.to,captured:r.captured,value,...(r.home?{home:true}:{}),...(r.unlocked?{unlocked:true}:{}),extraTurn:false};
+ if(!left){closeHand(s);s.lastEvent.extraTurn=s.winner===null&&s.turn===actor;}
+ return s;
+}
+/** Nothing in the hand can move: it is dropped (a throw earned earlier is still taken). */
+export function passLudoDice(state){
+ const s=structuredClone(state),seat=s.turn,dice=ludoDice(s);s.lastRoll=dice.at(-1)??s.lastRoll;s.rollCount=(s.rollCount||0)+1;
+ s.lastEvent={player:seat,pass:true,roll:dice.at(-1)??null,dice:[...dice]};closeHand(s);s.lastEvent.extraTurn=s.turn===seat;return s;
+}
+/** A gem re-roll: the last die of a fresh hand is thrown again (the kept sixes stay kept). */
+export function rethrowLudoDie(state){
+ const dice=ludoDice(state);if(!ludoHandFresh(state))throw Error('reroll_unavailable');
+ return{...structuredClone(state),dice:[],bank:dice.slice(0,-1),used:0};
+}

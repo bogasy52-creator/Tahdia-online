@@ -145,14 +145,13 @@ function drawBoard(k, active) {
     if (on) yard.append(el('rect', { x: mid.x - 117, y: mid.y - 117, width: 234, height: 234, rx: 32, fill: 'none', stroke: '#fff2b0', 'stroke-width': 7, class: 'lw-yard-glow' }));
     yard.append(el('rect', { x: mid.x - 113, y: mid.y - 113, width: 226, height: 226, rx: 30, fill: 'url(#' + ID + 'y' + corner + ')', stroke: 'url(#' + ID + 'gold)', 'stroke-width': 4 }));
     yard.append(el('rect', { x: mid.x - 111, y: mid.y - 111, width: 222, height: 222, rx: 28, fill: 'url(#' + ID + 'lattice)' }));
-    yard.append(el('rect', { x: mid.x - 84, y: mid.y - 80, width: 168, height: 170, rx: 34, fill: 'none', stroke: '#ffe8a3', 'stroke-width': 7, opacity: .25 }));
-    yard.append(el('rect', { x: mid.x - 84, y: mid.y - 80, width: 168, height: 170, rx: 34, fill: DEEP[corner], 'fill-opacity': .3, stroke: 'url(#' + ID + 'gold)', 'stroke-width': 3 }));
-    crown(yard, mid.x, mid.y - 84, .95);
+    // 33.38.0: the court is centred on the four sockets, so the stones sit in the middle of it
+    yard.append(el('rect', { x: mid.x - 84, y: mid.y - 84, width: 168, height: 170, rx: 34, fill: 'none', stroke: '#ffe8a3', 'stroke-width': 7, opacity: .25 }));
+    yard.append(el('rect', { x: mid.x - 84, y: mid.y - 84, width: 168, height: 170, rx: 34, fill: DEEP[corner], 'fill-opacity': .3, stroke: 'url(#' + ID + 'gold)', 'stroke-width': 3 }));
+    crown(yard, mid.x, mid.y - 88, .95);
     // 33.23.0: no laurel branches on the sides of the yards (they cluttered each colour's home)
-    for (const [sy, sx] of YARD_SPOTS) {
-      const s = P({ x: ox + sx, y: oy + sy });
-      yard.append(el('ellipse', { cx: s.x, cy: s.y + 15.5, rx: 20, ry: 7.5, fill: DEEP[corner], 'fill-opacity': .45, stroke: '#ffd667', 'stroke-width': 2.2 }));
-    }
+    // 33.38.0: each stone has a round socket of its own shape and size, right under it (no flat oval below it)
+    for (const [sy, sx] of YARD_SPOTS) socket(yard, P({ x: ox + sx, y: oy + sy }), 1.7, corner);
     g.append(yard);
   }
   // the middle, under the tiles: one colour flowing from each column into the medallion
@@ -190,8 +189,8 @@ function drawSix(P,active,viewer){
   if(on)plate.append(el('rect',{x:-43,y:-43,width:86,height:86,rx:18,fill:'none',stroke:'#fff2b0','stroke-width':4,class:'lw-yard-glow'}));
   plate.append(el('rect',{x:-40,y:-40,width:80,height:80,rx:16,fill:'url(#'+ID+'y'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':2.6}));
   plate.append(el('rect',{x:-39,y:-39,width:78,height:78,rx:15,fill:'url(#'+ID+'lattice)'}));
-  plate.append(el('rect',{x:-31,y:-31,width:62,height:62,rx:14,fill:DEEP[seat],'fill-opacity':.3,stroke:'url(#'+ID+'gold)','stroke-width':1.8}));crown(plate,0,-34,.38);g.append(plate);
-  for(const slot of yard.slots){const q=P(slot);g.append(el('ellipse',{cx:q.x,cy:q.y+10,rx:11.5,ry:4.4,fill:DEEP[seat],'fill-opacity':.45,stroke:'#ffd667','stroke-width':1.4}));}});
+  plate.append(el('rect',{x:-37,y:-37,width:74,height:74,rx:15,fill:DEEP[seat],'fill-opacity':.3,stroke:'url(#'+ID+'gold)','stroke-width':1.8}));crown(plate,0,-39,.38);g.append(plate);
+  for(const slot of yard.slots)socket(g,P(slot),1.05,seat);});
  SIX_LANES.forEach((lane,seat)=>{const a=sixAngle(seat),left=P({x:300+Math.cos(a-.5)*64,y:300+Math.sin(a-.5)*64}),right=P({x:300+Math.cos(a+.5)*64,y:300+Math.sin(a+.5)*64});g.append(el('polygon',{points:`300,300 ${left.x},${left.y} ${right.x},${right.y}`,fill:'url(#'+ID+'c'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':1.5,'stroke-linejoin':'round','data-finish':seat}));});
  // A continuous bed joins all 78 steps, including the six bends between arms.
  const route=SIX_TRACK.map(p=>P(p));g.append(el('polyline',{points:[...route,route[0]].map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#8b5d25','stroke-width':29,'stroke-linejoin':'round','pointer-events':'none'}));g.append(el('polyline',{points:[...route,route[0]].map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'url(#'+ID+'gold)','stroke-width':27,'stroke-linejoin':'round','data-route-rail':''}));
@@ -228,6 +227,17 @@ function disc(seat, number, scale = 1, design = 'royal') {
   g.append(el('ellipse', { cx: -3.4, cy: -5.6, rx: 5.6, ry: 2.9, fill: '#fff', opacity: design === 'onyx' ? .3 : .55, transform: 'rotate(-28 -3.4 -5.6)' }));
   g.append(el('circle', { cx: 4.6, cy: 3.2, r: 1.1, fill: '#fff', opacity: .45 }));
   return g;
+}
+/** 33.38.0: a round socket in the yard, the same circle as the stone (`disc`) drawn at `scale`, centred where
+ *  the stone stands: a gold ring round a sunken bed of the colour. An empty socket reads as «a stone goes here». */
+function socket(g, at, scale, colour) {
+  const s = scale, cy = at.y + .8 * s, x = at.x;
+  const n = el('g', { class: 'ludo-socket', 'pointer-events': 'none' });
+  n.append(el('circle', { cx: x, cy: cy + .9 * s, r: 15.4 * s, fill: '#000', opacity: .22 }));
+  n.append(el('circle', { cx: x, cy, r: 15.2 * s, fill: DEEP[colour], 'fill-opacity': .62, stroke: '#ffd667', 'stroke-width': 1.35 * s }));
+  n.append(el('circle', { cx: x, cy: cy + .5 * s, r: 13.1 * s, fill: 'url(#' + ID + 'y' + colour + ')', 'fill-opacity': .34, stroke: '#000', 'stroke-opacity': .28, 'stroke-width': 1.6 * s }));
+  n.append(el('path', { d: `M${(x - 9.6 * s).toFixed(1)} ${(cy + 7.4 * s).toFixed(1)}A${(12.2 * s).toFixed(1)} ${(12.2 * s).toFixed(1)} 0 0 0 ${(x + 9.6 * s).toFixed(1)} ${(cy + 7.4 * s).toFixed(1)}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .22, 'stroke-width': 1.1 * s, 'stroke-linecap': 'round' }));
+  g.append(n);
 }
 function pawn(seat, number, scale = 1, design = 'royal') {
   // 33.17.0: the piece sets of the shop — royal (default), crystal, pure gold, onyx and silver

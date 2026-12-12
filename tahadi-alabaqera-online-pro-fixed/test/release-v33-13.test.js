@@ -90,5 +90,5 @@ test('لودو sounds and the dock: its own sound kit, the reactions button besi
   assert.match(sound, /s\.muted \|\| s\.effects === false/);
   assert.match(page, /<div class="ludo-dock">[^]*<button class="rx-fab ludo-rx" type="button" data-reactions-open hidden>/);
   const bundles = JSON.parse(await read('scripts/style-bundles.json'));
-  assert.deepEqual(bundles['ludo.html'].slice(-2), ['assets/css/ludo-world-v33-13.css', 'assets/css/ludo-viewport-v33-11-8.css']);
+  assert.deepEqual(bundles['ludo.html'].filter((f) => f !== 'assets/css/ludo-v33-38.css').slice(-2), ['assets/css/ludo-world-v33-13.css', 'assets/css/ludo-viewport-v33-11-8.css']); // 33.38.0 loads last
 });

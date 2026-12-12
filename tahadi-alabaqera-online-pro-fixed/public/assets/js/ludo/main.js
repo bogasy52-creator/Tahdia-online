@@ -2,9 +2,9 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.35.0';
-import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.35.0';
-import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked } from '../engines/ludo-engine.js?v=33.28.0';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.38.0';
+import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.39.0';
+import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, moveLudoDie } from '../engines/ludo-engine.js?v=33.39.0';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
@@ -39,6 +39,8 @@ function renderPlates() {
   document.body.classList.toggle('ludo-six',state.players.length===6);
   const turn = visualTurn ?? state.turn, seatAt = {};
   state.players.forEach((_, seat) => { seatAt[cornerOf(seat)] = seat; });
+  // 33.38.0: each row knows how many seats it holds, so a lone seat gets the whole row for its name
+  for (const row of document.querySelectorAll('.ludo-plates')) row.dataset.count = String([...row.querySelectorAll('.ludo-plate')].filter((pl) => seatAt[pl.dataset.corner] !== undefined).length);
   for (const corner of CORNERS) {
     const plate = document.querySelector(`.ludo-plate[data-corner="${corner}"]`), seat = seatAt[corner];
     plate.hidden = seat === undefined;
@@ -68,30 +70,48 @@ function renderPlates() {
   }
 }
 
+/* ---------- 33.39.0: «ستة وارمِ»: the hand of dice ---------- */
+// A 6 is kept and you throw again; once the hand is complete you play its dice, one at a time, in any order.
+let selected = null; // the die you chose to play (the first one that can move, until you tap another)
+const stackOn = () => Boolean(state && ludoStacks(state));
+const handOf = () => (stackOn() ? ludoDice(state) : currentRoll !== null ? [currentRoll] : []);
+const usable = () => (!state || currentRoll === null ? [] : stackOn() ? usableLudoDice(state) : getLegalLudoMoves(state, currentRoll).length ? [currentRoll] : []);
+function pickValue() { const u = usable(); if (!u.length) return null; if (!u.includes(selected)) selected = u[0]; return selected; }
+/** The die a tap on `token` plays: the chosen one if it can move that stone, else the first one that can. */
+function valueFor(token) { const v = pickValue(); if (v !== null && getLegalLudoMoves(state, v).includes(token)) return v; return usable().find((x) => getLegalLudoMoves(state, x).includes(token)) ?? null; }
+const movable = () => [...new Set(usable().flatMap((v) => getLegalLudoMoves(state, v)))];
+/** A move with no real choice in it (one die that can move, and every stone it can move makes the same move). */
+function autoPlan() { const u = usable(); if (u.length !== 1) return null; const legal = getLegalLudoMoves(state, u[0]); return onlyMove(legal) ? { value: u[0], token: legal[0] } : null; }
+
 /* ---------- 33.23.0: landing preview and the single-move shortcut ---------- */
-function landing(token) {
+function landing(token, value = valueFor(token)) {
   try {
-    const seat = state.turn, next = applyLudoMove(state, token, currentRoll);
+    if (value === null) return null;
+    const seat = state.turn, next = stackOn() ? moveLudoDie(state, token, value) : applyLudoMove(state, token, value);
     const before = state.players.reduce((n, p, i) => n + (i === seat ? 0 : p.tokens.filter((t) => t >= 0).length), 0);
     const after = next.players.reduce((n, p, i) => n + (i === seat ? 0 : p.tokens.filter((t) => t >= 0).length), 0);
     return { token, progress: next.players[seat].tokens[token], capture: after < before };
   } catch { return null; }
 }
 let autoTimer = 0;
+// 33.38.0: stones that stand on the same spot make the same move, so a choice between them is no choice:
+// a 6 with every stone at home brings one out by itself, and the extra throw is yours straight away
+const onlyMove = (legal) => legal.length === 1 || (legal.length > 1 && new Set(legal.map((t) => state.players[state.turn].tokens[t])).size === 1);
 function autoMove() {
   clearTimeout(autoTimer);
   if (!state || busy || !canAct() || currentRoll === null || state.winner !== null) return;
-  const legal = getLegalLudoMoves(state, currentRoll);
-  if (legal.length !== 1) return;
-  const key = (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll;
-  autoTimer = setTimeout(() => { if (canAct() && !busy && currentRoll !== null && (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll === key) moveToken(legal[0]); }, rerollAvailable() ? 2400 : 900); // with a gem in reach you get longer to choose a re-roll
+  const plan = autoPlan();
+  if (!plan) return;
+  const key = (state.rollCount || 0) + ':' + state.turn + ':' + handOf().join(',');
+  const out = state.players[state.turn].tokens[plan.token] === -1;
+  autoTimer = setTimeout(() => { if (canAct() && !busy && currentRoll !== null && (state.rollCount || 0) + ':' + state.turn + ':' + handOf().join(',') === key) moveToken(plan.token, plan.value); }, rerollAvailable() ? 2400 : out ? 650 : 900); // with a gem in reach you get longer to choose a re-roll
 }
 
 /* ---------- the board ---------- */
 function renderBoard(move = null) {
-  const legal = canAct() && !busy && currentRoll ? getLegalLudoMoves(state, currentRoll) : [];
-  // 33.23.0: show where each movable pawn lands (and whether it takes someone there)
-  const targets = move ? [] : legal.map((token) => landing(token)).filter(Boolean);
+  const legal = canAct() && !busy && currentRoll !== null ? movable() : [];
+  // 33.23.0: show where each movable pawn lands (and whether it takes someone there); 33.39.0: for the die you chose
+  const chosen = legal.length ? pickValue() : null, targets = move || chosen === null ? [] : getLegalLudoMoves(state, chosen).map((token) => landing(token, chosen)).filter(Boolean);
   motion = renderLudoBoard($('#board'), state, {
     viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move, targets,
     onPick: (token) => moveToken(token),
@@ -106,14 +126,17 @@ function render(move = null) {
   const drawn = renderBoard(move);
   const roll = $('#roll'), held = heldMine();
   roll.dataset.face ??= roll.innerHTML;
-  // 33.22.0: a roll kept because it cannot move: the big button passes it (or «أعد الرمية» spends a gem)
-  if (held) { if (roll.dataset.mode !== 'pass') { roll.dataset.mode = 'pass'; roll.innerHTML = '<span aria-hidden="true">⏭</span> مرّر'; } }
-  else if (roll.dataset.mode === 'pass') { roll.dataset.mode = ''; roll.innerHTML = roll.dataset.face; }
-  roll.disabled = held ? busy : busy || currentRoll !== null || state.winner !== null || !canAct();
+  // 33.38.0: no «مرّر» button: a roll that cannot move hands the turn to the next player by itself
+  // 33.39.0: after a 6 the same button throws again
+  const again = stackOn() && canAct() && currentRoll === null && ludoBank(state).length > 0, mode = again ? 'again' : '';
+  if ((roll.dataset.mode || '') !== mode) { roll.dataset.mode = mode; roll.innerHTML = again ? '<span aria-hidden="true">🎲</span> ارمِ مرة ثانية' : roll.dataset.face; }
+  roll.classList.toggle('is-again', again);
+  roll.disabled = busy || currentRoll !== null || state.winner !== null || !canAct();
+  paintTray();
   roll.hidden = state.winner !== null;
   armHeldPass(held);
   if (!busy) {
-    const seat = state.lastEvent?.player ?? state.turn, value = currentRoll || state.lastRoll;
+    const seat = state.lastEvent?.player ?? state.turn, value = (stackOn() ? state.lastRoll : currentRoll) || state.lastRoll;
     if (value) window.BS_DICE?.set(diceOf(currentRoll ? state.turn : seat), value);
   }
   paintReroll();
@@ -125,16 +148,49 @@ function render(move = null) {
   if (state.quick === true) { const seat = me() >= 0 ? me() : state.turn, locked = homeLocked(state, seat); $('#ludoQuickTag').textContent = locked ? '⚡ سريع · 🔒 أكل خصم يفتح بيتك' : '⚡ سريع · 🔓 بيتك مفتوح'; $('#ludoQuickTag').classList.toggle('locked', locked); }
   if (state.winner !== null) { showWinner(); return drawn; }
   $('#winnerOverlay').classList.remove('show');
-  const p = state.players[state.turn], mine = state.turn === me();
-  const legal = currentRoll ? getLegalLudoMoves(state, currentRoll) : [];
-  $('#status').textContent = currentRoll && !legal.length
-    ? (mine ? `طلع لك ${currentRoll} وما فيه حركة — يمرّر الدور…` : `${p.name} طلع له ${currentRoll} وما عنده حركة`)
-    : currentRoll
-    ? (mine ? (legal.length > 1 ? `طلع لك ${currentRoll} — اختر حجر من اللي يلمعون` : `طلع لك ${currentRoll} — المس الحجر اللي يلمع`) : `${p.name} طلع له ${currentRoll} ويختار…`)
-    : mine ? (room?.localMode === 'pass' ? `دور ${p.name} (${colourName(state.turn)}) — ارمِ النرد` : 'دورك — المس النرد وارمِ') : `دور ${p.name}…`;
+  $('#status').textContent = statusText();
   return drawn;
 }
 
+const both = (list) => list.join(' و ');
+function statusText() {
+  const p = state.players[state.turn], mine = state.turn === me(), hand = handOf(), u = usable(), kept = stackOn() ? ludoBank(state).length : 0, last = hand.at(-1);
+  if (currentRoll === null && kept) return mine ? (kept > 1 ? 'ستّتين! ارمِ مرة ثالثة' : 'طلع لك 6 — ارمِ مرة ثانية وبعدين اختر وش تلعب') : `${p.name} طلع له 6 ويرمي مرة ثانية`;
+  if (currentRoll !== null && !u.length) return mine ? (rerollAvailable() ? `طلع لك ${last} وما فيه حركة — تقدر تعيدها بجوهرة 💎` : `طلع لك ${last} وما فيه حركة — الدور للي بعدك`) : `${p.name} طلع له ${last} وما عنده حركة`;
+  if (currentRoll !== null) {
+    if (!mine) return `${p.name} معه ${both(hand)} ويختار…`;
+    const plan = autoPlan();
+    if (plan) return state.players[state.turn].tokens[plan.token] === -1 ? `معك ${both(hand)} — يطلع حجرك من البيت…` : `معك ${both(hand)} — يتحرك حجرك…`;
+    return u.length > 1 ? `معك ${both(hand)} — اختر الرقم من تحت، وبعدين الحجر` : `معك ${both(hand)} — اختر حجر يمشي ${u[0]}`;
+  }
+  return mine ? (room?.localMode === 'pass' ? `دور ${p.name} (${colourName(state.turn)}) — ارمِ النرد` : 'دورك — المس النرد وارمِ') : `دور ${p.name}…`;
+}
+/* the dice of the hand under the status: the kept sixes, then the dice to play; tap one to play it */
+const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[26, 26], [50, 50], [74, 74]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
+const dieFace = (v) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="22"/>${(PIPS[v] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</svg>`;
+const trayBox = (() => {
+  const t = document.createElement('div'); t.id = 'ludoDice'; t.className = 'ludo-dice-tray'; t.hidden = true; t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'نردك');
+  $('#status')?.after(t);
+  t.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button[data-value]'); if (!b || b.disabled) return;
+    selected = Number(b.dataset.value); window.BS_AUDIO?.play?.('select', { volume: 0.4 }); render();
+  });
+  return t;
+})();
+function paintTray() {
+  const hand = state && state.winner === null ? handOf() : [], kept = stackOn() && state.winner === null && currentRoll === null ? ludoBank(state) : [];
+  const show = hand.length + kept.length > 0 && (hand.length > 1 || kept.length > 0);
+  trayBox.hidden = !show; document.body.classList.toggle('ludo-has-hand', show);
+  if (!show) { trayBox.dataset.key = ''; return; }
+  const mine = canAct() && !busy, u = usable(), chosen = mine ? pickValue() : null;
+  const key = [kept.join(), hand.join(), u.join(), chosen, mine].join('|');
+  if (trayBox.dataset.key === key) return; trayBox.dataset.key = key;
+  let marked = false;
+  trayBox.innerHTML = '<span class="ldt-label">' + (kept.length ? 'محفوظ' : mine ? 'العب' : 'معه') + '</span>' +
+    kept.map(() => `<span class="ldt-die is-kept" title="6 محفوظة">${dieFace(6)}</span>`).join('') +
+    (kept.length ? '<span class="ldt-next" aria-hidden="true">🎲</span>' : '') +
+    hand.map((v) => { const can = mine && u.includes(v), on = can && v === chosen && !marked; if (on) marked = true; return `<button type="button" class="ldt-die${on ? ' is-on' : ''}${can ? '' : ' is-dead'}" data-value="${v}" ${can ? '' : 'disabled'} aria-pressed="${on}" aria-label="العب ${v}">${dieFace(v)}</button>`; }).join('');
+}
 function showWinner() {
   const s = state, w = s.winner, mine = w === me() && room?.localMode !== 'pass';
   $('#winnerName').textContent = mine ? 'فزت! 🎉' : s.players[w].name + ' فاز';
@@ -169,15 +225,20 @@ async function spin(seat, value) {
   renderPlates();
   await window.BS_DICE?.roll(diceOf(seat), value);
 }
-function heldMine() { return Boolean(state && canAct() && currentRoll !== null && !getLegalLudoMoves(state, currentRoll).length); }
-let heldTimer = null, heldFor = '';
+function heldMine() { return Boolean(state && canAct() && currentRoll !== null && !usable().length); }
+let heldTimer = null, heldFor = '', heldTick = null;
+const HELD_OFFER_MS = 3000;
 function armHeldPass(held) {
-  // 33.29.0: a roll with nothing to move passes on its own straight away (practice and online), no tap needed
-  if (!held) { clearTimeout(heldTimer); heldFor = ''; return; }
-  const key = (state.rollCount || 0) + ':' + state.turn + ':' + currentRoll;
+  // 33.29.0: a roll with nothing to move passes on its own (practice and online), no tap needed
+  // 33.39.0: with a gem in reach the «أعد الرمية» button stays up for three seconds first, counting down
+  if (!held) { clearTimeout(heldTimer); clearInterval(heldTick); heldFor = ''; rerollBtn.classList.remove('is-offer'); rerollBtn.style.removeProperty('--left'); return; }
+  const key = (state.rollCount || 0) + ':' + state.turn + ':' + handOf().join(',');
   if (heldFor === key) return;
-  heldFor = key; clearTimeout(heldTimer);
-  heldTimer = setTimeout(() => { if (heldMine() && !busy) passHeld(); }, 1500);
+  heldFor = key; clearTimeout(heldTimer); clearInterval(heldTick);
+  const offer = rerollAvailable() && gems() >= 1, ends = Date.now() + (offer ? HELD_OFFER_MS : 250);
+  rerollBtn.classList.toggle('is-offer', offer);
+  if (offer) { const tick = () => { const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000)); rerollBtn.dataset.left = String(left); rerollBtn.style.setProperty('--left', String((ends - Date.now()) / HELD_OFFER_MS)); }; tick(); heldTick = setInterval(tick, 100); }
+  heldTimer = setTimeout(() => { clearInterval(heldTick); rerollBtn.classList.remove('is-offer'); if (heldMine() && !busy) passHeld(); }, Math.max(0, ends - Date.now()));
 }
 function passHeld() {
   if (!heldMine() || busy) return;
@@ -188,7 +249,8 @@ function roll() {
   if (heldMine()) { passHeld(); return; }
   if (busy || currentRoll !== null || state?.winner !== null || !canAct()) return;
   busy = true; render();
-  // online the gem is taken from the account, so a guest keeps nothing
+  // 33.39.0: with a gem a throw that cannot move is kept for three seconds, for «أعد الرمية»; without one it passes at once
+  // (online the gem is taken from the account, so a guest keeps nothing)
   const keep = gems() >= 1 && room?.localMode !== 'pass' && (practice?.active || Boolean(window.BS_SOCIAL?.isLoggedIn?.()));
   if (!(practice?.active ? practice.send('roll', { keep }) : table.send('roll', { keep }))) { busy = false; render(); return; }
   if (practice?.active) return;
@@ -196,10 +258,19 @@ function roll() {
   remoteTimer = setTimeout(() => { busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
 }
 $('#roll').addEventListener('click', roll);
+// 33.38.0: «⚡ سريع · 🔒 …» sits on the line under the top bar, beside the connection, not under the coins;
+// on a phone turned on its side that line is left out, so there it stands in the title as before
+(() => {
+  const tag = $('#ludoQuickTag'), bar = $('#livebar'), title = document.querySelector('.ludo-title'), side = matchMedia?.('(orientation:landscape) and (max-height:620px)');
+  if (!tag || !bar || !title) return;
+  const place = () => { const home = side?.matches ? title : bar; if (tag.parentElement !== home) home.append(tag); };
+  place(); side?.addEventListener?.('change', place);
+})();
 
 /* ---------- 33.22.0: «أعد الرمية» with a gem ---------- */
 let rerollSent = '';
-const rerollKey = () => state ? (room?.startedAt || 0) + ':' + (state.rollCount || 0) + ':' + state.turn : '';
+// 33.39.0: on the classic board, one re-roll for each hand of dice
+const rerollKey = () => state ? (room?.startedAt || 0) + ':' + (stackOn() ? 'h' + (state.chain || 0) : state.rollCount || 0) + ':' + state.turn : '';
 const gems = () => Number(window.BS_CAREER?.get?.()?.gems) || 0;
 const rerollBtn = (() => {
   const b = document.createElement('button'); b.id = 'reroll'; b.type = 'button'; b.className = 'bs-btn ludo-reroll'; b.hidden = true;
@@ -207,14 +278,15 @@ const rerollBtn = (() => {
   $('#roll')?.after(b); return b;
 })();
 function rerollAvailable() {
-  if (!state || !canAct() || busy || currentRoll === null || state.winner !== null || room?.localMode === 'pass') return false;
+  if (!state || !canAct() || busy || currentRoll === null || handOf().at(-1) === 6 || state.winner !== null || room?.localMode === 'pass') return false;
+  if (stackOn() && !ludoHandFresh(state)) return false; // only before any die of the hand is played
   if (rerollSent === rerollKey()) return false;
   return practice?.active ? practice.canReroll() : !room?.local && Boolean(window.BS_SOCIAL?.isLoggedIn?.());
 }
 function paintReroll() {
   const show = rerollAvailable();
   rerollBtn.hidden = !show;
-  if (!show) return;
+  if (!show) { rerollBtn.classList.remove('is-offer'); return; }
   const have = gems(); rerollBtn.querySelector('.lr-have').textContent = have.toLocaleString('en-US');
   rerollBtn.classList.toggle('is-empty', have < 1);
   rerollBtn.setAttribute('aria-label', `أعد رمية النرد بجوهرة واحدة — عندك ${have} جوهرة`);
@@ -240,11 +312,13 @@ async function reroll() {
 }
 rerollBtn.addEventListener('click', reroll);
 for (const corner of CORNERS) $('#die-' + corner)?.addEventListener('click', () => { const seat = Number(document.querySelector(`.ludo-plate[data-corner="${corner}"]`)?.dataset.seat); if (seat === state?.turn) roll(); });
-function moveToken(token) {
-  if (busy || currentRoll === null || !canAct() || !getLegalLudoMoves(state, currentRoll).includes(token)) return;
+function moveToken(token, value = null) {
+  if (busy || currentRoll === null || !canAct()) return;
+  const die = value ?? valueFor(token); // 33.39.0: the die you chose, or the one that can move this stone
+  if (die === null || !getLegalLudoMoves(state, die).includes(token)) return;
   busy = true; render();
   window.BS_AUDIO?.play?.('select', { volume: 0.5 });
-  if (!(practice?.active ? practice.send('ludo_move', { token }) : table.send('ludo_move', { token }))) { busy = false; render(); return; }
+  if (!(practice?.active ? practice.send('ludo_move', { token, value: die }) : table.send('ludo_move', { token, value: die }))) { busy = false; render(); return; }
   if (practice?.active) return;
   clearTimeout(remoteTimer);
   remoteTimer = setTimeout(() => { busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
@@ -299,7 +373,8 @@ async function apply(next, { animate, signal } = {}) {
     rewarded = false;
   }
   if ($('#game').classList.contains('hidden')) enterGame();
-  $('#gameRoomCode').textContent = next.local ? (next.localMode === 'ai' ? 'تدريب' : 'على جهاز واحد') : next.publicMatch ? 'مباراة سريعة' : next.code;
+  // 33.38.0: practice reads «تدريب محلي» once (it said «تدريب محلي تدريب»)
+  $('#gameRoomCode').textContent = next.local ? (next.localMode === 'ai' ? '' : 'على جهاز واحد') : next.publicMatch ? 'مباراة سريعة' : next.code;
   $('#boardSeatCount').textContent = state.players.length + ' لاعبين';
   if (next.local) net({ online: true, text: 'تدريب محلي' });
   $('#roomLabel')?.classList.toggle('hidden', Boolean(next.publicMatch || next.local));
@@ -313,7 +388,33 @@ async function apply(next, { animate, signal } = {}) {
         if (state.lastReroll.player !== me()) window.BS_PLATFORM?.toast(`💎 ${state.players[state.lastReroll.player]?.name || 'لاعب'} أعاد رمية النرد`);
         else if (!room?.local) window.BS_CAREER?.refresh?.()?.catch?.(() => {});
       }
-      if (currentRoll !== null && currentRoll !== prevPending || rerolled && currentRoll !== null) {
+      if (ludoStacks(state)) {
+        // 33.39.0: a throw (a 6 kept, or the hand complete), a die played, or a hand that could not move
+        const changed = (state.rollCount || 0) > (prev.rollCount || 0), hadHand = ludoDice(prev).length > 0;
+        if (changed && event && event.token === undefined && !event.pass) {
+          await spin(event.player, event.roll); if (!valid()) return;
+          if (event.roll === 6) { burst(event.banked ? 'ستة! ارمِ مرة ثانية' : '6!', 'six'); ludoSound.six(); window.BS_AUDIO?.vibrate?.(30); }
+          if (event.player === me()) selected = null;
+        } else if (changed && event?.pass) {
+          if (!hadHand || rerolled) { await spin(event.player, event.roll); if (!valid()) return; }
+          if (event.player === me()) window.BS_PLATFORM?.toast(event.extraTurn ? 'ما فيه حركة — لك رمية ثانية' : 'ما فيه حركة بهالرمية');
+          await wait(320); if (!valid()) return;
+        } else if (changed && event && event.token !== undefined) {
+          visualTurn = event.player;
+          const caps = event.captured?.length || 0;
+          const drawn = render({ seat: event.player, token: event.token, from: event.from, to: event.to, captured: event.captured });
+          if (event.from === -1) ludoSound.out();
+          await drawn; if (!valid()) return;
+          ludoSound.land();
+          if (caps) {
+            ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake();
+            burst('💥 أكل!', 'capture');
+            if (event.unlocked) { setTimeout(() => { burst('🔓 انفتح البيت!', 'home'); ludoSound.unlock(); }, 650); }
+            window.BS_PLATFORM?.toast(event.player === me() ? '💥 أكلت حجر! لك رمية زيادة' : `💥 ${state.players[event.player].name} أكل حجر ${caps > 1 ? caps : ''}`.trim());
+          } else if (event.home) { ludoSound.home(); burst('★ وصل!', 'home'); window.BS_AUDIO?.vibrate?.(40); window.BS_CELEBRATE?.fireworks?.(document.body, { count: 2 }); }
+          await wait(caps ? 380 : 140); if (!valid()) return;
+        }
+      } else if (currentRoll !== null && currentRoll !== prevPending || rerolled && currentRoll !== null) {
         await spin(state.turn, currentRoll); if (!valid()) return;
         if (currentRoll === 6) { burst('6!', 'six'); ludoSound.six(); window.BS_AUDIO?.vibrate?.(30); }
       } else if (moved && event?.pass) {
@@ -345,7 +446,7 @@ async function apply(next, { animate, signal } = {}) {
   render();
   if (state.winner !== null && prev?.winner === null) (state.winner === me() || room?.localMode === 'pass' ? ludoSound.win : ludoSound.lose)();
   // 33.13.0: a soft call when it becomes your turn (once for each turn)
-  else if (state.winner === null && canAct() && currentRoll === null) { const key = state.turn + ':' + (state.rollCount || 0); if (key !== lastCalled) { lastCalled = key; ludoSound.turn(); } }
+  else if (state.winner === null && canAct() && currentRoll === null) { const key = state.turn + ':' + (stackOn() ? 'h' + (state.chain || 0) : state.rollCount || 0); if (key !== lastCalled) { lastCalled = key; ludoSound.turn(); } }
 }
 
 window.BS_AUDIO?.prime?.(['move','boardLand','capture','finish','win','select','dice','diceImpact']);

@@ -59,8 +59,11 @@ test('Ludo re-roll: once a turn, only after your own roll, and a roll that canno
     assert.equal(canReroll(room, 1), 'wrong_turn');
     assert.equal(canReroll(room, 0), '');
     rerollZahra(room, 0, rng, () => 6);
-    assert.equal(room.pendingRoll, 6); assert.equal(room.state.rerolls, 1);
-    assert.equal(canReroll(room, 0), 'reroll_used', 'one re-roll a turn');
+    // 33.39.0: on the classic board a 6 is kept and the same player throws again before moving
+    assert.equal(room.pendingRoll, null); assert.deepEqual(room.state.bank, [6]); assert.equal(room.state.rerolls, 1); assert.equal(room.state.turn, 0);
+    playerMove(room, 0, { type: 'roll' }, rng, () => 4);
+    assert.deepEqual(room.state.dice, [6, 4]); assert.equal(room.pendingRoll, 6);
+    assert.equal(canReroll(room, 0), 'reroll_used', 'one re-roll a hand');
     assert.ok(getLegalLudoMoves(room.state, 6).length);
     return;
   }

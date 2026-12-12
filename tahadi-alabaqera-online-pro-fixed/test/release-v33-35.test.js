@@ -122,7 +122,7 @@ test('every practice table seats people: one list of names, faces like new accou
   assert.match(practice, /return People\.think\(options>1\?'choice':'easy',rng\);/);
   for (const f of ['billiards', 'carrom', 'jewels', 'hockey']) assert.match(read(`public/assets/js/${f}/main.js`), /const newRival=\(me\)=>\(rival=globalThis\.BS_CAREER_CORE\?\.botPeople\?\.\(1,\[me\]\)\?\.\[0\]\|\|RIVAL_NAME\)/, f + ': a new person each match');
   assert.match(read('public/assets/js/ludo/board.js'), /dur = from < 0 \? 300 : 230;/, 'the Ludo stone hops at a calm pace');
-  assert.match(read('public/assets/js/ludo/main.js'), /\.\/board\.js\?v=33\.35\.0/);
+  assert.match(read('public/assets/js/ludo/main.js'), /\.\/board\.js\?v=33\.(?:3[5-9]|[4-9]\d)\.0/);
 });
 
 test('online tables: a computer player takes a person\'s moment, and the room waits for the calmer animation', async () => {

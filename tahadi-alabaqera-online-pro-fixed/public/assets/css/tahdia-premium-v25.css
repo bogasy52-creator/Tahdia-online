@@ -275,3 +275,14 @@ html body.carrom-page .cm-pull{background:linear-gradient(180deg,#12043a,#24095e
 /* 33.17.0: a player's arrival card never sits on the buttons, and taps pass through it */
 .hero-entry{pointer-events:none}
 body.party-app .hero-entry,body.release-v26:not(.game-running) .hero-entry{top:calc(max(8px,env(safe-area-inset-top)) + 64px);bottom:auto}
+/* 33.38.0: Android phones. The page never stretches, bounces back or pulls down to reload when a finger
+   reaches its top or bottom (the screen «moves and comes back»), and a tap does not flash a blue box. */
+html,body{overscroll-behavior:none}
+html{-webkit-tap-highlight-color:transparent}
+/* the app runs full screen (no status bar, no navigation bar): the top of each page clears the camera cut-out */
+@media (display-mode:fullscreen){body.home-palace .palace-topbar{margin-top:env(safe-area-inset-top,0px)!important}}
+/* the home page: a legendary frame reaches 55% past each side and 68% above the picture; it keeps that room,
+   so the crown is not cut at the top of the screen and the wings do not cover the name */
+body.home-palace .palace-profile .palace-face.legend-decorated{--lf:46px;width:var(--lf)!important;height:var(--lf)!important;flex:none;margin:calc(var(--lf)*.6) calc(var(--lf)*.56) calc(var(--lf)*.42)!important}
+body.home-palace .palace-profile .palace-face.legend-decorated>img{width:100%!important;height:100%!important}
+body.home-palace .palace-profile:has(.legend-decorated){gap:4px}

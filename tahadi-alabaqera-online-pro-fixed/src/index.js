@@ -51,7 +51,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.37.0';
+const RELEASE='33.39.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -1991,7 +1991,7 @@ export class BoardRoom extends DurableObject {
 
   async ludoReroll(ws, player, msg) {
     const seat = this.playerIndex(player.id), why = canReroll(this.room, seat);
-    const reasons = { wrong_turn: 'مو دورك الآن', roll_first: 'ارمِ النرد أول', reroll_used: 'أعدت الرمية مرة في هالدور', match_not_playing: 'المباراة غير نشطة' };
+    const reasons = { wrong_turn: 'مو دورك الآن', roll_first: 'ارمِ النرد أول', reroll_used: 'أعدت الرمية مرة في هالدور', reroll_unavailable: 'إعادة الرمية تكون قبل ما تحرّك، وما تنعاد الستة', match_not_playing: 'المباراة غير نشطة' };
     if (why) return this.sendError(ws, reasons[why] || 'تعذرت إعادة الرمية');
     if (msg.expectedVersion !== undefined && msg.expectedVersion !== this.room.version) return this.sendError(ws, 'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
     if (!player.username) return this.sendError(ws, 'سجّل دخولك عشان تستخدم الجواهر');

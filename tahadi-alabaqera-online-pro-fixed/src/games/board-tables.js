@@ -11,7 +11,7 @@ import {isColorState,createColorTable,playColorTable,colorTimeout,chooseColorMov
 import {chooseChoiceTurn,bestChoice} from '../../public/assets/js/engines/snakes-choice.js';
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from './snakes-server.js';
 import { snakesTurnDisplayMs, botThinkMs } from '../../public/assets/js/snakes-v4-fx.js';
-import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from '../../public/assets/js/engines/ludo-engine.js';
+import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn, ludoStacks, ludoDice, usableLudoDice, ludoHandFresh, throwLudoDie, moveLudoDie, passLudoDice, rethrowLudoDie } from '../../public/assets/js/engines/ludo-engine.js';
 import { createJackarooGame, getJackarooActions, playJackarooAction, jackarooArm, burnJackarooHand } from '../../public/assets/js/engines/jackaroo-engine.js';
 import { createRaceDiceGame, rollRaceDice, bankRaceDice } from '../../public/assets/js/engines/dice-engine.js';
 import { createPoolGame, playPoolShot, poolTimeout, choosePoolShot, poolProgress } from '../../public/assets/js/engines/pool-engine.js';
@@ -25,7 +25,7 @@ import {PEG_VARIANTS,pegsOptions} from '../../public/assets/js/engines/pegs-engi
 import { createPegsGame, rollPegs, pickPegs, peekPegs, pegsTimeout, choosePegsMove, pegsProgress } from '../../public/assets/js/engines/pegs-engine.js';
 import { createJewelsDuel, playJewelsSwap, playJewelsBooster, playJewelsAuto, jewelsTimeout, jewelsProgress, jewelsMoveMs } from '../../public/assets/js/engines/jewels-duel-engine.js';
 import {createJewelsRace,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace,advanceJewelsRace,chooseJewelsRaceMove} from '../../public/assets/js/engines/jewels-race-engine.js';
-import { chooseJackarooMove, chooseLudoMove, chooseSnakePower, shouldBankDice } from '../../public/assets/js/engines/bot-strategy.js';
+import { chooseJackarooMove, chooseLudoMove, chooseLudoDie, chooseSnakePower, shouldBankDice } from '../../public/assets/js/engines/bot-strategy.js';
 import { Career } from '../career/core.js';
 
 // 33.9.0: billiards (8-ball pool) is a table of two: a quick table gives you a person or a computer player
@@ -234,35 +234,84 @@ function playSnakes(room, seat, roll, power = null) {
 // 33.22.0: a person who has gems may keep a roll that cannot move (`hold`), to re-roll it with a gem
 // or pass it; the room passes it on its own after a few seconds.
 export const HELD_ROLL_MS = 6000;
-export const isHeldRoll = (room) => room?.game === 'zahra' && room.pendingRoll !== null && room.pendingRoll !== undefined && Boolean(room.state) && !getLegalLudoMoves(room.state, room.pendingRoll).length;
+export const isHeldRoll = (room) => room?.game === 'zahra' && room.pendingRoll !== null && room.pendingRoll !== undefined && Boolean(room.state) && (stacked(room) ? !usableLudoDice(room.state).length : !getLegalLudoMoves(room.state, room.pendingRoll).length);
+/* 33.39.0: «ستة وارمِ» on the classic board (لودو): the hand of dice lives in the state (`dice`, the kept sixes in
+   `bank`); `pendingRoll` only says «a hand waits to be played» (its first die), as the clients and the clock expect. */
+const stacked = (room) => room?.game === 'zahra' && ludoStacks(room.state);
+function syncDice(room) {
+  if (!stacked(room)) return;
+  // a roll kept by the server before this release becomes a hand of one die
+  if (room.pendingRoll !== null && room.pendingRoll !== undefined && !ludoDice(room.state).length) room.state = { ...room.state, dice: [room.pendingRoll], used: 0 };
+  room.pendingRoll = ludoDice(room.state)[0] ?? null;
+}
+function rollStacked(room, roll, hold) {
+  room.state = throwLudoDie(room.state, roll());
+  if (!ludoDice(room.state).length) { room.pendingRoll = null; return room.state.lastRoll; } // a 6 kept: the same player throws again
+  if (!usableLudoDice(room.state).length) {
+    if (hold && room.rerolledAt !== rerollKey(room)) { room.pendingRoll = ludoDice(room.state)[0]; return room.pendingRoll; }
+    room.state = passLudoDice(room.state); room.pendingRoll = null; return null;
+  }
+  room.pendingRoll = ludoDice(room.state)[0];
+  return room.pendingRoll;
+}
+function moveStacked(room, token, value) {
+  syncDice(room);
+  if (isHeldRoll(room)) { passHeldRoll(room); return; }
+  const dice = ludoDice(room.state), chosen = Number.isInteger(value) ? value : dice.find((v) => getLegalLudoMoves(room.state, v).includes(token));
+  if (!dice.includes(chosen)) throw new Error('invalid_die');
+  room.state = moveLudoDie(room.state, token, chosen);
+  room.pendingRoll = ludoDice(room.state)[0] ?? null;
+}
+/** A computer player (or a person out of time) plays one step of its turn: a throw, or the best die on the best stone. */
+function stackedStep(room, level, rng, roll) {
+  syncDice(room);
+  if (isHeldRoll(room)) { passHeldRoll(room); return; }
+  if (!ludoDice(room.state).length) { rollStacked(room, roll, false); return; }
+  const pick = chooseLudoDie(room.state, level, rng) || { value: usableLudoDice(room.state)[0], token: getLegalLudoMoves(room.state, usableLudoDice(room.state)[0])[0] };
+  moveStacked(room, pick.token, pick.value);
+}
 function rollZahra(room, roll, hold = false) {
+  if (stacked(room)) { syncDice(room); return rollStacked(room, roll, hold); }
   const value = roll(), legal = getLegalLudoMoves(room.state, value);
   if (!legal.length && hold && isLudoVariant(room.variant) && room.rerolledAt !== rerollKey(room)) { room.pendingRoll = value; return value; }
   if (!legal.length) { room.state = passLudoTurn(room.state, value); room.pendingRoll = null; return null; }
   room.pendingRoll = value;
   return value;
 }
-function moveZahra(room, token) {
+function moveZahra(room, token, value) {
+  if (stacked(room)) { moveStacked(room, token, value); return; }
   if (isHeldRoll(room)) { passHeldRoll(room); return; }
   room.state = applyLudoMove(room.state, token, room.pendingRoll);
   room.pendingRoll = null;
 }
-function passHeldRoll(room) { room.state = passLudoTurn(room.state, room.pendingRoll); room.pendingRoll = null; }
+function passHeldRoll(room) { if (stacked(room)) { room.state = passLudoDice(room.state); room.pendingRoll = null; return; } room.state = passLudoTurn(room.state, room.pendingRoll); room.pendingRoll = null; }
 
 /** 33.22.0: a gem re-roll in لودو. Only the seat whose turn it is, after its roll and before its move,
     and once a turn. The caller has already taken the gem from the player's account. */
-export function rerollKey(room) { return room?.state ? (room.startedAt || 0) + ':' + (room.state.rollCount || 0) + ':' + room.state.turn : ''; }
+// 33.39.0: on the classic board one re-roll for each hand of dice (the throws of a hand change the roll count)
+export function rerollKey(room) { return room?.state ? (room.startedAt || 0) + ':' + (stacked(room) ? 'h' + (room.state.chain || 0) : room.state.rollCount || 0) + ':' + room.state.turn : ''; }
 export function canReroll(room, seat) {
   if (room?.game !== 'zahra' || room.status !== 'playing' || !room.state || tableOver(room)) return 'match_not_playing';
   if (seat !== room.state.turn) return 'wrong_turn';
   if (room.pendingRoll === null || room.pendingRoll === undefined) return 'roll_first';
   if (room.rerolledAt === rerollKey(room)) return 'reroll_used';
+  // a hand already partly played, or one that ends in a 6, is not thrown again
+  if (stacked(room) && (!ludoHandFresh(room.state) || ludoDice(room.state).at(-1) === 6)) return 'reroll_unavailable';
   return '';
 }
 export function rerollZahra(room, seat, rng, roll = rollWith(rng)) {
   const why = canReroll(room, seat); if (why) throw new Error(why);
   const steps = beginSteps(room);
   room.rerolledAt = rerollKey(room);
+  if (stacked(room)) {
+    const from = ludoDice(room.state).at(-1);
+    room.state = { ...rethrowLudoDie(room.state), rerolls: (room.state.rerolls || 0) + 1, lastReroll: { player: seat, from } };
+    room.pendingRoll = null;
+    rollStacked(room, roll, false);
+    recordStep(room, steps);
+    if (room.pendingRoll === null && room.state.turn !== seat) runBots(room, steps, rng, roll);
+    return steps;
+  }
   room.state = { ...room.state, rerolls: (room.state.rerolls || 0) + 1, lastReroll: { player: seat, from: room.pendingRoll } };
   room.pendingRoll = null;
   rollZahra(room, roll);
@@ -374,6 +423,7 @@ export function botTurn(room, steps, rng, roll = rollWith(rng)) {
     playSnakes(room, seat, roll, s.variant==='portals'?(s.players[seat].double>0&&s.players[seat].position<90&&rng()<.25?'double':null):s.variant==='strategy'?want:want === 'double' && s.rulesVersion === 2 && s.players[seat].double > 0 && s.players[seat].position > 0 ? 'double' : null);
     recordStep(room, steps);
   } else if (room.game === 'zahra') {
+    if (stacked(room)) { stackedStep(room, level, rng, roll); recordStep(room, steps); return true; }
     const value = room.pendingRoll ?? rollZahra(room, roll);
     recordStep(room, steps);
     if (value !== null) { moveZahra(room, humanLudoMove(room.state, value, level, rng)); recordStep(room, steps); }
@@ -469,9 +519,10 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
     }
     playSnakes(room, seat, roll, power);
   } else if (room.game === 'zahra') {
+    syncDice(room);
     if (msg.type === 'roll') { if (room.pendingRoll !== null) throw new Error('move_first'); rollZahra(room, roll, msg.keep === true); }
     else if (msg.type === 'ludo_pass') { if (!isHeldRoll(room)) throw new Error('invalid_action'); passHeldRoll(room); }
-    else if (msg.type === 'ludo_move') { if (room.pendingRoll === null) throw new Error('roll_first'); if (isHeldRoll(room)) throw new Error('invalid_action'); moveZahra(room, Number(msg.token)); }
+    else if (msg.type === 'ludo_move') { if (room.pendingRoll === null) throw new Error('roll_first'); if (isHeldRoll(room)) throw new Error('invalid_action'); moveZahra(room, Number(msg.token), msg.value === undefined || msg.value === null ? undefined : Number(msg.value)); }
     else throw new Error('invalid_action');
   } else if (room.game === 'jewels') {
     if (msg.type === 'jewels_swap') room.state = playJewelsSwap(room.state, seat, Number(msg.a), Number(msg.b));
@@ -540,6 +591,8 @@ export function timeoutMove(room, rng, roll = rollWith(rng), now=Date.now()) {
     else playSnakes(room,seat,roll,null);recordStep(room,steps);
   }
   else if (room.game === 'zahra') {
+    // 33.39.0: on the classic board a person out of time has the rest of the turn played for them (the throws a 6 gives, then the hand)
+    if (stacked(room)) { for (let guard = 0; guard < 16 && room.state.turn === seat && room.state.winner === null; guard++) { stackedStep(room, 'medium', rng, roll); recordStep(room, steps); } runBots(room, steps, rng, roll); return steps; }
     if (isHeldRoll(room)) { passHeldRoll(room); recordStep(room, steps); runBots(room, steps, rng, roll); return steps; }
     const value = room.pendingRoll ?? rollZahra(room, roll);
     recordStep(room, steps);

@@ -62,8 +62,18 @@ export function chooseJackarooMove(state,difficulty='medium',rng=Math.random){
 function cardCost(card){return /^[AK]/.test(card)?10:/^7/.test(card)?8:1}
 
 export function chooseLudoMove(state,roll,difficulty='medium',rng=Math.random){
+ return pick(scoreLudoMoves(state,roll,difficulty),difficulty,rng);
+}
+/* 33.39.0: a hand of dice (a kept 6 and the throw after it): the computer player weighs every die on every stone
+   and plays the best pair first; what is left of the hand is weighed again after that move. */
+export function chooseLudoDie(state,difficulty='medium',rng=Math.random){
+ const dice=Array.isArray(state.dice)?state.dice:[],scored=[];
+ for(const value of [...new Set(dice)])for(const m of scoreLudoMoves(state,value,difficulty))scored.push({value:{value,token:m.value},score:m.score+(value===6&&m.score<100?2:0)});
+ return pick(scored,difficulty,rng);
+}
+function scoreLudoMoves(state,roll,difficulty){
  const actor=state.turn,geometry=ludoGeometry(state);
- return pick(getLegalLudoMoves(state,roll).map(token=>{
+ return getLegalLudoMoves(state,roll).map(token=>{
   const next=applyLudoMove(state,token,roll),event=next.lastEvent;
   let score=event.to===geometry.finish?600:event.to>=geometry.lane?150+event.to:event.from===-1?65:event.to;
   score+=(event.captured?.length||0)*110;
@@ -75,7 +85,7 @@ export function chooseLudoMove(state,roll,difficulty='medium',rng=Math.random){
    }
   }
   return{value:token,score};
- }),difficulty,rng);
+ });
 }
 
 export function chooseSnakePower(state,difficulty='medium',rng=Math.random){

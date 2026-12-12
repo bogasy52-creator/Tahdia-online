@@ -77,7 +77,7 @@ test('mobile overrides win the header cascade, and the Ludo width chain can shri
   assert.equal(manifest['index.html'].at(-1),'assets/css/home-v33-23.css'); // 33.23.0: the home hub layout comes last
   assert.equal(manifest['index.html'].at(-2),'assets/css/home-motion-v33-12.css');
   assert.equal(manifest['index.html'].at(-3),'assets/css/palace-lobby-v33-11-8.css');
-  assert.equal(manifest['ludo.html'].at(-1),'assets/css/ludo-viewport-v33-11-8.css');
+  assert.equal(manifest['ludo.html'].filter((f)=>f!=='assets/css/ludo-v33-38.css').at(-1),'assets/css/ludo-viewport-v33-11-8.css'); // 33.38.0 loads last
   const home=await read('public/assets/css/palace-lobby-v33-11-8.css');
   // Equal selector specificity is essential: the previous phone rule lost to `body.home-palace`.
   assert.match(home,/@media\(max-width:600px\)[\s\S]*?body\.home-palace \.palace-topbar\{grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:'profile tools' 'wallet wallet'/);

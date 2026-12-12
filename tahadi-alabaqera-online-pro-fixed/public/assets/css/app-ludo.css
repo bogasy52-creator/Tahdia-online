@@ -2104,3 +2104,118 @@ body.ludo-page #game .lw-chip b{min-width:1ch}
 body.ludo-page #game .lw-chip.is-bump{animation:lwBump .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes lwBump{40%{transform:scale(1.18)}}
 @media(max-width:380px){body.ludo-page #game .lw-chip{height:30px;padding:0 8px 0 6px;font-size:12.5px}body.ludo-page #game .lw-chip i{font-size:14px}}
+
+/* assets/css/ludo-v33-38.css */
+/* 33.38.0 — لودو on Android phones: a tidy top bar, names that are never covered, one quiet line for the
+   mode and the connection, and a board that does not move between turns. Loaded last on /ludo. */
+
+/* the top bar: the title on the right, the coins and gems in the middle, full screen and «خروج» on the left */
+html body#ludoPage.ludo-page #game .ludo-toolbar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"title wallet tools";align-items:center;gap:8px;min-height:44px;padding-top:max(2px,env(safe-area-inset-top));position:relative;z-index:5}
+html body#ludoPage.ludo-page #game .ludo-title{grid-area:title;display:flex;flex-wrap:nowrap!important;align-items:baseline;gap:6px;min-width:0;overflow:hidden}
+html body#ludoPage.ludo-page #game .ludo-title h1{display:flex;align-items:baseline;gap:6px;margin:0;font-size:21px;line-height:1.15;white-space:nowrap}
+html body#ludoPage.ludo-page #game .ludo-title h1 small{margin:0;font-size:12px;white-space:nowrap}
+html body#ludoPage.ludo-page #game .ludo-wallet{grid-area:wallet;justify-self:center;display:flex;gap:6px;margin:0;min-width:0;max-width:100%;flex-wrap:nowrap}
+html body#ludoPage.ludo-page #game .lw-chip{height:34px;flex:none;padding:0 11px 0 9px;white-space:nowrap}
+html body#ludoPage.ludo-page #game .ludo-tools{grid-area:tools;display:flex;gap:6px;flex:none}
+html body#ludoPage.ludo-page #game .ludo-tool{min-height:38px;height:38px;padding:0 12px;border-radius:14px;white-space:nowrap}
+html body#ludoPage.ludo-page #game .ludo-tool[data-game-fullscreen]{width:40px;padding:0;display:grid;place-items:center}
+html body#ludoPage.ludo-page #game .ludo-tool[data-game-fullscreen] svg{width:20px;height:20px}
+
+/* the line under it: connection · room · «⚡ سريع · 🔒 …», all on one centred line */
+html body#ludoPage.ludo-page #game .ludo-livebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;min-height:26px;padding:0 4px;text-align:center}
+html body#ludoPage.ludo-page #game .ludo-livebar.hidden{display:none}
+html body#ludoPage.ludo-page #game .ludo-livebar .ludo-quick-tag{display:inline-flex;align-items:center;max-width:100%;min-width:0;padding:3px 10px;border-radius:999px;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px #0005}
+html body#ludoPage.ludo-page #game .ludo-livebar .ludo-quick-tag[hidden]{display:none!important}
+
+/* the players: a lone seat in its row gets room for the whole name; a legendary frame has room round the picture */
+html body#ludoPage.ludo-page #game .ludo-plates[data-count="1"]{grid-template-columns:minmax(0,1fr)!important}
+html body#ludoPage.ludo-page #game .ludo-plates[data-count="1"] .ludo-plate{grid-column:1!important;max-width:min(100%,330px)}
+html body#ludoPage.ludo-page #game .ludo-plates[data-count="1"] .ludo-plate:is([data-corner="tl"],[data-corner="bl"],[data-corner="tm"],[data-corner="bm"]){justify-self:start}
+html body#ludoPage.ludo-page #game .ludo-plates[data-count="1"] .ludo-plate:is([data-corner="tr"],[data-corner="br"]){justify-self:end}
+html body#ludoPage.ludo-page #game .lp-card{overflow:visible!important;min-width:0}
+html body#ludoPage.ludo-page #game .lp-meta{display:grid;gap:2px;min-width:0;flex:1 1 auto;overflow:hidden}
+html body#ludoPage.ludo-page #game .lp-meta b{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset;line-height:1.3}
+/* four seats or fewer: a long name may take two lines rather than be cut; beside the die the colour line steps aside */
+html body#ludoPage.ludo-page:not(.ludo-six) #game .lp-meta b{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;text-overflow:clip!important;overflow-wrap:anywhere;font-size:14px;line-height:1.25}
+html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plates:not([data-count="1"]) .ludo-plate.show-die .lp-meta small{display:none}
+html body#ludoPage.ludo-page #game .lp-meta small{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+html body#ludoPage.ludo-page #game .lp-meta .lp-home{display:flex;gap:3px;flex-wrap:nowrap}
+html body#ludoPage.ludo-page #game .lp-meta .lp-home i{width:8px!important;height:8px!important;flex:none}
+/* the frame art reaches 55% past each side and 68% above and below the picture: keep that much room free */
+html body#ludoPage.ludo-page:not(.ludo-six) #game .lp-face.legend-decorated{--lf:36px;width:var(--lf)!important;height:var(--lf)!important;margin:calc(var(--lf)*.5) calc(var(--lf)*.56)!important;flex:none}
+html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plate.show-die .lp-face.legend-decorated{--lf:32px}
+html body#ludoPage.ludo-page.ludo-six #game .lp-face.legend-decorated{--lf:24px;width:var(--lf)!important;height:var(--lf)!important;margin:calc(var(--lf)*.5) calc(var(--lf)*.56)!important;flex:none}
+/* six seats: beside the die there is room for the name only (the die carries the colour) */
+html body#ludoPage.ludo-page.ludo-six #game .ludo-plate.show-die .lp-face,html body#ludoPage.ludo-page.ludo-six #game .ludo-plate.show-die .lp-face.legend-decorated{display:none!important}
+html body#ludoPage.ludo-page #game .lp-face.legend-decorated .legend-ornament{z-index:2}
+html body#ludoPage.ludo-page #game .lp-meta .legend-name{font-size:inherit!important;line-height:1.3!important}
+html body#ludoPage.ludo-page.ludo-six #game .lp-card:has(.legend-decorated){overflow:visible!important}
+
+/* the rows keep one height, so the board does not shift when the die moves from one seat to the next */
+html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plates{min-height:70px}
+html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plates:has(.legend-decorated){min-height:80px}
+html body#ludoPage.ludo-page #game .ludo-plate.is-turn .lp-card{transform:none!important}
+
+/* the dock: the roll button stays inside its panel */
+html body#ludoPage.ludo-page #game .ludo-dock{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;margin-bottom:max(6px,env(safe-area-inset-bottom))}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-roll{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+
+/* the stones at home sit in round sockets of their own shape (drawn in the board) */
+html body#ludoPage.ludo-page .ludo-socket{transition:opacity .2s}
+
+/* small phones: the seat count goes, the buttons get narrower, nothing overlaps */
+@media(max-width:390px){
+  html body#ludoPage.ludo-page #game .ludo-toolbar{gap:5px}
+  html body#ludoPage.ludo-page #game .ludo-title h1{font-size:18px}
+  html body#ludoPage.ludo-page #game .ludo-title h1 small{display:none}
+  html body#ludoPage.ludo-page #game .lw-chip{height:30px;padding:0 8px 0 6px;font-size:12.5px;gap:3px}
+  html body#ludoPage.ludo-page #game .lw-chip i{font-size:13px}
+  html body#ludoPage.ludo-page #game .ludo-tool{height:34px;min-height:34px;padding:0 9px;font-size:13px}
+  html body#ludoPage.ludo-page #game .ludo-tool[data-game-fullscreen]{width:34px}
+  html body#ludoPage.ludo-page #game .ludo-livebar .ludo-quick-tag{font-size:11px;padding:2px 8px}
+}
+@media(max-width:340px){html body#ludoPage.ludo-page #game .lw-chip.is-gems{display:none}}
+/* landscape (a phone on its side): the top bar stays one line and the line under it is left out, as before */
+@media(orientation:landscape) and (max-height:620px){
+  html body#ludoPage.ludo-page #game .ludo-livebar{display:none!important}
+  html body#ludoPage.ludo-page #game .ludo-toolbar{min-height:38px}
+  html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plates,html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plates:has(.legend-decorated){min-height:0}
+  html body#ludoPage.ludo-page:not(.ludo-six) #game .lp-face.legend-decorated{--lf:26px}
+}
+/* portrait: the players hug the board and the free space is shared above and below, not left in two gaps */
+@media not ((orientation:landscape) and (max-height:620px)){
+  html body#ludoPage.ludo-page #game .ludo-stage{grid-template-rows:auto auto auto!important;align-content:center!important}
+}
+html body#ludoPage.ludo-page #game .ludo-livebar .room-mini:empty{display:none}
+@media(orientation:landscape) and (max-height:620px){html body#ludoPage.ludo-page #game .ludo-title .ludo-quick-tag{max-width:46vw;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;padding:2px 8px}}
+
+/* 33.39.0 «ستة وارمِ»: the hand of dice in the dock — the kept sixes (gold), then the dice to play; the chosen one
+   stands up with a gold ring, a die that cannot move now is dimmed */
+html body#ludoPage.ludo-page #game .ludo-dock:has(.ludo-dice-tray:not([hidden])){grid-template-areas:"status status status" "tray tray tray" "reroll roll rx"!important}
+html body#ludoPage.ludo-page #game .ludo-dock:has(.ludo-dice-tray:not([hidden])):not(:has(.ludo-reroll:not([hidden]))){grid-template-areas:"status status status" "tray tray tray" "roll roll rx"!important}
+html body#ludoPage.ludo-page #game .ludo-dice-tray{grid-area:tray;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:2px 0;direction:ltr}
+html body#ludoPage.ludo-page #game .ludo-dice-tray[hidden]{display:none!important}
+html body#ludoPage.ludo-page #game .ldt-label{direction:rtl;font-size:12px;font-weight:800;color:#d9c8ff;margin-inline-end:2px;order:9}
+html body#ludoPage.ludo-page #game .ldt-next{font-size:20px;opacity:.85;animation:ldtNext 1s ease-in-out infinite}
+html body#ludoPage.ludo-page #game .ldt-die{width:44px;height:44px;padding:0;margin:0;border:0;background:none;border-radius:12px;display:grid;place-items:center;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+html body#ludoPage.ludo-page #game .ldt-die svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 0 #0006) drop-shadow(0 6px 10px #0005)}
+html body#ludoPage.ludo-page #game .ldt-die svg rect{fill:#fffdf6;stroke:#d8c9a8;stroke-width:3}
+html body#ludoPage.ludo-page #game .ldt-die svg circle{fill:#2a1650}
+html body#ludoPage.ludo-page #game .ldt-die.is-kept{width:36px;height:36px;cursor:default}
+html body#ludoPage.ludo-page #game .ldt-die.is-kept svg rect{fill:#ffd76a;stroke:#9a5a06}
+html body#ludoPage.ludo-page #game .ldt-die.is-kept svg circle{fill:#5a2e00}
+html body#ludoPage.ludo-page #game .ldt-die.is-on{transform:translateY(-5px) scale(1.08)}
+html body#ludoPage.ludo-page #game .ldt-die.is-on svg rect{stroke:#ffcc3e;stroke-width:9}
+html body#ludoPage.ludo-page #game .ldt-die.is-dead{opacity:.38;filter:grayscale(.6);cursor:default}
+html body#ludoPage.ludo-page #game .ldt-die:not(.is-dead):not(.is-kept):not(.is-on):hover{transform:translateY(-2px)}
+@keyframes ldtNext{50%{transform:rotate(-14deg) scale(1.12)}}
+/* «ارمِ مرة ثانية» after a 6 */
+html body#ludoPage.ludo-page #game .ludo-roll.is-again:not(:disabled){background:linear-gradient(180deg,#9df07a,#3fb64a)!important;color:#08310c!important;box-shadow:0 4px 0 #1f6e27!important}
+/* a throw that cannot move, with a gem in reach: «أعد الرمية» waits three seconds, counting down, then the turn goes on */
+html body#ludoPage.ludo-page #game .ludo-reroll.is-offer{position:relative;overflow:visible;animation:ldtOffer .9s ease-in-out infinite;box-shadow:0 0 0 3px #7fd8ff,0 0 22px #7fd8ffaa}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-offer::before{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:4px;background:linear-gradient(90deg,#fff 0 calc(var(--left,1)*100%),#ffffff33 0);pointer-events:none}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-offer::after{content:attr(data-left);position:absolute;top:-10px;inset-inline-start:-6px;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:#ffcc3e;color:#3a1d00;font-size:12px;font-weight:900;box-shadow:0 2px 6px #0007}
+@keyframes ldtOffer{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){html body#ludoPage.ludo-page #game .ldt-next,html body#ludoPage.ludo-page #game .ludo-reroll.is-offer{animation:none}}
+@media(max-width:370px){html body#ludoPage.ludo-page #game .ldt-die{width:38px;height:38px}html body#ludoPage.ludo-page #game .ldt-die.is-kept{width:31px;height:31px}}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-offer .lr-have{display:none}

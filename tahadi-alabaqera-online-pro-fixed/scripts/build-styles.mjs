@@ -19,6 +19,7 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
  for(const f of ['palace-lobby-v33-11-6.css','palace-lobby-v33-11-7.css','palace-lobby-v33-11-8.css','home-motion-v33-12.css','instant-play-v33-12.css','rooms-v33-13.css','ludo-world-v33-13.css','blocks-v33-15.css','block-skins-v33-17.css','shop-royal-v33-17.css','tower-v33-18.css','ludo-viewport-v33-11-8.css','ludo-polish-v33-11-6.css','wallet-v33-11-6.css','pool-club-v33-11-6.css'])finalStyles.add('assets/css/'+f);
  finalStyles.add('assets/css/color-tables-v33-14.css');
  finalStyles.add('assets/css/home-v33-23.css');
+ finalStyles.add('assets/css/ludo-v33-38.css'); // 33.38.0: the Android phone fixes for لودو load last
  for(const file of ['table-studio-v33-16.css','game-craft-v33-16.css'])finalStyles.add('assets/css/'+file);
  const files=[...new Set([...sources[page].filter(x=>!finalStyles.has(x)),'assets/css/design-system.css',...sources[page].filter(x=>finalStyles.has(x))])];
  const chunks=await Promise.all(files.map(async file=>'/* '+file+' */\n'+await readFile(path.join(root,file),'utf8'))),small=['index.html','sudoku.html','journey.html'].includes(page);
