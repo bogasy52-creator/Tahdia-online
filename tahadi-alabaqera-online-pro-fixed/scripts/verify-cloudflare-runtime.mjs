@@ -75,7 +75,10 @@ try{
  await playRoom('classic',4);await playRoom('adventure',2);
  for(const game of ['jackaroo','zahra']){const room=await api('/api/board/rooms',{game,name:'Host',playerLimit:game==='jackaroo'?4:2});assert.equal(room.status,200);const status=await api('/api/board/rooms/'+room.data.code+'/status');assert.equal(status.data.game,game);checks.push({check:'create-and-status',game,result:'passed'})}
  const owner=await api('/api/social/signup',{username:'BoSraG',displayName:'BoSraG',password:'RuntimeTestPass123!'});assert.equal(owner.status,201);
- const career=await api('/api/social/career',undefined,owner.data.token),admin=await api('/api/social/admin',undefined,owner.data.token);assert.equal(career.data.access.role,'owner');assert.equal(career.data.career.owned.length,globalThis.BS_CAREER_CORE.CATALOG.length);assert.equal(admin.status,200);assert.equal(admin.data.access.capabilities.length,6);checks.push({check:'mixed-case-owner-and-all-unlocks',result:'passed'});
+ const career=await api('/api/social/career',undefined,owner.data.token),admin=await api('/api/social/admin',undefined,owner.data.token);assert.equal(career.data.access.role,'owner');assert.equal(career.data.career.owned.length,globalThis.BS_CAREER_CORE.CATALOG.length);assert.equal(admin.status,200);assert.deepEqual([...admin.data.access.capabilities].sort(),[
+  'accounts.read','economy.manage','catalog.unlock','accounts.moderate','announcements.manage',
+  'announcements.schedule','audit.read','accounts.rename','catalog.revoke'
+ ].sort());checks.push({check:'mixed-case-owner-and-all-unlocks',result:'passed'});
  const explorer=await api('/api/social/signup',{username:'journeyruntime',displayName:'Explorer',password:'RuntimeTestPass123!'});assert.equal(explorer.status,201);
  let stage=createPaths();for(let color=0;color<stage.pairs.length;color++)stage=movePaths(stage,color,stage.solution[color]).state;
  const proof={game:'paths',engineVersion:3,level:1,log:stage.log},completed=await api('/api/social/career/journey',{proof},explorer.data.token),replayed=await api('/api/social/career/journey',{proof},explorer.data.token);

@@ -43,8 +43,8 @@ test('memory settings reject unknown themes and modes without altering the old p
  assert.deepEqual(normalizePlaylist(['memory']),[{game:'memory',difficulty:2,duration:180,worldId:'classic'}]);
  assert.throws(()=>normalizePlaylist([{game:'memory',memoryTheme:'../../secret'}]));assert.throws(()=>normalizePlaylist([{game:'memory',memoryMode:'calm'}]));
 });
-test('all five memory collections have sixteen labels and shipped images',async()=>{
- assert.equal(Object.keys(MEMORY_THEMES).length,5);for(const theme of Object.values(MEMORY_THEMES)){assert.equal(theme.faces.length,16);assert.equal(new Set(theme.faces).size,16);assert.ok((await stat(new URL('../public'+theme.src,import.meta.url))).size>0);}
+test('all six memory collections have sixteen labels and shipped images',async()=>{
+ assert.equal(Object.keys(MEMORY_THEMES).length,6);for(const theme of Object.values(MEMORY_THEMES)){assert.equal(theme.faces.length,16);assert.equal(new Set(theme.faces).size,16);assert.ok((await stat(new URL('../public'+theme.src,import.meta.url))).size>0);}
 });
 for(const seats of [4,6])test('Jackaroo preview matches actual piece resolution without consuming a card at '+seats+' seats',()=>{
  let state=createJackarooGame(Array.from({length:seats},(_,i)=>'P'+i),{rng:seeded(seats)});let checked=0;

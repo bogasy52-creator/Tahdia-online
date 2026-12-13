@@ -22,7 +22,12 @@ test('mission claim click credits once and updates the visible reward status',as
 });
 test('a new coordinated bundle buys its missing items once and equips its real materials',async()=>{
  const h=await store(Career.normalize({coins:5000})),button=h.doc.querySelector('[data-bundle="atelier-club"] button'),quote=Career.bundleQuote(h.get(),'atelier-club',{now});
- await Promise.all([button.onclick(),button.onclick()]);assert.equal(h.calls(),1);assert.equal(h.get().coins,5000-quote.price);
+ await Promise.all([button.onclick(),button.onclick()]);
+ assert.equal(h.calls(),0);
+ assert.equal(h.doc.getElementById('priceDialog').open,true);
+ const confirm=h.doc.getElementById('confirmPrice').onclick;
+ await Promise.all([confirm(),confirm()]);
+ assert.equal(h.calls(),1);assert.equal(h.get().coins,5000-quote.price);
  assert.equal(h.doc.querySelector('[data-bundle="atelier-club"] button').textContent,'تجهيز المجموعة');
  assert.equal(h.get().equipped.pawn,'pawn-rook');assert.equal(h.get().equipped.dice,'dice-oxblood');assert.equal(h.get().equipped.trail,'trail-meteor');
 });

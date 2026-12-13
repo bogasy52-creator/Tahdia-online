@@ -1,0 +1,16 @@
+body.home-palace #games .home-game.hidden,body.home-palace #games button[hidden]{display:none!important}
+body.home-palace #games .studio-count{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+body.home-palace #games #gameResults{margin:0!important;color:#e6daf9;opacity:1}
+body.home-palace #games #gamePick{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;min-height:40px;border:none;background:transparent;font:700 14px Tajawal,system-ui;color:#ffdb89;cursor:pointer}
+body.home-palace #games #gamePick:before{content:"✦";font-size:20px}
+body.home-palace #games #gamePick:disabled{opacity:.4}
+body.home-palace #games .home-game-grid .home-game .game-cover img[src*="/studio/"]{object-position:center!important;transform:none!important;filter:none!important}
+body.home-palace #games .home-game-grid .home-game small{-webkit-line-clamp:2!important;font-size:11.5px!important;line-height:1.42!important}
+body.home-palace #games .home-game-grid .home-game h3{white-space:normal!important;line-height:1.4!important}
+body.home-palace #games .home-game-grid .home-game{gap:4px!important}
+body.home-palace #games .game-library-tools{margin-bottom:0!important;padding-bottom:5px!important}
+body.home-palace #games .home-game-grid .home-game:focus-visible{outline:2px solid #ffdf93;outline-offset:2px;border-radius:18px}
+@media(max-width:520px){
+ body.home-palace .h23-track>.palace-game{height:clamp(136px,21svh,188px)!important;min-height:0!important}
+ body.home-palace #games .game-filter-list button{min-height:40px!important}
+}

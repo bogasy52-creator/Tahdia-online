@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-39-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-1eca4b399287';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-7649d8b04e59';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.39.0",
@@ -466,6 +466,9 @@ const ON_DEMAND = [
   "/assets/css/social.css",
   "/assets/css/store-v11.css",
   "/assets/css/store-v12.css",
+  "/assets/css/studio-home.css",
+  "/assets/css/studio-play.css",
+  "/assets/css/studio-shop.css",
   "/assets/css/studio-v16.css",
   "/assets/css/sudoku-feedback-v29-1.css",
   "/assets/css/sudoku-v22.css",
@@ -1528,6 +1531,20 @@ const ON_DEMAND = [
   "/assets/sounds_pro/whistle.wav",
   "/assets/sounds_pro/wind.wav",
   "/assets/sounds_pro/zipper.wav",
+  "/assets/studio/cipher.webp",
+  "/assets/studio/heritage.webp",
+  "/assets/studio/hockey.webp",
+  "/assets/studio/logic.webp",
+  "/assets/studio/memory.webp",
+  "/assets/studio/party.webp",
+  "/assets/studio/paths-online.webp",
+  "/assets/studio/puzzle.webp",
+  "/assets/studio/quiz.webp",
+  "/assets/studio/reaction.webp",
+  "/assets/studio/sudoku.webp",
+  "/assets/studio/ten.webp",
+  "/assets/studio/uno.webp",
+  "/assets/studio/wordbomb.webp",
   "/assets/vendor/three-r187-pegs.js",
   "/baloot.html",
   "/billiards.html",

@@ -77,6 +77,7 @@
     "assets/css/home-v33-8.css",
     "assets/css/club-complete-v33-10.css",
     "assets/css/home-v33-10-3.css",
+    "assets/css/studio-home.css",
     "assets/css/home-v33-11.css",
     "assets/css/palace-lobby-v33-11-8.css",
     "assets/css/home-motion-v33-12.css",
@@ -154,7 +155,8 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
     "assets/css/table-studio-v33-16.css",
-    "assets/css/game-craft-v33-16.css"
+    "assets/css/game-craft-v33-16.css",
+    "assets/css/studio-play.css"
   ],
   "memory.html": [
     "assets/css/instant-play-v33-12.css",
@@ -175,7 +177,8 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
     "assets/css/table-studio-v33-16.css",
-    "assets/css/game-craft-v33-16.css"
+    "assets/css/game-craft-v33-16.css",
+    "assets/css/studio-play.css"
   ],
   "online.html": [
     "assets/css/instant-play-v33-12.css",
@@ -213,7 +216,8 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
     "assets/css/table-studio-v33-16.css",
-    "assets/css/game-craft-v33-16.css"
+    "assets/css/game-craft-v33-16.css",
+    "assets/css/studio-play.css"
   ],
   "reaction.html": [
     "assets/css/instant-play-v33-12.css",
@@ -272,7 +276,8 @@
     "assets/css/elements-dice-v33-28.css",
     "assets/css/block-skins-v33-17.css",
     "assets/css/shop-royal-v33-17.css",
-    "assets/css/shop-v33-24.css"
+    "assets/css/shop-v33-24.css",
+    "assets/css/studio-shop.css"
   ],
   "snakes.html": [
     "assets/css/instant-play-v33-12.css",

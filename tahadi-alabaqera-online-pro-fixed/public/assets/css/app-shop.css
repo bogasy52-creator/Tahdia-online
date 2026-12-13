@@ -990,3 +990,71 @@ html body.shop31 :is(.atelier-button.sx-price.is-owned,.atelier-owned-tag.sx-own
 html body.shop31 .atelier-owned-tag.sx-owned{background:#3a1d00cc!important}
 html body.shop31 .sx-button.primary{background:linear-gradient(180deg,#ffe27a,#e7a51e)!important;color:#3a1d00!important;border-color:#ffd24a!important}
 html body.shop31 .sx-button.primary:disabled{filter:saturate(.6) brightness(.85)}
+
+/* assets/css/studio-shop.css */
+html body.shop31{overflow-x:clip}
+html body.shop31 .sx-main{min-width:0;max-width:min(1180px,100%);padding-top:12px}
+body.shop31 #shopJump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+body.shop31 #shopJump[hidden],body.shop31 .studio-filters button[hidden]{display:none!important}
+#shopJump button,.studio-filters button{cursor:pointer;min-height:42px;border:1px solid #a68ad14d;background:linear-gradient(#3b2467,#251445);border-radius:14px;color:#f6edff;font:700 14px/1.25 Tajawal,system-ui}
+#shopJump button:first-child{background:#ffd780;color:#30164d}
+#shopJump button:active,.studio-filters button[aria-pressed="true"]{background:#f6c966;color:#29122e}
+html body.shop31 .sx-main>:is(section,#gemShelf,#collection,#setsSection){scroll-margin-top:calc(var(--sx-head,110px) + 12px)}
+html body.shop31 .sx-main #shopHero{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;border-radius:26px;background:radial-gradient(ellipse at 22% 35%,#4b499d 1%,transparent 47%),linear-gradient(130deg,#38206d,#1c1036 76%)!important;border:1px solid #edc17b8a!important;padding:clamp(14px,3vw,30px);gap:12px;min-height:0;overflow:hidden}
+html body.shop31 #shopHero[hidden]{display:none!important}
+html body.shop31 #shopHero .sx-hero-art{grid-column:2;grid-row:1;width:100%;height:clamp(150px,27vw,300px);min-height:0;pointer-events:none;background:radial-gradient(closest-side,#fff2,transparent)}
+html body.shop31 #shopHero .sx-hero-copy{display:grid;grid-column:1;grid-row:1;text-align:right;align-content:center;padding:0;gap:7px;min-width:0}
+html body.shop31 #shopHero .sx-hero-copy>*{margin:0}
+html body.shop31 #shopHero .sx-hero-copy h1{font-size:clamp(22px,4vw,38px);line-height:1.28}
+html body.shop31 #shopHero .sx-hero-actions{display:flex;flex-wrap:wrap;gap:7px}
+html body.shop31 #shopHero .sx-hero-actions button{font-size:14px;min-height:43px;flex:1 1 116px;padding:6px}
+html body.shop31 #shopHero .sx-hero-actions button:disabled{color:#f4e8ff;background:#ffffff0d;border:1px solid #ffffff20;opacity:1}
+html body.shop31 #shopHero .sx-hero-eyebrow{color:#ffdc8e}
+body.shop31 #collection .sx-tools{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-top:10px;gap:8px}
+body.shop31 #collection .sx-tools :is(label,select,input){min-width:0;width:100%}
+body.shop31 #collection .sx-tools select{font-size:13px}
+body.shop31 #collection .sx-search input{font-size:16px}
+body.shop31 #collection .studio-filters{display:flex;gap:6px;margin:10px 0 16px;flex-wrap:wrap}
+body.shop31 .studio-filters button{padding-inline:10px;flex:1 0 auto;font-size:13px}
+html body.shop31 #collectionFilters{position:relative;inset:auto;z-index:auto;max-width:100%;margin:0;scrollbar-width:thin}
+html body.shop31 .sx-section .sx-row{gap:12px;margin-inline:0;padding-inline:1px;scroll-padding-inline:1px}
+html body.shop31 .sx-legend-rail{margin-inline:0;max-width:100%}
+html body.shop31 .sx-card{overflow:hidden;border-radius:20px}
+html body.shop31 .sx-card .sx-card-body{padding:12px}
+html body.shop31 .sx-card .sx-card-body h3{font-size:16px}
+html body.shop31 .sx-card .sx-fav{min-width:38px;min-height:38px}
+body.shop31 .studio-set{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--set-color) 28%,transparent),transparent 65%),#1b1233;border:1px solid var(--set-color)}
+body.shop31 #priceDialog{padding:22px;width:min(420px,94vw);max-height:88svh;background:#211338;border:1px solid #ffda8e80;color:#fff;border-radius:24px}
+#priceDialog::backdrop{background:#060216bb;backdrop-filter:blur(5px)}
+body.shop31 #priceDialog h2{font-size:19px;margin:0}
+body.shop31 #priceDialog h3{color:#ffdc89;font-size:24px;margin:12px 0}
+body.shop31 #priceDialog .price-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff24}
+body.shop31 .price-controls{display:flex;gap:10px}
+body.shop31 .price-controls button{flex:auto}
+#priceBalance,#bagAfter{font-size:15px;line-height:1.6;color:#e4dcff}
+@media(max-width:560px){
+ html body.shop31 .sx-main #shopHero{gap:6px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);padding:14px}
+ html body.shop31 #shopHero .sx-hero-art{height:146px;aspect-ratio:auto;min-width:0}
+ html body.shop31 #shopHero .sx-hero-art .sx-art{max-width:100%;max-height:100%}
+ html body.shop31 #shopHero .sx-hero-price{font-size:20px;gap:6px}
+ html body.shop31 #shopHero .sx-timer{font-size:12px;white-space:normal;flex-wrap:wrap}
+ html body.shop31 #shopHero .sx-hero-meta{font-size:12px}
+ html body.shop31 #shopHero .sx-hero-actions button{flex-basis:100%}
+ html body.shop31 #shopHero .sx-hero-actions button:disabled{min-height:30px;padding:2px;font-size:12px}
+ html body.shop31 .sx-row{grid-auto-columns:calc((100% - 12px)/2)!important}
+ html body.shop31 #collection .sx-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+ html body.shop31 .sx-card .sx-card-body{padding:10px}
+ html body.shop31 .sx-card .sx-card-body .sx-actions{gap:6px}
+ html body.shop31 .sx-card .sx-price{padding-inline:4px}
+}
+
+html body.shop31 #shopHero .sx-hero-copy{max-width:none;width:100%}
+html body.shop31 #shopHero .sx-hero-art{min-width:0;aspect-ratio:auto}
+html body.shop31 #shopHero .sx-hero-actions button:disabled{background:#2d2144!important;color:#ebcdfd!important;opacity:1!important}
+html body.shop31 #shopHero .sx-hero-actions .sx-button.ghost{border-color:#d1b2ff80;background:#6d50a44d;color:#fff}
+html body.shop31 .sx-set .sx-set-cell{min-width:0}
+html body.shop31 .sx-collection .sx-row{scrollbar-width:thin}
+html body.shop31 .sx-hero-art .sx-art{pointer-events:none}
+html body.shop31 .sx-hero-art .sx-art:not(.sx-art-dice){transform:scale(.83)}
+html body.shop31 .sx-gem-pack button:disabled{color:#dad0ee!important;background:#302445!important;opacity:1}
+@media(max-width:365px){#shopJump button{font-size:12px;padding:3px}.studio-filters button{font-size:12px!important;padding:5px!important}}

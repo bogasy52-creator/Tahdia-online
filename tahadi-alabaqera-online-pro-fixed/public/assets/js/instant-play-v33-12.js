@@ -24,15 +24,15 @@
     race: { alias: 'carrom' },
     pegs: { prep: ['?#pegsTourSkip'], groups: [OPPONENT('[data-mode="ai"]', '[data-mode="hotseat"]', ['[data-start="ai"]', '[data-start="hotseat"]']),
       ['الطور', [['الكلاسيكي', '=#pegsFormat=classic'], ['الطاولة الكبيرة', '=#pegsFormat=large'], ['الفرق', '=#pegsFormat=teams'], ['سباق الذاكرة', '=#pegsFormat=race'], ['السباق الكبير', '=#pegsFormat=race-large']]],
-      LEVEL(), ['وقت الحفظ', [['4 ث', '[data-v="4"]', { text: 'ث' }], ['7 ث', '[data-v="7"]', { text: 'ث' }], ['12 ث', '[data-v="12"]', { text: 'ث' }]]]], running: 'body.pegs-running' },
+      LEVEL('#pegsLevel '), ['وقت الحفظ', [['4 ث', '[data-v="4"]', { text: 'ث' }], ['7 ث', '[data-v="7"]', { text: 'ث' }], ['12 ث', '[data-v="12"]', { text: 'ث' }]]]], running: 'body.pegs-running' },
     tanks: { prep: ['#tkPracticeTab'], groups: [['الطور', [['كل دبابة لنفسها', '=#tkPracticeMode=ffa'], ['فريقان', '=#tkPracticeMode=teams']]], ['الدبابات', [['2', '=#tkPracticeCount=2'], ['4', '=#tkPracticeCount=4']]], ['المستوى', [['سهل', '=#tkPracticeLevel=0'], ['متوسط', '=#tkPracticeLevel=1'], ['صعب', '=#tkPracticeLevel=2']]]], start: '#tkPractice', stages: '?mode=campaign', running: 'body.game-running' },
     jewels: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="two"]', ['#jwStartAi', '#jwStartTwo']), LEVEL('', ['هادئ', 'منافس', 'محترف'])], running: 'body.game-running' },
     'paths-online': { prep: ['#pathModeSolo'], groups: [['الصعوبة', [['سهل', '=#pathDifficulty=1'], ['متوسط', '=#pathDifficulty=2'], ['صعب', '=#pathDifficulty=3'], ['خبير', '=#pathDifficulty=4'], ['ماستر', '=#pathDifficulty=5']]]], start: '#pathSoloStart', focus: '#pathMatch' },
     ludo: { groups: [['الخصم', [['ضد منافسين', '=#practiceMode=ai'], ['مع أصحابك على جوال واحد', '=#practiceMode=pass']]], ['اللاعبين', [['2', '=#practiceCount=2'], ['3', '=#practiceCount=3'], ['4', '=#practiceCount=4'], ['6', '=#practiceCount=6']]], ['الطور', [['الكلاسيك', '=#practiceSpeed=classic'], ['سريع ⚡', '=#practiceSpeed=quick']]]], start: '#practiceStart', running: 'body.game-running', online: true },
     picture: { groups: [['الصورة', [['9 قطع', '=#practiceSize=3'], ['16 قطعة', '=#practiceSize=4'], ['25 قطعة', '=#practiceSize=5']]]], start: '#practice', running: 'body.picture-playing' },
-    memory: { groups: [['الطريقة', [['سباق الأزواج', '=#memoryMode=pairs'], ['بدون مؤقت', '=#memoryMode=calm'], ['تذكّر الترتيب', '=#memoryMode=sequence']]], ['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', running: 'body.memory-playing' },
+    memory: { groups: [['الصور', [['من ديرتنا', '=#memoryTheme=heritage'], ['الحياة البرية', '=#memoryTheme=wildlife'], ['الفضاء', '=#memoryTheme=space'], ['المركبات', '=#memoryTheme=vehicles'], ['البحر', '=#memoryTheme=ocean'], ['المقتنيات', '=#memoryTheme=classic']]], ['الطريقة', [['سباق الأزواج', '=#memoryMode=pairs'], ['بدون مؤقت', '=#memoryMode=calm'], ['تذكّر الترتيب', '=#memoryMode=sequence']]], ['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', running: 'body.memory-playing' },
     logic: { groups: [['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', focus: '#arena' },
-    puzzle: { groups: [['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', focus: '#arena' },
+    puzzle: { groups: [['اللوحة', [['متجددة', '=#puzzleMode=random'], ['لغز اليوم', '=#puzzleMode=daily']]], ['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', focus: '#arena' },
     reaction: { steps: ['#chPractice'], running: 'body.ch-in-match' },
     focus: { steps: ['#chPractice'], running: 'body.ch-in-match' },
     cipher: { steps: ['#chPractice'], running: 'body.ch-in-match' },
@@ -52,7 +52,7 @@
     quiz: { go: '/online' },
   });
   // the name and picture each game's sheet shows
-  const ART = Object.freeze({ ludo: ['لودو', 'brand/ludo-cover-v33-15.webp'], monopoly: ['احتكار', 'brand/monopoly-cover-v33-36.webp'], bridge: ['جسر الألوان', 'brand/bridge-cover-v33-12.svg'], ten: ['عشر ثواني', 'brand/ten-cover-v33-12.svg'], jackaroo: ['جاكارو', 'brand/jackaroo-cover-v33-8.webp'], baloot: ['بلوت', 'brand/baloot-cover-v32.webp'], uno: ['أونو', 'challenges/uno-table.svg'], pegs: ['سر الألوان', 'brand/pegs-cover-v33-10-3.webp'], snakes: ['الثعابين والسلالم', 'brand/snakes-studio-v29-1.webp'], billiards: ['بلياردو', 'brand/billiards-cover-33-10-nov14.webp'], carrom: ['كيرم', 'brand/carrom-cover-v33-9-6.webp'], hockey: ['هوكي الهواء', 'brand/air-hockey-cover-v33-7.svg'], memory: ['الذاكرة', 'game-cards-v27/memory.svg'], logic: ['المنطق', 'game-cards-v27/logic.svg'], puzzle: ['ترتيب الأرقام', 'game-cards-v27/puzzle.svg'], 'paths-online': ['توصيل الأرقام', 'game-cards-v27/paths-online.svg'], picture: ['سباق الصور', 'ai-v19/garden.webp'], jewels: ['ماستر الجواهر', 'brand/jewels-cover-v33-16.svg'], tanks: ['معركة الدبابات', 'brand/tanks-arena-cover-nov14.webp'] });
+  const ART = Object.freeze({ ludo: ['لودو', 'brand/ludo-cover-v33-15.webp'], monopoly: ['احتكار', 'brand/monopoly-cover-v33-36.webp'], bridge: ['جسر الألوان', 'brand/bridge-cover-v33-12.svg'], ten: ['عشر ثواني', 'studio/ten.webp'], jackaroo: ['جاكارو', 'brand/jackaroo-cover-v33-8.webp'], baloot: ['بلوت', 'brand/baloot-cover-v32.webp'], uno: ['أونو', 'studio/uno.webp'], pegs: ['سر الألوان', 'brand/pegs-cover-v33-10-3.webp'], snakes: ['الثعابين والسلالم', 'brand/snakes-studio-v29-1.webp'], billiards: ['بلياردو', 'brand/billiards-cover-33-10-nov14.webp'], carrom: ['كيرم', 'brand/carrom-cover-v33-9-6.webp'], hockey: ['هوكي الهواء', 'studio/hockey.webp'], memory: ['الذاكرة', 'studio/memory.webp'], logic: ['المنطق', 'studio/logic.webp'], puzzle: ['ترتيب الأرقام', 'studio/puzzle.webp'], 'paths-online': ['توصيل الأرقام', 'studio/paths-online.webp'], picture: ['سباق الصور', 'ai-v19/garden.webp'], jewels: ['ماستر الجواهر', 'brand/jewels-cover-v33-16.svg'], tanks: ['معركة الدبابات', 'brand/tanks-arena-cover-nov14.webp'] });
   // one line under each game's name, saying what it is
   const ABOUT = Object.freeze({
     ludo: 'لوحة ملكية من لاعبين لين ستة: ارمِ النرد ووصّل أحجارك الأربعة للوسط.',
@@ -66,9 +66,9 @@
     blocks: 'حط القطع على اللوحة، كمّل الصفوف وكسّرها، واجمع أكبر كومبو.',
     tanks: 'دبابات من لاعبين لين أربعة: صوّب ودمّر وخذ الجولة.',
     hockey: 'سدّد على مرمى خصمك ودافع عن مرماك.',
-    memory: 'اقلب البطاقات ولقّ الأزواج بأقل محاولات.',
+    memory: 'طابق كل صورتين أو احفظ تسلسل الإضاءة.',
     logic: 'ألغاز منطق تتصعّب شوي شوي.',
-    puzzle: 'رتّب الأرقام بأقل عدد حركات.',
+    puzzle: 'حرّك القطع من ١ إلى ٨ واترك الفراغ أسفل اليمين.',
     'paths-online': 'وصّل الأرقام بالترتيب وعبّي كل المربعات.',
     jewels: 'بدّل الجواهر وكوّن صفوف قبل ما يخلص الوقت.',
     ten: 'وقّف العداد على 10 بالضبط، والصوت معك أول 3 ثواني بس.',
@@ -192,6 +192,8 @@
     const chosen = picks();
     const box = doc.createElement('div');
     box.className = 'ip-sheet';
+    // Leave room for settings on shorter screens, including landscape phones.
+    const compact = (game.groups?.length || 0) > 2;
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-labelledby', 'ipSheetTitle');
@@ -201,7 +203,10 @@
     const back = doc.createElement('a'); back.href = '/'; back.className = 'ip-close'; back.setAttribute('aria-label', 'رجوع للرئيسية'); back.textContent = '✕';
     head.append(h, back); card.append(head);
     if (about) { const p = doc.createElement('p'); p.className = 'ip-about'; p.textContent = about; card.append(p); }
-    if (image) { const pic = doc.createElement('img'); pic.className = 'ip-cover'; pic.src = '/assets/' + image; pic.alt = ''; pic.decoding = 'async'; card.insertBefore(pic, head); }
+    if (image) { const pic = doc.createElement('img'); pic.className = 'ip-cover'; pic.src = '/assets/' + image; pic.alt = ''; pic.decoding = 'async';
+      if (compact) pic.style.height = 'clamp(100px, 25svh, 246px)';
+      pic.addEventListener('error', () => pic.remove(), { once: true });
+      card.insertBefore(pic, head); }
     (game.groups || []).forEach(([label, list], g) => {
       const row = doc.createElement('div'); row.className = 'ip-group'; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', label);
       const name = doc.createElement('span'); name.className = 'ip-label'; name.textContent = label; row.append(name);
@@ -214,6 +219,21 @@
       });
       row.append(opts); card.append(row);
     });
+    if (key === 'pegs') {
+      const rows = card.querySelectorAll('.ip-group');
+      const syncPegs = () => {
+        const shared = chosen[0] === 1;
+        const formats = rows[1].querySelectorAll('button');
+        if (shared && chosen[1] >= 3) formats[1].click();
+        for (const button of [...formats].slice(3)) {
+          button.disabled = shared;
+          button.hidden = shared;
+        }
+        rows[2].style.display = shared ? 'none' : '';
+      };
+      rows[0].addEventListener('click', syncPegs);
+      syncPegs();
+    }
     const go = doc.createElement('button'); go.type = 'button'; go.className = 'ip-play'; go.textContent = game.quick ? 'العب الحين' : 'العب';
     go.addEventListener('click', async () => {
       if (go.disabled) return;
@@ -236,7 +256,26 @@
     html.classList.add('ip-asking');
     clearTimeout(safety);
     go.focus({ preventScroll: true });
-    doc.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && box.isConnected) { doc.removeEventListener('keydown', esc); loc.href = '/'; } });
+    // Keep keyboard navigation on the same sheet as touch navigation.
+    box.addEventListener('keydown', event => {
+      if (event.key === 'Tab') {
+        const items = [...box.querySelectorAll('button:enabled, a[href]')];
+        const edge = event.shiftKey ? items[0] : items.at(-1);
+        if (doc.activeElement === edge) {
+          event.preventDefault();
+          (event.shiftKey ? items.at(-1) : items[0])?.focus();
+        }
+      }
+      const row = event.target.closest?.('.ip-options');
+      if (!row || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const opts = [...row.children].filter(b => !b.disabled && !b.hidden), i = opts.indexOf(event.target);
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? opts.length-1 :
+        (i + (event.key === 'ArrowLeft' ? 1 : -1) + opts.length) % opts.length;
+      opts[index].click();
+      opts[index].focus();
+    });
+    box.addEventListener('keydown', e => { if (e.key === 'Escape' && !go.disabled) loc.href = '/'; });
   }
   domReady(() => { if (game.groups?.length) { clearTimeout(safety); sheet(); } });
   ready(() => {

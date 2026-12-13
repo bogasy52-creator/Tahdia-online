@@ -64,6 +64,9 @@
     {id:'victory-classic',type:'victory',name:'احتفال الفوز الأصلي',description:'قصاصات ملونة عند انتهاء الجولة بالفوز.',price:0,color:'#bdaaf4'},
     {id:'victory-aurora',type:'victory',name:'شلال الشفق',description:'شرائط سماوية وبنفسجية في شاشة الفوز.',price:280,color:'#94d9ff'},
     {id:'victory-royal',type:'victory',name:'نجوم التتويج',description:'نجوم ذهبية واحتفال ملكي عند فوزك.',price:450,color:'#f4d88e'},
+    {id:'title-fazaa',type:'title',name:'راعي الفزعة',description:'لقب فيروزي يظهر مع اسمك في النادي.',price:50,color:'#72e7d4'},
+    {id:'title-quick',type:'title',name:'سريع البديهة',description:'لقب بلون العنبر بجانب اسمك.',price:75,color:'#ffca79'},
+    {id:'title-puzzles',type:'title',name:'عاشق الألغاز',description:'لقب بنفسجي يميّز بطاقتك في النادي.',price:90,color:'#dea2ff'},
     {id:'title-player',type:'title',name:'لاعب الحلبة',description:'لقبك الأصلي بجانب ملفك وفي شاشة الفوز.',price:0,color:'#a8c6df'},
     {id:'title-collector',type:'title',name:'جامع الكنوز',description:'لقب بلون الزمرد لمقتنياتك المميزة.',price:240,color:'#78dbb7'},
     {id:'title-champion',type:'title',name:'بطل الحلبة',description:'لقب ذهبي يظهر بجانب ملفك وفي شاشة الفوز.',price:480,color:'#f4cd7a'},
@@ -304,12 +307,15 @@
     ...REACTIONS.map(item=>item.id),
     'trail-pencil','trail-ripple','trail-comet','trail-meteor','trail-echo','trail-plasma',
     'victory-studio','victory-aurora','victory-nova','victory-bloom','victory-royal','victory-orbit',
-    'title-player','title-tactician','title-virtuoso','title-legend','title-starfinder','title-pathmaster','title-manager'
+    'title-player','title-fazaa','title-quick','title-puzzles','title-tactician','title-virtuoso','title-legend','title-starfinder','title-pathmaster','title-manager'
   ].filter(id=>!OFF_SHELF.includes(id)));
   const isReaction=item=>Boolean(item)&&REACTION_TYPES.includes(item.type);
   const reactionOf=value=>{const id=LEGACY_REACTIONS[value]||value;return REACTIONS.find(item=>item.id===id)||null;};
   const SLOTS=['character','pawn','dice','board','table','jboard','deck','snake','trail','victory','title','stage','frame','striker','cue','ludoset','blockset'];
   const BUNDLES=Object.freeze([
+    {id:'studio-dunes',name:'رمال الذهب',description:'أحجار لودو ذهبية ونرد الضوء مع احتفال ملكي.',color:'#f4bb58',collection:'studio',items:['ludo-gold','dice-light','victory-royal']},
+    {id:'studio-lagoon',name:'خليج اللؤلؤ',description:'أحجار الكريستال ونرد الماء وأثر التموج.',color:'#4cd9ef',collection:'studio',items:['ludo-crystal','dice-water','trail-ripple']},
+    {id:'studio-midnight',name:'ليلة الكسوف',description:'أحجار الأونيكس ونرد الظل واحتفال نوفا.',color:'#bb96ff',collection:'studio',items:['ludo-onyx','dice-shadow','victory-nova']},
     {id:'club-banter',name:'جلسة طقطقة',description:'ميت ضحك، طقطقة، كانت قريبة وتحية الحلبة.',color:'#ffd166',items:['emote-wheeze','emote-troll','phrase-nice-try','move-wave']},
     {id:'club-spotlight',name:'دخول البطل',description:'هوية الشفق، تحت الأضواء وسلام يا بطل.',color:'#bda0f4',items:['stage-aurora','move-spotlight','move-salute']},
 
@@ -450,8 +456,9 @@
   function spendGems(raw,{id,amount=REROLL_GEMS}={}){const p=normalize(raw),receipt='gems:'+String(id||'').slice(0,150),n=Number(amount);if(!/^gems:[a-zA-Z0-9:_.-]{3,150}$/.test(receipt)||!Number.isSafeInteger(n)||n<1||n>10)throw new Error('invalid_spend');if(p.receipts.includes(receipt))return p;if(p.gems<n)throw new Error('insufficient_gems');p.gems-=n;p.receipts.push(receipt);return normalize(p)}
   function riyadhDay(now=Date.now()){return new Date(now+10800000).toISOString().slice(0,10)}
   function riyadhWeek(now=Date.now()){const date=new Date(riyadhDay(now)+'T00:00:00Z');date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
+  const dailyPool=CATALOG.filter(i=>STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired);
   function dailyOffer(now=Date.now()){
-    const items=CATALOG.filter(i=>STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired),day=riyadhDay(now),index=Math.floor(Date.parse(day)/86400000)%items.length,item=items[index];
+    const items=dailyPool,day=riyadhDay(now),index=Math.floor(Date.parse(day)/86400000)%items.length,item=items[index];
     return {id:item.id,price:Math.floor(item.price*.8),originalPrice:item.price,day};
   }
   function itemPrice(id,now=Date.now()){const item=CATALOG.find(i=>i.id===id);if(!item)throw new Error('item_not_found');const offer=dailyOffer(now);return offer.id===id?offer.price:item.price}

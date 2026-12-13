@@ -798,7 +798,7 @@ body.jw-studio.mm5 .jw-sheet-card .jw-cta{background:linear-gradient(var(--ts-li
 html[data-table-studio] body[data-arcade=memory] .arcade-game{background:linear-gradient(140deg,#ffffff08,transparent),var(--ts-well)!important;border:1px solid var(--ts-edge)!important;box-shadow:0 18px 50px #0005!important}
 html[data-table-studio] .memory-tile-v30 .memory-back-v30{background:repeating-linear-gradient(45deg,transparent 0 12px,#ffffff06 12px 13px),repeating-linear-gradient(-45deg,transparent 0 12px,#ffffff06 12px 13px),linear-gradient(145deg,var(--ts-alternate),var(--ts-surface))!important;border:1px solid var(--ts-edge)!important;box-shadow:inset 0 0 0 3px var(--ts-well),inset 0 0 0 4px #ffffff15,0 5px 0 #0005}
 html[data-table-studio] .memory-back-v30 svg{color:var(--ts-light)!important;filter:drop-shadow(0 2px 2px #0005)}
-html[data-table-studio] .memory-front-v30{background:radial-gradient(ellipse at 50% 0,#fff,#eee9df)!important;border:2px solid var(--ts-edge)!important;box-shadow:inset 0 0 0 3px #fff,0 4px 0 #0005}
+html[data-table-studio] .memory-front-v30{background-color:#eee9df;border:2px solid var(--ts-edge)!important;box-shadow:inset 0 0 0 3px #fff,0 4px 0 #0005}
 html[data-table-studio] .memory-tile-v30.matched{filter:saturate(.7);opacity:.55}
 html[data-table-studio] body.memory-playing .arcade-stats b{background:var(--ts-surface)!important;color:#fff7e8!important;border:1px solid #ffffff15!important;border-radius:12px}
 
@@ -831,3 +831,108 @@ html[data-table-studio] .cognitive-question-v34{background:radial-gradient(ellip
 @media(prefers-reduced-motion:reduce){html[data-table-studio] .jw-charge-track i{transition:none}}
 
 html[data-table-studio] body.game-dice #game .game-toolbar{background:var(--ts-surface)!important;border:1px solid var(--ts-edge);border-radius:16px;padding:10px 14px}html[data-table-studio] body.game-dice #game .game-side{background:var(--ts-well)!important;border-color:var(--ts-edge)!important}
+
+/* assets/css/studio-play.css */
+/* The play area and controls share the available width even on small phones. */
+html body[data-arcade] .arcade-options-v16 .ts-trigger{width:44px;min-width:44px;height:44px;padding:0!important}
+html body[data-arcade] .ts-trigger-label{display:none}
+body[data-arcade] .arcade-options-v16{flex-wrap:wrap!important;gap:6px!important}
+body[data-arcade] .arcade-options-v16 label{flex:1 1 100px;min-width:90px}
+body[data-arcade] #arcadePause{min-height:44px;padding-inline:10px!important;font-size:13px}
+body[data-arcade] #roundLabel{direction:ltr;unicode-bidi:isolate}
+html body[data-arcade].studio-playing .arcade-shell>:is(.eyebrow,h1,p),
+html body.studio-playing .arcade-options-v16>label,body.arcade-party #puzzleChoice,
+html body.studio-playing .ip-ways,body.arcade-party #puzzleTools{display:none!important}
+html body.studio-playing .arcade-shell{margin:0 auto!important;max-width:640px;padding:0!important;border:0!important;background:transparent!important}
+html body.studio-playing .bs-shell{padding:0 8px 14px!important}
+html body.studio-playing .arcade-game{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"stats tools" "arena arena" "hints hints" "status status" "foot foot";align-items:center;gap:9px 6px;margin:0!important;padding:12px!important;border-radius:22px!important;background:linear-gradient(165deg,#261745ee,#100b23ee)!important}
+html body.studio-playing .arcade-options-v16{grid-area:tools;display:flex!important;flex-wrap:nowrap!important;margin:0!important;padding:0!important;border:none;background:transparent!important}
+html body.studio-playing .arcade-stats{grid-area:stats;display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0!important;padding:0!important;border:0;min-width:0}
+html body.studio-playing .arcade-stats b{background:none!important;border:none!important;color:#ffdf91!important;min-height:0;min-width:0;padding:0!important;font-size:13px!important;line-height:1.35}
+html body.studio-playing #arena{grid-area:arena}
+html body.studio-playing #status{grid-area:status;font-size:14px;line-height:1.55;min-height:2.5em;margin:0!important;padding:0 6px!important;text-align:center;color:#e0def7}
+html body.studio-playing .arcade-footer{grid-area:foot;margin:0!important;padding:4px 0!important}
+html body.studio-playing #best{font-size:12px;line-height:1.45}
+html body.studio-playing #start{min-height:44px!important}
+html body[data-arcade] #arena.puzzle-grid{width:min(100%,54svh,445px)!important;min-height:0!important;aspect-ratio:1;margin:6px auto!important;direction:ltr;gap:8px!important;padding:10px!important;border:2px solid #ecb763!important;border-radius:24px!important;background:linear-gradient(145deg,#4a2142,#231128)!important;box-shadow:inset 0 3px 9px #14041cbf,0 6px 0 #140720}
+html body[data-arcade] #arena.puzzle-grid .puzzle-tile{position:relative;min-height:0!important;height:100%;border:1px solid #ffd697!important;border-radius:16%!important;background:linear-gradient(155deg,#ff9967,#e04439 58%,#ba2533)!important;box-shadow:inset 0 2px 1px #fff7,inset 0 -5px 1px #7b162a88,0 3px 6px #09051066!important;font:900 clamp(22px,8vw,44px)/1 Tajawal,system-ui;color:#fff5d1!important;text-shadow:0 2px 2px #872032;touch-action:manipulation;transition:transform .14s ease}
+html body[data-arcade] #arena.puzzle-grid .puzzle-tile.in-place{background:linear-gradient(155deg,#fff7dd,#ffd493)!important;color:#7d3218!important;text-shadow:none;box-shadow:inset 0 -5px #c07a39,0 3px 6px #09051066!important}
+html body[data-arcade] #arena.puzzle-grid .in-place:after{content:"✓";font-size:13px;position:absolute;right:10%;top:10%}
+html body[data-arcade] #arena.puzzle-grid .empty{background:#140c24!important;border:1px dashed #f8cb8e55!important;box-shadow:inset 0 2px 10px #0007!important}
+html body[data-arcade] .puzzle-tile.is-hint{outline:4px solid #5ff6e1;outline-offset:-5px}
+html body[data-arcade] .puzzle-tile.is-hint:before{content:"✦";font-size:15px;position:absolute;left:10%;top:10%}
+html body[data-arcade] .puzzle-tile:active{transform:scale(.95)}
+#puzzleTools{grid-area:hints;display:flex;gap:10px}
+#puzzleTools[hidden]{display:none}
+#puzzleTools button{flex:1;min-height:44px;border-radius:14px;border:1px solid #a28ec977;background:#493074;color:#fff;font:700 15px Tajawal,system-ui}
+#puzzleTools button:disabled{opacity:.5}
+html body[data-arcade] #arena.logic-arena{margin:4px auto!important;width:100%;padding:0!important;min-height:0!important;background:transparent!important;border:0!important;display:block}
+html body[data-arcade] .cognitive-question-v34{min-width:0;width:100%;min-height:0!important;display:grid;gap:13px;padding:16px 10px!important;background:radial-gradient(ellipse at top,#573280,#291947 66%)!important;border:1px solid #bd8eff70!important;border-radius:22px}
+body[data-arcade] .cognitive-question-v34 h3{font-size:18px;margin:3px 0;line-height:1.5}
+html body[data-arcade] .logic-sequence-v34{width:100%;margin:0;display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px!important}
+html body[data-arcade] .logic-sequence-v34>span{padding:5px!important;min-width:30px!important;min-height:40px!important;max-width:100%;height:auto;width:auto;font:700 17px/1.35 Tajawal,system-ui;background:#151631;border:1px solid #9587e7;border-radius:11px;overflow-wrap:anywhere}
+html body[data-arcade] .logic-sequence-v34.visual span{font-size:14px}
+html body[data-arcade] .logic-sequence-v34 .missing{border:1px dashed #ffda87;color:#ffda87}
+html body[data-arcade] .logic-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0}
+html body[data-arcade] .logic-options button{font-size:19px!important;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding:10px 4px!important;min-height:57px}
+html body[data-arcade] .logic-options button.selected:not(.right){background:#682741!important;color:#ffe3eb!important;border-color:#f393ac!important;opacity:1}
+html body[data-arcade] .logic-options button.right{background:#15574f!important;color:#e1ffed!important;border-color:#5de7bd!important;opacity:1}
+body[data-arcade] .cognitive-explanation{line-height:1.6;margin:0;color:#c8f6ec}
+.logic-review{max-height:38svh;overflow:auto}
+.logic-review summary{padding:13px;cursor:pointer;font-weight:800;color:#ffe091}
+html body.memory-playing .memory-grid-v30.memory-grid-v30{--gap:6px;--tw:min(calc((100vw - 40px - (var(--cols,4) - 1)*var(--gap))/var(--cols,4)),calc((100svh - var(--chrome,260px) - (var(--rows,4) - 1)*var(--gap))/var(--rows,4)),150px)!important;max-width:100%!important;padding:0!important;justify-self:center}
+html body.memory-playing .arcade-stats b{font-size:13px!important;min-height:40px;padding:4px 5px!important}
+html body.memory-playing #score{direction:ltr;unicode-bidi:isolate}
+body.memory-playing .memory-tile-v30 .memory-back-v30{background:radial-gradient(circle at 48% 35%,#40678c,#153b60 65%,#11233c)!important;border:1px solid #f8ce88!important;box-shadow:inset 0 0 0 3px #123e62,inset 0 0 0 4px #e9c88591}
+body.memory-playing .memory-tile-v30 .memory-back-v30 svg{fill:#ffda93!important}
+body.memory-playing [data-memory-theme="heritage"] .memory-front-v30{background-color:#201039!important}
+@media(max-width:420px){
+ html body[data-arcade].studio-playing .arcade-game{padding:9px!important}
+ html body[data-arcade].studio-playing .arcade-stats{flex-wrap:wrap!important}
+ html body.studio-playing #arcadePause,html body.memory-playing #arcadePause{font-size:0!important;width:44px!important;padding:0!important}
+ html body.studio-playing #arcadePause:after,html body.memory-playing #arcadePause:after{content:"Ⅱ";font:800 20px/1 system-ui}
+}
+@media(max-height:510px){html body.memory-playing .memory-grid-v30.memory-grid-v30{--tw:clamp(52px,17svh,80px)!important}}
+@media(prefers-reduced-motion:reduce){body[data-arcade] .puzzle-tile{transition:none!important}}
+html body.studio-playing.studio-result .arcade-game{grid-template-areas:"stats stats" "arena arena" "status status" "summary summary" "foot foot"}
+html body.studio-result #arcadeSummary{grid-area:summary}
+html body.studio-result .arcade-options-v16,html body:not(.studio-result) .studio-settings{display:none!important}
+html body.studio-result .arcade-footer{flex-wrap:wrap}
+html body.studio-result #best{width:100%;text-align:center}
+body[data-arcade] #arena .puzzle-tile:disabled:not(.empty){opacity:1!important}
+html body.studio-playing .bs-game-command{margin:6px auto!important}
+html body.studio-playing .bs-command-invite{display:none!important}
+html body.studio-playing .v26-command-utilities{flex-basis:auto!important;border:0!important;padding:0!important}
+
+body[data-arcade=logic] #arcadeSummary>div:first-child b{direction:ltr;unicode-bidi:isolate}
+html body.studio-result #arcadeSummary{gap:6px;min-width:0;overflow:visible;background:transparent}
+html body.studio-result #arcadeSummary>div{min-width:0;padding:10px 2px}
+html body.studio-result #arcadeSummary small{font-size:12px;line-height:1.5;color:#dcd6f7}
+html body.studio-result #arcadeSummary b{font-size:clamp(16px,5vw,21px)}
+
+/* Keep the timer and score legible at 320px and fit the rematch on the result screen. */
+html body.memory-playing #arcadePause{min-width:44px!important;flex:0 0 auto!important}
+html body.memory-playing .arcade-stats b{padding-inline:4px!important}
+html body.memory-playing .arcade-stats #score{white-space:normal;line-height:1.25;overflow-wrap:break-word}
+html body.memory-playing #time{flex:0 0 auto}
+html body.memory-playing:not(.memory-live) .arcade-options-v16{display:none!important}
+html body.memory-playing:not(.memory-live) .arcade-stats{grid-column:1/-1}
+html body.memory-playing:not(.memory-live) .memory-grid-v30.memory-grid-v30{--chrome:406px;--gap:4px}
+html body.memory-playing:not(.memory-live) .arcade-footer{flex-wrap:wrap!important;gap:6px}
+html body.memory-playing:not(.memory-live) #best{min-width:100%;text-align:center;order:3}
+html body.memory-playing:not(.memory-live) #arcadeSummary b{font-size:18px!important}
+html body.memory-playing:not(.memory-live) #arcadeSummary>div{min-width:0;padding:8px 1px!important}
+html body.memory-playing:not(.memory-live) #arcadeSummary small{font-size:11px;white-space:normal}
+@media(max-height:550px){
+ html body.memory-playing:not(.memory-live) .memory-grid-v30.memory-grid-v30{--tw:clamp(33px,12svh,59px)!important}
+}
+
+html body.memory-playing #arena.showing-sequence .memory-tile-v30:not(.sequence-lit){opacity:.48!important}
+html body.memory-playing #arena .sequence-lit{outline:3px solid #54ffdb!important;outline-offset:-3px;filter:none;opacity:1!important}
+html body.memory-playing #arena .sequence-lit[data-step]:after{
+ content:attr(data-step);position:absolute;inset:3px 3px auto auto;width:clamp(22px,6vw,32px);aspect-ratio:1;display:grid;place-items:center;
+ border-radius:50%;background:#65ffdf;color:#10162c;box-shadow:0 1px 6px #080519;z-index:5;font:900 17px/1 system-ui;
+}
+html body.memory-playing:not(.memory-live) #arena.memory-grid-v30{min-height:0!important}
+html body.memory-playing:not(.memory-live) #arcadeSummary{gap:5px;min-width:0}
+html body.memory-playing #status{white-space:normal;line-height:1.45}
