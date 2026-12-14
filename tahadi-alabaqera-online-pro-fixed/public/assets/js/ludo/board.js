@@ -409,6 +409,8 @@ export function renderLudoBoard(host, state, options = {}) {
         hop();
       });
       // a pawn that was taken: it stood where the mover landed, and now flies home
+      // 33.39.1: the hit sounds the moment the mover lands on it, as the taken stone takes off (not after its flight)
+      if (m.captured?.length) motion = motion.then(() => { if (layer.isConnected) options.onHit?.(m.captured); });
       for (const c of m.captured || []) {
         const back = nodes.find((n) => n.seat === c.player && n.token === c.token);
         if (!back) continue;

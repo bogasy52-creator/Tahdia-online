@@ -2,7 +2,7 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.38.0';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.39.1';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.39.0';
 import { getLegalLudoMoves, ludoGeometry, applyLudoMove, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, moveLudoDie } from '../engines/ludo-engine.js?v=33.39.0';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
@@ -108,6 +108,7 @@ function autoMove() {
 }
 
 /* ---------- the board ---------- */
+let hitHeard = false; // the board already sounded this capture (reduced motion skips the animation, so the old call stays as a fallback)
 function renderBoard(move = null) {
   const legal = canAct() && !busy && currentRoll !== null ? movable() : [];
   // 33.23.0: show where each movable pawn lands (and whether it takes someone there); 33.39.0: for the die you chose
@@ -116,6 +117,8 @@ function renderBoard(move = null) {
     viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move, targets,
     onPick: (token) => moveToken(token),
     onStep: (n) => ludoSound.step(n),
+    // 33.39.1: «أكل!» is heard and felt as the stone is hit, while it flies home
+    onHit: (captured) => { hitHeard = true; ludoSound.land(); ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake(); burst('💥 أكل!', 'capture'); void captured; },
   });
   return motion;
 }
@@ -128,8 +131,9 @@ function render(move = null) {
   roll.dataset.face ??= roll.innerHTML;
   // 33.38.0: no «مرّر» button: a roll that cannot move hands the turn to the next player by itself
   // 33.39.0: after a 6 the same button throws again
-  const again = stackOn() && canAct() && currentRoll === null && ludoBank(state).length > 0, mode = again ? 'again' : '';
-  if ((roll.dataset.mode || '') !== mode) { roll.dataset.mode = mode; roll.innerHTML = again ? '<span aria-hidden="true">🎲</span> ارمِ مرة ثانية' : roll.dataset.face; }
+  // 33.39.1: the kept sixes show inside this button (gold dice), so the dock never grows and the board never moves
+  const kept = stackOn() && canAct() && currentRoll === null ? ludoBank(state).length : 0, again = kept > 0, mode = again ? 'again' + kept : '';
+  if ((roll.dataset.mode || '') !== mode) { roll.dataset.mode = mode; roll.innerHTML = again ? '<span class="ldt-mini" aria-hidden="true">' + dieFace(6).repeat(kept) + '</span> ارمِ مرة ثانية' : roll.dataset.face; }
   roll.classList.toggle('is-again', again);
   roll.disabled = busy || currentRoll !== null || state.winner !== null || !canAct();
   paintTray();
@@ -178,8 +182,9 @@ const trayBox = (() => {
   return t;
 })();
 function paintTray() {
-  const hand = state && state.winner === null ? handOf() : [], kept = stackOn() && state.winner === null && currentRoll === null ? ludoBank(state) : [];
-  const show = hand.length + kept.length > 0 && (hand.length > 1 || kept.length > 0);
+  // 33.39.1: the hand takes the place of the roll button (which waits disabled meanwhile): the dock keeps its height
+  const hand = state && state.winner === null ? handOf() : [], kept = [];
+  const show = hand.length > 1;
   trayBox.hidden = !show; document.body.classList.toggle('ludo-has-hand', show);
   if (!show) { trayBox.dataset.key = ''; return; }
   const mine = canAct() && !busy, u = usable(), chosen = mine ? pickValue() : null;
@@ -393,7 +398,7 @@ async function apply(next, { animate, signal } = {}) {
         const changed = (state.rollCount || 0) > (prev.rollCount || 0), hadHand = ludoDice(prev).length > 0;
         if (changed && event && event.token === undefined && !event.pass) {
           await spin(event.player, event.roll); if (!valid()) return;
-          if (event.roll === 6) { burst(event.banked ? 'ستة! ارمِ مرة ثانية' : '6!', 'six'); ludoSound.six(); window.BS_AUDIO?.vibrate?.(30); }
+          if (event.roll === 6) { burst('6!', 'six'); ludoSound.six(); window.BS_AUDIO?.vibrate?.(30); }
           if (event.player === me()) selected = null;
         } else if (changed && event?.pass) {
           if (!hadHand || rerolled) { await spin(event.player, event.roll); if (!valid()) return; }
@@ -402,13 +407,13 @@ async function apply(next, { animate, signal } = {}) {
         } else if (changed && event && event.token !== undefined) {
           visualTurn = event.player;
           const caps = event.captured?.length || 0;
+          hitHeard = false;
           const drawn = render({ seat: event.player, token: event.token, from: event.from, to: event.to, captured: event.captured });
           if (event.from === -1) ludoSound.out();
           await drawn; if (!valid()) return;
-          ludoSound.land();
+          if (!(caps && hitHeard)) ludoSound.land();
           if (caps) {
-            ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake();
-            burst('💥 أكل!', 'capture');
+            if (!hitHeard) { ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake(); burst('💥 أكل!', 'capture'); }
             if (event.unlocked) { setTimeout(() => { burst('🔓 انفتح البيت!', 'home'); ludoSound.unlock(); }, 650); }
             window.BS_PLATFORM?.toast(event.player === me() ? '💥 أكلت حجر! لك رمية زيادة' : `💥 ${state.players[event.player].name} أكل حجر ${caps > 1 ? caps : ''}`.trim());
           } else if (event.home) { ludoSound.home(); burst('★ وصل!', 'home'); window.BS_AUDIO?.vibrate?.(40); window.BS_CELEBRATE?.fireworks?.(document.body, { count: 2 }); }
@@ -426,13 +431,13 @@ async function apply(next, { animate, signal } = {}) {
         if (prevPending === null) { await spin(event.player, state.lastRoll); if (!valid()) return; }
         visualTurn = event.player;
         const caps = event.captured?.length || 0;
+        hitHeard = false;
         const drawn = render({ seat: event.player, token: event.token, from: event.from, to: event.to, captured: event.captured });
         if (event.from === -1) ludoSound.out();
         await drawn; if (!valid()) return;
-        ludoSound.land();
+        if (!(caps && hitHeard)) ludoSound.land();
         if (caps) {
-          ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake();
-          burst('💥 أكل!', 'capture');
+          if (!hitHeard) { ludoSound.capture(); window.BS_AUDIO?.vibrate?.([70, 40, 110, 40, 70]); shake(); burst('💥 أكل!', 'capture'); }
           if (event.unlocked) { setTimeout(() => { burst('🔓 انفتح البيت!', 'home'); ludoSound.unlock(); }, 650); }
           window.BS_PLATFORM?.toast(event.player === me() ? '💥 أكلت حجر! لك رمية زيادة' : `💥 ${state.players[event.player].name} أكل حجر ${caps > 1 ? caps : ''}`.trim());
         } else if (event.home) { ludoSound.home(); burst('★ وصل!', 'home'); window.BS_AUDIO?.vibrate?.(40); window.BS_CELEBRATE?.fireworks?.(document.body, { count: 2 }); }

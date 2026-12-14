@@ -136,7 +136,7 @@ test('the Ludo page: a dice tray, «ارمِ مرة ثانية», the die you ch
   assert.match(main, /send\('ludo_move', \{ token, value: die \}\)/);
   assert.match(main, /const HELD_OFFER_MS = 3000;/);
   assert.match(main, /const keep = gems\(\) >= 1 && room\?\.localMode !== 'pass'/);
-  assert.match(css, /\.ludo-dice-tray\{grid-area:tray/);
+  assert.match(css, /\.ludo-dice-tray\{grid-area:(?:tray|roll)/);
   assert.match(css, /\.ludo-reroll\.is-offer::after\{content:attr\(data-left\)/);
   const practice = read('public/assets/js/zahra-practice-v33-10.js');
   assert.match(practice, /engines\/ludo-engine\.js\?v=33\.39\.0/); assert.match(practice, /engines\/bot-strategy\.js\?v=33\.39\.0/);

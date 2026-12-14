@@ -2191,20 +2191,27 @@ html body#ludoPage.ludo-page #game .ludo-livebar .room-mini:empty{display:none}
 
 /* 33.39.0 «ستة وارمِ»: the hand of dice in the dock — the kept sixes (gold), then the dice to play; the chosen one
    stands up with a gold ring, a die that cannot move now is dimmed */
-html body#ludoPage.ludo-page #game .ludo-dock:has(.ludo-dice-tray:not([hidden])){grid-template-areas:"status status status" "tray tray tray" "reroll roll rx"!important}
-html body#ludoPage.ludo-page #game .ludo-dock:has(.ludo-dice-tray:not([hidden])):not(:has(.ludo-reroll:not([hidden]))){grid-template-areas:"status status status" "tray tray tray" "roll roll rx"!important}
-html body#ludoPage.ludo-page #game .ludo-dice-tray{grid-area:tray;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:2px 0;direction:ltr}
+/* 33.39.1: the hand sits in the roll button's own place (the button waits hidden behind it), and the status keeps one
+   line: the dock is the same height on every throw, so the board never shrinks or moves */
+html body#ludoPage.ludo-page #game .ludo-dice-tray{grid-area:roll;align-self:stretch;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:100%;max-height:100%;padding:0 8px;box-sizing:border-box;direction:ltr;border-radius:18px;background:linear-gradient(180deg,#2a1b4a,#1a1233);box-shadow:inset 0 0 0 1.5px #ffd66a66}
+html body#ludoPage.ludo-page #game .ludo-dock:has(.ludo-dice-tray:not([hidden])) .ludo-roll{visibility:hidden}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-status{display:block!important;height:1.5em!important;min-height:1.5em!important;max-height:1.5em!important;line-height:1.5em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-status>.bs-clock{display:inline-flex;vertical-align:middle;margin-inline-end:6px}
+html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini{display:inline-flex;gap:3px;vertical-align:middle}
+html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini svg{width:22px;height:22px;filter:drop-shadow(0 2px 0 #0005)}
+html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini svg rect{fill:#ffd76a;stroke:#9a5a06;stroke-width:5}
+html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini svg circle{fill:#5a2e00}
 html body#ludoPage.ludo-page #game .ludo-dice-tray[hidden]{display:none!important}
 html body#ludoPage.ludo-page #game .ldt-label{direction:rtl;font-size:12px;font-weight:800;color:#d9c8ff;margin-inline-end:2px;order:9}
 html body#ludoPage.ludo-page #game .ldt-next{font-size:20px;opacity:.85;animation:ldtNext 1s ease-in-out infinite}
-html body#ludoPage.ludo-page #game .ldt-die{width:44px;height:44px;padding:0;margin:0;border:0;background:none;border-radius:12px;display:grid;place-items:center;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+html body#ludoPage.ludo-page #game .ldt-die{width:38px;height:38px;padding:0;margin:0;border:0;background:none;border-radius:12px;display:grid;place-items:center;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent;cursor:pointer}
 html body#ludoPage.ludo-page #game .ldt-die svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 0 #0006) drop-shadow(0 6px 10px #0005)}
 html body#ludoPage.ludo-page #game .ldt-die svg rect{fill:#fffdf6;stroke:#d8c9a8;stroke-width:3}
 html body#ludoPage.ludo-page #game .ldt-die svg circle{fill:#2a1650}
 html body#ludoPage.ludo-page #game .ldt-die.is-kept{width:36px;height:36px;cursor:default}
 html body#ludoPage.ludo-page #game .ldt-die.is-kept svg rect{fill:#ffd76a;stroke:#9a5a06}
 html body#ludoPage.ludo-page #game .ldt-die.is-kept svg circle{fill:#5a2e00}
-html body#ludoPage.ludo-page #game .ldt-die.is-on{transform:translateY(-5px) scale(1.08)}
+html body#ludoPage.ludo-page #game .ldt-die.is-on{transform:scale(1.12)}
 html body#ludoPage.ludo-page #game .ldt-die.is-on svg rect{stroke:#ffcc3e;stroke-width:9}
 html body#ludoPage.ludo-page #game .ldt-die.is-dead{opacity:.38;filter:grayscale(.6);cursor:default}
 html body#ludoPage.ludo-page #game .ldt-die:not(.is-dead):not(.is-kept):not(.is-on):hover{transform:translateY(-2px)}
@@ -2217,5 +2224,12 @@ html body#ludoPage.ludo-page #game .ludo-reroll.is-offer::before{content:"";posi
 html body#ludoPage.ludo-page #game .ludo-reroll.is-offer::after{content:attr(data-left);position:absolute;top:-10px;inset-inline-start:-6px;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:#ffcc3e;color:#3a1d00;font-size:12px;font-weight:900;box-shadow:0 2px 6px #0007}
 @keyframes ldtOffer{50%{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){html body#ludoPage.ludo-page #game .ldt-next,html body#ludoPage.ludo-page #game .ludo-reroll.is-offer{animation:none}}
-@media(max-width:370px){html body#ludoPage.ludo-page #game .ldt-die{width:38px;height:38px}html body#ludoPage.ludo-page #game .ldt-die.is-kept{width:31px;height:31px}}
+@media(max-width:370px){html body#ludoPage.ludo-page #game .ldt-die{width:33px;height:33px}html body#ludoPage.ludo-page #game .ludo-dice-tray{gap:6px}}
 html body#ludoPage.ludo-page #game .ludo-reroll.is-offer .lr-have{display:none}
+/* 33.39.1: the button row is one fixed height whether «أعد الرمية» shows or not (it was 2px taller than the roll button) */
+html body#ludoPage.ludo-page #game .ludo-dock{grid-template-rows:auto 48px!important}
+html body#ludoPage.ludo-page #game .ludo-dock :is(.ludo-roll,.ludo-reroll){height:48px!important;min-height:48px!important;max-height:48px!important;box-sizing:border-box!important}
+html body#ludoPage.ludo-page #game .ludo-dock .rx-fab{align-self:center}
+@media(orientation:landscape) and (max-height:620px){html body#ludoPage.ludo-page #game .ludo-dock{grid-template-rows:auto 42px!important}html body#ludoPage.ludo-page #game .ludo-dock :is(.ludo-roll,.ludo-reroll){height:42px!important;min-height:42px!important;max-height:42px!important}}
+/* 33.39.1: a capture flashes red and buzzes, but the board itself stays put (it used to shake a few pixels) */
+html body#ludoPage.ludo-page #board.ludo-shake{animation:none!important;transform:none!important}

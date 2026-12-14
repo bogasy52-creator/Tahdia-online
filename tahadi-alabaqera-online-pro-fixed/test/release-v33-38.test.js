@@ -46,7 +46,7 @@ test('لودو: home sockets are round like the stones, a move with no real choi
   assert.match(board, /socket\(yard, P\(\{ x: ox \+ sx, y: oy \+ sy \}\), 1\.7, corner\)/);
   assert.match(board, /socket\(g,P\(slot\),1\.05,seat\)/);
   const main = read('public/assets/js/ludo/main.js');
-  assert.match(main, /from '\.\/board\.js\?v=33\.3[89]\.0'/);
+  assert.match(main, /from '\.\/board\.js\?v=33\.(?:3[89]|[4-9]\d)\.\d+'/);
   assert.match(main, /const onlyMove = \(legal\) => legal\.length === 1 \|\| \(legal\.length > 1 && new Set\(legal\.map\(\(t\) => state\.players\[state\.turn\]\.tokens\[t\]\)\)\.size === 1\);/);
   assert.doesNotMatch(main, /⏭<\/span> مرّر/);
   assert.match(main, /handOf\(\)\.at\(-1\) === 6 \|\| state\.winner !== null/, 'no gem re-roll offered on a 6');
