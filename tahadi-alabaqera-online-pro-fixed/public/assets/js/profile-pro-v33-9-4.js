@@ -244,6 +244,11 @@
       const chPic = node('button', 'bs-btn primary', 'غيّر صورتك'); chPic.type = 'button'; chPic.onclick = () => { done(); openPicker(); };
       const chName = node('button', 'bs-btn', 'غيّر اسمك'); chName.type = 'button'; chName.onclick = () => renameBox(panel, me);
       acts.append(chPic, chName);
+      if(me.username){
+        const publicCard=node('button','bs-btn','ملفي عند اللاعبين');publicCard.type='button';
+        publicCard.onclick=async()=>{const api=await needCard();if(api){done();api.open({username:me.username,name:me.name,me:true});}};
+        acts.append(publicCard);
+      }
       const price = node('p', 'bs-pp-rules', me.acc ? 'أول تغيير للصورة وأول تغيير للاسم مجانًا، وبعدها كل تغيير بـ 250 عملة.' : 'سجّل دخولك عشان تحط صورة ويشوفك أصدقاؤك.');
       const links = node('div', 'bs-pp-actions');
       const friends = node('a', 'bs-btn', me.acc ? 'أصدقاؤك وحسابك' : 'سجّل دخولك'); friends.href = '/social';
@@ -302,5 +307,5 @@
   });
   setTimeout(() => { const card = myCard(); if (card && !before) before = { level: levelInfo(card).level, cups: new Map(earned(card).map((t) => [t.id, t.tier])) }; }, 1200);
 
-  window.BS_PROFILE_PRO = Object.freeze({ openProfile, renderBar, photoUrl, presetUrl, avatar, frameClass, levelInfo, levelBar, trophies, earned, shelf, openPicker, report, PRESETS });
+  window.BS_PROFILE_PRO = Object.freeze({ visit:async username=>(await needCard())?.open?.({username,name:username}), openProfile, renderBar, photoUrl, presetUrl, avatar, frameClass, levelInfo, levelBar, trophies, earned, shelf, openPicker, report, PRESETS });
 })();

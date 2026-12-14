@@ -160,6 +160,22 @@
   // first eight keep the ids older rooms already relay (`legacy`).
   const REACTION_TYPES=Object.freeze(['emote','phrase','move']);
   const REACTIONS=Object.freeze([
+    {"id":"move-tribute-falcon","name":"صقر العز","text":"أبشر بالعز يا صقر","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-falcon","glyph":"🦅","color":"#ffdf9b","price":420},
+    {"id":"move-tribute-royce","name":"سيارة الأحلام","text":"المفتاح لك يا بطل","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-royce","glyph":"🏎️","color":"#8eeaff","price":650},
+    {"id":"move-tribute-crown","name":"تاج الملوك","text":"التاج يليق فيك","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-crown","glyph":"👑","color":"#ffdd78","price":500},
+    {"id":"move-tribute-palace","name":"قصر اللؤلؤ","text":"المجلس مجلسك","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-palace","glyph":"🏰","color":"#9bffdf","price":850},
+    {"id": "phrase-falk", "type": "phrase", "name": "فالك الفوز", "glyph": "🏆", "text": "فالك الفوز يا بطل 🏆", "price": 60, "color": "#8efbea"},
+    {"id": "phrase-yaeen", "type": "phrase", "name": "يا عيني عليك", "glyph": "👏", "text": "يا عيني عليك يا فنّان 👏", "price": 80, "color": "#ffd478"},
+    {"id": "phrase-nashmi", "type": "phrase", "name": "كفو يا ذيب", "glyph": "🐺", "text": "كفو يا ذيب 🐺", "price": 100, "color": "#b9adff"},
+    {"id": "phrase-again", "type": "phrase", "name": "نبي الحسم", "glyph": "🔥", "text": "جولة فاصلة ونحسمها 🔥", "price": 120, "color": "#8efbea"},
+    {"id": "phrase-rent", "type": "phrase", "name": "وين الإيجار؟", "glyph": "💰", "text": "الإيجار يا طويل العمر 💰", "price": 60, "color": "#ffd478"},
+    {"id": "phrase-bargain", "type": "phrase", "name": "هات عرضك", "glyph": "🤝", "text": "هات عرضك ونشوف 🤝", "price": 80, "color": "#b9adff"},
+    {"id": "phrase-stairs", "type": "phrase", "name": "وين السلّم؟", "glyph": "🪜", "text": "أبي سلّم يوصلني للقمة 🪜", "price": 100, "color": "#8efbea"},
+    {"id": "phrase-watchsnake", "type": "phrase", "name": "انتبه قدامك", "glyph": "🐍", "text": "انتبه من الثعبان 🐍", "price": 120, "color": "#ffd478"},
+    {"id": "phrase-returnsix", "type": "phrase", "name": "هات الستة", "glyph": "🎲", "text": "نبي ستة تعدّل المود 🎲", "price": 60, "color": "#b9adff"},
+    {"id": "phrase-coffee", "type": "phrase", "name": "قهوتك عليّ", "glyph": "☕", "text": "الفوز لك والقهوة عليّ ☕", "price": 80, "color": "#8efbea"},
+    {"id": "phrase-backagain", "type": "phrase", "name": "راجع بقوة", "glyph": "⚡", "text": "باقي ما قلت كلمتي ⚡", "price": 100, "color": "#ffd478"},
+    {"id": "phrase-honor", "type": "phrase", "name": "لعبك يشرّف", "glyph": "💎", "text": "تشرّفت باللعب معك 💎", "price": 120, "color": "#b9adff"},
     {"id": "move-tomato", "type": "move", "name": "خذ طماطم", "glyph": "✦", "fx": "cinema-tomato", "price": 320, "color": "#f17d69"},
     {"id": "move-live-wave", "type": "move", "name": "يا هلا باللي وصل", "glyph": "✦", "fx": "cinema-wave", "price": 0, "color": "#8adccf"},
     {"id": "move-live-laugh", "type": "move", "name": "ضحك من القلب", "glyph": "✦", "fx": "cinema-laugh", "price": 280, "color": "#ffd38c"},
@@ -266,6 +282,36 @@
     {id:'move-rocket',type:'move',name:'صاروخ',glyph:'🚀',fx:'rocket',price:420,color:'#ff8a5c'},
     {id:'move-goldrain',type:'move',name:'مطر ذهبي',glyph:'💰',fx:'gold',price:520,color:'#ffd36b'},
     {id:'move-crown',type:'move',name:'تتويج',glyph:'👑',fx:'crown',price:600,color:'#ffc94d'},
+    {"id":"phrase-desk-wifi","type":"phrase","name":"تعليق ولا تفكير؟","text":"الشبكة عندك ولا القرار؟ 📶","glyph":"📶","price":120,"color":"#ffb7d0"},
+    {"id":"phrase-desk-practice","type":"phrase","name":"نسيت التدريب","text":"تبي نرجع للتدريب شوي؟ 🎓","glyph":"🎓","price":140,"color":"#ffe093"},
+    {"id":"phrase-desk-spectator","type":"phrase","name":"المدرجات","text":"مكانك في المدرجات محجوز 🍿","glyph":"🍿","price":160,"color":"#88f1e2"},
+    {"id":"phrase-desk-alarm","type":"phrase","name":"صحّني","text":"صحّني إذا جاء مستواك ⏰","glyph":"⏰","price":180,"color":"#94baff"},
+    {"id":"phrase-desk-receipt","type":"phrase","name":"معك فاتورة؟","text":"معك فاتورة الحظ هذا؟ 🧾","glyph":"🧾","price":120,"color":"#ffb7d0"},
+    {"id":"phrase-desk-mirror","type":"phrase","name":"راجع الخطة","text":"غيّر الخطة، عرفناها 🪞","glyph":"🪞","price":140,"color":"#ffe093"},
+    {"id":"phrase-desk-parking","type":"phrase","name":"موقف دائم","text":"حجرتك مستأجرة الموقف؟ 🅿️","glyph":"🅿️","price":160,"color":"#88f1e2"},
+    {"id":"phrase-desk-taxi","type":"phrase","name":"التوصيلة عليّ","text":"تبي أوصّلك للبيت؟ 🚕","glyph":"🚕","price":180,"color":"#94baff"},
+    {"id":"phrase-desk-ticket","type":"phrase","name":"تذكرة رجعة","text":"حجزت لك رجعة للقاعدة 🎟️","glyph":"🎟️","price":120,"color":"#ffb7d0"},
+    {"id":"phrase-desk-sixcase","type":"phrase","name":"مفقودات","text":"أحد شاف الستة حقّته؟ 🔎","glyph":"🔎","price":140,"color":"#ffe093"},
+    {"id":"phrase-desk-lucky","type":"phrase","name":"مفصول","text":"واضح النرد زعلان منك 🙃","glyph":"🙃","price":160,"color":"#88f1e2"},
+    {"id":"phrase-desk-shortcut","type":"phrase","name":"اختصار","text":"اختصرت لك المشوار للبيت 🏠","glyph":"🏠","price":180,"color":"#94baff"},
+    {"id":"phrase-desk-auction","type":"phrase","name":"مزاد الحارة","text":"من يشتري أملاكه؟ 🔔","glyph":"🔔","price":120,"color":"#ffb7d0"},
+    {"id":"phrase-desk-installments","type":"phrase","name":"على دفعات","text":"تبي الإيجار أقساط؟ 📅","glyph":"📅","price":140,"color":"#ffe093"},
+    {"id":"phrase-desk-key","type":"phrase","name":"سلّم المفتاح","text":"سلّم المفتاح وأبشر بالخير 🔑","glyph":"🔑","price":160,"color":"#88f1e2"},
+    {"id":"phrase-desk-landlord","type":"phrase","name":"حيّ الله المستأجر","text":"حياك، الإيجار أول الشهر 🏢","glyph":"🏢","price":180,"color":"#94baff"},
+    {"id":"phrase-desk-stairsdown","type":"phrase","name":"عكس السير","text":"السلم لفوق يا بطل 🪜","glyph":"🪜","price":120,"color":"#ffb7d0"},
+    {"id":"phrase-desk-slide","type":"phrase","name":"زحليقة","text":"شرايك بالإطلالة تحت؟ 🛝","glyph":"🛝","price":140,"color":"#ffe093"},
+    {"id":"phrase-desk-signed","type":"phrase","name":"وقّع هنا","text":"وقّع هنا إنك حاولت 🖊️","glyph":"🖊️","price":160,"color":"#88f1e2"},
+    {"id":"phrase-desk-sugar","type":"phrase","name":"بدون سكر","text":"قهوتك سادة ولا مع خسارة؟ ☕","glyph":"☕","price":180,"color":"#94baff"},
+    {"id":"phrase-desk-cinema","type":"phrase","name":"فيلم قصير","text":"خطة طويلة ونهاية سريعة 🎬","glyph":"🎬","price":120,"color":"#ffb7d0"},
+    {"id":"phrase-desk-snowday","type":"phrase","name":"الجو بارد","text":"بردت المنافسة، وينك؟ ❄️","glyph":"❄️","price":140,"color":"#ffe093"},
+    {"id":"phrase-desk-podcast","type":"phrase","name":"بودكاست","text":"تشرح أعذارك بحلقة كاملة؟ 🎙️","glyph":"🎙️","price":160,"color":"#88f1e2"},
+    {"id":"phrase-desk-like","type":"phrase","name":"عطوه لايك","text":"عطوه لايك على المحاولة 👍","glyph":"👍","price":180,"color":"#94baff"},
+    {"id":"move-desk-review","type":"move","name":"الفار","text":"اللّقطة تستاهل مراجعة","glyph":"📺","fx":"desk-review","color":"#95f8ca","price":360},
+    {"id":"move-desk-tissue","type":"move","name":"علبة مناديل","text":"منديل ولا العلبة كلها؟","glyph":"🤧","fx":"desk-tissue","color":"#acdfff","price":320},
+    {"id":"move-desk-mark","type":"move","name":"تقييم الأداء","text":"١٠ من ١٠ في التصريف","glyph":"💯","fx":"desk-mark","color":"#ffe397","price":400},
+    {"id":"move-desk-exit","type":"move","name":"بوابة العودة","text":"رحلة العودة إلى البيت","glyph":"✈️","fx":"desk-exit","color":"#99d7ff","price":380},
+    {"id":"move-desk-popcorn","type":"move","name":"مقاعد الجمهور","text":"كمّل، الحماس توّه بدأ","glyph":"🍿","fx":"desk-popcorn","color":"#ffd68a","price":300},
+    {"id":"move-desk-delay","type":"move","name":"جاري التحميل","text":"جاري تحميل الخطة…","glyph":"⏳","fx":"desk-delay","color":"#e8b1ff","price":340},
     {id:'move-sovereign',type:'move',name:'هيبة المدير',glyph:'🐍',fx:'sovereign',price:0,color:'#e7c376',source:'owner'}
   ].map(item=>Object.freeze({...item,collection:'reactions-31',description:item.type==='emote'?'إيموجي متحرك يظهر فوق اللوحة لكل اللاعبين، مع صوت خفيف.':item.type==='phrase'?'عبارة جاهزة تظهر باسمك في فقاعة داخل الغرفة.':item.source==='owner'?'حركة المدير: هالة ذهبية وثعبان ملكي يلتف حول اللوحة.':item.target?'ترميها على لاعب تختاره: تطير له وتنزل عليه، ووجهه يرد عليك، ويقدر يرد لك.':'حركة استعراضية تملأ اللوحة بمؤثرات وأصوات لكل اللاعبين.',rarity:item.source?'exclusive':item.price>=450?'legendary':item.price>=300?'epic':item.price>=150?'rare':'common',retired:false})));
   const LEGACY_REACTIONS=Object.freeze(Object.fromEntries(REACTIONS.filter(item=>item.legacy).map(item=>[item.legacy,item.id])));
@@ -279,14 +325,35 @@
   const ELEMENT_DICE=Object.freeze([['wind','نرد الرياح','زجاج ضبابي تلفّه دوّامة رياح',420,'#9fd6f0','#dceef6','#1f4f6e','هبّة رياح'],['fire','نرد النار','حمم بركانية تتوهج بين الشقوق',520,'#ff6a1a','#2b0a04','#ffd27a','طقطقة جمر'],['water','نرد الماء','ماء صافٍ بانعكاسات متموّجة',460,'#6fd8ff','#0c5aa0','#eafcff','رشّة وفقاعات'],['thunder','نرد البرق','عروق برق على سطح ذهبي',560,'#fff36a','#efe08a','#2e2200','شرارة وصاعقة'],['earth','نرد الأرض','حجر عتيق تكسوه الطحالب',420,'#7fae4c','#6b5a45','#f3e7c8','هدير صخور'],['shadow','نرد الظلام','أسود بنقوش سحرية بنفسجية',600,'#9b4dff','#120c1d','#d4a6ff','همس وطنين'],['light','نرد النور','عاج مضيء بشمس ذهبية',600,'#ffd86b','#fff4d6','#a8700f','أجراس وبريق']].map((([k,name,subtitle,price,color,body,pip,sound])=>Object.freeze({id:'dice-'+k,type:'dice',name,subtitle,description:subtitle+'، بصوت خاص ('+sound+') ومؤثر وهو يتقلب.',price,color,design:k,collection:'elements-33-28',rarity:'epic',tier:'epic',features:[subtitle,'صوت خاص: '+sound,'مؤثر عند الرمي وعند الستة'],sound:'luxe-'+k,retired:false,body,pip}))));
   // Separate cosmetics, so a player can use either piece with any existing look.
   const STUDIO_DICE = [
+    {"id":"dice-burgundy","type":"dice","design":"burgundy","name":"برغندي ساتان","subtitle":"معدن برغندي مصقول","description":"تتغيّر لمعة المعدن مع زاوية الرمية وتلمع الحواف بلون الذهب الوردي.","body":"#5b102b","color":"#ffb5a0","pip":"#ffe6d4","tier":"legendary","price":600},
+    {"id":"dice-glacier","type":"dice","design":"glacier","name":"التيتانيوم القطبي","subtitle":"فضة باردة ونقاط حبرية","description":"ينعكس الضوء على سطح التيتانيوم بين خطين من الأزرق القطبي.","body":"#9ab7cb","color":"#cef5ff","pip":"#061f40","tier":"epic","price":480},
+    {"id":"dice-sandstone","type":"dice","design":"sandstone","name":"شمبانيا الصحراء","subtitle":"ذهب رملي ونقاط قهوة","description":"سبائك رملية بخطوط دقيقة، تتوهّج بلون العسل عند الهبوط.","body":"#b57c45","color":"#ffe4ae","pip":"#35180e","tier":"epic","price":540},
+    {id:'dice-sapphire',type:'dice',design:'sapphire',name:'الياقوت الكحلي',subtitle:'ياقوت أزرق وذهب محفور',description:'يلتقط ضوءًا أزرق بين زوايا الذهب، ويستقر على رنّة بلورية.',price:640,color:'#ffd37a',body:'#051d54',pip:'#ffc45b',tier:'legendary'},
+    {id:'dice-malachite',type:'dice',design:'malachite',name:'حجر الملكيت',subtitle:'عروق خضراء وحواف بلاتينية',description:'تموّجات الحجر الأخضر تعكس الضوء مع دوران النرد وصوت القطع الفضية.',price:520,color:'#89ffdd',body:'#07573f',pip:'#fff8db',tier:'epic'},
+    {id:'dice-pomegranate',type:'dice',design:'pomegranate',name:'عقيق الرمان',subtitle:'عقيق خمري ونحاس وردي',description:'أوجه بلون الرمان ونقاط وردية مصقولة مع طرق رخامي هادئ.',price:520,color:'#ffbcaa',body:'#750d31',pip:'#ffe2c6',tier:'epic'},
     {id:'dice-pearl', type:'dice', design:'pearl', name:'نرد اللؤلؤ', subtitle:'صدف فيروزي ورنّة بلورية', description:'يتلوّن الصدف مع دوران النرد وتنتشر دوائر ضوء عند هبوطه.', price:480, color:'#8cf4df', body:'#218a98', pip:'#fffbe9', tier:'epic'},
     {id:'dice-dune', type:'dice', design:'dune', name:'نرد الكثبان', subtitle:'رمال نحاسية وطرق خشبي', description:'خطوط ذهبية تعبر الرمل المحروق وتتناثر أشعة بلون الغروب عند الهبوط.', price:480, color:'#ffca73', body:'#8f391d', pip:'#fff5d0', tier:'epic'}
   ];
   const STUDIO_FRAMES = [
+    {"id":"frame-burgundy","type":"frame","design":"burgundy","name":"سوار البرغندي","subtitle":"طوق بلون الكرز وحواف ذهب وردي","description":"طوق بلون الكرز وحواف ذهب وردي يحيط بصورتك في الملف والغرف.","color":"#ffb5a0","tier":"epic","price":900},
+    {"id":"frame-glacier","type":"frame","design":"glacier","name":"هالة القطب","subtitle":"شظايا فضة وقوس شفق أزرق","description":"شظايا فضة وقوس شفق أزرق يحيط بصورتك في الملف والغرف.","color":"#cef5ff","tier":"rare","price":720},
+    {"id":"frame-sandstone","type":"frame","design":"sandstone","name":"تاج الرمال","subtitle":"شمس ذهبية وأضلاع بلون العنبر","description":"شمس ذهبية وأضلاع بلون العنبر يحيط بصورتك في الملف والغرف.","color":"#ffe4ae","tier":"rare","price":820},
+    {id:'frame-wingjade',type:'frame',design:'wingjade',name:'جناح الزمرد',subtitle:'زمرد أخضر وأجنحة ذهبية',description:'جناحان من الذهب حول صورتك وحجر زمرد يتلألأ أعلى الإطار.',price:1350,color:'#38eabd',tier:'epic'},
     {id:'frame-pearl', type:'frame', design:'pearl', name:'عقد اللؤلؤ', subtitle:'حبات لؤلؤ على طوق فيروزي', description:'تدور لمعة خفيفة حول صورتك بين حبات اللؤلؤ.', price:950, color:'#78edd8', tier:'rare'},
     {id:'frame-dune', type:'frame', design:'dune', name:'شمس الرمال', subtitle:'زخرفة نحاسية بحواف ذهبية', description:'يرسم الضوء أشعة ذهبية على حافة الإطار وتبقى صورتك واضحة في الوسط.', price:1200, color:'#ffbc65', tier:'rare'}
   ];
-  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME,...ELEMENT_DICE,...STUDIO_DICE,...STUDIO_FRAMES]);
+  const ENTRIES=Object.freeze([
+    {"id":"entry-none","type":"entry","name":"دخول هادئ","subtitle":"دخول الطاولة","description":"بدون مؤثر دخول يظهر عند بداية مباراة الطاولة أونلاين.","color":"#b0c8de","price":0},
+    {"id":"entry-regent","type":"entry","name":"موكب الملوك","subtitle":"دخول الطاولة","description":"تاج ذهب مرصّع بالياقوت مع مسارات ضوء ونغمة تتويج. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#ffcc88","price":550},
+    {"id":"entry-soar","type":"entry","name":"هيبة الصقر","subtitle":"دخول الطاولة","description":"صقر أبيض تحت ضوء القمر مع ريش فضي وصوت الريح. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#96eaff","price":440},
+    {"id":"entry-diwan","type":"entry","name":"ديوان الزمرد","subtitle":"دخول الطاولة","description":"بوابتان تفتحان على قصر من الزمرد وتموّجات الماء. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#8effca","price":720},
+    {"id":"entry-steed","type":"entry","name":"جواد الليل","subtitle":"دخول الطاولة","description":"جواد عربي أسود وسط برق بنفسجي مع إيقاع الحوافر. يظهر باسمك عند بداية مباراة الطاولة أونلاين.","color":"#e0b0ff","price":790},
+    {"id":"entry-rose","type":"entry","name":"تاج الورد","subtitle":"مجموعة الأميرات","description":"بتلات ورد تتهادى حول تاج من الذهب الوردي مع نغمة عود. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#ffabcd","price":690,"series":"princess"},
+    {"id":"entry-iris","type":"entry","name":"فراشة الليل","subtitle":"مجموعة الأميرات","description":"فراشات مضيئة ترسم مسارات بنفسجية مع نغمات كريستالية. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#decaff","price":490,"series":"princess"},
+    {"id":"entry-swan","type":"entry","name":"بجعة القمر","subtitle":"مجموعة الأميرات","description":"بجعة بيضاء مع تموّجات فضية وصوت قطرات الماء. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#b6ddff","price":590,"series":"princess"},
+    {"id":"entry-lulu","type":"entry","name":"لولو","subtitle":"مجموعة الأميرات","description":"قطة بقلادة زمردية، حولها قلوب ذهبية ونغمة مرحة. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#87ffcf","price":390,"series":"princess"},
+  ]);
+  const CATALOG=Object.freeze([...ENTRIES,...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME,...ELEMENT_DICE,...STUDIO_DICE,...STUDIO_FRAMES]);
   // 33.22.0: frames shelved by tier, cheapest first inside each tier
   const FRAME_TIERS=Object.freeze(['common','rare','epic','legendary']);
   const FRAME_ORDER=Object.freeze(CATALOG.filter(i=>i.type==='frame').sort((a,b)=>FRAME_TIERS.indexOf(a.tier||a.rarity)-FRAME_TIERS.indexOf(b.tier||b.rarity)||a.price-b.price).map(i=>i.id));
@@ -298,8 +365,9 @@
   // and the six plain «✦» phrases left the shop. Whoever owns them keeps them in «خزانتي».
   const OFF_SHELF=Object.freeze(['dice-porcelain','dice-smoke','dice-milled','phrase-club-1','phrase-club-2','phrase-club-3','phrase-club-4','phrase-club-5','phrase-club-6','phrase-shock','move-tomato','emote-devil']);
   const STOREFRONT=Object.freeze([
-    ...SIGNATURE_COLLECTION.filter(i=>i.type!=='frame').map(i=>i.id),
+    ...ENTRIES.map(i=>i.id),
     ...STUDIO_DICE.map(i=>i.id),
+    ...SIGNATURE_COLLECTION.filter(i=>i.type!=='frame').map(i=>i.id),
     ...ELEMENT_DICE.map(i=>i.id),
     ...FRAME_ORDER,
     'ludo-royal','ludo-crystal','ludo-gold','ludo-onyx',
@@ -321,8 +389,16 @@
   ].filter(id=>!OFF_SHELF.includes(id)));
   const isReaction=item=>Boolean(item)&&REACTION_TYPES.includes(item.type);
   const reactionOf=value=>{const id=LEGACY_REACTIONS[value]||value;return REACTIONS.find(item=>item.id===id)||null;};
-  const SLOTS=['character','pawn','dice','board','table','jboard','deck','snake','trail','victory','title','stage','frame','striker','cue','ludoset','blockset'];
+  const SLOTS=['entry','character','pawn','dice','board','table','jboard','deck','snake','trail','victory','title','stage','frame','striker','cue','ludoset','blockset'];
   const BUNDLES=Object.freeze([
+    {"id":"desk-berry","name":"البرغندي","description":"نرد برغندي ساتان مع تقييم الأداء وعبارة وقّع هنا.","color":"#ffadc7","collection":"desk","items":["dice-burgundy","move-desk-mark","phrase-desk-signed"]},
+    {"id":"desk-polar","name":"ليلة قطبية","description":"نرد التيتانيوم مع حركة التحميل وعبارة صحّني.","color":"#bdeeff","collection":"desk","items":["dice-glacier","move-desk-delay","phrase-desk-alarm"]},
+    {"id":"desk-oasis","name":"ذهب الصحراء","description":"نرد شمبانيا الصحراء مع حركة الجمهور وعبارة المدرجات.","color":"#ffe093","collection":"desk","items":["dice-sandstone","move-desk-popcorn","phrase-desk-spectator"]},
+    {"id":"desk-ruby","name":"سوار البرغندي","description":"إطار برغندي وعبارتان للقهوة وطول الأعذار.","color":"#ffadc7","collection":"desk","items":["frame-burgundy","phrase-desk-sugar","phrase-desk-podcast"]},
+    {"id":"desk-ice","name":"هالة القطب","description":"إطار قطبي وعبارتان عن المنافسة والخطة.","color":"#bdeeff","collection":"desk","items":["frame-glacier","phrase-desk-snowday","phrase-desk-mirror"]},
+    {"id":"desk-gold","name":"تاج الرمال","description":"إطار ذهبي وعبارتان عن التدريب والمحاولة.","color":"#ffe093","collection":"desk","items":["frame-sandstone","phrase-desk-like","phrase-desk-practice"]},
+    {"id":"desk-tease","name":"غرفة الفار","description":"مراجعة اللقطة ومناديل وعبارتان للطقطقة.","color":"#83f5d3","collection":"desk","items":["move-desk-review","move-desk-tissue","phrase-desk-wifi","phrase-desk-receipt"]},
+    {"id":"desk-back","name":"عودة للقاعدة","description":"بوابة العودة وثلاث عبارات لجلسات لودو.","color":"#a0ccff","collection":"desk","items":["move-desk-exit","phrase-desk-ticket","phrase-desk-taxi","phrase-desk-sixcase"]},
     {id:'studio-dunes',name:'رمال الذهب',description:'أحجار لودو ذهبية ونرد الضوء مع احتفال ملكي.',color:'#f4bb58',collection:'studio',items:['ludo-gold','dice-light','victory-royal']},
     {id:'studio-lagoon',name:'خليج اللؤلؤ',description:'أحجار الكريستال ونرد الماء وأثر التموج.',color:'#4cd9ef',collection:'studio',items:['ludo-crystal','dice-water','trail-ripple']},
     {id:'studio-midnight',name:'ليلة الكسوف',description:'أحجار الأونيكس ونرد الظل واحتفال نوفا.',color:'#bb96ff',collection:'studio',items:['ludo-onyx','dice-shadow','victory-nova']},
@@ -421,7 +497,7 @@
     raw=raw&&typeof raw==='object'?raw:{};
     const free=CATALOG.filter(i=>i.price===0&&!i.source).map(i=>i.id);
     const owned=[...new Set([...free,...(Array.isArray(raw.owned)?raw.owned:[])])].filter(id=>CATALOG.some(i=>i.id===id));
-    const equipped={character:'character-fox',pawn:'pawn-classic',dice:'dice-ivory',board:'board-forest',table:'table-walnut',jboard:'jboard-neon',deck:'deck-classic',snake:'snake-wild',trail:'trail-none',victory:'victory-classic',title:'title-player',stage:'stage-club',frame:'frame-none',striker:'striker-classic',cue:'cue-classic',ludoset:'ludo-royal',blockset:'blocks-jewel'};
+    const equipped={entry:'entry-none',character:'character-fox',pawn:'pawn-classic',dice:'dice-ivory',board:'board-forest',table:'table-walnut',jboard:'jboard-neon',deck:'deck-classic',snake:'snake-wild',trail:'trail-none',victory:'victory-classic',title:'title-player',stage:'stage-club',frame:'frame-none',striker:'striker-classic',cue:'cue-classic',ludoset:'ludo-royal',blockset:'blocks-jewel'};
     // 33.7.0: a table that used to dress the Jackaroo board brings its Jackaroo board along
     for(const [table,board] of [['table-royal','jboard-royal'],['table-majlis','jboard-majlis'],['table-cyber','jboard-carbon']])if(owned.includes(table)&&!owned.includes(board))owned.push(board);
     for(const [type,id] of Object.entries(raw.equipped||{}))if(SLOTS.includes(type)&&owned.includes(id)&&CATALOG.some(i=>i.id===id&&i.type===type))equipped[type]=id;
@@ -461,14 +537,24 @@
     Object.freeze({id:'gems-40',gems:40,price:4000,name:'صندوق جواهر'})
   ]);
   const REROLL_GEMS=1;
-  function buyGems(raw,id,{expectedPrice}={}){const p=normalize(raw),pack=GEM_PACKS.find(x=>x.id===id);if(!pack)throw new Error('item_not_found');if(expectedPrice!=null&&expectedPrice!==pack.price)throw new Error('price_changed');if(p.coins<pack.price)throw new Error('insufficient_coins');p.coins-=pack.price;p.gems+=pack.gems;return normalize(p)}
+  function buyGems(raw,id,{expectedPrice,requestId}={}){const p=normalize(raw),pack=GEM_PACKS.find(x=>x.id===id);if(!pack)throw new Error('item_not_found');if(expectedPrice!=null&&expectedPrice!==pack.price)throw new Error('price_changed');
+    if(requestId!=null){
+      if(typeof requestId!=='string'||!/^[a-zA-Z0-9_-]{16,80}$/.test(requestId))throw Error('invalid_request_id');
+      const prefix='gemshop:'+requestId+':',old=p.receipts.find(r=>r.startsWith(prefix));
+      if(old&&old!==prefix+id)throw Error('checkout_conflict');
+      if(old)return p;
+      p.receipts.push(prefix+id);
+    }
+    if(p.coins<pack.price)throw new Error('insufficient_coins');
+    if(p.gems+pack.gems>100000)throw Error('gem_limit');
+    p.coins-=pack.price;p.gems+=pack.gems;return normalize(p)}
   // spends gems once per receipt (a second call with the same receipt changes nothing)
   function spendGems(raw,{id,amount=REROLL_GEMS}={}){const p=normalize(raw),receipt='gems:'+String(id||'').slice(0,150),n=Number(amount);if(!/^gems:[a-zA-Z0-9:_.-]{3,150}$/.test(receipt)||!Number.isSafeInteger(n)||n<1||n>10)throw new Error('invalid_spend');if(p.receipts.includes(receipt))return p;if(p.gems<n)throw new Error('insufficient_gems');p.gems-=n;p.receipts.push(receipt);return normalize(p)}
   function riyadhDay(now=Date.now()){return new Date(now+10800000).toISOString().slice(0,10)}
   function riyadhWeek(now=Date.now()){const date=new Date(riyadhDay(now)+'T00:00:00Z');date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
   // Keep the 33.39.1 offer calendar stable for open clients and saved price quotes.
   const dailyPool=CATALOG.filter(i=>STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired
-    &&!STUDIO_DICE.includes(i)&&!STUDIO_FRAMES.includes(i));
+    &&!ENTRIES.includes(i)&&!i.id.startsWith('move-tribute-')&&!STUDIO_DICE.includes(i)&&!STUDIO_FRAMES.includes(i)&&!i.id.startsWith('move-desk-'));
   function dailyOffer(now=Date.now()){
     const items=dailyPool,day=riyadhDay(now),index=Math.floor(Date.parse(day)/86400000)%items.length,item=items[index];
     return {id:item.id,price:Math.floor(item.price*.8),originalPrice:item.price,day};

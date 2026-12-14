@@ -10,6 +10,9 @@
   let sheet = null, source = null, opened = 0;
   const node = (tag, cls, text) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
   const core = () => window.BS_CAREER_CORE;
+  if(!window.BS_MAJLIS&&!doc.querySelector('script[src*="/majlis.js"]')){
+    const src=node('script');src.src='/assets/js/majlis.js?v=33.39.1';doc.head.append(src);
+  }
   // 33.29.0: no character portraits on player cards: the photo, or else the player's initial
   function poster() { return ''; }
   function heroName(character) { try { return core()?.heroOf?.(character || 'fox')?.name || ''; } catch { return ''; } }
@@ -118,6 +121,10 @@
       }
       const title = titleName(card.title), heroNow = heroName(info.character || card.character);
       note.textContent = [title && 'لقبه «' + title + '»', heroNow && 'يلعب بشخصية ' + heroNow].filter(Boolean).join(' · ');
+    }
+    if(profile){
+      const update=()=>{if(ticket===opened&&panel.isConnected)window.BS_MAJLIS?.decorate({panel,profile,rel,stats,face,note});};
+      if(window.BS_MAJLIS)update();else window.addEventListener?.('mj-ready',update,{once:true});
     }
     const add = button('أضف صديق', 'bs-btn primary');
     const set = (text, done = true) => { add.textContent = text; add.disabled = done; };

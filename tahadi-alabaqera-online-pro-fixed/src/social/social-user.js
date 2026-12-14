@@ -1,5 +1,8 @@
+import {giftStep} from './gifts.js';
 import {poolLedger} from '../billiards/stakes.js';
 import {issueRecovery,recoveryStatus,resetWithRecovery} from './account-recovery.js';
+import {showcase,rivalKey,saveResult} from './majlis.js';
+import {TOPUPS} from '../billing/topups.js';
 import {verifyBillingGrant} from '../billing/proof.js';
 import {Career} from '../career/core.js';
 import {normalizeJourney,commitJourney,journeyStats} from '../../public/assets/js/engines/journey-engine.js';
@@ -138,9 +141,22 @@ export function createSocialUserClass(DurableObject) {
       return this.ctx.blockConcurrencyWhile(()=>url.pathname==='/management/get'?this.managedAccount():this.managementApply(body));
     }
     if(url.pathname==='/billing/grant'&&request.method==='POST'){
-      if(!(await verifyBillingGrant(this.env.MOYASAR_SECRET_KEY,{username:this.profile?.username,invoiceId:body.invoiceId,item:body.item,amount:body.amount},body.proof)))return json({ok:false,error:'invalid_billing_proof'},403);
-      if(!this.profile||!/^[-a-f0-9]{36}$/i.test(body.invoiceId||'')||!Career.CATALOG.some(i=>i.id===body.item&&i.type==='character')||!Number.isInteger(body.amount)||body.amount<100)return json({ok:false,error:'invalid_purchase'},400);
-      return this.ctx.blockConcurrencyWhile(async()=>{const receipt='billing:invoice:'+body.invoiceId;await this.ctx.storage.transaction(async tx=>{const previous=await tx.get(receipt);if(previous){if(previous.item!==body.item)throw Error('purchase_conflict');return;}const career=accountCareer(await tx.get('career')||{name:this.profile.displayName},this.profile);const next=Career.normalize({...career,owned:[...career.owned,body.item]});await tx.put('career',next);await tx.put(receipt,{item:body.item,amount:body.amount,at:Date.now()});});return json({ok:true});});
+      if(!(await verifyBillingGrant(this.env.MOYASAR_SECRET_KEY,{username:this.profile?.username,invoiceId:body.invoiceId,item:body.item,amount:body.amount,accountCreatedAt:body.accountCreatedAt},body.proof)))return json({ok:false,error:'invalid_billing_proof'},403);
+      const pack=TOPUPS.find(p=>p.id===body.item);
+      if(!this.profile||!/^[-a-f0-9]{36}$/i.test(body.invoiceId||'')||(pack?pack.amount!==body.amount||!Number.isSafeInteger(body.accountCreatedAt)||body.accountCreatedAt!==this.profile.createdAt:!Career.CATALOG.some(i=>i.id===body.item&&i.type==='character'))||!Number.isInteger(body.amount)||body.amount<100)return json({ok:false,error:'invalid_purchase'},400);
+      return this.ctx.blockConcurrencyWhile(async()=>{const receipt='billing:invoice:'+body.invoiceId;await this.ctx.storage.transaction(async tx=>{const previous=await tx.get(receipt);if(previous){if(previous.item!==body.item)throw Error('purchase_conflict');return;}const career=accountCareer(await tx.get('career')||{name:this.profile.displayName},this.profile);const next=pack?Career.normalize({...career,coins:career.coins+pack.coins}):Career.normalize({...career,owned:[...career.owned,body.item]});await tx.put('career',next);await tx.put(receipt,{item:body.item,amount:body.amount,at:Date.now()});});return json({ok:true});});
+    }
+    if(request.method==='POST'&&/^\/gift\/(list|reserve|resume|settle|receive)$/.test(url.pathname)){
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        const out=await giftStep(this,url.pathname.slice(6),body);
+        return json(out.data,out.status);
+      });
+    }
+    if(url.pathname==='/rival'&&request.method==='POST'){
+      if(!this.profile||!(await this.sessionValid(body.secret)))return json({ok:false},401);
+      if(!validUsername(body.peer)||await this.isBlocked(body.peer))return json({ok:false},403);
+      const record=await this.ctx.storage.get(rivalKey(body.peer,body.born));
+      return json({ok:true,record:record||{wins:0,losses:0,draws:0,recent:[]}});
     }
     if (url.pathname.startsWith('/career/')) {
       const action=url.pathname.split('/')[2];
@@ -170,7 +186,7 @@ export function createSocialUserClass(DurableObject) {
           if(action==='equip')career=Career.equip(career,body.id);
           // 33.22.0: gems — a pack bought with coins, a re-roll in a practice game, or one a Ludo room
           // asks for (only the Worker's rooms reach «roomspend»; the public API never routes to it)
-          if(action==='gems')career=Career.buyGems(career,body.id,{expectedPrice:body.expectedPrice});
+          if(action==='gems')career=Career.buyGems(career,body.id,{expectedPrice:body.expectedPrice,requestId:body.requestId});
           if(action==='spend'||action==='roomspend')career=Career.spendGems(career,{id:body.id,amount:Career.REROLL_GEMS});
           if(action==='claim')career=Career.claimObjective(career,body.id);
           if(action==='bundle')career=Career.purchaseBundle(career,body.id,{expectedPrice:body.expectedPrice});
@@ -183,7 +199,7 @@ export function createSocialUserClass(DurableObject) {
             this.profile.renames=(this.profile.renames||0)+1;this.profile.displayName=career.name;await this.ctx.storage.put('profile',this.profile);
           }
         }catch(e){return json({ok:false,error:e.message},400)}
-        await this.ctx.storage.put('career',career);
+        if(action==='verified'&&body.duel)await saveResult(this,career,body);else await this.ctx.storage.put('career',career);
         if(action==='verified')await this.reportLeaderboard({receipt:String(body.id||''),game:body.game,win:body.win===true});
         return json({ok:true,career,access:accountAccess(this.profile),serverNow:Date.now()});
       });
@@ -448,6 +464,7 @@ export function createSocialUserClass(DurableObject) {
     if (withCard) {
       try {
         const c = accountCareer(await this.ctx.storage.get("career") || { name: this.profile.displayName }, this.profile);
+        profile.showcase=showcase(c,await this.ctx.storage.get('gift:in')||[]);
         profile.card = { level: c.level, xp: c.xp, wins: c.wins, games: c.games, rankedWins: c.rankedWins, streak: c.dailyStreak, stats: c.stats || {}, character: c.equipped?.character || null, title: c.equipped?.title || null };
       } catch {}
     }

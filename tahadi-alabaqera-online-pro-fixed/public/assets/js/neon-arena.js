@@ -1,4 +1,4 @@
-import {drawNeonBody,drawNeonHead} from './neon-snakes-v33.js?v=33.9.10';
+import {drawNeonBody,drawNeonHead} from './neon-snakes-v33.js?v=33.9.10-royal';
 import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
 /* Tahdia 31.1.0 — the living snakes and ladders of the snakes & ladders board.
    The snakes are the arena's own species (serpent-art-v16.js): painted heads
@@ -36,7 +36,7 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
     cosmic:{dark:'#1b1638',mid:'#6c5fb8',light:'#cdc4ff',hi:'#f5f2ff',peg:'#100c26',glow:'#d9ccff'}
   };
   // 32.0.0: the jewel board (the free one) climbs on gold ladders too
-  const boardTheme=()=>{const id=document.documentElement?.dataset?.board||'board-forest';return /lava/.test(id)?'ember':/galaxy/.test(id)?'cosmic':/royal|sand/.test(id)?'royal':/cyber|twilight|forest/.test(id)?'cyber':'classic';};
+  const boardTheme=()=>{const id=document.documentElement?.dataset?.board||'board-forest';return id==='board-forest'?'royal':/lava/.test(id)?'ember':/galaxy/.test(id)?'cosmic':/royal|sand/.test(id)?'royal':/cyber|twilight|forest/.test(id)?'cyber':'classic';};
 
   function layout(entries){
     const board=document.getElementById('board');if(!board)return;
@@ -78,7 +78,7 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
   }
   function drawLadder(r){
     const t=LADDERS[boardTheme()],cell=width/10,dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
-    const half=cell*.18,rail=Math.max(2.3,cell*.085),rungW=Math.max(1.6,cell*.055),s=ladders.get(r.from),active=s&&s.phase!=='idle';
+    const half=cell*.174,rail=Math.max(2.8,cell*.094),rungW=Math.max(2,cell*.075),s=ladders.get(r.from),active=s&&s.phase!=='idle';
     const ext=cell*.14,ax=r.a.x-ux*ext,ay=r.a.y-uy*ext,bx=r.b.x+ux*ext,by=r.b.y+uy*ext;
     const count=Math.max(3,Math.round(len/(cell*.42))),travel=active?((clock-s.at)/1100)%1:-1;
     ctx.save();ctx.lineCap='round';
@@ -94,6 +94,17 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
       ctx.shadowBlur=0;
     }
     for(const side of [-1,1])beam(ax+nx*half*side,ay+ny*half*side,bx+nx*half*side,by+ny*half*side,rail,t,false);
+    // Brass end caps and a single moving highlight while climbing.
+    for(const side of [-1,1])for(const [x,y] of [[ax,ay],[bx,by]]){
+      ctx.fillStyle=t.dark;ctx.beginPath();ctx.arc(x+nx*half*side,y+ny*half*side,rail*.75,0,2*Math.PI);ctx.fill();
+      ctx.fillStyle=t.hi;ctx.beginPath();ctx.arc(x+nx*half*side,y+ny*half*side,rail*.48,0,2*Math.PI);ctx.fill();
+    }
+    if(active&&!reduce()){
+      const x=r.a.x+dx*travel,y=r.a.y+dy*travel;
+      ctx.shadowColor=t.glow;ctx.shadowBlur=9;ctx.fillStyle=t.hi;
+      for(const side of [-1,1]){ctx.beginPath();ctx.arc(x+nx*half*side,y+ny*half*side,rail*.74,0,Math.PI*2);ctx.fill();}
+      ctx.shadowBlur=0;
+    }
     // pegs where rungs meet the rails
     ctx.fillStyle=t.peg;
     for(let i=1;i<count;i++){const f=i/count,x=r.a.x+dx*f,y=r.a.y+dy*f;for(const side of [-1,1]){ctx.beginPath();ctx.arc(x+nx*half*side,y+ny*half*side,Math.max(.7,rail*.16),0,Math.PI*2);ctx.fill();}}

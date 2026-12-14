@@ -12,7 +12,36 @@
  async function load(){try{const response=await fetch('/api/billing/catalog',{cache:'no-store'});catalog=await response.json();render();}catch{}}
  async function check(orderId){const panel=doc.getElementById('paymentReceipt')||doc.createElement('section');panel.id='paymentReceipt';panel.className='bs-panel payment-receipt';const note=doc.createElement('p'),retry=doc.createElement('button');retry.type='button';retry.className='bs-btn';retry.textContent='تحقّق من الدفع';retry.disabled=true;retry.onclick=()=>check(orderId);panel.replaceChildren(note,retry);doc.querySelector('main')?.prepend?.(panel);if(!panel.parentElement)doc.querySelector('main')?.append(panel);
   if(!token()){note.textContent='سجّل الدخول بنفس حساب الشراء للتحقق من الطلب.';return;}
-  note.textContent='نتحقق من فاتورتك…';try{const data=await call('status',{orderId});if(data.status==='paid'){note.textContent='تم الدفع وإضافة الشخصية إلى حسابك. افتحها من الخزانة لتجهيزها.';retry.hidden=true;await root.BS_CAREER?.refresh?.();}else{const terminal=['failed','refunded','expired','canceled','voided'].includes(data.status);if(terminal)localStorage.removeItem('tahdia-cash-checkout:'+owner()+':'+data.item);note.textContent=terminal?'الفاتورة غير مدفوعة. لم تُضف الشخصية. تقدر تبدأ طلبًا جديدًا.':'لم يكتمل تأكيد الدفع بعد؛ تحقّق مجددًا بعد قليل.';retry.disabled=false;}}catch(error){note.textContent=errorText(error);retry.disabled=false;}}
+  note.textContent='نتحقق من فاتورتك…';try{const data=await call('status',{orderId});if(data.status==='paid'){if(data.item.startsWith('coins-')){
+    localStorage.removeItem('tahdia-cash-checkout:'+owner()+':'+data.item);
+    note.textContent='تم الدفع وإضافة '+data.item.slice(6)+' عملة لحسابك.';
+   }else note.textContent='تم الدفع وإضافة الشخصية إلى حسابك. افتحها من الخزانة لتجهيزها.';retry.hidden=true;await root.BS_CAREER?.refresh?.();}else{const terminal=['failed','refunded','expired','canceled','voided'].includes(data.status);if(terminal)localStorage.removeItem('tahdia-cash-checkout:'+owner()+':'+data.item);note.textContent=terminal?'الفاتورة غير مدفوعة. لم يكتمل الشراء. تقدر تبدأ طلبًا جديدًا.':'لم يكتمل تأكيد الدفع بعد؛ تحقّق مجددًا بعد قليل.';retry.disabled=false;}}catch(error){note.textContent=errorText(error);retry.disabled=false;}}
+ async function topup(offer){
+  if(!token()){location.href='/social?auth=1&next='+encodeURIComponent('/shop');return;}
+  if(pending)return 'فيه طلب قيد المراجعة.';
+  const key='tahdia-cash-checkout:'+owner()+':'+offer.id;
+  pending=true;
+  try{
+   const requestId=localStorage.getItem(key)||crypto.randomUUID().replaceAll('-','');
+   localStorage.setItem(key,requestId);
+   const data=await call('checkout',{item:offer.id,expectedAmount:offer.amount,requestId});
+   if(data.item!==offer.id||data.amount!==offer.amount||data.currency!=='SAR')throw Error('price_changed');
+   if(data.status==='paid'){
+    localStorage.removeItem(key);await root.BS_CAREER?.refresh?.();
+    return 'تم تأكيد الشحن. راجع رصيدك قبل إنشاء طلب آخر.';
+   }
+   if(['failed','refunded','expired','canceled','voided'].includes(data.status)){
+    localStorage.removeItem(key);return 'انتهت الفاتورة السابقة. تقدر تبدأ طلب جديد.';
+   }
+   const u=new URL(data.url);
+   if(u.origin!=='https://checkout.moyasar.com'||u.username||u.password||!/^\/invoices\/[a-f0-9-]{36}\/?$/i.test(u.pathname))throw Error('invalid_checkout');
+   location.assign(u.href);return 'انتقال لصفحة الدفع…';
+  }catch(e){
+   if(e.message==='price_changed'){localStorage.removeItem(key);await load();}
+   return errorText(e);
+  }finally{pending=false;}
+ }
+ root.BS_COIN_STORE=Object.freeze({catalog:()=>catalog,start:topup,signedIn:()=>!!token()});
  root.addEventListener('bs-shop-preview',event=>{currentItem=event.detail;render();});root.addEventListener('bs-career-change',render);root.addEventListener('bs-social-session',()=>{currentItem=null;button?.remove();doc.getElementById('paymentReceipt')?.remove();});
  load();const order=new URLSearchParams(location.search).get('payment');if(order&&/^[a-f0-9-]{36}$/i.test(order))check(order);
 })(window);

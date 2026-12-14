@@ -26,7 +26,14 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     }
     window.BS_GAME_MENU?.remember(game,next.code,{status:next.status==='finished'?'finished':'playing',page:where(next.code)});
     await apply(next,{animate,signal});
-    if(!signal?.aborted){clockOf(next);nearWin(next);}
+    if(!signal?.aborted){
+      clockOf(next);nearWin(next);
+      if(next.status==='finished'&&next.revenge&&client){
+        client.resultShown=next.startedAt;
+        const latest=window.BS_BOARD_ROOM;
+        if(latest?.client===client&&latest.state?.startedAt===next.startedAt)window.BS_MAJLIS?.frame({detail:latest});
+      }
+    }
   },{maxBacklog:game==='snakes'?5:game==='pegs'?40:game==='billiards'?3:10,onError:error=>console.error('table state failed',error)});
 
   const menu=window.BS_GAME_MENU.mount(menuHost,{
@@ -70,10 +77,11 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
       onStatus:status=>onStatus?.(status),
       onError:message=>{
         // a public table that started before we got in: find the next one
-        if(quickMode!==null&&!retriedQuick&&!room&&/بدأت|ممتلئة|انتهت/.test(message)){retriedQuick=true;setTimeout(()=>menu.busy(false),0);client.quick(menu.name(),{variant:quickMode||'classic',seats:quickSeats,humansOnly:quickHumans}).catch(()=>{});return;}
+        if(quickMode!==null&&!retriedQuick&&!room&&/بدأت|ممتلئة|انتهت/.test(message)){retriedQuick=true;setTimeout(()=>menu.busy(false),0);client.quick(menu.name(),{variant:quickMode||'classic',seats:quickSeats,humansOnly:quickHumans,...roomOptions?.()}).catch(()=>{});return;}
         onError?.(message);
       }
     });
+    client.deferDuel=true;
     return client;
   }
   function lobbyModel(next){
@@ -112,9 +120,15 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   async function again(){
     if(!room)return;
     if(room.publicMatch){
-      const mode=room.variant||quickMode||'classic';
-      leave();menu.setMode?.(mode);quickMode=mode;retriedQuick=false;connect();
-      try{await client.quick(menu.name(),{variant:mode,humansOnly:quickHumans,...roomOptions?.()});}catch(error){window.BS_PLATFORM?.toast?.(error.message);menu.menu();}
+      const mode=room.variant||quickMode||'classic',seats=room.tableSeats||quickSeats||null;
+      leave();menu.setMode?.(mode);quickMode=mode;quickSeats=seats;retriedQuick=false;connect();
+      try{await client.quick(menu.name(),{variant:mode,seats,humansOnly:quickHumans,...roomOptions?.()});}catch(error){window.BS_PLATFORM?.toast?.(error.message);menu.menu();}
+      return;
+    }
+    const current=window.BS_BOARD_ROOM;
+    if(current?.client===client&&current.state?.revenge){
+      window.BS_MAJLIS?.frame({detail:current,force:true});
+      document.querySelector('#mjDuel button')?.focus();
       return;
     }
     if(room.me?.role==='host')client?.send('rematch');
@@ -165,7 +179,7 @@ export function seatLook(room,seat){
 const PICTURE_ID=/^[hg]-[a-z-]{2,24}$/;
 export function photoSrc(username,photo){
   // 33.29.0: character presets are no longer photos: such a seat shows the player's initial instead
-  if(photo?.kind==='preset')return '';
+  if(photo?.hidden||photo?.kind==='preset')return '';
   if(photo?.kind==='upload'&&username)return '/api/social/photo/'+encodeURIComponent(username)+'?v='+Number(photo.v||0);
   return '';
 }

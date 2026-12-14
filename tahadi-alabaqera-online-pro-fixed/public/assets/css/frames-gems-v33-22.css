@@ -114,3 +114,22 @@
  .bs-avatar.bs-frame-pearl::after{animation:bsAuraSpin 7s linear infinite}
  .bs-avatar.bs-frame-dune::after{animation:bsAuraSpin 10s linear reverse infinite}
 }
+
+/* The transparent aperture leaves the player's photo visible. */
+.bs-avatar.bs-frame-wingjade{position:relative;overflow:visible!important;isolation:isolate;box-shadow:0 0 14px #32f2bd66}
+.bs-avatar.bs-frame-wingjade::after{
+ content:"";position:absolute!important;inset:-34% -29% -24%;z-index:7;pointer-events:none;
+ background:url(/assets/royal/four-scenes.webp) 100% 100%/200% 200% no-repeat;
+ clip-path:polygon(50% 1%,56% 7%,62% 5%,65% 11%,72% 13%,77% 16%,82% 10%,87% 4%,93% 1%,93% 8%,96% 6%,97% 14%,99% 11%,98% 24%,97% 37%,92% 45%,87% 49%,88% 53%,86% 58%,84% 69%,80% 75%,74% 82%,62% 89%,55% 91%,50% 96%,45% 91%,38% 89%,26% 82%,20% 75%,16% 69%,14% 58%,12% 53%,13% 49%,8% 45%,3% 37%,2% 24%,1% 11%,3% 14%,4% 6%,7% 8%,7% 1%,13% 4%,18% 10%,23% 16%,28% 13%,35% 11%,38% 5%,44% 7%);
+ -webkit-mask:radial-gradient(ellipse 30% 30% at 50% 53%,transparent 96%,black 100%);
+ mask:radial-gradient(ellipse 30% 30% at 50% 53%,transparent 96%,black 100%);border-radius:0;transform:none;
+}
+.bs-avatar:is(.bs-frame-burgundy,.bs-frame-glacier,.bs-frame-sandstone){position:relative;isolation:isolate;overflow:visible!important;--ring:#801438;--edge:#ffb19b;--axis:18deg}
+.bs-avatar.bs-frame-glacier{--ring:#285388;--edge:#8ce9ff;--axis:12deg}
+.bs-avatar.bs-frame-sandstone{--ring:#a5681e;--edge:#ffe7a1;--axis:9deg}
+.bs-avatar:is(.bs-frame-burgundy,.bs-frame-glacier,.bs-frame-sandstone)::after{content:"";position:absolute;inset:-12%;pointer-events:none;border-radius:50%;z-index:7;
+ background:radial-gradient(closest-side,transparent 77%,#fff9e8 78%,var(--edge) 80%,var(--ring) 82%,transparent 83% 94%,#fff 95%,var(--edge) 96%,#47131e 100%),repeating-conic-gradient(from -4deg,var(--ring),var(--edge) 3deg,var(--ring) var(--axis));
+ -webkit-mask:radial-gradient(closest-side,transparent 76%,#000 77%);mask:radial-gradient(closest-side,transparent 76%,#000 77%)}
+.bs-avatar:is(.bs-frame-burgundy,.bs-frame-glacier,.bs-frame-sandstone)::before{content:"";position:absolute;z-index:8;width:21%;height:21%;top:-17%;left:39.5%;transform:rotate(45deg);background:conic-gradient(var(--edge),var(--ring),#fff,var(--ring),var(--edge));outline:2px solid var(--edge);border-radius:12% 35%;pointer-events:none}
+.bs-avatar.bs-frame-glacier::before{border-radius:50%}
+.bs-avatar.bs-frame-sandstone::before{border-radius:0;transform:rotate(45deg) skew(14deg,14deg)}

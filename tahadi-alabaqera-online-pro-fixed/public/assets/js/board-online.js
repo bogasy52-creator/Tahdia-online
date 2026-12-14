@@ -50,6 +50,12 @@ export class BoardOnlineClient {
     this.character=character;
     code=normalizeRoomCode(code);if(!/^\d{6}$/.test(code))throw new Error('رمز الغرفة يجب أن يكون 6 أرقام');
     const res=await timedFetch(`/api/board/rooms/${code}/status`);const data=await res.json().catch(()=>({}));this.checkRequest(epoch);if(!res.ok||!data.ok)throw new Error(data.error||'الغرفة غير موجودة');if(data.game!==this.game)throw new Error('رمز الغرفة يخص لعبة أخرى');
+    try{
+      const key='mj-host:'+this.game+':'+code,record=JSON.parse(sessionStorage.getItem(key)||'null');
+      if(record?.key&&record.owner===window.BS_SOCIAL?.profile?.()?.username&&record.until>Date.now()){
+        this.hostCode=code;this.hostKey=record.key;sessionStorage.removeItem(key);
+      }
+    }catch{}
     return this.connect(code,name)
   }
   checkRequest(epoch){if(this.closedByUser||epoch!==this.requestEpoch)throw new Error('تم إلغاء طلب الغرفة السابق');}

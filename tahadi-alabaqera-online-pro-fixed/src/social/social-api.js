@@ -1,3 +1,4 @@
+import {sendGift} from './gifts.js';
 import {OWNER_USERNAME,isOwner} from './account-policy.js';
 import {PRESENCE_OBJECT} from '../presence/presence-registry.js';
 import { cleanChat, DM_MAX } from './chat-policy.js';
@@ -170,6 +171,18 @@ export async function handleSocialRequest(request, env, options = {}) {
     return json(result.data, result.response.status);
   }
 
+  if(url.pathname==='/api/social/gifts'){
+    const {response,auth}=await requireAuth(request,env);
+    if(response)return response;
+    if(request.method==='GET'){
+      const result=await call(auth.stub,'/gift/list',{secret:auth.secret});
+      return json(result.data,result.response.status);
+    }
+    if(request.method!=='POST')return json({ok:false,error:'method_not_allowed'},405);
+    const result=await sendGift(auth,request,name=>stubFor(env,name),call,name=>publicProfile(env,name));
+    return json(result.data,result.status);
+  }
+
   if (request.method === "GET" && url.pathname === "/api/social/me") {
     const { response, auth } = await requireAuth(request, env);
     if (response) return response;
@@ -252,6 +265,14 @@ export async function handleSocialRequest(request, env, options = {}) {
     return json({ ok: true });
   }
 
+  const rival=url.pathname.match(/^\/api\/social\/rivals\/([a-zA-Z0-9_]{3,20})$/);
+  if(request.method==='GET'&&rival){
+    const {response,auth}=await requireAuth(request,env);if(response)return response;
+    const other=await publicProfile(env,normalizeUsername(rival[1]));
+    if(!other||other.username===auth.username)return json({ok:false,error:'not_found'},404);
+    const result=await call(auth.stub,'/rival',{secret:auth.secret,peer:other.username,born:other.createdAt});
+    return json(result.data,result.response.status);
+  }
   const profileMatch = url.pathname.match(/^\/api\/social\/users\/([a-zA-Z0-9_]{3,20})$/);
   if (request.method === "GET" && profileMatch) {
     const profile = await publicProfile(env, profileMatch[1], true);

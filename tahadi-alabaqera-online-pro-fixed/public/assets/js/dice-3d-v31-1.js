@@ -15,6 +15,12 @@
   /* Skins: colours come from the shop item; finish decides metal, glass,
      gloss and the pip shape. */
   const SKINS={
+    'dice-burgundy':{body:'#600d2a',pip:'#ffe2cd',edge:'#ffab91',edgeTint:.85,round:.161,pipRound:1,pipSize:.092,metal:.72,rough:.34,coat:.23,glass:0,pattern:23},
+    'dice-glacier':{body:'#8caec4',pip:'#02182a',edge:'#e1faff',edgeTint:.82,round:.12,pipRound:.75,pipSize:.093,metal:.68,rough:.26,coat:.32,glass:0,pattern:24},
+    'dice-sandstone':{body:'#b07b47',pip:'#2a0e08',edge:'#ffe2ad',edgeTint:.9,round:.18,pipRound:1,pipSize:.09,metal:.77,rough:.21,coat:.38,glass:0,pattern:25},
+    'dice-sapphire':{body:'#02113a',pip:'#ffb34a',edge:'#ffa646',edgeTint:1,round:.148,pipRound:1,pipSize:.092,metal:.35,rough:.16,coat:.52,glass:.04,pattern:20},
+    'dice-malachite':{body:'#033733',pip:'#fff7de',edge:'#c3fff7',edgeTint:.92,round:.173,pipRound:1,pipSize:.092,metal:.28,rough:.20,coat:.9,glass:.04,pattern:21},
+    'dice-pomegranate':{body:'#660829',pip:'#ffedc4',edge:'#ffb7a1',edgeTint:.94,round:.122,pipRound:.72,pipSize:.092,metal:.34,rough:.22,coat:.75,glass:.04,pattern:22},
     'dice-pearl':{body:'#218a98',pip:'#fffbe9',edge:'#8cf4df',edgeTint:.75,round:.18,pipRound:1,pipSize:.09,metal:.24,rough:.16,coat:1.3,glass:.16,pattern:18},
     'dice-dune':{body:'#8f391d',pip:'#fff5d0',edge:'#ffca73',edgeTint:.82,round:.09,pipRound:.4,pipSize:.092,metal:.46,rough:.29,coat:1.1,glass:0,pattern:19},
     'dice-eclipse':{"body": "#111c2c", "pip": "#f4dab0", "edge": "#d8b178", "edgeTint": 0.8, "round": 0.1, "pipRound": 0.35, "pipSize": 0.088, "metal": 0.85, "rough": 0.18, "coat": 1.2, "glass": 0, "pattern": 5},
@@ -78,7 +84,7 @@ float die(vec3 p){
   float d=sdRBox(p,uShape.x);
   vec2 q;float fd;float n=faceInfo(p,q,fd);
   float pd=pips(n,q);
-  float depth=.05;
+  float depth=.026;
   float hole=max(pd,-(fd-.5+depth));
   hole=max(hole,fd-.6);
   return smax(d,-hole,.012);}
@@ -138,9 +144,60 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
   if(uPattern==2.){float neb=noise(o*5.+3.)*.6+noise(o*11.)*.4;albedo=mix(albedo,vec3(.26,.1,.42),smoothstep(.45,.85,neb));albedo+=vec3(.9)*step(.985,hash(floor(o*70.)));}
   if(uPattern==3.){float vein=abs(noise(o*6.)-.5);albedo+=vec3(.08,.07,.06)*smoothstep(.06,.0,vein);}
   if(uPattern==4.){float sh=pow(1.-max(dot(n,vv),0.),2.);albedo=mix(albedo,albedo*vec3(.85,1.05,1.25),sh);}
-  albedo=mix(albedo,uEdge,edge*uEdgeTint);
-  if(inPip){albedo=uPip;metal=uEdgeTint>.85&&uPattern==3.?1.:metal*.5;rough=.35;glass=0.;coat=.4;}
-  else if(uEdgeTint>.8&&edge>.5){metal=1.;rough=.25;}
+  // Facets use the local face axes so that the material follows every turn.
+  vec2 aq=abs(q);
+  float sd=pips(face,q),spark=dot(vv,n);
+  float facets=abs(fract(q.x*3.+q.y*1.7)-.5)+abs(fract(q.y*3.2-q.x*1.3)-.5);
+  float cut=smoothstep(.58,.66,facets);
+  if(uPattern==20.||uPattern==22.){
+    float illumination=pow(.5+.5*sin(8.*spark+dot(q,vec2(5.,-7.))+facets*3.),3.);
+    vec3 glow=uPattern==20.?vec3(.002,.071,.47):vec3(.56,.013,.063);
+    albedo=uBody*(.35+.75*noise(o*6.))+glow*(.035+illumination*(.22+cut*.63)+edge*.29);
+  }
+  if(uPattern==21.){
+    float bands=sin(length(q+vec2(.22,.32))*41.+noise(o*5.)*6.);
+    albedo=mix(uBody,vec3(.025,.46,.27),.24+.21*bands+.36*smoothstep(.9,1.,bands));
+  }
+  float border=max(aq.x,aq.y);
+  float bevel=smoothstep(.427,.47,border);
+  float corner=length(max(aq-vec2(.21),vec2(0.)));
+  float inset=abs(corner-.195);
+  float fillet=1.-smoothstep(.004,.011,inset);
+  float rim=1.-smoothstep(.005,.015,abs(sd-.01));
+  float fine=1.-smoothstep(.002,.011,abs(border-.452));
+  float detail=0.;
+  if(uPattern>=20.){
+    vec2 delta=aq-vec2(.42);
+    float ornament=1.-smoothstep(.003,.011,abs(length(delta)-.081));
+    detail=max(fine*.9,max(fillet,ornament*step(.315,min(aq.x,aq.y))));
+  }else{
+    albedo=mix(albedo,uEdge,edge*uEdgeTint*.64);
+    detail=fillet*.46*uEdgeTint;
+  }
+  // Anodised satin, fine horizontal machining and a polished chamfer.
+  if(uPattern>=23.){
+    float brush=.5+.5*sin(q.y*310.+sin(q.x*32.)*.18+noise(o*30.)*4.);
+    float band=dot(q,vec2(.85,.42))+dot(vv*uRot,vec3(.68,.33,.35));
+    float sheen=pow(max(0.,1.-abs(band-.42)),5.);
+    albedo=uBody*(.8+.075*brush+.57*sheen);
+    rough+=.026*(brush-.5);
+    detail=smoothstep(.412,.462,border);
+    if(uPattern==24.)detail=max(detail,.63*fillet);
+    if(uPattern==25.)detail=max(detail,.35*(1.-smoothstep(.001,.005,abs(corner-.17))));
+  }
+  // The metal inlay is separate from the stone. Concentric cutting marks catch moving light.
+  vec2 pipLocal=q-clamp(floor(q*4.+.5),-1.,1.)*.25;
+  float radial=atan(pipLocal.y+.00001,pipLocal.x);
+  float glint=pow(abs(cos(radial+dot(vv*uRot,vec3(3.,2.,1.))+.4)),5.);
+  float fleck=.5+.5*cos(length(pipLocal)*340.);
+  float polished=.52+.86*glint+.10*fleck;
+  if(inPip){albedo=uPip*polished;metal=.56;rough=.23;glass=0.;coat=.09;}
+  else if(detail>.08||rim>.05){
+    float mask=max(detail,rim*.92);
+    vec3 trim=uPattern>=20.?uEdge:mix(uEdge,uPip,.58);
+    albedo=mix(albedo,trim*(.64+.65*abs(sin((q.x+q.y)*16.+spark*6.))),mask);
+    metal=mix(metal,.78,mask);rough=.23;glass*=1.-mask;coat*=.55;
+  }else if(uPattern>=20.)albedo+=uBody*.55*bevel;
   float ao=1.;{float h1=map(p+n*.03),h2=map(p+n*.08);ao=clamp(1.-1.6*((.03-h1)+(.08-h2)*.5),.25,1.);}
   vec3 f0=mix(vec3(.04),albedo,metal),dif=albedo*(1.-metal);
   vec3 c=vec3(0.);
@@ -160,6 +217,33 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
     c=mix(c,g,glass);
   }
   if(coat>0.){float fc=.04+.96*pow(1.-nv,5.);c+=env(r)*fc*coat*ao*.7;vec3 h=normalize(KEY+vv);c+=vec3(1.)*pow(max(dot(n,h),0.),200.)*1.4*coat;}
+  if(inPip)c=mix(c,uPip*polished,.55);
+  if(uPattern==20.){
+    if(inPip){
+      float lightCut=.13+1.25*glint+.22*fleck;
+      c=mix(vec3(.16,.044,.006),vec3(1.,.52,.107),lightCut)+vec3(.52,.54,.35)*pow(glint,4.);
+    }else if(detail<.15&&rim<.15){
+      c*=vec3(.39,.48,.67);
+      c+=vec3(.002,.08,.38)*smoothstep(.34,.50,border)*pow(abs(sin(q.x*7.+q.y*4.+dot(vv,on))),5.);
+    }
+  }
+  if(!inPip&&detail>.05)c=mix(c,uEdge*(.35+1.15*abs(cos(14.*q.y+q.x*9.+spark*3.))),detail*.72);
+  if(uPattern>=23.){
+    float band=dot(q,vec2(.85,.42))+dot(vv*uRot,vec3(.68,.33,.35));
+    float hair=.5+.5*sin(q.y*300.+noise(o*18.)*4.);
+    float satin=pow(max(0.,1.-abs(band-.42)),4.);
+    float rail=smoothstep(.408,.439,border);
+    if(!inPip&&uPattern==23.){
+      vec3 lacquer=vec3(.16,.0065,.025)*(.33+.75*max(0.,n.y)+.075*hair)+vec3(.135,.021,.036)*satin;
+      c=mix(lacquer,c,.18+.67*rail);
+      c+=vec3(.48,.15,.10)*(1.-smoothstep(.002,.011,abs(border-.416)));
+    }
+    if(!inPip&&uPattern==24.)c=mix(c,c*vec3(.66,.84,1.1),.65);
+    if(!inPip&&uPattern==25.)c=mix(c,uBody*(.6+.6*abs(cos(length(q)*42.+spark))),.25);
+    if(rim>.01&&!inPip)c=mix(c,uEdge*(.38+glint*.68),rim*.95);
+    if(inPip)c=mix(c,uPip*(.56+glint*.86),.76);
+  }
+  if(!inPip && uPattern>=20.&&uPattern<23.)c+=vec3(.2,.52,1.)*.14*pow(1.-nv,3.);
   return c*ao;}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -253,9 +337,9 @@ void main(){
     gl.uniform3f(loc.uPos,state.x||0,.5+(state.h||0),state.z||0);
     gl.uniform3fv(loc.uBody,lin(s.body));gl.uniform3fv(loc.uPip,lin(s.pip));gl.uniform3fv(loc.uEdge,lin(s.edge||s.body));
     gl.uniform4f(loc.uMat,s.metal,s.rough,s.glass,s.coat);
-    gl.uniform4f(loc.uShape,s.round,s.pipRound,s.pipSize,0);
+    gl.uniform4f(loc.uShape,s.round,Math.max(.65,s.pipRound),s.pipSize,0);
     gl.uniform1f(loc.uPattern,s.pattern||0);gl.uniform1f(loc.uEdgeTint,s.edgeTint||0);gl.uniform1f(loc.uShadow,view.shadow);
-    gl.uniform1f(loc.uFov,.52);gl.uniform1f(loc.uDist,view.dist);gl.uniform1f(loc.uElev,.95);gl.uniform1f(loc.uSmall,0);
+    gl.uniform1f(loc.uFov,.52);gl.uniform1f(loc.uDist,view.dist);gl.uniform1f(loc.uElev,view.el.closest?.('.sx-art.is-live') ? .78 : .98);gl.uniform1f(loc.uSmall,0);
     gl.drawArrays(gl.TRIANGLES,0,3);
     const c=view.ctx;c.clearRect(0,0,w,h);c.drawImage(canvas,0,canvas.height-h,w,h,0,0,w,h);
     return true;
@@ -265,9 +349,9 @@ void main(){
     if(!supported())return null;
     const cv=doc.createElement('canvas');cv.className='die3d-canvas';cv.setAttribute('aria-hidden','true');
     const ctx=cv.getContext('2d');if(!ctx)return null;
-    const view={el,canvas:cv,ctx,skin:skinFor(el),shadow,dist:4.1,state:{q:faceUp(Number(el.dataset.value)||1,.42),h:0,x:0,z:0},value:Number(el.dataset.value)||1,yaw:.42,raf:0,disposed:false};
+    const view={el,canvas:cv,ctx,skin:skinFor(el),shadow,dist:4.0,state:{q:faceUp(Number(el.dataset.value)||1,.69),h:0,x:0,z:0},value:Number(el.dataset.value)||1,yaw:.69,raf:0,disposed:false};
     el.appendChild(cv);el.classList.add('die3d');
-    const size=()=>{const r=el.getBoundingClientRect(),dpr=Math.min(root.devicePixelRatio||1,2.25),css=Math.max(24,r.width||64)*1.6;const px=Math.round(css*dpr);if(cv.width!==px){cv.width=cv.height=px;}};
+    const size=()=>{const r=el.getBoundingClientRect(),dpr=Math.min(Math.max(root.devicePixelRatio||1,1.55),2.25),css=Math.max(24,r.width||64)*1.6;const px=Math.round(css*dpr);if(cv.width!==px){cv.width=cv.height=px;}};
     view.render=()=>{if(view.disposed)return;size();draw(view,view.state);};
     view.set=value=>{if(!NORMAL[value])return;view.value=value;view.skin=skinFor(el);view.state={q:faceUp(value,view.yaw),h:0,x:0,z:0};view.render();};
     view.roll=(value,duration=760)=>new Promise(resolve=>{
@@ -277,15 +361,19 @@ void main(){
       const finish=()=>{cancelAnimationFrame(view.raf);view.raf=0;view.finish=null;resolve();};
       view.finish=finish;view.skin=skinFor(el);
       if(reduced()||duration<=0){view.set(value);finish();return;}
-      const start=view.state.q,yaw=(Math.random()-.5)*1.1+.42,target=faceUp(value,yaw);view.yaw=yaw;
-      const ang=Math.random()*Math.PI*2,axis=[Math.cos(ang),Math.random()*.35-.17,Math.sin(ang)],turns=Math.PI*2*(1.6+Math.random()*.8);
+      const start=view.state.q,yaw=(Math.random()-.5)*.44+.67,target=faceUp(value,yaw);view.yaw=yaw;
+      const ang=Math.random()*Math.PI*2,axis=[Math.cos(ang),Math.random()*.35-.17,Math.sin(ang)],turns=Math.PI*2*(1.03+Math.random()*.34);
       const dx=(Math.random()-.5)*.7,dz=(Math.random()-.5)*.5,t0=performance.now();
-      const hop=t=>t<.36?Math.sin(t/.36*Math.PI)*.95:t<.6?Math.sin((t-.36)/.24*Math.PI)*.32:t<.76?Math.sin((t-.6)/.16*Math.PI)*.1:0;
+      const arc=x=>4*x*(1-x);
+      const weight=view.skin.metal>.5?.76:1;
+      const hop=t=>weight*(t<.36?arc(t/.36)*.43:t<.61?arc((t-.36)/.25)*.145:t<.78?arc((t-.61)/.17)*.046:0);
       const frame=now=>{
         if(view.disposed){finish();return;}
         const t=Math.max(0,Math.min(1,(now-t0)/duration)),k=Math.pow(1-t,2.3);
-        const path=qmul(target,quat(axis,turns*k)),blend=Math.min(1,t/.12);
-        view.state={q:qslerp(start,path,blend*blend*(3-2*blend)),h:hop(t),x:dx*k,z:dz*k};
+        const settle=Math.min(1,t/.79),blend=settle*settle*(3-2*settle);
+        const spin=turns*Math.min(1,(1-k)*1.025), wobble=t<.72?0:.105*Math.sin((t-.72)*28.)*(1-t)/.28;
+        const path=qmul(qslerp(start,target,blend),quat(axis,spin+(Math.PI*2-turns)*blend+wobble));
+        view.state={q:path,h:hop(t),x:dx*4*t*k,z:dz*4*t*k};
         view.render();
         if(t<1)view.raf=requestAnimationFrame(frame);else{view.state={q:target,h:0,x:0,z:0};view.render();finish();}
       };

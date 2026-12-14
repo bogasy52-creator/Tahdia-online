@@ -288,13 +288,19 @@ function rerollAvailable() {
   if (rerollSent === rerollKey()) return false;
   return practice?.active ? practice.canReroll() : !room?.local && Boolean(window.BS_SOCIAL?.isLoggedIn?.());
 }
+let reviewRoll='',reviewUntil=0,reviewTimeout,reviewBalance=0;
+function reviewingRoll(){return reviewRoll===rerollKey()&&Date.now()<reviewUntil&&reviewBalance===gems();}
+function resetReview(){clearTimeout(reviewTimeout);reviewRoll='';reviewUntil=0;rerollBtn.classList.remove('is-review');}
 function paintReroll() {
   const show = rerollAvailable();
   rerollBtn.hidden = !show;
-  if (!show) { rerollBtn.classList.remove('is-offer'); return; }
+  if (!show) { resetReview();rerollBtn.classList.remove('is-offer'); return; }
   const have = gems(); rerollBtn.querySelector('.lr-have').textContent = have.toLocaleString('en-US');
   rerollBtn.classList.toggle('is-empty', have < 1);
-  rerollBtn.setAttribute('aria-label', `أعد رمية النرد بجوهرة واحدة — عندك ${have} جوهرة`);
+  const armed=reviewingRoll();
+  rerollBtn.classList.toggle('is-review',armed);
+  rerollBtn.querySelector('.lr-text').textContent=armed?'تأكيد · يبقى '+(have-1):'أعد الرمية';
+  rerollBtn.setAttribute('aria-label', armed?'تأكيد خصم جوهرة واحدة، يبقى '+(have-1):`أعد رمية النرد بجوهرة واحدة — عندك ${have} جوهرة`);
 }
 async function reroll() {
   if (!rerollAvailable()) return;
@@ -315,7 +321,14 @@ async function reroll() {
     window.BS_PLATFORM?.toast(error?.message === 'insufficient_gems' ? 'ما عندك جواهر 💎' : 'ما قدرنا نعيد الرمية، جرّب مرة ثانية');
   }
 }
-rerollBtn.addEventListener('click', reroll);
+rerollBtn.addEventListener('click', () => {
+  if(!rerollAvailable())return;
+  if(gems()<1||reviewingRoll()){resetReview();return reroll();}
+  resetReview();reviewRoll=rerollKey();reviewBalance=gems();reviewUntil=Date.now()+2600;
+  paintReroll();
+  reviewTimeout=setTimeout(()=>{resetReview();paintReroll();},2600);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){resetReview();paintReroll();}});
 for (const corner of CORNERS) $('#die-' + corner)?.addEventListener('click', () => { const seat = Number(document.querySelector(`.ludo-plate[data-corner="${corner}"]`)?.dataset.seat); if (seat === state?.turn) roll(); });
 function moveToken(token, value = null) {
   if (busy || currentRoll === null || !canAct()) return;

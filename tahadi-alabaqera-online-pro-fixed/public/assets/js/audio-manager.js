@@ -17,6 +17,7 @@
   // 33.9.3: a richer effects kit for every game (turns, start, win, coins, taps).
   for(const name of ['tap','open','yourTurn','count','go','victory','defeat','coin','combo','whoosh','hit','send','levelUp'])samples[name]='assets/sounds/fx-v33-9-3/'+name+'.wav';
   samples.win=samples.victory;
+  for(const id of ['regent','soar','diwan','steed','rose','iris','swan','lulu'])samples['entry-'+id]='assets/sounds/court-v2/entry-'+id+'.wav';
   // 33.9.7: a softer «your turn»
   samples.yourTurn='assets/sounds/fx-v33-9-3/yourTurn-soft.wav';
   // 33.9.8: a marble knocked off the board
@@ -25,7 +26,7 @@
   const signatureIds=new Set(["eclipse", "tide", "sakura", "forge", "astral", "arabesque", "wind", "fire", "water", "thunder", "earth", "shadow", "light"]);
   for(const id of signatureIds)samples['luxe-'+id]='assets/sounds/luxe-v33-11-4/'+id+'-reveal.wav';
   const signatureAudio={};
-  const studioDice=new Set(['ivory','midnight','copper','aurora','gold','nebula','ruby','porcelain','crystal','obsidian','studio','smoke','oxblood','milled','pearl','dune']);
+  const studioDice=new Set(['burgundy','glacier','sandstone','sapphire','malachite','pomegranate','ivory','midnight','copper','aurora','gold','nebula','ruby','porcelain','crystal','obsidian','studio','smoke','oxblood','milled','pearl','dune']);
   function signatureDie(name,skin){
     const id=String(skin||'').replace(/^dice-/,'');
     const folder=signatureIds.has(id)?'luxe-v33-11-4':studioDice.has(id)?'studio-dice':null;
@@ -65,7 +66,10 @@
   function web(buffer,volume,opts={}){
     if(!buffer||!graph()||ctx.state!=='running')return false;
     try{while(voices.size>=16){const first=voices.values().next().value;first.stop();voices.delete(first);}
-      const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buffer;if(n.playbackRate)n.playbackRate.value=Math.min(1.25,Math.max(.8,Number(opts.rate)||1));g.gain.value=volume;n.connect(g).connect(bus.fx);voices.add(n);n.onended=()=>{voices.delete(n);try{n.disconnect();g.disconnect();}catch{}};n.start();return true;
+      const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buffer;if(n.playbackRate)n.playbackRate.value=Math.min(1.25,Math.max(.8,Number(opts.rate)||1));g.gain.value=volume;n.connect(g).connect(bus.fx);voices.add(n);
+      const stop=()=>{try{n.stop();}catch{}};
+      opts.signal?.addEventListener?.('abort',stop,{once:true});
+      n.onended=()=>{opts.signal?.removeEventListener?.('abort',stop);voices.delete(n);try{n.disconnect();g.disconnect();}catch{}};n.start();return true;
     }catch{return false;}
   }
   async function unlock(){const c=ensure();try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}if(c&&c.state!=='running'&&c.state!=='closed'){try{await c.resume()}catch{}}unlocked=c?.state==='running';return unlocked;}
@@ -74,7 +78,7 @@
     const c=ensure();if(c?.decodeAudioData&&typeof fetch==='function'){
       const resumed=unlock();load(a.src).then(async buffer=>{await resumed;if(!valid()||Date.now()-started>900)return;if(web(buffer,Math.min(1.6,volume*settings.volume*1.45),opts))return;fallback();});
     }else fallback();
-    function fallback(){if(!valid())return;try{a.pause();a.currentTime=0;a.volume=Math.min(1,Math.max(0,volume*settings.volume));a.play().catch(()=>{});}catch{}}
+    function fallback(){if(!valid())return;try{a.pause();a.currentTime=0;a.volume=Math.min(1,Math.max(0,volume*settings.volume));a.play().catch(()=>{});opts.signal?.addEventListener?.('abort',()=>a.pause(),{once:true});}catch{}}
   }
   function tone(freq=440,duration=.055,gain=.045,type='sine',delay=0,endFreq=null){if(settings.muted)return;const c=ensure();if(!c)return;const t=c.currentTime+delay;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(endFreq&&o.frequency.exponentialRampToValueAtTime)o.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*settings.volume),t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g).connect(c.destination);o.start(t);o.stop(t+duration+.02)}
   function contentActive(){return [...contentPlayers].some(a=>!a.paused&&!a.ended);}

@@ -225,3 +225,88 @@
  #mpSheet .mp-sheet-card:has(.mp-district) .mp-own{margin-block:7px}
  #mpSheet .mp-sheet-card:has(.mp-district) .mp-district{margin-top:6px}
 }
+
+/* First-landing probabilities in the existing portfolio sheet. */
+.mo-tabs,.mo-stats,.mo-bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.mo-tabs{background:#110c2c99;padding:4px;border-radius:15px;margin:8px 0 12px}
+.mo-tabs button,#mpMarketPanel button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:11px;background:none;color:#ded5ff;padding:8px 2px}
+.mo-tabs button[aria-pressed=true]{background:#ffda73;color:#2d1845}
+#mpMarketPanel h3{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 0 8px;font-size:15px}
+#mpMarketPanel small,#mpMarketPanel p{font-size:12px;color:#d1c5f6;font-weight:500;margin:4px 0}
+.mo-stats span{display:grid;text-align:center;padding:7px 0;border-radius:13px;font-size:12px;font-weight:700;color:#d3beff;background:#9a7aff25}
+.mo-stats span:first-child{color:#84f6ca;background:#31edb21c}
+.mo-stats span:nth-child(2){color:#ffacbe;background:#ff507925}
+.mo-stats b{font-size:21px;direction:ltr}
+#mpMarketPanel .mo-bars{gap:1px;margin:8px 0}
+#mpMarketPanel .mo-bars button{display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:13px;padding:6px 0;min-height:88px;min-width:0}
+.mo-bars button:before{content:'';display:block;background:#be9aff;width:58%;height:var(--height);border-radius:5px 5px 2px 2px;margin-bottom:4px}
+.mo-bars .mo-sale:before{background:#67ebbf}
+.mo-bars .mo-rent:before{background:#ff91aa}
+#mpMarketPanel .mo-bars button[aria-pressed=true]{color:#ffdc81;box-shadow:inset 0 0 0 1px #ffdc81;background:#ffda641e}
+#moDetail button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:10px;background:#ffffff10;font-size:14px;color:white}
+#moDetail strong{color:#ffdc81;white-space:nowrap;direction:ltr}
+#mpMarketPanel ol{margin:0;padding:0}
+#mpMarketPanel li{display:grid;grid-template-columns:1fr 70px 64px;align-items:center;position:relative;padding:7px 0;font-size:14px}
+#mpMarketPanel li:after{content:'';position:absolute;inset:auto 0 0 auto;width:var(--share);height:3px;background:var(--player);border-radius:4px}
+#mpMarketPanel li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpMarketPanel li span{color:#d1c5f6;font-size:12px}
+#mpMarketPanel li strong{text-align:end}
+@media(max-height:700px){#mpSheet .mp-sheet-card:has(#mpMarketPanel){max-height:94dvh}}
+
+/* Riyadh at sundown. The art stays behind the board's live pieces and hit areas. */
+:is(html,#mpx) body.mp-page.mp-playing:has(#mpBoard),body.mp-page #mpGame{background:radial-gradient(ellipse at 50% 36%,#163e54,#071d31 53%,#041122 88%)!important}
+body.mp-page #mpBoard{padding:4px!important;background:linear-gradient(145deg,#fae9ac,#96682b 28%,#f2d08d 54%,#986430 76%,#fff0bc)!important;border-radius:17px!important;box-shadow:0 7px 0 #584024,0 12px 28px #000a,0 0 0 2px #654828!important}
+body.mp-page #mpBoard::before{background:#04132e url(/assets/royal/four-scenes.webp) 0 0/200% 200% no-repeat!important;box-shadow:inset 0 0 0 2px #d4aa69,inset 0 -7px 28px #01081aae!important}
+body.mp-page #mpBoard .mp-center{background:linear-gradient(transparent 36%,#03163526 50%,#020d256e 82%,#020b1fc9)!important;position:relative;isolation:isolate}
+body.mp-page #mpBoard .mp-center::before{content:"";position:absolute;inset:5% 8% 48%;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at 14% 38%,#fffddd 0 .6%,transparent 1.8%),radial-gradient(circle at 54% 12%,#fff4b7 0 .65%,transparent 2%),radial-gradient(circle at 68% 49%,#ffdc69 0 .7%,transparent 2%),radial-gradient(circle at 80% 54%,#fff .7%,transparent 1.8%),radial-gradient(circle at 28% 73%,#fff3d5 .8%,transparent 2%);
+ filter:drop-shadow(0 0 3px #ffd894);opacity:.85}
+body.mp-page #mpBoard .mp-center::after{content:"";position:absolute;inset:48% 3% 35%;background:repeating-linear-gradient(174deg,transparent 0 4px,#f3c79055 4px 5px,transparent 5px 8px);mask-image:radial-gradient(ellipse,#000,transparent 67%);pointer-events:none;z-index:-1}
+body.mp-page #mpBoard .mp-cell:not(.corner){border-radius:3px!important;box-shadow:inset 0 0 0 .75px #84715370,inset 0 2px #ffffffe5!important}
+body.mp-page #mpBoard .mp-cell.t-property{background:linear-gradient(150deg,#fffdf2,#f4e9cb)!important}
+body.mp-page #mpBoard .mp-cell .band{border-radius:2px;min-height:5px}
+body.mp-page #mpBoard .mp-cell .mp-in>b{color:#1e3243;font-weight:900}
+body.mp-page #mpBoard .mp-cell .mp-in>small{color:#795018}
+body.mp-page #mpBoard .mp-deck{width:clamp(35px,11vw,74px);align-self:end;margin:0 0 4%;opacity:.97}
+body.mp-page #mpBoard .mp-deck.chance{justify-self:start;rotate:-6deg}
+body.mp-page #mpBoard .mp-deck.chest{justify-self:end;rotate:6deg}
+body.mp-page #mpBoard .mp-deck b{border-color:#ffdf98;box-shadow:0 2px #c19a55,0 4px #573416,0 7px 10px #0006!important}
+body.mp-page #mpBoard .mp-deck.chest b{background:linear-gradient(135deg,#2c9d98,#063d53)!important}
+body.mp-page #mpBoard .mp-deck.chance b{background:linear-gradient(135deg,#f5a849,#a6401e)!important}
+body.mp-page #mpBoard .mp-logo b{color:#ffe4a5;text-shadow:0 2px 4px #030824}
+body.mp-page #mpBoard .mp-ticker{color:#eef8ff;font-weight:700}
+body.mp-page #mpGame .mp-dock{background:linear-gradient(120deg,#142e44,#09192c)!important;border:1px solid #b797646b!important;box-shadow:0 5px 18px #0004}
+body.mp-page #mpGame .mp-player{border-radius:14px}
+@media(prefers-reduced-motion:no-preference){
+ body.mp-page #mpBoard .mp-center::before{animation:cityLights 2.7s ease-in-out infinite alternate}
+ body.mp-page #mpBoard .mp-center::after{animation:cityWater 6s linear infinite alternate}
+ @keyframes cityLights{from{opacity:.13}to{opacity:1}}
+ @keyframes cityWater{from{background-position:0 0;opacity:.4}to{background-position:14px 8px;opacity:.9}}
+}
+body.mp-page.mp-playing #mpPlayers .mp-chip{
+ background:linear-gradient(155deg,color-mix(in srgb,var(--c) 18%,#0a233c),#071829)!important;
+ border:1px solid color-mix(in srgb,var(--c) 48%,#24364c)!important;
+ box-shadow:inset 0 1px #ffffff17,0 3px 6px #01041255!important;border-radius:14px
+}
+body.mp-page.mp-playing #mpPlayers .mp-chip.on{border-color:var(--c)!important;box-shadow:0 0 0 2px var(--c),0 5px 18px color-mix(in srgb,var(--c) 34%,transparent)!important}
+body.mp-page.mp-playing #mpPlayers .mp-chip .cash{color:#aff6d2!important;background:#021422ad!important;font-weight:900}
+body.mp-page.mp-playing #mpPlayers .mp-chip .face{width:34px!important;height:34px!important}
+body.mp-page.mp-playing #mpPlayers .mp-chip .face .lv{background:#f5d390;color:#442209}
+body.mp-page.mp-playing .ng-top button.ng-icon,body.mp-page.mp-playing #mpGame button.mp-btn.ghost{background:linear-gradient(#17364b,#0c2236)!important;border:1px solid #7899ad75!important;color:#fff2d7!important;box-shadow:inset 0 1px #ffffff12!important}
+body.mp-page.mp-playing #mpGame .mp-streak,body.mp-page.mp-playing #mpGame .mp-clockbox{background:linear-gradient(#17354a,#0d243b)!important;border-color:#638ca370!important}
+body.mp-page.mp-playing #mpBanner.turn{background:linear-gradient(#0c5055,#073236);border-radius:30px;font-size:17px;padding:8px 18px;color:#fff1cc;box-shadow:0 0 0 1px #ffd890,0 5px 12px #0006;pointer-events:none}
+#mpGame #mpBoard .mp-cell.owned:not(.mortgaged) .mp-in{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--owner) 22%,transparent))}
+#mpGame #mpBoard .mp-cell.here{outline:2px solid #ffe48c;outline-offset:-2px}
+#mpGame #mpBoard .mp-cell:not(.corner).t-property .mp-in>b{font-size:clamp(8px,2.26vw,14px);line-height:1.16}
+#mpGame #mpBoard .mp-cell .mp-in>small{font-size:clamp(7px,2.12vw,13px);font-weight:800}
+#mpGame #mpBoard .mp-cell.t-property .mp-in .band{height:14%!important}
+#mpGame #mpBoard .mp-cell.monopoly .own{box-shadow:0 0 6px var(--owner),0 0 0 1px white}
+#mpGame #mpBoard .mp-cell .mp-in .band .houses{filter:drop-shadow(0 1px 1px #0006)}
+body.mp-page #mpGame #mpTray:not(.rolling)::before{box-shadow:0 0 0 1px #f2c36eaa,0 0 0 4px #f2c15a19,inset 0 0 18px #ffc04a3d;background:radial-gradient(ellipse,#09244df2,#031a32bc 80%)}
+body.mp-page #mpGame #mpTray:not(.rolling)::after{opacity:.48}
+@media(prefers-reduced-motion:no-preference){
+ #mpGame #mpBoard .mp-cell.owned .own{animation:mpFlagRise .48s cubic-bezier(.2,.8,.28,1.22)}
+ #mpGame #mpBoard .mp-cell.monopoly .band{animation:mpBlockLift .8s ease-out}
+ @keyframes mpFlagRise{from{scale:.5;opacity:0}to{scale:1;opacity:1}}
+ @keyframes mpBlockLift{from{filter:brightness(2)}to{filter:brightness(1)}}
+}

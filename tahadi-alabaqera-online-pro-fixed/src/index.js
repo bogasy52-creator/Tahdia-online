@@ -25,6 +25,7 @@ import { CATEGORIES } from "./questions.js";
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from "./games/snakes-server.js";
 import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from "../public/assets/js/engines/ludo-engine.js";
 import { createJackarooGame, getJackarooActions, playJackarooAction } from "../public/assets/js/engines/jackaroo-engine.js";
+import {rivals,duelResult,canRevenge} from './rooms/rivals.js';
 import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, botTurnMs, startTable, resetTable, playerMove, timeoutMove, actingSeat, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
 import { publicJewelsRace, finishJewelsRace } from '../public/assets/js/engines/jewels-race-engine.js';
 import { BALOOT_LOBBY_MS, freeBalootSeat, startBalootRoom, applyBalootMove, balootAlarm, balootPlayers, balootRoomView, balootWinFor } from "./games/baloot-server.js";
@@ -934,10 +935,10 @@ export default {
         const id = env.BOARD_ROOMS.idFromName(code);
         const stub = env.BOARD_ROOMS.get(id);
         if (suffix === "/ws") {
-          const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');headers.delete('x-bs-characters');headers.delete('x-bs-character');headers.delete('x-bs-reactions');headers.delete('x-bs-dice');headers.delete('x-bs-pawn');headers.delete('x-bs-frame');
+          const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');headers.delete('x-bs-characters');headers.delete('x-bs-character');headers.delete('x-bs-reactions');headers.delete('x-bs-entry');headers.delete('x-bs-born');headers.delete('x-bs-dice');headers.delete('x-bs-pawn');headers.delete('x-bs-frame');
           const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);
           let named=null;
-          if(st){const check=new Request(request.url,{headers:{authorization:'Bearer '+st}});const auth=await authenticate(check,env);if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));named=new URL(request.url);named.searchParams.set('name',accountRoomName(auth));const result=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});if(result.ok){const data=await result.json(),owned=(data.career?.owned||[]).filter(id=>id.startsWith('character-')).map(id=>id.slice(10));headers.set('x-bs-characters',JSON.stringify(owned));headers.set('x-bs-character',(data.career?.equipped?.character||'character-fox').slice(10));headers.set('x-bs-reactions',JSON.stringify((data.career?.owned||[]).filter(id=>PAID_REACTIONS.has(id))));headers.set('x-bs-dice',String(data.career?.equipped?.dice||''));headers.set('x-bs-pawn',String(data.career?.equipped?.pawn||''));headers.set('x-bs-frame',String(data.career?.equipped?.frame||''));}}}
+          if(st){const check=new Request(request.url,{headers:{authorization:'Bearer '+st}});const auth=await authenticate(check,env);if(auth){headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));named=new URL(request.url);named.searchParams.set('name',accountRoomName(auth));const result=await auth.stub.fetch('https://social.internal/career/get',{method:'POST',body:JSON.stringify({secret:auth.secret})});if(result.ok){const data=await result.json(),owned=(data.career?.owned||[]).filter(id=>id.startsWith('character-')).map(id=>id.slice(10));headers.set('x-bs-characters',JSON.stringify(owned));headers.set('x-bs-character',(data.career?.equipped?.character||'character-fox').slice(10));headers.set('x-bs-reactions',JSON.stringify((data.career?.owned||[]).filter(id=>PAID_REACTIONS.has(id))));headers.set('x-bs-entry',String(data.career?.equipped?.entry||''));headers.set('x-bs-born',String(auth.profile.createdAt));headers.set('x-bs-dice',String(data.career?.equipped?.dice||''));headers.set('x-bs-pawn',String(data.career?.equipped?.pawn||''));headers.set('x-bs-frame',String(data.career?.equipped?.frame||''));}}}
           return await stub.fetch(named?new Request(named,{method:request.method,headers}):new Request(request,{headers}));
         }
         return await stub.fetch("https://board.internal/status");
@@ -1924,7 +1925,8 @@ export class BoardRoom extends DurableObject {
       const endedAt=this.room.startedAt;
       const rewards=this.room.order.map((id,index)=>{const player=this.room.players[id];return {username:player.username,id:'board:'+this.room.code+':'+endedAt+':'+player.id,game:this.room.game,...(isJewelsRaceTable(this.room)&&this.room.state.winner===-1?{draw:true}:{}),win:this.room.game==='baloot'?balootWinFor(this.room,player):this.room.game==='jackaroo'?this.room.state.winnerTeam===index%2:this.room.game==='pegs'&&this.room.state.teams?this.room.state.winnerTeam>=0&&index%(this.room.state.players.length/2)===this.room.state.winnerTeam:this.room.state.winner===index&&!(this.room.game==='pegs'&&this.room.state.ties?.length>1)}});
       try{
-        for(const reward of rewards){
+        for(const [seat,reward] of rewards.entries()){
+          const duel=duelResult(this.room,seat);if(duel)reward.duel=duel;
           if(!reward.username)continue;
           const stub=getSocialStub(this.env,reward.username);if(!stub)throw new Error('career_binding_missing');
           const result=await stub.fetch('https://social.internal/career/verified',{method:'POST',body:JSON.stringify(reward)});
@@ -2069,6 +2071,7 @@ export class BoardRoom extends DurableObject {
         return { id: p.id, index, name: p.name,poolAccepted:p.poolAccepted||0, username: p.bot ? undefined : p.username || undefined, photo: p.photo || undefined, role: p.role, ready: Boolean(p.ready), connected: Boolean(p.connected), bot: Boolean(p.bot), level: p.bot ? p.level : undefined, look, character: look.character };
       }),
       me: me ? { id: me.id, index: this.playerIndex(me.id), role: me.role } : null,
+      ...(canRevenge(this.room)?{revenge:{by:this.room.revengeBy||'',ready:!!this.room.rewardsComplete}}:{}),
       publicMatch: Boolean(this.room.publicMatch),humansOnly:Boolean(this.room.humansOnly),
       party: this.room.partyLink ? { expected: this.room.partyExpected || this.room.playerLimit, first: !this.room.startedAt } : undefined,
       lobbyDeadline: this.room.lobbyDeadline || null,
@@ -2243,7 +2246,8 @@ export class BoardRoom extends DurableObject {
         if(this.room.status==='lobby'){
           const account=Boolean(request.headers.get('x-bs-account')),free=new Set(FREE_LOOK_ITEMS);
           const want=(header,param)=>account?request.headers.get(header):(free.has(url.searchParams.get(param))?url.searchParams.get(param):'');
-          player.look=cleanLook({dice:want('x-bs-dice','dice'),pawn:want('x-bs-pawn','pawn'),frame:want('x-bs-frame','frame'),character:player.character});
+          player.accountBirth=account?Number(request.headers.get('x-bs-born'))||null:null;
+          player.look=cleanLook({entry:want('x-bs-entry','entry'),dice:want('x-bs-dice','dice'),pawn:want('x-bs-pawn','pawn'),frame:want('x-bs-frame','frame'),character:player.character});
         }
       }
       if(request.headers.get('x-bs-account'))player.username=request.headers.get('x-bs-account');
@@ -2425,7 +2429,18 @@ export class BoardRoom extends DurableObject {
         if (!this.room.order.every((id) => this.room.players[id]?.connected)) return this.sendError(ws, "انتظر اتصال جميع اللاعبين");
         return await this.startGame();
       }
+      if(msg.type==='revenge'){
+        if(!canRevenge(this.room)||msg.startedAt!==this.room.startedAt||!rivals(this.room).includes(player))return;
+        if(!this.room.rewardsComplete)return this.sendError(ws,'نحفظ النتيجة، حاول بعد لحظة');
+        if(msg.cancel){if(this.room.revengeBy!==player.id)return;delete this.room.revengeBy;}
+        else if(this.room.revengeBy){
+          if(this.room.revengeBy===player.id||msg.accept!==this.room.revengeBy)return;
+          return await this.resetForRematch();
+        }else if(!msg.accept)this.room.revengeBy=player.id;else return;
+        await this.ctx.storage.put('room',this.room);this.broadcast();return;
+      }
       if (msg.type === "rematch") {
+        if(canRevenge(this.room))return this.sendError(ws,"اطلب جولة ثانية وانتظر موافقة خصمك");
         if (player.role !== "host") return this.sendError(ws, "الإعادة للمضيف فقط");
         if (this.room.status !== "finished") return;
         if (!this.room.rewardsComplete) return this.sendError(ws, "جاري حفظ نتيجة الجولة — انتظر قليلًا ثم أعد المحاولة");
@@ -2483,6 +2498,7 @@ export class BoardRoom extends DurableObject {
   async resetForRematch() {
     if(this.room.poolEntry&&!['settled','refunded'].includes(this.room.poolEntry.phase))return;delete this.room.poolEntry;this.room.poolRetryAt=null;for(const id of this.room.order)this.room.players[id].poolAccepted=0;
     if(this.room.tournament)return;
+    delete this.room.revengeBy;
     if (TABLE_GAMES.includes(this.room.game)) resetTable(this.room);
     this.room.status = "lobby";
     this.room.state = null;

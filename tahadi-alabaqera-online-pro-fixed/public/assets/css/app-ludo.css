@@ -2174,7 +2174,12 @@ html body#ludoPage.ludo-page .ludo-socket{transition:opacity .2s}
   html body#ludoPage.ludo-page #game .ludo-tool[data-game-fullscreen]{width:34px}
   html body#ludoPage.ludo-page #game .ludo-livebar .ludo-quick-tag{font-size:11px;padding:2px 8px}
 }
-@media(max-width:340px){html body#ludoPage.ludo-page #game .lw-chip.is-gems{display:none}}
+@media(max-width:420px){
+  html body#ludoPage.ludo-page #game .ludo-wallet{gap:4px}
+  html body#ludoPage.ludo-page #game .lw-chip{flex:0 1 auto;padding-inline:5px;min-width:0;gap:2px}
+  html body#ludoPage.ludo-page #game .lw-chip b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html body#ludoPage.ludo-page #game .lw-chip.is-gems{flex-shrink:0}
+}
 /* landscape (a phone on its side): the top bar stays one line and the line under it is left out, as before */
 @media(orientation:landscape) and (max-height:620px){
   html body#ludoPage.ludo-page #game .ludo-livebar{display:none!important}
@@ -2233,3 +2238,6 @@ html body#ludoPage.ludo-page #game .ludo-dock .rx-fab{align-self:center}
 @media(orientation:landscape) and (max-height:620px){html body#ludoPage.ludo-page #game .ludo-dock{grid-template-rows:auto 42px!important}html body#ludoPage.ludo-page #game .ludo-dock :is(.ludo-roll,.ludo-reroll){height:42px!important;min-height:42px!important;max-height:42px!important}}
 /* 33.39.1: a capture flashes red and buzzes, but the board itself stays put (it used to shake a few pixels) */
 html body#ludoPage.ludo-page #board.ludo-shake{animation:none!important;transform:none!important}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-review{padding-inline:3px;color:#fff;background:linear-gradient(145deg,#086483,#183064);border-color:#adf8ff;animation:none}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-review :is(.lr-cost,.lr-have,.lr-icon){display:none!important}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-review .lr-text{display:inline!important;font-size:clamp(11px,3.5vw,15px)}

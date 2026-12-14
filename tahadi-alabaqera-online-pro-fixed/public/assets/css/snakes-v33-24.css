@@ -31,3 +31,33 @@
  color:white;background:#081930f5;box-shadow:0 3px 12px #020a1b73;font-size:clamp(12px,3.5vw,16px);
  font-weight:800;text-align:center;line-height:1.2
 }
+
+/* Original route geometry, clear cells cut from one continuous lagoon. */
+html:not([data-board]):not(.high-contrast) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board,
+html[data-board="board-forest"]:not(.high-contrast) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board{
+ background:linear-gradient(#00251f3b,#003a3c38),url(/assets/royal/four-scenes.webp) 100% 0/200% 200% no-repeat!important;
+ border-radius:12px!important;overflow:hidden
+}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap{
+ background:linear-gradient(145deg,#d7b36a,#0f4f48 26%,#26867e 58%,#e5be70)!important;box-shadow:0 5px 14px #00181480,inset 0 0 0 2px #082f35!important;border-radius:16px!important
+}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell{
+ background:#002f3582!important;border:1px solid #b1f7da42!important;border-radius:5px!important;box-shadow:inset 0 1px 0 #e4fff31a!important
+}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell.tile-alt{background:#042426ab!important}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell[data-n="100"]{background:linear-gradient(130deg,#fff29c,#b27416)!important}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell>b{color:#fffbe5!important;text-shadow:0 1px 3px #051e1a,0 0 3px #011!important;padding:1px 2px}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell.ladder-foot-cell{box-shadow:inset 0 0 0 1.5px #fbd782, inset 0 0 13px #fdae3344!important}
+html:is(:not([data-board]),[data-board="board-forest"]) body.game-snakes:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell.snake-head-cell{box-shadow:inset 0 0 0 1.5px #fa8d7e,inset 0 0 12px #f33c3755!important}
+html[data-board=board-forest] body.game-snakes:not([data-board-contrast=true]) #game.snl31 #boardWrap #board .snake-cell[data-n="100"] .lagoon-goal{
+ display:grid!important;color:#fff5bb;position:absolute;inset:23% 6% 0;display:grid;place-items:center;font-size:clamp(17px,5vw,25px);text-shadow:0 2px 3px #6b3900;pointer-events:none
+}
+html[data-board=board-forest] body.game-snakes #boardWrap.board-moving .snake-cell .token-stack{z-index:3}
+html[data-board=board-forest] body.game-snakes:not([data-board-contrast=true]) #game.snl31 #boardWrap #board .snake-cell[data-n="1"]{box-shadow:inset 0 0 0 2px #91fbce!important}
+html[data-board=board-forest] body.game-snakes #game #boardWrap #board .snake-cell:focus-visible{outline:2px solid #fff9ce;outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+ html[data-board=board-forest] body.game-snakes:not([data-board-contrast=true]) #game.snl31 #boardWrap #board .snake-cell[data-n="100"] .lagoon-goal{animation:lagoonStar 2s ease-in-out infinite alternate}
+ @keyframes lagoonStar{from{filter:drop-shadow(0 0 0 transparent)}to{filter:drop-shadow(0 0 6px #fffac7)}}
+}
+
+.lagoon-goal{display:none}

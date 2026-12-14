@@ -12,6 +12,8 @@
   const running=new WeakMap(), landingTimers=new WeakMap(), accents=new WeakMap();
   // Local light only. Never animate a game board, seat, or the geometry of the die.
   const finishes={
+    burgundy:['#ff97b4',11,0],glacier:['#bfefff',10,1],sandstone:['#ffd482',12,2],
+    sapphire:['#3adfff',14,1],malachite:['#82ffd5',8,0],pomegranate:['#ffa78a',12,2],
     ivory:['#ffdda0',8,0],midnight:['#88aaff',4,1],copper:['#ffad72',10,2],
     aurora:['#c3a4ff',6,1],gold:['#ffe079',12,2],nebula:['#7aaaff',7,1],
     ruby:['#ff6184',6,2],porcelain:['#f4ce79',5,0],crystal:['#72ffdf',8,2],
@@ -79,6 +81,23 @@
   function set(el,value){
     if(!rotations[value])return;
     const cube=el.querySelector('.pro-die-cube');if(cube)cube.style.transform=transform(value);
+    if(!el.__die3d&&!el.dataset?.bonus&&cube){
+      const skin=el.closest?.('[data-dice-skin]')?.dataset?.diceSkin||document.documentElement?.dataset?.dice;
+      const material=window.BS_CAREER_CORE?.COSMETIC_STYLES?.[skin];
+      if(cube.dataset?.finish&&cube.dataset.finish!==skin){
+        for(const face of cube.querySelectorAll?.('.pro-face')||[]){face.style?.removeProperty?.('box-shadow');face.style?.removeProperty?.('background');}
+        for(const key of Object.keys(window.BS_CAREER_CORE?.COSMETIC_STYLES?.[cube.dataset.finish]||{}))cube.style?.removeProperty?.(key);
+        delete cube.dataset.finish;
+      }
+      if(['dice-burgundy','dice-glacier','dice-sandstone','dice-sapphire','dice-pomegranate','dice-malachite'].includes(skin)){
+        if(cube.dataset)cube.dataset.finish=skin;
+        if(material)for(const [key,v] of Object.entries(material))cube.style?.setProperty?.(key,v);
+        for(const face of cube.querySelectorAll?.('.pro-face')||[]){
+          face.style?.setProperty?.('background','linear-gradient(145deg,var(--die-highlight) -85%,var(--die-color) 37%,#050b1c 118%)','important');
+          face.style?.setProperty?.('box-shadow','inset 0 0 0 1px var(--die-highlight),inset 0 0 0 3px #0006,inset 0 0 0 4px var(--die-highlight)','important');
+        }
+      }
+    }
     el.__die3d?.set?.(value);
     el.dataset.value=value;el.setAttribute('role','img');
     el.setAttribute('aria-label',el.dataset.bonus?'نرد المكافآت: '+bonusNames[value-1]:'نتيجة النرد '+value);
@@ -122,11 +141,11 @@
           const flight=el.querySelector('.pro-die-flight'),shadow=el.querySelector('.pro-die-shadow');
           if(flight?.animate)anims.push(flight.animate([
             {translate:'0 0',scale:'1',offset:0},
-            {translate:'-6% -78%',scale:'1.06',offset:.2},
+            {translate:'-5% -39%',scale:'1.06',offset:.2},
             {translate:'4% -18%',scale:'1',offset:.44},
-            {translate:'6% 2%',scale:'1.08 .9',offset:.56},
-            {translate:'2% -26%',scale:'.98 1.03',offset:.68},
-            {translate:'0 1%',scale:'1.04 .95',offset:.8},
+            {translate:'6% 2%',scale:'1.02 .97',offset:.56},
+            {translate:'2% -14%',scale:'.98 1.03',offset:.68},
+            {translate:'0 1%',scale:'1.01 .99',offset:.8},
             {translate:'0 -6%',scale:'1',offset:.9},
             {translate:'0 0',scale:'1',offset:1}
           ],{duration,easing:'linear'}));

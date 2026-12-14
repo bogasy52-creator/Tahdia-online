@@ -38,17 +38,21 @@ export function drawNeonBody(c,points,species,radius,active=false){
  // the halo: two soft layers of the snake's own colour
  c.fillStyle=neon;c.globalAlpha=active?.2:.11;outline(c,points,radius*2);c.fill();
  c.globalAlpha=active?.3:.19;outline(c,points,radius*1.45);c.fill();c.globalAlpha=1;
- // the tube: dark glass inside a bright rim
- outline(c,points,radius);c.fillStyle=glass;c.fill();
- c.strokeStyle=neon;c.lineWidth=Math.max(1.1,radius*(active?.34:.27));c.stroke();
- // the white-hot core along the spine
- c.globalAlpha=.92;outline(c,points,radius*.3);c.fillStyle=core;c.fill();c.globalAlpha=1;
- // chevrons pointing down the snake (head → tail), the way a stone slides
- const spine=sampleNeonSpine(points,Math.max(3,radius*2.4));c.strokeStyle=neon;c.lineWidth=Math.max(.9,radius*.24);
- for(let i=2;i<spine.length-1;i++){
-  const p=spine[i],a=spine[i-1],b=spine[i+1],t=i/(spine.length-1),w=girth(radius,t);if(w<radius*.42)break;
+ // A raised, tapering back with paired scale markings along its arc length.
+ outline(c,points,radius*1.14);c.fillStyle=glass;c.fill();
+ c.strokeStyle=glass;c.lineWidth=Math.max(1.3,radius*.32);c.stroke();
+ outline(c,points,radius);c.fillStyle=neon;c.globalAlpha=active?.96:.81;c.fill();
+ c.globalAlpha=1;c.strokeStyle=core;c.lineWidth=Math.max(.62,radius*.15);c.stroke();
+ outline(c,points,radius*.70);c.fillStyle=glass;c.globalAlpha=.43;c.fill();c.globalAlpha=1;
+ const spine=sampleNeonSpine(points,Math.max(3.5,radius*1.93));
+ for(let i=1;i<spine.length-1;i++){
+  const p=spine[i],a=spine[i-1],b=spine[i+1],t=i/(spine.length-1),w=girth(radius,t);
+  if(w<radius*.36)break;
   c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
-  c.beginPath();c.moveTo(-w*.5,-w*.66);c.lineTo(w*.2,0);c.lineTo(-w*.5,w*.66);c.stroke();c.restore();
+  c.fillStyle=glass;c.beginPath();c.moveTo(-w*.73,0);c.lineTo(0,-w*.73);c.lineTo(w*.74,0);c.lineTo(0,w*.73);c.closePath();c.fill();
+  c.strokeStyle=neon;c.lineWidth=Math.max(.52,w*.16);c.stroke();
+  c.fillStyle=core;c.globalAlpha=.83;c.beginPath();c.arc(0,0,w*.27,0,2*Math.PI);c.fill();
+  c.beginPath();c.ellipse(-w*.2,-w*.75,.46*w,.10*w,0,0,Math.PI*2);c.fill();c.restore();
  }
  c.restore();
 }
@@ -64,12 +68,12 @@ function headShape(c,s){
 }
 export function drawNeonHead(c,species,size){
  const [neon,core,glass]=PALETTES[species]||PALETTES['snake-wild'];c.save();c.lineJoin='round';c.lineCap='round';
- c.scale(1.14,1.14);
+ c.scale(1.19,1.19);
  // halo
  c.fillStyle=neon;c.globalAlpha=.15;c.save();c.translate(size*.28,0);c.scale(1.45,1.45);c.translate(-size*.28,0);headShape(c,size);c.fill();c.restore();
  c.globalAlpha=.26;c.save();c.translate(size*.28,0);c.scale(1.2,1.2);c.translate(-size*.28,0);headShape(c,size);c.fill();c.restore();c.globalAlpha=1;
  // glass head tinted with the snake's colour, and a bright rim
- headShape(c,size);c.fillStyle=glass;c.fill();c.globalAlpha=.24;c.fillStyle=neon;c.fill();c.globalAlpha=1;
+ headShape(c,size);c.fillStyle=glass;c.fill();c.globalAlpha=.58;c.fillStyle=neon;c.fill();c.globalAlpha=1;
  c.strokeStyle=neon;c.lineWidth=Math.max(1.2,size*.12);c.stroke();
  // the core runs on from the body to a crest diamond between the eyes
  c.strokeStyle=core;c.lineWidth=Math.max(.8,size*.1);c.globalAlpha=.9;c.beginPath();c.moveTo(-size*.62,0);c.lineTo(size*.08,0);c.stroke();
@@ -77,8 +81,8 @@ export function drawNeonHead(c,species,size){
  // big glowing almond eyes with slit pupils
  for(const sign of [-1,1]){c.save();c.translate(size*.6,sign*size*.33);c.rotate(sign*.3);
   c.fillStyle=neon;c.globalAlpha=.5;c.beginPath();c.ellipse(0,0,size*.3,size*.22,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
-  c.fillStyle='#fffbe6';c.beginPath();c.ellipse(0,0,size*.21,size*.15,0,0,Math.PI*2);c.fill();
-  c.fillStyle='#03060b';c.beginPath();c.ellipse(size*.02,0,size*.045,size*.13,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#fffbe6';c.beginPath();c.ellipse(0,0,size*.24,size*.175,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#03060b';c.beginPath();c.ellipse(size*.02,0,size*.086,size*.14,0,0,Math.PI*2);c.fill();
   c.fillStyle='#ffffff';c.beginPath();c.arc(size*.08,-size*.06,Math.max(.5,size*.035),0,Math.PI*2);c.fill();c.restore();}
  // nostrils
  c.fillStyle=neon;for(const sign of [-1,1]){c.beginPath();c.arc(size*1.02,sign*size*.1,Math.max(.6,size*.04),0,Math.PI*2);c.fill();}

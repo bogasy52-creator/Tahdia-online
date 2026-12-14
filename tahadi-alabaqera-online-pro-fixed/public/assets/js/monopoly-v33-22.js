@@ -2,6 +2,7 @@
    hop square by square, coins that fly between players, a title deed on every purchase, trades
    with the other players, and a faster pace for the rivals when you want it. The rules live in
    the engine; computer players use the same fair dice and only what is on the table. */
+import { outlook } from './engines/market-outlook.js?v=33.39.1-plus';
 import * as M from './engines/monopoly-engine.js?v=33.35.0';
 import * as People from './bot-people-v33-35.js?v=33.35.0';
 import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.28.0';
@@ -628,6 +629,34 @@ function sheet(title, html, color = '#ffd24a') {
     };
   });
 }
+const odds = n => Number((n * 100 / 36).toFixed(1)) + '%';
+function marketPanel() {
+  const distribution = outlook(game), player = game.players[game.turn];
+  const ranked = M.ranking(game), leader = Math.max(1, ranked[0]?.worth || 0);
+  const ranks = ranked.map(r => `<li style="--player:${M.COLORS[r.index % M.COLORS.length]};--share:${Math.max(0, 100*r.worth/leader)}%">
+    <b>${esc(r.name)}</b><span>${r.out?'مفلس':r.lots+' أملاك'}</span><strong>${fmt(r.worth)}</strong></li>`).join('');
+  const board = distribution ? `<h3>رمية ${esc(player.name)} <small>قبل سحب البطاقات</small></h3>
+    <div class="mo-stats"><span>عقار متاح<b>${odds(distribution.sale)}</b></span><span>دفع إيجار<b>${odds(distribution.rent)}</b></span>
+    <span>حالات أخرى<b>${odds(distribution.other+distribution.speeding)}</b></span></div>
+    <div class="mo-bars" dir="ltr" role="group" aria-label="اختر مجموع النردين">${distribution.rows.map(r=>
+      `<button type="button" data-total="${r.sum}" class="mo-${r.kind}" style="--height:${r.ways*10}px" ${r.ways?'':'disabled'} aria-label="مجموع ${r.sum}، ${esc(M.BOARD[r.sq].name)}، ${odds(r.ways)}">${r.sum}</button>`).join('')}</div>
+    <div id="moDetail" aria-live="polite"></div>
+    <p>اختر مجموع النردين لمعرفة الخانة.${distribution.speeding?' الدبل الثالث يرسلك للسجن مباشرة.':''}</p>`
+    : '<p>تظهر احتمالات الخانات قبل الرمية عند خروج اللاعب من السجن أو بدء دوره العادي.</p>';
+  const section = $('mpMarketPanel');
+  section.innerHTML = board + '<h3>ترتيب الثروة <small>النقد وقيمة الأملاك</small></h3><ol>'+ranks+'</ol>';
+  if (!distribution) return;
+  const buttons = section.querySelectorAll('[data-total]');
+  function select(row) {
+    const { sum, kind, sq, amount, ways } = row;
+    const labels = {sale:'شراء بـ '+fmt(amount), rent:'إيجار '+fmt(amount), mine:'ملك اللاعب', mortgage:'مرهون', tax:'ضريبة '+fmt(amount)};
+    for (const b of buttons) b.setAttribute('aria-pressed', String(+b.dataset.total === sum));
+    $('moDetail').innerHTML = `<button type="button"><b>${esc(M.BOARD[sq].name)}</b><span>${labels[kind] || 'تفاصيل الخانة'}</span><strong>${odds(ways)} ‹</strong></button>`;
+    $('moDetail').firstChild.onclick = () => openSquare(sq);
+  }
+  buttons.forEach((button, i) => button.onclick = () => select(distribution.rows[i]));
+  select(distribution.rows.filter(r=>r.ways && ['sale','rent'].includes(r.kind)).sort((a,b)=>b.ways-a.ways)[0] || distribution.rows[5]);
+}
 function openMine() {
   if (!game) return;
   const i = me(), p = game.players[i], lots = M.OWNABLE.filter((sq) => game.owners[sq] === i);
@@ -635,7 +664,19 @@ function openMine() {
   for (const sq of lots) { const key = M.BOARD[sq].group || M.BOARD[sq].type; (groups[key] ||= []).push(sq); }
   const html = lots.length ? Object.entries(groups).map(([key, list]) => `<section class="mp-group" style="--band:${M.GROUPS[key]?.color || '#8aa0c8'}"><h3>${M.GROUPS[key] ? esc(M.GROUPS[key].name) + (M.ownsGroup(game, i, key) ? ' <em>✓ كاملة</em>' : ` <small>${list.length} من ${M.groupSquares(key).length}</small>`) : key === 'station' ? '✈️ المطارات' : '⚡ الشركات'}</h3>${list.map((sq) => `<div class="mp-lot${game.mortgaged[sq] ? ' mortgaged' : ''}"><div><b>${esc(M.BOARD[sq].name)}</b><small>${M.housesOf(game, sq) === 5 ? HOTEL : HOUSE.repeat(M.housesOf(game, sq))} ${game.mortgaged[sq] ? 'مرهونة' : 'إيجار ' + fmt(M.rentFor(game, sq))}</small></div>${propertyButtons(sq)}</div>`).join('')}</section>`).join('')
     : '<p class="mp-own">ما عندك عقارات للحين. وقّف على مدينة واشترها!</p>';
-  sheet('عقاراتي', `<div class="mp-wallet"><span>فلوسك<b>${fmt(p.cash)}</b></span><span>ثروتك<b>${fmt(M.netWorth(game, i))}</b></span>${p.jailCards ? '<span>كرت خروج<b>🎟️</b></span>' : ''}</div>` + html);
+  const wallet = p ? `<div class="mp-wallet"><span>فلوسك<b>${fmt(p.cash)}</b></span><span>ثروتك<b>${fmt(M.netWorth(game, i))}</b></span>${p.jailCards ? '<span>كرت خروج<b>🎟️</b></span>' : ''}</div>` : '';
+  sheet('عقاراتي', `<div class="mo-tabs"><button type="button" id="moPortfolio" ${p?'':'disabled'}>أملاكي</button>
+    <button type="button" id="moMarket">دليل السوق</button></div>
+    <section id="moLots">${wallet+html}</section><section id="mpMarketPanel"></section>`);
+  function showMarket(on) {
+    $('moLots').hidden = on; $('mpMarketPanel').hidden = !on;
+    $('moPortfolio').setAttribute('aria-pressed', String(!on));
+    $('moMarket').setAttribute('aria-pressed', String(on));
+    if (on) marketPanel();
+  }
+  $('moPortfolio').onclick = () => showMarket(false);
+  $('moMarket').onclick = () => showMarket(true);
+  showMarket(!p || !lots.length);
 }
 function confirmBankrupt() {
   sheet('تعلن الإفلاس؟', `<p class="mp-own">بتطلع من اللعبة وتروح عقاراتك ${game.debt?.to === 'bank' ? 'للبنك' : 'لـ ' + esc(game.players[game.debt.to].name)}.</p><div class="mp-sheet-actions"><button type="button" id="mpBroke" class="danger">🏳️ نعم، أفلست</button></div>`);

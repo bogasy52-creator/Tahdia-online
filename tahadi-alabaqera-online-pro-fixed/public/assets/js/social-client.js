@@ -331,6 +331,7 @@
       state.dashboard = null;
       const n = message.notification;
       if (n?.type === 'game_invite') { trackInvite(n); showIncomingInvite(n); }
+      else if (n?.type === 'gift') { toast('🎁 وصلك '+n.itemName+' من '+n.from.displayName+' في المتجر');window.BS_CAREER?.refresh?.()?.catch?.(()=>{}); }
       else if (n?.type === 'friend_request') { toast(`👥 طلب صداقة من ${n.from?.displayName || n.from?.username || 'لاعب'}`); me(true).catch(() => {}); }
       else if (n?.type === 'friend_accepted') toast(`✅ تم قبول طلب الصداقة`);
       decorate({ unread: Number(document.querySelector('[data-social-badge]')?.textContent || 0) + 1 });

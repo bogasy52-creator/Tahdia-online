@@ -25,17 +25,18 @@ const CATS=[
  ['trail','آثار الحركة','✨','أثر يرافق حجرك وهو يمشي على اللوحة.'],
  ['striker','دوافع الكيرم','🎯','الدافع اللي تضرب فيه على طاولة الكيرم.'],
  ['cue','عصي البلياردو','🎱','عصاك على طاولة البلياردو.'],
+ ['entry','دخول ملكي','♛','مؤثر باسمك في بداية مباريات الطاولة الأونلاين.'],
  ['victory','احتفالات الفوز','🏆','الاحتفال الذي يظهر عند فوزك.'],
  ['title','الألقاب','🎖️','لقب يظهر بجانب اسمك وفي شاشة الفوز.']
 ];
 const TYPE_LABEL=Object.fromEntries(CATS.map(([id,label])=>[id,label]));
 const TIER={common:'عادي',rare:'نادر',epic:'ملحمي',legendary:'أسطوري',exclusive:'حصري'};
 const REACTION=new Set(core.REACTION_TYPES||['emote','phrase','move']);
-const SLOTS=['ludoset','blockset','frame','pawn','dice','table','jboard','board','character','deck','snake','striker','cue','trail','victory','title','stage'];
+const SLOTS=['entry','ludoset','blockset','frame','pawn','dice','table','jboard','board','character','deck','snake','striker','cue','trail','victory','title','stage'];
 const TABLE_MATERIAL={'table-club':'club','table-gallery':'ivory','table-nocturne':'carbon','table-botanic':'jade','table-royal':'royal','table-walnut':'walnut','table-cyber':'reactor','table-majlis':'majlis'};
 const BOARD_LOOK={'board-forest':{cell:'#18323e',alt:'#213f4a',num:'#e0edf0',frame:'#1b303e',dark:'#0c1d28',hi:'#45606c',snake:'#52f1c5',ladder:'#8fe2ef'},'board-lava':{cell:'#1d1513',alt:'#261b17',num:'#ffb27a',frame:'#24140d',dark:'#0b0604',hi:'#ff7a2e',snake:'#ff2d55',ladder:'#ff8a3d'},'board-galaxy':{cell:'#141238',alt:'#1a1745',num:'#d6ceff',frame:'#2f2868',dark:'#0c0a22',hi:'#a59cec',snake:'#ff4fa3',ladder:'#cdc4ff'},'board-royal':{cell:'#fbf8f1',alt:'#efe6d2',num:'#8a6a2f',frame:'#c8a159',dark:'#7c5a1c',hi:'#fff0c4',snake:'#8b5cf6'},'board-cyber':{cell:'#13283c',alt:'#0f2131',num:'#7fe7ff',frame:'#0e3550',dark:'#061a28',hi:'#3fd0f5',snake:'#34e0ff'}};
 const DIE_ONE={'dice-obsidian':'#ebc677','dice-crystal':'#d6fff1','dice-smoke':'#ffdf9d','dice-nebula':'#ffdf9d'};
-const TRY={ludoset:['/ludo','جرّبها في لودو'],frame:['/','شوفه في شريطك فوق'],striker:['/carrom','جرّبه في الكيرم'],cue:['/billiards','جرّبها في البلياردو'],stage:['/focus','جرّب هويتك في ساحة التركيز'],deck:['/baloot','جرّبه في البلوت'],pawn:['/snakes','جرّبها في الثعابين والسلالم'],character:['/snakes','جرّبها في الثعابين والسلالم'],dice:['/dice','افتح تحدي النرد'],table:['/jackaroo','جرّبها في الجاكارو'],board:['/snakes','افتح الثعابين والسلالم'],snake:['/serpent','افتح حلبة الثعبان'],emote:['/snakes','استخدمه في غرفة لعب'],phrase:['/snakes','استخدمها في غرفة لعب'],move:['/snakes','أطلقها في غرفة لعب'],trail:['/snakes','جرّبه في الثعابين والسلالم'],victory:['/snakes','العب واربح'],title:['/social','ملفك الشخصي']};
+const TRY={entry:['/ludo','العب لودو'],ludoset:['/ludo','جرّبها في لودو'],frame:['/','شوفه في شريطك فوق'],striker:['/carrom','جرّبه في الكيرم'],cue:['/billiards','جرّبها في البلياردو'],stage:['/focus','جرّب هويتك في ساحة التركيز'],deck:['/baloot','جرّبه في البلوت'],pawn:['/snakes','جرّبها في الثعابين والسلالم'],character:['/snakes','جرّبها في الثعابين والسلالم'],dice:['/dice','افتح تحدي النرد'],table:['/jackaroo','جرّبها في الجاكارو'],board:['/snakes','افتح الثعابين والسلالم'],snake:['/serpent','افتح حلبة الثعبان'],emote:['/snakes','استخدمه في غرفة لعب'],phrase:['/snakes','استخدمها في غرفة لعب'],move:['/snakes','أطلقها في غرفة لعب'],trail:['/snakes','جرّبه في الثعابين والسلالم'],victory:['/snakes','العب واربح'],title:['/social','ملفك الشخصي']};
 let missionKind='daily',budgetOnly=false,unownedOnly=false,likedOnly=false;
 const indexed = new Map(core.CATALOG.map(item=>[item.id,item]));
 const onShelf = new Set(core.STOREFRONT||core.COLLECTION.map(item=>item.id));
@@ -147,7 +148,7 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
  }else if(item.type==='dice'){
   stage.dataset.diceSkin=item.id;for(const [name,value]of Object.entries(core.COSMETIC_STYLES[item.id]||{}))stage.style.setProperty(name,value);
   if(DIE_ONE[item.id])stage.style.setProperty('--die-one',DIE_ONE[item.id]);
-  const die=make('div','die');die.dataset.diceSkin=item.id;stage.append(die);window.BS_DICE?.mount?.(die);window.BS_DICE?.set?.(die,5);
+  const die=make('div','die');die.dataset.diceSkin=item.id;stage.append(die);window.BS_DICE?.mount?.(die);window.BS_DICE?.set?.(die,item.id==='dice-sapphire'?1:item.id==='dice-burgundy'?3:5);
   const session=live&&typeof AbortController==='function'?new AbortController():null;
   if(live)window.BS_AUDIO?.primeDie?.(item.id,true);
   stage.roll=value=>window.BS_DICE?.roll?.(die,value??window.BS_DICE.random(),{preview:true,signal:session?.signal});
@@ -188,6 +189,10 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
  }else if(item.type==='stage'){stage.style.background='radial-gradient(ellipse at top,'+item.color+'44,transparent 70%),#0d1b26';stage.append(make('span','sx-stage-symbol','✦'),make('b','sx-stage-label',item.name));
  }else if(item.type==='emote'){const g=make('span','sx-glyph fx-'+(item.fx||'pop'),item.glyph);stage.append(window.BS_REACTION_ART?.make?.(item)||g);
  }else if(item.type==='phrase'){const b=make('div','sx-bubble tier-'+tier(item));b.append(make('span',null,item.text||item.name));stage.append(b);
+ }else if((item.type==='entry'||item.fx?.startsWith('tribute-'))&&window.BS_MAJLIS){
+  stage.append(window.BS_MAJLIS.art(item.id,live));
+ }else if(item.type==='move'&&item.fx?.startsWith('desk-')&&window.BS_REACTIONS?.deskIcon){
+  stage.append(window.BS_REACTIONS.deskIcon(item));
  }else if(item.type==='move'){stage.dataset.fx=item.fx;const scene=make('div','sx-scene');for(let i=0;i<9;i++){const d=make('i');d.style.setProperty('--i',String(i));scene.append(d);}const performer=window.BS_REACTION_ART?.make?.(item);if(performer)stage.append(performer);else stage.append(scene,make('span','sx-glyph',item.glyph));
  }else if(item.type==='trail')trailArt(stage,item,live);
  else if(item.type==='victory')victoryArt(stage,item,live);
@@ -216,7 +221,7 @@ function confirmSpend(label, price, action, ids=[]) {
   row.append(make('span',null,item.name),make('small',null,p.owned.includes(id)?'مملوكة · بلا تكلفة':'ضمن الباقة'));
   list.append(row);
  }
- dialog.dataset.balance=String(p.coins);
+ dialog.dataset.balance=String(p.coins);dialog.dataset.gems=String(p.gems);
  $('priceBalance').textContent='رصيدك '+fmt(p.coins)+' عملة · بعد الشراء '+fmt(p.coins-price)+' عملة';
  const button=$('confirmPrice');
  button.textContent='تأكيد · '+fmt(price)+' عملة';
@@ -225,7 +230,7 @@ function confirmSpend(label, price, action, ids=[]) {
   if(!dialog.open||pending)return;
   dialog.close();
   if(key()!==account)return message('تغيّر الحساب. راجع القطعة من جديد.',true);
-  if(profile().coins!==p.coins)return message('تغيّر رصيدك. راجع المبلغ من جديد.',true);
+  if(profile().coins!==p.coins||profile().gems!==p.gems)return message('تغيّر رصيدك. راجع المبلغ من جديد.',true);
   return action();
  };
  dialog.showModal();
@@ -252,13 +257,15 @@ function buy(item,quotedPrice=cost(item),reviewed=false){
 }
 function unbox(item){
  document.querySelector('.sx-unbox')?.remove();
- const t=tier(item),veil=make('div','sx-unbox tier-'+t);veil.setAttribute('role','dialog');veil.setAttribute('aria-label','صار لك '+item.name);
+ const t=tier(item),veil=make('dialog','sx-unbox tier-'+t);veil.setAttribute('role','dialog');veil.setAttribute('aria-label','صار لك '+item.name);
  const card=make('div','sx-unbox-card'),rays=make('i','sx-unbox-rays'),slot=make('div','sx-unbox-art');rays.setAttribute('aria-hidden','true');
  try{mountCollectible(slot,item);}catch{}
  const ok=make('button','sx-unbox-ok','يا سلام! 🎉');ok.type='button';
  card.append(rays,make('span','sx-unbox-kicker','صار لك'),slot,make('b','sx-unbox-name',item.name),make('span','sx-unbox-tier',TIER[t]+' · '+(TYPE_LABEL[item.type]||'')),ok);
- veil.append(card);document.body.append(veil);
- const close=()=>{veil.classList.add('is-out');setTimeout(()=>veil.remove(),260);};
+ veil.style.cssText='border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;box-sizing:border-box;color:white;';
+ veil.append(card);document.body.append(veil);veil.showModal?.();
+ const close=()=>{veil.classList.add('is-out');setTimeout(()=>{veil.close?.();veil.remove();},260);};
+ veil.addEventListener('cancel',e=>{e.preventDefault();close();});
  ok.onclick=close;veil.onclick=e=>{if(e.target===veil)close();};setTimeout(()=>ok.focus(),50);
  try{window.BS_CELEBRATE?.fireworks?.(veil,{count:t==='legendary'||t==='exclusive'?5:3});}catch{}
  try{window.BS_AUDIO?.play?.(t==='legendary'||t==='exclusive'?'win':'reward',{volume:.55});window.BS_AUDIO?.vibrate?.([18,40,18]);}catch{}
@@ -387,37 +394,119 @@ function renderHero(p){
 
 /* ---------- sets, rewards, loadout ---------- */
 /* ---------- 33.22.0: gems (الجواهر) — a gem re-rolls the Ludo die once in a turn ---------- */
+function deskButton(text,onclick,cls=''){
+ const btn=make('button',cls,text);btn.type='button';btn.onclick=onclick;return btn;
+}
+function deskDialog(id,label){
+ const dialog=make('dialog','desk-room'),head=make('header'),body=make('section');
+ dialog.id=id;dialog.setAttribute('aria-label',label);
+ head.append(make('h2',null,label),deskButton('إغلاق',()=>dialog.close()));
+ dialog.append(head,body);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.showModal();return {dialog,body};
+}
+function openBanter(){
+ const {dialog,body}=deskDialog('banterRoom','طقطقة المجلس');
+ const tabs=make('div','desk-tabs'),list=make('div','desk-list');
+ function tab(type){
+  list.replaceChildren();list.dataset.kind=type;
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===type));
+  for(const it of core.REACTIONS.filter(i=>i.id.startsWith(type+'-desk-'))){
+   const button=deskButton('',()=>{dialog.close();openPreview(it);});
+   button.dataset.reaction=it.id;
+   if(type==='move')button.append(window.BS_REACTIONS?.deskIcon?.(it)||make('span',null,it.glyph));
+   button.append(make('b',null,type==='move'?it.name:it.text),make('small',null,it.id===profile().equipped?.entry?'مجهّز':profile().owned.includes(it.id)?'في خزانتك':fmt(cost(it))+' عملة'));
+   list.append(button);
+  }
+  list.scrollTop=0;
+ }
+ for(const [kind,title] of [['move','حركات'],['phrase','عبارات']]){
+  const button=deskButton(title,()=>tab(kind));button.dataset.tab=kind;tabs.append(button);
+ }
+ body.append(make('p',null,'اختر حركة أو عبارة عشان تجرّبها أو تهديها.'),tabs,list);
+ tab('move');
+}
+function openWallet(price=0,label=''){
+ const {dialog,body}=deskDialog('coinRoom','رصيدي'),p=profile(),short=Math.max(0,price-p.coins),account=key(),store=window.BS_COIN_STORE;
+ const balance=make('div','desk-balance');
+ balance.append(make('b',null,fmt(p.coins)+' عملة'),make('b',null,fmt(p.gems)+' جوهرة'));
+ body.append(balance);
+ if(short)body.append(make('p',null,label+' · ينقصك '+fmt(short)+' عملة.'));
+ const rewards=deskButton('اجمع عملات من اللعب والمكافآت',()=>{
+  dialog.close();for(const id of ['previewDialog','bagDialog','fitRoom'])if($(id)?.open)$(id).close();
+  setView('rewards');
+ });
+ body.append(rewards);
+ const info=store?.catalog?.(),packs=info?.coinPacks||[];
+ if(!packs.length){body.append(make('p',null,'الشحن بالريال غير مفعّل حاليًا. تقدر تجمع عملات من هديتك اليومية ومهام الألعاب.'));return;}
+ body.append(make('h3',null,info.mode==='test'?'شحن العملات · وضع تجريبي':'شحن العملات'),make('p',null,'الشحن يضيف عملات فقط. شراء القطع والجواهر خطوة منفصلة.'));
+ const choices=make('div','cash-list'),review=make('div','cash-review');
+ body.append(choices,review);
+ let waiting=false;
+ for(const offer of packs){
+  const amount=(offer.amount/100).toFixed(2)+' ر.س';
+  const btn=deskButton('',()=>{
+   if(waiting||key()!==account)return;
+   choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   const after=profile().coins+offer.coins,summary=make('p',null,'رصيدك بعد الشحن '+fmt(after)+' عملة'+(price>after?' · يبقى عليك '+fmt(price-after)+' عملة':''));
+   const proceed=deskButton(store.signedIn()?'متابعة للدفع · '+amount:'سجّل الدخول للشحن',async()=>{
+    if(waiting||key()!==account)return;
+    waiting=true;proceed.disabled=true;summary.textContent='جارٍ مراجعة الطلب…';
+    try{summary.textContent=await store.start(offer)||'جارٍ الانتقال…';}finally{waiting=false;proceed.disabled=false;}
+   });
+   review.replaceChildren(summary,proceed);
+  });
+  btn.dataset.offer=offer.id;btn.append(make('b',null,fmt(offer.coins)+' عملة'),make('span',null,amount));
+  choices.append(btn);
+ }
+}
+function metalCollection(){
+ const shelf=$('metalShelf');if(!shelf)return;
+ for(const id of ['dice-burgundy','dice-glacier','dice-sandstone']){
+  const it=indexed.get(id);if(!it)continue;
+  const button=deskButton('',()=>openPreview(it));button.dataset.metal=it.id;
+  shelf.append(button);mountCollectible(button,it);
+  button.append(make('b',null,it.name),make('small',null,fmt(cost(it))+' عملة'));
+ }
+}
 function renderGems(p){
- let shelf=document.getElementById('gemShelf');
+ let shelf=$('gemShelf');
  if(!shelf){shelf=make('section','sx-gems');shelf.id='gemShelf';shelf.setAttribute('aria-labelledby','gemShelfTitle');}
- // 33.28.0: the gems sit at the top of the shop, right under the daily offer, not 8000 px down
  const anchor=$('shopHero');if(anchor&&shelf.previousElementSibling!==anchor)anchor.after(shelf);else if(!shelf.isConnected)$('setsSection').before(shelf);
  shelf.hidden=view!=='shop'||!core.GEM_PACKS;if(shelf.hidden)return;
- const head=make('div','sx-gems-head'),title=make('div');const h=make('h2',null,'💎 الجواهر');h.id='gemShelfTitle';
- title.append(make('span','sx-eyebrow','إعادة رمية النرد في لودو'),h,make('p',null,'كل جوهرة تعيد رمية النرد مرة وحدة في دورك. تجيك جواهر من الهدية اليومية ومن كل فوز أونلاين، أو اشترها بالعملات.'));
- const have=make('div','sx-gems-have');have.append(make('small',null,'عندك'),make('b',null,fmt(p.gems||0)),make('span',null,'💎'));
- head.append(title,have);
- const row=make('div','sx-gems-row');
+ const head=make('div','jewel-head'),title=make('h2',null,'جواهر لودو');title.id='gemShelfTitle';
+ head.append(title,make('b',null,fmt(p.gems)+' جوهرة معك'));
+ const row=make('div','jewel-list'),unit=core.GEM_PACKS[0].price/core.GEM_PACKS[0].gems;
  for(const pack of core.GEM_PACKS){
-  const card=make('article','sx-gem-pack');card.dataset.pack=pack.id;
-  const gem=make('div','sx-gem-art');gem.setAttribute('aria-hidden','true');for(let i=0;i<Math.min(5,Math.ceil(pack.gems/8));i++)gem.append(make('i'));
-  const copy=make('div','sx-gem-copy');copy.append(make('b',null,pack.gems+' جوهرة'),make('small',null,pack.name));
-  const button=make('button','sx-button primary');button.type='button';button.append(coin(),make('b',null,fmt(pack.price)));button.disabled=pending||p.coins<pack.price;
-  button.setAttribute('aria-label','شراء '+pack.gems+' جوهرة مقابل '+pack.price+' عملة');
-  button.onclick=()=>confirmSpend(pack.gems+' جوهرة لودو',pack.price,()=>operate(()=>api().buyGems(pack.id,{expectedPrice:pack.price}),'وصلتك '+pack.gems+' جوهرة 💎'));
-  card.append(gem,copy,button);row.append(card);
+  const card=make('article','jewel-pack');card.dataset.pack=pack.id;
+  const art=make('div','jewel-art'),copy=make('div'),saving=pack.gems*unit-pack.price;
+  art.setAttribute('aria-hidden','true');for(let i=0;i<(pack.gems===5?1:pack.gems===15?2:3);i++)art.append(make('i'));
+  copy.append(make('b',null,pack.gems+(pack.gems===5?' جواهر':' جوهرة')),make('small',null,(pack.price/pack.gems).toFixed(pack.price%pack.gems?2:0)+' عملة للجوهرة'));
+  if(saving)copy.append(make('em',null,'وفّر '+fmt(saving)+' عملة'));
+  const label=pack.gems+' جوهرة لودو',short=p.coins<pack.price,limit=p.gems+pack.gems>100000;
+  const button=deskButton('',()=>{
+   if(short)return openWallet(pack.price,label);
+   const requestId=crypto.randomUUID().replaceAll('-','');
+   confirmSpend(label+' · رصيدك بعد الشراء '+fmt(p.gems+pack.gems)+' جوهرة',pack.price,()=>operate(()=>api().buyGems(pack.id,{expectedPrice:pack.price,requestId}),'وصلتك '+pack.gems+' جوهرة'));
+  });
+  button.append(make('b',null,fmt(pack.price)+' عملة'),make('small',null,limit?'حد الرصيد':short?'خيارات الرصيد':'شراء'));
+  button.disabled=pending||limit;card.append(art,copy,button);row.append(card);
  }
- shelf.replaceChildren(head,row);
+ const daily=core.dailyStatus(p,{now:now()}),gift=deskButton(daily.claimed?'مهام ومكافآت إضافية':'استلم هدية اليوم · '+daily.gems+' 💎 و'+daily.coins+' عملة',()=>daily.claimed?setView('rewards'):operate(()=>api().daily(),'وصلتك هدية اليوم'),'jewel-gift');
+ gift.disabled=pending;
+ shelf.replaceChildren(head,make('p',null,'إعادة الرمية تكلف جوهرة واحدة، والنتيجة عشوائية. تقدر تعيد مرة واحدة إذا ظهر زر الإعادة.'),row,make('small',null,'التوفير مقارنة بشراء باقات الـ 5 جواهر.'),gift);
 }
 function renderSets(p){
- try{renderGems(p);}catch{}
+ renderGems(p);
  const target=$('setsGrid');clearArt(target);const shelf=new Set(core.STOREFRONT||[]);
  for(const set of core.BUNDLES.filter(row=>row.items.every(id=>shelf.has(id)))){
   const quote=core.bundleQuote(p,set.id,{now:now()}),card=make('article','atelier-set sx-set');card.dataset.bundle=set.id;if(set.collection==='studio')card.classList.add('studio-set');card.style.setProperty('--set-color',set.color);
   const art=make('div','sx-set-art');for(const id of set.items.slice(0,3)){const item=core.CATALOG.find(i=>i.id===id);const cell=make('div','sx-set-cell');art.append(cell);lazyArt(cell,item);}
   const footer=make('div','sx-set-footer'),price=make('div','sx-set-price');
   if(quote.missing.length){price.append(make('s',null,fmt(quote.originalPrice)),coin(),make('b',null,fmt(quote.price)),make('small',null,'وفّر '+fmt(quote.saving)));}else price.append(make('b',null,'مكتملة في خزانتك'));
-  const button=make('button','sx-button '+(quote.missing.length?'primary':'ghost'),quote.missing.length?'شراء المجموعة':'تجهيز المجموعة');button.type='button';button.disabled=pending||p.coins<quote.price;button.onclick=()=>confirmSpend(set.name,quote.price,()=>operate(()=>api().bundle(set.id,{expectedPrice:quote.price}),'تم تجهيز '+set.name+'.'),set.items);
+  const button=make('button','sx-button '+(quote.missing.length?'primary':'ghost'),quote.missing.length?'شراء المجموعة':'تجهيز المجموعة');button.type='button';button.disabled=pending;
+  if(quote.price>p.coins)button.textContent='ينقصك '+fmt(quote.price-p.coins)+' عملة · رصيدي';
+  button.onclick=()=>quote.price>p.coins?openWallet(quote.price,set.name):confirmSpend(set.name,quote.price,()=>operate(()=>api().bundle(set.id,{expectedPrice:quote.price}),'تم تجهيز '+set.name+'.'),set.items);
   footer.append(price,button);
   const copy=make('div','sx-set-copy');copy.append(make('span','sx-eyebrow',(set.collection==='studio'?'جديد · ':'')+set.items.length+' قطع · خصم 25%'),make('h3',null,set.name),make('p',null,set.description));
   card.append(art,copy,footer);target.append(card);
@@ -457,11 +546,13 @@ function renderLoadout(p){
 /* ---------- render ---------- */
 function render(){
  if(key()!==accountKey){
-  for(const id of ['previewDialog','priceDialog','bagDialog'])if($(id).open)$(id).close();
+  $('fitRoom')?.close();if($('giftRoom')?.dataset.owner!==key())$('giftRoom')?.close();
+  for(const id of ['previewDialog','priceDialog','bagDialog','coinRoom','banterRoom'])if($(id)?.open)$(id).close();
   accountKey=key();bag=readList('bag');favorites=readList('favorites');checkout=null;}
+ if($('fitRoom')?.open)$('fitRoom').refreshQuote();
  const p=profile(),rewards=view==='rewards';
  const priceDialog=$('priceDialog');
- if(priceDialog.open&&priceDialog.dataset.balance!==String(p.coins)){
+ if(priceDialog.open&&(priceDialog.dataset.balance!==String(p.coins)||priceDialog.dataset.gems!==String(p.gems))){
   priceDialog.close();
   message('تغيّر رصيدك. راجع المبلغ قبل التأكيد.',true);
  }
@@ -486,6 +577,10 @@ function updatePreviewControls(){
  const item=core.CATALOG.find(item=>item.id===previewId);if(!item)return;
  const p=profile(),s=state(item,p),isReaction=REACTION.has(item.type);
  $('previewOwnership').textContent=locked(item)&&!s.owned?lockText(item):s.equipped?'مجهّزة الآن':s.owned?(isReaction?'في حسابك — تجده في زر التفاعل داخل الغرف':'ضمن خزانتك'):fmt(s.price)+' عملة · رصيدك '+fmt(p.coins)+(p.coins>=s.price?' · يتبقى '+fmt(p.coins-s.price):'');
+ if($('previewFunds')){
+  $('previewFunds').hidden=s.owned||locked(item)||p.coins>=s.price;
+  $('previewFunds').onclick=()=>openWallet(s.price,item.name);
+ }
  const action=$('previewAction');action.textContent=locked(item)&&!s.owned?lockText(item):s.equipped?'مجهّزة داخل اللعب':s.owned?(isReaction?'مملوك':'جهّز القطعة'):p.coins<s.price?'تحتاج '+fmt(s.price-p.coins)+' عملة إضافية':'شراء'+(isReaction?'':' وتجهيز')+' · '+fmt(s.price)+' 🪙';
  action.disabled=pending||s.equipped||isReaction&&s.owned||locked(item)&&!s.owned||!s.owned&&p.coins<s.price;action.onclick=()=>buy(item,s.price,true);
  $('previewBag').hidden=s.owned||locked(item);$('previewBag').disabled=pending;$('previewBag').textContent=bag.includes(item.id)?'فتح السلة':'أضف إلى السلة';$('previewBag').onclick=()=>{addToBag(item);};
@@ -589,6 +684,7 @@ function tryFrame(stage,options){
 }
 
 function openPreview(item){
+ if($('previewGift'))$('previewGift').hidden=!canGift(item);
  if($('bagDialog').open)$('bagDialog').close();previewCleanup();previewId=item.id;$('previewMessage').textContent='';
  const t=tier(item);$('previewType').textContent=TYPE_LABEL[item.type]+' · '+TIER[t];$('previewType').className='sx-chip tier-'+t;$('previewName').textContent=item.name;$('previewMaterial').textContent=item.type==='emote'?item.glyph+' إيموجي متحرك':item.type==='phrase'?'عبارة جاهزة':item.type==='move'?item.glyph+' حركة على اللوحة':subtitle(item);$('previewDescription').textContent=item.description;
  const art=$('previewArt'),options=$('previewOptions');art.replaceChildren();art.className='sx-preview-stage tier-'+t;options.replaceChildren();let mounted=mountCollectible(art,item,{live:true}),boardGame=item.type==='table'&&window.BS_BALOOT_TABLES?'baloot':'jackaroo',seats=4;
@@ -599,6 +695,13 @@ function openPreview(item){
  if(item.type==='dice')tryDice(mounted,options);
  if(item.type==='frame')tryFrame(mounted,options);
  if(REACTION.has(item.type)){const play=make('button','sx-try-button',item.type==='move'?'شغّل الحركة':'جرّب على الشاشة');play.type='button';play.onclick=()=>window.BS_REACTIONS?.preview?.(item.id,$('previewDialog'));options.append(play);if(!window.BS_REACTIONS?.preview)play.hidden=true;}
+ if(item.type==='entry'&&item.price>0){
+  window.BS_MAJLIS?.warm?.(item.id);
+  const tryIt=dual=>window.BS_MAJLIS?.previewEntry?.(item.id,profile().name,dual);
+  const again=deskButton('جرّب دخولك',()=>tryIt(false),'sx-try-button');
+  const duel=deskButton('معاينة مواجهة',()=>tryIt(true),'sx-try-button');
+  options.append(again,duel);
+ }
  if(item.type==='victory'){const play=make('button','sx-try-button','أعد الاحتفال');play.type='button';play.onclick=()=>replace({});options.append(play);}
  $('previewTry').hidden=item.type==='blockset';
  const [href,label]=item.id==='pawn-character'?TRY.character:TRY[item.type]||TRY.pawn;$('previewTry').href=href;$('previewTry').textContent=label;
@@ -606,6 +709,297 @@ function openPreview(item){
 }
 
 /* ---------- bag ---------- */
+// A fitting room never purchases or equips. The usual bag owns confirmation.
+/* Gifts are a separate purchase. Display names are labels, usernames identify the recipient. */
+const canGift=item=>item&&item.price>0&&!item.retired&&!item.source&&onShelf.has(item.id);
+const giftError=code=>({
+ self_gift:'اختر لاعبًا غير حسابك',unavailable:'تعذّر الإهداء لهذا الحساب',invalid_gift:'هذه القطعة غير متاحة للإهداء',
+ insufficient_coins:'رصيدك ما يكفي لهذه الهدية',already_owned:'القطعة موجودة عند اللاعب. رجّعنا لك العملات',
+ price_changed:'تغيّر السعر. راجع الإجمالي الجديد',gift_limit:'انتظر قليلًا قبل إرسال هدية ثانية',
+ unauthorized:'سجّل الدخول لإرسال الهدايا',gift_mismatch:'راجع سجل الهدايا قبل إعادة المحاولة'
+}[code]||'تعذّر الاتصال. راجع سجل الهدايا عند رجوع الشبكة');
+const giftsApi=async(session,order)=>{
+ const options={cache:'no-store',headers:{authorization:'Bearer '+session}};
+ if(order){options.method='POST';options.headers['content-type']='application/json';options.body=JSON.stringify(order);}
+ const response=await fetch('/api/social/gifts',options),data=await response.json();
+ if(!response.ok||!data.ok)throw new Error(data.error||'network');
+ if(session!==window.BS_SOCIAL?.sessionToken?.())throw new Error('unauthorized');
+ return data;
+};
+function openGifts(selected,initial='send',recipient=''){
+ if($('giftRoom')||pending)return;
+ const S=window.BS_SOCIAL,session=S?.sessionToken?.(),dialog=make('dialog');
+ const items=[...onShelf].map(id=>indexed.get(id)).filter(canGift);
+ if(!items.length)return;
+ let item=canGift(selected)?selected:items.find(i=>i.id==='dice-sapphire')||items[0];
+ const current=()=>dialog.open&&S?.sessionToken?.()===session;
+ let stage,order,version=0,working=false;
+ dialog.id='giftRoom';dialog.dataset.owner=session?.split('.')[0]||'guest';dialog.setAttribute('aria-labelledby','giftTitle');
+ dialog.innerHTML=`<header><div><small>متجر العباقرة</small><h2 id="giftTitle">الهدايا</h2></div>
+  <button type="button" data-exit aria-label="إغلاق">×</button></header>
+  <nav><button data-viewgift="send">أرسل هدية</button><button data-viewgift="inbox">سجل الهدايا</button></nav>
+  <section data-send>
+   <div class="gift-card"><div data-artgift></div><div><small>هدية من رصيدك</small><b data-name></b><strong data-amount></strong></div></div>
+   <div class="gift-choices"><label>القسم<select data-kind></select></label><label>القطعة<select data-pick></select></label></div>
+   <label data-buddies hidden>اختر من أصدقائك<select data-friend><option value="">اختر صديقًا</option></select></label>
+   <label>اسم المستخدم لأي لاعب<input data-to dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="21" placeholder="@username"></label>
+   <div data-confirm hidden><b></b><span dir="ltr"></span><p></p></div>
+   <button data-submit type="button">تحقّق من اللاعب</button>
+  </section>
+  <section data-inbox hidden></section><output aria-live="polite"></output>`;
+ document.body.append(dialog);
+ const q=s=>dialog.querySelector(s),kind=q('[data-kind]'),pick=q('[data-pick]'),to=q('[data-to]'),buddy=q('[data-friend]'),send=q('[data-submit]'),note=q('output'),confirm=q('[data-confirm]'),inbox=q('[data-inbox]');
+ function setBusy(flag){
+   working=flag;
+   for(const el of dialog.querySelectorAll('select,input,button:not([data-exit])'))if(!inbox.contains(el)||el.onclick)el.disabled=flag;
+ }
+ function reset(){
+   version++;order=null;note.textContent='';confirm.hidden=true;
+   send.textContent=session?'تحقّق من اللاعب':'سجّل الدخول للإهداء';
+ }
+ function draw(){
+   reset();const target=q('[data-artgift]');stage?.dispose();target.replaceChildren();
+   stage=mountCollectible(target,item,{live:item.fx?.startsWith('tribute-')||item.type==='entry'});
+   q('[data-name]').textContent=item.name;q('[data-amount]').textContent=fmt(cost(item))+' عملة';
+ }
+ function fill(){
+   pick.replaceChildren();
+   for(const i of items.filter(row=>row.type===kind.value))pick.add(new Option(i.name,i.id));
+   if(item.type===kind.value)pick.value=item.id;
+   item=indexed.get(pick.value);draw();
+ }
+ for(const [type,name] of CATS)if(items.some(i=>i.type===type))kind.add(new Option(name,type));
+ kind.value=item.type;
+ kind.onchange=fill;pick.onchange=()=>{item=indexed.get(pick.value);draw();};
+ buddy.onchange=()=>{to.value=buddy.value;reset();};
+ to.oninput=()=>{buddy.value='';reset();};
+ to.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!order&&!working)send.click();}};
+ const receipt=gift=>{
+   const name=indexed.get(gift.item)?.name||'قطعة';
+   if(gift.state==='refunded')return gift.error==='already_owned'?giftError(gift.error):'تعذّر التسليم، رجّعنا لك العملات';
+   if(gift.state==='pending')return 'جاري التحقق من التسليم. تابعها في سجل الهدايا';
+   return 'وصلت «'+name+'» إلى @'+gift.to;
+ };
+ async function history(){
+   const ticket=++version;
+   inbox.replaceChildren();note.textContent='جارٍ تحميل السجل…';
+   if(!session){note.textContent='سجّل الدخول لعرض هدايا حسابك';return;}
+   try{
+     const rows=await giftsApi(session);
+     if(!current()||ticket!==version)return;
+     note.textContent='';
+     for(const [key,title] of [['pending','بانتظار التأكيد'],['received','وصلتك'],['sent','أرسلتها']]){
+       if(!rows[key].length)continue;
+       inbox.append(make('h3',null,title));
+       for(const gift of rows[key]){
+         const incoming=key==='received',data=indexed.get(gift.item),el=make('div','gift-entry'),info=make('div');
+         const when=new Date(gift.at).toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'short'});
+         info.append(make('b',null,data?.name||'هدية'),make('small',null,(incoming?'من @'+gift.from:'إلى @'+gift.to)+' · '+when));
+         el.append(info);const action=make('button');
+         if(incoming&&data){
+           action.textContent='اعرضها';
+           action.onclick=()=>{dialog.close();openPreview(data);
+            if(data.fx?.startsWith('tribute-'))window.BS_MAJLIS?.show(data.id,'هدية من @'+gift.from,data.name,$('previewArt'));
+           };
+         }else if(key==='pending'){
+           action.textContent='تحقّق';
+           action.onclick=()=>submit({id:gift.id,resume:true});
+         }else{
+           action.textContent=gift.state==='refunded'?'رجع المبلغ':'وصلت';action.disabled=true;
+         }
+         el.append(action);inbox.append(el);
+       }
+     }
+     if(!inbox.children.length)note.textContent='هنا تظهر الهدايا اللي ترسلها وتوصلك';
+   }catch(e){if(current()&&ticket===version)note.textContent=giftError(e.message);}
+ }
+ function tab(name){
+   const show=name==='send';q('[data-send]').hidden=!show;inbox.hidden=show;
+   for(const b of dialog.querySelectorAll('[data-viewgift]'))b.setAttribute('aria-pressed',String(b.dataset.viewgift===name));
+   if(show){reset();return;}return history();
+ }
+ for(const b of dialog.querySelectorAll('[data-viewgift]'))b.onclick=()=>tab(b.dataset.viewgift);
+ async function submit(body){
+   setBusy(true);note.textContent='نتحقق من وصول الهدية…';
+   try{
+     const data=await giftsApi(session,body);
+     if(!current()){await api().refresh().catch(()=>{});return;}
+     if(body.resume||data.gift.state==='pending'||data.gift.state==='delivered'){
+       await Promise.all([tab('inbox'),api().refresh().catch(()=>{})]);
+     }else reset();
+     if(current()){note.textContent=receipt(data.gift);if(!body.resume&&data.gift.state==='delivered'){
+       if(data.gift.item.startsWith('move-tribute-'))window.BS_MAJLIS?.show(data.gift.item,'وصلت الهدية','إلى @'+data.gift.to,dialog);
+       else window.BS_AUDIO?.play?.('win',{volume:.24});
+     }}
+   }catch(error){
+     if(!current())return;
+     if(error.message==='price_changed')draw();
+     note.textContent=giftError(error.message);
+   }finally{if(current())setBusy(false);}
+ }
+ send.onclick=async()=>{
+   if(!session){location.href='/social';return;}
+   if(working||!current())return;
+   if(order){
+     if(order.price!==cost(item)){draw();note.textContent=giftError('price_changed');return;}
+     await submit(order);return;
+   }
+   const username=to.value.trim().replace(/^@/,'').toLowerCase();
+   if(!/^[a-z0-9_]{3,20}$/.test(username)){note.textContent='اكتب اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية';return;}
+   if(username===session.split('.')[0]){note.textContent=giftError('self_gift');return;}
+   const ticket=++version;setBusy(true);note.textContent='نتحقق من الحساب…';
+   try{
+     const {profile:target}=await S.user(username);
+     if(!current()||version!==ticket)return;
+     if(!target||target.username!==username||!Number.isSafeInteger(target.createdAt))throw Error('unavailable');
+     const price=cost(item);
+     confirm.hidden=false;confirm.querySelector('b').textContent=target.displayName;
+     confirm.querySelector('span').textContent='@'+target.username;
+     confirm.querySelector('p').textContent='تهدي «'+item.name+'» بـ '+fmt(price)+' عملة؟';
+     if(profile().coins<price){note.textContent=giftError('insufficient_coins');return;}
+     order={id:crypto.randomUUID(),to:target.username,born:target.createdAt,item:item.id,price};
+     note.textContent='سيبقى معك '+fmt(profile().coins-price)+' عملة';
+     send.textContent='تأكيد وإرسال الهدية';
+   }catch{if(current())note.textContent='ما قدرنا نتحقق من الحساب. راجع اسم المستخدم والاتصال';}
+   finally{if(current())setBusy(false);}
+ };
+ q('[data-exit]').onclick=()=>dialog.close();
+ dialog.onclose=()=>{version++;stage?.dispose();dialog.remove();};
+ dialog.showModal();fill();tab(initial);if(recipient)to.value=recipient;
+ if(session)S.me(true).then(data=>{
+   if(!current()||!data?.friends?.length)return;
+   for(const p of data.friends)buddy.add(new Option(p.displayName+' · @'+p.username,p.username));
+   q('[data-buddies]').hidden=false;
+ }).catch(()=>{});
+}
+function openRegalia(){
+ const {dialog,body}=deskDialog('regaliaRoom','هدايا ودخول ملكي');
+ const list=make('div','desk-list'),tabs=make('div','desk-tabs');
+ const offers=core.CATALOG.filter(i=>i.type==='entry'||i.fx?.startsWith('tribute-'));
+ function change(type){
+   const collection=type==='princess',category=collection?'entry':type;
+   list.replaceChildren();list.dataset.items=category;list.dataset.collection=type;list.scrollTop=0;
+   for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.type===type));
+   for(const it of offers.filter(i=>i.type===category&&(i.id==='entry-none'||(i.series==='princess')===collection)).sort((a,b)=>!a.price-!b.price)){
+    const button=deskButton('',()=>{dialog.close();openPreview(it);});button.dataset.regalia=it.id;
+    if(it.id===profile().equipped?.entry)button.dataset.active='yes';
+    button.append(window.BS_MAJLIS?.art(it.id,true)||make('span',null,it.glyph||'♛'),make('b',null,it.name),make('small',null,it.id===profile().equipped?.entry?'مجهّز':profile().owned.includes(it.id)?'في خزانتك':fmt(cost(it))+' عملة'));
+    list.append(button);
+   }
+   hint.textContent=collection?'جرّبي دخولك باسمك أو في مواجهة.':type==='entry'?'اختر مشهدك وجرّبه باسمك أو مع خصم.':'أهدِ الحركة للاعب، وتبقى معه عشان يشغّلها في الغرف.';
+ }
+ for(const [id,label] of [['princess','الأميرات'],['entry','الملكي'],['move','الهدايا']]){
+   const tab=deskButton(label,()=>change(id));tab.dataset.type=id;tabs.append(tab);
+ }
+ const hint=make('p');body.append(tabs,hint,list);change('princess');
+}
+if($('regaliaOpen')){
+ $('regaliaOpen').onclick=openRegalia;
+ if(window.BS_MAJLIS)$('regaliaOpen').append(window.BS_MAJLIS.art('entry-rose'));
+}
+$('giftOpen')?.addEventListener('click',()=>openGifts());
+$('giftLog')?.addEventListener('click',()=>openGifts(null,'inbox'));
+$('previewGift')?.addEventListener('click',()=>{
+ const item=indexed.get(previewId);if(!canGift(item))return;
+ $('previewDialog').close();openGifts(item);
+});
+window.BS_SOCIAL?.events?.addEventListener?.('notification',e=>{
+ if(e.detail?.type==='gift'&&$('giftLog'))$('giftLog').textContent='وصلتك هدية جديدة';
+});
+$('navyOpen')?.addEventListener('click',()=>openPreview(indexed.get('dice-sapphire')));
+function openLooks(){
+ if(pending||accountKey!==key()||$('fitRoom'))return;
+ const owner=accountKey,store='atelier30:look:'+owner,dialog=make('dialog');
+ const set=['frame','dice'],stages={},fields={},available=catalogue().filter(item=>!item.source||profile().owned.includes(item.id));
+ let remembered;
+ try{remembered=JSON.parse(localStorage.getItem(store)||'null');}catch{}
+ dialog.id='fitRoom';dialog.setAttribute('aria-labelledby','fitHeading');
+ dialog.innerHTML=`<header><div><small>غرفة التجربة</small><h2 id="fitHeading">نسّق طقمك</h2></div>
+  <button type="button" aria-label="إغلاق" data-exit>×</button></header>
+  <div class="fit-scene"><div data-slot="frame"></div><div data-slot="dice"></div></div>
+  <div class="fit-picks"></div>
+  <div class="fit-actions"><button type="button" data-roll>جرّب الرمية</button><button type="button" data-save>احفظ الطقم</button></div>
+  <output aria-live="polite"></output>
+  <div class="fit-kits"><button type="button" data-kit hidden></button><button type="button" data-rim hidden></button></div>
+  <button type="button" data-add></button><small>تراجع السلة وتؤكد الشراء بنفسك</small>`;
+ document.body.append(dialog);
+ const get=s=>dialog.querySelector(s),note=get('output'),add=get('[data-add]');
+ function current(){
+  if(key()===owner&&accountKey===owner)return true;
+  dialog.close();return false;
+ }
+ function selected(){return set.map(type=>fields[type].value);}
+ function refresh(){
+  if(!current())return;
+  const p=profile(),ids=selected();
+  const quote=core.cartQuote(p,ids,{now:now()});
+  const missing=quote.missing.filter(id=>!bag.includes(id));
+  const full=bag.length+missing.length>12;
+  const price=quote.items.reduce((sum,item)=>sum+(missing.includes(item.id)?item.price:0),0);
+  for(const line of quote.items){
+    get('[data-cost="'+line.type+'"]').textContent=line.owned?'تملكها':bag.includes(line.id)?'في السلة':fmt(line.price)+' عملة';
+  }
+  note.textContent=full?'خفّف السلة أولًا، الحد 12 قطعة':quote.missing.length?'رصيدك '+fmt(p.coins)+' عملة':'تملك القطعتين، تقدر تجهّزها من خزانتك';
+  for(const [type,caption,selector] of [['dice','باقة النرد','[data-kit]'],['frame','باقة الإطار','[data-rim]']]){
+   const chosen=fields[type].value;
+   const kit=core.BUNDLES.find(b=>b.collection==='desk'&&b.items.includes(chosen));
+   const offer=kit&&core.bundleQuote(p,kit.id,{now:now()});
+   const bundle=get(selector);
+   bundle.hidden=!offer?.missing.length||!quote.missing.includes(chosen);
+   if(bundle.hidden)continue;
+   bundle.disabled=pending;
+   bundle.textContent=caption+' · '+fmt(offer.price);
+   bundle.onclick=()=>{
+    if(!current())return;
+    if(profile().coins<offer.price)return openWallet(offer.price,kit.name);
+    confirmSpend(kit.name,offer.price,()=>{dialog.close();return operate(()=>api().bundle(kit.id,{expectedPrice:offer.price}),'تم تجهيز '+kit.name+'.');},kit.items);
+   };
+  }
+  add.disabled=full||pending;
+  add.textContent=full?'السلة ممتلئة':missing.length?'أضف للسلة · '+fmt(price)+' عملة':quote.missing.length?'راجع السلة':'افتح خزانتي';
+  return {missing,full,owned:!quote.missing.length};
+ }
+ function choose(type){
+  const slot=get('[data-slot="'+type+'"]');
+  stages[type]?.dispose();slot.replaceChildren();
+  stages[type]=mountCollectible(slot,indexed.get(fields[type].value),{live:true});
+ }
+ for(const type of set){
+  const label=make('label',null,type==='frame'?'إطار صورتك':'النرد');
+  const field=fields[type]=make('select'),costLabel=make('b');
+  field.id='fit-'+type;costLabel.dataset.cost=type;
+  for(const item of available.filter(it=>it.type===type))field.add(new Option(item.name,item.id));
+  if(!field.length){dialog.remove();return;}
+  const saved=remembered?.[type];
+  const pick=[saved,type==='dice'?'dice-burgundy':'frame-burgundy',type+'-pearl'].find(id=>Array.from(field.options).some(option=>option.value===id));
+  if(pick)field.value=pick;
+  label.append(field,costLabel);get('.fit-picks').append(label);
+  field.onchange=()=>{if(current()){choose(type);refresh();}};
+ }
+ get('[data-exit]').onclick=()=>dialog.close();
+ get('[data-roll]').onclick=async e=>{
+  const button=e.currentTarget;button.disabled=true;
+  try{await stages.dice.roll();}finally{button.disabled=false;}
+ };
+ get('[data-save]').onclick=()=>{
+  if(!current())return;
+  try{
+   localStorage.setItem(store,JSON.stringify({frame:fields.frame.value,dice:fields.dice.value}));
+   note.textContent='حفظنا طقمك على هذا الجهاز للتجربة الجاية';
+  }catch{note.textContent='تعذّر حفظ الطقم على هذا الجهاز';}
+ };
+ add.onclick=()=>{
+  if(!current()||pending)return;
+  const plan=refresh();if(!plan||plan.full)return;
+  if(plan.owned){dialog.close();document.querySelector('[data-view="inventory"]').click();return;}
+  if(plan.missing.length){bag.push(...plan.missing);checkout=null;saveLists();}
+  dialog.close();render();openBag();
+ };
+ dialog.onclose=()=>{for(const stage of Object.values(stages))stage.dispose();dialog.remove();};
+ dialog.refreshQuote=refresh;
+ dialog.showModal();set.forEach(choose);refresh();
+}
+$('fitOpen')?.addEventListener('click',openLooks);
 function openBag(){if($('previewDialog').open)$('previewDialog').close();renderBag();if(!$('bagDialog').open)$('bagDialog').showModal();}
 function renderBag(){
  const target=$('bagItems');clearArt(target);const p=profile();let quote={price:0};
@@ -617,7 +1011,7 @@ function renderBag(){
  if(checkout&&checkout.price!==quote.price){
   checkout=null;
   $('bagMessage').textContent='تغيّر الإجمالي، راجع السعر الجديد قبل التأكيد.';
- }$('bagCheckout').disabled=pending||!bag.length||p.coins<quote.price;$('bagCheckout').textContent=pending?'جارٍ التأكيد…':p.coins<quote.price?'تحتاج '+fmt(quote.price-p.coins)+' عملة إضافية':'تأكيد الشراء والتجهيز';
+ }$('bagCheckout').disabled=pending||!bag.length;$('bagCheckout').textContent=pending?'جارٍ التأكيد…':p.coins<quote.price?'خيارات الرصيد · ينقصك '+fmt(quote.price-p.coins)+' عملة':'تأكيد الشراء والتجهيز';
 }
 $('bagCheckout').onclick=()=>{
  if(!bag.length||pending)return;
@@ -626,6 +1020,7 @@ $('bagCheckout').onclick=()=>{
   checkout=null;renderBag();
   return message('تغيّر سعر السلة. راجع الإجمالي الجديد ثم أكّد الشراء.',true);
  }
+ if(profile().coins<quote.price)return openWallet(quote.price,'سلة المشتريات');
  checkout??={ids:[...bag],price:quote.price,id:crypto.randomUUID().replaceAll('-','')};
  const transaction=checkout,account=key();
  return operate(async()=>{
@@ -699,6 +1094,14 @@ window.addEventListener('bs-career-change',render);window.addEventListener('stor
 {const params=new URLSearchParams(location.search),initialView=params.get('view'),initialFilter=params.get('filter');if(['shop','inventory','rewards'].includes(initialView))view=initialView;else if(initialView==='missions')view='rewards';/* 33.2.0: the home and winner cards link to «مهماتك ومكافآتك» with view=missions */if(initialFilter&&(initialFilter==='favorites'||TYPE_LABEL[initialFilter]))filter=initialFilter;}
 function measure(){const h=document.querySelector('.sx-top')?.offsetHeight;if(h)document.body.style.setProperty('--sx-head',h+'px');}
 window.addEventListener('resize',measure,{passive:true});measure();
+$('banterOpen')?.addEventListener('click',openBanter);
+$('walletOpen')?.addEventListener('click',()=>openWallet());
+metalCollection();
 accountKey=key();bag=readList('bag');favorites=readList('favorites');render();
 
-if(view==='shop'&&filter!=='all')window.requestAnimationFrame?.(()=>jump('collection'));
+const request=new URLSearchParams(location.search);
+if(request.get('gifts')==='inbox')openGifts(null,'inbox');
+else if(/^[a-z0-9_]{3,20}$/i.test(request.get('giftTo')||''))openGifts(indexed.get('move-tribute-falcon'),'send',request.get('giftTo'));
+else if(request.has('regalia'))openRegalia();
+if(view==='shop'&&location.hash==='#gems')window.requestAnimationFrame?.(()=>jump('gemShelf'));
+else if(view==='shop'&&filter!=='all')window.requestAnimationFrame?.(()=>jump('collection'));

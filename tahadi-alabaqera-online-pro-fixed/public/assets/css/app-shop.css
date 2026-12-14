@@ -1085,3 +1085,119 @@ body.shop31 #previewArt .sx-seat-size .legend-nameplate{font-size:13px;bottom:12
  body.shop31 #previewArt .sx-art-frame .sx-frame-pic{max-width:40%}
  body.shop31 #previewArt .sx-look-step{width:40px;height:40px;margin-top:-20px}
 }
+
+#shopJump #fitOpen{grid-column:1/-1;background:linear-gradient(110deg,#1b4e58,#17334a);color:#aaffe5;border-color:#81f7e344}
+#fitRoom{--mint:#89f5da;position:fixed;inset:0;margin:auto;width:min(436px,calc(100vw - 24px));max-height:94dvh;box-sizing:border-box;padding:17px 16px;border-radius:26px;color:#fff;background:radial-gradient(ellipse at 82% 0,#254c5a,transparent 62%),#10172c;border:1px solid #91e4e044;box-shadow:0 22px 80px #0009;font:700 15px/1.4 Tajawal,system-ui;text-align:center;overscroll-behavior:contain}
+#fitRoom::backdrop{background:#060617cd;backdrop-filter:blur(5px)}
+#fitRoom header{display:flex;align-items:center;justify-content:space-between;text-align:start}
+#fitRoom h2{margin:0;font-size:25px}
+#fitRoom header small,#fitRoom label b{color:var(--mint)}
+#fitRoom button,#fitRoom select{box-sizing:border-box;cursor:pointer;font:inherit;background:#ffffff0c;color:white;border-radius:14px;border:1px solid #b0d9ff40;min-height:44px}
+#fitRoom [data-exit]{width:44px;font-size:23px}
+#fitRoom .fit-scene,#fitRoom .fit-picks,#fitRoom .fit-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+#fitRoom .fit-scene{gap:0;isolation:isolate;overflow:hidden;border:1px solid #67edbf4d;border-radius:20px;background:radial-gradient(ellipse at 22% 65%,#a6fff72e,transparent 46%),radial-gradient(ellipse at 74% 60%,#2ee5bf42,transparent 48%),repeating-linear-gradient(118deg,#7afbea08 0 1px,transparent 1px 18px),#072231;box-shadow:inset 0 0 36px #02061980}
+#fitRoom [data-slot]{position:relative;height:clamp(128px,23dvh,205px)}
+#fitRoom .sx-art-dice{--die-size:clamp(65px,22vw,94px)}
+#fitRoom .sx-frame-pic{width:50%;height:auto;max-height:55%;aspect-ratio:1;object-fit:cover}
+#fitRoom label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:14px}
+#fitRoom select{padding:6px;width:100%;background:#1b3047;font-size:16px;text-overflow:ellipsis}
+#fitRoom output{display:block;font-size:14px;color:var(--mint);margin:13px 0 9px}
+#fitRoom [data-add]{background:linear-gradient(#ffe9a3,#eeb957);color:#2b1a27;width:100%;min-height:49px;font-size:17px;font-weight:900}
+#fitRoom button:disabled{opacity:.55}
+#fitRoom>small{display:block;color:#bccee2;margin-top:7px}
+@media(max-height:680px){#fitRoom{padding:12px}#fitRoom :is(.fit-scene,.fit-actions,.fit-picks){margin-top:7px}#fitRoom [data-slot]{height:130px}}
+body.shop31 #previewArt:has([data-collectible=dice-sapphire]),#fitRoom .fit-scene:has([data-collectible=dice-sapphire]){
+ background:radial-gradient(ellipse at 50% 49%,#11548388,#061534 58%,#020819),#031835
+}
+body.shop31 .sx-art-dice[data-collectible=dice-sapphire].is-live:before{
+ content:"";position:absolute;width:79%;height:36%;border-radius:50%;pointer-events:none;
+ border:1px solid #9df8ffba;box-shadow:0 0 7px #36ebff99,inset 0 0 11px #18cfff66,0 0 25px #176bff66;
+ transform:rotate(-22deg);background:radial-gradient(ellipse,#0d579a88,transparent 72%)
+}
+body.shop31 #previewArt .sx-art-dice.is-live{--die-size:clamp(96px,34vw,162px)}
+body.shop31 #previewArt .bs-avatar.bs-frame-wingjade{width:38%!important;height:auto!important;aspect-ratio:1}
+#fitRoom .bs-frame-wingjade{width:55%!important}
+body.shop31 #shopJump #navyOpen{grid-column:1/-1;min-height:86px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 38% 80%,#123d70,#070f25 65%);color:#ffe1a0;text-align:right;padding:12px 16px 12px 110px;font-size:19px;border:1px solid #e8c17778}
+#navyOpen:before{content:"";position:absolute;left:0;top:0;width:113px;height:113px;background:url(/assets/royal/four-scenes.webp) left bottom/200% 200%;mask-image:linear-gradient(90deg,black 80%,transparent)}
+#navyOpen small{display:block;font-size:13px;color:#cdedff;margin-top:5px}
+#shopJump :is(#giftOpen,#giftLog){grid-column:span 2;background:linear-gradient(#47315d,#2a183e);color:#ffdb9e;border-color:#ecc57759}
+#previewGift:not([hidden]){background:#1c494c;color:#affee8;border-color:#79ddca66;width:100%}
+body.shop31 #giftRoom{position:fixed;box-sizing:border-box;inset:0;margin:auto;width:min(438px,calc(100vw - 22px));max-height:94dvh;overscroll-behavior:contain;border:1px solid #c39a6470;border-radius:25px;padding:17px;background:radial-gradient(ellipse at 90% 0,#234259,transparent 55%),#0d152a;color:#fff;font:700 15px/1.5 Tajawal,system-ui;box-shadow:0 14px 42px #05071499}
+#giftRoom::backdrop{background:#030613c9;backdrop-filter:blur(5px)}
+#giftRoom [hidden]{display:none!important}
+#giftRoom header,#giftRoom .gift-entry{display:flex;justify-content:space-between;align-items:center}
+#giftRoom h2,#giftRoom h3,#giftRoom p{margin:0}
+#giftRoom h3{margin:12px 0 3px;font-size:17px;color:#ffe2a8}
+#giftRoom small{display:block;color:#9ce4d7}
+#giftRoom :is(button,select,input){box-sizing:border-box;font:inherit;min-height:43px;padding:7px 10px;background:#1a2a41;color:#fff;border:1px solid #9ac8ed45;border-radius:12px;min-width:0}
+#giftRoom button{cursor:pointer}
+#giftRoom [data-exit]{width:43px;font-size:20px}
+#giftRoom nav,#giftRoom .gift-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#giftRoom nav [aria-pressed=true]{background:#0f5557;color:#b7ffea;border-color:#88d6cc70}
+#giftRoom .gift-choices{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+#giftRoom .gift-card{border:1px solid #e1be772e;background:linear-gradient(120deg,#091937,#033342);border-radius:17px;display:flex;align-items:center;gap:8px}
+#giftRoom .gift-card b{display:block;font-size:18px}
+#giftRoom strong{color:#ffdc8a}
+#giftRoom [data-artgift]{position:relative;width:36%;height:105px}
+#giftRoom .sx-art-dice{--die-size:62px}
+#giftRoom .sx-frame-pic{width:48%;height:auto;aspect-ratio:1}
+#giftRoom label{display:grid;gap:4px;color:#d5deef;font-size:14px;min-width:0;margin:7px 0}
+#giftRoom :is(select,input){width:100%;font-size:16px;text-overflow:ellipsis}
+#giftRoom [data-confirm]{display:grid;gap:4px;text-align:center;border-radius:14px;background:#052e39;border:1px solid #64c7b640;padding:9px;margin-block:10px}
+#giftRoom [data-confirm] b{font-size:18px;color:#ffe2a8}
+#giftRoom [data-confirm] span{color:#aaf5e3}
+#giftRoom [data-submit]{width:100%;min-height:48px;background:linear-gradient(#ffe9ae,#ecb75b);color:#251c24;font-size:17px;font-weight:900;margin-top:8px}
+#giftRoom button:disabled{opacity:.64}
+#giftRoom output{display:block;color:#b2f7ea;text-align:center;margin-top:7px}
+#giftRoom .gift-entry{padding:11px 2px;gap:6px;border-bottom:1px solid #adc8ff26}
+@media(max-height:700px){body.shop31 #giftRoom{padding:11px}#giftRoom nav,#giftRoom .gift-choices{margin:5px 0}#giftRoom [data-artgift]{height:80px}#giftRoom label{margin:4px 0}#giftRoom [data-confirm]{padding:6px;gap:1px;margin-block:5px}}
+/* Satin collection, reaction samples and gem exchange */
+#metalShelf{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;gap:5px;border-radius:21px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 86% 99%,#95314977,transparent 67%),linear-gradient(125deg,#251423,#371227 42%,#8b3149 110%);border:1px solid #f3bd9285}
+#metalShelf>div{grid-column:1/-1;padding:0 4px 5px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#ffe8c7;font-size:17px}
+#metalShelf>div small{font-size:12px;color:#ffc5c8}
+body.shop31 #metalShelf button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;color:#fff3e6;background:linear-gradient(150deg,#ffe5df19,#210d2244);border:1px solid #ffceb341;padding:3px 1px 8px;min-width:0;font-size:clamp(12px,3.35vw,16px)}
+#metalShelf button small{color:#ffd6a6;font-size:12px}
+#metalShelf button .sx-art{--die-size:clamp(44px,12vw,78px);width:100%;height:clamp(75px,21vw,118px);display:grid;place-items:center;position:relative;overflow:visible;background:none}
+body.shop31 #shopJump :is(#banterOpen,#walletOpen){grid-column:span 2;background:linear-gradient(135deg,#45336d,#261a40);color:#ffe3db}
+body.shop31 #shopJump #walletOpen{background:linear-gradient(115deg,#1d3a4e,#16584d);color:#afffed;border-color:#80ffcd52}
+body.shop31 #previewArt:has([data-collectible=dice-burgundy]),#fitRoom .fit-scene:has([data-collectible=dice-burgundy]){background:radial-gradient(ellipse at 50% 45%,#ac405d,#3a1025 57%,#180e20)!important}
+body.shop31 #previewArt:has([data-collectible=dice-glacier]){background:radial-gradient(ellipse,#4c809b,#142039 70%)}
+body.shop31 #previewArt:has([data-collectible=dice-sandstone]){background:radial-gradient(ellipse,#875336,#20121e 70%)}
+body.shop31 dialog.desk-room{position:fixed;box-sizing:border-box;inset:0;margin:auto;width:min(455px,94vw);max-height:92dvh;color:white;padding:0 14px 15px;border-radius:24px;border:1px solid #f7d8b16b;box-shadow:0 18px 120px #060215c9;background:radial-gradient(ellipse at 90% 0,#372451,#141329 74%);font:700 15px/1.45 Tajawal,system-ui;overscroll-behavior:contain}
+.desk-room::backdrop{background:#0c041acc;backdrop-filter:blur(4px)}
+.desk-room header,.desk-balance,.desk-tabs,.cash-list button{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.desk-room header{padding:14px 0 9px}.desk-room h2,.desk-room h3{margin:0;color:#ffe0ad}.desk-room h3{margin-top:16px}
+.desk-room p{margin:6px 0 12px;font-size:14px;color:#d9dcf7}
+.desk-room button,#gemShelf button{cursor:pointer;min-height:42px;min-width:0;border-radius:14px;color:#fff;border:1px solid #d4c2ff42;background:#ffffff0d;padding:6px 10px;font:inherit}
+.desk-room button[aria-pressed=true],.cash-review button,#gemShelf .jewel-pack button{color:#2b1731;background:linear-gradient(115deg,#ffe8bf,#ffbd73)}
+.desk-room :is(.desk-tabs button,section>button,.cash-review button,.cash-list button){width:100%}
+.desk-list,.cash-list{display:grid;gap:7px;margin:10px 0;max-height:58dvh;overflow:auto;overscroll-behavior:contain}
+.desk-list[data-kind=move]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.desk-list button{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.desk-list[data-kind=move] button{flex-direction:column;background:radial-gradient(ellipse at 50% 33%,#65477555,#ffffff04 75%);padding:4px 4px 9px}
+.desk-list .desk-icon{width:clamp(50px,9dvh,95px)}
+.desk-list button small{font-size:13px;white-space:nowrap;color:#ffcc96}
+.desk-list[data-kind=phrase] button{text-align:right;font-size:14px;padding:12px 8px}
+.desk-balance{background:#0a0d22;border-radius:14px;color:#91f2ff;font-size:18px;padding:16px;margin-bottom:12px}
+#gemShelf{background:radial-gradient(ellipse at 90% 0,#164975,#11152d 70%);border:1px solid #7ef3ff50;color:white;padding:clamp(10px,3vw,20px);scroll-margin-top:128px}
+.jewel-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.jewel-head h2{font-size:21px;margin:0}
+.jewel-head b{color:#afffff;border-radius:12px;font-size:14px;padding:6px 10px;background:#00193388}
+#gemShelf p{font-size:14px;color:#d2eaff;line-height:1.6;margin:8px 0}
+.jewel-list{display:grid;gap:8px;margin:10px auto}
+.jewel-pack{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;padding:10px 8px;border-radius:14px;border:1px solid #c8e4ff32;background:linear-gradient(115deg,#f6fbff06,#85ccff11)}
+#gemShelf .jewel-pack button{display:grid;gap:2px;min-width:90px;font-size:14px;line-height:1.3}
+.jewel-pack small,.jewel-pack em,#gemShelf>small{font:700 12px/1.5 Tajawal,system-ui;display:block}
+.jewel-pack div small,#gemShelf>small{color:#cce8ff}.jewel-pack em{color:#96ffda}
+#gemShelf .jewel-gift{margin:10px auto 0;width:100%;font-size:15px;color:#b8fff0;background:#144457}
+.jewel-art{position:relative;aspect-ratio:1;filter:drop-shadow(0 4px 5px #02b8fc85)}
+.jewel-art i{position:absolute;inset:10%;clip-path:polygon(25% 5%,75% 5%,100% 37%,50% 100%,0 37%);background:conic-gradient(from 0deg at 50% 36%,#c8ffff 0 39deg,#5adfff 40deg 90deg,#008bfa 91deg 154deg,#2ff6ff 155deg 180deg,#1b9bff 181deg 205deg,#3459e2 206deg 270deg,#1db5ff 271deg 319deg,#f4ffff 320deg);box-shadow:inset 0 4px #fff}
+.jewel-art i:nth-child(2){inset:32% 34% -2% 0;transform:rotate(-14deg)}
+.jewel-art i:nth-child(3){inset:33% -3% 1% 34%;transform:rotate(13deg)}
+.jewel-pack[data-pack=gems-15] .jewel-art{filter:hue-rotate(54deg) drop-shadow(0 4px 6px #ac72ff99)}
+.jewel-pack[data-pack=gems-40] .jewel-art{filter:hue-rotate(-35deg) drop-shadow(0 4px 6px #00ffbd66)}
+@media(max-width:365px){.jewel-pack{grid-template-columns:32px 1fr auto;gap:5px;padding:7px 4px}#gemShelf .jewel-pack button{min-width:78px;padding-inline:5px}.jewel-pack div small{font-size:11px}#metalShelf{padding:6px}}
+@media(min-width:930px){.jewel-list{grid-template-columns:repeat(3,1fr)}}
+#fitRoom .fit-kits button{width:100%;padding:10px 7px;min-height:43px;border-radius:14px;background:linear-gradient(105deg,#421a32,#772949);border:1px solid #ffa79488;color:#ffeacf;font:bold 14px/1.4 Tajawal,system-ui;margin-bottom:6px}
+#fitRoom .fit-kits button[hidden]{display:none!important}
+#fitRoom .fit-kits{display:flex;gap:5px}#fitRoom .fit-kits button{font-size:13px}

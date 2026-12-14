@@ -60,9 +60,10 @@ export const DEFAULT_LOOK = Object.freeze({ dice: 'dice-ivory', pawn: 'pawn-clas
 export const FREE_LOOK_ITEMS = Object.freeze((Career?.CATALOG || []).filter((item) => (item.type === 'dice' || item.type === 'pawn') && item.price === 0 && !item.source).map((item) => item.id));
 
 /** A seat's look from what its owner equipped; anything unknown falls back to the default. */
-export function cleanLook({ dice, pawn, character, frame } = {}) {
+export function cleanLook({ dice, pawn, character, frame, entry } = {}) {
   const hero = String(character || '').replace(/^character-/, '');
   return {
+    ...(items('entry').includes(entry)&&entry!=='entry-none'?{entry}:{}),
     ...(items('frame').includes(frame)&&frame!=='frame-none'?{frame}:{}),
     dice: DICE.includes(dice) ? dice : DEFAULT_LOOK.dice,
     pawn: PAWNS.includes(pawn) ? pawn : DEFAULT_LOOK.pawn,
