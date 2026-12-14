@@ -20,6 +20,8 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
  finalStyles.add('assets/css/color-tables-v33-14.css');
  finalStyles.add('assets/css/home-v33-23.css');
  finalStyles.add('assets/css/ludo-v33-38.css'); // 33.38.0: the Android phone fixes for لودو load last
+ finalStyles.add('assets/css/play-fit-v33-40.css'); // 33.40.0: a game in progress fits one phone screen
+finalStyles.add('assets/css/smooth-v33-40.css'); // 33.40.0: shelves away from the screen are not drawn
  for(const file of ['table-studio-v33-16.css','game-craft-v33-16.css'])finalStyles.add('assets/css/'+file);
  for (const style of ['home','shop','play']) finalStyles.add('assets/css/studio-'+style+'.css');
  const files=[...new Set([...sources[page].filter(x=>!finalStyles.has(x)),'assets/css/design-system.css',...sources[page].filter(x=>finalStyles.has(x))])];

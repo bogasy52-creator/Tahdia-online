@@ -54,7 +54,8 @@
     "assets/css/elements-dice-v33-28.css",
     "assets/css/dice-leaderboard-v33-11-5.css",
     "assets/css/table-studio-v33-16.css",
-    "assets/css/game-craft-v33-16.css"
+    "assets/css/game-craft-v33-16.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "index.html": [
     "assets/css/platform.css",
@@ -81,7 +82,8 @@
     "assets/css/home-v33-11.css",
     "assets/css/palace-lobby-v33-11-8.css",
     "assets/css/home-motion-v33-12.css",
-    "assets/css/home-v33-23.css"
+    "assets/css/home-v33-23.css",
+    "assets/css/smooth-v33-40.css"
   ],
   "jackaroo.html": [
     "assets/css/instant-play-v33-12.css",
@@ -156,7 +158,8 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css",
-    "assets/css/studio-play.css"
+    "assets/css/studio-play.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "memory.html": [
     "assets/css/instant-play-v33-12.css",
@@ -178,7 +181,8 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css",
-    "assets/css/studio-play.css"
+    "assets/css/studio-play.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "online.html": [
     "assets/css/instant-play-v33-12.css",
@@ -217,7 +221,8 @@
     "assets/css/reactions-live-v33-7.css",
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css",
-    "assets/css/studio-play.css"
+    "assets/css/studio-play.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "reaction.html": [
     "assets/css/instant-play-v33-12.css",
@@ -230,7 +235,8 @@
     "assets/css/reactions-v31.css",
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
-    "assets/css/reactions-live-v33-7.css"
+    "assets/css/reactions-live-v33-7.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "serpent.html": [
     "assets/css/instant-play-v33-12.css",
@@ -277,7 +283,8 @@
     "assets/css/block-skins-v33-17.css",
     "assets/css/shop-royal-v33-17.css",
     "assets/css/shop-v33-24.css",
-    "assets/css/studio-shop.css"
+    "assets/css/studio-shop.css",
+    "assets/css/smooth-v33-40.css"
   ],
   "snakes.html": [
     "assets/css/instant-play-v33-12.css",
@@ -395,7 +402,8 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
-    "assets/css/picture-v33-9.css"
+    "assets/css/picture-v33-9.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "quiz.html": [
     "assets/css/instant-play-v33-12.css",
@@ -420,7 +428,8 @@
     "assets/css/reactions-v31.css",
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
-    "assets/css/reactions-live-v33-7.css"
+    "assets/css/reactions-live-v33-7.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "paths-online.html": [
     "assets/css/instant-play-v33-12.css",
@@ -431,7 +440,8 @@
     "assets/css/reactions-v31.css",
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
-    "assets/css/reactions-live-v33-7.css"
+    "assets/css/reactions-live-v33-7.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "party.html": [
     "assets/css/party-v29.css",
@@ -478,7 +488,8 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
-    "assets/css/baloot-v33-9.css"
+    "assets/css/baloot-v33-9.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "characters.html": [
     "/assets/css/character-gallery.css",
@@ -501,7 +512,8 @@
     "assets/css/reactions-v31.css",
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
-    "assets/css/reactions-live-v33-7.css"
+    "assets/css/reactions-live-v33-7.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "cipher.html": [
     "assets/css/instant-play-v33-12.css",
@@ -515,7 +527,8 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
-    "assets/css/cipher-v33-9-1.css"
+    "assets/css/cipher-v33-9-1.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "patterns.html": [
     "assets/css/platform.css",
@@ -580,7 +593,8 @@
     "assets/css/reactions-v31.css",
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
-    "assets/css/reactions-live-v33-7.css"
+    "assets/css/reactions-live-v33-7.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "race.html": [
     "assets/css/instant-play-v33-12.css",
@@ -727,7 +741,8 @@
   "bridge.html": [
     "assets/css/instant-play-v33-12.css",
     "assets/css/new-games-v33-12.css",
-    "assets/css/game-interaction-v34.css"
+    "assets/css/game-interaction-v34.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "ten.html": [
     "assets/css/instant-play-v33-12.css",
@@ -740,7 +755,8 @@
     "assets/css/game-menu-v33.css",
     "assets/css/cosmetics.css",
     "assets/css/profile-pro-v33-9-4.css",
-    "assets/css/color-tables-v33-14.css"
+    "assets/css/color-tables-v33-14.css",
+    "assets/css/play-fit-v33-40.css"
   ],
   "tower.html": [
     "assets/css/game-interaction-v34.css",
@@ -757,6 +773,7 @@
     "assets/css/player-card-v33-7.css",
     "assets/css/elements-dice-v33-28.css",
     "assets/css/monopoly-v33-22.css",
-    "assets/css/monopoly-v33-35.css"
+    "assets/css/monopoly-v33-35.css",
+    "assets/css/play-fit-v33-40.css"
   ]
 }

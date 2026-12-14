@@ -10,7 +10,7 @@ try{
   const p=await browser.newPage({viewport:{width,height:reduced?640:844},hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:reduced?'reduce':'no-preference'});
   p.on('pageerror',error=>issues.push(error.message));
   p.setDefaultTimeout(12000);
-  await p.addInitScript(()=>localStorage.setItem('busraj-career-v6',JSON.stringify({name:'عبدالله',coins:2000})));
+  await p.addInitScript(()=>localStorage.setItem('busraj-career-v6',JSON.stringify({name:'عبدالله',coins:50000})));
   await p.goto(rt.url+'shop',{waitUntil:'domcontentloaded'});
   const click=sel=>p.locator(sel).first().click();
   const coins=()=>p.evaluate(()=>BS_CAREER.get().coins);
@@ -39,11 +39,11 @@ try{
   assert.equal(await p.locator(preview+' .ct-versus').textContent(),'ضد');
   assert.equal(await p.locator(preview).evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
   await click('.ct-controls button:last-child');
-  assert.equal(await coins(),2000);
+  assert.equal(await coins(),50000);
   await click('#previewAction');
   if(await p.locator('#priceDialog[open]').count())await click('#confirmPrice');
   await p.waitForFunction(id=>BS_CAREER.get().equipped.entry===id,chosen);
-  assert.equal(await coins(),reduced?1210:1310);
+  assert.equal(await coins(),50000-(reduced?20000:15000)); // 33.40.0 prices: جواد الليل 20,000 · تاج الورد 15,000
   await click('.sx-unbox-ok');
   await click('#previewClose');
   const samples=await p.evaluate(async()=>{

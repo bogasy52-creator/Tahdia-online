@@ -344,14 +344,14 @@
   ];
   const ENTRIES=Object.freeze([
     {"id":"entry-none","type":"entry","name":"دخول هادئ","subtitle":"دخول الطاولة","description":"بدون مؤثر دخول يظهر عند بداية مباراة الطاولة أونلاين.","color":"#b0c8de","price":0},
-    {"id":"entry-regent","type":"entry","name":"موكب الملوك","subtitle":"دخول الطاولة","description":"تاج ذهب مرصّع بالياقوت مع مسارات ضوء ونغمة تتويج. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#ffcc88","price":550},
-    {"id":"entry-soar","type":"entry","name":"هيبة الصقر","subtitle":"دخول الطاولة","description":"صقر أبيض تحت ضوء القمر مع ريش فضي وصوت الريح. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#96eaff","price":440},
-    {"id":"entry-diwan","type":"entry","name":"ديوان الزمرد","subtitle":"دخول الطاولة","description":"بوابتان تفتحان على قصر من الزمرد وتموّجات الماء. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#8effca","price":720},
-    {"id":"entry-steed","type":"entry","name":"جواد الليل","subtitle":"دخول الطاولة","description":"جواد عربي أسود وسط برق بنفسجي مع إيقاع الحوافر. يظهر باسمك عند بداية مباراة الطاولة أونلاين.","color":"#e0b0ff","price":790},
-    {"id":"entry-rose","type":"entry","name":"تاج الورد","subtitle":"مجموعة الأميرات","description":"بتلات ورد تتهادى حول تاج من الذهب الوردي مع نغمة عود. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#ffabcd","price":690,"series":"princess"},
-    {"id":"entry-iris","type":"entry","name":"فراشة الليل","subtitle":"مجموعة الأميرات","description":"فراشات مضيئة ترسم مسارات بنفسجية مع نغمات كريستالية. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#decaff","price":490,"series":"princess"},
-    {"id":"entry-swan","type":"entry","name":"بجعة القمر","subtitle":"مجموعة الأميرات","description":"بجعة بيضاء مع تموّجات فضية وصوت قطرات الماء. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#b6ddff","price":590,"series":"princess"},
-    {"id":"entry-lulu","type":"entry","name":"لولو","subtitle":"مجموعة الأميرات","description":"قطة بقلادة زمردية، حولها قلوب ذهبية ونغمة مرحة. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#87ffcf","price":390,"series":"princess"},
+    {"id":"entry-regent","type":"entry","name":"موكب الملوك","subtitle":"دخول الطاولة","description":"تاج ذهب مرصّع بالياقوت مع مسارات ضوء ونغمة تتويج. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#ffcc88","price":12500},
+    {"id":"entry-soar","type":"entry","name":"هيبة الصقر","subtitle":"دخول الطاولة","description":"صقر أبيض تحت ضوء القمر مع ريش فضي وصوت الريح. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#96eaff","price":10000},
+    {"id":"entry-diwan","type":"entry","name":"ديوان الزمرد","subtitle":"دخول الطاولة","description":"بوابتان تفتحان على قصر من الزمرد وتموّجات الماء. يظهر عند بداية مباراة الطاولة أونلاين.","color":"#8effca","price":17500},
+    {"id":"entry-steed","type":"entry","name":"جواد الليل","subtitle":"دخول الطاولة","description":"جواد عربي أسود وسط برق بنفسجي مع إيقاع الحوافر. يظهر باسمك عند بداية مباراة الطاولة أونلاين.","color":"#e0b0ff","price":20000},
+    {"id":"entry-rose","type":"entry","name":"تاج الورد","subtitle":"مجموعة الأميرات","description":"بتلات ورد تتهادى حول تاج من الذهب الوردي مع نغمة عود. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#ffabcd","price":15000,"series":"princess"},
+    {"id":"entry-iris","type":"entry","name":"فراشة الليل","subtitle":"مجموعة الأميرات","description":"فراشات مضيئة ترسم مسارات بنفسجية مع نغمات كريستالية. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#decaff","price":11000,"series":"princess"},
+    {"id":"entry-swan","type":"entry","name":"بجعة القمر","subtitle":"مجموعة الأميرات","description":"بجعة بيضاء مع تموّجات فضية وصوت قطرات الماء. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#b6ddff","price":13500,"series":"princess"},
+    {"id":"entry-lulu","type":"entry","name":"لولو","subtitle":"مجموعة الأميرات","description":"قطة بقلادة زمردية، حولها قلوب ذهبية ونغمة مرحة. يظهر اسمك في بداية مباراة الطاولة أونلاين.","color":"#87ffcf","price":9000,"series":"princess"},
   ]);
   const CATALOG=Object.freeze([...ENTRIES,...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME,...ELEMENT_DICE,...STUDIO_DICE,...STUDIO_FRAMES]);
   // 33.22.0: frames shelved by tier, cheapest first inside each tier

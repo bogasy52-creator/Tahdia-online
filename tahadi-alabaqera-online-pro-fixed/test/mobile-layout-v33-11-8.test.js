@@ -73,6 +73,7 @@ test('the home header has one currency balance and keeps owner/audio controls in
 
 test('mobile overrides win the header cascade, and the Ludo width chain can shrink',async()=>{
   const manifest=JSON.parse(await read('scripts/style-bundles.json'));
+  manifest['index.html']=manifest['index.html'].filter((f)=>f!=='assets/css/smooth-v33-40.css'); // 33.40.0: the perf sheet loads after all of them
   // 33.12.0: the motion of the home games comes last; the palace lobby right before it
   assert.equal(manifest['index.html'].at(-1),'assets/css/home-v33-23.css'); // 33.23.0: the home hub layout comes last
   assert.equal(manifest['index.html'].at(-2),'assets/css/home-motion-v33-12.css');

@@ -2200,8 +2200,10 @@ html body#ludoPage.ludo-page #game .ludo-livebar .room-mini:empty{display:none}
    line: the dock is the same height on every throw, so the board never shrinks or moves */
 html body#ludoPage.ludo-page #game .ludo-dice-tray{grid-area:roll;align-self:stretch;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:100%;max-height:100%;padding:0 8px;box-sizing:border-box;direction:ltr;border-radius:18px;background:linear-gradient(180deg,#2a1b4a,#1a1233);box-shadow:inset 0 0 0 1.5px #ffd66a66}
 html body#ludoPage.ludo-page #game .ludo-dock:has(.ludo-dice-tray:not([hidden])) .ludo-roll{visibility:hidden}
-html body#ludoPage.ludo-page #game .ludo-dock .ludo-status{display:block!important;height:1.5em!important;min-height:1.5em!important;max-height:1.5em!important;line-height:1.5em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
-html body#ludoPage.ludo-page #game .ludo-dock .ludo-status>.bs-clock{display:inline-flex;vertical-align:middle;margin-inline-end:6px}
+/* 33.40.0: the line is 30px tall with or without the online turn clock, and the clock is drawn at 26px inside it, room for its last-seconds beat
+   (it was the 46-50px clock inside a 21px line, so the clock and the message were cut in half) */
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-status{display:block!important;height:30px!important;min-height:30px!important;max-height:30px!important;line-height:30px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+html body#ludoPage.ludo-page #game .ludo-dock .ludo-status>.bs-clock{--size:26px!important;width:26px!important;height:26px!important;display:inline-grid;vertical-align:top;margin-block:2px 0;margin-inline-end:7px}
 html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini{display:inline-flex;gap:3px;vertical-align:middle}
 html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini svg{width:22px;height:22px;filter:drop-shadow(0 2px 0 #0005)}
 html body#ludoPage.ludo-page #game .ludo-roll .ldt-mini svg rect{fill:#ffd76a;stroke:#9a5a06;stroke-width:5}

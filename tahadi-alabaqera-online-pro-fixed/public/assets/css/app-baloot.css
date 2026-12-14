@@ -1216,3 +1216,320 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 .suit[data-suit] svg{display:block;width:.84em;height:.84em;fill:currentColor}
 .bl-act .suit[data-suit]{font-size:17px;margin-inline-start:6px}
 .bl-banner .suit[data-suit]{margin-inline-end:.22em}
+
+/* assets/css/play-fit-v33-40.css */
+/* 33.40.0 — «one screen while you play»: on a phone, a game in progress fits the screen, so nothing needs
+   a finger to drag the page down. The lobby, notes and footers wait until the round ends; the board takes
+   the height that is left. Loaded last on each game it covers. */
+
+/* ---------- the challenge games: الشفرة، صيد الكلمات، مواجهة التركيز، سرعة الرد ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.challenge-page.ch-in-match{overflow:hidden!important;height:100dvh;overscroll-behavior:none}
+  body.challenge-page.ch-in-match .ch-shell{display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh;box-sizing:border-box;overflow:hidden;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(4px,env(safe-area-inset-bottom))!important}
+  body.challenge-page.ch-in-match .ch-topbar{flex:none;min-height:0!important;margin-bottom:2px!important;padding-bottom:2px!important}
+  body.challenge-page.ch-in-match .ch-topbar .ch-brand-mark{width:34px!important;height:34px!important}
+  body.challenge-page.ch-in-match .ch-topbar .bs-icon-btn{min-height:36px!important;height:36px;padding-block:4px!important}
+  body.challenge-page.ch-in-match .ch-layout{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:0!important}
+  body.challenge-page.ch-in-match .ch-layout>div{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body.challenge-page.ch-in-match #chPlay{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;margin:0!important}
+  body.challenge-page.ch-in-match #chPlay>*{flex:none}
+  body.challenge-page.ch-in-match .ch-arena-heading{padding-block:4px!important;min-height:0!important}
+  body.challenge-page.ch-in-match .ch-arena-heading .ch-tool{min-height:32px!important;padding-block:4px!important}
+  body.challenge-page.ch-in-match .ch-players{padding-block:4px!important}
+  body.challenge-page.ch-in-match .ch-match-meta{padding-block:2px!important;min-height:0!important}
+  body.challenge-page.ch-in-match #chStage{flex:1 1 auto!important;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block:2px 6px!important}
+  body.challenge-page.ch-in-match .ch-bottom{padding-block:6px!important}
+  /* notices (connection, «اختيار 2 من 4») stay, as one short line under the arena */
+  body.challenge-page.ch-in-match #chNotice:empty{display:none!important}
+  body.challenge-page.ch-in-match #chNotice{flex:none;margin:3px 0 0!important;padding:0 8px!important;min-height:0!important;font-size:12px!important;line-height:1.4!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+}
+@media (max-width:760px) and (orientation:portrait){
+  /* the stage's parts keep their size; only the board itself (the word grid) gives up height */
+  body.challenge-page.ch-in-match #chStage>*{flex-shrink:0}
+  body.challenge-page.ch-in-match #chStage>.ch-board.ch-hunt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body.challenge-page.ch-in-match .ch-board.ch-hunt>*{flex:none}
+  body.challenge-page.ch-in-match .ch-board.ch-hunt .ch-hunt-frame{flex:1 1 auto!important;min-height:190px;max-height:330px}
+  body.challenge-page.ch-in-match .ch-hunt-feed:has(.ch-hunt-news.empty),body.challenge-page.ch-in-match .ch-tactics:not(:has(*:not(:empty))){display:none!important}
+  body.challenge-page.ch-in-match .ch-hunt-words{padding-block:6px!important;margin-top:6px!important}
+  body.challenge-page.ch-in-match .ch-hunt-words-head{margin-bottom:6px!important}
+  body.challenge-page.ch-in-match .ch-hunt-secret-note{margin-top:6px!important;font-size:11.5px!important;line-height:1.45!important}
+  body.challenge-page.ch-in-match #chLog:empty{display:none}
+  /* الشفرة: the same tools, tighter */
+  body.challenge-page.ch-in-match .ch-cipher .ch-target-card{padding-block:6px!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-attempts{height:auto!important;min-height:44px!important;max-height:84px!important;overflow-y:auto;align-content:start}
+  body.challenge-page.ch-in-match .ch-cipher .ch-attempts>.ch-help{height:auto!important;min-height:0!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-attempts .ch-help{font-size:12px!important;line-height:1.55!important;margin:0!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-secret-row{padding-block:2px!important}
+  body.challenge-page.ch-in-match .ch-code-slots{margin-bottom:6px!important}
+  body.challenge-page.ch-in-match .ch-code-slot{height:44px!important;min-height:44px!important}
+  body.challenge-page.ch-in-match .ch-code-pad{margin-bottom:8px!important;gap:6px!important}
+  body.challenge-page.ch-in-match .ch-code-pad .ch-button{min-height:40px!important;height:40px!important;padding-block:2px!important}
+  body.challenge-page.ch-in-match .ch-controls .ch-button.primary{min-height:44px!important;padding-block:6px!important}
+  body.challenge-page.ch-in-match .ch-tactics{margin-top:8px!important;gap:6px!important}
+  body.challenge-page.ch-in-match .ch-notebook .ch-note-digit{height:34px!important;min-height:34px!important}
+  /* the notebook's «مسح ملاحظات هذا الخصم» sits on the notebook's title line (it took a line of its own) */
+  body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head tool" "book book" "legend legend";align-items:center;row-gap:6px}
+  body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-note-heading{grid-area:head;text-align:start}
+  body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-notebook{grid-area:book}
+  body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-hint-legend{grid-area:legend}
+  body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-tool{grid-area:tool;min-height:30px!important;padding:3px 10px!important;font-size:12px!important;border-radius:10px!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-secret-toggle{min-height:30px!important;padding-block:3px!important}
+  /* the faces button sits in the middle of the bottom bar, between «إيقاف مؤقت» and «خروج» (it covered the first) */
+  body.challenge-page.ch-in-match .rx-fab{inset:auto auto calc(max(4px,env(safe-area-inset-bottom)) + 10px) 50%!important;transform:translateX(-50%)!important}
+  body.challenge-page.ch-in-match:has(#chNotice:not(:empty)) .rx-fab{bottom:calc(max(4px,env(safe-area-inset-bottom)) + 30px)!important}
+}
+/* shorter phones: the «تدريب/مواجهة» line and the hints give their room to the game */
+@media (max-width:760px) and (orientation:portrait) and (max-height:860px){
+  body.challenge-page.ch-in-match .ch-arena-heading{display:none!important}
+  body.challenge-page.ch-in-match .ch-hint-legend,body.challenge-page.ch-in-match .ch-hunt-pick{display:none!important}
+}
+/* الشفرة on shorter phones: the notebook stays on screen after a few guesses */
+@media (max-width:760px) and (orientation:portrait) and (max-height:800px){
+  body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-note-heading{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;min-width:0}
+  body.challenge-page.ch-in-match .ch-cipher .ch-history-count{display:none!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-attempts{max-height:62px!important}
+  body.challenge-page.ch-in-match .ch-code-slot{height:40px!important;min-height:40px!important}
+  body.challenge-page.ch-in-match .ch-code-pad .ch-button{min-height:36px!important;height:36px!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-secret-row{padding-block:0!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-secret-toggle{min-height:28px!important}
+  body.challenge-page.ch-in-match .ch-notebook .ch-note-digit{height:32px!important;min-height:32px!important}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:680px){
+  body.challenge-page.ch-in-match .ch-cipher .ch-attempts:has(>.ch-help:only-child){display:none!important}
+  body.challenge-page.ch-in-match .ch-cipher .ch-target-card{padding-block:4px!important}
+  body.challenge-page.ch-in-match .ch-code-pad{margin-bottom:6px!important;gap:5px!important}
+  body.challenge-page.ch-in-match #chControls .ch-button.primary{min-height:40px!important;height:40px}
+}
+
+/* ---------- توصيل الأرقام: while a board is on, the lobby links, notes and footer step aside ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.paths-online-page:has(#pathMatch:not([hidden])) .ip-ways,
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-footer,
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-help,
+  body.paths-online-page:has(#pathMatch:not([hidden])) #pathRoomMessage:empty,
+  body.paths-online-page:has(#pathMatch:not([hidden])) #pathMoveMessage:empty{display:none!important}
+  /* flow-root: the bar's top gap stays inside the body instead of making the page 4px taller than the screen */
+  body.paths-online-page:has(#pathMatch:not([hidden])){display:flow-root}
+  body.paths-online-page:has(#pathMatch:not([hidden])) #bsGameCommand{margin-block:max(4px,env(safe-area-inset-top)) 6px!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-shell{padding-top:0!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-header{margin-bottom:4px!important;min-height:0!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-header>b{font-size:15px!important;line-height:1.2!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-header #pathSound{min-height:36px!important;height:36px}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-room-head{margin-bottom:4px!important;align-items:center!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-room-head .paths-kicker{display:none}
+  body.paths-online-page:has(#pathMatch:not([hidden])) #pathRoomCode{margin:0!important;font-size:18px!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) #pathLeave{min-height:36px!important;padding-block:6px!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-match-head{margin-block:2px 6px!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) #pathMatchTitle{margin-block:2px!important;font-size:20px!important;line-height:1.25!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-board-card{padding-block:8px!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-meters{margin-bottom:8px!important}
+  /* the square board is as wide as the screen allows, and never taller than the height that is left */
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-canvas-wrap{width:min(100%,max(200px,calc(100dvh - 400px)))!important;margin-inline:auto!important}
+  body.paths-online-page:has(#pathMatch:not([hidden])) .paths-board-actions{margin-top:8px!important}
+}
+
+/* ---------- سودوكو: board, numbers and tools on one screen; the rules card waits behind «القواعد» ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.sudoku-playing{display:flow-root}
+  /* the game bar on one row, like the games that use .game-running */
+  body.sudoku-playing .bs-game-command{flex-wrap:nowrap!important;gap:6px!important;padding:6px 8px!important;margin:max(4px,env(safe-area-inset-top)) auto 4px!important;min-height:0!important;width:calc(100% - 16px)!important}
+  body.sudoku-playing .bs-command-start{flex:0 0 auto!important}
+  body.sudoku-playing .bs-command-back{min-width:40px!important;min-height:38px!important;padding:0 10px!important}
+  body.sudoku-playing .bs-command-back b,
+  body.sudoku-playing .bs-command-identity small,
+  body.sudoku-playing .bs-command-identity .character-actor{display:none!important}
+  body.sudoku-playing .bs-command-identity{flex:1 1 auto!important;min-width:0!important;justify-content:center!important;text-align:center!important}
+  body.sudoku-playing .bs-command-identity b{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.sudoku-playing .bs-command-invite{flex:0 0 auto!important;min-height:38px!important;padding:0 8px!important;font-size:12px!important;white-space:nowrap}
+  body.sudoku-playing .bs-command-identity{flex-basis:64px!important}
+  body.sudoku-playing .v26-command-utilities{flex:0 0 auto!important;display:flex!important;gap:6px!important;margin:0!important;width:auto!important;padding:0!important;border:0!important}
+  body.sudoku-playing .v26-command-utilities button{min-width:36px!important;min-height:38px!important;padding:0 7px!important;font-size:12px!important}
+  body.sudoku-playing .picture-app{padding-top:0!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+  body.sudoku-playing .picture-footer{display:none!important}
+  body.sudoku-playing .sudoku-play-heading{padding-block:2px 6px!important;gap:8px!important}
+  body.sudoku-playing #sudokuBack{min-height:36px!important;padding-block:4px!important}
+  body.sudoku-playing #sudokuLevelTitle{font-size:19px!important;line-height:1.2!important;margin:0!important}
+  body.sudoku-playing #sudokuLevelTier{font-size:11px!important}
+  body.sudoku-playing .sudoku-clock small{display:none!important}
+  body.sudoku-playing #sudokuTime{font-size:20px!important}
+  body.sudoku-playing #sudokuPause{min-width:40px!important;min-height:40px!important;width:40px;height:40px}
+  body.sudoku-playing .sudoku-layout{gap:6px!important}
+  body.sudoku-playing .sudoku-board-top{margin-bottom:4px!important;font-size:11px!important}
+  /* the square board never takes more than the height the bars leave */
+  body.sudoku-playing .sudoku-grid-wrap{width:min(100%,calc(100dvh - 380px));min-width:min(100%,260px);margin-inline:auto}
+  body.sudoku-playing .sudoku-pad{margin-top:8px!important}
+  body.sudoku-playing .sudoku-pad button{min-height:44px!important}
+  body.sudoku-playing .sudoku-tools{margin-top:6px!important}
+  body.sudoku-playing .sudoku-tools button{min-height:44px!important;padding-block:4px!important}
+  body.sudoku-playing .sudoku-lives:empty{display:none}
+  body.sudoku-playing .sudoku-message{min-height:0!important;padding-block:4px 0!important;line-height:1.35}
+  /* the side card keeps only its two buttons, side by side */
+  body.sudoku-playing .sudoku-side{display:block!important}
+  body.sudoku-playing .sudoku-side .sudoku-focus{display:none!important}
+  body.sudoku-playing .sudoku-side>.picture-panel:first-child{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+  body.sudoku-playing .sudoku-side>.picture-panel:first-child>:not(#sudokuHint):not(#sudokuRestart):not(#sudokuHintPanel){display:none!important}
+  body.sudoku-playing #sudokuHint,body.sudoku-playing #sudokuRestart{min-height:42px!important;margin:0!important;padding:6px 8px!important;font-size:13px!important;width:100%}
+  /* an explained hint opens as a sheet over the bottom of the screen instead of under it */
+  body.sudoku-playing #sudokuHintPanel:not([hidden]){position:fixed!important;inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px!important;z-index:60;margin:0!important;max-height:45dvh;overflow-y:auto;box-shadow:0 -10px 40px #0008;grid-column:1/-1}
+}
+
+/* ---------- سباق الصور: timer, board and piece tray together on one screen ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.picture-playing:not(.sudoku-page){display:flow-root}
+  body.picture-playing:not(.sudoku-page) .picture-footer{display:none!important}
+  body.picture-playing:not(.sudoku-page) .picture-app{padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+  body.picture-playing:not(.sudoku-page) .picture-room-head{padding-block:2px 4px!important;align-items:center!important;gap:8px!important}
+  body.picture-playing:not(.sudoku-page) #roomTitle{font-size:19px!important;line-height:1.2!important;margin:0!important}
+  body.picture-playing:not(.sudoku-page) #modeLabel{font-size:11px!important}
+  body.picture-playing:not(.sudoku-page) .picture-code{padding:4px 8px!important;min-height:0!important}
+  body.picture-playing:not(.sudoku-page) .picture-code small{display:none!important}
+  body.picture-playing:not(.sudoku-page) .picture-code b{font-size:14px!important}
+  body.picture-playing:not(.sudoku-page) #connection{font-size:10px!important}
+  /* 3–6 players stay on one line you can swipe instead of stacking rows above the board */
+  body.picture-playing:not(.sudoku-page) #players{margin-block:2px 6px!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc(50% - 4px);overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none}
+  /* time · status · «عرض الصورة» on one line, the time bar under them */
+  body.picture-playing:not(.sudoku-page) .picture-match-info{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px;padding:6px 10px!important}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>.step,
+  body.picture-playing:not(.sudoku-page) .picture-match-info>#pictureHint,
+  body.picture-playing:not(.sudoku-page) .picture-match-info>small{display:none!important}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>#timer{grid-column:1;grid-row:1;font-size:28px!important;line-height:1!important;margin:0!important}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>#gameStatus{grid-column:2;grid-row:1;margin:0!important;font-size:12px!important;line-height:1.35}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>.picture-actions{grid-column:3;grid-row:1;margin:0!important}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>.picture-actions button{min-height:38px!important;padding:4px 10px!important;font-size:12px!important}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>.picture-meter{grid-column:1/-1;grid-row:2;margin:0!important}
+  body.picture-playing:not(.sudoku-page) .picture-match-info>:is(#result,section){grid-column:1/-1}
+  body.picture-playing:not(.sudoku-page) .picture-match-layout{gap:8px!important}
+  body.picture-playing:not(.sudoku-page) .picture-assembly-head{margin-bottom:4px!important}
+  body.picture-playing:not(.sudoku-page) .picture-board-caption{margin-top:4px!important}
+  body.picture-playing:not(.sudoku-page) .picture-tray-panel{margin-top:6px!important;padding-block:6px!important}
+  body.picture-playing:not(.sudoku-page) .picture-tray-heading{min-height:0!important}
+  body.picture-playing:not(.sudoku-page) #trayTitle{font-size:15px!important}
+  body.picture-playing:not(.sudoku-page) .picture-tray-nav button{min-width:34px!important;min-height:34px!important;width:34px;height:34px}
+  body.picture-playing:not(.sudoku-page) .picture-tray{margin-top:6px!important}
+  body.picture-playing:not(.sudoku-page) .picture-assembly-board{width:min(100%,max(160px,calc(100dvh - 424px)))!important}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:860px){
+  body.picture-playing:not(.sudoku-page) #assemblyTip{display:none!important}
+}
+
+/* ---------- الذاكرة / المنطق / البازل: the game bar's top gap no longer makes the page 6px taller than the screen ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.memory-playing,body.studio-playing{display:flow-root}
+}
+
+/* ---------- سباق النرد: dice, «ارمِ» and «ثبّت» without scrolling ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.game-dice.game-running{display:flow-root}
+  body.game-dice.game-running .bs-shell{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+  body.game-dice.game-running .game-toolbar{margin-block:2px 4px!important;padding-block:6px!important;min-height:0!important}
+  body.game-dice.game-running #gameTitle{font-size:18px!important;line-height:1.2!important;margin:0!important}
+  body.game-dice.game-running #gameSub{font-size:11px!important;margin:0!important;line-height:1.3!important}
+  body.game-dice.game-running #leaveGame{min-height:38px!important;padding-block:4px!important}
+  body.game-dice.game-running #livebar{margin:0 0 4px!important}
+  body.game-dice.game-running .round-roster{margin-bottom:6px!important}
+  body.game-dice.game-running .game-layout{margin-top:4px!important;gap:6px!important}
+  body.game-dice.game-running .game-side{padding-block:8px!important}
+  body.game-dice.game-running .dice-ranking-heading{margin-bottom:4px!important}
+  body.game-dice.game-running #status{margin-block:4px!important;min-height:44px!important}
+  body.game-dice.game-running .bank-row{margin-top:6px!important}
+  body.game-dice.game-running details.rules{padding:6px 10px!important;margin-top:6px!important}
+  body.game-dice.game-running details.rules>summary{min-height:28px;display:flex;align-items:center}
+  /* the emoji button sits beside «القواعد» instead of reserving a strip of its own under it */
+  body.game-dice.game-running details.rules{margin-inline-end:50px!important}
+  body.game-dice.game-running .rx-fab{top:auto!important;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 9px)!important;inset-inline-end:12px!important;inset-inline-start:auto!important;width:40px!important;height:40px!important}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:700px){
+  body.game-dice.game-running #gameSub,
+  body.game-dice.game-running .dice-ranking-heading{display:none!important}
+  body.game-dice.game-running .bs-game-command{margin-block:4px!important}
+  :is(html,#v31) body.game-dice.game-running #game#game .dice-duel-v33{min-height:0!important;padding-block:8px!important}
+  :is(html,#v31) body.game-dice.game-running #game#game .dice-duel-v33 .duel-pair{min-height:84px!important}
+  body.game-dice.game-running :is(#myDieBox,#oppDieBox){padding-block:6px!important}
+  body.game-dice.game-running #turnTotal{padding-block:6px!important}
+  body.game-dice.game-running #livebar{margin-bottom:2px!important}
+  body.game-dice.game-running .round-roster{margin-bottom:3px!important}
+  body.game-dice.game-running #status{min-height:40px!important}
+  body.game-dice.game-running .bank-row :is(button,.bs-btn){min-height:46px!important}
+}
+
+/* ---------- احتكار: board, dice and the action buttons on one screen (🔍 still zooms the board) ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.mp-page.mp-playing .ng-app{box-sizing:border-box;gap:6px!important;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+  body.mp-page.mp-playing .ng-top{padding-block:2px!important}
+  body.mp-page.mp-playing .ng-top .ng-icon{width:40px!important;height:40px!important}
+  body.mp-page.mp-playing #mpSub{font-size:11px!important;line-height:1.2!important}
+  body.mp-page.mp-playing .mp-game{gap:5px!important;padding-bottom:2px!important}
+  body.mp-page.mp-playing .mp-chip{padding-block:4px 4px!important}
+  body.mp-page.mp-playing .mp-chip .face{width:30px!important;height:30px!important}
+  body.mp-page.mp-playing .mp-board-wrap:not(.zoomed) .mp-board{width:min(100%,max(240px,calc(100dvh - 392px)))!important}
+  body.mp-page.mp-playing .mp-board-wrap.zoomed .mp-scroll{height:min(100vw,max(240px,calc(100dvh - 392px)))!important}
+  body.mp-page.mp-playing .mp-dock{gap:4px!important;padding:6px 8px!important}
+}
+
+/* ---------- الجسر: the run fits the screen height exactly ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.bridge-page.br-running .ng-app{box-sizing:border-box;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important;gap:6px!important}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:760px){
+  /* short phones: slimmer seats and glass rows so the whole bridge still shows (rows stay ≥24px to tap) */
+  body.bridge-page.br-running .ng-top .ng-icon{width:40px!important;height:40px!important}
+  body.bridge-page.br-running .br-seat{padding-block:4px!important}
+  body.bridge-page.br-running .br-seat i{width:24px!important;height:24px!important;font-size:12px!important}
+  body.bridge-page.br-running .ng-status{min-height:40px!important;padding-block:4px!important}
+  body.bridge-page.br-running .br-board{min-height:0!important}
+  body.bridge-page.br-running .br-row{min-height:24px!important}
+  body.bridge-page.br-running .br-bank{min-height:30px!important;padding-block:2px!important}
+  body.bridge-page.br-running .br-helps :is(button,.ng-btn){min-height:40px!important}
+}
+
+/* ---------- خدعة الألوان: the capsule, your secret and the six colours fit one screen ---------- */
+@media (max-width:760px) and (orientation:portrait){
+  body.color-tables.game-running{display:flow-root}
+  body.color-tables.game-running .bs-shell{padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+  body.color-tables.game-running .bs-topbar{padding-block:5px!important;margin-bottom:6px!important;min-height:0!important}
+  body.color-tables.game-running .bs-topbar .bs-pb-copy>span,
+  body.color-tables.game-running .bs-topbar .bs-pb-xp{display:none!important}
+  body.color-tables.game-running .bs-topbar .bs-avatar{width:32px!important;height:32px!important}
+  body.color-tables.game-running .bs-topbar :is(.bs-icon-btn,.coin-chip){min-height:36px!important;height:36px}
+  body.color-tables.game-running .bs-topbar .bs-icon-btn{width:36px!important;min-width:36px!important}
+  body.color-tables.game-running .ct-game{gap:6px!important}
+  body.color-tables.game-running .ct-gamebar :is(button,.ct-home){min-height:38px!important;padding-block:4px!important}
+  /* players: avatar beside name and score, one short line each */
+  body.color-tables.game-running .ct-player{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:6px;padding:4px 6px!important;text-align:start}
+  body.color-tables.game-running .ct-player>span{grid-row:1/3;margin:0!important}
+  body.color-tables.game-running .ct-player b{margin-top:0!important;line-height:1.25}
+  body.color-tables.game-running .ct-player strong{font-size:17px!important;line-height:1.1!important}
+  body.color-tables.game-running .ct-turn p{margin:2px 0!important;min-height:0!important;line-height:1.35}
+  body.color-tables.game-running .ct-table{padding:8px 10px!important}
+  body.color-tables.game-running .ct-bluff{gap:8px!important;padding-block:4px!important}
+  body.color-tables.game-running .ct-bluff>.ct-capsule{width:100px!important;height:100px!important;margin:2px 0 4px!important}
+  body.color-tables.game-running .ct-capsule>span{font-size:38px!important}
+  body.color-tables.game-running .ct-bluff>p{font-size:17px!important}
+  body.color-tables.game-running .ct-private{padding:5px 16px!important;gap:2px!important}
+  body.color-tables.game-running .ct-private strong{font-size:19px!important}
+  body.color-tables.game-running .ct-colors{gap:7px!important}
+  body.color-tables.game-running .ct-colors button{min-height:46px!important;padding-block:5px!important}
+  body.color-tables.game-running .ct-event{margin-top:6px!important;min-height:0!important;padding:5px 6px!important}
+  body.color-tables.game-running .ct-event:empty{display:none!important}
+}
+@media (max-width:760px) and (orientation:portrait) and (min-height:701px){
+  body.color-tables.game-running .ct-bluff>.ct-capsule{width:118px!important;height:118px!important;margin-block:4px 8px!important}
+  body.color-tables.game-running .ct-capsule>span{font-size:44px!important}
+  body.color-tables.game-running .ct-colors button{min-height:50px!important}
+}
+
+/* ---------- بلوت: «العب مع أصحابك / الأوضاع والأونلاين» stayed above the table during a hand and pushed your cards off the screen ---------- */
+body.game-baloot.bl-playing .ip-ways{display:none!important}
+/* the baloot lobby bar carries three icons (settings, shop, home) beside the coins: on a 360px phone the home
+   icon was cut at the edge and the page could slide sideways — slimmer icons and gaps keep all five inside */
+@media (max-width:380px){
+  .bl-shell .bs-topbar{gap:6px!important}
+  .bl-shell .bs-topbar .bs-actions{gap:3px!important}
+  .bl-shell .bs-topbar .bs-icon-btn{width:33px!important;min-width:33px!important;height:33px!important;min-height:33px!important}
+  .bl-shell .bs-topbar .coin-chip{padding-inline:7px!important;gap:5px!important}
+  .bl-shell .bs-topbar .bs-playerbar{min-width:0;flex:1 1 auto!important}
+  .bl-shell .bs-topbar .bs-pb-copy{min-width:0;overflow:hidden}
+}
+@media (max-width:340px){
+  .bl-shell .bs-topbar .bs-actions a.bs-icon-btn[href^="/shop"]{display:none!important}
+}

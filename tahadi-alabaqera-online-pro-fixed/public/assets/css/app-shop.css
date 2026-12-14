@@ -1201,3 +1201,27 @@ body.shop31 dialog.desk-room{position:fixed;box-sizing:border-box;inset:0;margin
 #fitRoom .fit-kits button{width:100%;padding:10px 7px;min-height:43px;border-radius:14px;background:linear-gradient(105deg,#421a32,#772949);border:1px solid #ffa79488;color:#ffeacf;font:bold 14px/1.4 Tajawal,system-ui;margin-bottom:6px}
 #fitRoom .fit-kits button[hidden]{display:none!important}
 #fitRoom .fit-kits{display:flex;gap:5px}#fitRoom .fit-kits button{font-size:13px}
+
+/* assets/css/smooth-v33-40.css */
+/* تحدي العباقرة 33.40.0 — a lighter page for phones.
+   The shop drew all 283 cards and their shine on every frame, even the shelves far below the screen:
+   the phone stayed busy and the page froze while scrolling. Now a shelf, and a card on a shelf,
+   is drawn only when it is near the screen, and the shelves behind an open window stop shining.
+   Nothing changes in how a card looks once it is on the screen. Loaded last on the pages it covers. */
+
+/* shop: shelves and cards away from the screen are not drawn; the sizes are each shelf's usual height */
+.sx-sections>.sx-section{content-visibility:auto;contain-intrinsic-size:auto 385px}
+.sx-row>.sx-card{content-visibility:auto;contain-intrinsic-size:auto 160px auto 1px}
+#gemShelf{content-visibility:auto;contain-intrinsic-size:auto 450px}
+#legendShowcase{content-visibility:auto;contain-intrinsic-size:auto 325px}
+
+/* shop: while a window (preview, gifts, royal entrances, outfit…) is open, the page behind it holds still */
+body:has(dialog[open]) .sx-main,
+body:has(dialog[open]) .sx-main *,
+body:has(dialog[open]) .sx-main *::before,
+body:has(dialog[open]) .sx-main *::after{animation-play-state:paused!important}
+
+/* home: the band of light crossing the big game cards moved with `left` (the page was redrawn on every
+   frame). It now slides with a transform: the same path, speed and timing */
+@keyframes hm-shine-slide{0%,62%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(422%) skewX(-18deg)}}
+.home-palace .palace-game::before{animation-name:hm-shine-slide}

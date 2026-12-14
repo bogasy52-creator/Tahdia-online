@@ -16,7 +16,7 @@ test('لودو: a 6 or a hand of dice never changes the height of the dock, so t
   assert.match(css, /\.ludo-dice-tray\{grid-area:roll;/, 'the hand takes the roll button\'s place, not a new row');
   assert.doesNotMatch(css, /"tray tray tray"/);
   assert.match(css, /\.ludo-dock:has\(\.ludo-dice-tray:not\(\[hidden\]\)\) \.ludo-roll\{visibility:hidden\}/);
-  assert.match(css, /\.ludo-dock \.ludo-status\{display:block!important;height:1\.5em!important;[^}]*white-space:nowrap!important/, 'one line of status, always');
+  assert.match(css, /\.ludo-dock \.ludo-status\{display:block!important;height:(?:1\.5em|30px)!important;[^}]*white-space:nowrap!important/, 'one line of status, always (30px since 33.40.0, room for the turn clock)');
   assert.match(css, /\.ludo-dock\{grid-template-rows:auto 48px!important\}/);
   assert.match(css, /\.ludo-dock :is\(\.ludo-roll,\.ludo-reroll\)\{height:48px!important;min-height:48px!important;max-height:48px!important/);
   assert.match(css, /#board\.ludo-shake\{animation:none!important;transform:none!important\}/, 'a capture flashes, the board stays put');

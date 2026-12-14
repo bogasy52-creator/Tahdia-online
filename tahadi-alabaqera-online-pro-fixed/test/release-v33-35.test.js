@@ -13,8 +13,10 @@ test('33.35.0 or later is the release everywhere', () => {
 
 test('monopoly: the new look is bundled last, after the old rules', () => {
   const bundle = JSON.parse(read('scripts/style-bundles.json'))['monopoly.html'];
-  assert.equal(bundle.at(-1), 'assets/css/monopoly-v33-35.css');
-  assert.ok(bundle.includes('assets/css/monopoly-v33-22.css'));
+  // 33.40.0: only the one-screen sheet (sizes, not the look) may come after it
+  const look = bundle.indexOf('assets/css/monopoly-v33-35.css');
+  assert.ok(look > bundle.indexOf('assets/css/monopoly-v33-22.css') && bundle.includes('assets/css/monopoly-v33-22.css'));
+  assert.deepEqual(bundle.slice(look + 1).filter((file) => file !== 'assets/css/play-fit-v33-40.css'), []);
 });
 
 test('monopoly: a wooden table, a gold frame and the city at night in the middle', () => {

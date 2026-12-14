@@ -10,7 +10,7 @@ async function accounts(){
  return {env,a,b};
 }
 test('entries equip separately, quiet entry and gift effects remain available',()=>{
- let c=Career.normalize({coins:4000});
+ let c=Career.normalize({coins:100000}); // 33.40.0: entrances cost 9,000–20,000 coins
  const dice=c.equipped.dice;
  assert.equal(c.equipped.entry,'entry-none');
  assert.throws(()=>Career.equip(c,'entry-regent'),/not_owned/);
@@ -99,7 +99,7 @@ test('history keeps five latest games, counts every result once, and isolates au
 test('princess entrances are public cosmetics, retain royal ownership and can be gifted to non-friends',async()=>{
  const {env,a,b}=await accounts();
  const db=env.BOARD_ROOMS.peek('social:user:playerali').ctx.storage;
- let buyer=Career.purchase(Career.normalize({coins:6000}),'entry-steed');
+ let buyer=Career.purchase(Career.normalize({coins:200000}),'entry-steed'); // buys five entrances and gifts four (33.40.0 prices)
  const giftItems=Career.CATALOG.filter(item=>item.series==='princess');
  assert.equal(giftItems.length,4);
  for(const {id,price} of giftItems){
