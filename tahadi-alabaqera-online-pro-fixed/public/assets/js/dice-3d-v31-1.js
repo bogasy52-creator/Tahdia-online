@@ -15,6 +15,8 @@
   /* Skins: colours come from the shop item; finish decides metal, glass,
      gloss and the pip shape. */
   const SKINS={
+    'dice-pearl':{body:'#218a98',pip:'#fffbe9',edge:'#8cf4df',edgeTint:.75,round:.18,pipRound:1,pipSize:.09,metal:.24,rough:.16,coat:1.3,glass:.16,pattern:18},
+    'dice-dune':{body:'#8f391d',pip:'#fff5d0',edge:'#ffca73',edgeTint:.82,round:.09,pipRound:.4,pipSize:.092,metal:.46,rough:.29,coat:1.1,glass:0,pattern:19},
     'dice-eclipse':{"body": "#111c2c", "pip": "#f4dab0", "edge": "#d8b178", "edgeTint": 0.8, "round": 0.1, "pipRound": 0.35, "pipSize": 0.088, "metal": 0.85, "rough": 0.18, "coat": 1.2, "glass": 0, "pattern": 5},
     'dice-tide':{"body": "#124d70", "pip": "#d5fff3", "edge": "#7ce6df", "edgeTint": 0.8, "round": 0.17, "pipRound": 1, "pipSize": 0.088, "metal": 0.2, "rough": 0.18, "coat": 1.2, "glass": 0.8, "pattern": 6},
     'dice-sakura':{"body": "#efe1e0", "pip": "#843b63", "edge": "#d28caa", "edgeTint": 0.8, "round": 0.19, "pipRound": 1, "pipSize": 0.088, "metal": 0.05, "rough": 0.18, "coat": 1.2, "glass": 0.15, "pattern": 7},
@@ -111,6 +113,14 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
   vec3 a=abs(o);float mx=max(a.x,max(a.y,a.z)),mn=min(a.x,min(a.y,a.z)),md=a.x+a.y+a.z-mx-mn;
   float edge=smoothstep(.5-uShape.x*1.15,.5-uShape.x*.25,md);
   vec3 albedo=uBody;float metal=uMat.x,rough=uMat.y,glass=uMat.z,coat=uMat.w;
+  if(uPattern==18.){
+    float shell=sin(dot(o,vec3(21.,27.,9.))+noise(o*6.)*7.+dot(n,vv)*3.);
+    albedo=mix(albedo,mix(vec3(.35,.22,.52),uEdge,.5+.5*shell),.26);
+  }
+  if(uPattern==19.){
+    float ridge=sin((o.y+o.z*.56)*31.+2.6*sin(o.x*5.+o.z*4.));
+    albedo=mix(albedo,uEdge,.34*smoothstep(.78,1.,ridge));
+  }
   if(uPattern==5.){float rings=smoothstep(.88,.98,cos(length(o.xy)*72.));albedo=mix(albedo,uEdge,rings*.55);}
   if(uPattern==6.){float wave=sin(o.x*28.+sin(o.z*18.)*2.+o.y*14.);albedo=mix(albedo,uEdge,smoothstep(.85,1.,wave)*.38);}
   if(uPattern==7.){float petal=cos(atan(o.y,o.x)*6.+length(o.xy)*12.);albedo=mix(albedo,vec3(.84,.49,.66),smoothstep(.91,1.,petal)*.28);}
@@ -262,23 +272,26 @@ void main(){
     view.set=value=>{if(!NORMAL[value])return;view.value=value;view.skin=skinFor(el);view.state={q:faceUp(value,view.yaw),h:0,x:0,z:0};view.render();};
     view.roll=(value,duration=760)=>new Promise(resolve=>{
       if(!NORMAL[value]){resolve();return;}
-      cancelAnimationFrame(view.raf);view.skin=skinFor(el);
-      if(reduced()){view.set(value);resolve();return;}
+      if(view.disposed){resolve();return;}
+      view.finish?.();
+      const finish=()=>{cancelAnimationFrame(view.raf);view.raf=0;view.finish=null;resolve();};
+      view.finish=finish;view.skin=skinFor(el);
+      if(reduced()||duration<=0){view.set(value);finish();return;}
       const start=view.state.q,yaw=(Math.random()-.5)*1.1+.42,target=faceUp(value,yaw);view.yaw=yaw;
       const ang=Math.random()*Math.PI*2,axis=[Math.cos(ang),Math.random()*.35-.17,Math.sin(ang)],turns=Math.PI*2*(1.6+Math.random()*.8);
       const dx=(Math.random()-.5)*.7,dz=(Math.random()-.5)*.5,t0=performance.now();
       const hop=t=>t<.36?Math.sin(t/.36*Math.PI)*.95:t<.6?Math.sin((t-.36)/.24*Math.PI)*.32:t<.76?Math.sin((t-.6)/.16*Math.PI)*.1:0;
       const frame=now=>{
-        if(view.disposed){resolve();return;}
+        if(view.disposed){finish();return;}
         const t=Math.max(0,Math.min(1,(now-t0)/duration)),k=Math.pow(1-t,2.3);
         const path=qmul(target,quat(axis,turns*k)),blend=Math.min(1,t/.12);
         view.state={q:qslerp(start,path,blend*blend*(3-2*blend)),h:hop(t),x:dx*k,z:dz*k};
         view.render();
-        if(t<1)view.raf=requestAnimationFrame(frame);else{view.raf=0;view.state={q:target,h:0,x:0,z:0};view.render();resolve();}
+        if(t<1)view.raf=requestAnimationFrame(frame);else{view.state={q:target,h:0,x:0,z:0};view.render();finish();}
       };
       view.raf=requestAnimationFrame(frame);
     });
-    view.fallback=()=>{view.disposed=true;cancelAnimationFrame(view.raf);view.observer?.disconnect?.();cv.remove();el.classList.remove('die3d');views.delete(view);delete el.__die3d;};
+    view.fallback=()=>{view.disposed=true;view.finish?.();view.observer?.disconnect?.();cv.remove();el.classList.remove('die3d');views.delete(view);delete el.__die3d;};
     views.add(view);el.__die3d=view;view.render();
     // keep the picture sharp when the layout or the equipped skin changes
     if(typeof ResizeObserver==='function'){view.observer=new ResizeObserver(()=>{if(!view.raf)view.render();});view.observer.observe(el);}

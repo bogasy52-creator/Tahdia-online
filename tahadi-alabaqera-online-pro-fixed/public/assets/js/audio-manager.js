@@ -25,7 +25,25 @@
   const signatureIds=new Set(["eclipse", "tide", "sakura", "forge", "astral", "arabesque", "wind", "fire", "water", "thunder", "earth", "shadow", "light"]);
   for(const id of signatureIds)samples['luxe-'+id]='assets/sounds/luxe-v33-11-4/'+id+'-reveal.wav';
   const signatureAudio={};
-  function signatureDie(name,skin){const id=String(skin||'').replace(/^dice-/,'');if(!signatureIds.has(id))return null;const key=id+'-'+(name==='diceImpact'?'land':'roll');if(!signatureAudio[key])signatureAudio[key]=new Audio('assets/sounds/luxe-v33-11-4/'+key+'.wav');return signatureAudio[key];}
+  const studioDice=new Set(['ivory','midnight','copper','aurora','gold','nebula','ruby','porcelain','crystal','obsidian','studio','smoke','oxblood','milled','pearl','dune']);
+  function signatureDie(name,skin){
+    const id=String(skin||'').replace(/^dice-/,'');
+    const folder=signatureIds.has(id)?'luxe-v33-11-4':studioDice.has(id)?'studio-dice':null;
+    if(!folder)return null;
+    const key=id+'-'+(name==='diceImpact'?'land':'roll');
+    if(!signatureAudio[key]){
+      const a=new Audio('assets/sounds/'+folder+'/'+key+'.wav');
+      a.preload='none';signatureAudio[key]=a;
+    }
+    return signatureAudio[key];
+  }
+  // Warm only the selected die. Manual sound choices still apply during matches.
+  function primeDie(skin,preview=false){
+    if(settings.muted||!settings.effects||!settings.volume||(!preview&&diceSamples[settings.diceSound]))return;
+    for(const name of ['dice','diceImpact']){
+      const a=signatureDie(name,skin);if(a)load(a.src);
+    }
+  }
   for(const id of ["eclipse", "tide", "sakura", "forge", "astral", "arabesque", "wind", "fire", "water", "thunder", "earth", "shadow", "light"])for(const pose of ['entry','win'])samples['legend-'+id+'-'+pose]='assets/sounds/legend-frames-v33-11-5/'+id+'-'+pose+'.wav';for(const pose of ['entry','win'])samples['legend-sovereign-'+pose]='assets/sounds/legend-frames-v33-11-5/eclipse-'+pose+'.wav';
   for(const family of ['ball','rail','cue','pocket'])for(let i=1;i<=3;i++)samples['pool-'+family+'-'+i]='assets/sounds/pool-v33-17/'+family+'-'+i+'.wav';
   function sample(name){const src=samples[name]||samples.click;if(!samplePool[src]){const a=new Audio(src);a.preload='none';a.volume=settings.volume*.9;samplePool[src]=a;}return audio[name]=samplePool[src];}
@@ -52,7 +70,7 @@
   }
   async function unlock(){const c=ensure();try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}if(c&&c.state!=='running'&&c.state!=='closed'){try{await c.resume()}catch{}}unlocked=c?.state==='running';return unlocked;}
   function emit(a,volume,opts={},timer=false){
-    const epoch=audioEpoch,started=Date.now(),valid=()=>epoch===audioEpoch&&!settings.muted&&(timer?settings.timer:settings.effects)&&!contentActive();
+    const epoch=audioEpoch,started=Date.now(),valid=()=>epoch===audioEpoch&&!opts.signal?.aborted&&!settings.muted&&(timer?settings.timer:settings.effects)&&!contentActive();
     const c=ensure();if(c?.decodeAudioData&&typeof fetch==='function'){
       const resumed=unlock();load(a.src).then(async buffer=>{await resumed;if(!valid()||Date.now()-started>900)return;if(web(buffer,Math.min(1.6,volume*settings.volume*1.45),opts))return;fallback();});
     }else fallback();
@@ -64,7 +82,10 @@
   function applySettings(){audioEpoch++;if(settings.muted){for(const n of voices)try{n.stop();}catch{}voices.clear();}for(const a of contentPlayers){a.muted=Boolean(settings.muted);a.volume=settings.volume;}if(settings.muted){for(const a of [...Object.values(samplePool),...Object.values(diceAudio),...Object.values(signatureAudio)])try{a.pause();}catch{}}}
   function play(name,opts={}){
     if(settings.muted||!settings.effects||contentActive())return;
-    unlock();const dice=name==='dice'||name==='diceImpact',a=dice?(signatureDie(name,opts.skin)||nextDice(name)):sample(name);if(!a)return;lastCue=Date.now();
+    unlock();
+    const dice=name==='dice'||name==='diceImpact';
+    const a=dice?((opts.preview||!diceSamples[settings.diceSound])&&signatureDie(name,opts.skin)||nextDice(name)):sample(name);
+    if(!a)return;lastCue=Date.now();
     emit(a,opts.volume??(dice?.44:.7),opts);
   }
   function timerSample(name,volume){const a=sample(name);if(a)emit(a,volume,{},true);}
@@ -80,7 +101,7 @@
     for(const a of players){load(a.src);if(a.preload!=='auto'){a.preload='auto';a.load?.();}}
   }catch{}}}
   const has=name=>Boolean(samples[name]);const context=()=>{graph();return ctx};const musicBus=()=>graph()?.music||null;const recent=(ms=400)=>Date.now()-lastCue<ms;
-  window.BS_AUDIO={play,timerTick,timerEnd,vibrate,setMuted,toggleMuted,update,getSettings,unlock,dispose,tone,registerContent,contentActive,prime,has,context,musicBus,recent};
+  window.BS_AUDIO={play,timerTick,timerEnd,vibrate,setMuted,toggleMuted,update,getSettings,unlock,dispose,tone,registerContent,contentActive,prime,primeDie,has,context,musicBus,recent};
   // Music and the sounds of play load on their own, after the page.
   try{if(document&&!document.querySelector('script[data-bs-sound]')){const s=document.createElement('script');s.src='/assets/js/sound-v33-9-3.js?v=33.19.0';s.defer=true;s.dataset.bsSound='1';(document.head||document.documentElement).appendChild(s)}}catch{}
   const starter=()=>unlock();window.addEventListener('pointerdown',starter,{passive:true});window.addEventListener('keydown',starter);window.addEventListener('pageshow',starter);try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlock();});}catch{}

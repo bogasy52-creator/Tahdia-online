@@ -1058,3 +1058,30 @@ html body.shop31 .sx-hero-art .sx-art{pointer-events:none}
 html body.shop31 .sx-hero-art .sx-art:not(.sx-art-dice){transform:scale(.83)}
 html body.shop31 .sx-gem-pack button:disabled{color:#dad0ee!important;background:#302445!important;opacity:1}
 @media(max-width:365px){#shopJump button{font-size:12px;padding:3px}.studio-filters button{font-size:12px!important;padding:5px!important}}
+
+/* Change the preview, keeping price, ownership and actions tied to a single item. */
+body.shop31 #previewArt .sx-look-step{
+ position:absolute;z-index:6;top:50%;margin-top:-22px;width:44px;height:44px;
+ display:grid;place-items:center;background:#07182ac9;border:1px solid #aacfff40;
+ border-radius:50%;color:#f4f7ff;font:28px/1 system-ui;cursor:pointer;padding:0
+}
+body.shop31 #previewArt .sx-look-step[data-step="1"]{left:5px}
+body.shop31 #previewArt .sx-look-step[data-step="-1"]{right:5px}
+body.shop31 #previewArt .sx-look-step:is(:hover,:focus-visible){border-color:#f3cf87;background:#15324c}
+body.shop31 #previewArt .sx-look-index{
+ position:absolute;z-index:6;bottom:7px;right:10px;font-size:12px;color:#e7eef5;
+ font-variant-numeric:tabular-nums;pointer-events:none
+}
+body.shop31 #previewOptions .sx-look-row{display:grid;width:100%;gap:6px;grid-template-columns:1.25fr 1fr}
+body.shop31 #previewOptions .sx-look-row button{min-height:44px;padding:4px 6px;line-height:1.3}
+body.shop31 #previewOptions .sx-look-row button:is([aria-pressed=true],[data-trial=random]){
+ color:#102136;background:linear-gradient(#ffe5a9,#eabd66);border-color:#f6d58e
+}
+body.shop31 #previewOptions .sx-roll-note{width:100%;color:#95ebdf;font-size:13px;text-align:center}
+body.shop31 #previewOptions .sx-roll-note:empty{display:none}
+body.shop31 #previewArt .sx-seat-size .sx-frame-pic{width:42px!important;height:42px!important;font-size:19px!important}
+body.shop31 #previewArt .sx-seat-size .legend-nameplate{font-size:13px;bottom:12%}
+@media(max-width:360px){
+ body.shop31 #previewArt .sx-art-frame .sx-frame-pic{max-width:40%}
+ body.shop31 #previewArt .sx-look-step{width:40px;height:40px;margin-top:-20px}
+}

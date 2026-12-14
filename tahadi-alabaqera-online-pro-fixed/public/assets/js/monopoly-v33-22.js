@@ -282,11 +282,11 @@ async function play(events) {
     const p = Number.isInteger(e.player) ? game.players[e.player] : null, who = p ? p.name : '';
     switch (e.type) {
       case 'dice': {
-        sfx('dice', 0.6); say(`${who} يرمي…`); $('mpBoard').classList.add('rolling'); $('mpTray').classList.add('rolling');
+        say(`${who} يرمي…`); $('mpBoard').classList.add('rolling'); $('mpTray').classList.add('rolling');
         if (p) for (const id of ['mpDieA', 'mpDieB']) skinDie($(id), p.dice || myDice);
         for (let k = 0; k < 8; k++) note(150 + (k % 2) * 30 + k * 6, .05, .07, 'triangle', k * .075);
         const a = $('mpDieA'), b = $('mpDieB');
-        await Promise.all([window.BS_DICE?.roll?.(a, e.dice[0]), window.BS_DICE?.roll?.(b, e.dice[1])].map((x) => x || wait(reduced() ? 50 : 700)));
+        await Promise.all([window.BS_DICE?.roll?.(a, e.dice[0], { quiet: muted, muted: () => muted }), window.BS_DICE?.roll?.(b, e.dice[1], { quiet: true })].map((x) => x || wait(reduced() ? 50 : 700)));
         $('mpBoard').classList.remove('rolling'); $('mpTray').classList.remove('rolling'); { const tr = $('mpTray'); tr.classList.add('shown'); clearTimeout(tr._shown); tr._shown = setTimeout(() => tr.classList.remove('shown'), 2200); } note(e.dice[0] === e.dice[1] ? 880 : 660, .12, .07, 'sine', 0, e.dice[0] === e.dice[1] ? 1320 : 720);
         say(`${who}: ${e.dice[0]} + ${e.dice[1]} = ${e.dice[0] + e.dice[1]}`);
         diceNote(e.dice[0] === e.dice[1] ? 'دبل! ارمِ مرة ثانية' : `${e.dice[0]} + ${e.dice[1]} = ${e.dice[0] + e.dice[1]}`, e.dice[0] === e.dice[1]);
@@ -563,14 +563,48 @@ function rentRows(sq) {
   if (s.type === 'utility') return '<li><span>شركة وحدة</span><b>4 × النرد</b></li><li><span>الشركتين</span><b>10 × النرد</b></li>';
   return '';
 }
+// Read the current match only. The engine stays the source for sales and rent events.
+function district(sq) {
+  const s = M.BOARD[sq];
+  return s.group ? M.groupSquares(s.group) : M.OWNABLE.filter(x => M.BOARD[x].type === s.type);
+}
+function districtHTML(sq) {
+  const lots = district(sq);
+  const label = M.BOARD[sq].group ? M.GROUPS[M.BOARD[sq].group].name : M.BOARD[sq].type === 'station' ? 'المطارات' : 'الشركات';
+  const cards = lots.map(x => {
+    const owner = M.ownerOf(game,x), other = game.players[owner];
+    const detail = owner === null ? 'للبيع · '+fmt(M.priceOf(game,x)) : esc(other.name)+(game.mortgaged[x]?' · مرهونة':'');
+    return `<button type="button" data-district="${x}" aria-current="${sq===x}" style="--owner:${other?.color||'#829bb2'}"><b>${esc(M.BOARD[x].name)}</b><small>${detail}</small></button>`;
+  }).join('');
+  return `<nav class="mp-district" aria-label="عقارات المجموعة"><h3>${esc(label)}</h3><div>${cards}</div></nav>`;
+}
+function offerBalance(sq,who) {
+  const left = game.players[who].cash - M.priceOf(game,sq);
+  if(left < 0)return `<p class="mp-balance short">ينقصك ${fmt(-left)} للشراء</p>`;
+  const projected = {...game, owners:{...game.owners,[sq]:who}};
+  const rent = M.BOARD[sq].type==='utility' ? fmt(M.rentFor(projected,sq,1))+' × الرمية' : fmt(M.rentFor(projected,sq));
+  const complete = district(sq).every(x=>M.ownerOf(projected,x)===who);
+  return `<p class="mp-balance"><span>يبقى معك <b>${fmt(left)}</b></span><span>الإيجار <b>${rent}</b></span>${complete?'<strong>تكتمل مجموعتك بالشراء</strong>':''}</p>`;
+}
 function openSquare(sq) {
   if (!game) return;
   const s = M.BOARD[sq], owner = M.ownerOf(game, sq), h = M.housesOf(game, sq), i = me();
   let html;
-  if (s.price) html = deedHTML(sq) + `<p class="mp-own">${owner === null ? 'ما لها مالك — سعرها ' + fmt(s.price) : 'المالك: <b style="color:' + game.players[owner].color + '">' + esc(game.players[owner].name) + '</b>' + (game.mortgaged[sq] ? ' · مرهونة' : '') + (h ? ' · ' + (h === 5 ? 'فندق' : h + ' بيت') : '') + ' · الإيجار الحين ' + fmt(M.rentFor(game, sq))}</p>`;
+  if (s.price) html = deedHTML(sq) + `<p class="mp-own">${owner === null ? 'متاحة للشراء بـ ' + fmt(M.priceOf(game,sq)) : 'المالك: <b style="color:' + game.players[owner].color + '">' + esc(game.players[owner].name) + '</b>' + (game.mortgaged[sq] ? ' · مرهونة' : '') + (h ? ' · ' + (h === 5 ? 'فندق' : h + ' بيت') : '') + ' · الإيجار الحين ' + (s.type==='utility'&&!game.mortgaged[sq]?fmt(M.rentFor(game,sq,1))+' × الرمية':fmt(M.rentFor(game,sq)))}</p>`;
   else html = `<div class="mp-special"><span class="ic">${iconFor(s)}</span><p class="mp-own">${esc(s.note || (s.amount ? 'ادفع ' + s.amount : s.type === 'chance' ? 'اسحب كرت حظ' : s.type === 'chest' ? 'اسحب كرت من صندوق الخير' : ''))}</p></div>`;
   const mine = owner === i && humanActs(i);
   sheet(s.name, html + (mine ? propertyButtons(sq) : ''), s.group ? M.GROUPS[s.group].color : '#ffd24a');
+  if(s.price){
+    $('mpSheetBody').insertAdjacentHTML('beforeend',districtHTML(sq));
+    $('mpSheetBody').querySelectorAll('[data-district]').forEach(b=>{
+      b.onclick=()=>{
+        const next=Number(b.dataset.district);
+        if(next===sq)return;
+        openSquare(next);
+        $('mpSheetBody').querySelector('[aria-current="true"]')?.focus?.({preventScroll:true});
+      };
+    });
+  }
 }
 function propertyButtons(sq) {
   const i = me(), can = (f) => !busy && f;
@@ -581,6 +615,7 @@ function propertyButtons(sq) {
 }
 const canManage = () => game && game.winner === null && !busy && ['roll', 'end', 'debt'].includes(game.phase) && humanActs(actor()) && (game.phase !== 'debt' || game.debt.player === me());
 function sheet(title, html, color = '#ffd24a') {
+  if($('mpBanner').classList.contains('turn'))$('mpBanner').hidden=true;
   $('mpSheetTitle').textContent = title; $('mpSheetBody').innerHTML = html; $('mpSheet').style.setProperty('--tone', color); $('mpSheet').hidden = false;
   $('mpSheetBody').querySelectorAll('[data-do]').forEach((b) => {
     b.onclick = async () => {
@@ -930,7 +965,7 @@ function landHTML(sq, mode, who) {
     : mode === 'mine' ? `<p class="mp-land-big up">ارتاح، أرضك<small>${M.housesOf(game, sq) ? 'عليها ' + (M.housesOf(game, sq) === 5 ? 'فندق' : M.housesOf(game, sq) + ' بيوت') : 'ابنِ عليها لو كمّلت اللون'}</small></p>`
     : `<p class="mp-land-big">${price < s.price ? `<s>${fmt(s.price)}</s> ` : ''}${fmt(price)}<small>${price < s.price ? 'خصم الفعالية' : 'السعر'}</small></p>`;
   const actions = mode === 'offer' ? `<div class="mp-land-actions"><button type="button" class="mp-btn primary" id="mpLandBuy"${game.players[who].cash < price ? ' disabled' : ''}>اشترِ بـ ${fmt(price)}</button><button type="button" class="mp-btn ghost wide" id="mpLandAuction">مزاد علني</button></div>` : '';
-  return `<article class="mp-landcard mode-${mode}" style="--tone:${color}"><header><small>${tag}</small><b id="mpLandName">${esc(s.name)}</b></header>${headline}<ul class="mp-rents">${rentRows(sq)}</ul>${group.length ? `<p class="mp-land-group">${M.GROUPS[s.group].name}: عند ${esc(game.players[holder]?.name || '')} ${mine} من ${group.length}</p>` : ''}${actions}</article>`;
+  return `<article class="mp-landcard mode-${mode}" style="--tone:${color}"><header><small>${tag}</small><b id="mpLandName">${esc(s.name)}</b></header>${headline}<ul class="mp-rents">${rentRows(sq)}</ul>${group.length ? `<p class="mp-land-group">${M.GROUPS[s.group].name}: عند ${esc(game.players[holder]?.name || '')} ${mine} من ${group.length}</p>` : ''}${mode==='offer'?offerBalance(sq,who):''}${actions}</article>`;
 }
 function showLand(sq, who, mode, ms) {
   const box = $('mpLand'); box.innerHTML = landHTML(sq, mode, who); box.dataset.mode = mode; box.hidden = false;

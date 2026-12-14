@@ -277,7 +277,16 @@
   const OWNER_FRAME=Object.freeze({"id": "frame-sovereign", "type": "frame", "name": "عرش المدير", "subtitle": "إطار حصري لحساب المدير فقط — لا يُباع", "description": "إطار المدير الموثّق: تاج ملكي بزمرد وياقوت، جناحان من ذهب، حلقتان تدوران، ودخول «موكب المدير» وفوز «تتويج العرش» مع احتفال كامل. لا يُشترى ولا يُهدى، ويظهر فقط لحساب المدير.", "price": 0, "color": "#ffd86b", "design": "sovereign", "collection": "legend-frames-33-11-5", "rarity": "legendary", "tier": "legendary", "source": "owner", "features": ["تاج وجناحان وحلقات تدور", "الاسم بخط ملكي ذهبي", "دخول: موكب المدير", "فوز: تتويج العرش", "احتفال ألعاب نارية ومطر ذهب", "حصري للمدير — لا يُباع"], "sound": "legend-sovereign-entry", "retired": false, "entryEffect": "sovereign", "winEffect": "sovereign", "nameFont": "royal"});
   // 33.28.0: the seven elemental dice — wind, fire, water, thunder, earth, shadow, light — each with its own sound and effect
   const ELEMENT_DICE=Object.freeze([['wind','نرد الرياح','زجاج ضبابي تلفّه دوّامة رياح',420,'#9fd6f0','#dceef6','#1f4f6e','هبّة رياح'],['fire','نرد النار','حمم بركانية تتوهج بين الشقوق',520,'#ff6a1a','#2b0a04','#ffd27a','طقطقة جمر'],['water','نرد الماء','ماء صافٍ بانعكاسات متموّجة',460,'#6fd8ff','#0c5aa0','#eafcff','رشّة وفقاعات'],['thunder','نرد البرق','عروق برق على سطح ذهبي',560,'#fff36a','#efe08a','#2e2200','شرارة وصاعقة'],['earth','نرد الأرض','حجر عتيق تكسوه الطحالب',420,'#7fae4c','#6b5a45','#f3e7c8','هدير صخور'],['shadow','نرد الظلام','أسود بنقوش سحرية بنفسجية',600,'#9b4dff','#120c1d','#d4a6ff','همس وطنين'],['light','نرد النور','عاج مضيء بشمس ذهبية',600,'#ffd86b','#fff4d6','#a8700f','أجراس وبريق']].map((([k,name,subtitle,price,color,body,pip,sound])=>Object.freeze({id:'dice-'+k,type:'dice',name,subtitle,description:subtitle+'، بصوت خاص ('+sound+') ومؤثر وهو يتقلب.',price,color,design:k,collection:'elements-33-28',rarity:'epic',tier:'epic',features:[subtitle,'صوت خاص: '+sound,'مؤثر عند الرمي وعند الستة'],sound:'luxe-'+k,retired:false,body,pip}))));
-  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME,...ELEMENT_DICE]);
+  // Separate cosmetics, so a player can use either piece with any existing look.
+  const STUDIO_DICE = [
+    {id:'dice-pearl', type:'dice', design:'pearl', name:'نرد اللؤلؤ', subtitle:'صدف فيروزي ورنّة بلورية', description:'يتلوّن الصدف مع دوران النرد وتنتشر دوائر ضوء عند هبوطه.', price:480, color:'#8cf4df', body:'#218a98', pip:'#fffbe9', tier:'epic'},
+    {id:'dice-dune', type:'dice', design:'dune', name:'نرد الكثبان', subtitle:'رمال نحاسية وطرق خشبي', description:'خطوط ذهبية تعبر الرمل المحروق وتتناثر أشعة بلون الغروب عند الهبوط.', price:480, color:'#ffca73', body:'#8f391d', pip:'#fff5d0', tier:'epic'}
+  ];
+  const STUDIO_FRAMES = [
+    {id:'frame-pearl', type:'frame', design:'pearl', name:'عقد اللؤلؤ', subtitle:'حبات لؤلؤ على طوق فيروزي', description:'تدور لمعة خفيفة حول صورتك بين حبات اللؤلؤ.', price:950, color:'#78edd8', tier:'rare'},
+    {id:'frame-dune', type:'frame', design:'dune', name:'شمس الرمال', subtitle:'زخرفة نحاسية بحواف ذهبية', description:'يرسم الضوء أشعة ذهبية على حافة الإطار وتبقى صورتك واضحة في الوسط.', price:1200, color:'#ffbc65', tier:'rare'}
+  ];
+  const CATALOG=Object.freeze([...LEGACY_CATALOG,...COLLECTION,...REACTIONS,...SIGNATURE_PRICED,OWNER_FRAME,...ELEMENT_DICE,...STUDIO_DICE,...STUDIO_FRAMES]);
   // 33.22.0: frames shelved by tier, cheapest first inside each tier
   const FRAME_TIERS=Object.freeze(['common','rare','epic','legendary']);
   const FRAME_ORDER=Object.freeze(CATALOG.filter(i=>i.type==='frame').sort((a,b)=>FRAME_TIERS.indexOf(a.tier||a.rarity)-FRAME_TIERS.indexOf(b.tier||b.rarity)||a.price-b.price).map(i=>i.id));
@@ -290,6 +299,7 @@
   const OFF_SHELF=Object.freeze(['dice-porcelain','dice-smoke','dice-milled','phrase-club-1','phrase-club-2','phrase-club-3','phrase-club-4','phrase-club-5','phrase-club-6','phrase-shock','move-tomato','emote-devil']);
   const STOREFRONT=Object.freeze([
     ...SIGNATURE_COLLECTION.filter(i=>i.type!=='frame').map(i=>i.id),
+    ...STUDIO_DICE.map(i=>i.id),
     ...ELEMENT_DICE.map(i=>i.id),
     ...FRAME_ORDER,
     'ludo-royal','ludo-crystal','ludo-gold','ludo-onyx',
@@ -364,7 +374,7 @@
     return [baloot[n%baloot.length],others[n%others.length]];
   }
   const COSMETIC_STYLES=Object.freeze({
-    ...Object.fromEntries(ELEMENT_DICE.map(i=>[i.id,{'--die-color':i.body,'--die-highlight':i.color,'--die-shade':i.body,'--die-pip':i.pip,'--die-pip-light':i.color,'--die-edge':i.color,'--die-radius':'14%','--die-pip-radius':'50%'}])),
+    ...Object.fromEntries([...ELEMENT_DICE,...STUDIO_DICE].map(i=>[i.id,{'--die-color':i.body,'--die-highlight':i.color,'--die-shade':i.body,'--die-pip':i.pip,'--die-pip-light':i.color,'--die-edge':i.color,'--die-radius':'14%','--die-pip-radius':'50%'}])),
     'dice-eclipse':{"--die-color": "#111c2c", "--die-highlight": "#657a93", "--die-shade": "#050912", "--die-pip": "#f4dab0", "--die-pip-light": "#d8b178", "--die-edge": "#d8b178", "--die-radius": "10%", "--die-pip-radius": "17%"},
     'dice-tide':{"--die-color": "#124d70", "--die-highlight": "#79d6e4", "--die-shade": "#062132", "--die-pip": "#d5fff3", "--die-pip-light": "#7ce6df", "--die-edge": "#7ce6df", "--die-radius": "17%", "--die-pip-radius": "50%"},
     'dice-sakura':{"--die-color": "#efe1e0", "--die-highlight": "#fffaf7", "--die-shade": "#a27387", "--die-pip": "#843b63", "--die-pip-light": "#d28caa", "--die-edge": "#d28caa", "--die-radius": "19%", "--die-pip-radius": "50%"},
@@ -456,7 +466,9 @@
   function spendGems(raw,{id,amount=REROLL_GEMS}={}){const p=normalize(raw),receipt='gems:'+String(id||'').slice(0,150),n=Number(amount);if(!/^gems:[a-zA-Z0-9:_.-]{3,150}$/.test(receipt)||!Number.isSafeInteger(n)||n<1||n>10)throw new Error('invalid_spend');if(p.receipts.includes(receipt))return p;if(p.gems<n)throw new Error('insufficient_gems');p.gems-=n;p.receipts.push(receipt);return normalize(p)}
   function riyadhDay(now=Date.now()){return new Date(now+10800000).toISOString().slice(0,10)}
   function riyadhWeek(now=Date.now()){const date=new Date(riyadhDay(now)+'T00:00:00Z');date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
-  const dailyPool=CATALOG.filter(i=>STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired);
+  // Keep the 33.39.1 offer calendar stable for open clients and saved price quotes.
+  const dailyPool=CATALOG.filter(i=>STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired
+    &&!STUDIO_DICE.includes(i)&&!STUDIO_FRAMES.includes(i));
   function dailyOffer(now=Date.now()){
     const items=dailyPool,day=riyadhDay(now),index=Math.floor(Date.parse(day)/86400000)%items.length,item=items[index];
     return {id:item.id,price:Math.floor(item.price*.8),originalPrice:item.price,day};

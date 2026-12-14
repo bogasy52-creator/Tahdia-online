@@ -198,3 +198,30 @@
 }
 /* the player's level, a small gold badge on the face */
 .mp-page .mp-chip .face .lv{position:absolute;bottom:-5px;inset-inline-start:-7px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#d89a1e);color:#3a2306;font:900 10px/1 Tajawal,system-ui;font-style:normal;box-shadow:0 0 0 1.5px #2b1509,0 2px 4px #0007;z-index:2}
+
+.mp-district{max-width:460px;margin:14px auto 0}
+.mp-district h3{font-size:13px;color:#ffe09a;margin:0 0 7px;text-align:start}
+.mp-district>div{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.mp-district button{
+ min-width:0;display:grid;align-content:center;gap:2px;min-height:56px;border-radius:11px;
+ background:#ffffff0b;border:1px solid #ffffff20;border-top:3px solid var(--owner);color:#fff;
+ font:inherit;cursor:pointer;padding:5px 3px
+}
+.mp-district button[aria-current=true]{border-color:#f1cb77;background:#d59c351f}
+.mp-district button b,.mp-district button small{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mp-district button small{font-size:11px;color:#e4dcff}
+.mp-landcard.mode-offer{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain}
+.mp-landcard.mode-offer .mp-land-actions{position:sticky;bottom:0;background:#fffaf0;padding-top:6px}
+.mp-landcard .mp-balance{
+ display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:5px;
+ margin:6px 12px;padding:7px 4px;background:#d9ece1;color:#16422e;border-radius:10px;font-size:13px
+}
+.mp-landcard .mp-balance strong{width:100%;text-align:center}
+.mp-landcard .mp-balance.short{background:#ffe0d3;color:#88230a}
+@media(max-width:390px){.mp-district>div:has(button:nth-child(4)){grid-template-columns:1fr 1fr;grid-auto-flow:row}}
+@media(max-height:710px){
+ #mpSheet .mp-sheet-card:has(.mp-district){max-height:94dvh;padding-top:8px}
+ #mpSheet .mp-sheet-card:has(.mp-district) .mp-rents li{padding-block:1px}
+ #mpSheet .mp-sheet-card:has(.mp-district) .mp-own{margin-block:7px}
+ #mpSheet .mp-sheet-card:has(.mp-district) .mp-district{margin-top:6px}
+}

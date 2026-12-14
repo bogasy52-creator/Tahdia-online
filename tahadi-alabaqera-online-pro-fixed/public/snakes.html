@@ -3,10 +3,10 @@
 <title>الثعبان — لعبة العباقرة</title>
 
 
-<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.39.1"></script><link rel="stylesheet" href="assets/css/app-snakes.css?v=33.39.1-5c8c5249a7"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.39.1"></head><body class="release-v26 bs-page board-game game-snakes release-v14 suite-v16 suite-v17 board-v14 board-v15"><main class="bs-shell">
+<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.39.1"></script><link rel="stylesheet" href="assets/css/app-snakes.css?v=33.39.1-77a6e8ef45"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.39.1"></head><body class="release-v26 bs-page board-game game-snakes release-v14 suite-v16 suite-v17 board-v14 board-v15"><main class="bs-shell">
 <header class="bs-topbar"><a class="bs-brand" href="./"><span class="bs-mark">♛</span><span class="bs-brand-copy"><b>الثعبان</b><span>لعبة العباقرة</span></span></a><div class="bs-actions"><a class="journey-shortcut-v17" href="/journey" aria-label="رحلة النجوم وألعاب المراحل"><i aria-hidden="true">✦</i><span>المراحل</span></a><a class="coin-chip" href="/shop" aria-label="عملاتك والمتجر"><span data-career-coins>100</span></a><button class="bs-icon-btn" data-audio-toggle>🔊</button><button class="bs-icon-btn" data-settings-open>⚙️</button><a class="bs-icon-btn" href="/shop" aria-label="المتجر">🛍</a><a class="bs-icon-btn" href="./" aria-label="الرئيسية" style="text-decoration:none">⌂</a></div></header><section id="setup" class="bs-panel setup-wrap snl-setup"><div class="snl-hero"><div class="snl-hero-copy"><span class="snl-kicker">الثعابين والسلالم</span><h1>رمية تغيّر كل شيء.</h1><p>ثلاث طرق للوصول إلى 100: الكلاسيكية، أو الصدام اللي ترجّع فيه خصمك، أو المطوّرة بنرد المكافآت.</p></div><div id="snlHeroArt" class="snl-hero-art" aria-hidden="true"></div></div>
 <div id="gameMenu" class="snl-menu-v33"></div></section>
-<section id="game" class="hidden snake-stage snl31"><div class="stage-orb one"></div><div class="stage-orb two"></div><div id="actionFlash" class="action-flash"></div><div class="game-toolbar"><div class="toolbar-title"><h1>الثعبان</h1><p>اصعد بالسلالم واهرب من الثعابين حتى الخانة 100</p></div><div class="toolbar-actions"><button class="bs-btn fullscreen-toggle" data-game-fullscreen aria-label="ملء الشاشة" aria-pressed="false" title="ملء الشاشة">⛶</button><button id="boardHelp" class="bs-btn" type="button">كيف ألعب؟</button><button id="boardHistoryOpen" class="bs-btn" type="button">سجل الجولة</button><button id="leaveGame" class="bs-btn">خروج</button></div></div><div id="livebar" class="game-livebar hidden"><span id="liveNet" class="net-badge online"><i></i><span>متصل</span></span><span><span id="roomLabel">الغرفة</span> <b id="gameRoomCode" class="room-mini"></b></span><span id="turnTimer" class="turn-timer hidden">⏱ 60ث</span></div><div class="game-layout"><section class="bs-panel game-main"><div id="boardWrap" class="snake-board-wrap"><div id="board" class="snake-board"></div><svg id="paths" class="board-paths" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div class="board-hud"><div id="actionBanner" class="action-banner"></div></div></div><div class="snake-legend"><span>↑ صعود سريع</span><span>↓ انزلاق للخلف</span><span>◎ الوصول الدقيق إلى 100</span><span>6 · رمية إضافية</span></div><div><b class="mini-note">منطقة الانطلاق</b><div id="startLane" class="start-lane"></div></div></section><aside class="bs-panel game-side snake-side"><div id="mobileStartLane" class="mobile-start-lane" aria-label="منطقة الانطلاق"></div><div id="players" class="player-list"></div><div id="status" class="game-status">جاهزين؟</div><div class="dice-stage dice-duel-v33" aria-label="النرد"><div id="myDieBox" class="duel-die mine"><div class="duel-pair"><div id="die" class="die" data-value="1"><i class="pip p1"></i><i class="pip p2"></i><i class="pip p3"></i><i class="pip p4"></i><i class="pip p5"></i><i class="pip p6"></i><i class="pip p7"></i><i class="pip p8"></i><i class="pip p9"></i></div><div id="die2" class="die dice-second hidden" data-value="1"></div></div><small>نردك</small></div><div id="oppDieBox" class="duel-die theirs"><div class="duel-pair"><div id="dieOpp" class="die" data-value="1"><i class="pip p1"></i><i class="pip p2"></i><i class="pip p3"></i><i class="pip p4"></i><i class="pip p5"></i><i class="pip p6"></i><i class="pip p7"></i><i class="pip p8"></i><i class="pip p9"></i></div><div id="dieOpp2" class="die dice-second hidden" data-value="1"></div></div><small id="dieOppName">نرد خصمك</small></div></div><button id="roll" class="bs-btn primary primary-action">🎲 ارْمِ النرد</button><div id="choiceDock" class="snakes-choice-dock hidden" aria-label="اختر رميتك"><p id="choiceTitle">اختر طريقك</p><div><button id="chooseDie0" type="button"></button><button id="chooseDie1" type="button"></button></div></div><div id="powerStrip" class="power-strip hidden"><button id="shieldPower" class="power-btn" aria-pressed="false"><span id="shieldLabel">◈ درع </span><strong id="shieldCount">1</strong></button><button id="doublePower" class="power-btn" aria-pressed="false"><span id="doubleLabel">⚄ نردان </span><strong id="doubleCount">1</strong></button></div><div id="powerHelp" class="power-help hidden">الحماية تعمل تلقائيًا مرة واحدة. استخدم قدرة النردين بعد الدخول.</div><div id="eventLog" class="arena-event" role="status">تحتاج رمية 6 للدخول إلى الخانة 1.</div><details class="rules bs-panel" style="padding:11px;margin-top:10px"><summary>القواعد</summary><ul><li>الدخول برمية 6 إلى الخانة 1، ثم رمية إضافية.</li><li>بعد الدخول تحرّك بعدد النرد.</li><li>الوقوف على سلم يصعدك فورًا.</li><li>الوقوف على رأس ثعبان ينزلك لذيله.</li><li>الرقم 6 يمنح رمية إضافية.</li><li>يجب الوصول إلى 100 بالرقم الدقيق.</li></ul></details><details class="rules bs-panel snl-more" style="padding:11px;margin-top:10px"><summary>إعدادات اللوحة</summary><label class="bs-field dice-audio-field"><span>صوت النرد</span><select id="diceSound"><option value="varied">أصوات متنوعة وهادئة</option><option value="soft">خفيف وناعم</option><option value="wood">نرد خشبي</option><option value="crystal">نرد بلوري</option></select></label><div class="round-controls-v15"><button id="boardContrast" type="button" aria-pressed="false">وضوح اللوحة</button></div><div class="setup-note">الدخول في الكلاسيكية والمطوّرة برمية 6 إلى الخانة 1، مع رمية إضافية. المطوّرة: توقف على 12 أو 46 أو 82 وارمِ نرد المكافآت؛ حماية واحدة تلقائية، أو دوران إضافيان، أو نردان، أو تقدّم 3 أو 5 خانات، أو تجميد دور الخصم. كل وجه له الاحتمال نفسه. الصدام: دخول مباشر، وإذا وقفت على خانة فيها خصمك يرجع 10 خانات. الخانات اللي تقدر تصدم فيها تضوي قبل رميتك، و6 تمنح رمية إضافية. الوصول إلى 100 يحتاج رقمًا دقيقًا.</div></details></aside></div></section>
+<section id="game" class="hidden snake-stage snl31"><div class="stage-orb one"></div><div class="stage-orb two"></div><div id="actionFlash" class="action-flash"></div><div class="game-toolbar"><div class="toolbar-title"><h1>الثعبان</h1><p>اصعد بالسلالم واهرب من الثعابين حتى الخانة 100</p></div><div class="toolbar-actions"><button class="bs-btn fullscreen-toggle" data-game-fullscreen aria-label="ملء الشاشة" aria-pressed="false" title="ملء الشاشة">⛶</button><button id="boardHelp" class="bs-btn" type="button">كيف ألعب؟</button><button id="boardHistoryOpen" class="bs-btn" type="button">سجل الجولة</button><button id="leaveGame" class="bs-btn">خروج</button></div></div><div id="livebar" class="game-livebar hidden"><span id="liveNet" class="net-badge online"><i></i><span>متصل</span></span><span><span id="roomLabel">الغرفة</span> <b id="gameRoomCode" class="room-mini"></b></span><span id="turnTimer" class="turn-timer hidden">⏱ 60ث</span></div><div class="game-layout"><section class="bs-panel game-main"><div id="boardWrap" class="snake-board-wrap"><div id="board" class="snake-board"></div><svg id="paths" class="board-paths" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div class="board-hud"><div id="actionBanner" class="action-banner"></div></div></div><div class="snake-legend"><span>↑ صعود سريع</span><span>↓ انزلاق للخلف</span><span>◎ الوصول الدقيق إلى 100</span><span>6 · رمية إضافية</span></div><div><b class="mini-note">منطقة الانطلاق</b><div id="startLane" class="start-lane"></div></div></section><aside class="bs-panel game-side snake-side"><div id="mobileStartLane" class="mobile-start-lane" aria-label="منطقة الانطلاق"></div><div id="players" class="player-list"></div><div id="status" class="game-status">جاهزين؟</div><div class="dice-stage dice-duel-v33" aria-label="النرد"><div id="myDieBox" class="duel-die mine"><div class="duel-pair"><div id="die" class="die" data-value="1"><i class="pip p1"></i><i class="pip p2"></i><i class="pip p3"></i><i class="pip p4"></i><i class="pip p5"></i><i class="pip p6"></i><i class="pip p7"></i><i class="pip p8"></i><i class="pip p9"></i></div><div id="die2" class="die dice-second hidden" data-value="1"></div></div><small>نردك</small></div><div id="oppDieBox" class="duel-die theirs"><div class="duel-pair"><div id="dieOpp" class="die" data-value="1"><i class="pip p1"></i><i class="pip p2"></i><i class="pip p3"></i><i class="pip p4"></i><i class="pip p5"></i><i class="pip p6"></i><i class="pip p7"></i><i class="pip p8"></i><i class="pip p9"></i></div><div id="dieOpp2" class="die dice-second hidden" data-value="1"></div></div><small id="dieOppName">نرد خصمك</small></div></div><button id="roll" class="bs-btn primary primary-action">🎲 ارْمِ النرد</button><div id="choiceDock" class="snakes-choice-dock hidden" aria-label="اختر رميتك"><p id="choiceTitle">اختر طريقك</p><div><button id="chooseDie0" type="button"></button><button id="chooseDie1" type="button"></button></div></div><div id="powerStrip" class="power-strip hidden"><button id="shieldPower" class="power-btn" aria-pressed="false"><span id="shieldLabel">◈ درع </span><strong id="shieldCount">1</strong></button><button id="doublePower" class="power-btn" aria-pressed="false"><span id="doubleLabel">⚄ نردان </span><strong id="doubleCount">1</strong></button></div><div id="powerHelp" class="power-help hidden">الحماية تعمل تلقائيًا مرة واحدة. استخدم قدرة النردين بعد الدخول.</div><div id="eventLog" class="arena-event" role="status">تحتاج رمية 6 للدخول إلى الخانة 1.</div><details class="rules bs-panel" style="padding:11px;margin-top:10px"><summary>القواعد</summary><ul><li>الدخول برمية 6 إلى الخانة 1، ثم رمية إضافية.</li><li>بعد الدخول تحرّك بعدد النرد.</li><li>الوقوف على سلم يصعدك فورًا.</li><li>الوقوف على رأس ثعبان ينزلك لذيله.</li><li>الرقم 6 يمنح رمية إضافية.</li><li>يجب الوصول إلى 100 بالرقم الدقيق.</li></ul></details><details class="rules bs-panel snl-more" style="padding:11px;margin-top:10px"><summary>إعدادات اللوحة</summary><label class="bs-field dice-audio-field"><span>صوت النرد</span><select id="diceSound"><option value="varied">صوت النرد المجهّز</option><option value="soft">خفيف وناعم</option><option value="wood">نرد خشبي</option><option value="crystal">نرد بلوري</option></select></label><div class="round-controls-v15"><button id="boardContrast" type="button" aria-pressed="false">وضوح اللوحة</button></div><div class="setup-note">الدخول في الكلاسيكية والمطوّرة برمية 6 إلى الخانة 1، مع رمية إضافية. المطوّرة: توقف على 12 أو 46 أو 82 وارمِ نرد المكافآت؛ حماية واحدة تلقائية، أو دوران إضافيان، أو نردان، أو تقدّم 3 أو 5 خانات، أو تجميد دور الخصم. كل وجه له الاحتمال نفسه. الصدام: دخول مباشر، وإذا وقفت على خانة فيها خصمك يرجع 10 خانات. الخانات اللي تقدر تصدم فيها تضوي قبل رميتك، و6 تمنح رمية إضافية. الوصول إلى 100 يحتاج رقمًا دقيقًا.</div></details></aside></div></section>
 </main><div id="boardHelpDialog" class="play-sheet-v15 hidden" role="dialog" aria-modal="true" aria-labelledby="boardHelpTitle"><section class="play-sheet-card-v15"><header class="play-sheet-head-v15"><div><span class="eyebrow">أول خطوة</span><h2 id="boardHelpTitle">من أول رمية إلى الخانة 100</h2></div><button id="boardHelpClose" type="button" aria-label="إغلاق شرح اللعب">×</button></header><ol><li>تحتاج <b>رمية 6</b> لدخول اللوحة. بعدها تتحرك بعدد النرد.</li><li>الوقوف على سلم يصعدك، وعلى رأس ثعبان يرجعك لذيله.</li><li>رمية 6 تعطيك دورًا إضافيًا. الوصول إلى 100 يحتاج رقمًا دقيقًا.</li></ol><div class="guide-bonus-v15">في الصدام تبدأ مباشرة، وإذا وقفت على خانة فيها خصمك يرجع 10 خانات. الرمية 6 تعطيك دورًا إضافيًا، والوصول إلى 100 يحتاج رقمًا دقيقًا. في المطوّرة، الخانات 12 و46 و82 تفتح نرد المكافآت. الحماية تلقائية لمرة واحدة، وقد تحصل على نردين أو أدوار إضافية أو قفزة أو تجميد دور الخصم.</div><p id="boardHelpNote" class="play-scope-v15"></p><button id="boardHelpDone" class="bs-btn primary" type="button">فهمت · تابع الجولة</button></section></div><div id="boardHistoryDialog" class="play-sheet-v15 hidden" role="dialog" aria-modal="true" aria-labelledby="boardHistoryTitle"><section class="play-sheet-card-v15"><header class="play-sheet-head-v15"><div><span class="eyebrow">مجرى اللعب</span><h2 id="boardHistoryTitle">حكاية الجولة</h2></div><button id="boardHistoryClose" type="button" aria-label="إغلاق سجل الجولة">×</button></header><p id="boardHistoryNote" class="play-scope-v15">ابدأ الجولة لتظهر الرميات والحركات هنا.</p><ol id="boardHistory" class="board-history-v15"></ol><button id="boardHistoryDone" class="bs-btn primary" type="button">الرجوع للعب</button></section></div><div id="bonusOverlay" class="bonus-overlay hidden" role="dialog" aria-modal="true" aria-label="نرد المكافآت" tabindex="-1"><section class="bonus-card"><small>خانة مكافآت</small><h2>نرد الرموز</h2><div id="bonusDie" class="die bonus-die" data-value="1"></div><h3 id="bonusName">مكافأة واحدة من ست مكافآت</h3><p id="bonusText">ارمِ النرد لاكتشاف مكافأتك</p><button id="bonusRoll" class="bs-btn primary">ارمِ نرد المكافأة</button></section></div><div id="winnerOverlay" class="winner-overlay" role="dialog" aria-modal="true" aria-label="نتيجة المباراة"><div class="bs-panel winner-card"><div class="winner-icon">🏆🐍</div><h2 id="winnerName"></h2><p>وصل إلى الخانة 100 أولًا.</p><div id="boardRoundStats" class="round-stats-v15"></div><div class="winner-actions-v33"><button id="again" class="bs-btn gold">جولة جديدة</button><button id="toMenu" class="bs-btn">القائمة</button></div></div></div><div class="bs-toast"></div>
 <script src="assets/js/party-link-v32.js?v=33.39.1-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.39.1"></script><script src="assets/js/room-clock-v33-7.js?v=33.39.1"></script><script src="assets/js/player-card-v33-7.js?v=33.39.1"></script><script src="assets/js/compact/platform.js?v=33.39.1"></script><script src="assets/js/compact/social-client.js?v=33.39.1"></script><script src="assets/js/compact/profile-core.js?v=33.39.1-pro1"></script><script src="assets/js/compact/career-client.js?v=33.39.1"></script><script src="assets/js/pieces-v31.js?v=33.39.1"></script><script src="assets/js/royal-stones.js?v=33.39.1"></script><script src="assets/js/serpent-art-v16.js?v=33.39.1"></script><script src="assets/js/cosmetic-art.js?v=33.39.1"></script><script src="assets/js/play-insights-v15.js?v=33.39.1"></script><script src="assets/js/dice-3d-v31-1.js?v=33.39.1"></script><script src="assets/js/pro-dice.js?v=33.39.1"></script><script src="assets/js/snakes-v31.js?v=33.39.1"></script><script src="assets/js/game-menu-v33.js?v=33.39.1"></script><script src="/assets/js/reaction-performers.js?v=33.39.1-studio1"></script><script src="/assets/js/table-viewport-v33-7.js?v=33.39.1-pro2"></script><script src="/assets/js/club-ui.js?v=33.39.1-club1"></script><script type="module" src="assets/js/neon-arena.js?v=33.39.1-gameplay3"></script><script type="module">import {choiceDestination} from "./assets/js/engines/snakes-choice.js?v=33.39.1-studio1";
 import {clashTargets, CLASH_BACK} from "./assets/js/engines/snakes-clash.js?v=33.39.1";
@@ -43,6 +43,7 @@ function assertMotion(epoch=animationEpoch){if(epoch!==animationEpoch||animation
 function laterEffect(fn,ms){const epoch=animationEpoch;const id=setTimeout(()=>{effectTimers.delete(id);if(epoch===animationEpoch&&state)fn();},ms);effectTimers.add(id);return id;}
 async function motionWait(ms){const epoch=animationEpoch;await wait(ms);assertMotion(epoch);}
 function cancelMotion(){
+ clearInspection();
  animationEpoch++;for(const animation of activeAnimations)animation.cancel();activeAnimations.clear();for(const id of effectTimers)clearTimeout(id);effectTimers.clear();
  $('#game')?.getAnimations?.({subtree:true}).forEach(animation=>animation.cancel());
  document.querySelectorAll('.snake-travel-pawn,.snake-food-bulge,.fx-pop').forEach(el=>el.remove());
@@ -60,7 +61,46 @@ if (soundChoice) {
 }
 const me = () => room?.me?.index ?? -1;
 const playerAt = (seat) => (room?.players || []).find((p) => p.index === seat) || null;
+let inspectionTimer;
+function clearInspection(){
+  clearTimeout(inspectionTimer);
+  document.querySelectorAll('.route-highlight').forEach(c=>c.classList.remove('route-highlight'));
+  document.querySelectorAll('.sn-route-spot,.sn-route-note').forEach(c=>c.remove());
+}
+function explainSquare(message,cells){
+  const wrap=$('#boardWrap'),note=document.createElement('span');
+  note.className='sn-route-note';
+  note.setAttribute('role','status');
+  note.textContent=message;
+  const rows=cells.map(n=>Math.floor((n-1)/10));
+  const gap=row=>Math.min(...rows.map(r=>Math.abs(r-row)));
+  // Choose the band with most space between the note and the highlighted cells.
+  const row=[9,0,5].sort((a,b)=>gap(b)-gap(a))[0];
+  note.style.top=(95-row*10)+'%';
+  wrap.append(note);
+}
+function markRoute(n,j){
+  clearInspection();
+  const up=j>n,wrap=$('#boardWrap');
+  for(const square of [n,j]){
+    const at=cellCenterRect(square),spot=document.createElement('span');
+    spot.setAttribute('aria-hidden','true');
+    spot.className='sn-route-spot '+(up?'up':'down')+(square===j?' end':'');
+    spot.style.left=100*at.x/(wrap.clientWidth||1)+'%';
+    spot.style.top=100*at.y/(wrap.clientHeight||1)+'%';
+    spot.textContent=square;
+    wrap.append(spot);
+  }
+  inspectionTimer=setTimeout(clearInspection,2400);
+}
+// Only give exact single-die hints when the active rules allow them.
+function simpleTurn(){
+  return canAct()&&!busy&&state.winner===null&&!state.pendingChoice&&
+    ((!state.rulesVersion&&(!state.variant||state.variant==='classic'))||state.variant==='clash')&&
+    (state.players[me()].position>0||state.entrySix===false);
+}
 function buildBoard() {
+  clearInspection();
   const b = $("#board");
   b.innerHTML = "";
   for (let r = 9; r >= 0; r--) {
@@ -82,17 +122,26 @@ function buildBoard() {
       d.setAttribute("role", "button");
       d.setAttribute("aria-label", `الخانة ${n}${j ? `، ${j > n ? "سلم" : "ثعبان"} إلى ${j}` : ""}${state?.rulesVersion === 2 && BONUS_CELLS.includes(n) ? "، نرد مكافآت" : ""}`);
       const inspect = () => {
-        if (j < n) {
+        if(busy||!state)return;
+        if (j < n&&!state.portalCells?.[n]) {
           BS_AUDIO.play("snakeHiss");
           const parts = snakeVisualParts(n);
           parts.forEach((p) => p.classList.add("inspected"));
           window.BS_ARENA?.phase(n, "inspect");
           setTimeout(() => parts.forEach((p) => p.classList.remove("inspected")), 700);
         }
-        document.querySelectorAll(".route-highlight").forEach((c) => c.classList.remove("route-highlight"));
-        d.classList.add("route-highlight");
-        if (j) document.querySelector(`.snake-cell[data-n="${j}"]`)?.classList.add("route-highlight");
-        BS_PLATFORM.toast(j ? `${j > n ? "سلم يصعد" : "ثعبان ينزل"} من ${n} إلى ${j}` : `الخانة ${n}`);
+        const needed=simpleTurn()?n-state.players[me()].position:0;
+        const reach=needed>=1&&needed<=6?' · تحتاج '+needed:'';
+        if(j){
+          markRoute(n,j);
+          const place=state?.portalCells?.[n]?'بوابة':j>n?'سلّم':'ثعبان';
+          explainSquare(place+' من '+n+' إلى '+j+' · '+(j>n?'صعود ':'نزول ')+Math.abs(j-n)+reach,[n,j]);
+        }else{
+          clearInspection();
+          d.classList.add('route-highlight');
+          inspectionTimer=setTimeout(clearInspection,1800);
+          explainSquare('الخانة '+n+reach,[n]);
+        }
       };
       d.onclick = inspect;
       d.onkeydown = (e) => {
@@ -358,9 +407,10 @@ function render() {
   renderTokens();
   paintDice();
   renderClashReach();
+  if(busy)clearInspection();
   $("#roll").disabled = busy || state.winner !== null || !canAct() || !!state.pendingChoice;
   if(!busy&&state.pendingChoice){const [a,b]=diceOf(state.pendingChoice.seat);window.BS_DICE.set(a,state.pendingChoice.rolls[0]);window.BS_DICE.set(b,state.pendingChoice.rolls[1]);b.classList.remove("hidden");}
-  if (!busy && state.lastEvent) {
+  if (!busy && !state.pendingChoice && state.lastEvent) {
     const rolls = state.lastEvent.rolls || [state.lastRoll || 1],
       [a, b] = diceOf(state.lastEvent.player);
     window.BS_DICE.set(a, rolls[0]);
@@ -379,6 +429,10 @@ function render() {
   if(!state.moveCount)$("#eventLog").textContent=state.variant==="clash"?"انطلق مباشرة · وقّف على خانة خصمك ويرجع "+CLASH_BACK+" خانات":state.variant==="choice"?"نردان أمامك · اختر رمية واحدة والطريق لك":["strategy","portals"].includes(state.variant)?"انطلق مباشرة · اختر توقيت قدراتك بعناية":"تحتاج رمية 6 للدخول إلى الخانة 1.";
   const p = state.players[visualTurn ?? state.turn];
   const mine = (visualTurn ?? state.turn) === me();
+  if(simpleTurn()&&p.position>=94&&p.position<100){
+    $('#status').textContent='دورك · تحتاج '+(100-p.position)+' للفوز';
+    return;
+  }
   $("#status").textContent = mine ? `دورك${p.position === 0 && state.entrySix !== false ? " · تحتاج 6 للدخول" : ""}` : `دور ${p.name}…`;
 }
 function fx(sym) {
@@ -743,8 +797,9 @@ async function animateEvent(prev, next) {
     BS_AUDIO.play(e.event === "challenge" ? "wrong" : "finish");
     $("#eventLog").textContent = (info.icon || "✦") + " " + info.name + " · " + info.text;
   } else
-    $("#eventLog").textContent = `${next.players[e.player].name} · رمية ${e.total || next.lastRoll}${e.jumpType === "snake" ? " · سقوط!" : e.jumpType === "ladder" ? " · صعود!" : ""}${e.bumped?.length ? " · صدام! رجّع " + e.bumped.map((h) => next.players[h.player].name).join(" و") : ""}${e.skipped?.length ? " · تم تجاوز دور اللاعب المجمّد" : ""}`;
+    $("#eventLog").textContent = `${next.players[e.player].name} · رمية ${e.total || next.lastRoll}${e.jumpType === "snake" ? " · نزول إلى "+e.to : e.jumpType === "ladder" ? " · صعود إلى "+e.to : ""}${e.bumped?.length ? " · صدام! رجّع " + e.bumped.map((h) => next.players[h.player].name).join(" و") : ""}${e.skipped?.length ? " · تم تجاوز دور اللاعب المجمّد" : ""}`;
   if (e.blocked) {
+    $("#eventLog").textContent=next.players[e.player].name+" · تجاوز 100 وبقي في "+e.from;
     actionFx("snake", "🎯 تحتاج رقمًا دقيقًا");
     if (e.player === me()) BS_PLATFORM.toast("تحتاج رقمًا دقيقًا للوصول إلى 100");
   }
@@ -878,6 +933,8 @@ async function apply(next, { animate,signal }={}) {
   visualPositions = moving ? prev.players.map((p) => p.position) : null;
   visualTurn = moving ? prev.turn : null;
   state = next.state;
+  if(prev&&!$('#game').classList.contains('hidden')&&
+     (prev.variant!==state.variant||JSON.stringify(prev.jumps)!==JSON.stringify(state.jumps)))buildBoard();
   if (!prev || prev.variant!==state.variant || prev.moveCount > state.moveCount) {
     journal?.reset(state);
     snakeMeals.clear();

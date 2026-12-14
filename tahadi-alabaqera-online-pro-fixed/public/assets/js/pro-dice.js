@@ -9,7 +9,38 @@
   const faces={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
   // Cube rotation that brings each face to the front.
   const rotations={1:[0,0],2:[0,-90],3:[90,0],4:[-90,0],5:[0,90],6:[0,180]};
-  const running=new WeakMap();
+  const running=new WeakMap(), landingTimers=new WeakMap(), accents=new WeakMap();
+  // Local light only. Never animate a game board, seat, or the geometry of the die.
+  const finishes={
+    ivory:['#ffdda0',8,0],midnight:['#88aaff',4,1],copper:['#ffad72',10,2],
+    aurora:['#c3a4ff',6,1],gold:['#ffe079',12,2],nebula:['#7aaaff',7,1],
+    ruby:['#ff6184',6,2],porcelain:['#f4ce79',5,0],crystal:['#72ffdf',8,2],
+    obsidian:['#d69a63',4,2],studio:['#d8eaff',6,0],smoke:['#9cafc9',3,1],
+    oxblood:['#dd7a79',7,0],milled:['#d9eeff',16,2],pearl:['#6effea',9,0],dune:['#ffb64d',18,2],
+    eclipse:['#f6ce87',2,1],tide:['#63e1ed',3,0],sakura:['#ffaeca',5,1],
+    forge:['#ff7837',8,2],astral:['#ab9bff',4,1],arabesque:['#dbb661',8,1]
+  };
+  function glint(el,skin,land,six){
+    accents.get(el)?.cancel?.();
+    const spec=finishes[String(skin).slice(5)],glow=el.querySelector('.pro-die-glow');
+    if(!Array.isArray(spec)||!glow?.animate||el.dataset.bonus||reduced())return;
+    const [tint,count,shape]=spec,angle=360/count;
+    const rings='radial-gradient(circle,transparent 37%,'+tint+'c9 39%,transparent 42% 48%,'+tint+'99 50%,transparent 53%)';
+    const rays='repeating-conic-gradient(transparent 0deg,'+tint+'aa '+(angle*.26)+'deg,transparent '+(angle*.6)+'deg '+angle+'deg)';
+    const beam=shape===0?rings:rays;
+    const turn=shape===2?angle*2:-angle;
+    const fx=glow.animate([
+      {backgroundImage:beam,transform:'scale(.44) rotate(0deg)',opacity:0},
+      {backgroundImage:beam,transform:'scale(.86) rotate('+turn+'deg)',opacity:land ? .88 : .46,offset:.35},
+      {backgroundImage:beam,transform:'scale('+(six?1.42:1.08)+') rotate('+turn*2+'deg)',opacity:0}
+    ],{duration:land?(six?890:470):ROLL_MS,easing:'ease-out'});
+    if(fx)accents.set(el,fx);
+  }
+  function release(el){
+    if(landingTimers.has(el))clearTimeout(landingTimers.get(el));
+    accents.get(el)?.cancel?.();
+    el.__die3d?.fallback?.();
+  }
   const bonusNames=['حماية واحدة','دوران إضافيان','نردان','تقدّم 3','تقدّم 5','تجميد الخصم'];
   const symbols=[
     '<path d="M24 5 40 11v14c0 10-9 16-16 20C17 41 8 35 8 25V11Z"/><path d="m16 24 6 6 11-13"/>',
@@ -52,19 +83,29 @@
     el.dataset.value=value;el.setAttribute('role','img');
     el.setAttribute('aria-label',el.dataset.bonus?'نرد المكافآت: '+bonusNames[value-1]:'نتيجة النرد '+value);
   }
-  function roll(el,value,{quiet=false}={}){
+  function roll(el,value,{quiet=false,preview=false,signal,muted}={}){
     if(!rotations[value])return Promise.reject(new Error('invalid_die_value'));
     mount(el);
     if(running.has(el))return running.get(el);
     const task=(async()=>{
       const cube=el.querySelector('.pro-die-cube'),reduce=reduced();
+      const skin=el.closest?.('[data-dice-skin]')?.dataset?.diceSkin||document.documentElement?.dataset?.dice||'dice-ivory';
+      const audible=()=>!quiet&&!signal?.aborted&&!muted?.();
+      let impactTimer,impacted=false;
+      const impact=()=>{
+        if(impacted)return;
+        impacted=true;
+        if(audible())window.BS_AUDIO?.play?.('diceImpact',{volume:.3,skin,preview,signal});
+      };
+      if(landingTimers.has(el))clearTimeout(landingTimers.get(el));
       el.setAttribute('aria-label','جاري رمي النرد');el.classList.remove('is-landed','is-six');el.classList.add('is-rolling');
       let anims=[];
-      if(!quiet){window.BS_AUDIO?.play?.('dice',{skin:el.closest?.('[data-dice-skin]')?.dataset?.diceSkin});window.BS_AUDIO?.vibrate?.([10,30,10]);}
+      if(audible()){window.BS_AUDIO?.play?.('dice',{skin,preview,signal});window.BS_AUDIO?.vibrate?.([10,30,10]);}
+      if(!signal?.aborted)glint(el,skin,false,false);
       try{
         if(el.__die3d){
           const duration=reduce?0:ROLL_MS;
-          if(!quiet&&!reduce)setTimeout(()=>window.BS_AUDIO?.play?.('diceImpact',{volume:.3,skin:el.closest?.('[data-dice-skin]')?.dataset?.diceSkin}),Math.round(duration*.36));
+          if(!quiet&&!reduce)impactTimer=setTimeout(impact,Math.round(duration*.36));
           await el.__die3d.roll(value,duration);
         }else if(!reduce&&cube?.animate){
           const [x,y]=rotations[value],spinX=(Math.random()<.5?-1:1)*360,spinY=720;
@@ -93,23 +134,28 @@
             {opacity:.75,scale:'1',offset:0},{opacity:.22,scale:'.5',offset:.2},{opacity:.7,scale:'1.05',offset:.56},{opacity:.4,scale:'.75',offset:.68},{opacity:.75,scale:'1',offset:1}
           ],{duration,easing:'linear'}));
           // The impact sound lands with the cube, not after the animation.
-          if(!quiet)setTimeout(()=>window.BS_AUDIO?.play?.('diceImpact',{volume:.3,skin:el.closest?.('[data-dice-skin]')?.dataset?.diceSkin}),Math.round(duration*.56));
+          if(!quiet)impactTimer=setTimeout(impact,Math.round(duration*.56));
           await anims[0].finished;
         }
       }catch{}
       finally{
+        if(impactTimer)clearTimeout(impactTimer);
         for(const a of anims){try{a.cancel()}catch{}}
         set(el,value);el.classList.remove('is-rolling');
         el.classList.add('is-landed');if(value===6&&!el.dataset.bonus)el.classList.add('is-six');
-        setTimeout(()=>el.classList.remove('is-landed','is-six'),value===6?1100:600);
+        if(!signal?.aborted){
+          glint(el,skin,true,value===6);
+          landingTimers.set(el,setTimeout(()=>el.classList.remove('is-landed','is-six'),value===6?1100:600));
+        }
       }
-      if(!quiet){window.BS_AUDIO?.vibrate?.(18);if(reduce)window.BS_AUDIO?.play?.('diceImpact',{volume:.3,skin:el.closest?.('[data-dice-skin]')?.dataset?.diceSkin});}
+      if(signal?.aborted)return;
+      if(audible()){window.BS_AUDIO?.vibrate?.(18);impact();}
       try{el.dispatchEvent(new CustomEvent('bs-die-landed',{bubbles:true,detail:{value}}));}catch{}
     })().finally(()=>running.delete(el));
     running.set(el,task);return task;
   }
   function random(){const limit=4294967292,arr=new Uint32Array(1);do{crypto.getRandomValues(arr)}while(arr[0]>=limit);return arr[0]%6+1;}
   function unit(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}
-  window.BS_DICE={mount,mountBonus,set,roll,random,unit,ROLL_MS};
+  window.BS_DICE={mount,mountBonus,set,roll,random,unit,ROLL_MS,release};
   document.querySelectorAll('.die').forEach(el=>{if(!el.classList.contains('bonus-die'))mount(el);});
 })();

@@ -147,7 +147,11 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
  }else if(item.type==='dice'){
   stage.dataset.diceSkin=item.id;for(const [name,value]of Object.entries(core.COSMETIC_STYLES[item.id]||{}))stage.style.setProperty(name,value);
   if(DIE_ONE[item.id])stage.style.setProperty('--die-one',DIE_ONE[item.id]);
-  const die=make('div','die');die.dataset.diceSkin=item.id;stage.append(die);window.BS_DICE?.mount?.(die);window.BS_DICE?.set?.(die,5);stage.roll=()=>window.BS_DICE?.roll?.(die,window.BS_DICE.random(),{quiet:false});
+  const die=make('div','die');die.dataset.diceSkin=item.id;stage.append(die);window.BS_DICE?.mount?.(die);window.BS_DICE?.set?.(die,5);
+  const session=live&&typeof AbortController==='function'?new AbortController():null;
+  if(live)window.BS_AUDIO?.primeDie?.(item.id,true);
+  stage.roll=value=>window.BS_DICE?.roll?.(die,value??window.BS_DICE.random(),{preview:true,signal:session?.signal});
+  stage.cleanups.push(()=>{session?.abort();window.BS_DICE?.release?.(die);});
  }else if(item.type==='pawn'&&item.id==='pawn-character'){
   // 33.0.0: «شخصيتي» shows the hero you equipped, the one that walks the board
   const id=api()?.get?.()?.equipped?.character||'character-fox';
@@ -510,7 +514,7 @@ function signatureShowcase(item){
  panel.append(make('small','signature-kicker',element?'نرود العناصر':'إصدار التواقيع'),make('h3',null,'تفاصيل القطعة'));
  for(const feature of item.features||[])list.append(make('li',null,feature));panel.append(list);
  const sound=make('button','sx-try-button','اسمع التوقيع الصوتي');sound.type='button';
- sound.onclick=()=>{const settings=window.BS_AUDIO?.getSettings?.()||{};if(settings.muted||settings.effects===false||Number(settings.volume??1)===0){message('الصوت مكتوم في إعداداتك؛ فعّله ثم جرّب.');return;}if(element){window.BS_AUDIO?.play?.('dice',{skin:item.id,volume:.8});setTimeout(()=>window.BS_AUDIO?.play?.('diceImpact',{skin:item.id,volume:.8}),780);return;}window.BS_AUDIO?.play?.(item.sound,{volume:.65});};panel.append(sound);
+ sound.onclick=()=>{const settings=window.BS_AUDIO?.getSettings?.()||{};if(settings.muted||settings.effects===false||Number(settings.volume??1)===0){message('الصوت مكتوم في إعداداتك. فعّله ثم جرّب.');return;}if(element){$('previewOptions').querySelector('[data-trial="random"]')?.click();return;}window.BS_AUDIO?.play?.(item.sound,{volume:.65});};panel.append(sound);
  panel.append(make('p','signature-fair','الشكل والصوت لك؛ احتمالات النرد وقواعد اللعب متساوية للجميع.'));
  $('previewOptions').append(panel);
 }
@@ -525,6 +529,65 @@ function legendShowcase(item){
  const old=previewCleanup;previewCleanup=()=>{scene?.destroy?.();old();};
 }
 
+// Stay inside the active search / ownership filter. Previewing never equips an item.
+function browseLooks(item,art){
+ if(item.type!=='frame'&&item.type!=='dice')return;
+ const shelf=visibleItems(profile()).filter(row=>row.type===item.type);
+ const at=shelf.findIndex(row=>item.id===row.id);
+ if(at<0||shelf.length<2)return;
+ const count=make('span','sx-look-index',(at+1)+' / '+shelf.length);count.dir='ltr';
+ art.append(count);
+ for(const [step,label] of [[-1,'السابق'],[1,'التالي']]){
+  const target=shelf[(at+step+shelf.length)%shelf.length];
+  const button=make('button','sx-look-step',step===1?'‹':'›');
+  button.type='button';button.dir='ltr';button.dataset.step=String(step);
+  button.setAttribute('aria-label',label+'، '+target.name);
+  button.onclick=()=>{
+   if(pending)return;
+   openPreview(target);
+   $('previewDialog').scrollTop=0;
+   art.querySelector('[data-step="'+step+'"]')?.focus?.({preventScroll:true});
+  };
+  art.append(button);
+ }
+}
+
+function tryDice(stage,options){
+ const controls=make('div','sx-look-row'),result=make('output','sx-roll-note');
+ result.setAttribute('aria-live','polite');
+ for(const [mode,label] of [['random','ارمِ النرد للتجربة'],['six','جرّب الستة']]){
+  const button=make('button','sx-try-button',label);button.type='button';button.dataset.trial=mode;
+  button.onclick=async()=>{
+   const buttons=controls.querySelectorAll('button');
+   buttons.forEach(b=>b.disabled=true);
+   try{
+    const face=mode==='six'?6:window.BS_DICE.random();
+    const audio=window.BS_AUDIO?.getSettings?.()||{};
+    result.textContent='جاري الرمي…';
+    await stage.roll(face);
+    result.textContent=(mode==='six'?'معاينة الستة':'نتيجة التجربة '+face)+
+     (audio.muted||audio.effects===false||audio.volume===0?' · الصوت مكتوم':'');
+   }finally{buttons.forEach(b=>b.disabled=false);}
+  };
+  controls.append(button);
+ }
+ options.append(controls,result);
+}
+
+function tryFrame(stage,options){
+ const row=make('div','sx-look-row');
+ for(const [size,label] of [['full','الصورة الكبيرة'],['seat','بحجم اللعب']]){
+  const button=make('button','sx-try-button',label);button.type='button';button.dataset.scale=size;
+  button.setAttribute('aria-pressed',String(size==='full'));
+  button.onclick=()=>{
+   stage.classList.toggle('sx-seat-size',size==='seat');
+   row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  };
+  row.append(button);
+ }
+ options.append(row);
+}
+
 function openPreview(item){
  if($('bagDialog').open)$('bagDialog').close();previewCleanup();previewId=item.id;$('previewMessage').textContent='';
  const t=tier(item);$('previewType').textContent=TYPE_LABEL[item.type]+' · '+TIER[t];$('previewType').className='sx-chip tier-'+t;$('previewName').textContent=item.name;$('previewMaterial').textContent=item.type==='emote'?item.glyph+' إيموجي متحرك':item.type==='phrase'?'عبارة جاهزة':item.type==='move'?item.glyph+' حركة على اللوحة':subtitle(item);$('previewDescription').textContent=item.description;
@@ -532,7 +595,9 @@ function openPreview(item){
  const replace=extra=>{mounted.dispose();art.replaceChildren();mounted=mountCollectible(art,item,{live:true,...extra});};
  if(item.type==='pawn'&&item.id!=='pawn-character')(window.BS_PIECES?.COLORS||[]).forEach((color,i)=>{const button=make('button','sx-swatch');button.type='button';button.style.setProperty('--swatch',color);button.setAttribute('aria-label','معاينة بلون اللاعب '+(i+1));button.onclick=()=>{options.querySelectorAll('.sx-swatch').forEach(b=>b.classList.toggle('active',b===button));replace({playerColor:color});};options.append(button);});
  /* 33.10.6: a table dresses the Baloot table only (الزهرة is gone) */
- if(item.type==='dice'){const roll=make('button','sx-try-button','ارمِ النرد للتجربة');roll.type='button';roll.onclick=async()=>{roll.disabled=true;try{await mounted.roll?.();}finally{roll.disabled=false;}};options.append(roll);}
+ browseLooks(item,art);
+ if(item.type==='dice')tryDice(mounted,options);
+ if(item.type==='frame')tryFrame(mounted,options);
  if(REACTION.has(item.type)){const play=make('button','sx-try-button',item.type==='move'?'شغّل الحركة':'جرّب على الشاشة');play.type='button';play.onclick=()=>window.BS_REACTIONS?.preview?.(item.id,$('previewDialog'));options.append(play);if(!window.BS_REACTIONS?.preview)play.hidden=true;}
  if(item.type==='victory'){const play=make('button','sx-try-button','أعد الاحتفال');play.type='button';play.onclick=()=>replace({});options.append(play);}
  $('previewTry').hidden=item.type==='blockset';

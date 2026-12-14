@@ -677,6 +677,25 @@ body.game-snakes:has(#game.neon-arena:not(.hidden)) .bs-shell{
 @keyframes snkCount{0%{transform:translate(-50%,8px) scale(.6);opacity:0}20%{transform:translate(-50%,0) scale(1.08);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.think-bubble i,.land-mark{animation:none!important}.land-mark{display:none}}
 
+#boardWrap .sn-route-spot{
+ --path-accent:#5aebc2;position:absolute;z-index:38;display:grid;place-items:center;pointer-events:none;
+ width:clamp(23px,7vw,34px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ font:bold clamp(12px,3.5vw,16px)/1 system-ui;background:#0b1d34;color:var(--path-accent);
+ border:2px solid var(--path-accent);box-shadow:0 0 0 3px #071629bb,0 0 13px var(--path-accent)
+}
+#boardWrap .sn-route-spot.down{--path-accent:#ff9a88}
+#boardWrap .sn-route-spot.end{color:#0b1d34;background:var(--path-accent)}
+@media(prefers-reduced-motion:no-preference){
+ #boardWrap .sn-route-spot.end{animation:snSpot .36s ease-out both}
+ @keyframes snSpot{from{opacity:0;scale:.78}to{opacity:1;scale:1}}
+}
+#boardWrap .sn-route-note{
+ position:absolute;z-index:39;left:50%;transform:translate(-50%,-50%);pointer-events:none;
+ width:max-content;max-width:96%;padding:6px 12px;border:1px solid #729aad;border-radius:20px;
+ color:white;background:#081930f5;box-shadow:0 3px 12px #020a1b73;font-size:clamp(12px,3.5vw,16px);
+ font-weight:800;text-align:center;line-height:1.2
+}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

@@ -184,6 +184,7 @@ export function skinDie(el,id){
   const skin=id||'dice-ivory';
   if(el.dataset.diceSkin===skin)return;
   el.dataset.diceSkin=skin;
+  window.BS_AUDIO?.primeDie?.(skin);
   const styles=window.BS_CAREER_CORE?.COSMETIC_STYLES?.[skin]||{};
   for(const name of ['--die-color','--die-highlight','--die-shade','--die-pip','--die-pip-light','--die-edge','--die-radius','--die-pip-radius'])el.style.removeProperty(name);
   for(const [name,value] of Object.entries(styles))el.style.setProperty(name,value);

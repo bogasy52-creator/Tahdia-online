@@ -84,3 +84,33 @@
 @keyframes bsGemBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @media (max-width:380px){.sx-gems-row{grid-template-columns:1fr}.sx-gem-pack{grid-template-columns:auto 1fr auto;justify-items:start;align-items:center}.sx-gem-pack .sx-button{width:auto}}
 @media (prefers-reduced-motion:reduce){.sx-gem-art i,.sx-card.tier-legendary[data-type="frame"] .sx-tier{animation:none}}
+
+/* Jewellery sits outside the portrait. Both rings scale down with a player seat. */
+.bs-avatar:is(.bs-frame-pearl,.bs-frame-dune){
+ position:relative;isolation:isolate;border-radius:50%;
+ box-shadow:0 0 0 2px var(--rim),0 0 10px var(--halo)!important
+}
+.bs-frame-pearl{--rim:#83eadb;--halo:#26d6b090}
+.bs-frame-dune{--rim:#ffd986;--halo:#fe943590}
+.bs-avatar:is(.bs-frame-pearl,.bs-frame-dune)::before,
+.bs-avatar:is(.bs-frame-pearl,.bs-frame-dune)::after{
+ content:"";position:absolute;pointer-events:none;border-radius:50%;inset:-13%;z-index:3;
+ -webkit-mask:radial-gradient(closest-side,transparent 79%,#000 81%);
+ mask:radial-gradient(closest-side,transparent 79%,#000 81%)
+}
+.bs-avatar.bs-frame-pearl::before{
+ background:radial-gradient(closest-side,transparent 82%,#f1fff9 83% 85%,transparent 86% 94%,#b1fcee 95% 97%,#12685c 98%),
+ repeating-conic-gradient(from -7.5deg,#095755 0deg,#a6fbeb 4deg,#fff 7deg,#85c5ca 11deg,#085658 15deg)
+}
+.bs-avatar.bs-frame-dune::before{
+ background:radial-gradient(closest-side,transparent 81%,#8d451c 82%,#ffeda6 85%,transparent 86% 95%,#ffd581 96%,#834414),
+ repeating-conic-gradient(from 5deg,#ae5220 0deg,#ffe4a1 5deg,#efa036 10deg,#863813 11deg,#ffc962 17deg,#87421b 20deg);
+ clip-path:polygon(50% 0,59% 4%,69% 4%,76% 11%,85% 15%,89% 24%,96% 31%,96% 41%,100% 50%,96% 59%,96% 69%,89% 76%,85% 85%,76% 89%,69% 96%,59% 96%,50% 100%,41% 96%,31% 96%,24% 89%,15% 85%,11% 76%,4% 69%,4% 59%,0 50%,4% 41%,4% 31%,11% 24%,15% 15%,24% 11%,31% 4%,41% 4%)
+}
+.bs-avatar:is(.bs-frame-pearl,.bs-frame-dune)::after{
+ inset:-11%;background:conic-gradient(transparent 10%,#ffffffdf 15%,transparent 24% 63%,#fffc 68%,transparent 75%);
+}
+@media(prefers-reduced-motion:no-preference){
+ .bs-avatar.bs-frame-pearl::after{animation:bsAuraSpin 7s linear infinite}
+ .bs-avatar.bs-frame-dune::after{animation:bsAuraSpin 10s linear reverse infinite}
+}
