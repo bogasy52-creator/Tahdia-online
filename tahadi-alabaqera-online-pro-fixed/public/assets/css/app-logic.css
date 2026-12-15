@@ -748,6 +748,10 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 .ts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.ts-head h2{font-size:26px;margin:3px 0 0;line-height:1.4}.ts-eyebrow{font-size:13px;color:#d6b77e}.ts-close{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff24;background:#ffffff08;color:#fff;font-size:28px;border-radius:13px;cursor:pointer}.ts-note{font-size:16px;line-height:1.7;color:#c6bcd4;margin:0 0 18px}.ts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0;padding:0;margin:0;min-width:0}.ts-choice{position:relative;display:grid;align-content:start;gap:6px;min-width:0;padding:9px 9px 12px;border:1px solid #ffffff1c;background:#ffffff04;border-radius:16px;cursor:pointer;transition:border-color .15s,background .15s}.ts-choice:has(input:checked){border-color:#e2bd7b;background:#ad834e18;box-shadow:0 0 0 1px #e2bd7b}.ts-choice:focus-within{outline:3px solid #bd9af1;outline-offset:2px}.ts-choice input{position:absolute;top:15px;inset-inline-end:15px;width:18px;height:18px;accent-color:#e4bd75;z-index:2;cursor:pointer}.ts-choice>b{font-size:14px;padding-inline:3px}.ts-choice>small{font-size:12px;line-height:1.5;color:#bfb2ce;padding-inline:3px}.ts-mini{position:relative;display:grid;place-items:center;aspect-ratio:1.48;overflow:hidden;border-radius:11px;border:4px solid var(--ts-edge);background:radial-gradient(ellipse at 50% 0,#ffffff18,transparent 80%),var(--ts-surface);box-shadow:inset 0 0 0 2px var(--ts-well),inset 0 2px 8px #0007}.ts-mini-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:55%;transform:rotate(-12deg);opacity:.85}.ts-mini-cells i{aspect-ratio:1;border-radius:3px;background:var(--ts-tile);box-shadow:inset 0 1px #ffffff22,inset 0 -1px #0005}.ts-mini-cells i:nth-child(3n){background:var(--ts-alternate)}.ts-seal{position:absolute;bottom:5px;inset-inline-start:8px;color:var(--ts-light);font-size:17px}.ts-mini[data-material=marble]{background:repeating-linear-gradient(128deg,transparent 0 22px,#c4a16b33 23px,transparent 24px 45px),var(--ts-surface)}.ts-mini[data-material=wood]{background:repeating-linear-gradient(5deg,#0000 0 5px,#c4a16b15 6px 7px,#0000 8px 12px),var(--ts-surface)}.ts-mini[data-material=stone]{background:radial-gradient(ellipse at 30% 0,#8ce0bd33,transparent 65%),repeating-linear-gradient(155deg,transparent 0 27px,#b3f3d015 28px 29px,transparent 31px 45px),var(--ts-surface)}.ts-mini[data-material=glass]{background:linear-gradient(115deg,transparent 25%,#ffffff15 26% 34%,transparent 35%),var(--ts-surface)}.ts-mini[data-material=velvet]{background:repeating-linear-gradient(90deg,transparent 0 2px,#ffffff04 2px 3px),var(--ts-surface)}.ts-local-note{font-size:13px;color:#bfb2ce;margin:16px 0 12px;text-align:center}.ts-done{width:100%;min-height:48px;border:1px solid #f4dcac;border-radius:13px;background:linear-gradient(#f4dfae,#c69b59);color:#271a0d;font-size:16px;font-weight:800;cursor:pointer}.ts-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:540px){.ts-dialog{padding:18px 14px;border-radius:21px}.ts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ts-mini{aspect-ratio:1.85}.ts-note{font-size:14px;margin-bottom:12px}.ts-head h2{font-size:23px}.ts-trigger{padding:6px 9px}.jw-bar .ts-trigger-label,.ng-top .ts-trigger-label{display:none}.jw-bar .ts-trigger,.ng-top .ts-trigger{width:40px;padding:6px;min-height:40px}.ts-choice{padding:7px 7px 9px}.ts-choice input{top:11px;inset-inline-end:11px}.ts-local-note{margin:12px 0}}
 @media(prefers-reduced-motion:reduce){.ts-choice{transition:none}}
+/* 33.40.1: on narrow phones (or a zoomed-in screen) the «الطاولة» button keeps only its icon, so the top bar fits
+   and the page cannot slide sideways (الجواهر 320–345px wide, النرد under 310px) */
+@media(max-width:350px){.jw-top .ts-trigger-label{display:none}.jw-top .ts-trigger{width:40px;min-width:40px;padding:6px;min-height:40px}}
+@media(max-width:320px){.v26-command-utilities .ts-trigger-label{display:none}.v26-command-utilities .ts-trigger{width:40px;min-width:40px;padding:6px;min-height:40px}}
 
 /* assets/css/game-craft-v33-16.css */
 /* The play surfaces, rather than menu colours, carry the new material direction. */
@@ -1097,8 +1101,10 @@ html body[data-arcade=logic].studio-playing #arena .logic-options .bs-btn{font-v
   body.challenge-page.ch-in-match .ch-topbar{flex:none;min-height:0!important;margin-bottom:2px!important;padding-bottom:2px!important}
   body.challenge-page.ch-in-match .ch-topbar .ch-brand-mark{width:34px!important;height:34px!important}
   body.challenge-page.ch-in-match .ch-topbar .bs-icon-btn{min-height:36px!important;height:36px;padding-block:4px!important}
-  body.challenge-page.ch-in-match .ch-layout{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:0!important}
-  body.challenge-page.ch-in-match .ch-layout>div{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  /* 33.40.1: stretch, not «start». In a column, «start» let the game shrink to its text and sit on the right
+     (on iPhone the text is narrower, so سرعة الرد left an empty band on the left) */
+  body.challenge-page.ch-in-match .ch-layout{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important}
+  body.challenge-page.ch-in-match .ch-layout>div{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;min-width:0;max-width:none!important;margin-inline:0!important}
   body.challenge-page.ch-in-match #chPlay{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;margin:0!important}
   body.challenge-page.ch-in-match #chPlay>*{flex:none}
   body.challenge-page.ch-in-match .ch-arena-heading{padding-block:4px!important;min-height:0!important}
@@ -1114,10 +1120,21 @@ html body[data-arcade=logic].studio-playing #arena .logic-options .bs-btn{font-v
 @media (max-width:760px) and (orientation:portrait){
   /* the stage's parts keep their size; only the board itself (the word grid) gives up height */
   body.challenge-page.ch-in-match #chStage>*{flex-shrink:0}
-  body.challenge-page.ch-in-match #chStage>.ch-board.ch-hunt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  /* 33.40.1 صيد الكلمات: the letter board is one square size for the whole round. It took the height that was
+     left, so every «فلان لقى …» line under it made the letters smaller and moved them. Now its size comes from
+     the screen only, and the lines below never change height. */
+  body.challenge-page.ch-in-match #chStage>.ch-board.ch-hunt{flex:none;display:flex;flex-direction:column}
   body.challenge-page.ch-in-match .ch-board.ch-hunt>*{flex:none}
-  body.challenge-page.ch-in-match .ch-board.ch-hunt .ch-hunt-frame{flex:1 1 auto!important;min-height:190px;max-height:330px}
-  body.challenge-page.ch-in-match .ch-hunt-feed:has(.ch-hunt-news.empty),body.challenge-page.ch-in-match .ch-tactics:not(:has(*:not(:empty))){display:none!important}
+  html body.challenge-page.ch-in-match #chStage #chBoard.ch-hunt .ch-hunt-frame{flex:none!important;box-sizing:border-box;width:min(100%,max(var(--hunt-least,236px),calc(100dvh - var(--hunt-chrome,600px))))!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;max-height:none!important;margin-inline:auto!important}
+  /* the found-words news: one line that is always there (the newest find, or the tip before the first) */
+  body.challenge-page.ch-in-match .ch-tactics:has(>.ch-hunt-feed){display:block!important;flex:none;margin:6px 0 0!important;padding:0!important;min-height:0!important}
+  body.challenge-page.ch-in-match .ch-tactics>.ch-hunt-feed{display:block!important;height:20px;margin:0 auto!important;padding:0 4px!important;overflow:hidden}
+  body.challenge-page.ch-in-match .ch-hunt-feed>.ch-hunt-news:not(:first-child){display:none!important}
+  body.challenge-page.ch-in-match .ch-hunt-feed>.ch-hunt-news{height:20px;margin:0!important;line-height:20px;white-space:nowrap;overflow:hidden;flex-wrap:nowrap;min-width:0}
+  body.challenge-page.ch-in-match .ch-hunt-feed>.ch-hunt-news>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  body.challenge-page.ch-in-match .ch-hunt-feed>.ch-hunt-news.empty{display:block;text-overflow:ellipsis;font-size:11.5px}
+  body.challenge-page.ch-in-match .ch-hunt-pick{height:22px;margin-block:4px 0!important;line-height:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.challenge-page.ch-in-match .ch-tactics:not(:has(>.ch-hunt-feed)):not(:has(*:not(:empty))){display:none!important}
   body.challenge-page.ch-in-match .ch-hunt-words{padding-block:6px!important;margin-top:6px!important}
   body.challenge-page.ch-in-match .ch-hunt-words-head{margin-bottom:6px!important}
   body.challenge-page.ch-in-match .ch-hunt-secret-note{margin-top:6px!important;font-size:11.5px!important;line-height:1.45!important}
@@ -1401,3 +1418,22 @@ body.game-baloot.bl-playing .ip-ways{display:none!important}
 @media (max-width:340px){
   .bl-shell .bs-topbar .bs-actions a.bs-icon-btn[href^="/shop"]{display:none!important}
 }
+
+/* ---------- 33.40.1 صيد الكلمات: letters you can read at a glance ----------
+   Light tiles with dark, bold letters in the middle of a square cell. A found word's colour lies over its letters
+   like a highlighter (it was under the tiles and hard to see). Only the look changes: the grid, the words and the
+   way you pick them stay as they are. */
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-frame{container-type:inline-size;background:linear-gradient(160deg,#4b1c2a,#2a0f1a)!important;border:1px solid #f0c27f70!important;border-radius:16px!important;box-shadow:inset 0 0 0 3px #1a0910,inset 0 2px 14px #0008,0 6px 14px #0005!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-lines{z-index:3}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-break{z-index:4}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid .ch-hunt-cell{font:800 clamp(17px,5.4vw,27px)/1 ChallengeArabic,Tajawal,system-ui,sans-serif!important;font-size:calc(100cqi / var(--n,8) * .5)!important;padding:0 0 .1em!important;text-shadow:none!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid .ch-hunt-cell:not(.sel):not(.anchor){color:#3a1420!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid .ch-hunt-cell:not(.sel):not(.anchor)::before{inset:6%!important;border:0!important;border-radius:24%!important;background:linear-gradient(170deg,#fff8e8,#f3dcb0)!important;box-shadow:inset 0 -3px 0 #c8955a,inset 0 1px 0 #fff,0 1px 2px #0009!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid .ch-hunt-cell.hit:not(.sel):not(.anchor)::before{background:linear-gradient(170deg,#efe4cc,#d8bf92)!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid .ch-hunt-cell:is(.sel,.anchor){color:#2a1405!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid .ch-hunt-cell:is(.sel,.anchor)::before{inset:6%!important;border-radius:24%!important;background:linear-gradient(170deg,#ffe9a8,#f3b545)!important;box-shadow:inset 0 -3px 0 #b36d1c,0 0 0 2px #fff1bf,0 2px 6px #0009!important}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-grid.cooling{opacity:.7}
+/* the board's size steps with the screen height only (the heading and hint lines hide on shorter phones) */
+@media (max-width:760px) and (orientation:portrait) and (max-height:860px){body.challenge-page.ch-in-match{--hunt-chrome:495px}}
+@media (max-width:760px) and (orientation:portrait) and (max-height:720px){body.challenge-page.ch-in-match{--hunt-chrome:450px}}
+@media (max-width:760px) and (orientation:portrait) and (max-height:680px){body.challenge-page.ch-in-match{--hunt-least:200px}}

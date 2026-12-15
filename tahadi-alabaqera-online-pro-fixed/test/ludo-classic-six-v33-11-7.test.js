@@ -20,7 +20,7 @@ test('a tap under a neighbouring SVG hit area chooses the closest legal pawn and
 });
 test('the isolated home keeps account controls, room entry, invitations and search working',async()=>{
  const h=await createDOM('index.html');assert.ok(h.doc.body.classList.contains('home-palace'));assert.ok(!h.doc.body.classList.contains('release-v26'));assert.ok(!h.doc.body.classList.contains('suite-v17'));assert.equal(h.doc.getElementById('heroTitle').textContent.replace(/\s+/g,''),'لعبةالعباقرة');
- assert.equal(h.doc.querySelectorAll('[data-open-profile]').length,1);assert.equal(h.doc.querySelectorAll('.palace-dock a').length,5);assert.ok(h.doc.querySelector('[data-invite-list]'));
+ assert.equal(h.doc.querySelectorAll('[data-open-profile]').length,2);assert.equal(h.doc.querySelectorAll('.palace-dock a').length+h.doc.querySelectorAll('.palace-dock button').length,5); /* 33.41.0: «حسابي» in the bar opens the account too */assert.ok(h.doc.querySelector('[data-invite-list]'));
  await h.runFile('assets/js/home-v14.js');const search=h.doc.getElementById('gameSearch');search.value='جاكارو';search.dispatchEvent({type:'input'});const visible=h.doc.querySelectorAll('.home-game').filter(n=>!n.classList.contains('hidden'));assert.equal(visible.length,1);assert.equal(visible[0].getAttribute('href'),'/jackaroo');
  await h.runFile('assets/js/home-join-v33-6.js');h.doc.getElementById('homeJoinOpen').click();assert.equal(h.doc.getElementById('homeJoinSheet').hidden,false);
 });

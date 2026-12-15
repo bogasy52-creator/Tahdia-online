@@ -43,12 +43,13 @@ test('fifteen solo logic families have one answer, four distinct choices and an 
  }
  assert.equal(categories.size,15);
 });
-test('heritage art and the party memory setting ship; the games keep their own covers (33.39.1)',async()=>{
+test('heritage art and the party memory setting ship; every home card carries the approved art (33.41.0)',async()=>{
  const home=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
  // 33.39.1: the owner asked for the game pictures as they were, so the home cards point at the classic covers again
  assert.equal([...home.matchAll(/src="assets\/studio\/[^"]+"/g)].length,0);
- for(const cover of ['brand/ten-cover-v33-12.svg','challenges/uno-table.svg','brand/air-hockey-cover-v33-7.svg','game-cards-v27/quiz.svg','challenges/wordbomb.svg','challenges/cipher.svg','challenges/focus.svg','game-cards-v27/memory.svg','game-cards-v27/logic.svg','game-cards-v27/sudoku.svg','game-cards-v27/puzzle.svg','game-cards-v27/paths-online.svg','game-cards-v27/party.svg'])
-  assert.ok(home.includes('src="assets/'+cover+'"'),cover);
+ // 33.41.0: the owner approved new card art for the whole library (assets/brand/home-v34)
+ for(const route of ['ten','uno','hockey','quiz','wordbomb','cipher','reaction','memory','logic','sudoku','puzzle','paths-online','picture','jewels','serpent','tanks','party','ludo','monopoly','baloot','jackaroo','pegs','carrom','billiards','dice','snakes','tower'])
+  assert.ok(home.includes('src="assets/brand/home-v34/'+route+'.webp"'),route);
  const paths=new Set([MEMORY_THEMES.heritage.src.slice(1)]);
  for(const path of paths){
   const data=await readFile(new URL('../public/'+path,import.meta.url));

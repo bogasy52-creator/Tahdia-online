@@ -20,8 +20,8 @@ for(const file of files){
  }
  if(ext==='.css'){
   const css=await readFile(file,'utf8');
-  for(const match of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)){
-   const raw=match[1].trim();if(/^(?:data:|https?:|\/\/|#)/i.test(raw))continue;
+  for(const match of css.matchAll(/url\(\s*(?:"((?:\\[\s\S]|[^"\\])*)"|'((?:\\[\s\S]|[^'\\])*)'|((?:\\[\s\S]|[^\\)'"\s])*))\s*\)/gi)){
+   const raw=(match[1]??match[2]??match[3]).trim();if(/^(?:data:|https?:|\/\/|#)/i.test(raw))continue;
    const clean=decodeURIComponent(raw.split(/[?#]/)[0]),target=clean.startsWith('/')?resolve(publicDir,clean.slice(1)):resolve(dirname(file),clean);
    await access(target).catch(()=>{throw new Error(relative(root,file)+' missing CSS asset: '+raw)});cssAssets++;
   }

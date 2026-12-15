@@ -52,7 +52,8 @@ test('monopoly: the new picture is the cover on the home page, the game page and
   const size = statSync(new URL('../public/assets/brand/monopoly-cover-v33-36.webp', import.meta.url)).size;
   assert.ok(size > 20000 && size < 260000, 'a real picture, light enough for the home page');
   const home = read('public/index.html');
-  assert.equal((home.match(/assets\/brand\/monopoly-cover-v33-36\.webp/g) || []).length, 2);
+  // 33.41.0: the home page shows the approved art (card and showcase); the game page keeps this cover
+  assert.match(home, /assets\/brand\/home-v34\/monopoly\.webp/); assert.match(home, /assets\/brand\/home-v34\/hero-monopoly\.webp/);
   assert.doesNotMatch(home, /monopoly-cover-v33-24\.svg/);
   assert.match(read('public/monopoly.html'), /<img class="ng-cover" src="\/assets\/brand\/monopoly-cover-v33-36\.webp[^"]*" width="1200" height="800"/);
   assert.match(read('public/assets/js/instant-play-v33-12.js'), /monopoly: \['احتكار', 'brand\/monopoly-cover-v33-36\.webp'\]/);

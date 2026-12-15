@@ -32,7 +32,7 @@ test('الغرف: a quick room for one game or the room of twenty, both one tap 
   assert.match(js, /body:JSON\.stringify\(\{capacity:choice\.seats,playlist\}\)/);
   for (const id of ['ludo', 'ten', 'quiz', 'memory']) assert.ok(partyGame(id), id + ' can open a quick room');
   const bundles = JSON.parse(await read('scripts/style-bundles.json'));
-  assert.equal(bundles['party.html'].at(-1), 'assets/css/rooms-v33-13.css');
+  assert.equal(bundles['party.html'].filter((f) => f !== 'assets/css/nav-v34.css').at(-1), 'assets/css/rooms-v33-13.css'); // 33.41.0: the bottom bar sheet loads after it
 });
 
 test('every game asks its own modes first; the words never give away who the rivals are', async () => {

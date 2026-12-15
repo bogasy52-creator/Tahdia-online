@@ -1,4 +1,3 @@
-import {festival,roomRequest} from './festival/service.js';
 import {isColorState,publicColorTable} from '../public/assets/js/engines/color-tables-v33-14.js';
 import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
@@ -53,7 +52,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.40.0';
+const RELEASE='33.41.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -387,7 +386,9 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
-    if(url.pathname==='/api/festival'||url.pathname.startsWith('/api/festival/'))return await festival(request,env,{authenticate,rateLimit});
+    // 33.41.0: the Derby and its four games were removed; old links land on the home page
+    if(url.pathname==='/festival'||url.pathname==='/festival.html')return Response.redirect(new URL('/',url).toString(),302);
+    if(url.pathname==='/api/festival'||url.pathname.startsWith('/api/festival/'))return new Response(JSON.stringify({ok:false,error:'gone'}),{status:410,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
     const socialResponse = await handleSocialRequest(request, env, { rateLimit });
     if (socialResponse) return socialResponse;
 
@@ -2187,10 +2188,6 @@ export class BoardRoom extends DurableObject {
 
   async fetch(request) {
     const url = new URL(request.url);
-    if(url.hostname==='festival.internal'){
-      const input=await request.json();
-      return this.ctx.blockConcurrencyWhile(()=>roomRequest(this,input,getSocialStub));
-    }
     if (url.hostname === "billing.internal") {this.billing ??= new BillingRegistry(this.ctx,this.env);return this.ctx.blockConcurrencyWhile(()=>this.billing.fetch(request));}
     if (url.hostname === "social.internal") return (await this.socialDelegate()).fetch(request);
     if (url.hostname === "lounge.internal") { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.fetch(request); }

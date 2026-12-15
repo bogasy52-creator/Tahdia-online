@@ -13,7 +13,7 @@ const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 test('home: a swipeable showcase, one row of shortcuts, then the library right away', async () => {
   const home = await read('public/index.html'), css = await read('public/assets/css/home-v33-23.css'), js = await read('public/assets/js/home-v33-23.js');
   assert.match(home, /<div class="palace-cards h23-track" id="homeHero">/);
-  assert.match(home, /<nav class="palace-room-actions h23-quick"/);
+  assert.match(home, /<nav class="palace-room-actions h23-quick(?: v34-quick)?"/);
   assert.doesNotMatch(home, /palace-minis|palace-offer|palace-mast/);
   assert.ok(home.indexOf('id="homeHero"') < home.indexOf('id="games"'));
   assert.match(css, /scroll-snap-type:x mandatory/);

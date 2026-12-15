@@ -9,7 +9,7 @@ let packageRevision=null;try{packageRevision=JSON.parse(await readFile(new URL('
 const check=process.argv.includes('--check');let count=0;
 const requested=process.argv.find(arg=>arg.startsWith('--pages='));
 const selection=requested?requested.slice('--pages='.length).split(','):null;
-const pages=(await readdir(root)).filter(name=>name.endsWith('.html')&&!['offline.html','accuracy.html','blocks.html','privacy.html','delete-account.html'].includes(name));
+const pages=(await readdir(root)).filter(name=>name.endsWith('.html')&&!['offline.html','accuracy.html','blocks.html','privacy.html','delete-account.html','festival.html'].includes(name));
 if(selection&&(!selection.length||selection.some(page=>!pages.includes(page))||new Set(selection).size!==selection.length))throw Error('Invalid CSS page selection.');
 for(const page of pages.filter(page=>!selection||selection.includes(page))){
  const pagePath=path.join(root,page),originalHtml=await readFile(pagePath,'utf8'),html=page==='index.html'&&packageRevision?originalHtml.replace(/الإصدار [0-9.]+/,'الإصدار '+packageRevision):originalHtml;
@@ -22,6 +22,8 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
  finalStyles.add('assets/css/ludo-v33-38.css'); // 33.38.0: the Android phone fixes for لودو load last
  finalStyles.add('assets/css/play-fit-v33-40.css'); // 33.40.0: a game in progress fits one phone screen
 finalStyles.add('assets/css/smooth-v33-40.css'); // 33.40.0: shelves away from the screen are not drawn
+ finalStyles.add('assets/css/home-v34.css'); // 33.41.0: the approved home screen loads after every older home layer
+ finalStyles.add('assets/css/nav-v34.css'); // 33.41.0: the same bottom bar on every main page
  for(const file of ['table-studio-v33-16.css','game-craft-v33-16.css'])finalStyles.add('assets/css/'+file);
  for (const style of ['home','shop','play']) finalStyles.add('assets/css/studio-'+style+'.css');
  for(const pageGroup of ['arcade','mind','duel','hockey'])finalStyles.add('assets/css/realms-'+pageGroup+'.css');

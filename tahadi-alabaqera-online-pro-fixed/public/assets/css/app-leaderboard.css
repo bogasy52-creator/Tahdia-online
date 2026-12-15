@@ -181,3 +181,29 @@ img,svg,canvas{-webkit-user-drag:none}
 .sx-coin,body.shop31 .sx-coin{width:17px!important;height:17px!important;border-radius:50%;background:var(--bs-coin) center/contain no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 1px 1.5px #0007)}
 
 .gm33-match-choice{display:grid;gap:8px;margin:12px 0;color:#c7d6dd;font-size:13px}.gm33-match-choice select{font:inherit;min-height:46px;padding:10px 12px;width:100%;border:1px solid #758a9c66;border-radius:12px;background:#101b29;color:#e4ecee}
+
+/* assets/css/nav-v34.css */
+/* 33.41.0 — the five-tab bar of the main pages (الألعاب، الأصدقاء، الرئيسية، المتجر، حسابي), the same as the home page.
+   The bar itself is added by tahdia-premium-v25.js, which also puts class v34-nav on the page. */
+html body.v34-nav{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html body.v34-nav .v34-defs{position:absolute;width:0;height:0;overflow:hidden}
+html body.v34-nav>.mobile-dock:not(.v34-dock){display:none!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [fill^='url(#v34g)']{fill:url(#v34g)!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [fill='#3b1f08']{fill:#3b1f08!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [fill='#fff3c4']{fill:#fff3c4!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [fill='#fff6d0']{fill:#fff6d0!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [fill=none]{fill:none!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg :not([stroke]){stroke:none!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [stroke^='url(#v34g)']{stroke:url(#v34g)!important}
+html body.v34-nav :is(.v34-quick,.v34-dock,.v34-chip) svg [stroke='#3b1f08']{stroke:#3b1f08!important}
+html body.v34-nav .v34-dock{position:fixed!important;z-index:60!important;inset:auto 0 max(6px,env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(calc(100% - 16px),620px)!important;height:66px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:58px!important;align-items:end!important;gap:0!important;padding:0 6px 6px!important;margin:0!important;box-sizing:border-box;border-radius:24px!important;border:1.5px solid #8a62d6!important;background:linear-gradient(#2b1a52f7,#130d2ef7)!important;box-shadow:0 0 0 1px #1a0d36,0 -2px 18px #7a4be055,0 10px 24px #000b,inset 0 1px #ffffff2e!important;backdrop-filter:blur(8px);overflow:visible!important}
+html body.v34-nav .v34-dock>:is(a,button){position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;height:54px!important;min-height:0!important;min-width:0!important;padding:0 0 5px!important;margin:0!important;border:0!important;border-radius:16px!important;background:none!important;box-shadow:none!important;color:#fff!important;text-decoration:none!important;font:inherit!important;opacity:1!important;cursor:pointer}
+html body.v34-nav .v34-dock>:is(a,button)+:is(a,button)::before{content:'';position:absolute;inset-inline-start:0;top:14px;bottom:10px;width:1px;background:linear-gradient(transparent,#8a62d666,transparent)}
+html body.v34-nav .v34-dock .v34-ico{width:30px!important;height:30px!important;filter:drop-shadow(0 2px 2px #000a)}
+html body.v34-nav .v34-dock span{font:700 13px/1 Tajawal,system-ui,sans-serif!important;color:#fff!important;white-space:nowrap}
+html body.v34-nav .v34-dock>[data-v34-tab=home]{height:76px!important;margin:0 4px!important;padding-bottom:9px!important;border-radius:22px!important;border:1.5px solid #ffd76a!important;background:linear-gradient(#5a2fa0,#2b1560)!important;box-shadow:0 0 16px #f3b83f99,inset 0 1px #ffffff40,inset 0 -6px 14px #0006!important}
+html body.v34-nav .v34-dock>[data-v34-tab=home]::before,html body.v34-nav .v34-dock>[data-v34-tab=home]+*::before{display:none}
+html body.v34-nav .v34-dock>[data-v34-tab=home] .v34-ico{width:38px!important;height:38px!important}
+html body.v34-nav .v34-dock>[aria-current=page] span{color:#ffd45e!important}
+html body.v34-nav .v34-dock>[aria-current=page]:not([data-v34-tab=home])::after{content:'';position:absolute;bottom:-1px;left:50%;width:22px;height:3px;border-radius:3px;transform:translateX(-50%);background:linear-gradient(90deg,#f2a930,#ffe597);box-shadow:0 0 6px #f2a930}
+html body.v34-nav .v34-dock>button:disabled{opacity:.7!important}

@@ -60,7 +60,7 @@ test('practice rivals have names; no page calls them «الكمبيوتر»', as
 test('لودو: new covers, and the finished stones of a colour stand together with a count', async () => {
   for (const file of ['ludo-cover-v33-15.webp', 'ludo-palace-v33-15.webp']) assert.ok((await stat(new URL('../public/assets/brand/' + file, import.meta.url))).size > 30000, file);
   const home = await read('public/index.html');
-  assert.match(home, /assets\/brand\/ludo-palace-v33-15\.webp/); assert.match(home, /assets\/brand\/ludo-cover-v33-15\.webp/);
+  assert.match(home, /assets\/brand\/ludo-palace-v33-15\.webp/); assert.match(home, /assets\/brand\/home-v34\/ludo\.webp/); // 33.41.0: the approved card art
   assert.match(await read('public/ludo.html'), /المربعات بالنجمة ومربعات البداية آمنة/);
   const h = await createDOM('ludo.html', { ...Ludo, ...Six });
   h.doc.createTextNode = (t) => { const n = new MiniElement('#text'); n.textContent = t; return n; };

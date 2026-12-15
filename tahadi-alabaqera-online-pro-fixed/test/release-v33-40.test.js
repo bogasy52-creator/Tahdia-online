@@ -66,7 +66,7 @@ test('each covered game keeps its controls on the screen', () => {
 test('the shop draws only the shelves near the screen and holds still behind an open window', () => {
   const bundles = JSON.parse(read('scripts/style-bundles.json'));
   const SMOOTH = 'assets/css/smooth-v33-40.css';
-  for (const page of ['shop.html', 'index.html']) assert.equal(bundles[page].at(-1), SMOOTH, page);
+  for (const page of ['shop.html', 'index.html']) assert.equal(bundles[page].filter((f) => !['assets/css/nav-v34.css', 'assets/css/home-v34.css'].includes(f)).at(-1), SMOOTH, page); // 33.41.0: the home and bar sheets load after it
   assert.deepEqual(Object.keys(bundles).filter((k) => bundles[k].includes(SMOOTH)).sort(), ['index.html', 'shop.html']);
   assert.match(read('scripts/build-styles.mjs'), /finalStyles\.add\('assets\/css\/smooth-v33-40\.css'\)/);
   const css = read('public/' + SMOOTH);

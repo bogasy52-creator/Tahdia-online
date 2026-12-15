@@ -9,7 +9,7 @@
   // the greeting: morning or evening, with your name when we know it
   const greet = doc.querySelector('[data-home-greet]');
   function paintGreeting() {
-    if (!greet) return;
+    if (!greet || doc.body.classList.contains('home-v34')) return; // 33.41.0: the approved home keeps «اللّمة تبدأ هنا»
     const hour = new Date().getHours(), part = hour >= 4 && hour < 12 ? 'صباح الخير' : 'مساء الخير';
     let name = '';
     try { name = (window.BS_SOCIAL?.isLoggedIn?.() && window.BS_SOCIAL.profile?.()?.displayName) || window.BS_CAREER?.get?.()?.name || ''; } catch {}
