@@ -164,3 +164,20 @@ dialog.ct-preview::backdrop{background:#020813f2}
 #regaliaRoom .desk-list[data-collection=princess] button small{color:#ffe2eb}
 body.shop31 #shopJump #regaliaOpen{background:radial-gradient(ellipse at 6% 40%,#652447,#3b1a39 58%,#14182e);color:#ffecde;border-color:#e9afb790}
 #regaliaOpen small{color:#ffc9d8}
+
+.mg-dialog{box-sizing:border-box;margin:auto;width:min(94vw,408px);max-height:92dvh;border:1px solid #937847;border-radius:23px;padding:16px;background:linear-gradient(155deg,#163452,#091527 65%);color:#fff8ee;box-shadow:0 20px 100px #000a;font:700 16px/1.5 Tajawal,Arial,sans-serif;text-align:right;overflow:auto}
+.mg-dialog::backdrop{background:#000b18c9;backdrop-filter:blur(5px)}
+.mg-dialog [hidden]{display:none!important}
+.mg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mg-dialog button,.mg-dialog select{background:#102541;border:1px solid #415476;color:#eff7ff;min-height:42px;padding:7px;border-radius:12px;font:inherit;cursor:pointer}
+.mg-dialog select,.mg-dialog .mg-send{width:100%}
+.mg-dialog .mg-send{background:#ffdf98;color:#24190b}
+.mg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.mg-grid button{font-size:13px;padding:7px 1px;display:grid;align-content:center;justify-items:center}
+.mg-grid .mj-art{width:100%;max-width:98px;aspect-ratio:1.6}
+.mg-grid small{color:#ffe0a6;font-size:13px}
+.mg-grid [aria-pressed=true]{border-color:#ffdc8f;background:#393139;box-shadow:inset 0 0 12px #ffc2702b}
+.mg-dialog p{font-size:15px;line-height:1.6;color:#dfebff;overflow-wrap:anywhere;margin:13px auto}
+.mg-dialog button:disabled{opacity:.6}
+.rx-sheet-foot .rx-gift{border:1px solid #ffd97d66;border-radius:9px;background:#ffdd9121;color:#ffdf97;min-height:37px;white-space:nowrap;cursor:pointer}
+.rx-sheet-foot .rx-gift[hidden]{display:none}

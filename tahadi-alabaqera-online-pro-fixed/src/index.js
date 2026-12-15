@@ -1,3 +1,4 @@
+import {festival,roomRequest} from './festival/service.js';
 import {isColorState,publicColorTable} from '../public/assets/js/engines/color-tables-v33-14.js';
 import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
@@ -386,6 +387,7 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
+    if(url.pathname==='/api/festival'||url.pathname.startsWith('/api/festival/'))return await festival(request,env,{authenticate,rateLimit});
     const socialResponse = await handleSocialRequest(request, env, { rateLimit });
     if (socialResponse) return socialResponse;
 
@@ -2185,6 +2187,10 @@ export class BoardRoom extends DurableObject {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if(url.hostname==='festival.internal'){
+      const input=await request.json();
+      return this.ctx.blockConcurrencyWhile(()=>roomRequest(this,input,getSocialStub));
+    }
     if (url.hostname === "billing.internal") {this.billing ??= new BillingRegistry(this.ctx,this.env);return this.ctx.blockConcurrencyWhile(()=>this.billing.fetch(request));}
     if (url.hostname === "social.internal") return (await this.socialDelegate()).fetch(request);
     if (url.hostname === "lounge.internal") { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.fetch(request); }
@@ -2574,7 +2580,12 @@ export class BoardRoom extends DurableObject {
   }
 
   async alarm() {
-    if (!this.room) return;
+    if (!this.room){
+      const f=await this.ctx.storage.get('festival');
+      if(f&&f.expires<=Date.now()){await this.ctx.storage.delete('festival');this.festivalState=null;}
+      else if(f)await this.ctx.storage.setAlarm(f.expires);
+      return;
+    }
     const now = Date.now(),poolPhase=this.room.poolEntry?.phase;
     if(this.room.poolEntry&&((this.room.poolRetryAt&&now>=this.room.poolRetryAt)||now>=this.room.expiresAt)){try{if(this.room.status==='lobby'||now>=this.room.expiresAt){await settlePoolEntry(this,u=>getSocialStub(this.env,u),{refund:this.room.status!=='finished'});}else if(this.room.status==='finished'||['refunding','paying'].includes(this.room.poolEntry.phase))await settlePoolEntry(this,u=>getSocialStub(this.env,u));else this.room.poolRetryAt=null;}catch{this.room.poolRetryAt=now+5000;await this.ctx.storage.put('room',this.room);await this.ctx.storage.setAlarm(this.room.poolRetryAt);return;}}
     if(poolPhase!==this.room.poolEntry?.phase){if(this.room.status==='lobby'&&this.room.poolEntry?.phase==='refunded'){for(const id of this.room.order)this.room.players[id].poolAccepted=0;this.room.version++;await this.ctx.storage.put('room',this.room);}this.broadcast();}

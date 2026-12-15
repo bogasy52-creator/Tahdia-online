@@ -24,7 +24,7 @@
    <div id="metalShelf" aria-label="النرد المعدني"><div><b>المجموعة المعدنية</b><small>اضغط على النرد وجرّب رميته</small></div></div>
    <button type="button" id="banterOpen">طقطقة المجلس</button><button type="button" id="walletOpen">رصيدي والشحن</button>
    <button type="button" id="navyOpen"><span>الياقوت الكحلي<small>جرّب النرد والطلاء الذهبي</small></span></button>
-   <button type="button" id="regaliaOpen"><span>هدايا ودخول ملكي<small>جديد · مجموعة الأميرات</small></span></button>
+   <button type="button" data-jump="royalSets">الأطقم الملكية</button><button type="button" id="regaliaOpen"><span>هدايا ودخول ملكي<small>جديد · مجموعة الأميرات</small></span></button>
    <button type="button" id="giftOpen">أرسل هدية</button><button type="button" id="giftLog">سجل الهدايا</button>
    <button type="button" id="fitOpen">✦ نسّق طقمك · جرّب الإطار والنرد مع بعض</button>
   </nav>
@@ -41,6 +41,7 @@
    </div>
    <div id="collectionGrid" class="sx-sections"></div><div id="collectionEmpty" class="sx-empty" hidden><h3>لا توجد قطع بهذه الاختيارات.</h3><p>جرّب اسمًا آخر، أو اعرض كل الفئات.</p><button id="clearFilters" class="sx-button">عرض كل الفئات</button></div>
   </section>
+  <section id="royalSets" class="sx-sets-section" aria-labelledby="royalTitle"><div class="sx-heading"><div><span class="sx-eyebrow">من الدخول حتى الفوز · خصم 25% على الناقص</span><h2 id="royalTitle">الأطقم الملكية</h2></div></div><div id="royalGrid" class="sx-sets"></div></section>
   <section id="setsSection" class="sx-sets-section" aria-labelledby="setsTitle"><div class="sx-heading"><div><span class="sx-eyebrow">وفّر 25% على ما لا تملكه</span><h2 id="setsTitle">المجموعات</h2></div></div><div id="setsGrid" class="sx-sets"></div></section>
   <section id="rewardsSection" class="sx-rewards" aria-labelledby="rewardsTitle" hidden><div class="sx-heading"><div><span class="sx-eyebrow">العملات تأتي من اللعب</span><h2 id="rewardsTitle">المكافآت</h2></div><a class="sx-button ghost" href="/#games">اختر لعبة</a></div><div id="dailyGift" class="sx-daily"></div><div id="objectivesGrid" class="sx-objectives"></div></section>
   <section class="sx-loadout" aria-labelledby="loadoutTitle"><div class="sx-heading"><div><span class="sx-eyebrow">يظهر في ألعابك الآن</span><h2 id="loadoutTitle">تجهيزك</h2></div></div><div id="atelierLoadout" class="sx-loadout-grid"></div></section>

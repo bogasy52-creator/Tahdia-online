@@ -1,3 +1,4 @@
+import {accountSeason} from '../festival/service.js';
 import {giftStep} from './gifts.js';
 import {poolLedger} from '../billiards/stakes.js';
 import {issueRecovery,recoveryStatus,resetWithRecovery} from './account-recovery.js';
@@ -152,6 +153,8 @@ export function createSocialUserClass(DurableObject) {
         return json(out.data,out.status);
       });
     }
+    if(url.pathname==='/festival/season'&&request.method==='POST')return accountSeason(this,body);
+    if(url.pathname==='/career/verified'&&body.born&&body.born!==this.profile?.createdAt)return json({ok:false},410);
     if(url.pathname==='/rival'&&request.method==='POST'){
       if(!this.profile||!(await this.sessionValid(body.secret)))return json({ok:false},401);
       if(!validUsername(body.peer)||await this.isBlocked(body.peer))return json({ok:false},403);

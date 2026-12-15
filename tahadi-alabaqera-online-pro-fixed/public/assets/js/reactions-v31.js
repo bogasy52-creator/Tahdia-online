@@ -416,7 +416,10 @@
     const tabs=el('div','rx-tabs');tabs.setAttribute('role','tablist');
     for(const [id,label] of TABS){const b=el('button','rx-tab',label);b.type='button';b.dataset.tab=id;b.setAttribute('role','tab');b.addEventListener('click',()=>{tab=id;render();});tabs.append(b);}
     head.append(title,tabs,close);
-    const body=el('div','rx-sheet-body'),foot=el('footer','rx-sheet-foot'),shop=el('a','rx-shop-link','المزيد في المتجر');shop.href='/shop?filter=emote#collection';shop.target='_blank';shop.rel='noopener';foot.append(el('small','rx-hint'),shop);
+    const body=el('div','rx-sheet-body'),foot=el('footer','rx-sheet-foot'),shop=el('a','rx-shop-link','المزيد في المتجر');shop.href='/shop?filter=emote#collection';shop.target='_blank';shop.rel='noopener';foot.append(el('small','rx-hint'));
+    const gift=el('button','rx-shop-link rx-gift','🎁 هدية');gift.type='button';gift.hidden=true;
+    gift.onclick=()=>{if(onlineMode()){toggle(false);window.BS_MAJLIS?.giftRoom(room.state.players,room.state.me.id);}};
+    foot.append(gift,shop);
     sheet.append(head,body,foot);document.body.append(sheet);
     fab.setAttribute('aria-controls',sheet.id);
     // Capture on window so Escape closes only this sheet and never also pauses the game underneath.
@@ -459,6 +462,8 @@
       }
       const grid=el('div','rx-grid rx-grid-'+tab);for(const it of [...ready,...locked])grid.append(tile(it));body.append(grid);
     }else for(const b of body.querySelectorAll('.rx-item')){const it=item(b.dataset.reaction);b.disabled=Boolean(it&&access(it).ok&&cooling(it));}
+    const gift=sheet.querySelector('.rx-gift');
+    if(gift)gift.hidden=!(onlineMode()&&window.BS_SOCIAL?.sessionToken?.()&&window.BS_MAJLIS?.giftRoom);
     const hint=sheet.querySelector('.rx-hint');if(hint)hint.textContent=ready.length+' من '+list.length+' جاهزة'+(onlineMode()?'':' · طاولة على هذا الجهاز');
     const link=sheet.querySelector('.rx-shop-link');if(link)link.href='/shop?filter='+tab+'#collection';
   }

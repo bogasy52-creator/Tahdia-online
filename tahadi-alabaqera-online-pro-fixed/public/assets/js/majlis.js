@@ -10,8 +10,8 @@
  const kinds={'entry-none':'quiet'};
  const kind=id=>kinds[id]||String(id).replace(/^move-tribute-/,'');
  const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- const tones={crown:[392,494,587,784],royce:[165,220,330,440],palace:[349,523,698,880],falcon:[587,880,1175,988]};
- const accents={crown:'#ffba69',royce:'#8de6ff',palace:'#5cf5cf',falcon:'#b0dfff',quiet:'#abbdd8'};
+ const tones={coffee:[330,415,494],rose:[523,659,784,1047],tissue:[494,370,294],crown:[392,494,587,784],royce:[165,220,330,440],palace:[349,523,698,880],falcon:[587,880,1175,988]};
+ const accents={coffee:'#ffcd85',rose:'#ff97ac',tissue:'#b4e3ff',crown:'#ffba69',royce:'#8de6ff',palace:'#5cf5cf',falcon:'#b0dfff',quiet:'#abbdd8'};
  // Each scene uses a still backdrop. The atmospheric layers and geometry
  // are projected in real time, separately from the name and the artwork.
  const scenes=new Map([
@@ -428,6 +428,9 @@
  const side=s=>s+'<g transform="translate(240 0) scale(-1 1)">'+s+'</g>';
  const wheel=x=>`<g transform="translate(${x} 108)"><g class="mj-wheel"><circle r="22" fill="#070e1e" stroke="#7c8394" stroke-width="2"/><circle r="15" fill="url(#d)" stroke="url(#g)" stroke-width="3"/>${[0,45,90,135].map(a=>'<path transform="rotate('+a+')" d="M0 -15V15" stroke="url(#g)" stroke-width="3"/>').join('')}<circle r="5" fill="url(#g)"/></g></g>`;
  const bodies={
+  rose:'<path d="M115 74Q124 98 106 136M117 112Q83 118 76 86Q107 82 117 112M119 98Q128 69 164 73Q152 100 119 98" fill="url(#j)" stroke="#c9b968" stroke-width="3"/><g stroke="#ffad99" stroke-width="2.8" fill="url(#r)"><path d="M71 40Q81 7 115 17Q148 3 166 38L138 79H100Z"/><path d="M109 50Q79 21 122 22Q164 33 120 57Q104 39 132 34Z"/><path d="M67 32Q120 41 133 84Q73 91 67 32M101 85Q116 39 172 33Q163 96 101 85Z"/></g><path d="M106 110L127 113L117 126Z" fill="url(#g)"/>',
+  coffee:'<g stroke="#f3ca7e" fill="url(#g)" stroke-width="3"><path d="M50 126H191Q168 143 75 138Z"/><path d="M161 66C223 45 205 111 163 110L165 98C194 96 197 69 164 79Z"/><path d="M63 61Q70 129 99 126H139Q165 128 173 61Z" fill="url(#p)"/><ellipse cx="118" cy="61" rx="55" ry="14" fill="#572611"/><path d="M70 86Q117 106 166 86L163 95Q117 113 74 95Z"/></g><path d="M95 46C70 20 110 27 98 8M125 44C101 28 151 24 131 7M147 47Q158 41 152 27" fill="none" stroke="#fff2dc" stroke-width="5" stroke-linecap="round"/>',
+  tissue:'<path d="M48 72L85 50H197L163 74Z" fill="url(#g)"/><path d="M45 70H166V128H45Z" stroke="#ffdc94" stroke-width="3" fill="url(#p)"/><path d="M166 70L198 51V108L166 129Z" fill="url(#d)" stroke="#f5ce8c" stroke-width="3"/><path d="M97 61Q105 47 76 22Q121 28 132 6Q138 38 166 25L140 61Z" fill="#ecf9ff" stroke="#addeec" stroke-width="3"/><path d="M83 90Q103 121 129 90" fill="none" stroke="#ffdf8b" stroke-width="6" stroke-linecap="round"/>',
   quiet:'<path d="M75 72h22l26-20v55L97 87H75ZM146 62l26 30m0-30-26 30" fill="none" stroke="url(#g)" stroke-width="6"/>',
   crown:`<path d="M58 113 32 42l55 28 33-54 33 54 55-28-26 71Z" fill="url(#r)" stroke="url(#g)" stroke-width="5"/>
    ${side('<path fill="url(#g)" d="M32 41q37 57 55 26l33-51v22L89 85 55 70l12 37-9 8Z"/><circle cx="33" cy="41" r="8" fill="url(#g)"/><path fill="url(#g)" d="M80 77 69 30l28 30Z"/>')}
@@ -601,7 +604,7 @@
  let stamp='',lastRoom='',previous=null;
  function frame(ev){
   const detail=ev.detail,r=detail?.state;
-  if(!r){stopCourt();by('mjDuel')?.remove();previous=null;lastRoom='';by('mjFlight')?.remove();return;}
+  if(!r){stopCourt();by('mjMatchGift')?.close();by('mjDuel')?.remove();previous=null;lastRoom='';by('mjFlight')?.remove();return;}
   if(!r.me||!r.players)return;
   if(r.status==='lobby'){
    const featured=r.players.find(p=>p.id===r.me.id&&scenes.has(p.look?.entry))||r.players.find(p=>scenes.has(p.look?.entry));
@@ -649,15 +652,76 @@
   target.append(bar);
   if(r.revenge.ready)record(peer.username).then(d=>{line.textContent=d?'فزت '+d.wins+' · تعادل '+d.draws+' · فاز خصمك '+d.losses:'تحتاج موافقة الطرفين';}).catch(()=>{line.textContent='تحتاج موافقة الطرفين';});
  }
+ function giftRoom(players,me){
+  const auth=S()?.sessionToken?.();
+  if(!auth||by('mjMatchGift'))return;
+  const list=Object.values(players||{}).filter(p=>p&&!p.bot&&p.id!==me&&p.username&&p.username!==auth.split('.')[0]);
+  const dialog=E('dialog','mg-dialog'),head=E('div','mg-head'),close=E('button','','إغلاق'),who=E('select'),grid=E('div','mg-grid'),note=E('p'),submit=E('button','mg-send','مراجعة الهدية');
+  dialog.id='mjMatchGift';dialog.dir='rtl';dialog.setAttribute('aria-label','إهداء لاعب');
+  head.append(E('strong','','هدية على الطاولة'),close);close.onclick=()=>dialog.close();
+  who.setAttribute('aria-label','المستلم');note.setAttribute('role','status');
+  dialog.append(head,who,grid,note,submit);
+  (doc.fullscreenElement||doc.body).append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+  if(!list.length){note.textContent='الإهداء متاح بين اللاعبين المسجّلين فقط.';submit.hidden=who.hidden=true;return;}
+  for(const p of list)who.add(new Option(p.name+' · @'+p.username,p.username));
+  let order=null,selected,busy=false;
+  const career=window.BS_CAREER;
+  const price=it=>window.BS_CAREER_CORE.itemPrice(it.id,career.now?.()||Date.now());
+  function reset(it){
+   selected=it;order=null;
+   for(const b of grid.children)b.setAttribute('aria-pressed',String(b.dataset.pick===it.id));
+   submit.textContent='مراجعة الهدية';note.textContent='«'+it.text+'» · تبقى الحركة في خزانة المستلم';
+  }
+  for(const slug of ['rose','coffee','tissue','crown','royce','falcon']){
+   const it=item('move-tribute-'+slug);if(!it)continue;
+   const b=E('button');b.dataset.pick=it.id;
+   b.append(art(it.id),E('b','',it.name),E('small','',price(it)+' عملة'));
+   b.onclick=()=>reset(it);grid.append(b);if(!selected)reset(it);
+  }
+  who.onchange=()=>reset(selected);
+  function working(value){
+   busy=value;for(const b of dialog.querySelectorAll('button,select'))if(b!==close)b.disabled=value;
+  }
+  submit.onclick=async()=>{
+   if(busy||!selected||auth!==S().sessionToken())return;
+   working(true);
+   try{
+    if(!order){
+     note.textContent='نتحقق من المستلم والرصيد…';
+     const [{profile:p}]=await Promise.all([S().user(who.value),career.refresh()]);
+     if(!dialog.open||auth!==S().sessionToken())return;
+     if(!p||p.username!==who.value||!Number.isSafeInteger(p.createdAt))throw Error('unavailable');
+     const cost=price(selected),balance=career.get().coins;
+     if(cost>balance){note.textContent='رصيدك '+balance+' عملة، ينقصك '+(cost-balance)+' عملة.';return;}
+     order={id:crypto.randomUUID(),to:p.username,born:p.createdAt,item:selected.id,price:cost};
+     note.textContent='تهدي «'+selected.name+'» إلى '+p.displayName+' ‏(@'+p.username+')؟ يتبقى لك '+(balance-cost)+' عملة.';
+     submit.textContent='تأكيد الإهداء بـ '+cost+' عملة';return;
+    }
+    const res=await fetch('/api/social/gifts',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+auth},body:JSON.stringify(order)});
+    const data=await res.json();
+    if(!res.ok||!data.ok)throw Error(data.error);
+    if(auth!==S().sessionToken())return;
+    career.refresh().catch(()=>{});
+    if(!dialog.open)return;
+    submit.hidden=who.hidden=grid.hidden=true;
+    const delivered=data.gift.state==='delivered';
+    note.textContent=delivered?'وصلت «'+selected.name+'» إلى @'+order.to:data.gift.state==='pending'?'قيد التسليم. تابع الحالة من سجل الهدايا.':'ما تم الإهداء، رجعت العملات لرصيدك.';
+    if(delivered)show(selected.id,'وصلت الهدية','إلى @'+order.to,dialog);
+   }catch(err){
+    note.textContent=({already_owned:'الهدية عند اللاعب من قبل.',unavailable:'الإهداء غير متاح لهذا الحساب.',gift_limit:'انتظر شوي قبل الهدية التالية.',insufficient_coins:'رصيدك ما يكفي.',price_changed:'تغيّر السعر. افتح الهدايا من جديد.'})[err.message]||'تعذّر التحقق. راجع سجل الهدايا أو أعد المحاولة بنفس الطلب.';
+   }finally{working(false);}
+  };
+ }
  function onGift(n){
+  if(n?.type==='gift')window.BS_CAREER?.refresh?.().catch(()=>{});
   if(n?.type!=='gift'||!n.item?.startsWith('move-tribute-')||doc.hidden||window.BS_AUDIO?.getSettings?.()?.effects===false)return;
   show(n.item,'هدية من '+(n.from?.displayName||'صديق'),n.itemName);
  }
  function bindGifts(){S()?.events?.addEventListener('notification',evt=>onGift(evt.detail));}
  if(S())bindGifts();else doc.addEventListener('DOMContentLoaded',bindGifts,{once:true});
  window.addEventListener('bs-board-room',frame);
- window.addEventListener('bs-social-session',()=>{stopCourt();by('mjDuel')?.remove();by('mjFlight')?.remove();window.BS_PLAYER_CARD?.close?.();});
+ window.addEventListener('bs-social-session',()=>{stopCourt();by('mjMatchGift')?.close();by('mjDuel')?.remove();by('mjFlight')?.remove();window.BS_PLAYER_CARD?.close?.();});
  if(window.BS_BOARD_ROOM)frame({detail:window.BS_BOARD_ROOM});
- window.BS_MAJLIS=Object.freeze({art,show,sound,decorate,frame,previewEntry,warm});
+ window.BS_MAJLIS=Object.freeze({giftRoom,art,show,sound,decorate,frame,previewEntry,warm});
  window.dispatchEvent(new CustomEvent('mj-ready'));
 })();

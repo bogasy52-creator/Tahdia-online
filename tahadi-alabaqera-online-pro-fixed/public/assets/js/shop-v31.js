@@ -498,9 +498,9 @@ function renderGems(p){
 }
 function renderSets(p){
  renderGems(p);
- const target=$('setsGrid');clearArt(target);const shelf=new Set(core.STOREFRONT||[]);
- for(const set of core.BUNDLES.filter(row=>row.items.every(id=>shelf.has(id)))){
-  const quote=core.bundleQuote(p,set.id,{now:now()}),card=make('article','atelier-set sx-set');card.dataset.bundle=set.id;if(set.collection==='studio')card.classList.add('studio-set');card.style.setProperty('--set-color',set.color);
+ const target=$('setsGrid'),royal=$('royalGrid');clearArt(target);clearArt(royal);const shelf=new Set(core.STOREFRONT||[]);
+ for(const set of [...core.BUNDLES,...(core.REGALIA||[])].filter(row=>row.items.every(id=>shelf.has(id)))){
+  const quote=core.bundleQuote(p,set.id,{now:now()}),card=make('article',set.collection==='regalia'?'royal-look sx-set':'atelier-set sx-set');card.dataset.bundle=set.id;if(set.collection==='studio')card.classList.add('studio-set');card.style.setProperty('--set-color',set.color);
   const art=make('div','sx-set-art');for(const id of set.items.slice(0,3)){const item=core.CATALOG.find(i=>i.id===id);const cell=make('div','sx-set-cell');art.append(cell);lazyArt(cell,item);}
   const footer=make('div','sx-set-footer'),price=make('div','sx-set-price');
   if(quote.missing.length){price.append(make('s',null,fmt(quote.originalPrice)),coin(),make('b',null,fmt(quote.price)),make('small',null,'وفّر '+fmt(quote.saving)));}else price.append(make('b',null,'مكتملة في خزانتك'));
@@ -508,10 +508,11 @@ function renderSets(p){
   if(quote.price>p.coins)button.textContent='ينقصك '+fmt(quote.price-p.coins)+' عملة · رصيدي';
   button.onclick=()=>quote.price>p.coins?openWallet(quote.price,set.name):confirmSpend(set.name,quote.price,()=>operate(()=>api().bundle(set.id,{expectedPrice:quote.price}),'تم تجهيز '+set.name+'.'),set.items);
   footer.append(price,button);
-  const copy=make('div','sx-set-copy');copy.append(make('span','sx-eyebrow',(set.collection==='studio'?'جديد · ':'')+set.items.length+' قطع · خصم 25%'),make('h3',null,set.name),make('p',null,set.description));
-  card.append(art,copy,footer);target.append(card);
+  const copy=make('div','sx-set-copy');copy.append(make('span','sx-eyebrow',(set.collection==='regalia'?'طقم ملكي · ':set.collection==='studio'?'جديد · ':'')+set.items.length+' قطع · خصم 25%'),make('h3',null,set.name),make('p',null,set.description));
+  card.append(art,copy,footer);(set.collection==='regalia'?royal:target).append(card);
  }
  $('setsSection').hidden=view!=='shop'||!target.children.length;
+ $('royalSets').hidden=view!=='shop'||!royal.children.length;
 }
 const MISSION_GAMES={baloot:{name:'بلوت',href:'/baloot'},snakes:{name:'الثعابين والسلالم',href:'/snakes'},zahra:{name:'لودو',href:'/ludo'},quiz:{name:'تحدي الأسئلة',href:'/quiz'},jackaroo:{name:'جاكارو',href:'/jackaroo'},dice:{name:'تحدي النرد',href:'/dice'},serpent:{name:'حلبة الثعابين',href:'/serpent'},sudoku:{name:'سودوكو',href:'/sudoku'},hockey:{name:'هوكي الهواء',href:'/hockey'},focus:{name:'مواجهة التركيز',href:'/focus'},chaos:{name:'أونو',href:'/chaos'},wordbomb:{name:'صيد الكلمات',href:'/wordbomb'},cipher:{name:'ساحة الشفرات',href:'/cipher'},billiards:{name:'بلياردو',href:'/billiards'}};
 function renderRewards(p){
@@ -564,7 +565,7 @@ function render(){
  if(!rewards){renderRail(p);renderCollection(p);}
  if(view==='shop')renderSets(p);
  else{
-  $('setsSection').hidden=true;
+  $('setsSection').hidden=true;$('royalSets').hidden=true;
   if($('gemShelf'))$('gemShelf').hidden=true;
  }
  renderLoadout(p);if(rewards)renderRewards(p);
@@ -1103,5 +1104,6 @@ const request=new URLSearchParams(location.search);
 if(request.get('gifts')==='inbox')openGifts(null,'inbox');
 else if(/^[a-z0-9_]{3,20}$/i.test(request.get('giftTo')||''))openGifts(indexed.get('move-tribute-falcon'),'send',request.get('giftTo'));
 else if(request.has('regalia'))openRegalia();
-if(view==='shop'&&location.hash==='#gems')window.requestAnimationFrame?.(()=>jump('gemShelf'));
+if(view==='shop'&&location.hash==='#royalSets')window.requestAnimationFrame?.(()=>jump('royalSets'));
+else if(view==='shop'&&location.hash==='#gems')window.requestAnimationFrame?.(()=>jump('gemShelf'));
 else if(view==='shop'&&filter!=='all')window.requestAnimationFrame?.(()=>jump('collection'));

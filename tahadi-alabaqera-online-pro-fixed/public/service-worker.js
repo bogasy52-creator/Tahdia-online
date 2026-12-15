@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-40-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-e2a82e6dfa97';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-41fc05cdb3e7';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.40.0",
@@ -270,6 +270,7 @@ const ON_DEMAND = [
   "/assets/css/app-colorbluff.css",
   "/assets/css/app-crowd.css",
   "/assets/css/app-dice.css",
+  "/assets/css/app-festival.css",
   "/assets/css/app-focus.css",
   "/assets/css/app-hockey.css",
   "/assets/css/app-index-tail.css",
@@ -351,6 +352,7 @@ const ON_DEMAND = [
   "/assets/css/dice-v31.css",
   "/assets/css/elements-dice-v33-28.css",
   "/assets/css/experience-v15.css",
+  "/assets/css/festival.css",
   "/assets/css/frames-fx-v33-24.css",
   "/assets/css/frames-gems-v33-22.css",
   "/assets/css/fullscreen-board.css",
@@ -656,6 +658,7 @@ const ON_DEMAND = [
   "/assets/js/engines/uno-core.js",
   "/assets/js/engines/wordbank-ar.js",
   "/assets/js/engines/wordbomb-core.js",
+  "/assets/js/festival.js",
   "/assets/js/firebase-online.js",
   "/assets/js/fullscreen-game.js",
   "/assets/js/game-menu-v33.js",
@@ -1242,6 +1245,7 @@ const ON_DEMAND = [
   "/assets/reactions/premium-club-v33-7.png",
   "/assets/reactions/studio-3d-atlas-v33-7.png",
   "/assets/royal/court-v2.webp",
+  "/assets/royal/festival.webp",
   "/assets/royal/four-scenes.webp",
   "/assets/royal/lumiere.webp",
   "/assets/sounds-v29/manifest.json",
@@ -1619,6 +1623,7 @@ const ON_DEMAND = [
   "/delete-account.html",
   "/dice.html",
   "/favicon-32.png",
+  "/festival.html",
   "/focus.html",
   "/hockey.html",
   "/icon-192.png",

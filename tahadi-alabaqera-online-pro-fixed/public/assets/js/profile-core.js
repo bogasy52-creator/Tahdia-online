@@ -70,6 +70,8 @@
     {id:'title-player',type:'title',name:'لاعب الحلبة',description:'لقبك الأصلي بجانب ملفك وفي شاشة الفوز.',price:0,color:'#a8c6df'},
     {id:'title-collector',type:'title',name:'جامع الكنوز',description:'لقب بلون الزمرد لمقتنياتك المميزة.',price:240,color:'#78dbb7'},
     {id:'title-champion',type:'title',name:'بطل الحلبة',description:'لقب ذهبي يظهر بجانب ملفك وفي شاشة الفوز.',price:480,color:'#f4cd7a'},
+    {id:'title-festival',type:'title',name:'نجم الموسم',description:'تخطّ 1500 نقطة في شهر واحد واستلم لقبك من صفحة الموسم.',price:0,color:'#85f4d0',source:'season'},
+    {id:'title-podium',type:'title',name:'بطل المنصة',description:'لأصحاب المراكز الثلاثة الأولى في الشهر السابق.',price:0,color:'#ffd480',source:'season'},
     {id:'title-legend',type:'title',name:'أسطورة النيون',description:'لقب حصري يُفتح بإنجاز 50 جولة.',price:0,color:'#c79aff',source:'achievement',objective:'fifty-games'},
     {id:'title-starfinder',type:'title',name:'صائد النجوم',description:'لقب حصري لرحلة النجوم. اجمع 30 نجمة من المراحل لفتحه.',price:0,color:'#efd29b',source:'journey',unlockStars:30},
     {id:'title-pathmaster',type:'title',name:'سيّد المسارات',description:'لقب إنجاز حصري. اجمع 120 نجمة من مراحل المغامرة.',price:0,color:'#a5dfca',source:'journey',unlockStars:120},
@@ -160,6 +162,9 @@
   // first eight keep the ids older rooms already relay (`legacy`).
   const REACTION_TYPES=Object.freeze(['emote','phrase','move']);
   const REACTIONS=Object.freeze([
+    {"id":"move-tribute-rose","name":"وردة جوري","text":"تستاهل الورد","type":"move","description":"هدية متحركة تبقى في خزانة اللاعب.","fx":"tribute-rose","glyph":"🌹","color":"#ff8098","price":120},
+    {"id":"move-tribute-coffee","name":"فنجال الضيف","text":"حيّاك، القهوة عليك الجولة الجاية","type":"move","description":"هدية متحركة تبقى في خزانة اللاعب.","fx":"tribute-coffee","glyph":"☕","color":"#ffc787","price":150},
+    {"id":"move-tribute-tissue","name":"منديل المواساة","text":"خذ منديل وجرّب مرّة ثانية","type":"move","description":"هدية متحركة تبقى في خزانة اللاعب.","fx":"tribute-tissue","glyph":"🧻","color":"#9ad7ff","price":190},
     {"id":"move-tribute-falcon","name":"صقر العز","text":"أبشر بالعز يا صقر","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-falcon","glyph":"🦅","color":"#ffdf9b","price":420},
     {"id":"move-tribute-royce","name":"سيارة الأحلام","text":"المفتاح لك يا بطل","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-royce","glyph":"🏎️","color":"#8eeaff","price":650},
     {"id":"move-tribute-crown","name":"تاج الملوك","text":"التاج يليق فيك","type":"move","description":"هدية متحركة تبقى في الخزانة وتقدر تشغّلها في الغرفة.","fx":"tribute-crown","glyph":"👑","color":"#ffdd78","price":500},
@@ -390,6 +395,17 @@
   const isReaction=item=>Boolean(item)&&REACTION_TYPES.includes(item.type);
   const reactionOf=value=>{const id=LEGACY_REACTIONS[value]||value;return REACTIONS.find(item=>item.id===id)||null;};
   const SLOTS=['entry','character','pawn','dice','board','table','jboard','deck','snake','trail','victory','title','stage','frame','striker','cue','ludoset','blockset'];
+  // A full royal look uses five distinct slots. Frames and dice in the regular offers stay independent.
+  const REGALIA=Object.freeze([
+    {"id":"crown-regent","name":"عرش الياقوت","collection":"regalia","color":"#83b5ff","items":["entry-regent","dice-sapphire","frame-crown","ludo-gold","victory-royal"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-steed","name":"فارس الظل","collection":"regalia","color":"#c2a8ff","items":["entry-steed","dice-shadow","frame-eclipse","ludo-onyx","victory-nova"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-soar","name":"صقر الرمال","collection":"regalia","color":"#ffce86","items":["entry-soar","dice-sandstone","frame-sandstone","ludo-gold","victory-orbit"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-diwan","name":"عزّ الدار","collection":"regalia","color":"#ffbc85","items":["entry-diwan","dice-dune","frame-dune","ludo-royal","victory-royal"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-rose","name":"تاج الجوري","collection":"regalia","color":"#ff84a5","items":["entry-rose","dice-burgundy","frame-burgundy","ludo-crystal","victory-bloom"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-iris","name":"فراشة النجوم","collection":"regalia","color":"#bd95ff","items":["entry-iris","dice-astral","frame-astral","ludo-onyx","victory-nova"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-lulu","name":"لؤلؤة الزمرد","collection":"regalia","color":"#78efc6","items":["entry-lulu","dice-malachite","frame-wingjade","ludo-gold","victory-orbit"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+    {"id":"crown-swan","name":"بجعة الصقيع","collection":"regalia","color":"#9fd9ff","items":["entry-swan","dice-glacier","frame-glacier","ludo-crystal","victory-aurora"],"description":"دخول ملكي مع نرد وإطار وقطع لودو واحتفال فوز."},
+  ].map(b=>Object.freeze({...b,items:Object.freeze(b.items),discount:.25})));
   const BUNDLES=Object.freeze([
     {"id":"desk-berry","name":"البرغندي","description":"نرد برغندي ساتان مع تقييم الأداء وعبارة وقّع هنا.","color":"#ffadc7","collection":"desk","items":["dice-burgundy","move-desk-mark","phrase-desk-signed"]},
     {"id":"desk-polar","name":"ليلة قطبية","description":"نرد التيتانيوم مع حركة التحميل وعبارة صحّني.","color":"#bdeeff","collection":"desk","items":["dice-glacier","move-desk-delay","phrase-desk-alarm"]},
@@ -431,7 +447,7 @@
     {id:'collector',kind:'achievement',name:'خزانة الكنوز',description:'امتلك 10 إضافات مدفوعة مختلفة.',metric:'collection',goal:10,coins:150},
     {id:'online-winner',kind:'achievement',name:'بطل المنافسة',description:'اربح 5 مباريات أونلاين موثّقة.',metric:'rankedWins',goal:5,coins:150}
   ].map(Object.freeze));
-  const GAME_IDS=['snakes','monopoly','jackaroo','quiz','memory','reaction','logic','puzzle','accuracy','dice','zahra','serpent','jewels','paths','sudoku','baloot','focus','cipher','wordbomb','chaos','hockey','billiards','carrom','tanks','pegs'];
+  const GAME_IDS=['fest-derby','fest-auction','fest-sketch','fest-market','fest-spy','snakes','monopoly','jackaroo','quiz','memory','reaction','logic','puzzle','accuracy','dice','zahra','serpent','jewels','paths','sudoku','baloot','focus','cipher','wordbomb','chaos','hockey','billiards','carrom','tanks','pegs'];
   // 33.2.0: a Baloot mission every day and one more game that changes daily
   const GAME_MISSIONS=Object.freeze([
     ['baloot','games',2,60,'جلسة بلوت','العب صكّتين بلوت كاملة اليوم.'],['baloot','wins',1,80,'صكّة لك','اربح صكّة بلوت اليوم.'],
@@ -582,12 +598,12 @@
     p.coins+=o.coins;if(o.item&&!p.owned.includes(o.item))p.owned.push(o.item);return normalize(p);
   }
   function bundleQuote(raw,id,{now=Date.now()}={}){
-    const p=normalize(raw),bundle=BUNDLES.find(b=>b.id===id);if(!bundle)throw new Error('bundle_not_found');
+    const p=normalize(raw),bundle=(REGALIA.find(b=>b.id===id)||BUNDLES.find(b=>b.id===id));if(!bundle)throw new Error('bundle_not_found');
     const missing=bundle.items.filter(id=>!p.owned.includes(id)),originalPrice=missing.reduce((total,id)=>total+itemPrice(id,now),0),price=Math.floor(originalPrice*(1-bundle.discount));
     return {id,missing,price,originalPrice,saving:originalPrice-price};
   }
   function purchaseBundle(raw,id,{now=Date.now(),expectedPrice}={}){
-    const p=normalize(raw),quote=bundleQuote(p,id,{now}),bundle=BUNDLES.find(b=>b.id===id);if(expectedPrice!=null&&expectedPrice!==quote.price)throw new Error('price_changed');if(p.coins<quote.price)throw new Error('insufficient_coins');p.coins-=quote.price;p.owned.push(...quote.missing);for(const id of bundle.items){const item=CATALOG.find(i=>i.id===id);if(!isReaction(item))p.equipped[item.type]=id}return normalize(p);
+    const p=normalize(raw),quote=bundleQuote(p,id,{now}),bundle=(REGALIA.find(b=>b.id===id)||BUNDLES.find(b=>b.id===id));if(expectedPrice!=null&&expectedPrice!==quote.price)throw new Error('price_changed');if(p.coins<quote.price)throw new Error('insufficient_coins');p.coins-=quote.price;p.owned.push(...quote.missing);for(const id of bundle.items){const item=CATALOG.find(i=>i.id===id);if(!isReaction(item))p.equipped[item.type]=id}return normalize(p);
   }
   function cartQuote(raw,ids,{now=Date.now()}={}){
     const p=normalize(raw);
@@ -625,5 +641,5 @@
   // 33.35.0: the names the computer players of the practice tables use, one list for every game (bot-people keeps the same)
   const PEOPLE=Object.freeze(['سلطان','نورة','فيصل','ريم','تركي','لمى','بدر','هيا','عبدالله','دانة','فهد','جود','ماجد','شهد','نايف','سارة','خالد','العنود','ريان','لولوة','مشعل','غلا','سعود','رهف','بندر','أبو فهد','أم سعود','ذيب','نجمة','فارس']);
   const botPeople=(count=1,exclude=[])=>{const skip=new Set([].concat(exclude).map(n=>String(n||'').trim())),pool=PEOPLE.filter(n=>!skip.has(n)),out=[];while(out.length<count&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return out;};
-  root.BS_CAREER_CORE=Object.freeze({GEM_PACKS,REROLL_GEMS,DAILY_GEMS,buyGems,spendGems,FRAME_TIERS,FRAME_ORDER,HERO_SIGNATURES,HEROES,heroOf,heroArt,heroPoster,avatarArt,pieceArt,heroFace,botHeroFace,PEOPLE,botPeople,unlockJourney,CATALOG,COLLECTION,REACTIONS,REACTION_TYPES,LEGACY_REACTIONS,STOREFRONT,SLOTS,isReaction,reactionOf,BUNDLES,OBJECTIVES,COSMETIC_STYLES,normalize,reward,purchase,equip,DAILY_GIFTS,riyadhDay,riyadhWeek,dailyOffer,itemPrice,dailyStatus,claimDaily,objectives,claimObjective,GAME_MISSIONS,gameMissionsFor,grant,bundleQuote,purchaseBundle,cartQuote,purchaseCart});
+  root.BS_CAREER_CORE=Object.freeze({GEM_PACKS,REROLL_GEMS,DAILY_GEMS,buyGems,spendGems,FRAME_TIERS,FRAME_ORDER,HERO_SIGNATURES,HEROES,heroOf,heroArt,heroPoster,avatarArt,pieceArt,heroFace,botHeroFace,PEOPLE,botPeople,unlockJourney,CATALOG,COLLECTION,REACTIONS,REACTION_TYPES,LEGACY_REACTIONS,STOREFRONT,SLOTS,isReaction,reactionOf,REGALIA,BUNDLES,OBJECTIVES,COSMETIC_STYLES,normalize,reward,purchase,equip,DAILY_GIFTS,riyadhDay,riyadhWeek,dailyOffer,itemPrice,dailyStatus,claimDaily,objectives,claimObjective,GAME_MISSIONS,gameMissionsFor,grant,bundleQuote,purchaseBundle,cartQuote,purchaseCart});
 })(globalThis);
