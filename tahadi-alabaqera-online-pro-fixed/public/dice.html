@@ -22,7 +22,7 @@ const playerAt = (seat) => (room?.players || []).find((p) => p.index === seat) |
 const canAct = () => room?.status === "playing" && me() === state?.turn && state?.winner === null;
 const lastOf = (s) => s?.history?.at(-1) || null;
 function renderPlayers() {
-  renderDiceLeaderboard({box: $("#players"), state, me: me(), playerAt, botTag, colors});
+  renderDiceLeaderboard({box: $("#players"), state, me: me(), shared:room?.localMode==="pass", playerAt, botTag, colors});
 }
 /* ---------- the two dice ---------- */
 const diceOf = (seat) => (seat === me() ? $("#die") : $("#dieOpp"));
@@ -66,6 +66,7 @@ function render() {
   if (state.winner !== null) {
     $("#winnerName").textContent = state.players[state.winner].name + (state.winner === me() ? " (أنت)" : "");
     $("#winnerText").textContent = state.winner === me() ? `ثبّت ${state.target} نقطة قبل الكل!` : `وصل إلى ${state.target} نقطة أولًا.`;
+    window.BS_PORTRAITS?.winners(room, [state.winner]);
     $("#winnerOverlay").classList.add("show");
     $("#again").textContent = room?.publicMatch ? "مباراة جديدة" : room?.me?.role === "host" ? "جولة جديدة" : "بانتظار المضيف";
     $("#again").disabled = !room?.publicMatch && room?.me?.role !== "host";

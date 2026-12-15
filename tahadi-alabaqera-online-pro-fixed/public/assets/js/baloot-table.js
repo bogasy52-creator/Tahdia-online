@@ -110,6 +110,15 @@ document.addEventListener('click', (event) => {
   if (!p) return;
   window.BS_PLAYER_CARD.open({ name: p.name, username: p.username, character: p.look?.character || p.character, bot: p.bot, level: p.level, me: seat === ui.me });
 });
+function accountFace(host,person) {
+  const src=window.BS_PORTRAITS?.identity(person)?.src||'';
+  if(!src||!host||host.dataset.photo===src)return;
+  host.dataset.photo=src;
+  const image=document.createElement('img');
+  image.alt='';image.style.objectFit='cover';
+  image.onload=()=>{if(host.dataset.photo===src){host.classList.remove('letter');host.replaceChildren(image);}};
+  image.src=src;
+}
 function renderSeats(view) {
   for (let seat = 0; seat < 4; seat++) {
     const el = seatEl(seat);
@@ -123,10 +132,14 @@ function renderSeats(view) {
     el.querySelector('.bl-name small').textContent = tags.join(' · ');
     const face = el.querySelector('.bl-face');
     const art = avatarFor(view, seat);
+    const person={...online,self:seat===ui.me,bot:isBot(seat)};
+    art.key+=':'+(window.BS_PORTRAITS?.identity(person)?.src||'');
     if (face.dataset.key !== art.key) {
       face.dataset.key = art.key;
       face.innerHTML = art.html;
       face.classList.toggle('letter', Boolean(art.letter));
+      delete face.dataset.photo;
+      accountFace(face,person);
     }
     el.classList.toggle('is-turn', view.turn === seat && ['bidding', 'doubling', 'playing'].includes(view.phase));
     if (seat !== ui.me) {
@@ -949,7 +962,9 @@ function showMatchEnd(winner, scores, view = ui.view) {
   const us = teamOf(ui.me);
   const won = winner === us;
   $('matchTitle').textContent = won ? 'فزتم بالصكّة! 🏆' : 'راحت الصكّة عليكم';
-  const names = [0, 1, 2, 3].filter((seat) => teamOf(seat) === winner).map((seat) => (seat === ui.me ? 'أنت' : seatName(view, seat)));
+  const team = [0, 1, 2, 3].filter((seat) => teamOf(seat) === winner);
+  window.BS_PORTRAITS?.lineup($('matchTitle'),team.map(seat=>({...playerAt(seat),name:seatName(view,seat),self:seat===ui.me,bot:isBot(seat)})));
+  const names = team.map((seat) => (seat === ui.me ? 'أنت' : seatName(view, seat)));
   $('matchLine').textContent = `الفايزين: ${names.join(' و')} · لنا ${scores[us]} · لهم ${scores[1 - us]}`;
   // 33.2.0: what this match added to the weekly cup
   try { window.BS_BALOOT_CUP?.matchEnded?.(won); } catch {}
@@ -1062,6 +1077,7 @@ function showLobby(room) {
     card.dataset.team = String(seat % 2);
     const face = p ? (characterPicture(p.character) || (p.bot ? characterPicture(BOT_CHARACTERS[seat % BOT_CHARACTERS.length]) : characterPicture('fox'))) : '';
     card.innerHTML = p ? `<span class="bl-mini-face">${face ? `<img src="${esc(face)}" alt="">` : esc((p.name || '؟').slice(0, 1))}</span><span><b>${esc(p.name)}${p.id === room.me?.id ? ' (أنت)' : ''}</b><small>${seat % 2 === 0 ? 'الفريق الأول' : 'الفريق الثاني'} · ${p.connected ? 'متصل' : 'يعيد الاتصال'}</small></span>` : `<span class="bl-mini-face">؟</span><span><b>مقعد فاضي</b><small>يكتمل المقعد عند البداية</small></span>`;
+    if(p)accountFace(card.querySelector('.bl-mini-face'),{...p,self:p.id===room.me?.id});
     seats.appendChild(card);
   }
   const me = room.players.find((p) => p.id === room.me?.id);

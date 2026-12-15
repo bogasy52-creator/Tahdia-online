@@ -203,6 +203,10 @@ function showWinner() {
   const order = s.players.map((p, i) => ({ i, p, done: home(p), far: p.tokens.reduce((n, t) => n + Math.max(0, t + 1), 0) }))
     .sort((a, b) => (a.i === w ? -1 : b.i === w ? 1 : b.done - a.done || b.far - a.far));
   $('#winnerBoard').innerHTML = order.map((r) => `<li style="--seat:${colourOf(r.i)}"><i></i><b>${esc(r.p.name)}</b><span>${r.done}/4</span></li>`).join('');
+  window.BS_PORTRAITS?.winners(room,[w]);
+  $('#winnerBoard').querySelectorAll('li i').forEach((dot,index)=>{
+   if(order[index])window.BS_PORTRAITS?.rowPhoto(dot,window.BS_PORTRAITS.fromSeat(room,order[index].i));
+  });
   $('#winnerOverlay').classList.add('show');
   const again = $('#again');
   again.textContent = room?.local ? 'جولة تدريب جديدة' : room?.publicMatch ? 'مباراة جديدة' : room?.me?.role === 'host' ? 'جولة جديدة' : 'بانتظار المضيف';

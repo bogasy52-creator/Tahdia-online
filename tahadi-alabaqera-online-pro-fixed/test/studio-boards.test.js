@@ -21,7 +21,7 @@ function mixer(code){
 
 test('each supported die selects two distinct, audible WAVs, including old inventory and the compact mobile mixer',async()=>{
   const dice=Career.CATALOG.filter(i=>i.type==='dice');
-  assert.equal(dice.length,35);
+  assert.equal(dice.length,38);
   const mobile=mixer(await read('assets/js/compact/audio-manager.js'));
   const sources=mixer(await read('assets/js/audio-manager.js'));
   const unique=new Set();
@@ -40,7 +40,7 @@ test('each supported die selects two distinct, audible WAVs, including old inven
       assert.ok(!unique.has(hash),path);unique.add(hash);
     }
   }
-  assert.equal(unique.size,70);
+  assert.equal(unique.size,76);
 });
 
 test('manual sound, mute, disabled effects and a closed preview all keep their promises',async()=>{

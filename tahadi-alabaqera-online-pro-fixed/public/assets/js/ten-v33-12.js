@@ -199,6 +199,13 @@
       const li = doc.createElement('li'); li.className = (p.me ? 'is-me' : '') + (p.out ? ' is-out' : '');
       li.style.setProperty('--seat', p.colour);
       const n = doc.createElement('b'); n.textContent = (i + 1) + '. ' + (p.me ? 'أنت' : p.name);
+      const account=p.me?window.BS_SOCIAL?.profile?.():null;
+      const user=p.user||account?.username;
+      if(/^[a-z0-9_]{3,20}$/i.test(user||'')&&account?.photo!==null){
+        const image=doc.createElement('img');image.alt='';
+        image.style.cssText='width:26px;height:26px;object-fit:cover;border-radius:50%;margin-inline-end:5px;vertical-align:middle';
+        image.onerror=()=>image.remove();image.src='/api/social/photo/'+encodeURIComponent(user);n.prepend(image);
+      }
       const s = doc.createElement('small'); s.textContent = p.out ? 'طلع في الجولة ' + p.outRound : 'صامد';
       li.append(n, s); list.append(li);
     });

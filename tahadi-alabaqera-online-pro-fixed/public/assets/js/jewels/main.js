@@ -66,6 +66,7 @@ function syncGrid(){
 }
 function faceOf(seat){
   const user=ctl.users[seat],profile=window.BS_PROFILE_PRO,self=ctl.mode!=='two'&&seat===mySeat();
+  if(!profile&&user?.username&&window.BS_PORTRAITS)return window.BS_PORTRAITS.portrait({...user,self,name:ctl.names[seat]},'bs-avatar bs-photo-token');
   if(profile?.avatar&&(user?.username||user?.photo||user?.fallback||self))return profile.avatar({username:user?.username||'',photo:user?.photo||null,name:ctl.names[seat],fallback:user?.fallback||'',self});
   const face=document.createElement('span');face.className='jw-letter'+(self&&profile?.frameClass?.()?' bs-avatar '+profile.frameClass():'');face.textContent=ctl.bots[seat]?'✦':String(ctl.names[seat]||'؟').trim().slice(0,1);return face;
 }
@@ -208,7 +209,7 @@ async function apply(next,{animate=false,signal}={}){
   if(incoming.v!==2||incoming.mode!=='race'){if(fresh){resetActivity();ctl.mode='online';ctl.state=incoming;ctl.match=match;$('#menu').hidden=true;$('#game').hidden=false;ctl.legacy=true;$('#jwLegacy').hidden=false;wrap.inert=true;$('#jwLegacyBack').focus();}return;}
   const seat=next.me?.index??0;if(!Array.isArray(incoming.players?.[seat]?.board))return;
   if(fresh){resetActivity();ctl.mode='online';ctl.me=seat;ctl.seat=seat;ctl.match=match;ctl.rewarded=false;ctl.state=null;}
-  ctl.me=seat;ctl.clockOffset=(Number(next.serverNow)||Date.now())-(Number(next.clientReceivedAt)||Date.now());ctl.names=[0,1].map(i=>next.players?.find(p=>p.index===i)?.name||incoming.players[i]?.name||'لاعب');ctl.bots=[0,1].map(i=>Boolean(next.players?.find(p=>p.index===i)?.bot));ctl.users=[0,1].map(i=>{const p=next.players?.find(p=>p.index===i),face=window.BS_CAREER_CORE?.heroFace?.(p?.look?.character)||'';return p?.username?{username:p.username,fallback:face}:face?{fallback:face}:null;});
+  ctl.me=seat;ctl.clockOffset=(Number(next.serverNow)||Date.now())-(Number(next.clientReceivedAt)||Date.now());ctl.names=[0,1].map(i=>next.players?.find(p=>p.index===i)?.name||incoming.players[i]?.name||'لاعب');ctl.bots=[0,1].map(i=>Boolean(next.players?.find(p=>p.index===i)?.bot));ctl.users=[0,1].map(i=>{const p=next.players?.find(p=>p.index===i),face=window.BS_CAREER_CORE?.heroFace?.(p?.look?.character)||'';return p?.username?{username:p.username,photo:p.photo,fallback:face}:face?{fallback:face}:null;});
   const previous=ctl.state,state=incomingState(incoming),own=state.players[seat],oldSeq=previous?.players[seat]?.seq??-1;ctl.state=state;
   if(fresh){ctl.shownSeq=own.seq||0;renderer.setBoard(own.board);showGame();afterRun();return;}
   if(ctl.pending&&(own.seq>ctl.pending.seq||state.finished)){clearTimeout(ctl.pending.timer);ctl.pending=null;}

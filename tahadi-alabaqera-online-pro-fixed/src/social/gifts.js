@@ -69,7 +69,9 @@ export async function giftStep(user,action,b){
  if(action!=='reserve'||!item||!validUsername(to)||!Number.isSafeInteger(b.born))return failure('invalid_gift',400);
  if(profile.username===to)return failure('self_gift',400);
  if(profile.suspended||await user.isBlocked(to))return failure('unavailable',403);
- const now=Date.now(),price=Career.itemPrice(item.id,now);
+ const now=Date.now();
+ if(!Career.forSale(item.id,now))return failure('season_closed');
+ const price=Career.itemPrice(item.id,now);
  if(!Number.isSafeInteger(price)||price<=0||price!==b.price)return failure('price_changed');
  const p=accountCareer(await db.get('career')||{},profile);
  if(p.coins<price)return failure('insufficient_coins');

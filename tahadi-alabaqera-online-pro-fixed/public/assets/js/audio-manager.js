@@ -26,7 +26,7 @@
   const signatureIds=new Set(["eclipse", "tide", "sakura", "forge", "astral", "arabesque", "wind", "fire", "water", "thunder", "earth", "shadow", "light"]);
   for(const id of signatureIds)samples['luxe-'+id]='assets/sounds/luxe-v33-11-4/'+id+'-reveal.wav';
   const signatureAudio={};
-  const studioDice=new Set(['burgundy','glacier','sandstone','sapphire','malachite','pomegranate','ivory','midnight','copper','aurora','gold','nebula','ruby','porcelain','crystal','obsidian','studio','smoke','oxblood','milled','pearl','dune']);
+  const studioDice=new Set(['dragon','cosmos','corona','burgundy','glacier','sandstone','sapphire','malachite','pomegranate','ivory','midnight','copper','aurora','gold','nebula','ruby','porcelain','crystal','obsidian','studio','smoke','oxblood','milled','pearl','dune']);
   function signatureDie(name,skin){
     const id=String(skin||'').replace(/^dice-/,'');
     const folder=signatureIds.has(id)?'luxe-v33-11-4':studioDice.has(id)?'studio-dice':null;

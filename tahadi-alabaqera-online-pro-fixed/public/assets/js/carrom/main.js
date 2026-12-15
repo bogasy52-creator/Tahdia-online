@@ -56,6 +56,7 @@ addEventListener('resize', resize, { passive: true });
 /* ---------- the cards ---------- */
 function faceOf(seat) {
   const user = ctl.users[seat], P = window.BS_PROFILE_PRO, self = ctl.mode !== 'hotseat' && seat === (ctl.mode === 'online' ? ctl.me : 0);
+  if (!P && user?.username && window.BS_PORTRAITS) return window.BS_PORTRAITS.portrait({...user,self,name:ctl.names[seat]},'bs-avatar bs-photo-token');
   if (P && (user?.username || user?.photo || user?.fallback)) return P.avatar({ username: user.username, photo: user.photo, name: ctl.names[seat], fallback: user.fallback || '', self });
   return Object.assign(document.createElement('span'), { className: 'cc-letter' + (self && P?.frameClass?.() ? ' bs-avatar ' + P.frameClass() : ''), textContent: String(ctl.names[seat] || '؟').trim().slice(0, 1) });
 }
@@ -373,6 +374,7 @@ function finish() {
   $('carromWinner').textContent = ctl.mode === 'hotseat' ? ctl.names[w] + ' فاز!' : won ? 'فزت بالطاولة!' : (ctl.names[w] || 'الخصم') + ' فاز';
   $('carromResultCopy').textContent = '9 أحجار' + (scores[w].queen ? ' · الملكة مغطّاة +3' : '') + ' · ' + s.shots[w] + ' ضربات';
   $('carromWinnerDisc').className = 'cm-winner-disc ' + (w === 0 ? 'light' : 'dark');
+  window.BS_PORTRAITS?.lineup($('carromWinnerDisc'),[{...ctl.users[w],name:ctl.names[w],self:ctl.mode!=='hotseat'&&w===mine}]);
   $('carromAgain').textContent = ctl.mode === 'online' ? (room?.publicMatch ? 'مباراة جديدة' : room?.me?.role === 'host' ? 'جولة جديدة' : 'بانتظار المضيف') : 'العب مرة ثانية';
   $('carromAgain').disabled = ctl.mode === 'online' && !room?.publicMatch && room?.me?.role !== 'host';
   play(won ? 'victory' : 'defeat', 0.8);
@@ -392,7 +394,7 @@ async function apply(next, { animate: moving }) {
   ctl.me = next.me?.index ?? 0;
   ctl.names = [0, 1].map((i) => next.players?.find((p) => p.index === i)?.name || s.players?.[i]?.name || 'لاعب');
   ctl.bots = [0, 1].map((i) => Boolean(next.players?.find((p) => p.index === i)?.bot));
-  ctl.users = [0, 1].map((i) => { const p = next.players?.find((x) => x.index === i); const hero = window.BS_CAREER_CORE?.heroFace?.(p?.look?.character) || ''; return p?.username ? { username: p.username, fallback: hero } : hero ? { photo: null, fallback: hero, username: '' } : null; });
+  ctl.users = [0, 1].map((i) => { const p = next.players?.find((x) => x.index === i); const hero = window.BS_CAREER_CORE?.heroFace?.(p?.look?.character) || ''; return p?.username ? { username: p.username, photo: p.photo, fallback: hero } : hero ? { photo: null, fallback: hero, username: '' } : null; });
   if (fresh) {
     cancelPlayback();
     ctl.mode = 'online'; ctl.match = next.startedAt || 0; ctl.endShown = false; ctl.rewarded = false; ctl.pending = null; ctl.anim = null; ctl.bot = null; ctl.turnSeen = -1; lastBanner = '';

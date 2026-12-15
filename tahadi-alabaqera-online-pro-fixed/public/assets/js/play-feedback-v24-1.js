@@ -54,12 +54,23 @@
   }
   function celebrate(name = 'فوز مستحق!', options = {}) {
     const appearance=root.BS_HERO_FX?.result?.();if(appearance&&!options.tie)options={...appearance,...options,hero:options.hero||appearance.hero};
+    if(!options.tie&&options.players?.length&&options.players.some(p=>typeof p?.self==='boolean')){
+      options={...options,self:options.players.some(p=>p?.self===true)};
+    }
     const cleanName = String(name || 'فوز مستحق!').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,48) || 'فوز مستحق!', key = (options.key || cleanName)+':'+(options.round || '');
     if (celebrationKey === key) return; celebrationKey = key; doc.getElementById('bsVictory')?.remove();
     const source=doc.activeElement,wrap=doc.createElement('div'); wrap.id='bsVictory'; wrap.className='bs-victory'+(options.self===false?' is-rival':''); wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label','نتيجة الجولة');
     const collectible=root.BS_CAREER_CORE?.COLLECTION?.find(item=>item.id===(options.design||root.BS_CAREER?.get?.()?.equipped?.victory));if(collectible){wrap.dataset.design=collectible.id;wrap.style.setProperty('--celebration-color',collectible.color);}
     const rays=doc.createElement('div'); rays.className='bs-victory-rays'; rays.setAttribute('aria-hidden','true'); const card=doc.createElement('section'); card.className='bs-victory-card';
     const crown=doc.createElement('div'); crown.className='bs-victory-crown'; crown.textContent=options.tie?'◆':collectible?.design==='bloom'?'❋':collectible?.design==='orbit'?'◎':collectible?'✧':'♛'; const eyebrow=doc.createElement('span'); eyebrow.textContent=options.tie?'نهاية متعادلة':options.self===false?'بطل الجولة':'انتصار أسطوري'; const title=doc.createElement('h2'); title.textContent=cleanName;
+    if(!options.tie){
+      const people=options.players||(options.username?[options]:options.self===true?[{self:true}]:[]);
+      if(people.length&&root.BS_PORTRAITS){
+        const symbol=crown.textContent;crown.textContent='';
+        root.BS_PORTRAITS.lineup(crown,people);
+        if(!crown.firstChild)crown.textContent=symbol;
+      }
+    }
     const dismiss=()=>{const restore=wrap.contains(doc.activeElement);wrap.remove();if(restore)source?.focus?.();};
     const subtitle=doc.createElement('p'); subtitle.textContent=options.subtitle||(options.tie?'جولة قوية تستحق الإعادة.':options.self===false?'حسم الجولة بجدارة.':'هذا الفوز لك. احتفل به!'); const close=doc.createElement('button'); close.type='button'; close.textContent='متابعة ←'; close.onclick=dismiss; card.append(crown,eyebrow,title,subtitle,close); wrap.append(rays,card);
     wrap.addEventListener('keydown',event=>{event.stopPropagation?.();if(event.key==='Escape'){event.preventDefault();dismiss();}else if(event.key==='Tab'){event.preventDefault();close.focus();}});
@@ -115,7 +126,7 @@
       if(node.id==='winnerOverlay'||node.classList.contains('winner-overlay')){
         if(!node.classList.contains('show')){winnerSeen.delete(node);return;}
         const raw=node.querySelector('#winnerName,#winner,.winner')?.textContent?.trim();
-        if(raw&&winnerSeen.get(node)!==raw){winnerSeen.set(node,raw);celebrate(raw.replace(/^[^\p{L}\p{N}]+/u,''),{key:route+':board-result:'+ ++resultSequence});}
+        if(raw&&winnerSeen.get(node)!==raw){winnerSeen.set(node,raw);celebrate(raw.replace(/^[^\p{L}\p{N}]+/u,''),{key:route+':board-result:'+ ++resultSequence,players:node.__resultPlayers});}
         return;
       }
       const now=Date.now(),prior=seen.get(node)||0;if(now-prior<900)return;

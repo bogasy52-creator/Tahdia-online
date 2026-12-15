@@ -94,7 +94,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
       seats:party.expected,variant:next.variant,openSeat:['بانتظار لاعب','من الجمعة'],
       title:'طاولتك في الجمعة',
       note:'نبدأ أول ما يوصل أصحاب طاولتك ('+people.length+' من '+party.expected+'). إذا تأخر أحد نبدأ بعد العد بمنافس إضافي.',
-      players:people.map(p=>({name:p.name,host:false,me:p.id===next.me?.id,connected:p.connected})),
+      players:people.map(p=>({name:p.name,username:p.username,photo:p.photo,host:false,me:p.id===next.me?.id,connected:p.connected})),
       canStart:false,onLeave:()=>leave()
     };
     return {
@@ -102,7 +102,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
       seats:next.publicMatch?(next.tableSeats||QUICK_SEATS[game]):0,variant:next.variant,
       title:next.publicMatch?'نجمع اللاعبين':'غرفتك جاهزة',
       note:next.poolStake?'تبدأ بعد حضور اللاعبين وموافقة كل واحد على مبلغ الدخول. العملات تُحجز مرة واحدة عند بدء المباراة.':next.humansOnly?'بانتظار اكتمال اللاعبين الحقيقيين. يمكنك إلغاء البحث والعودة للتدريب.':next.publicMatch?(lobbyNote?.(next,true)||'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.'):(lobbyNote?.(next,false)||'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
-      players:people.map(p=>({name:p.name,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected})),
+      players:people.map(p=>({name:p.name,username:p.username,photo:p.photo,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected})),
       canStart:host&&!next.poolStake,startDisabled:people.some(p=>!p.connected),startLabel:people.length>1?'ابدأ المباراة':'ابدأ المباراة',
       waitingText:'بانتظار المضيف يبدأ المباراة',
       onStart:()=>client?.send('start'),
@@ -185,8 +185,8 @@ export function photoSrc(username,photo){
 }
 export function seatFace(room,seat,{mine=false}={}){
   const look=seatLook(room,seat),hero=window.BS_CAREER_CORE?.avatarArt?.(look.username||(look.bot?'bot':'p')+seat,look.name)||'';
-  let own=null;if(mine){try{const me=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;if(me)own={username:me.username,photo:me.photo};}catch{}}
-  const src=photoSrc(own?.username||look.username,own?.photo||look.photo);
+  let own=null;if(mine){try{const me=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;if(me&&!look.bot&&room?.localMode!=='pass'&&(!look.username||me.username===look.username))own={username:me.username,photo:me.photo};}catch{}}
+  const src=own?photoSrc(own.username,own.photo):photoSrc(look.username,look.photo);
   return {src:src||hero,hero,photo:Boolean(src)};
 }
 export const BOT_LEVEL_NAMES=Object.freeze({easy:'سهل',medium:'متوسط',hard:'صعب'});

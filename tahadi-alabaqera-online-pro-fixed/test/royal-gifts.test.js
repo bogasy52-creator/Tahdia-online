@@ -32,21 +32,21 @@ test('A dropped delivery reply can be recovered without charging or granting twi
 });
 test('Refusing a duplicate gift restores the exact charge once and never equips a gift',async()=>{
  const a=account('sender'),b=account('receiver');
- await a.ctx.storage.put('career',Career.normalize({coins:2000}));
- const reserve=()=>giftStep(a,'reserve',{secret:'local',to:'receiver',born:300,item:'dice-sapphire',price:640,id:crypto.randomUUID()});
+ await a.ctx.storage.put('career',Career.normalize({coins:45000}));
+ const reserve=()=>giftStep(a,'reserve',{secret:'local',to:'receiver',born:300,item:'dice-sapphire',price:22000,id:crypto.randomUUID()});
  for(const decision of ['delivered','already_owned']){
   const gift=(await reserve()).data.gift;
   assert.equal((await giftStep(b,'receive',{gift})).data.decision,decision);
   for(let i=0;i<2;i++)await giftStep(a,'settle',{id:gift.id,ref:gift.ref,decision});
  }
  const p=await b.ctx.storage.get('career');
- assert.equal((await a.ctx.storage.get('career')).coins,1360);
+ assert.equal((await a.ctx.storage.get('career')).coins,23000);
  assert.equal(p.equipped.dice,'dice-ivory');
  assert.equal(p.owned.filter(i=>i==='dice-sapphire').length,1);
 });
 test('New dice and winged jade frame are usable together at a board and do not replace legacy equipment',()=>{
  for(const dice of ['dice-sapphire','dice-malachite','dice-pomegranate']){
-  const p=Career.purchase(Career.purchase(Career.normalize({coins:3000,owned:['dice-gold']}),dice),'frame-wingjade');
+  const p=Career.purchase(Career.purchase(Career.normalize({coins:24000,owned:['dice-gold']}),dice),'frame-wingjade');
   assert(p.owned.includes('dice-gold'));
   const seat=cleanLook(p.equipped);
   assert.equal(seat.frame,'frame-wingjade');assert.equal(seat.dice,dice);

@@ -6,7 +6,7 @@
  <link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" href="/favicon-32.png?v=33.19.0">
  <link rel="preload" href="/assets/fonts/tajawal-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="assets/css/app-shop.css?v=33.40.0-793f62c9ed"></head>
+<link rel="stylesheet" href="assets/css/app-shop.css?v=33.40.0-fa17cc1b3a"></head>
 <body class="shop31">
  <a class="atelier-skip" href="#collection">انتقل إلى المتجر</a>
  <header class="sx-top atelier-header">
@@ -19,6 +19,11 @@
   <nav class="sx-views" aria-label="أقسام المتجر"><button data-view="shop" class="active" aria-pressed="true">المتجر</button><button data-view="inventory" aria-pressed="false">خزانتي</button><button data-view="rewards" aria-pressed="false">المكافآت<span class="sx-ready" data-career-ready></span></button></nav>
  </header>
  <main class="sx-main">
+  <section id="treasury" aria-labelledby="treasuryLabel">
+   <div class="vault-top"><div><small>✦ &nbsp; خزائن العباقرة</small><h2 id="treasuryLabel">النرود الأسطورية</h2></div><span class="vault-gem" aria-hidden="true"><svg viewBox="0 0 64 52" width="50" height="42" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17 17 3H47L60 17 32 49Z M4 17H60 M17 3 22 17 32 49 42 17 47 3 M22 17 32 3 42 17"/></svg></span></div>
+   <div class="vault-tabs" aria-label="المجموعات"><button type="button" data-chamber="dice" aria-pressed="true">النرود</button><button type="button" data-chamber="move">الهدايا</button><button type="button" data-chamber="month">مجموعة الشهر</button></div>
+   <div id="jewelsGrid"></div><div id="treasuryFoot"></div>
+  </section>
   <nav id="shopJump" aria-label="اختصارات المتجر">
    <button type="button" data-jump="collection">القطع</button><button type="button" data-jump="setsSection">الباقات</button><button type="button" data-jump="gemShelf">الجواهر</button><button type="button" data-jump="legendShowcase">الإطارات</button>
    <div id="metalShelf" aria-label="النرد المعدني"><div><b>المجموعة المعدنية</b><small>اضغط على النرد وجرّب رميته</small></div></div>
@@ -26,7 +31,7 @@
    <button type="button" id="navyOpen"><span>الياقوت الكحلي<small>جرّب النرد والطلاء الذهبي</small></span></button>
    <button type="button" data-jump="royalSets">الأطقم الملكية</button><button type="button" id="regaliaOpen"><span>هدايا ودخول ملكي<small>جديد · مجموعة الأميرات</small></span></button>
    <button type="button" id="giftOpen">أرسل هدية</button><button type="button" id="giftLog">سجل الهدايا</button>
-   <button type="button" id="fitOpen">✦ نسّق طقمك · جرّب الإطار والنرد مع بعض</button>
+   <button type="button" id="fitOpen">✦ جرّب إطلالتك كاملة قبل الشراء</button>
   </nav>
   <section class="sx-hero" id="shopHero" aria-labelledby="offerName"></section>
   <div id="shopMessage" class="sx-message" role="status" aria-live="polite"></div>
@@ -55,5 +60,5 @@
   <div class="price-controls"><button id="confirmPrice" class="sx-button primary" type="button"></button><button id="backPrice" class="sx-button ghost" type="button" autofocus>تراجع</button></div>
  </dialog>
  <dialog id="bagDialog" class="sx-dialog sx-bag-dialog" aria-labelledby="bagTitle"><div class="sx-dialog-header"><div><span class="sx-eyebrow">اختياراتك</span><h2 id="bagTitle">السلة</h2></div><button id="bagClose" class="sx-icon" aria-label="إغلاق السلة">×</button></div><div id="bagItems"></div><div class="sx-bag-summary"><span>الإجمالي <b id="bagTotal">0</b> <i class="sx-coin" aria-hidden="true"></i></span><strong id="bagAfter"></strong><small>آخر قطعة من كل نوع تتجهّز بعد الشراء.</small><p id="bagMessage" class="sx-inline-message" role="status" aria-live="polite"></p><button id="bagCheckout" class="sx-button primary">تأكيد الشراء والتجهيز</button></div></dialog>
- <script src="assets/js/compact/audio-manager.js?v=33.40.0"></script><script src="assets/js/compact/platform.js?v=33.40.0"></script><script src="assets/js/compact/social-client.js?v=33.40.0"></script><script src="assets/js/compact/profile-core.js?v=33.40.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.40.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.40.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.40.0"></script><script src="assets/js/pro-dice.js?v=33.40.0"></script><script src="assets/js/pieces-v31.js?v=33.40.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.40.0"></script><script src="assets/js/reactions-v31.js?v=33.40.0-studio1"></script><script src="assets/js/card-courts.js?v=33.40.0"></script><script src="assets/js/baloot-cards.js?v=33.40.0"></script><script src="/assets/js/reaction-performers.js?v=33.40.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.40.0-club1"></script><script src="assets/js/baloot-tables.js?v=33.40.0"></script><script type="module" src="assets/js/shop-v31.js?v=33.40.0-full1-royal"></script><script defer src="assets/js/client-health.js?v=33.40.0"></script>
-<script src="/assets/js/character-player.js?v=33.40.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.40.0-full1"></script><script src="/assets/js/character-commerce.js?v=33.40.0-signatures1"></script><script src="/assets/js/majlis.js?v=33.40.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.40.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.40.0"></script></body></html>
+ <script src="assets/js/compact/audio-manager.js?v=33.40.0-lacquer1"></script><script src="assets/js/compact/platform.js?v=33.40.0"></script><script src="assets/js/compact/social-client.js?v=33.40.0"></script><script src="assets/js/compact/profile-core.js?v=33.40.0-pro1-lacquer1"></script><script src="assets/js/compact/career-client.js?v=33.40.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.40.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.40.0"></script><script src="assets/js/pro-dice.js?v=33.40.0-lacquer1"></script><script src="assets/js/pieces-v31.js?v=33.40.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.40.0"></script><script src="assets/js/reactions-v31.js?v=33.40.0-studio1"></script><script src="assets/js/card-courts.js?v=33.40.0"></script><script src="assets/js/baloot-cards.js?v=33.40.0"></script><script src="/assets/js/reaction-performers.js?v=33.40.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.40.0-club1"></script><script src="assets/js/baloot-tables.js?v=33.40.0"></script><script type="module" src="assets/js/shop-v31.js?v=33.40.0-full1-royal-lacquer1"></script><script defer src="assets/js/client-health.js?v=33.40.0"></script>
+<script src="/assets/js/character-player.js?v=33.40.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.40.0-full1"></script><script src="/assets/js/character-commerce.js?v=33.40.0-signatures1"></script><script src="/assets/js/majlis.js?v=33.40.0-lacquer1"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.40.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.40.0"></script></body></html>

@@ -48,3 +48,27 @@
 @keyframes lfxFlash{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}
 
 @media(prefers-reduced-motion:reduce){.legend-scene{animation:none!important}.legend-scene-sweep,.legend-scene-wave,.legend-gold-rain,.legend-firework{display:none}.legend-scene-name{clip-path:none}.legend-scene-caption,.legend-sovereign-crest{opacity:1}}
+/* Profile images occupy the same space throughout a round, including team results. */
+.bs-photo-line{display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:6px;line-height:1;margin:auto;max-width:100%}
+.bs-photo-token,.bs-photo-line>.bs-photo-token{display:inline-grid;position:relative;isolation:isolate;place-items:center;flex:0 0 auto;box-sizing:border-box;vertical-align:middle;width:clamp(50px,min(16vw,9dvh),76px);aspect-ratio:1;overflow:hidden;border-radius:50%;border:2px solid #ffe19a;background:radial-gradient(circle at 32% 14%,#54597f,#0b112a);box-shadow:0 0 0 2px #916226,0 6px 15px #10051455;font:800 21px/1 Tajawal,sans-serif;color:#fff}
+.bs-photo-token>.bs-account-picture,.legend-scene-avatar>.bs-account-picture{display:block;position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:50%;object-fit:cover!important;max-width:none;transform:none}
+.bs-photo-token>.bs-photo-letter,.legend-scene-avatar>.bs-photo-letter{color:white;line-height:1}
+.bs-photo-token.bs-photo-small,#winnerBoard li .bs-photo-small,#mpRanking li .bs-photo-small{display:inline-grid;box-shadow:none;flex:none;width:24px!important;height:24px!important;min-width:0;border:1px solid var(--pc,#ffde9d);font-size:12px!important;margin:0;vertical-align:middle;color:white}
+#mpRanking li .bs-photo-small{margin-inline-end:5px}
+#mpResultTitle>.bs-photo-line{margin:10px auto}
+#mpResultTitle .bs-photo-token{width:clamp(38px,7dvh,58px)}
+#carromWinnerDisc.bs-has-winners{display:grid;place-items:center}
+#carromWinnerDisc .bs-photo-token{width:100%;max-width:72px}
+#carromWinnerDisc .bs-photo-line{width:90%}
+#winnerOverlay .bs-has-winners,.bs-victory-card .bs-has-winners{width:auto;height:auto;max-height:none;line-height:1;margin:6px auto 10px;font-size:0}
+#winnerOverlay .ludo-crown.bs-has-winners>svg{display:none}
+.bs-has-winners .bs-photo-line:before{content:'♛';position:absolute;color:#ffe299;font:700 19px/1 serif;text-shadow:0 1px 4px #472403;left:50%;top:0;transform:translate(-50%,-78%);z-index:2}
+.bs-has-winners .bs-photo-line{position:relative}
+@media(max-height:540px){.bs-photo-line>.bs-photo-token{width:38px}}
+.gm33-player>.gm33-avatar.bs-photo-token{flex:0 0 auto;height:38px;width:38px;font-size:16px}
+.ct-player .bs-photo-token{width:32px;height:32px}
+.bs-victory-card>.bs-victory-crown.bs-has-winners{width:fit-content;max-width:100%;padding:0;border:0;box-shadow:none;background:none;margin:-70px auto 15px;filter:drop-shadow(0 4px 14px #fdc25344)}
+.bs-victory-crown.bs-has-winners .bs-photo-token{width:clamp(48px,min(19vw,10dvh),80px)}
+.bs-victory-crown.bs-has-winners .bs-photo-line{gap:10px}
+#matchTitle .bs-photo-line,.hero h1 .bs-photo-line{margin:14px auto 8px}
+@media(max-height:540px){.bs-victory-card>.bs-victory-crown.bs-has-winners{margin:-42px auto 8px}.bs-victory-crown.bs-has-winners .bs-photo-token{width:40px}}

@@ -5,12 +5,12 @@
  const doc=document,by=id=>doc.getElementById(id),E=(tag,cls,txt)=>{
   const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;
  };
- const css=E('link');css.rel='stylesheet';css.href='/assets/css/majlis.css?v=33.39.1';doc.head.append(css);
+ const css=E('link');css.rel='stylesheet';css.href='/assets/css/majlis.css?v=33.40.0-gold';doc.head.append(css);
  const catalog=()=>window.BS_CAREER_CORE?.CATALOG||[],item=id=>catalog().find(i=>i.id===id);
  const kinds={'entry-none':'quiet'};
  const kind=id=>kinds[id]||String(id).replace(/^move-tribute-/,'');
  const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- const tones={coffee:[330,415,494],rose:[523,659,784,1047],tissue:[494,370,294],crown:[392,494,587,784],royce:[165,220,330,440],palace:[349,523,698,880],falcon:[587,880,1175,988]};
+ const tones={veloce:[164,220,330,659],oud:[261,329,392,523],blush:[392,523,659,784],emerald:[493,739,987,1174],frost:[587,880,1174,1567],orbit:[220,440,659,988],coffee:[330,415,494],rose:[523,659,784,1047],tissue:[494,370,294],crown:[392,494,587,784],royce:[165,220,330,440],palace:[349,523,698,880],falcon:[587,880,1175,988]};
  const accents={coffee:'#ffcd85',rose:'#ff97ac',tissue:'#b4e3ff',crown:'#ffba69',royce:'#8de6ff',palace:'#5cf5cf',falcon:'#b0dfff',quiet:'#abbdd8'};
  // Each scene uses a still backdrop. The atmospheric layers and geometry
  // are projected in real time, separately from the name and the artwork.
@@ -451,6 +451,11 @@
  };
  function art(id,live=false){
   if(scenes.has(id))return thumb(id);
+  const gift=item(id);
+  if(gift?.jewel>=3){
+   const node=E('span','mj-art mj-jewel'+(live&&!reduced()?' mj-live':''));
+   node.setAttribute('aria-hidden','true');node.dataset.jewel=gift.jewel;node.style.setProperty('--mj',gift.color);return node;
+  }
   const k=kind(id),n=E('span','mj-art'+(live&&!reduced()?' mj-live':''));n.dataset.art=k;
   const prefix='mj'+(++serial)+'_';n.setAttribute('aria-hidden','true');n.style.setProperty('--mj',accents[k]||'#ffdf94');
   if(!bodies[k])return n;
@@ -672,8 +677,8 @@
    for(const b of grid.children)b.setAttribute('aria-pressed',String(b.dataset.pick===it.id));
    submit.textContent='مراجعة الهدية';note.textContent='«'+it.text+'» · تبقى الحركة في خزانة المستلم';
   }
-  for(const slug of ['rose','coffee','tissue','crown','royce','falcon']){
-   const it=item('move-tribute-'+slug);if(!it)continue;
+  for(const slug of ['rose','coffee','tissue','crown','royce','falcon','veloce','oud','blush','emerald','frost','orbit']){
+   const it=item('move-tribute-'+slug);if(!it||!window.BS_CAREER_CORE.forSale(it.id,career.now?.()||Date.now()))continue;
    const b=E('button');b.dataset.pick=it.id;
    b.append(art(it.id),E('b','',it.name),E('small','',price(it)+' عملة'));
    b.onclick=()=>reset(it);grid.append(b);if(!selected)reset(it);
@@ -708,7 +713,7 @@
     note.textContent=delivered?'وصلت «'+selected.name+'» إلى @'+order.to:data.gift.state==='pending'?'قيد التسليم. تابع الحالة من سجل الهدايا.':'ما تم الإهداء، رجعت العملات لرصيدك.';
     if(delivered)show(selected.id,'وصلت الهدية','إلى @'+order.to,dialog);
    }catch(err){
-    note.textContent=({already_owned:'الهدية عند اللاعب من قبل.',unavailable:'الإهداء غير متاح لهذا الحساب.',gift_limit:'انتظر شوي قبل الهدية التالية.',insufficient_coins:'رصيدك ما يكفي.',price_changed:'تغيّر السعر. افتح الهدايا من جديد.'})[err.message]||'تعذّر التحقق. راجع سجل الهدايا أو أعد المحاولة بنفس الطلب.';
+    note.textContent=({season_closed:'انتهى عرض الشهر.',already_owned:'الهدية عند اللاعب من قبل.',unavailable:'الإهداء غير متاح لهذا الحساب.',gift_limit:'انتظر شوي قبل الهدية التالية.',insufficient_coins:'رصيدك ما يكفي.',price_changed:'تغيّر السعر. افتح الهدايا من جديد.'})[err.message]||'تعذّر التحقق. راجع سجل الهدايا أو أعد المحاولة بنفس الطلب.';
    }finally{working(false);}
   };
  }

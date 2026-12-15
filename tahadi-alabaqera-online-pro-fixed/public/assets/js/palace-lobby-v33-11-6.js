@@ -19,7 +19,7 @@
   avatar.src=face;avatar.classList.toggle('is-photo',face!==hero);
   avatar.onerror=()=>{if(hero&&avatar.getAttribute('src')!==hero){avatar.src=hero;avatar.classList.remove('is-photo');return;}avatar.onerror=null;avatar.src='/icon-192.png';};
  }
- try{const cached=JSON.parse(localStorage.getItem(FACE_KEY)||'null'),avatar=document.querySelector('[data-palace-avatar]');if(cached?.src&&avatar){avatar.src=cached.src;avatar.classList.toggle('is-photo',Boolean(cached.photo));dress(holder(avatar),cached.frame);}}catch{}
+ try{const cached=JSON.parse(localStorage.getItem(FACE_KEY)||'null'),avatar=document.querySelector('[data-palace-avatar]');if(cached?.src&&avatar&&cached.username===(window.BS_SOCIAL?.profile?.()?.username||'')){avatar.src=cached.src;avatar.classList.toggle('is-photo',Boolean(cached.photo));dress(holder(avatar),cached.frame);}}catch{}
  function paint(){
   const p=window.BS_CAREER?.get?.(),social=window.BS_SOCIAL?.profile?.();if(!p)return;
   const avatar=document.querySelector('[data-palace-avatar]');
@@ -28,7 +28,7 @@
   const ph=social?.photo,user=social?.username||'',face=(ph&&!ph.hidden?(window.BS_PROFILE_PRO?.photoUrl?.(user,ph)||(ph.kind==='upload'&&user?'/api/social/photo/'+encodeURIComponent(user)+'?v='+Number(ph.v||0):'')):'')||hero;
   show(avatar,face,hero);
   const frame=p.equipped?.frame||'frame-none';dress(holder(avatar),frame);
-  try{if(face)localStorage.setItem(FACE_KEY,JSON.stringify({src:face,photo:face!==hero,frame}));}catch{}
+  try{if(face)localStorage.setItem(FACE_KEY,JSON.stringify({src:face,photo:face!==hero,frame,username:user}));}catch{}
   const name=document.querySelector('.palace-profile [data-career-name]');if(name){name.textContent=social?.displayName||p.name||'لاعب';window.BS_LEGEND_FRAMES?.decorateName(name,frame);}
  }
  for(const event of ['bs-career-change','bs-social-change','bs-social-ready','bs-photo-change','bs-social-session'])window.addEventListener(event,paint);

@@ -4,7 +4,7 @@ export function diceStandings(state){
  rows.sort((a,b)=>b.score-a.score||a.seat-b.seat);
  return rows.map((row,i)=>({...row,rank:rows.findIndex(p=>p.score===row.score)+1,tied:rows.some(p=>p.seat!==row.seat&&p.score===row.score)}));
 }
-export function renderDiceLeaderboard({box,state,me,playerAt,botTag,colors}){
+export function renderDiceLeaderboard({box,state,me,playerAt,botTag,colors,shared=false}){
  if(!box||!state)return;
  const doc=box.ownerDocument, make=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!==undefined)el.textContent=text;return el;};
  const labels=['','الأول','الثاني','الثالث'];
@@ -19,6 +19,6 @@ export function renderDiceLeaderboard({box,state,me,playerAt,botTag,colors}){
   const position=labels[rank]||'المركز '+rank;
   copy.append(name,make('div','mini-note',position+(tied?' · تعادل':'')+(active&&state.turnTotal?' · +'+state.turnTotal+' غير مثبّتة':'')));
   const points=make('span','score',score),bar=make('i','dice-progress-v33');bar.style.setProperty('--p',Math.min(100,Math.round(score/(state.target||50)*100))+'%');bar.style.setProperty('--c',colors[seat%colors.length]);
-  row.append(medal,dot,copy,points,bar);box.append(row);
+  row.append(medal,dot,copy,points,bar);globalThis.BS_PORTRAITS?.rowPhoto(dot,{...playerAt?.(seat),name:p.name,self:!shared&&seat===me});box.append(row);
  }
 }

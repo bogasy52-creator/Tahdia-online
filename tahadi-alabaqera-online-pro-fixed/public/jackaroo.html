@@ -135,6 +135,7 @@ function renderPlayers() {
       const pawn = seatLook(room, i).pawn;
       row.prepend(window.BS_PIECES.icon(document, { kind: "marble", style: window.BS_PIECES.marbleFor(pawn === "pawn-character" ? "pawn-classic" : pawn), color: colors[i], className: "chip-piece" }));
     } else row.insertAdjacentHTML("afterbegin", `<i class="player-dot" style="background:${colors[i]}"></i>`);
+    window.BS_PORTRAITS?.rowPhoto(row.querySelector(".player-dot,.chip-piece"), window.BS_PORTRAITS.fromSeat(room,i));
     box.appendChild(row);
   });
 }
@@ -366,6 +367,7 @@ function render() {
   if (state.winnerTeam !== null && state.winnerTeam !== undefined && !stepping) {
     const members = state.players.map((_, i) => i).filter((i) => i % 2 === state.winnerTeam);
     $("#winnerName").textContent = members.map((i) => state.players[i].name).join(" + ");
+    window.BS_PORTRAITS?.winners(room, members);
     $("#winnerOverlay").classList.add("show");
     $("#again").textContent = room?.publicMatch ? "مباراة جديدة" : room?.me?.role === "host" ? "مباراة جديدة" : "بانتظار المضيف";
     $("#again").disabled = !room?.publicMatch && room?.me?.role !== "host";

@@ -794,6 +794,9 @@ function finish() {
   $('mpResultTitle').textContent = onePhone() ? `🏆 ${game.players[game.winner].name} فاز!` : won ? '🏆 احتكرت السوق!' : `${game.players[game.winner].name} فاز`;
   $('mpResultNote').textContent = game.endedBy === 'rounds' ? 'خلصت الجولات — الترتيب بالثروة (الفلوس + العقارات + البيوت).' : 'آخر واحد بقى بعد ما أفلس الباقين.';
   $('mpRanking').innerHTML = rows.map((r, k) => `<li class="${r.index === game.winner ? 'win' : ''}${r.out ? ' out' : ''}" style="--c:${game.players[r.index].color}"><i>${k + 1}</i><b><span class="tk">${pieceHTML(game.players[r.index])}</span>${esc(r.name)}</b><span>${r.out ? 'أفلس' : fmt(r.worth)}</span><small>${r.lots} عقار</small></li>`).join('');
+  const accountAt=i=>online?window.BS_PORTRAITS?.fromSeat(room,i):{self:i===mine,name:game.players[i].name};
+  $('mpRanking').querySelectorAll('li .tk').forEach((mark,k)=>{if(rows[k])window.BS_PORTRAITS?.rowPhoto(mark,accountAt(rows[k].index));});
+  window.BS_PORTRAITS?.lineup($('mpResultTitle'),[accountAt(game.winner)]);
   $('mpResult').hidden = false; sfx(won || onePhone() ? 'win' : 'finish', 0.7);
   // 33.24.0: my win gets my celebration (a legendary frame plays its crowning). Online, the room already plays the frame scene.
   if (won) { confetti(); const fx = window.BS_CELEBRATE; if (online) fx?.fireworks?.(); else fx?.win?.(); } else if (onePhone()) confetti();

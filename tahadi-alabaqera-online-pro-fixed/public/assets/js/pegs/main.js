@@ -149,6 +149,7 @@ const canPeek = () => canAct() && (ctl.state.players[ctl.state.turn]?.peeks || 0
 function myUser() { const me = window.BS_SOCIAL?.isLoggedIn?.() ? window.BS_SOCIAL.profile?.() : null; return me ? { username: me.username, photo: me.photo || null } : null; }
 function faceOf(seat) {
   const user = ctl.users[seat], P = window.BS_PROFILE_PRO, self = ctl.mode !== 'hotseat' && seat === (ctl.mode === 'online' ? ctl.me : 0);
+  if (!P && user?.username && window.BS_PORTRAITS) return window.BS_PORTRAITS.portrait({...user,self,name:ctl.names[seat]},'bs-avatar bs-photo-token');
   if (P && (user?.username || user?.photo || user?.fallback)) { try { return P.avatar({ username: user.username || '', photo: user.photo || null, name: ctl.names[seat], fallback: user.fallback || '', self }); } catch {} }
   if (user?.fallback) return Object.assign(document.createElement('img'), { src: user.fallback, alt: '', loading: 'lazy' });
   return Object.assign(document.createElement('span'), { className: 'pg-letter', textContent: String(ctl.names[seat] || '؟').trim().slice(0, 1) });
@@ -604,7 +605,7 @@ async function apply(next, { animate, signal } = {}) {
   if(next.resync)animate=false;
   ctl.me = next.me?.index ?? 0;
   ctl.names = Array.from({ length: n }, (_, i) => seat(i)?.name || s.players[i]?.name || 'لاعب');
-  ctl.users = Array.from({ length: n }, (_, i) => { const p = seat(i), fallback = window.BS_CAREER_CORE?.heroFace?.(p?.look?.character) || ''; return p?.username ? { username: p.username, fallback } : fallback ? { fallback } : null; });
+  ctl.users = Array.from({ length: n }, (_, i) => { const p = seat(i), fallback = window.BS_CAREER_CORE?.heroFace?.(p?.look?.character) || ''; return p?.username ? { username: p.username, photo: p.photo, fallback } : fallback ? { fallback } : null; });
   if (fresh) {
     begin('online', s); ctl.match = next.startedAt || 0; ctl.shownSeq = s.seq;
     if (s.seq === 0 && s.winner === null) {

@@ -122,7 +122,7 @@ export function createSocialUserClass(DurableObject) {
     if(url.pathname==='/reactions'&&request.method==='GET'){const p=accountCareer(await this.ctx.storage.get('career')||{},this.profile);return json({owned:p.owned.filter(id=>Career.reactionOf(id))});}
     if (url.pathname === "/public" && request.method === "GET") return this.publicData(url.searchParams.get("card") === "1");
     // 33.9.4: the player's picture: a ready one or an uploaded photo, reports and the owner's review
-    if (url.pathname === "/photo/get" && request.method === "GET") return this.photoGet();
+    if (url.pathname === "/photo/get" && request.method === "GET") return this.photoGet(request);
     if (url.pathname === "/photo/set" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.photoSet(body));
     if (url.pathname === "/photo/report" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.photoReport(body));
     if (url.pathname === "/photo/moderate" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.photoModerate(body));
@@ -474,14 +474,16 @@ export function createSocialUserClass(DurableObject) {
     return json({ ok: true, profile });
   }
 
-  async photoGet() {
+  async photoGet(request) {
     const photo = this.profile?.photo;
-    // 33.22.0: short caches, so a new picture shows for everyone straight away
+    // Verify visibility and version before reusing a cached picture.
     if (!photo || photo.hidden) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
     if (photo.kind === "preset") return new Response(null, { status: 302, headers: { location: PHOTO_PRESETS[photo.id] || "", "cache-control": "public, max-age=30" } });
+    const headers = { "cache-control": "private, no-cache, must-revalidate", etag: '"photo-' + Number(photo.v) + '"' };
+    if (photo.v && request?.headers?.get("if-none-match") === headers.etag) return new Response(null, {status: 304, headers});
     const data = await this.ctx.storage.get("photo-data");
     if (!data?.bytes) return new Response(null, { status: 404 });
-    return new Response(data.bytes, { headers: { "content-type": data.type, "cache-control": "public, max-age=30", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+    return new Response(data.bytes, { headers: { "content-type": data.type, ...headers, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
   }
 
   async photoSet(body) {

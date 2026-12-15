@@ -272,6 +272,7 @@ function renderPlayers() {
     row.style.setProperty("--pc", colors[i]);
     row.style.setProperty("--progress", `${x.position}%`);
     row.innerHTML = `<i class="player-dot" style="background:${colors[i]}"></i><div><b>${escHtml(x.name)}</b><div class="mini-note">${x.position ? `الخانة ${x.position} — ${x.position}%` : "عند البداية"}</div><div class="player-progress"><i style="--pc:${colors[i]};width:${x.position}%"></i></div></div><span class="score">${x.position}</span>`;
+    window.BS_PORTRAITS?.rowPhoto(row.querySelector(".player-dot"), window.BS_PORTRAITS.fromSeat(room,i));
     const tag = botTag(playerAt(i));
     if (tag) row.appendChild(tag);
     if (i === me()) row.setAttribute("aria-label", x.name + " (أنت)");
@@ -421,6 +422,7 @@ function render() {
   }
   if (state.winner !== null && !busy) {
     $("#winnerName").textContent = state.players[state.winner].name + (state.winner === me() ? " (أنت)" : "");
+    window.BS_PORTRAITS?.winners(room, [state.winner]);
     $("#winnerOverlay").classList.add("show");
     $("#again").textContent = room?.publicMatch ? "مباراة جديدة" : room?.me?.role === "host" ? "جولة جديدة" : "بانتظار المضيف";
     $("#again").disabled = !room?.publicMatch && room?.me?.role !== "host";

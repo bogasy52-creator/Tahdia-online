@@ -435,6 +435,14 @@
   window.addEventListener('online',restoreRealtime);
   window.addEventListener('pageshow',restoreRealtime);
   window.addEventListener('storage',event=>{
+    if(event.key===PROFILE_KEY){
+      const other=parseJson(readStorage(PROFILE_KEY));
+      if(other?.username&&other.username===token().split('.')[0]&&other.username===state.profile?.username&&'photo' in other&&JSON.stringify(other.photo)!==JSON.stringify(state.profile.photo)){
+        state.profile={...state.profile,photo:other.photo};state.dashboard=null;
+        window.dispatchEvent(new CustomEvent('bs-photo-change',{detail:other.photo}));
+      }
+      return;
+    }
     if(event.key!==STORAGE_KEY)return;
     setSession(readStorage(STORAGE_KEY),parseJson(readStorage(PROFILE_KEY)));
     if(token())connectRealtime();
@@ -531,7 +539,7 @@
   }
 
   // 33.9.4: pictures and reports
-  async function setPhoto(photo) { const data = await api('/api/social/photo', { method: 'POST', body: JSON.stringify({ photo }) }); state.dashboard = null; try { const p = cachedProfile(); if (p) { p.photo = data.photo || null; writeStorage(PROFILE_KEY, JSON.stringify(p)); } } catch {} window.dispatchEvent(new CustomEvent('bs-photo-change', { detail: data.photo || null })); if (data.paid) window.BS_CAREER?.refresh?.()?.catch?.(() => {}); return data; }
+  async function setPhoto(photo) { const owner=token(); const data = await api('/api/social/photo', { method: 'POST', body: JSON.stringify({ photo }) }); if(!owner||owner!==token()||signedOutElsewhere(owner))throw new Error('تغيّر الحساب.'); state.dashboard = null; try { const p = cachedProfile(); if (p) { p.photo = data.photo || null; writeStorage(PROFILE_KEY, JSON.stringify(p)); } } catch {} window.dispatchEvent(new CustomEvent('bs-photo-change', { detail: data.photo || null })); if (data.paid) window.BS_CAREER?.refresh?.()?.catch?.(() => {}); return data; }
   async function reportPhoto(username) { return api('/api/social/report', { method: 'POST', body: JSON.stringify({ username }) }); }
   async function moderation(username, action) { return username ? api('/api/social/moderation', { method: 'POST', body: JSON.stringify({ username, action }) }) : api('/api/social/moderation'); }
   const apiPublic = {

@@ -12,6 +12,14 @@
   let view = null, loadedAt = 0, offset = 0, busy = false, sheet = null, tick = 0, request = null;
 
   function session() { try { return String(localStorage.getItem('bs_social_session') || ''); } catch { return ''; } }
+  function person(tag,row) {
+    const name=node(tag,null,row.name);
+    if(row.username&&window.BS_PORTRAITS){
+      const pic=window.BS_PORTRAITS.portrait(row,'bs-photo-token bs-photo-small');
+      pic.style.marginInlineEnd='5px';name.prepend(pic);
+    }
+    return name;
+  }
   function player() { const name = session().split('.')[0].toLowerCase(); return /^[a-z0-9_]{3,20}$/.test(name) ? name : ''; }
   function node(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   // Arabic counting: 1 and 2 have their own forms, 3–10 take the plural, 11+ the singular.
@@ -81,7 +89,7 @@
   }
   function rowItem(row) {
     const li = node('li', row.username === player() ? 'is-me' : null);
-    li.append(node('i', null, String(row.rank)), node('span', null, row.name), node('b', null, number.format(row.points)));
+    li.append(node('i', null, String(row.rank)), person('span',row), node('b', null, number.format(row.points)));
     li.setAttribute('aria-label', `المركز ${row.rank}: ${row.name}، ${points(row.points)}`);
     return li;
   }
@@ -138,7 +146,7 @@
       thead.append(tr);
       for (const row of view.players) {
         const r = node('tr', row.username === player() ? 'is-me' : null);
-        r.append(node('td', null, String(row.rank)), node('td', null, row.name), node('td', null, number.format(row.points)), node('td', null, `${row.wins} من ${row.games}`));
+        r.append(node('td', null, String(row.rank)), person('td',row), node('td', null, number.format(row.points)), node('td', null, `${row.wins} من ${row.games}`));
         tbody.append(r);
       }
       table.append(thead, tbody);

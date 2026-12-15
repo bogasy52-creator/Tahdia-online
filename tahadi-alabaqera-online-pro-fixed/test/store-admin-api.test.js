@@ -54,7 +54,7 @@ test('manager can suspend, revoke and restore accounts while owner access stays 
 });
 test('store bundles ignore client prices and support partial ownership on the actual Worker',async()=>{
  const env=environment(),owner=await signup(env,'bosrag'),a=await signup(env);
- await api(env,'/api/social/admin/action',{username:'playera',action:'coins',amount:5000,requestId:'bundle-funds-001'},owner.data.token);
+ await api(env,'/api/social/admin/action',{username:'playera',action:'coins',amount:25000,requestId:'bundle-funds-001'},owner.data.token);
  const bundle=Career.BUNDLES[0],before=(await api(env,'/api/social/career',undefined,a.data.token)).data.career,quote=Career.bundleQuote(before,bundle.id);
  const buy=await api(env,'/api/social/career/bundle',{id:bundle.id,price:0},a.data.token);assert.equal(buy.response.status,200);assert.equal(buy.data.career.coins,before.coins-quote.price);
  const again=await api(env,'/api/social/career/bundle',{id:bundle.id},a.data.token);assert.equal(again.data.career.coins,buy.data.career.coins);

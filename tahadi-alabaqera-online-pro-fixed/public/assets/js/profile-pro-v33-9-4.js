@@ -7,7 +7,7 @@
   const doc = document, fmt = new Intl.NumberFormat('en-US');
   const node = (tag, cls, text) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
   const css = (href) => { if (doc.querySelector('link[href^="' + href.split('?')[0] + '"]')) return; const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = href; doc.head?.appendChild(l); };
-  css('/assets/css/profile-pro-v33-9-4.css?v=33.11.5');
+  css('/assets/css/profile-pro-v33-9-4.css?v=33.40.0-face');
 
   // ------------------------------------------------------------ pictures
   // the same list the server accepts: hero faces (h-) and cartoon girls and friends (g-)
@@ -15,8 +15,9 @@
   const PRESETS = [];
   const presetUrl = () => '';
   function photoUrl(username, photo) {
+    if (photo?.hidden) return '';
     if (photo?.kind === 'preset') return presetUrl(photo.id);
-    if (!username) return '';
+    if (!/^[a-z0-9_]{3,20}$/i.test(username || '')) return '';
     return '/api/social/photo/' + encodeURIComponent(username) + (photo?.kind === 'upload' ? '?v=' + Number(photo.v || 0) : '');
   }
   /** a round picture: the photo, else the given fallback picture, else the first letter */
@@ -25,8 +26,17 @@
   function avatar({ username = '', photo = null, fallback = '', name = '', self = false } = {}, cls = 'bs-avatar') {
     const box = node('span', cls + (self && frameClass() ? ' ' + frameClass() : '')), letter = node('b', '', String(name || username || '؟').trim().slice(0, 1) || '؟');
     box.append(letter);
-    const src = photoUrl(username, photo) || fallback;
-    if (src) { const img = node('img'); img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.onerror = () => { if (fallback && img.src.indexOf(fallback) < 0) img.src = fallback; else img.remove(); }; img.src = src; box.append(img); }
+    if(self){
+      const account=window.BS_SOCIAL?.profile?.();
+      if(account?.username&&(!username||username===account.username)){
+        username=account.username;
+        if('photo' in account)photo=account.photo;
+      }
+      box.dataset.ownPicture=username||'';
+    }
+    const cleared=self&&window.BS_SOCIAL?.profile?.()?.photo===null;
+    const src = cleared?'':photoUrl(username, photo) || fallback;
+    if (src) { const img = node('img'); img.alt = ''; img.decoding = 'async'; img.loading = 'eager'; img.onload = () => { letter.hidden=true; }; img.onerror = () => { if (fallback && img.getAttribute('src') !== fallback) img.src = fallback; else {img.remove();letter.hidden=false;} }; img.src = src; box.append(img); }
     if(self)window.BS_LEGEND_FRAMES?.decorateAvatar(box,window.BS_CAREER?.get?.()?.equipped?.frame);
     return box;
   }
@@ -215,6 +225,11 @@
   function renderBar() {
     if (typeof location === 'undefined' || /^\/admin/.test(location.pathname)) return;
     const me = meNow(), L = levelInfo(me.card);
+    const contact=doc.querySelector('.social-id');
+    if(contact){
+      contact.querySelector('.bs-own-contact')?.remove();
+      if(me.username)contact.prepend(avatar({username:me.username,photo:me.photo,name:me.name,self:true},'bs-avatar bs-own-contact'));
+    }
     for(const b of doc.querySelectorAll('[data-open-profile]')){b.disabled=false;b.setAttribute('aria-label','حسابي · '+me.name);if(!b.dataset.boundProfile){b.dataset.boundProfile='1';b.addEventListener('click',openProfile);}}
     for (const brand of doc.querySelectorAll('.bs-topbar .bs-brand')) {
       brand.classList.add('bs-playerbar'); brand.setAttribute('href', '#profile'); brand.setAttribute('aria-label', 'ملفك: ' + me.name);
@@ -289,7 +304,21 @@
     }
   }
   addEventListener('bs-career-change', () => setTimeout(renderBar, 0));
-  addEventListener('bs-photo-change', () => setTimeout(renderBar, 0));
+  addEventListener('bs-photo-change', () => {
+    const me=window.BS_SOCIAL?.profile?.();
+    for(const old of doc.querySelectorAll('[data-own-picture]')){
+      if(!me||old.dataset.ownPicture!==me.username)continue;
+      const shell=avatar({username:me.username,photo:me.photo,name:me.displayName,self:true});
+      const prior=old.querySelector('img');if(prior)prior.remove();
+      const letter=old.querySelector('b');if(letter)letter.hidden=false;
+      const next=shell.querySelector('img');
+      if(next&&me.photo&&!me.photo.hidden){
+        next.onload=()=>{if(letter)letter.hidden=true;};
+        old.append(next);
+      }
+    }
+    setTimeout(renderBar,0);
+  });
   addEventListener('bs-social-session', () => setTimeout(renderBar, 0));
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', () => setTimeout(renderBar, 120)); else setTimeout(renderBar, 120);
   if (typeof location !== 'undefined' && location.hash === '#profile') setTimeout(openProfile, 600);

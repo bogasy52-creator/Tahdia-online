@@ -11,7 +11,44 @@
   const rotations={1:[0,0],2:[0,-90],3:[90,0],4:[-90,0],5:[0,90],6:[0,180]};
   const running=new WeakMap(), landingTimers=new WeakMap(), accents=new WeakMap();
   // Local light only. Never animate a game board, seat, or the geometry of the die.
+  // Foreground details move independently of the cube. Never change the result, layout, or throw duration.
+  let dragonId=0;
+  const deluxe=['dice-dragon','dice-cosmos','dice-corona'];
+  function insignia(el,id,roll=false){
+    const prev=el.__insignia;
+    if(prev&&prev.dataset.gem!==id){prev.remove();el.__insignia=null;}
+    if(!deluxe.includes(id)||el.dataset.bonus)return;
+    const hero=!!el.closest?.('.sx-art.is-live');
+    if(!roll&&!hero&&!el.__insignia)return;
+    let jewel=el.__insignia;
+    if(!jewel){
+      jewel=document.createElement('span');jewel.dataset.gem=id;jewel.setAttribute('aria-hidden','true');
+      jewel.style.cssText='position:absolute;display:block;inset:'+(hero?'-29%':'-16%')+';pointer-events:none;border-radius:50%;z-index:1;opacity:'+(hero?1:0);
+      if(id==='dice-dragon'){
+        const key='dragonFoil'+(++dragonId);
+        const segments=Array.from({length:38},(_,i)=>{
+          const a=(119+i*7)*Math.PI/180,x=100+83*Math.cos(a),y=100+83*Math.sin(a),size=.44+.58*i/37;
+          return '<path transform="translate('+x+' '+y+') rotate('+(119+i*7)+') scale('+size+')" d="M-7 8Q-1 14 7 8L13 -7 5 -3Q0 2 -7 -3Z" stroke="#70260a" stroke-width=".8"/>';
+        }).join('');
+        jewel.innerHTML='<svg style="width:100%;height:100%;display:block;overflow:visible" viewBox="0 0 200 200"><defs><linearGradient id="'+key+'" x2=".35" y2="1"><stop stop-color="#fff6ba"/><stop offset=".27" stop-color="#ffc348"/><stop offset=".52" stop-color="#a54709"/><stop offset=".8" stop-color="#ffdc65"/><stop offset="1" stop-color="#853107"/></linearGradient></defs><g fill="url(#'+key+')">'+segments+'<g transform="translate(178 127) rotate(103)" stroke="#9b4009" stroke-width="1.15"><path d="M0 -11L-31 -21 -15 -9 -32 -8 -6 4 -15 15 5 9 20 11 29 1 24 -3 15 -3 8 -12 -12 -27Z"/><path d="M4 -2L16 0 22 5 8 2 3 5 -6 -5" fill="#5e1600"/><path d="M5 -2L11 0 7 1Z" fill="#fffcc9"/><path d="M20 6Q25 20 44 13M16 5Q28 22 44 21M-9 -7Q-22 -33 -40 -31" stroke="#ffdb6e" stroke-width="1.6" fill="none"/></g><circle cx="155" cy="166" r="6" stroke="#fff0ac"/></g></svg>';
+      }else if(id==='dice-cosmos'){
+        jewel.style.background='radial-gradient(ellipse,transparent 50%,#75cfff66 51%,transparent 56%),repeating-conic-gradient(transparent 0deg 12deg,#c8faff 12deg 13deg,transparent 14deg 24deg)';
+        jewel.style.maskImage='radial-gradient(closest-side,transparent 69%,#000 79%,transparent 97%)';
+      }else{
+        jewel.style.background='radial-gradient(closest-side,transparent 72%,#ff920069 75%,#fff2bb 78%,#fc8a12 79%,#ffc34555 82%,transparent 98%)';
+      }
+      el.appendChild(jewel);el.__insignia=jewel;
+    }
+    if(reduced()||!jewel.animate)return;
+    if(roll||!jewel.__entered){
+      jewel.__entered=true;jewel.__spin?.cancel?.();
+      const dragon=id==='dice-dragon';
+      const from=dragon?-232:-40,end=dragon?0:135;
+      jewel.__spin=jewel.animate([{opacity:0,transform:'rotate('+from+'deg) scale(.77)'},{opacity:1,offset:.26},{opacity:1,offset:.75},{opacity:hero?1:0,transform:'rotate('+end+'deg) scale(1)'}],{duration:roll?1240:900,easing:'cubic-bezier(.2,.62,.38,1)'});
+    }
+  }
   const finishes={
+    dragon:['#ff792a',17,2],cosmos:['#badaff',19,1],corona:['#ffd767',12,0],
     burgundy:['#ff97b4',11,0],glacier:['#bfefff',10,1],sandstone:['#ffd482',12,2],
     sapphire:['#3adfff',14,1],malachite:['#82ffd5',8,0],pomegranate:['#ffa78a',12,2],
     ivory:['#ffdda0',8,0],midnight:['#88aaff',4,1],copper:['#ffad72',10,2],
@@ -41,6 +78,7 @@
   function release(el){
     if(landingTimers.has(el))clearTimeout(landingTimers.get(el));
     accents.get(el)?.cancel?.();
+    el.__insignia?.__spin?.cancel?.();el.__insignia?.remove?.();el.__insignia=null;
     el.__die3d?.fallback?.();
   }
   const bonusNames=['حماية واحدة','دوران إضافيان','نردان','تقدّم 3','تقدّم 5','تجميد الخصم'];
@@ -89,13 +127,20 @@
         for(const key of Object.keys(window.BS_CAREER_CORE?.COSMETIC_STYLES?.[cube.dataset.finish]||{}))cube.style?.removeProperty?.(key);
         delete cube.dataset.finish;
       }
-      if(['dice-burgundy','dice-glacier','dice-sandstone','dice-sapphire','dice-pomegranate','dice-malachite'].includes(skin)){
+      if([...deluxe,'dice-burgundy','dice-glacier','dice-sandstone','dice-sapphire','dice-pomegranate','dice-malachite'].includes(skin)){
         if(cube.dataset)cube.dataset.finish=skin;
         if(material)for(const [key,v] of Object.entries(material))cube.style?.setProperty?.(key,v);
         for(const face of cube.querySelectorAll?.('.pro-face')||[]){
-          face.style?.setProperty?.('background','linear-gradient(145deg,var(--die-highlight) -85%,var(--die-color) 37%,#050b1c 118%)','important');
+          face.style?.setProperty?.('background','linear-gradient(146deg,#ffffff61 3%,transparent 17%,#fff3 20%,transparent 27%,transparent 78%,#ffffff3b),linear-gradient(145deg,var(--die-highlight) -85%,var(--die-color) 37%,#050b1c 118%)','important');
           face.style?.setProperty?.('box-shadow','inset 0 0 0 1px var(--die-highlight),inset 0 0 0 3px #0006,inset 0 0 0 4px var(--die-highlight)','important');
         }
+      }
+    }
+    if(!el.dataset?.bonus){
+      const skin=el.closest?.('[data-dice-skin]')?.dataset?.diceSkin||document.documentElement?.dataset?.dice;
+      insignia(el,skin);
+      if(!el.__die3d)for(const face of cube?.querySelectorAll?.('.pro-face')||[]){
+        face.style?.setProperty?.('background-image','linear-gradient(148deg,#fff6,transparent 18%,#fff4 22%,transparent 30%,transparent 77%,#ffffff39),radial-gradient(ellipse at 22% 3%,var(--die-highlight),var(--die-color) 44%,var(--die-shade) 115%)','important');
       }
     }
     el.__die3d?.set?.(value);
@@ -120,7 +165,7 @@
       el.setAttribute('aria-label','جاري رمي النرد');el.classList.remove('is-landed','is-six');el.classList.add('is-rolling');
       let anims=[];
       if(audible()){window.BS_AUDIO?.play?.('dice',{skin,preview,signal});window.BS_AUDIO?.vibrate?.([10,30,10]);}
-      if(!signal?.aborted)glint(el,skin,false,false);
+      if(!signal?.aborted){insignia(el,skin,true);glint(el,skin,false,false);}
       try{
         if(el.__die3d){
           const duration=reduce?0:ROLL_MS;

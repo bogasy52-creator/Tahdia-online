@@ -3,6 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const points=new Intl.NumberFormat('en-US');
+  let photoView=0;
   const NUMERALS=['','1','2','3'];
   const COPY={
     week:{tab:'tabWeek',ends:'يتجدد الترتيب بعد',previous:'أبطال الأسبوع الماضي',empty:'لا توجد نتائج موثّقة هذا الأسبوع حتى الآن. أول فوز أونلاين يضعك في المركز الأول.',none:'لم تلعب مباراة موثّقة هذا الأسبوع.'},
@@ -29,7 +30,13 @@
   function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function initial(name){return Array.from(String(name||'').trim())[0]||'؟';}
   function crown(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 28 20');svg.setAttribute('class','lb-crown');svg.setAttribute('aria-hidden','true');svg.innerHTML='<path fill="currentColor" d="M2 6l6 5 6-10 6 10 6-5-3 14H5z"/>';return svg;}
-  function avatar(row){const a=node('span','lb-avatar',initial(row?.name));a.setAttribute('aria-hidden','true');if(row?.owner)a.append(crown());return a;}
+  function avatar(row){const a=node('span','lb-avatar',initial(row?.name));a.setAttribute('aria-hidden','true');if(/^[a-z0-9_]{3,20}$/i.test(row?.username||'')&&!row?.photo?.hidden){
+      const img=node('img','lb-picture');img.alt='';img.loading='lazy';img.decoding='async';
+      img.onerror=()=>img.remove();
+      img.src='/api/social/photo/'+encodeURIComponent(row.username)+(row.photo?.kind==='upload'?'?v='+(Number(row.photo.v)||0):'?list='+photoView);
+      a.append(img);
+    }
+    if(row?.owner)a.append(crown());return a;}
   function pointsLabel(value){const p=node('span','lb-points',points.format(value));p.append(node('small',null,period==='skill'?' تقييم':' نقطة'));return p;}
 
   function step(rank,row,me){
@@ -85,6 +92,7 @@
     if(left<=0){clearInterval(clock);clock=null;load();}
   }
   function render(data){
+    photoView=Date.now();
     const me=player(),podium=$('lbPodium'),list=$('lbList'),rows=data.players||[];view=data;offset=(data.serverNow||Date.now())-Date.now();
     podium.replaceChildren();podium.append(...[1,2,3].map(rank=>step(rank,rows[rank-1],me)));
     list.replaceChildren();list.append(...rows.slice(3).map(row=>line(row,me)));

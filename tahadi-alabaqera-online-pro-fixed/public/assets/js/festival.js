@@ -224,6 +224,14 @@ function render(v){
    }
    window.scrollTo(0,scroll);
   }
+  const portraits=window.BS_PORTRAITS;
+  if(portraits&&v.seats){
+   root.querySelectorAll('.scoreboard .person b').forEach((name,i)=>{
+    const who=v.seats[i];
+    if(who?.username)name.prepend(portraits.portrait({...who,self:i===v.me},'bs-photo-token bs-photo-small'));
+   });
+   if(v.stage==='end'&&v.winners?.length)portraits.lineup(root.querySelector('.hero h1'),v.winners.map(i=>v.seats[i]));
+  }
   last=hash;
   if(v.stage==='draw')enablePad();
  }

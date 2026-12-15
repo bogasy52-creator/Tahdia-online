@@ -118,3 +118,7 @@
 @keyframes signatureOrbit{to{transform:rotate(360deg)}}
 @keyframes signatureReveal{from{filter:brightness(1.6);transform:scale(.92)}to{filter:brightness(1);transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){[class*="bs-frame-"]::before,[class*="bs-frame-"]{animation:none!important}}
+.bs-avatar>img,.bs-pcard-face.has-photo .bs-pcard-photo>img,.social-avatar>img{object-fit:cover!important;border-radius:50%;width:100%;height:100%;inset:0}
+.bs-avatar>b[hidden]{display:none!important}
+
+.social-id>.bs-avatar.bs-own-contact{display:inline-grid;place-items:center;vertical-align:middle;width:50px;height:50px;margin:0 auto 8px;overflow:visible}.social-id>.bs-own-contact>img{border-radius:50%;object-fit:cover;width:100%;height:100%}

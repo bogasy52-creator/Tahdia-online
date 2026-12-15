@@ -15,6 +15,9 @@
   /* Skins: colours come from the shop item; finish decides metal, glass,
      gloss and the pip shape. */
   const SKINS={
+    'dice-dragon':{body:'#920b21',pip:'#ffce7a',edge:'#ffc34d',edgeTint:1,round:.144,pipRound:1,pipSize:.091,metal:.48,rough:.13,coat:1.22,glass:.08,pattern:26},
+    'dice-cosmos':{body:'#28116d',pip:'#ffcf6f',edge:'#bbecff',edgeTint:1,round:.112,pipRound:1,pipSize:.093,metal:.26,rough:.08,coat:1.32,glass:.72,pattern:27},
+    'dice-corona':{body:'#050814',pip:'#ffcf62',edge:'#ffc55f',edgeTint:1,round:.148,pipRound:1,pipSize:.091,metal:.71,rough:.10,coat:1.08,glass:0,pattern:28},
     'dice-burgundy':{body:'#600d2a',pip:'#ffe2cd',edge:'#ffab91',edgeTint:.85,round:.161,pipRound:1,pipSize:.092,metal:.72,rough:.34,coat:.23,glass:0,pattern:23},
     'dice-glacier':{body:'#8caec4',pip:'#02182a',edge:'#e1faff',edgeTint:.82,round:.12,pipRound:.75,pipSize:.093,metal:.68,rough:.26,coat:.32,glass:0,pattern:24},
     'dice-sandstone':{body:'#b07b47',pip:'#2a0e08',edge:'#ffe2ad',edgeTint:.9,round:.18,pipRound:1,pipSize:.09,metal:.77,rough:.21,coat:.38,glass:0,pattern:25},
@@ -175,7 +178,7 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
     detail=fillet*.46*uEdgeTint;
   }
   // Anodised satin, fine horizontal machining and a polished chamfer.
-  if(uPattern>=23.){
+  if(uPattern>=23.&&uPattern<26.){
     float brush=.5+.5*sin(q.y*310.+sin(q.x*32.)*.18+noise(o*30.)*4.);
     float band=dot(q,vec2(.85,.42))+dot(vv*uRot,vec3(.68,.33,.35));
     float sheen=pow(max(0.,1.-abs(band-.42)),5.);
@@ -228,7 +231,7 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
     }
   }
   if(!inPip&&detail>.05)c=mix(c,uEdge*(.35+1.15*abs(cos(14.*q.y+q.x*9.+spark*3.))),detail*.72);
-  if(uPattern>=23.){
+  if(uPattern>=23.&&uPattern<26.){
     float band=dot(q,vec2(.85,.42))+dot(vv*uRot,vec3(.68,.33,.35));
     float hair=.5+.5*sin(q.y*300.+noise(o*18.)*4.);
     float satin=pow(max(0.,1.-abs(band-.42)),4.);
@@ -244,6 +247,67 @@ vec3 shade(vec3 p,vec3 n,vec3 vv){
     if(inPip)c=mix(c,uPip*(.56+glint*.86),.76);
   }
   if(!inPip && uPattern>=20.&&uPattern<23.)c+=vec3(.2,.52,1.)*.14*pow(1.-nv,3.);
+  // Polished enamel. Project strip lights into the rotating face, not screen space.
+  vec3 eye=vv*uRot;
+  vec2 uv=q+vec2(eye.y-eye.z,eye.x)*.16;
+  float sweep=uv.x+.49*uv.y+.33*eye.z+.085*sin(uv.y*5.+eye.x);
+  float specA=1.-smoothstep(.009,.048,abs(sweep+.305));
+  float specB=1.-smoothstep(.032,.205,abs(sweep+.18));
+  float soft=1.-smoothstep(.0,.24,abs(uv.x-uv.y*.36-.34));
+  float coatRim=pow(1.-clamp(nv,0.,1.),3.);
+  if(uPattern>25.5){
+    float len=length(uv);
+    float polar=atan(uv.y+.00001,uv.x);
+    vec3 gold=vec3(1.,.43,.055);
+    float vein=sin(12.*len+3.*polar);
+    float light=.42+.47*max(n.y,.0)+.09*dot(n,vv);
+    float enamel=pow(.5+.5*cos(5.*spark+q.x*6.+facets*2.),3.);
+    if(uPattern==26.){
+      vec2 scaleQ=vec2(uv.x*8.,uv.y*10.);
+      scaleQ.x+=mod(floor(scaleQ.y),2.)*.5;
+      float scales=1.-smoothstep(.014,.13,abs(length((fract(scaleQ)-vec2(.5,.0))*vec2(1.5,1.))-.88));
+      c=vec3(.29,.0006,.009)*(.16+light*noise(o*10.))+
+       vec3(.46,.008,.003)*(pow(.5+.5*vein,4.)*.37+enamel*.4+edge*.43)+vec3(.22,.04,.006)*scales*.35;
+    }else if(uPattern==27.){
+      float cloud=noise(vec3(uv*13.,eye.y));
+      float band=pow(.5+.5*sin(3.*polar+23.*len+cloud*2.),3.);
+      float dust=hash(vec3(floor(uv*55.),face));
+      float star=smoothstep(.988,1.,dust)*pow(.5+.5*cos(55.*uv.x+eye.x),2.);
+      vec3 nebula=mix(vec3(.075,.019,.46),vec3(.60,.05,.85),cloud);
+      c=vec3(.012,.011,.095)+nebula*(band*.55+cloud*.19+cut*.15)+
+        vec3(.13,.44,.88)*(edge*.8+enamel*.42)+vec3(.65,.9,1.)*(star*2.2+pow(max(1.-len*4.,0.),4.));
+    }else{
+      float halo=1.-smoothstep(.003,.018,abs(length(q)-.303));
+      float flare=pow(max(.0,1.-abs(length(q)-.302)*6.),5.);
+      c=vec3(.004,.006,.014)*(.45+.6*light)+vec3(.055,.069,.091)*(enamel*.41+edge*.45)+
+        gold*(.105*halo+.035*flare)*(.92+.72*cos(polar+eye.y));
+    }
+    float arc=abs(length(max(aq-.245,vec2(0.)))-.143);
+    float etch=(1.-smoothstep(.002,.007,arc))*smoothstep(.28,.345,min(aq.x,aq.y));
+    float trim=max(max(detail,etch),max(.74*rim,bevel*.97));
+    float gleam=.22+.95*pow(.5+.5*cos(q.y*17.+q.x*8.+eye.x*5.),2.);
+    vec3 metalHue=uPattern==27.?vec3(.57,.79,1.):gold;
+    c=mix(c,metalHue*gleam+.73*pow(gleam,5.),trim);
+    if(inPip)c=mix(vec3(.18,.035,.001),gold,.15+glint*.88+.15*fleck)+vec3(1.,.82,.52)*pow(glint,5.)*.91;
+  }
+  if(!inPip){
+    float varnish=.045+.065*coatRim+specA*.22+specB*.028+soft*.021;
+    float clarity=1.-smoothstep(.09,.44,max(c.r,max(c.g,c.b)));
+    float edgeLine=1.-smoothstep(.002,.011,abs(border-.401));
+    c*=1.12+.16*clarity;
+    if(uPattern>=20.&&detail<.15&&rim<.1){
+      float prism=.48+.48*clamp(n.y,0.,1.);
+      c*=vec3(prism,prism,.83+.17*prism);
+      if(uPattern==26.)c*=vec3(.77,.31,.44);
+      if(uPattern==28.)c*=vec3(.52,.46,.5);
+    }
+    float stripe=1.-smoothstep(.001,.008,abs(sweep+.355));
+    c+=vec3(1.,.92,.88)*stripe*.24*smoothstep(.0,.35,abs(q.y));
+    if(uPattern==27.)c+=vec3(.63,.75,1.)*2.5*smoothstep(.982,.997,hash(vec3(floor(uv*46.),face)))*(1.-smoothstep(.10,.46,length(fract(uv*46.)-.5)));
+    c+=vec3(.84,.92,1.)*(varnish-.045)*(.39+.32*clarity);
+    c+=uEdge*.25*edgeLine+vec3(.53,.75,1.)*coatRim*.19;
+    c+=vec3(1.,.93,.78)*pow(max(dot(n,normalize(vec3(.5,.8,.2))),0.),100.)*.75;
+  }
   return c*ao;}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -352,14 +416,22 @@ void main(){
     const view={el,canvas:cv,ctx,skin:skinFor(el),shadow,dist:4.0,state:{q:faceUp(Number(el.dataset.value)||1,.69),h:0,x:0,z:0},value:Number(el.dataset.value)||1,yaw:.69,raf:0,disposed:false};
     el.appendChild(cv);el.classList.add('die3d');
     const size=()=>{const r=el.getBoundingClientRect(),dpr=Math.min(Math.max(root.devicePixelRatio||1,1.55),2.25),css=Math.max(24,r.width||64)*1.6;const px=Math.round(css*dpr);if(cv.width!==px){cv.width=cv.height=px;}};
-    view.render=()=>{if(view.disposed)return;size();draw(view,view.state);};
+    view.render=()=>{
+      if(view.disposed)return;
+      if(!view.raf||!view.pixels)size();
+      const last=view.last;
+      if(!view.raf&&last&&last.value===view.value&&last.id===view.skin.id&&last.pixels===cv.width&&last.yaw===view.yaw)return;
+      view.pixels=cv.width;
+      view.last=view.raf?null:{id:view.skin.id,value:view.value,pixels:cv.width,yaw:view.yaw};
+      draw(view,view.state);
+    };
     view.set=value=>{if(!NORMAL[value])return;view.value=value;view.skin=skinFor(el);view.state={q:faceUp(value,view.yaw),h:0,x:0,z:0};view.render();};
     view.roll=(value,duration=760)=>new Promise(resolve=>{
       if(!NORMAL[value]){resolve();return;}
       if(view.disposed){resolve();return;}
       view.finish?.();
       const finish=()=>{cancelAnimationFrame(view.raf);view.raf=0;view.finish=null;resolve();};
-      view.finish=finish;view.skin=skinFor(el);
+      view.finish=finish;view.last=null;view.skin=skinFor(el);
       if(reduced()||duration<=0){view.set(value);finish();return;}
       const start=view.state.q,yaw=(Math.random()-.5)*.44+.67,target=faceUp(value,yaw);view.yaw=yaw;
       const ang=Math.random()*Math.PI*2,axis=[Math.cos(ang),Math.random()*.35-.17,Math.sin(ang)],turns=Math.PI*2*(1.03+Math.random()*.34);
@@ -375,7 +447,7 @@ void main(){
         const path=qmul(qslerp(start,target,blend),quat(axis,spin+(Math.PI*2-turns)*blend+wobble));
         view.state={q:path,h:hop(t),x:dx*4*t*k,z:dz*4*t*k};
         view.render();
-        if(t<1)view.raf=requestAnimationFrame(frame);else{view.state={q:target,h:0,x:0,z:0};view.render();finish();}
+        if(t<1)view.raf=requestAnimationFrame(frame);else{view.state={q:target,h:0,x:0,z:0};view.value=value;finish();view.render();}
       };
       view.raf=requestAnimationFrame(frame);
     });

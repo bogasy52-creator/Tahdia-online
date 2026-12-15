@@ -21,12 +21,72 @@
   const art=node('span','legend-ornament');art.setAttribute('aria-hidden','true');art.innerHTML=root.BS_LEGEND_ART?.markup(id,'legend-'+(++serial)+'-')||'';el.append(art);
  }
  function decorateName(el,id){if(!el)return;const item=spec(id);el.classList.toggle('legend-name',Boolean(item));if(item){theme(el,item);el.dataset.legendFrame=id;}else{delete el.dataset.legendFrame;}}
+ // Resolve seats by authenticated account and seat index, never by the displayed name.
+ function identity(player={}){
+  const me=root.BS_SOCIAL?.profile?.();
+  const same=!!(me?.username&&!player.bot&&(player.username?player.username===me.username:player.self));
+  const username=player.bot?'':same?me.username:player.username||'';
+  const photo=same&&Object.prototype.hasOwnProperty.call(me,'photo')?me.photo:player.photo;
+  let src='';
+  if(/^[a-z0-9_]{3,20}$/i.test(username)&&!(same&&photo===null)&&!photo?.hidden&&photo?.kind!=='preset'){
+   if(same&&me.photo?.kind==='upload')src=root.BS_PROFILE_PRO?.photoUrl?.(me.username,me.photo)||'';
+   if(!src)src='/api/social/photo/'+encodeURIComponent(username)+(photo?.kind==='upload'?'?v='+(Number(photo.v)||0):'');
+  }
+  return {username,src,name:player.name||player.displayName||(same&&me.displayName)||'لاعب',frame:player.look?.frame||player.frame||(same?mine().frame:'')};
+ }
+ function fromSeat(room,seat){
+  const peers=room?.players||[];
+  const p=peers.find(x=>x?.index===seat)||(peers[seat]?.index==null?peers[seat]:null)||{};
+  return {...p,name:p.name||room?.state?.players?.[seat]?.name,self:!p.bot&&room?.localMode!=='pass'&&room?.me?.index===seat};
+ }
+ function portrait(player,cls='bs-photo-token',result=false){
+  const info=identity(player),face=node('span',cls),initial=node('span','bs-photo-letter',Array.from(String(info.name).trim())[0]||'؟');
+  face.append(initial);
+  if(info.src){
+   face.dataset.photoUser=info.username;
+   const img=node('img','bs-account-picture');img.alt='';img.decoding='async';
+   img.onload=()=>{initial.hidden=true;};
+   img.onerror=()=>{img.remove();initial.hidden=false;};
+   // A document may reuse a decoded seat photo even with no-store. Recheck once on each new podium.
+   img.src=info.src+(result?(info.src.includes('?')?'&':'?')+'result='+Date.now():'');face.append(img);
+  }
+  return face;
+ }
  function makePortrait(id,player={}){
-  const face=node('span','bs-avatar legend-scene-avatar'),me=root.BS_SOCIAL?.profile?.(),isMe=!player.name||player.name==='أنت'||player.name===me?.displayName||player.name===mine().name,own=isMe&&me?.photo&&!me.photo.hidden?root.BS_PROFILE_PRO?.photoUrl?.(me.username,me.photo)||'':'',src=player.photo||own||root.BS_CAREER_CORE?.avatarArt?.(isMe&&me?.username||player.name||'me',player.name||me?.displayName||'');
-  if(src){const image=node('img');image.src=src;image.alt='';face.append(image);}else face.append(node('b',null,String(player.name||'أنت').slice(0,1)));
+  const face=portrait(player,'bs-avatar legend-scene-avatar',true);
   decorateAvatar(face,id);return face;
  }
- function play(id,pose,{name='أنت',character='fox',container=null,preview=false}={}){
+ function rowPhoto(target,player){
+  if(!target||!identity(player).src)return;
+  const pic=portrait(player,'bs-photo-token bs-photo-small');
+  target.replaceWith?.(pic);
+ }
+ function lineup(host,players){
+  if(!host)return;
+  const list=players.filter(Boolean);
+  const key=JSON.stringify(list.map(p=>identity(p)));
+  if(host.__pictureKey===key&&host.querySelector('.bs-photo-line'))return;
+  host.__pictureKey=key;host.querySelector('.bs-photo-line')?.remove();
+  if(!list.some(p=>identity(p).src)){host.classList.remove('bs-has-winners');return;}
+  const group=node('span','bs-photo-line');
+  for(const p of list)group.append(portrait(p,'bs-photo-token',true));
+  host.classList.add('bs-has-winners');host.append(group);
+ }
+ function winners(room,seats){
+  const overlay=doc.getElementById('winnerOverlay');if(!overlay)return;
+  const players=seats.filter(i=>Number.isInteger(i)&&i>=0).map(i=>fromSeat(room,i));
+  overlay.__resultPlayers=players;
+  const art=overlay.querySelector('.winner-icon,.ludo-crown');
+  if(!art)return;
+  if(!art.dataset.originalMark)art.dataset.originalMark=art.firstElementChild?'svg':art.textContent;
+  if(art.dataset.originalMark!=='svg'&&!art.querySelector('.bs-photo-line'))art.textContent='';
+  const round=String(room?.code||'')+':'+String(room?.startedAt||'');
+  if(art.__photoRound!==round){art.__pictureKey=null;art.__photoRound=round;}
+  lineup(art,players);
+  if(!art.classList.contains('bs-has-winners')&&art.dataset.originalMark!=='svg')art.textContent=art.dataset.originalMark;
+ }
+ root.BS_PORTRAITS=Object.freeze({identity,fromSeat,portrait,rowPhoto,lineup,winners});
+ function play(id,pose,{name='أنت',character='fox',container=null,preview=false,username='',photo=null,self=preview,bot=false}={}){
   const item=spec(id);if(!item||!['entry','win'].includes(pose)||(!preview&&(!enabled()||doc.visibilityState==='hidden')))return{destroy(){},finished:Promise.resolve()};
   const host=container||doc.fullscreenElement||doc.body;if(!host)return{destroy(){},finished:Promise.resolve()};
   const scene=node('div','legend-scene'+(preview?' is-preview':''));scene.dataset.pose=pose;scene.dataset.legendFrame=id;scene.setAttribute('aria-hidden','true');theme(scene,item);
@@ -36,7 +96,7 @@
   const owner=item.design==='sovereign';if(owner)scene.classList.add('is-sovereign');
   scene.append(node('i','legend-scene-veil'),node('i','legend-scene-sweep'));stage.append(node('i','legend-scene-wave'),node('i','legend-scene-wave is-late'));
   if(owner){const crest=node('span','legend-sovereign-crest');crest.append(node('i',null,'👑'),node('b',null,'المدير'));stage.append(crest);}
-  stage.append(halo,rays,makePortrait(id,{name,character}));
+  stage.append(halo,rays,makePortrait(id,{name,character,username,photo,self,bot}));
   const title=node('strong','legend-scene-name',name);decorateName(title,id);stage.append(title,node('span','legend-scene-caption',pose==='win'?item.name+' · '+item.features.find(x=>x.startsWith('فوز:'))?.slice(4):item.name+' · '+item.features.find(x=>x.startsWith('دخول:'))?.slice(6)));
   if(!reduced())for(let i=0;i<(pose==='win'?18:10);i++){const p=node('i','legend-particle'),a=i*Math.PI*2/(pose==='win'?18:10);p.style.setProperty('--dx',Math.round(Math.cos(a)*(pose==='win'?210:150))+'px');p.style.setProperty('--dy',Math.round(item.entryEffect==='bloom'&&pose==='win'?Math.abs(Math.sin(a))*170+60:item.entryEffect==='wave'?-Math.abs(Math.sin(a))*160:Math.sin(a)*(pose==='win'?150:100))+'px');p.style.setProperty('--delay',i%5*.035+'s');rays.append(p);}
   if(owner&&!reduced()){const rain=node('div','legend-gold-rain');for(let i=0;i<26;i++){const g=node('i');g.style.setProperty('--x',(i*37%100)+'%');g.style.setProperty('--d',(i%7)*.12+'s');g.style.setProperty('--s',(.7+(i%5)*.18).toFixed(2));rain.append(g);}scene.append(rain);}
@@ -54,7 +114,7 @@
   if(!next){cancel();currentMatch='';return;}if(!next.state||!Array.isArray(next.players)||!enabled())return;
   const match=String(next.code)+':'+String(next.startedAt||0),players=next.players,me=next.me?.index??-1;
   if(currentMatch&&currentMatch!==match)cancel();currentMatch=match;
-  const add=(p,pose)=>{const id=p.look?.frame,key=match+':'+pose+':'+(p.id||p.index);if(!spec(id)||seen.has(key))return;remember(key);queue.push({id,pose,player:{name:p.name||'لاعب',character:p.look?.character||p.character||'fox'}});};
+  const add=(p,pose)=>{const id=p.look?.frame,key=match+':'+pose+':'+(p.id||p.index);if(!spec(id)||seen.has(key))return;remember(key);queue.push({id,pose,player:{username:p.username||'',photo:p.photo,bot:!!p.bot,self:p.index===me&&next.localMode!=='pass',name:p.name||'لاعب',character:p.look?.character||p.character||'fox'}});};
   if(next.status==='playing'){
    [...players].sort((a,b)=>(b.index===me)-(a.index===me)).forEach(p=>add(p,'entry'));drain();
   }else if(next.status==='finished'){
@@ -65,14 +125,14 @@
  function roster(container,room){if(!container||!room?.players)return;for(const p of room.players){const parent=container.querySelector('[data-player-tag="'+p.index+'"]');if(!parent||parent.tagName?.toLowerCase()==='g')continue;decorateAvatar(parent.querySelector('.room-avatar,.lp-face,.bs-avatar'),p.look?.frame);decorateName(parent.querySelector('b'),p.look?.frame);}}
  const refresh=()=>{for(const el of doc.querySelectorAll('.bs-frame')){const cls=el.className?.split?.(/\s+/).find(c=>c.startsWith('bs-frame-'));if(cls)decorateAvatar(el,'frame-'+cls.slice(9));}};
  if(!doc.getElementById('legendFramesStyle')){const css=node('link');css.id='legendFramesStyle';css.rel='stylesheet';css.href='/assets/css/legend-frames-v33-11-5.css?v=33.11.5';(doc.head||doc.documentElement)?.append(css);}
- if(!doc.getElementById('framesV3324Style')){const css=node('link');css.id='framesV3324Style';css.rel='stylesheet';css.href='/assets/css/frames-fx-v33-24.css?v=33.29.0';(doc.head||doc.documentElement)?.append(css);}
+ if(!doc.getElementById('framesV3324Style')){const css=node('link');css.id='framesV3324Style';css.rel='stylesheet';css.href='/assets/css/frames-fx-v33-24.css?v=33.40.0-face';(doc.head||doc.documentElement)?.append(css);}
  // 33.24.0: one celebration for every win. A legendary frame plays its own crowning; everyone gets the fireworks.
  function mine(){const p=root.BS_CAREER?.get?.();return {frame:p?.equipped?.frame||'',name:p?.name||'أنت',character:p?.equipped?.character||'character-fox'};}
  function fireworks(host=doc.body,{count=3}={}){if(!host||reduced()||doc.visibilityState==='hidden')return;const sky=node('div','legend-scene legend-celebration');sky.setAttribute('aria-hidden','true');for(let b=0;b<count;b++){const burst=node('div','legend-firework');burst.style.setProperty('--fx',[24,76,50,36,64][b%5]+'%');burst.style.setProperty('--fy',[28,24,16,46,40][b%5]+'%');burst.style.setProperty('--fd',b*.3+'s');burst.style.setProperty('--fc',['#ffd86b','#ff5f8a','#7cf0c0','#9db8ff','#ffb35c'][b%5]);for(let i=0;i<14;i++){const p=node('i');p.style.setProperty('--a',i*360/14+'deg');burst.append(p);}sky.append(burst);}host.append(sky);root.setTimeout(()=>sky.remove(),2400+count*300);}
  const celebrate=Object.freeze({
   fireworks,
-  win({name,frame,character}={}){const me=mine(),id=frame??me.frame;if(spec(id)){const job=play(id,'win',{name:name||me.name,character:String(character||me.character).replace(/^character-/,'')});return job;}fireworks(doc.body,{count:3});return null;},
-  entry({name,frame,character}={}){const me=mine(),id=frame??me.frame;if(!spec(id))return null;return play(id,'entry',{name:name||me.name,character:String(character||me.character).replace(/^character-/,'')});}
+  win({name,frame,character,username,photo,self=!username}={}){const me=mine(),id=frame??me.frame;if(spec(id)){const job=play(id,'win',{username,photo,self,name:name||me.name,character:String(character||me.character).replace(/^character-/,'')});return job;}fireworks(doc.body,{count:3});return null;},
+  entry({name,frame,character,username,photo,self=!username}={}){const me=mine(),id=frame??me.frame;if(!spec(id))return null;return play(id,'entry',{username,photo,self,name:name||me.name,character:String(character||me.character).replace(/^character-/,'')});}
  });
  root.BS_CELEBRATE=celebrate;
  // The owner arrives like an owner: once per visit, the home page opens with «موكب المدير».

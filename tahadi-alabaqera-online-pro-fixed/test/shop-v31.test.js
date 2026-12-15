@@ -23,7 +23,8 @@ test('character preview keeps one original image and attaches effect controls to
 test('reactions are sold in their own shelves and stay owned without taking a slot',async()=>{
  const h=await shop();
  for(const type of ['emote','phrase','move'])assert.ok(h.doc.querySelector('[data-section="'+type+'"]'),type);
- const card=h.doc.querySelector('[data-item="emote-crown"]');assert.ok(card.classList.contains('tier-legendary'));
+ const card=h.doc.querySelector('[data-item="emote-crown"]');assert.ok(card.classList.contains('tier-epic'));
+ assert.ok(h.doc.querySelector('[data-item="dice-dragon"]').classList.contains('tier-legendary'));
  const before=structuredClone(h.get().equipped);await card.querySelector('[data-control="buy"]').onclick();
  assert.equal(h.calls(),0);assert.ok(h.$('priceDialog').open);
  h.$('cancelPrice').onclick();assert.equal(h.get().coins,3000);

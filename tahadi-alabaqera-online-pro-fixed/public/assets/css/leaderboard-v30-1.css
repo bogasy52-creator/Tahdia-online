@@ -110,3 +110,5 @@
   .lb-tabs button{min-width:96px}
 }
 @media (prefers-reduced-motion:reduce){.lb-step{animation:none}.lb-panel[aria-busy="true"] .lb-podium:empty{animation:none}}
+.lb-avatar>.lb-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.lb-avatar>svg{z-index:1}

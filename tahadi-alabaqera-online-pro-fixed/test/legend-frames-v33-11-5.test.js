@@ -5,7 +5,7 @@ async function ui(page='shop.html',extra={}){const h=await createDOM(page,extra)
 function state(){return{code:'450001',startedAt:123456,status:'playing',me:{id:'a',index:0},players:[{id:'a',index:0,name:'أبو سراج',look:{frame:'frame-eclipse',character:'fox'}},{id:'b',index:1,name:'لاعب',look:{frame:'frame-forge',character:'robot'}}],state:{winner:null,players:[{},{}]}};}
 test('each frame has an independent price and purchase/equip never changes dice',()=>{
  const prices=new Set();for(const id of ids){const item=Career.CATALOG.find(i=>i.id==='frame-'+id);assert.equal(item.collection,'legend-frames-33-11-5');prices.add(item.price);assert.equal(item.features.length,6);
-  const old=Career.normalize({coins:20000,equipped:{dice:'dice-ivory'}}),p=Career.purchase(old,item.id);assert.equal(p.equipped.dice,old.equipped.dice);assert.equal(p.equipped.frame,item.id);assert.ok(!p.owned.includes('dice-'+id));
+  const old=Career.normalize({coins:item.price,equipped:{dice:'dice-ivory'}}),p=Career.purchase(old,item.id);assert.equal(p.equipped.dice,old.equipped.dice);assert.equal(p.equipped.frame,item.id);assert.ok(!p.owned.includes('dice-'+id));
   assert.throws(()=>Career.equip(Career.normalize({}),item.id),/not_owned/);
  }
  assert.equal(prices.size,6);assert.ok(Career.BUNDLES.every(b=>!b.items.some(id=>id.startsWith('frame-'))||!b.items.some(id=>id.startsWith('dice-'))),'no frame-and-dice bundle');

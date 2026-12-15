@@ -276,7 +276,8 @@
       const list=make('ul','gm33-players');list.setAttribute('aria-label','اللاعبون في الغرفة');
       for(const p of model.players||[]){
         const row=make('li','gm33-player'+(p.me?' is-me':'')+(p.connected===false?' is-away':''));
-        row.append(make('span','gm33-avatar',(String(p.name||'؟').trim()[0]||'؟')));
+        const who={...p,self:p.me};
+        row.append(window.BS_PORTRAITS?.identity(who).src?window.BS_PORTRAITS.portrait(who,'gm33-avatar bs-photo-token'):make('span','gm33-avatar',(String(p.name||'؟').trim()[0]||'؟')));
         const text=make('span','gm33-player-name');text.append(make('b',null,p.name||'لاعب'));
         const tags=[p.me?'أنت':'',p.host?'المضيف':'',p.connected===false?'يعيد الاتصال':''].filter(Boolean);
         if(tags.length)text.append(make('small',null,tags.join(' · ')));
@@ -338,7 +339,7 @@
       list.replaceChildren();
       if(!friends.length){list.append(make('small','gm33-muted','ما فيه أحد من أصحابك متصل الحين.'));return;}
       for(const friend of friends){
-        const row=make('div','gm33-friend');row.append(make('span','gm33-dot'),make('b',null,friend.displayName||friend.username));
+        const row=make('div','gm33-friend');row.append(window.BS_PORTRAITS?.portrait(friend,'bs-photo-token bs-photo-small')||make('span','gm33-dot'),make('b',null,friend.displayName||friend.username));
         const invite=button('gm33-invite','ادعُ',async()=>{invite.disabled=true;try{await social.invite?.(friend.username,game,code,variant);invite.textContent='أُرسلت ✓';sound('select');}catch(error){invite.disabled=false;toast(error?.message||'تعذر إرسال الدعوة');}});
         row.append(invite);list.append(row);
       }

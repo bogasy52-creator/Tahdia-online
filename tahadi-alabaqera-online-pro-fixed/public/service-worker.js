@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-40-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-41fc05cdb3e7';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-cc8364f14dbb';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.40.0",
@@ -1244,10 +1244,13 @@ const ON_DEMAND = [
   "/assets/quiz_render_v32/watermelon.webp",
   "/assets/reactions/premium-club-v33-7.png",
   "/assets/reactions/studio-3d-atlas-v33-7.png",
+  "/assets/royal/board-shelf.webp",
   "/assets/royal/court-v2.webp",
   "/assets/royal/festival.webp",
   "/assets/royal/four-scenes.webp",
   "/assets/royal/lumiere.webp",
+  "/assets/royal/rolled.webp",
+  "/assets/royal/treasury.webp",
   "/assets/sounds-v29/manifest.json",
   "/assets/sounds-v29/pattern-01.wav",
   "/assets/sounds-v29/pattern-02.wav",
@@ -1497,8 +1500,14 @@ const ON_DEMAND = [
   "/assets/sounds/studio-dice/burgundy-roll.wav",
   "/assets/sounds/studio-dice/copper-land.wav",
   "/assets/sounds/studio-dice/copper-roll.wav",
+  "/assets/sounds/studio-dice/corona-land.wav",
+  "/assets/sounds/studio-dice/corona-roll.wav",
+  "/assets/sounds/studio-dice/cosmos-land.wav",
+  "/assets/sounds/studio-dice/cosmos-roll.wav",
   "/assets/sounds/studio-dice/crystal-land.wav",
   "/assets/sounds/studio-dice/crystal-roll.wav",
+  "/assets/sounds/studio-dice/dragon-land.wav",
+  "/assets/sounds/studio-dice/dragon-roll.wav",
   "/assets/sounds/studio-dice/dune-land.wav",
   "/assets/sounds/studio-dice/dune-roll.wav",
   "/assets/sounds/studio-dice/glacier-land.wav",

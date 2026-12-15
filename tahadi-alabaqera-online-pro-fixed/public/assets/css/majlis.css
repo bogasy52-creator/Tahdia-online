@@ -181,3 +181,19 @@ body.shop31 #shopJump #regaliaOpen{background:radial-gradient(ellipse at 6% 40%,
 .mg-dialog button:disabled{opacity:.6}
 .rx-sheet-foot .rx-gift{border:1px solid #ffd97d66;border-radius:9px;background:#ffdd9121;color:#ffdf97;min-height:37px;white-space:nowrap;cursor:pointer}
 .rx-sheet-foot .rx-gift[hidden]{display:none}
+
+/* Art is shared by the inbox, gifts and reactions. A single light pass on playback. */
+.mj-art.mj-jewel{display:inline-block;width:100%;max-width:100%;max-height:100%;aspect-ratio:1.067;overflow:hidden;border-radius:16%;isolation:isolate;box-shadow:0 0 0 1px #ffd59748}
+.mj-art.mj-jewel:before{content:none}
+.mj-art.mj-jewel,.vault-art{background-image:url(/assets/royal/treasury.webp);background-repeat:no-repeat;background-size:303% 322%;background-position:.28% .25%}
+:is(.mj-jewel,.vault-art):is([data-jewel="1"],[data-jewel="4"],[data-jewel="7"]){background-position-x:50%}
+:is(.mj-jewel,.vault-art):is([data-jewel="2"],[data-jewel="5"],[data-jewel="8"]){background-position-x:99.72%}
+:is(.mj-jewel,.vault-art):is([data-jewel="3"],[data-jewel="4"],[data-jewel="5"]){background-position-y:45.35%}
+:is(.mj-jewel,.vault-art):is([data-jewel="6"],[data-jewel="7"],[data-jewel="8"]){background-position-y:96.5%}
+.mg-grid{max-height:43dvh;overflow:auto;padding:2px;scrollbar-width:thin}
+.mg-grid .mj-art.mj-jewel{max-width:70px;aspect-ratio:1.06}
+.mj-flight>.mj-jewel{width:min(200px,45vw);border-radius:20px}
+@media(prefers-reduced-motion:no-preference){
+.mj-art.mj-jewel.mj-live:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 29%,#fff2 42%,#fffb 48%,#fff3 52%,transparent 65%);transform:translateX(-125%);animation:giftFoil 1.3s .19s both ease-out}
+@keyframes giftFoil{to{transform:translateX(125%)}}
+}

@@ -227,8 +227,11 @@ export async function handleSocialRequest(request, env, options = {}) {
   if (request.method === "GET" && photoMatch) {
     const stub = stubFor(env, photoMatch[1]);
     if (!stub) return new Response(null, { status: 404 });
-    const res = await stub.fetch("https://social.internal/photo/get");
-    return new Response(res.body, { status: res.status, headers: res.headers });
+    const etag = request.headers.get("if-none-match");
+    const res = await stub.fetch("https://social.internal/photo/get", { headers: etag ? { "if-none-match": etag } : {} });
+    const headers = new Headers(res.headers);
+    if (!url.searchParams.has("v")) headers.set("cache-control", "no-store");
+    return new Response(res.body, { status: res.status, headers });
   }
   if (request.method === "POST" && url.pathname === "/api/social/photo") {
     const { response, auth } = await requireAuth(request, env);
