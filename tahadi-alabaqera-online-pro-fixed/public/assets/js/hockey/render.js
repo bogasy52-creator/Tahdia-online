@@ -38,6 +38,26 @@ export function paintTable(ctx, th) {
   ctx.fillStyle = g; rr(ctx, -T, -T, W + 2 * T, L + 2 * T, 54); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = th.railEdge; ctx.globalAlpha = 0.55; rr(ctx, -T + 3, -T + 3, W + 2 * T - 6, L + 2 * T - 6, 51); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.lineWidth = 2; ctx.strokeStyle = '#0008'; rr(ctx, -T + 12, -T + 12, W + 2 * T - 24, L + 2 * T - 24, 44); ctx.stroke();
+  // Recessed rail lights and milled corner studs, painted once per resize/theme.
+  ctx.save();
+  for(const x of [-T*.55,W+T*.55]){
+    for(let k=0;k<2;k++){
+      const col=k?th.goalA:th.goalB, y=k?L/2+28:44;
+      const span=L/2-72;
+      ctx.fillStyle='#040914bc';rr(ctx,x-9,y-5,18,span+10,8);ctx.fill();
+      const strip=ctx.createLinearGradient(x,y,x,y+span);
+      strip.addColorStop(0,col+'66');strip.addColorStop(.38,col);strip.addColorStop(.52,'#f5ffff');strip.addColorStop(.66,col);strip.addColorStop(1,col+'66');
+      ctx.fillStyle=strip;ctx.shadowBlur=9;ctx.shadowColor=col;
+      for(let i=0;i<13;i++){rr(ctx,x-4,y+i*span/13,8,span/13-6,3);ctx.fill();}
+      ctx.shadowBlur=0;
+    }
+    for(const cy of [10,L/2,L-10]){
+      const screw=ctx.createLinearGradient(x-9,cy-8,x+9,cy+7);
+      screw.addColorStop(0,'#081531');screw.addColorStop(.45,'#dcf4ff');screw.addColorStop(1,'#324361');
+      ctx.fillStyle=screw;ctx.beginPath();ctx.arc(x,cy,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#19243a';ctx.fillRect(x-5,cy-1,10,2);
+    }
+  }
+  ctx.restore();
   // the playfield
   ctx.save(); rr(ctx, 0, 0, W, L, 26); ctx.clip();
   g = ctx.createLinearGradient(0, 0, 0, L); g.addColorStop(0, th.surfaceB); g.addColorStop(0.5, th.surfaceA); g.addColorStop(1, th.surfaceB); ctx.fillStyle = g; ctx.fillRect(0, 0, W, L);
@@ -45,13 +65,37 @@ export function paintTable(ctx, th) {
   if (th.grid) { ctx.fillStyle = th.hole; ctx.globalAlpha = 0.11; for (let y = 14; y < L; y += 24) for (let x = (Math.floor(y / 24) % 2 ? 26 : 14); x < W; x += 24) { ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; }
   else { // royal: a fine woven pattern
     ctx.strokeStyle = th.line; ctx.globalAlpha = 0.045; ctx.lineWidth = 1; for (let i = -L; i < W + L; i += 22) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + L, L); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i + L, 0); ctx.lineTo(i, L); ctx.stroke(); } ctx.globalAlpha = 1; }
+  // Diffuse light from the two goal mouths and the hand-painted center emblem.
+  ctx.save();
+  for(const end of [0,1]){
+    const cy=end?L:0,col=end?th.goalA:th.goalB;
+    const glow=ctx.createRadialGradient(W/2,cy,5,W/2,cy,425);
+    glow.addColorStop(0,col+'65');glow.addColorStop(.4,col+'2b');glow.addColorStop(1,col+'00');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,W,L);
+    ctx.save();ctx.translate(W/2,cy);ctx.scale(1,end?-1:1);
+    ctx.strokeStyle=col;ctx.globalAlpha=.44;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,173,0,Math.PI);ctx.stroke();
+    for(let stripe=0;stripe<3;stripe++){
+      const y=300+stripe*40;
+      ctx.beginPath();ctx.moveTo(-205,y-65);ctx.lineTo(0,y);ctx.lineTo(205,y-65);ctx.lineWidth=14;
+      ctx.globalAlpha=.12-stripe*.025;ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.translate(W/2,L/2);
+  ctx.strokeStyle=th.line;ctx.fillStyle=th.line;ctx.globalAlpha=.47;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,114,0,2*Math.PI);ctx.stroke();
+  for(let i=0;i<48;i++){ctx.rotate(Math.PI/24);ctx.fillRect(-1,99,2,i%4?5:11);}
+  ctx.globalAlpha=.24;ctx.beginPath();
+  for(const [i,[x,y]] of [[9,-72],[-44,10],[-4,10],[-12,71],[45,-9],[6,-9]].entries())i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  ctx.closePath();ctx.fill();ctx.restore();
   // markings
   ctx.lineCap = 'round';
   const mark = (col, w, glow) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.shadowColor = glow || col; ctx.shadowBlur = glow === null ? 0 : 14; };
   mark(th.line, 5); ctx.beginPath(); ctx.moveTo(10, L / 2); ctx.lineTo(W - 10, L / 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(W / 2, L / 2, 92, 0, 6.3); ctx.stroke();
   ctx.shadowBlur = 0; ctx.fillStyle = th.line; ctx.beginPath(); ctx.arc(W / 2, L / 2, 10, 0, 6.3); ctx.fill();
-  mark(th.line2, 5); ctx.beginPath(); ctx.arc(W / 2, 0, 150, 0.0, Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(W / 2, L, 150, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.shadowBlur = 0;
+  mark(th.goalB, 5); ctx.beginPath(); ctx.arc(W / 2, 0, 150, 0.0, Math.PI); ctx.stroke(); mark(th.goalA, 5); ctx.beginPath(); ctx.arc(W / 2, L, 150, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.shadowBlur = 0;
   ctx.fillStyle = th.line; ctx.globalAlpha = 0.8; for (const [x, y] of [[110, 250], [W - 110, 250], [110, L - 250], [W - 110, L - 250]]) { ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.3); ctx.fill(); ctx.strokeStyle = th.line; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 26, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 1;
   ctx.restore();
   // goal mouths (a recess in the end rail, glowing)

@@ -88,7 +88,7 @@ test('the newer games: their pages, art and rules (33.15: «رص البلوكا�
     const html = await read('public/' + page + '.html');
     assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">/);
     assert.match(html, /assets\/js\/party-link-v32\.js/);
-    if (page === 'ten') assert.deepEqual(bundles[page + '.html'], ['assets/css/instant-play-v33-12.css', 'assets/css/new-games-v33-12.css', 'assets/css/game-interaction-v34.css']);
+    if (page === 'ten') assert.deepEqual(bundles[page + '.html'], ['assets/css/instant-play-v33-12.css', 'assets/css/new-games-v33-12.css', 'assets/css/game-interaction-v34.css', 'assets/css/realms-mind.css']);
     assert.match(html, new RegExp('assets/css/app-' + page + '\\.css\\?v='));
     assert.match(html, new RegExp('assets/js/' + script.replace('.', '\\.')));
     // 33.21.0: «عشر ثواني» opens its own live friends room; «رص البلوكات» still sends friends to «الغرف»

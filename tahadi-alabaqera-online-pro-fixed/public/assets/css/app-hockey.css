@@ -545,3 +545,15 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 /* while the match is being found, the panel shows only the wait */
 .hockey-page .hk-studio-menu .hk-online:has(#hkRoom:not([hidden])) :is(.hk-name-field,.hk-online-actions,.hk-code-row){display:none}
 .hockey-page .hk-studio-menu .hk-online:has(#hkRoom:not([hidden])) #hkConnection{display:none}
+
+/* assets/css/realms-hockey.css */
+/* The table itself is drawn on the cached canvas. */
+html body.hockey-page.hockey-running #game #hud{background:linear-gradient(#050d20f5,#051329af,transparent)!important;box-shadow:none!important;border:none!important}
+html body.hockey-running #hud .score{border-radius:14px!important;gap:8px!important;box-shadow:inset 0 1px 0 #fff3,0 3px 9px #0005!important;background:linear-gradient(140deg,#152b48,#081429)!important;border:1px solid #96d7ff77!important;min-width:0;font-variant-numeric:tabular-nums}
+html body.hockey-running #hud :is(#nameA,#nameB){max-width:15vw;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+html body.hockey-running #scoreA,html body.hockey-running #scoreB{font-size:22px!important;text-shadow:0 0 12px currentColor}
+html body.hockey-running #hud .icon-btn{background:#0e203aeb!important;border:1px solid #78bced73!important;color:#c3f4ff!important;box-shadow:inset 0 1px #b6e8ff38!important;border-radius:13px!important}
+html body.hockey-running #hud #targetTxt{background:#091526!important;color:#e5ecff;border-color:#5d83a2}
+html body.hockey-running #banner{font-variant-numeric:tabular-nums;text-shadow:0 2px 1px #03122f,0 0 18px #78dbffad}
+@media(max-width:430px){html body.hockey-running #hud .score{padding-inline:8px!important;gap:5px!important}html body.hockey-running #hud :is(#nameA,#nameB){max-width:11vw}}
+@media(max-width:355px){html body.hockey-running #hud .score{gap:3px!important;padding-inline:4px!important}html body.hockey-running #hud :is(#nameA,#nameB){max-width:9vw;font-size:10px}}

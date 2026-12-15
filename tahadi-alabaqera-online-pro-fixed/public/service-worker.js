@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-40-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-cc8364f14dbb';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-7d9ea239a644';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.40.0",
@@ -446,6 +446,10 @@ const ON_DEMAND = [
   "/assets/css/reactions-live-v33-7.css",
   "/assets/css/reactions-premium-v33-7.css",
   "/assets/css/reactions-v31.css",
+  "/assets/css/realms-arcade.css",
+  "/assets/css/realms-duel.css",
+  "/assets/css/realms-hockey.css",
+  "/assets/css/realms-mind.css",
   "/assets/css/release-v30-1.css",
   "/assets/css/release-v31.css",
   "/assets/css/room-clock-v33-7.css",
@@ -1244,6 +1248,15 @@ const ON_DEMAND = [
   "/assets/quiz_render_v32/watermelon.webp",
   "/assets/reactions/premium-club-v33-7.png",
   "/assets/reactions/studio-3d-atlas-v33-7.png",
+  "/assets/realms/compass.svg",
+  "/assets/realms/panel-0.webp",
+  "/assets/realms/panel-1.webp",
+  "/assets/realms/panel-2.webp",
+  "/assets/realms/panel-3.webp",
+  "/assets/realms/panel-4.webp",
+  "/assets/realms/panel-5.webp",
+  "/assets/realms/panel-6.webp",
+  "/assets/realms/panel-7.webp",
   "/assets/royal/board-shelf.webp",
   "/assets/royal/court-v2.webp",
   "/assets/royal/festival.webp",

@@ -1,0 +1,69 @@
+/* Start screens and overlay dialogs keep their original theme. */
+html body.release-v26.sudoku-page.sudoku-playing.picture-page:not(.arena-playing):not(.game-running):not(.home-palace){
+ --sudoku-block:#355e64;--sudoku-ink:#163b40;
+ background:radial-gradient(ellipse at 50% 12%,#19525b,transparent 72%),linear-gradient(#0a2836,#081624)!important;
+}
+body.sudoku-playing #bsGameCommand.bs-game-command{
+ background:linear-gradient(0deg,#092330c9,#12304212 60%),url('/assets/realms/panel-3.webp') center 52%/cover!important;
+ box-shadow:inset 0 1px 1px #ffe4a497,0 3px 12px #0002!important;border:1px solid #d6e9bf63!important;
+ width:min(96%,760px)!important;height:clamp(52px,calc(100svh - 716px),115px)!important;
+ padding:7px 9px!important;border-radius:16px!important;margin:6px auto 8px!important;align-items:flex-start!important;flex-wrap:nowrap!important
+}
+body.sudoku-playing #bsGameCommand .bs-command-identity{align-self:flex-end!important;max-width:fit-content;flex:1 1 auto!important}
+body.sudoku-playing #bsGameCommand .bs-command-identity b{color:#fffae6!important;text-shadow:0 2px 4px #06151e,0 0 8px #021226;font-size:16px!important}
+body.sudoku-playing #bsGameCommand button,body.sudoku-playing #sudokuBack,body.sudoku-playing #sudokuPause{background:#092835ec!important;border:1px solid #ffdfa472!important;box-shadow:0 2px 3px #0004!important;color:#fff5cf!important;border-radius:12px!important}
+body.sudoku-playing #bsGameCommand .v26-command-utilities{margin-inline-start:auto!important;width:auto!important;flex:none!important}
+html body.sudoku-playing .sudoku-page,html body.sudoku-playing #sudokuPlay .sudoku-board-section,html body.sudoku-playing #sudokuPlay .sudoku-side .picture-panel{background:none!important;border:0!important;box-shadow:none!important}
+body.sudoku-playing #sudokuPlay .sudoku-board-top{color:#bbe0dd!important}
+body.sudoku-playing #sudokuPlay #sudokuLevelTier,body.sudoku-playing #sudokuTime{color:#ffdf9f!important}
+body.sudoku-playing #sudokuPlay .sudoku-grid-wrap{border-radius:11px;box-shadow:0 0 0 2px #ffdfa7,0 4px 0 #967241,0 8px 18px #0004}
+body.sudoku-playing #sudokuBoard.sudoku-board{border-color:#856339!important;background:#fff7e7}
+body.sudoku-playing #sudokuBoard .sudoku-cell:not(.conflict):not(.wrong):not(.correct):not(.peer):not(.same):not(.selected):not(.hinted){background:linear-gradient(155deg,#fffef5,#f7efda)}
+body.sudoku-playing #sudokuBoard .sudoku-cell.peer:not(.conflict):not(.wrong):not(.selected):not(.same){background:#def1e7}
+body.sudoku-playing #sudokuBoard .sudoku-cell.same:not(.selected):not(.conflict){background:#a2ddce}
+body.sudoku-playing #sudokuBoard .sudoku-cell.selected:not(.conflict){box-shadow:inset 0 0 0 2px #ab6b20;background:#ffe09a}
+body.sudoku-playing #sudokuPlay #sudokuPad button:not(.complete):not(.active),body.sudoku-playing #sudokuPlay .sudoku-tools button:not([aria-pressed=true]),body.sudoku-playing #sudokuRestart{
+ background:linear-gradient(#245567,#153646)!important;color:#ebf7ed!important;border:1px solid #80cfc579!important;box-shadow:inset 0 1px #ffffff26,0 2px #031726!important;border-radius:10px!important
+}
+body.sudoku-playing #sudokuPlay #sudokuPad{margin-top:4px}
+body.sudoku-playing #sudokuPlay #sudokuHint{background:linear-gradient(#ffefbe,#eeb969)!important;color:#352712!important;border:1px solid #ffe1a6!important;box-shadow:0 2px #996633!important}
+body.sudoku-playing #sudokuPlay #sudokuLives{color:#ffb8ac}
+body.sudoku-playing #sudokuPlay .sudoku-message{color:#c3ded8}
+@media(max-height:720px){body.sudoku-playing #bsGameCommand.bs-game-command{margin:2px auto 3px!important;height:48px!important;padding:4px 6px!important}}
+/* A dial with a machined rim. Progress remains controlled by the timing engine. */
+html body.release-v26.ten-page.ng-page.ts-running:not(.arena-playing):not(.game-running):not(.home-palace){
+ background:radial-gradient(ellipse at top,#113769 0%,#06152c 70%,#020915)!important;--ng-muted:#c8d8ea
+}
+html body.ts-running.ten-page .ng-top{position:relative;isolation:isolate;box-sizing:border-box;margin-bottom:0!important;padding:8px;min-height:clamp(60px,calc(100svh - 656px),125px);border-radius:17px;
+ background:linear-gradient(0deg,#041331ec 0,transparent 62%),url('/assets/realms/panel-4.webp') center 48%/cover;box-shadow:inset 0 0 0 1px #e4c18366}
+body.ts-running.ten-page .ng-title{align-self:end;text-shadow:0 2px 6px #000,0 0 8px #000}
+body.ts-running.ten-page .ng-title small{display:none}
+html body.ts-running.ten-page .ng-top .ng-icon{align-self:start;color:#ffebbe!important;border:1px solid #f7d08680!important;background:#061833e3!important}
+html body.ts-running.ten-page #tsPlayers .ts-seat{background:linear-gradient(150deg,#183863,#0c203b)!important;border-color:#b4d9ff38!important}
+html body.ts-running.ten-page #tsPlayers .ts-seat.is-me{border-color:#fee1a4!important;box-shadow:inset 0 0 15px #ffd1661a}
+html body.ts-running.ten-page #tsGame .ts-stage{
+ --dial:min(61vw,30svh,264px);min-height:0!important;gap:clamp(11px,2.4svh,26px)!important;position:relative;isolation:isolate;
+ border:1px solid #b6d8ff26!important;box-shadow:inset 0 0 36px #02081877!important;background:radial-gradient(ellipse at 50% 40%,#143c69 5%,#07172b 65%,#030c1e)!important}
+body.ts-running #tsGame #tsDial{
+ width:var(--dial)!important;padding:11px;box-sizing:border-box;
+ background:conic-gradient(#89feff 0%,#35aeff calc(var(--p)*360deg),#06172c 0)!important;
+ box-shadow:0 0 0 1px #fff5cb,0 0 0 4px #936633,0 0 0 6px #edc07b,0 0 0 7px #5c3c1d,0 0 24px #238cf077,0 13px 20px #0007!important
+}
+body.ts-running #tsDial:before{inset:10px;background:radial-gradient(circle at 40% 0,#255489,#08254c 54%,#031126 95%);box-shadow:inset 0 1px 6px #000c,0 0 0 1px #e4bc8388}
+body.ts-running #tsDial:after{content:'';position:absolute;inset:7%;border-radius:50%;background:repeating-conic-gradient(#f7d197 0 1.6deg,transparent 1.6deg 36deg),repeating-conic-gradient(#fff5c492 0 .65deg,transparent .65deg 6deg);mask:radial-gradient(closest-side,transparent 87%,#000 88%);-webkit-mask:radial-gradient(closest-side,transparent 87%,#000 88%);pointer-events:none}
+body.ts-running #tsGame .ts-round{font-size:14px;color:#ffdfab;text-align:center}
+body.ts-running #tsGame #tsCount{font-size:calc(var(--dial) * .31);font-variant-numeric:tabular-nums;text-shadow:0 3px 1px #02112e,0 0 15px #71d7fa77}
+body.ts-running #tsGame #tsPress{min-height:clamp(46px,7.8svh,68px)!important;border-radius:20px!important;font-size:22px!important}
+body.ts-running #tsGame #tsPress:enabled{background:linear-gradient(#ffecc2,#fbc46c 62%,#d99a44)!important;color:#281b0d!important;box-shadow:0 5px 0 #91571e,0 8px 20px #0005!important}
+body.ts-running #tsGame #tsPress:disabled{color:#d6e8ff!important;background:linear-gradient(#375681,#1e355e)!important;opacity:1!important}
+body.ts-running #tsGame .ts-foot{background:#06162d!important;color:#d9e6fe!important;border-color:#9dc5f132!important}
+@media(max-height:735px){html body.ts-running.ten-page #tsGame .ts-stage{--dial:min(49vw,25svh);gap:12px!important;padding:4px!important}}
+
+body.ts-running.ten-page #tsGame .ts-stage{overflow:auto}
+body.ts-running.ten-page .ng-top .ng-title b{color:#fff1cc!important;text-shadow:0 1px 4px #020c17,0 0 8px #040d28}
+@media(max-width:375px){
+ body.sudoku-playing #bsGameCommand.bs-game-command{gap:3px!important;width:calc(100% - 6px)!important}
+ body.sudoku-playing #bsGameCommand.bs-game-command .bs-command-identity b{font-size:13px!important}
+ body.sudoku-playing #bsGameCommand.bs-game-command :is(.bs-command-invite,#sudokuHelp){font-size:11px!important;padding-inline:4px!important}
+}
+@media(max-height:530px){html body.ts-running.ten-page #tsGame .ts-stage{min-height:288px!important}}

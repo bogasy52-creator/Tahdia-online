@@ -1,0 +1,86 @@
+/* Each match owns the available viewport. Keep the gesture grid in its native coordinate system. */
+html body.release-v26.challenge-page.ch-in-match[data-challenge]:not(.home-palace):not(.arena-playing):not(.game-running){
+ --vista:url('/assets/realms/panel-7.webp');--base:#061327;--raised:#0d2d52;--shine:#7ddfff;--line:#7db7ff47;
+ --ch-bg:var(--base);--ch-line:var(--line);--ch-muted:#b6c7d8;--ch-ink:#f4f6fd;
+ background:radial-gradient(ellipse at top,var(--raised),var(--base) 78%)!important;color:#fcfcf7
+}
+html body.challenge-page.ch-in-match[data-challenge=cipher]:not(.arena-playing):not(.home-palace):not(.game-running).release-v26{
+ --vista:url('/assets/realms/panel-5.webp');--base:#04171e;--raised:#0b454a;--shine:#72fbd7;--line:#58d8cb52;--ch-accent:#95ecd3!important
+}
+html body.challenge-page.ch-in-match[data-challenge=wordbomb]:not(.arena-playing):not(.home-palace):not(.game-running).release-v26{
+ --vista:url('/assets/realms/panel-6.webp');--base:#1e101c;--raised:#5d2331;--shine:#ffcf87;--line:#efa76561;--ch-accent:#ffcf87!important
+}
+body.challenge-page.ch-in-match main.ch-shell .ch-topbar{
+ --rim:clamp(45px,calc(100svh - 738px),117px);
+ background:linear-gradient(0deg,var(--base),transparent 36%),var(--vista) center/cover!important;
+ border:1px solid var(--line)!important;box-shadow:none!important;border-radius:15px 15px 5px 5px!important;min-height:var(--rim)!important;height:var(--rim)!important;
+ display:flex;justify-content:space-between!important;align-items:flex-start;padding:5px 6px!important;margin:0 auto 3px!important;width:100%
+}
+body.challenge-page.ch-in-match .ch-topbar .ch-brand{color:#fff4db!important;gap:6px!important;text-shadow:0 1px 3px #000}
+body.challenge-page.ch-in-match .ch-topbar .ch-brand b{font-size:13px;background:#0b1427b3;padding:3px 9px;border-radius:10px}
+body.challenge-page.ch-in-match .ch-topbar :is(.bs-icon-btn,.ch-brand-mark){background:#061628d9!important;border:1px solid #ffdf9275!important;color:#ffcf82!important;box-shadow:0 3px 8px #0004!important}
+html body.challenge-page.ch-in-match #chPlay.ch-panel{border:0!important;box-shadow:none!important;border-radius:12px!important;background:transparent!important}
+body.challenge-page.ch-in-match #chPlay #chPlayers.ch-players{padding:3px 0 6px!important;gap:7px!important;align-items:stretch!important;border:0!important}
+body.challenge-page.ch-in-match #chPlayers .ch-player{
+ min-width:0!important;flex:1 0 min(145px,calc(50% - 4px))!important;max-width:260px;display:flex;flex-wrap:nowrap;
+ padding:5px 6px!important;gap:6px!important;background:linear-gradient(130deg,#ffffff0a,transparent),var(--base)!important;
+ border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 3px 6px #0003!important
+}
+body.challenge-page.ch-in-match #chPlayers .ch-player.self{background:linear-gradient(160deg,var(--raised),var(--base))!important;border-color:var(--shine)!important}
+body.challenge-page.ch-in-match #chPlayers .ch-player>div{flex:1 1 auto;min-width:0}
+body.challenge-page.ch-in-match #chPlayers .ch-player :is(.character-actor,.bs-photo-token){flex:0 0 33px!important;max-width:33px!important;width:33px!important;height:33px!important;max-height:33px!important;margin:0!important}
+body.challenge-page.ch-in-match #chPlayers .ch-player :is(.ch-player-name,.ch-player-state){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5!important;font-size:12px!important;max-width:100%}
+body.challenge-page.ch-in-match #chPlayers .ch-player .ch-player-state{color:#d1d7e6!important;font-size:11px!important}
+body.challenge-page.ch-in-match #chPlayers .ch-player-score{font-size:14px!important;color:var(--shine)!important;margin:0!important;min-width:19px;max-width:42%;text-align:center;line-height:1.35}
+body.challenge-page.ch-in-match #chPlay :is(.ch-match-meta,.ch-bottom){background:transparent!important;border-color:var(--line)!important}
+body.challenge-page.ch-in-match #chPlay .ch-bottom :is(#chPause,#chLeave),body.challenge-page.ch-in-match #chPlay .ch-metric{background:linear-gradient(145deg,var(--raised),var(--base))!important;border-color:var(--line)!important;color:#faf3e3!important;border-radius:13px!important;box-shadow:inset 0 1px #fff1!important}
+body.challenge-page.ch-in-match #chPlay :is(.ch-metric strong,.ch-focus-ask){color:var(--shine)!important}
+body.challenge-page.ch-in-match #chPlay .ch-metric small{color:#cbdaea}
+body.challenge-page.ch-in-match #chStage #chBoard:is(.ch-focus,.ch-cipher,.ch-hunt){
+ background:radial-gradient(ellipse at top,var(--raised),var(--base) 87%)!important;
+ border:1px solid var(--line)!important;box-shadow:inset 0 1px #ffffff27,0 7px 14px #0004!important;border-radius:18px!important
+}
+body.challenge-page.ch-in-match #chStage .ch-focus-button{box-shadow:inset 0 1px 0 #fff2,0 4px #020c1f99!important;border-radius:16px!important}
+body.challenge-page.ch-in-match #chStage .ch-focus-button:enabled:active{transform:translateY(2px)}
+body.challenge-page.ch-in-match #chStage .ch-focus .ch-task-label{background:#05132a91;color:#cde6ff;padding:2px 12px;display:inline-block;border-radius:12px;width:fit-content;align-self:center}
+body.challenge-page.ch-in-match #chStage .ch-focus .ch-cue{font-variant-numeric:tabular-nums;text-shadow:0 2px 9px #0004}
+body.challenge-page.ch-in-match #chStage .ch-code-slot{
+ font-variant-numeric:tabular-nums;background:linear-gradient(#031015,#0a242b)!important;
+ border:1px solid #8eaaa8!important;box-shadow:inset 0 5px 8px #0007!important;border-radius:12px!important;color:#e9fff9!important
+}
+body.challenge-page.ch-in-match #chStage .ch-code-slot.selected{color:#87ffe8!important;border-color:#77ebd4!important;box-shadow:inset 0 0 18px #65fccc3d,0 0 0 1px #5affe2!important}
+body.challenge-page.ch-in-match #chStage .ch-code-pad .ch-button{border-radius:11px!important;font-size:19px!important;background:linear-gradient(160deg,#29616a,#103744)!important;color:#edfffb!important;border:1px solid #508788!important;box-shadow:0 3px #031217,inset 0 1px #fff2!important}
+body.challenge-page.ch-in-match #chStage .ch-code-pad .ch-button:active{background:#22635e!important;transform:translateY(2px)}
+body.challenge-page.ch-in-match #chStage .ch-controls .ch-button.primary{background:linear-gradient(#aaffe4,#41d8be)!important;color:#002c35!important;box-shadow:0 3px #0e7165!important;border:1px solid #ddfff1!important;min-width:52%;border-radius:14px!important}
+body.challenge-page.ch-in-match #chStage .ch-target-card{background:#061d25!important;border-color:#4ddbcc69!important}
+body.challenge-page.ch-in-match #chStage .ch-hunt-grid{border-radius:14px;background:#1c101b!important;box-shadow:inset 0 0 20px #0006}
+body.challenge-page.ch-in-match #chStage .ch-hunt-cell:not(.sel):not(.anchor)::before{background:linear-gradient(155deg,#68303c,#3b1d2c)!important;box-shadow:inset 0 1px #f9d7aa48,inset 0 -2px #160e17,0 1px 2px #0004;border:1px solid #d1945733;border-radius:20%}
+body.challenge-page.ch-in-match #chStage .ch-hunt-cell:not(.sel):not(.anchor){color:#fff1d3!important}
+body.challenge-page.ch-in-match #chStage .ch-hunt-word:not(.golden):not(.found):not(.secret){background:#371d28!important;color:#ffe3c5!important;border:1px solid #ae6e516b!important}
+body.challenge-page.ch-in-match #chStage .ch-hunt-frame{box-shadow:0 0 0 1px #ffdf9e80,0 5px 12px #0004}
+body.challenge-page.ch-in-match[data-challenge=wordbomb] main.ch-shell .ch-topbar{--rim:clamp(44px,calc(100svh - 793px),93px)}
+@media(max-width:420px){body.challenge-page.ch-in-match .ch-topbar .ch-brand b{display:none}}
+@media(max-width:355px){body.challenge-page.ch-in-match #chPlayers .ch-player :is(.character-actor,.bs-photo-token){flex-basis:25px!important;max-width:25px!important;height:25px!important}body.challenge-page.ch-in-match #chPlayers .ch-player .ch-player-name{font-size:11px!important}}
+@media(min-width:761px){body.challenge-page.ch-in-match main.ch-shell .ch-topbar{max-width:850px;min-height:116px!important}}
+
+
+/* Keep the full actor on its own seat. The global character stage otherwise offsets the icon. */
+html body.challenge-page.ch-in-match #chPlayers .ch-player>:is(.character-actor,.bs-photo-token){position:relative!important;inset:auto!important;transform:none!important;translate:none!important;float:none!important;align-self:center;order:0;overflow:visible}
+html body.challenge-page.ch-in-match #chPlayers .ch-player>.bs-photo-token{overflow:hidden!important}
+html body.challenge-page.ch-in-match #chPlayers .ch-player .character-actor :is(img,canvas){position:absolute!important;inset:0!important;transform:none!important}
+html body.challenge-page.ch-in-match .ch-topbar .ch-brand-mark{font-size:0!important;display:grid;place-items:center}
+html body.challenge-page.ch-in-match .ch-topbar .ch-brand-mark:before{content:'→';font:700 22px/1 system-ui;display:block}
+html body.challenge-page.ch-in-match .ch-topbar .ch-topnav .bs-icon-btn{background:#041426d6!important;color:#ffebba!important}
+@media(max-height:750px){body.challenge-page.ch-in-match main.ch-shell .ch-topbar{border-radius:12px!important}}
+
+/* Keep the lowest row of letters above the clues. The stage can scroll on very short screens. */
+@media(max-width:760px) and (orientation:portrait){
+ body.challenge-page.ch-in-match #chStage>#chBoard.ch-hunt{min-height:284px!important}
+ body.challenge-page.ch-in-match #chStage #chBoard.ch-hunt .ch-hunt-frame{min-height:196px}
+ body.challenge-page.ch-in-match #chStage #chBoard.ch-hunt .ch-hunt-grid{overflow:hidden}
+}
+@media(max-height:720px) and (orientation:portrait){
+ body.challenge-page.ch-in-match .ch-hunt-words .ch-hunt-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 5px}
+ body.challenge-page.ch-in-match #chStage .ch-hunt-label{font-size:12px!important}
+ body.challenge-page.ch-in-match #chStage .ch-hunt-words .ch-hunt-word{min-width:0!important;max-width:100%;padding-inline:2px!important}
+}

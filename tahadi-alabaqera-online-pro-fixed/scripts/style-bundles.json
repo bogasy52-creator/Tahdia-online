@@ -159,6 +159,7 @@
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css",
     "assets/css/studio-play.css",
+    "assets/css/realms-arcade.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "memory.html": [
@@ -182,6 +183,7 @@
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css",
     "assets/css/studio-play.css",
+    "assets/css/realms-arcade.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "online.html": [
@@ -222,6 +224,7 @@
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css",
     "assets/css/studio-play.css",
+    "assets/css/realms-arcade.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "reaction.html": [
@@ -236,6 +239,7 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
+    "assets/css/realms-duel.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "serpent.html": [
@@ -429,6 +433,7 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
+    "assets/css/realms-mind.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "paths-online.html": [
@@ -513,6 +518,7 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
+    "assets/css/realms-duel.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "cipher.html": [
@@ -528,6 +534,7 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
     "assets/css/cipher-v33-9-1.css",
+    "assets/css/realms-duel.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "patterns.html": [
@@ -594,6 +601,7 @@
     "assets/css/mobile-club-v33-7.css",
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
+    "assets/css/realms-duel.css",
     "assets/css/play-fit-v33-40.css"
   ],
   "race.html": [
@@ -621,7 +629,8 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/club-pro-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
-    "assets/css/hockey-v33-8.css"
+    "assets/css/hockey-v33-8.css",
+    "assets/css/realms-hockey.css"
   ],
   "billiards.html": [
     "assets/css/instant-play-v33-12.css",
@@ -747,7 +756,8 @@
   "ten.html": [
     "assets/css/instant-play-v33-12.css",
     "assets/css/new-games-v33-12.css",
-    "assets/css/game-interaction-v34.css"
+    "assets/css/game-interaction-v34.css",
+    "assets/css/realms-mind.css"
   ],
   "colorbluff.html": [
     "assets/css/platform.css",

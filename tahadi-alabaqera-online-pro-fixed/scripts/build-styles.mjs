@@ -24,6 +24,7 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
 finalStyles.add('assets/css/smooth-v33-40.css'); // 33.40.0: shelves away from the screen are not drawn
  for(const file of ['table-studio-v33-16.css','game-craft-v33-16.css'])finalStyles.add('assets/css/'+file);
  for (const style of ['home','shop','play']) finalStyles.add('assets/css/studio-'+style+'.css');
+ for(const pageGroup of ['arcade','mind','duel','hockey'])finalStyles.add('assets/css/realms-'+pageGroup+'.css');
  const files=[...new Set([...sources[page].filter(x=>!finalStyles.has(x)),'assets/css/design-system.css',...sources[page].filter(x=>finalStyles.has(x))])];
  const chunks=await Promise.all(files.map(async file=>'/* '+file+' */\n'+await readFile(path.join(root,file),'utf8'))),small=['index.html','sudoku.html','journey.html'].includes(page);
  const min=async text=>(await transform(text,{loader:'css',minify:true,charset:'utf8',target:'safari15',legalComments:'inline'})).code;

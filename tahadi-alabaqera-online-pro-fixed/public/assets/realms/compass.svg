@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120">
+<defs>
+<linearGradient id="gold" x2=".6" y2="1"><stop stop-color="#fffcd4"/><stop offset=".24" stop-color="#c88528"/><stop offset=".47" stop-color="#fff1bc"/><stop offset=".75" stop-color="#ae671e"/><stop offset="1" stop-color="#ffdf8b"/></linearGradient>
+<linearGradient id="star" x2="1" y2="1"><stop stop-color="#e2ffff"/><stop offset=".42" stop-color="#25d2ff"/><stop offset="1" stop-color="#0847a4"/></linearGradient>
+<g id="a"><path fill="url(#gold)" d="M60 18 67 51 60 60 53 51Z"/><path fill="#975021" d="m60 18 7 33-7 9Z"/><path stroke="#e0b572" stroke-width=".85" fill="none" d="M10 36V16l6-6h20L19 19Z M18 10l-8 8 M29 10l-19 19M14 40l8-6 12 5 5-5-5-12 6-8"/><path fill="#fff5c9" d="m60 8 2.5 4-2.5 4-2.5-4Z"/></g>
+</defs>
+<g fill="none" stroke="url(#gold)"><rect x="4" y="4" width="112" height="112" rx="13" stroke-width="1.8"/><rect x="8" y="8" width="104" height="104" rx="10" stroke-width=".6"/><circle cx="60" cy="60" r="31"/><circle cx="60" cy="60" r="27" stroke-dasharray="1 4" stroke-width="2"/></g>
+<path fill="#d39643" stroke="#ffdf99" d="m34 34 26 13 26-13-13 26 13 26-26-13-26 13 13-26Z"/>
+<use xlink:href="#a"/><use xlink:href="#a" transform="rotate(90 60 60)"/><use xlink:href="#a" transform="rotate(180 60 60)"/><use xlink:href="#a" transform="rotate(270 60 60)"/>
+<path fill="url(#star)" stroke="#fff5c7" stroke-width="2" d="m60 41 16 19-16 19-16-19Z"/><path fill="#daffff" d="M60 41 57 57 44 60Z"/><path fill="#0f4598" d="M60 79 63 62 76 60Z"/><path fill="#2a9eea" d="M60 79 44 60 57 57Z"/>
+</svg>

@@ -50,7 +50,7 @@ function summary(values){const target=$('arcadeSummary');if(!target)return;targe
 function finish(win,text,values=[]){window.BS_LIVE?.stop?.();
  if(!active)return;if(party){partyReport(true,win);text+=' · انحسبت نتيجتك في الجمعة';}document.body.classList.remove('memory-live');if(game==='logic'||game==='puzzle')document.body.classList.add('studio-result');const run=generation,record={id:receipt,game,win};active=false;paused=false;clearInterval(clock);cancelDelay();$('arena').inert=false;$('arcadePause').disabled=true;$('arcadeLevel').disabled=false;document.querySelectorAll('[data-cognitive-setting]').forEach(x=>x.disabled=false);$('arcadePauseDialog').classList.add('hidden');status(text);$('start').textContent='جولة جديدة';if(party){$('start').hidden=true;$('memorySettings')?.setAttribute('hidden','');}
  if(!values.length)values=[[win?'اكتمل':'حاول ثانية','نتيجة الجولة'],[Math.max(1,Math.round((moment()-started)/1000))+' ث','الوقت الفعلي'],[names[level],'مستوى التحدي']];summary(values);
- if(win){const player=window.BS_CAREER?.get?.()?.name||'بطل التحدي';window.BS_GAME_FX?.celebrate?.(player,{key:'arcade:'+game+':'+receipt,subtitle:text});}else window.BS_GAME_FX?.wrong?.($('arena'));
+ if(win){const player=window.BS_CAREER?.get?.()?.name||'بطل التحدي';window.BS_GAME_FX?.celebrate?.(player,{key:'arcade:'+game+':'+receipt,self:true,subtitle:text});}else window.BS_GAME_FX?.wrong?.($('arena'));
  Promise.resolve().then(()=>window.BS_CAREER?.record?.(record)).catch(()=>{if(generation===run&&!active)status(text+' · تعذّر حفظ المكافأة. نتيجتك ظاهرة هنا.');});
 }
 function timer(deadline,onEnd){clearInterval(clock);const tick=()=>{if(!active||paused)return;const remaining=Math.max(0,Math.ceil((deadline-moment())/1000));$('time').textContent=remaining+' ث';if(moment()>=deadline)onEnd();};tick();clock=setInterval(tick,100);}
@@ -59,6 +59,42 @@ function pause(value=true){
  if(!active||paused===value||party)return;
  if(value){returnFocus=document.activeElement;paused=true;pauseAt=now();if(delay)clearTimeout(delay.id);$('arcadePauseDialog').classList.remove('hidden');$('arena').inert=true;$('start').inert=true;document.querySelector('main').inert=true;window.dispatchEvent(new CustomEvent('bs-match-pause',{detail:{paused:true}}));$('arcadePause').setAttribute('aria-pressed','true');$('arcadeContinue').focus();}
  else{pauseOffset+=now()-pauseAt;paused=false;$('arcadePauseDialog').classList.add('hidden');$('arena').inert=false;$('start').inert=false;document.querySelector('main').inert=false;window.dispatchEvent(new CustomEvent('bs-match-pause',{detail:{paused:false}}));$('arcadePause').setAttribute('aria-pressed','false');armDelay();(returnFocus?.isConnected?returnFocus:$('arcadePause'))?.focus();}
+}
+// The engine still owns legality and scoring. Only the stone entering the blank moves.
+function slideStone(grid,from,to){
+ const cells=grid.querySelectorAll('button'),tile=cells[to];
+ if(!tile?.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const dx=cells[from].offsetLeft-tile.offsetLeft,dy=cells[from].offsetTop-tile.offsetTop;
+ tile.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],
+   {duration:155,easing:'cubic-bezier(.2,.75,.22,1)'});
+}
+if(game==='puzzle'){
+ const pad=$('arena');
+ let gesture=null,clearGuard=null;
+ pad.addEventListener('pointerdown',e=>{
+   if(!available()||e.button!==0||e.isPrimary===false)return;
+   clearGuard?.();
+   const b=e.target.closest?.('button.puzzle-tile');
+   if(!b||b.disabled)return;
+   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,button:b,tiles:round.tiles,run:generation};
+   b.setPointerCapture?.(e.pointerId);
+ });
+ pad.addEventListener('pointercancel',()=>{gesture=null;});
+ pad.addEventListener('pointerup',e=>{
+   const g=gesture;if(!g||e.pointerId!==g.id)return;gesture=null;
+   if(!available()||g.tiles!==round.tiles||g.run!==generation||!g.button.isConnected)return;
+   const dx=e.clientX-g.x,dy=e.clientY-g.y;
+   if(Math.max(Math.abs(dx),Math.abs(dy))<14)return; // ordinary tap
+   const pos=Array.from(pad.querySelectorAll('button')).indexOf(g.button);
+   const dir=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):3*Math.sign(dy);
+   // Consume the synthesized click on this button only, including an invalid swipe.
+   const swallow=event=>{if(event.detail){event.preventDefault();event.stopImmediatePropagation();}};
+   g.button.addEventListener('click',swallow,{capture:true,once:true});
+   const release=()=>{g.button.removeEventListener('click',swallow,true);if(clearGuard===release)clearGuard=null;};
+   clearGuard=release;setTimeout(release,350);
+   if(pos+dir===round.tiles.indexOf(0)&&movePuzzle(round.tiles,pos).moved)g.button.click();
+   else status('اسحب قطعة مجاورة باتجاه الفراغ.');
+ });
 }
 function puzzleDraw() {
  const grid=$('arena'), blank=round.tiles.indexOf(0);
@@ -80,12 +116,14 @@ function puzzleDraw() {
    status(round.daily?'لغز اليوم · نفس اللوحة للجميع':'رتّب الأرقام من اليسار إلى اليمين.');
   }
   puzzleDraw();
+  if(!result.solved)slideStone(grid,index,blank);
   if(!result.solved)grid.querySelectorAll('button')[blank]?.focus({preventScroll:true});
  }});
  grid.dir='ltr';
  grid.replaceChildren(...board.children);
  grid.querySelectorAll('button').forEach((tile,i)=>{
   if(round.tiles[i]===i+1)tile.classList.add('in-place');
+  if(Math.abs(i-blank)===3||Math.floor(i/3)===Math.floor(blank/3)&&Math.abs(i-blank)===1)tile.classList.add('near-gap');
   if(round.tiles[i])tile.setAttribute('aria-label','قطعة '+round.tiles[i]+(round.tiles[i]===i+1?' في مكانها':''));
  });
  $('score').textContent=round.moves+' حركة';
@@ -103,7 +141,7 @@ function puzzleStart(){
  round={tiles,moves:0,previous:null,daily,day,assisted:false,optimal:party?0:solvePuzzle(tiles).length};
  $('arena').className='arcade-arena puzzle-grid';
  $('time').textContent=daily?'لغز اليوم':names[level];
- status(party?'رتّب الأرقام من اليسار إلى اليمين.':'حاول الحل في '+round.optimal+' حركة. استخدم التلميح للتدريب.');
+ status(party?'رتّب الأرقام من اليسار إلى اليمين.':'اسحب نحو الفراغ أو اضغط القطعة · أقصر حل '+round.optimal+' حركة');
  best(0);
  puzzleDraw();
 }
@@ -119,11 +157,13 @@ if(game==='puzzle'&&!party){
  };
  $('puzzleUndo').onclick=()=>{
   if(!available()||round.previous==null)return;
+  const oldBlank=round.tiles.indexOf(0),undoFrom=round.previous;
   round.tiles=movePuzzle(round.tiles,round.previous).tiles;
   round.moves--;
   round.assisted=true;
   round.previous=null;
   puzzleDraw();
+  slideStone($('arena'),undoFrom,oldBlank);
   status('رجعت خطوة. جولة التدريب لا تغيّر رقمك.');
  };
  $('puzzleMode').onchange=()=>{if(!active)best(0);};
@@ -235,6 +275,7 @@ function logicDraw(){
    window.BS_HERO_FX?.move($('arena'));
   }else{
    round.combo=0;
+   (round.errors??=[]).push(round.index);
    round.review.push({q,choice:i});
   }
   window.BS_AUDIO?.play?.(correct?'correct':'wrong');
@@ -256,6 +297,13 @@ function logicDraw(){
   };
   card.append(next);
  }
+ const track=document.createElement('div');track.className='observatory-track';track.setAttribute('aria-hidden','true');
+ for(let n=0;n<rules.questions;n++){
+   const dot=document.createElement('i');
+   dot.className=n>round.index?'':n===round.index&&!round.locked?'now':round.errors?.includes(n)?'miss':'hit';
+   track.append(dot);
+ }
+ card.prepend(track);
  $('arena').replaceChildren(card);
  $('roundLabel').textContent=round.index+1+' / '+rules.questions;
  if(round.locked)card.querySelector('.primary')?.focus({preventScroll:true});
