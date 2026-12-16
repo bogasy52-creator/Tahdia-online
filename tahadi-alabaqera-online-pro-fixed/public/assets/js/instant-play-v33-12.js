@@ -262,51 +262,75 @@
     const card = el('div', 'ip-card lb-card');
     const stakeApi = root.BS_STAKE;
     const who = stakeApi?.me?.() || { name: 'لاعب العباقرة', level: 1, coins: 0, gems: 0 };
-
-    /* 1 — the player's bar */
-    const top = el('div', 'lb-top');
-    const menu = el('a', 'lb-sq lb-menu'); menu.href = root.BS_INSTANT.menuUrl; menu.setAttribute('aria-label', 'كل الخيارات'); menu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-    const bell = el('a', 'lb-sq lb-bell'); bell.href = '/social'; bell.setAttribute('aria-label', 'الأصدقاء والتنبيهات'); bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2.5 15a2.5 2.5 0 0 0 5 0" fill="url(#lbGold)" stroke="#8a5110" stroke-width=".8"/></svg>';
-    const coins = el('a', 'lb-chip lb-coins'); coins.href = '/shop?view=wallet'; coins.setAttribute('aria-label', 'عملاتك');
-    coins.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c541" stroke="#b77a12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff3b0" stroke-width="1.2"/><path d="m12 8.2 1.1 2.4 2.6.3-1.9 1.8.5 2.6-2.3-1.3-2.3 1.3.5-2.6-1.9-1.8 2.6-.3Z" fill="#b77a12"/></svg><b data-lb-coins></b><i>+</i>';
-    const gems = el('a', 'lb-chip lb-gems'); gems.href = '/shop'; gems.setAttribute('aria-label', 'جواهرك');
-    gems.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9Z" fill="#4fb8ff" stroke="#bfe6ff" stroke-width="1"/><path d="M3 9h18M7 3l5 18M17 3l-5 18M7 3l-1 6 6 12M17 3l1 6-6 12" fill="none" stroke="#e8f7ff" stroke-width=".7" opacity=".8"/></svg><b data-lb-gems></b><i>+</i>';
-    const prof = el('a', 'lb-me'); prof.href = '/?account=1'; prof.setAttribute('aria-label', 'حسابك');
-    const who2 = el('span', 'lb-who'); const nm = el('b', '', who.name), lv = el('small', '', 'المستوى ' + who.level); who2.append(nm, lv);
-    const faceBox = el('span', 'lb-face'); prof.append(who2, faceBox);
-    top.append(prof, gems, coins, bell, menu);
-    const paintMe = () => {
-      const w = stakeApi?.me?.(); if (!w) return;
-      nm.textContent = w.name; lv.textContent = 'المستوى ' + w.level;
-      top.querySelector('[data-lb-coins]').textContent = w.coins.toLocaleString('en-US');
-      top.querySelector('[data-lb-gems]').textContent = w.gems.toLocaleString('en-US');
-      if (!faceBox.dataset.src || faceBox.dataset.src !== w.face + '|' + w.frame) { faceBox.dataset.src = w.face + '|' + w.frame; stakeApi.avatar(faceBox, w); }
-      paintSeats(); paintStake();
-    };
-    root.addEventListener('bs-career-change', paintMe);
-
-    /* 2 — the emblem on its stage */
-    const hero = el('div', 'lb-hero');
-    const h = el('h2', 'lb-title'); h.id = 'ipSheetTitle'; h.textContent = title || 'جاهز؟';
-    const crown = el('i', 'lb-crown-top'); crown.setAttribute('aria-hidden', 'true');
+    const steps = HOW[key] || HOW[{ race: 'carrom', chaos: 'uno', focus: 'reaction' }[key]] || [];
+    const staked = STAKED.includes(key) && Boolean(stakeApi);
     const ek = EMBLEM_OF[key] || key, emblemSrc = EMBLEMS.includes(ek) ? '/assets/brand/lobby-v34/' + ek + '.webp' : image ? '/assets/' + image : '';
+
+    /* the player's bar — the same on both screens */
+    const top = el('div', 'lb-top');
+    const prof = el('a', 'lb-me'); prof.href = '/?account=1'; prof.setAttribute('aria-label', 'حسابك');
+    const faceBox = el('span', 'lb-face'); const whoBox = el('span', 'lb-who'); const nm = el('b'), lv = el('small'); whoBox.append(nm, lv); prof.append(faceBox, whoBox);
+    const chip = (cls, href, label, icon) => { const a = el('a', 'lb-chip ' + cls); a.href = href; a.setAttribute('aria-label', label); a.innerHTML = icon + '<b></b><i aria-hidden="true">+</i>'; return a; };
+    const gems = chip('lb-gems', '/shop', 'جواهرك', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9Z" fill="#45b4ff" stroke="#d6f1ff" stroke-width="1"/><path d="M3 9h18M12 21 7 9l5-6 5 6Z" fill="none" stroke="#e8f7ff" stroke-width=".8" opacity=".85"/></svg>');
+    const coins = chip('lb-coins', '/shop?view=wallet', 'عملاتك', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c541" stroke="#b77a12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff3b0" stroke-width="1.2"/><path d="m12 8.2 1.1 2.4 2.6.3-1.9 1.8.5 2.6-2.3-1.3-2.3 1.3.5-2.6-1.9-1.8 2.6-.3Z" fill="#b77a12"/></svg>');
+    const bell = el('a', 'lb-sq lb-bell'); bell.href = '/social'; bell.setAttribute('aria-label', 'الأصدقاء والتنبيهات'); bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2.5 15a2.5 2.5 0 0 0 5 0" fill="url(#lbGold)"/></svg>';
+    const menu = el('a', 'lb-sq'); menu.href = root.BS_INSTANT.menuUrl; menu.setAttribute('aria-label', 'كل الخيارات'); menu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="url(#lbGold)" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    top.append(prof, gems, coins, bell, menu);
+    card.append(top);
+
+    /* ---------------- screen 1: the lobby, as in the pictures */
+    const one = el('section', 'lb-page lb-one');
+    const hero = el('div', 'lb-hero');
+    hero.style.setProperty('--lb-emblem', emblemSrc ? 'url("' + emblemSrc + '")' : 'none');
+    const banner = (side) => { const b = el('span', 'lb-banner lb-banner-' + side); b.setAttribute('aria-hidden', 'true'); return b; };
+    const crown = el('div', 'lb-crown-line'); crown.setAttribute('aria-hidden', 'true'); crown.append(el('i'), el('b'), el('i'));
+    const h = el('h2', 'lb-title'); h.id = 'ipSheetTitle';
+    const leafL = el('span', 'lb-laurel lb-laurel-r'), leafR = el('span', 'lb-laurel lb-laurel-l');
+    const LAUREL = '<svg viewBox="0 0 40 70" aria-hidden="true"><path d="M30 68C12 58 6 38 12 6" fill="none" stroke="url(#lbGold)" stroke-width="2.6" stroke-linecap="round"/><g fill="url(#lbGold)"><path d="M23 60c-7 0-12-3-14-7 6 0 11 2 14 7Z"/><path d="M24 59c1-7 4-11 9-13 0 6-3 10-9 13Z"/><path d="M15 49c-7-1-11-5-12-9 6 1 10 4 12 9Z"/><path d="M16 48c2-6 6-10 11-11-1 6-5 10-11 11Z"/><path d="M11 37c-6-2-9-7-9-11 5 2 8 6 9 11Z"/><path d="M12 36c3-6 7-8 12-8-2 5-6 8-12 8Z"/><path d="M10 25c-5-3-7-8-6-12 4 3 6 7 6 12Z"/><path d="M11 24c3-5 7-7 11-6-2 4-6 6-11 6Z"/><path d="M11 13c-3-4-3-8-1-11 3 3 3 7 1 11Z"/></g></svg>';
+    leafL.innerHTML = LAUREL; leafR.innerHTML = LAUREL;
+    h.append(leafL, el('span', 'lb-title-text', title || 'جاهز؟'), leafR);
     const stage = el('div', 'lb-stage');
     if (emblemSrc) { const pic = el('img', 'ip-cover lb-emblem'); pic.src = emblemSrc; pic.alt = ''; pic.decoding = 'async'; pic.addEventListener('error', () => pic.remove(), { once: true }); stage.append(pic); }
-    const close = el('a', 'ip-close'); close.href = '/'; close.setAttribute('aria-label', 'رجوع للرئيسية'); close.textContent = '✕';
-    hero.append(crown, h, stage);
-    card.append(top, hero);
-
-    /* 3 — the two ways in */
+    const plinth = el('span', 'lb-plinth'); plinth.setAttribute('aria-hidden', 'true'); stage.append(plinth);
+    hero.append(banner('r'), banner('l'), crown, h, stage);
     const tabs = el('nav', 'lb-tabs ip-more-ways'); tabs.setAttribute('aria-label', 'طرق اللعب');
     const friends = el('a', 'lb-tab is-on'); friends.href = partyUrl; friends.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6" fill="url(#lbGold)"/><path fill="url(#lbGold)" d="M1.8 20.2c0-4 3-6.6 6.7-6.6s6.7 2.6 6.7 6.6c0 .5-.4.8-.9.8H2.7c-.5 0-.9-.3-.9-.8Z"/><circle cx="16.4" cy="7.4" r="3" fill="url(#lbGold)" opacity=".85"/><path fill="url(#lbGold)" opacity=".85" d="M16.3 12.4c3.3 0 5.9 2.3 5.9 5.8 0 .4-.3.7-.7.7h-4.8c0-2.4-.9-4.6-2.6-6 .7-.3 1.4-.5 2.2-.5Z"/></svg><span>العب مع أصدقائك</span>';
-    const modes = el('a', 'lb-tab'); modes.href = hasOnline && !game.quick ? root.BS_INSTANT.onlineUrl : root.BS_INSTANT.menuUrl; modes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 5-.1-3-2.2-.5-.6-1.4 1.2-1.9-2.1-2.1-1.9 1.2-1.4-.6L13 3h-3l-.5 2.2-1.4.6-1.9-1.2-2.1 2.1 1.2 1.9-.6 1.4L2.5 10.5v3l2.2.5.6 1.4-1.2 1.9 2.1 2.1 1.9-1.2 1.4.6.5 2.2h3l.5-2.2 1.4-.6 1.9 1.2 2.1-2.1-1.2-1.9.6-1.4Z" fill="none" stroke="#d9cff2" stroke-width="1.6"/></svg><span>الأوضاع والأونلاين</span>';
+    const modes = el('a', 'lb-tab'); modes.href = hasOnline && !game.quick ? root.BS_INSTANT.onlineUrl : root.BS_INSTANT.menuUrl; modes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.4 4.9V10.5l-2.3-.5-.6-1.5 1.3-2-2.1-2.1-2 1.3-1.5-.6L12.7 2.8h-3l-.5 2.3-1.5.6-2-1.3-2.1 2.1 1.3 2-.6 1.5-2.3.5v3l2.3.5.6 1.5-1.3 2 2.1 2.1 2-1.3 1.5.6.5 2.3h3l.5-2.3 1.5-.6 2 1.3 2.1-2.1-1.3-2 .6-1.5Z" fill="none" stroke="#dcd3f5" stroke-width="1.7" stroke-linejoin="round"/></svg><span>الأوضاع والأونلاين</span>';
     tabs.append(friends, modes);
-    card.append(tabs);
+    one.append(hero, tabs);
+    // the main choice as three picture cards: the mode first, then the level, then the opponent
+    const fit = ([, list]) => list.length >= 2 && list.length <= 3;
+    const pick = (re) => groups.findIndex((g) => re.test(g[0]) && fit(g));
+    let main = pick(/^الطور$/); if (main < 0) main = pick(/^(المستوى|الصعوبة)$/); if (main < 0) main = pick(/^الخصم$/); if (main < 0) main = groups.findIndex(fit);
+    const rowOf = (g, big) => {
+      const [label, list] = groups[g];
+      const row = el('div', 'ip-group' + (big ? ' lb-cards' : ' lb-chips')); row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', label); row.dataset.group = String(g);
+      row.append(el('span', 'ip-label', label));
+      const opts = el('div', 'ip-options' + (list.length > 4 ? ' is-many' : ''));
+      list.forEach(([text], i) => {
+        const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio');
+        if (big) { const art = el('span', 'lb-art'); art.innerHTML = iconFor(label, text, i, list.length); b.append(art, el('span', 'lb-name', text.replace(/\s*⚡\s*/, ''))); } else b.textContent = text;
+        b.addEventListener('click', () => { chosen[g] = i; if (list[i][2]?.live) choose(list[i][1], list[i][2]); opts.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('is-on', j === i); x.setAttribute('aria-checked', String(j === i)); }); paintSeats(); paintStake(); });
+        b.classList.toggle('is-on', chosen[g] === i); b.setAttribute('aria-checked', String(chosen[g] === i));
+        opts.append(b);
+      });
+      row.append(opts);
+      return row;
+    };
+    if (main >= 0) { const panel = el('section', 'lb-panel'); panel.append(rowOf(main, true)); one.append(panel); }
+    const next = el('button', 'lb-gold lb-next'); next.type = 'button'; next.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (game.quick ? 'العب الحين' : 'العب') + '</span>';
+    one.append(next);
 
-    /* 4 — the choices: the main one as picture cards, the rest as a row of chips */
-    const panel = el('section', 'lb-panel');
-    const head = el('div', 'lb-panel-head');
-    const steps = HOW[key] || HOW[{ race: 'carrom', chaos: 'uno', focus: 'reaction' }[key]] || [];
+    /* ---------------- screen 2: «تجمع اللاعبين», the stake and the other choices */
+    const two = el('section', 'lb-page lb-two'); two.hidden = true;
+    const head = el('div', 'lb-head');
+    const back = el('button', 'lb-back'); back.type = 'button'; back.setAttribute('aria-label', 'رجوع للوبي'); back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#ffd24f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const pill = el('div', 'lb-pill'); if (emblemSrc) { const mini = el('img', 'lb-pill-art'); mini.src = emblemSrc; mini.alt = ''; pill.append(mini); } pill.append(el('b', '', title || 'اللعبة'));
+    head.append(back, pill);
+    two.append(head);
+    const rest = groups.map((g, i) => i).filter((i) => i !== main);
+    const settings = el('section', 'lb-panel lb-settings');
+    const setHead = el('div', 'lb-panel-head'); setHead.append(el('b', '', 'إعدادات المباراة'));
     const how = el('button', 'ip-how-open lb-mini', '📖 شرح اللعبة'); how.type = 'button'; how.setAttribute('aria-haspopup', 'dialog');
     how.addEventListener('click', () => {
       const shade = el('div', 'ip-how'); shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-labelledby', 'ipHowTitle');
@@ -323,177 +347,171 @@
       shade.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
       shade.append(box2); box.append(shade); ok.focus({ preventScroll: true });
     });
-    head.append(el('b', '', 'اختر طريقتك'), how);
+    setHead.append(how);
     if (groups.some(([, list]) => list.length > 1)) {
       const dice = el('button', 'ip-random lb-mini', '🎲 عشوائي'); dice.type = 'button'; dice.setAttribute('aria-label', 'اختيار عشوائي للإعدادات');
       dice.addEventListener('click', () => {
-        for (const row of panel.querySelectorAll('.ip-group')) {
+        for (const row of card.querySelectorAll('.ip-group')) {
           if (row.style.display === 'none') continue;
           const options = [...row.querySelectorAll('.ip-options button')].filter((b) => !b.hidden && !b.disabled);
           if (options.length > 1) options[Math.floor(Math.random() * options.length)].click();
         }
         dice.classList.remove('is-rolling'); void dice.offsetWidth; dice.classList.add('is-rolling');
       });
-      head.append(dice);
+      setHead.append(dice);
     }
-    panel.append(head);
-    // the main choice: the mode first, then the level, then the opponent, then any short list
-    const fit = ([, list]) => list.length >= 2 && list.length <= 3;
-    const pick = (re) => groups.findIndex((g) => re.test(g[0]) && fit(g));
-    let main = pick(/^الطور$/); if (main < 0) main = pick(/^(المستوى|الصعوبة)$/); if (main < 0) main = pick(/^الخصم$/); if (main < 0) main = groups.findIndex(fit);
-    const order = groups.map((g, i) => i).sort((a, b) => (a === main ? -1 : b === main ? 1 : a - b));
-    for (const g of order) {
-      const [label, list] = groups[g], big = g === main;
-      const row = el('div', 'ip-group' + (big ? ' lb-cards' : ' lb-chips')); row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', label);
-      row.append(el('span', 'ip-label', label));
-      const opts = el('div', 'ip-options' + (list.length > 4 ? ' is-many' : ''));
-      list.forEach(([text], i) => {
-        const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio');
-        if (big) { const art = el('span', 'lb-art'); art.innerHTML = iconFor(label, text, i, list.length); b.append(art, el('span', 'lb-name', text)); } else b.textContent = text;
-        b.addEventListener('click', () => { chosen[g] = i; if (list[i][2]?.live) choose(list[i][1], list[i][2]); opts.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('is-on', j === i); x.setAttribute('aria-checked', String(j === i)); }); paintSeats(); paintStake(); });
-        b.classList.toggle('is-on', chosen[g] === i); b.setAttribute('aria-checked', String(chosen[g] === i));
-        opts.append(b);
-      });
-      row.append(opts); panel.append(row);
-    }
-    if (game.stages) { const st = el('a', 'ip-stages lb-stages', '★ مراحل اللعب الفردي'); st.href = loc.pathname + game.stages; panel.append(st); }
-    if (groups.length) card.append(panel); else card.classList.add('lb-no-panel');
-    if (key === 'pegs') {
-      const rows = [...panel.querySelectorAll('.ip-group')], byLabel = (i) => rows.find((r) => r.getAttribute('aria-label') === groups[i][0]);
-      const syncPegs = () => {
-        const shared = chosen[0] === 1, formats = byLabel(1).querySelectorAll('button');
-        if (shared && chosen[1] >= 3) formats[1].click();
-        for (const button of [...formats].slice(3)) { button.disabled = shared; button.hidden = shared; }
-        byLabel(2).style.display = shared ? 'none' : '';
-      };
-      byLabel(0).addEventListener('click', syncPegs);
-      syncPegs();
-    }
-
-    /* 5 — «تجمع اللاعبين»: the stake, the seats and the start */
-    const staked = STAKED.includes(key) && Boolean(stakeApi);
-    const hotseat = () => groups.some(([label, list], g) => label === 'الخصم' && /جوال واحد|خويّك/.test(list[chosen[g]]?.[0] || ''));
-    const seatsNow = () => { for (const [g, [label, list]] of groups.entries()) if (PLAYER_LABELS.test(label)) { const n = parseInt(list[chosen[g]]?.[0], 10); if (n >= 2) return Math.min(8, n); } return 2; };
+    settings.append(setHead);
+    for (const g of rest) settings.append(rowOf(g, false));
     const STAKE_KEY = 'bs-lb-stake';
     let stake = 0; try { stake = Number(localStorage.getItem(STAKE_KEY)) || 0; } catch { /* private mode */ }
-    const room = el('section', 'lb-room');
-    const roomHead = el('div', 'lb-room-head');
-    const words = el('div', 'lb-room-words'); words.append(el('h3', '', 'تجمع اللاعبين'));
-    const note = el('p', 'lb-room-note'); words.append(note);
-    const ring = el('div', 'lb-ring'); ring.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="#2a1858" stroke-width="4"/><circle class="lb-ring-arc" cx="22" cy="22" r="19" fill="none" stroke="url(#lbGold)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 22 22)"/></svg><b></b>';
-    roomHead.append(ring, words);
-    room.append(roomHead);
-    const stakeRow = el('div', 'lb-stake'); stakeRow.setAttribute('role', 'radiogroup'); stakeRow.setAttribute('aria-label', 'مبلغ اللعب');
+    const stakeRow = el('div', 'ip-group lb-chips lb-stake'); stakeRow.setAttribute('role', 'radiogroup'); stakeRow.setAttribute('aria-label', 'مبلغ اللعب');
     if (staked) {
       stakeRow.append(el('span', 'ip-label', 'مبلغ اللعب'));
-      const chips = el('div', 'lb-stake-chips');
+      const chips = el('div', 'ip-options lb-stake-chips');
       for (const amount of root.BS_CAREER_CORE?.STAKES || [0, 50, 100, 250, 500, 1000]) {
         const b = el('button'); b.type = 'button'; b.dataset.stake = amount; b.setAttribute('role', 'radio');
         b.innerHTML = amount ? '<i class="lb-dot" aria-hidden="true"></i>' + amount : 'مجاني';
         b.addEventListener('click', () => { stake = amount; try { localStorage.setItem(STAKE_KEY, String(amount)); } catch { /* private mode */ } paintStake(); });
         chips.append(b);
       }
-      stakeRow.append(chips); room.append(stakeRow);
+      stakeRow.append(chips); settings.append(stakeRow);
     }
+    const prizeNote = el('p', 'lb-prize-note'); settings.append(prizeNote);
+    two.append(settings);
+    const room = el('section', 'lb-panel lb-room');
+    const roomHead = el('div', 'lb-room-head');
+    const words = el('div', 'lb-room-words'); words.append(el('h3', '', 'تجمع اللاعبين'));
+    const note = el('p', 'lb-room-note'); words.append(note);
+    const ring = el('div', 'lb-ring'); ring.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18.5" fill="none" stroke="#2a1858" stroke-width="4.5"/><circle class="lb-ring-arc" cx="22" cy="22" r="18.5" fill="none" stroke="url(#lbGold)" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 22 22)"/></svg><b></b>';
+    roomHead.append(words, ring);
     const seatRow = el('div', 'lb-seats');
-    room.append(seatRow);
-    const go = el('button', 'ip-play lb-go'); go.type = 'button';
-    card.append(room);
+    room.append(roomHead, seatRow);
+    two.append(room);
+    const go = el('button', 'ip-play lb-gold lb-go'); go.type = 'button';
+    two.append(go);
 
-    /* 6 — the bottom: help, the lounge, and the way out */
+    /* the bottom — help and the lounge, and the way out (or back) */
     const bottom = el('div', 'lb-bottom');
-    const helpBtn = el('button', 'lb-round'); helpBtn.type = 'button'; helpBtn.setAttribute('aria-label', 'شرح اللعبة'); helpBtn.textContent = '📖'; helpBtn.addEventListener('click', () => how.click());
-    const chat = el('a', 'lb-round'); chat.href = '/social#lounge'; chat.dataset.loungeOpen = ''; chat.setAttribute('aria-label', 'الساحة'); chat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="#efe7ff" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="12" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="15.5" cy="9.5" r="1.2" fill="#efe7ff"/></svg>';
-    const exit = el('a', 'lb-exit'); exit.href = '/'; exit.innerHTML = '<span>خروج</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9" fill="none" stroke="#ffd24f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="matrix(-1 0 0 1 24 0)"/></svg>';
-    bottom.append(exit, go, helpBtn, chat); // the start sits under the thumb, between «خروج» and the help
-    card.append(bottom);
+    const exit = el('a', 'lb-exit'); exit.href = '/'; exit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9" fill="none" stroke="#ffd24f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>خروج</span>';
+    const helpBtn = el('button', 'lb-round'); helpBtn.type = 'button'; helpBtn.setAttribute('aria-label', 'شرح اللعبة'); helpBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#lbGold)"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" fill="none" stroke="#5a2c02" stroke-width="2" stroke-linecap="round" transform="matrix(-1 0 0 1 24 0)"/><circle cx="12" cy="17.2" r="1.3" fill="#5a2c02"/></svg>'; helpBtn.addEventListener('click', () => how.click());
+    const chat = el('a', 'lb-round'); chat.href = '/social#lounge'; chat.dataset.loungeOpen = ''; chat.setAttribute('aria-label', 'الساحة'); chat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="#efe7ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="12" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="15.5" cy="9.5" r="1.2" fill="#efe7ff"/></svg>';
+    bottom.append(exit, el('span', 'lb-gap'), chat, helpBtn);
+    card.append(one, two, bottom);
+    const close = el('a', 'ip-close'); close.href = '/'; close.setAttribute('aria-label', 'رجوع للرئيسية'); close.textContent = '✕';
     box.append(card, close);
-    // one shared gold gradient for the inline icons
     const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); defs.setAttribute('class', 'lb-defs'); defs.setAttribute('aria-hidden', 'true');
     defs.innerHTML = '<defs><linearGradient id="lbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#ffc93a"/><stop offset="1" stop-color="#d48a12"/></linearGradient></defs>';
     box.append(defs);
+    if (key === 'pegs') {
+      const byLabel = (i) => card.querySelector('.ip-group[data-group="' + i + '"]');
+      const syncPegs = () => {
+        const shared = chosen[0] === 1, formats = byLabel(1)?.querySelectorAll('button') || [];
+        if (shared && chosen[1] >= 3) formats[1]?.click();
+        for (const button of [...formats].slice(3)) { button.disabled = shared; button.hidden = shared; }
+        if (byLabel(2)) byLabel(2).style.display = shared ? 'none' : '';
+      };
+      byLabel(0)?.addEventListener('click', syncPegs);
+      syncPegs();
+    }
 
+    /* painting */
+    const hotseat = () => groups.some(([label, list], g) => label === 'الخصم' && /جوال واحد|خويّك/.test(list[chosen[g]]?.[0] || ''));
+    const seatsNow = () => { for (const [g, [label, list]] of groups.entries()) if (PLAYER_LABELS.test(label)) { const n = parseInt(list[chosen[g]]?.[0], 10); if (n >= 2) return Math.min(8, n); } return 2; };
+    function paintMe() {
+      const w = stakeApi?.me?.() || who;
+      nm.textContent = w.name; lv.innerHTML = 'المستوى <em>' + Number(w.level || 1) + '</em>';
+      gems.querySelector('b').textContent = Number(w.gems || 0).toLocaleString('en-US');
+      coins.querySelector('b').textContent = Number(w.coins || 0).toLocaleString('en-US');
+      if (stakeApi && faceBox.dataset.src !== w.face + '|' + w.frame) { faceBox.dataset.src = w.face + '|' + w.frame; stakeApi.avatar(faceBox, w); }
+    }
     function paintSeats() {
-      const n = seatsNow(), two = hotseat(), w = stakeApi?.me?.() || who;
+      const n = seatsNow(), pass = hotseat(), w = stakeApi?.me?.() || who;
       ring.querySelector('b').textContent = String(n);
-      note.textContent = two ? 'جوال واحد: مرّروا الجوال لصاحب الدور.' : game.quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'تبدأ بعد العد ضد منافسين بالمستوى اللي اخترته.';
+      note.textContent = pass ? 'جوال واحد: مرّروا الجوال لصاحب الدور.' : 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.';
       const shown = Math.min(n, 4);
       seatRow.replaceChildren(); seatRow.style.setProperty('--seats', String(shown));
       for (let i = 0; i < shown; i++) {
         const seat = el(i === 0 ? 'div' : 'a', 'lb-seat' + (i === 0 ? ' is-me' : ''));
-        if (i === 0) { const f = el('span', 'lb-seat-face'); stakeApi?.avatar?.(f, w); seat.append(f, el('b', '', w.name)); }
+        if (i === 0) { const f = el('span', 'lb-seat-face'); stakeApi?.avatar?.(f, w); const badge = el('i', 'lb-seat-crown'); badge.setAttribute('aria-hidden', 'true'); seat.append(f, badge, el('b', '', w.name)); }
         else {
           seat.href = partyUrl; seat.setAttribute('aria-label', 'ادعُ صديق لهذا المقعد');
-          seat.append(el('span', 'lb-seat-add'), el('b', '', two ? 'لاعب ' + (i + 1) : 'مقعد فارغ'));
+          seat.append(el('span', 'lb-seat-add'), el('b', '', pass ? 'لاعب ' + (i + 1) : 'مقعد فارغ'));
           if (i === shown - 1 && n > shown) seat.append(el('em', 'lb-more', '+' + (n - shown)));
         }
         seatRow.append(seat);
       }
     }
     function paintStake() {
-      const two = hotseat(), w = stakeApi?.me?.() || who, n = seatsNow();
+      const pass = hotseat(), w = stakeApi?.me?.() || who, n = seatsNow();
       if (staked) {
-        stakeRow.hidden = two;
+        stakeRow.hidden = pass;
+        if (stake > w.coins) stake = 0;
         for (const b of stakeRow.querySelectorAll('button')) { const a = Number(b.dataset.stake); b.disabled = a > 0 && a > w.coins; const on = a === stake; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); }
-        if (stake > w.coins) { stake = 0; stakeRow.querySelector('[data-stake="0"]')?.classList.add('is-on'); }
       }
-      const amount = staked && !two ? stake : 0, prizes = amount ? stakeApi.prizes(amount, n) : [];
-      go.innerHTML = '';
-      go.append(el('span', '', game.quick ? 'العب الحين' : 'العب'));
-      if (amount) { const tag = el('small', 'lb-go-prize'); tag.innerHTML = '<i class="lb-dot" aria-hidden="true"></i>' + amount + ' · الجائزة ' + prizes[0]; go.append(tag); }
+      const amount = staked && !pass ? stake : 0, prizes = amount ? stakeApi.prizes(amount, n) : [];
+      prizeNote.hidden = !amount;
+      if (amount) prizeNote.innerHTML = 'الجوائز: ' + prizes.map((p, i) => '<span>' + ['الأول', 'الثاني', 'الثالث'][i] + ' <b>' + p + '</b></span>').join(' · ');
+      settings.hidden = !rest.length && !(staked && !pass);
+      go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>ابدأ</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
     }
     paintMe(); paintSeats(); paintStake();
+    root.addEventListener('bs-career-change', () => { paintMe(); paintStake(); });
+
+    /* moving between the two screens */
+    const showTwo = (on) => {
+      one.hidden = on; two.hidden = !on; box.classList.toggle('is-two', on);
+      exit.querySelector('span').textContent = on ? 'رجوع' : 'خروج';
+      exit.setAttribute('href', on ? '#' : '/');
+      box.scrollTop = 0;
+    };
+    next.addEventListener('click', () => showTwo(true));
+    back.addEventListener('click', () => showTwo(false));
+    exit.addEventListener('click', (e) => { if (box.classList.contains('is-two') && !go.disabled) { e.preventDefault(); showTwo(false); } });
 
     let counting = false;
     async function begin() {
       if (go.disabled || counting) return;
       const memory = {}; groups.forEach(([label, list], g) => { memory[label] = list[chosen[g]][0]; }); save(memory);
       const amount = staked && !hotseat() ? stake : 0;
-      counting = true; go.disabled = true; box.classList.add('is-busy');
-      if (amount) {
-        go.textContent = 'نحجز مبلغك…';
-        try { await stakeApi.open({ key, title, stake: amount, seats: seatsNow() }); }
-        catch (error) { counting = false; go.disabled = false; box.classList.remove('is-busy'); paintStake(); root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نحجز المبلغ'); paintMe(); return; }
-      } else stakeApi?.open?.({ stake: 0 });
-      // the countdown: the seats fill one by one, then the page's own game starts
-      const n = seatsNow(), seats = [...seatRow.querySelectorAll('.lb-seat:not(.is-me)')], still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+      counting = true; go.disabled = true; back.disabled = true; box.classList.add('is-busy');
+      try { await stakeApi?.open?.({ key, title, stake: amount, seats: seatsNow() }); }
+      catch (error) { counting = false; go.disabled = false; back.disabled = false; box.classList.remove('is-busy'); paintMe(); paintStake(); root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نحجز المبلغ'); return; }
+      paintMe();
+      const seats = [...seatRow.querySelectorAll('.lb-seat:not(.is-me)')], still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
       const arc = ring.querySelector('.lb-ring-arc'), num = ring.querySelector('b'), total = still ? 1 : 3;
       ring.classList.add('is-counting');
       for (let t = total; t > 0; t--) {
         num.textContent = String(t); arc.style.strokeDasharray = (t / total) * 100 + ' 100';
         const ready = seats[total - t]; if (ready && !hotseat()) { ready.classList.add('is-ready'); ready.querySelector('b').textContent = 'منافس جاهز'; }
-        go.textContent = 'نجمع اللاعبين… ' + t;
+        go.querySelector('span').textContent = 'نجمع اللاعبين… ' + t;
         await wait(still ? 200 : 650);
       }
       for (const s of seats) if (!hotseat()) { s.classList.add('is-ready'); s.querySelector('b').textContent = 'منافس جاهز'; }
-      num.textContent = '✓'; arc.style.strokeDasharray = '0 100'; go.textContent = 'نجهّز اللعبة…';
+      num.textContent = '✓'; arc.style.strokeDasharray = '0 100'; go.querySelector('span').textContent = 'نجهّز اللعبة…';
       await loaded;
       html.classList.remove('ip-asking'); clearTimeout(safety); safety = setTimeout(() => { box.remove(); show(); }, 6500);
       await start(chosen); box.remove();
-      void n;
     }
     go.addEventListener('click', begin);
     doc.body.append(box);
     html.classList.add('ip-asking');
     clearTimeout(safety);
-    go.focus({ preventScroll: true });
-    // Keep keyboard navigation on the same sheet as touch navigation.
     box.addEventListener('keydown', (event) => {
       if (event.key === 'Tab') {
-        const items = [...box.querySelectorAll('button:enabled, a[href]')];
+        const items = [...box.querySelectorAll('button:enabled, a[href]')].filter((n) => n.offsetParent);
         const edge = event.shiftKey ? items[0] : items.at(-1);
         if (doc.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0])?.focus(); }
       }
       const row = event.target.closest?.('.ip-options');
       if (row && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
         const buttons = [...row.querySelectorAll('button:enabled')], at = buttons.indexOf(doc.activeElement);
-        const next = buttons[(at + (event.key === 'ArrowLeft' ? 1 : -1) + buttons.length) % buttons.length];
-        next?.focus(); next?.click(); event.preventDefault();
+        const nextBtn = buttons[(at + (event.key === 'ArrowLeft' ? 1 : -1) + buttons.length) % buttons.length];
+        nextBtn?.focus(); nextBtn?.click(); event.preventDefault();
       }
     });
-    box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !go.disabled) loc.href = '/'; });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !go.disabled) { if (box.classList.contains('is-two')) showTwo(false); else loc.href = '/'; } });
     // «العب مرة أخرى» from the results: the same choices, straight into the count
-    if (stakeApi?.again?.()) setTimeout(begin, 350);
+    if (stakeApi?.again?.()) { showTwo(true); setTimeout(begin, 350); }
   }
   domReady(() => { clearTimeout(safety); sheet(); });
 

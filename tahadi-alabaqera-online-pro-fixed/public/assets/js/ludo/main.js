@@ -209,7 +209,7 @@ function showWinner() {
   });
   $('#winnerOverlay').classList.add('show');
  // 33.43.0: «مبلغ اللعب» — the prize goes by the finishing order
- if (room?.localMode !== 'pass') window.BS_STAKE?.settle?.({ win: w === me(), place: order.findIndex((r) => r.i === me()) + 1 });
+ if (room?.localMode !== 'pass') window.BS_STAKE?.settle?.({ win: w === me(), place: order.findIndex((r) => r.i === me()) + 1, ranking: order.map((r) => ({ name: r.p.name, me: r.i === me() })) });
   const again = $('#again');
   again.textContent = room?.local ? 'جولة تدريب جديدة' : room?.publicMatch ? 'مباراة جديدة' : room?.me?.role === 'host' ? 'جولة جديدة' : 'بانتظار المضيف';
   again.disabled = !room?.local && !room?.publicMatch && room?.me?.role !== 'host';

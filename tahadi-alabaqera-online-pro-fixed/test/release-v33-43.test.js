@@ -46,7 +46,8 @@ test('the server and the client speak «stake» and «payout»', () => {
 
 test('the lobby of every game: the bar, the emblem, two ways in, picture cards, the stake, the seats and «خروج»', () => {
   const js = read('public/assets/js/instant-play-v33-12.js');
-  for (const part of ["el('div', 'lb-top')", "el('div', 'lb-hero')", "el('nav', 'lb-tabs ip-more-ways')", "el('section', 'lb-panel')", "el('section', 'lb-room')", "el('div', 'lb-bottom')", "el('a', 'lb-exit')", "'تجمع اللاعبين'", "'مقعد فارغ'", "'مبلغ اللعب'"]) assert.ok(js.includes(part), part);
+  for (const part of ["el('div', 'lb-top')", "el('section', 'lb-page lb-one')", "el('section', 'lb-page lb-two')", "el('div', 'lb-hero')", "el('div', 'lb-crown-line')", "el('nav', 'lb-tabs ip-more-ways')", "el('section', 'lb-panel')", "el('section', 'lb-panel lb-settings')", "el('section', 'lb-panel lb-room')", "el('button', 'lb-gold lb-next')", "el('div', 'lb-bottom')", "el('a', 'lb-exit')", "'تجمع اللاعبين'", "'مقعد فارغ'", "'مبلغ اللعب'"]) assert.ok(js.includes(part), part);
+  assert.match(js, /next\.addEventListener\('click', \(\) => showTwo\(true\)\);/, '«تجمع اللاعبين» is the second screen');
   assert.match(js, /domReady\(\(\) => \{ clearTimeout\(safety\); sheet\(\); \}\);/, 'games with nothing to choose open the lobby too');
   assert.match(js, /monopoly: \{ own: true, groups: \[\['الخصم'/);
   assert.match(js, /if \(\(play === 'online' \|\| play === 'room'\) && !game\.own\)/);
@@ -55,8 +56,11 @@ test('the lobby of every game: the bar, the emblem, two ways in, picture cards, 
   const staked = js.match(/const STAKED = \[([^\]]+)\]/)[1];
   for (const g of ['monopoly', 'ludo', 'billiards', 'carrom', 'hockey', 'jewels', 'pegs', 'memory', 'logic', 'puzzle', 'picture', 'cipher', 'wordbomb', 'reaction']) assert.ok(staked.includes("'" + g + "'"), g);
   const css = read('public/assets/css/lobby-v34.css');
-  assert.doesNotMatch(css, /\.lb-title::before/, 'no laurels by the name');
+  assert.match(css, /\.lb-crown-line\{display:flex;align-items:center;justify-content:center;gap:8px;width:66%;height:30px;margin-bottom:clamp\(6px,1\.2svh,12px\)\}/, 'the crown keeps its distance from the name');
   assert.match(css, /:is\(\.lb-v34,\.lb-result\) \.lb-face :is\(\.legend-ornament,\.legend-aura\)\{display:none!important\}/);
+  const stake = read('public/assets/js/stake-v34.js');
+  assert.match(stake, /const order = shown\.length === 3 \? \[shown\[2\], shown\[0\], shown\[1\]\]/, 'the second on the left, the third on the right');
+  for (const part of ['lb-r-stage', 'lb-disc', 'lb-reward-pair', 'lb-gold-btn']) assert.ok(stake.includes(part), part);
   assert.match(read('scripts/build-styles.mjs'), /lobby=hasLobby&&\/stake-v34\\\.js\/\.test\(html\)/);
 });
 
