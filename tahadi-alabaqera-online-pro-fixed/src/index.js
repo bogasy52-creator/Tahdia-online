@@ -1,3 +1,4 @@
+import {publicDomino} from './games/domino-server.js';
 import {isColorState,publicColorTable} from '../public/assets/js/engines/color-tables-v33-14.js';
 import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
@@ -896,7 +897,7 @@ export default {
         let body = {};
         try { body = await request.json(); } catch {}
         const game = String(body.game || "");
-        if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs", "monopoly"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
+        if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs", "monopoly", "domino"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
         let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
         if(poolStake&&(game!=='billiards'||!await authenticate(request,env)))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
         let variant = tableVariant(game, body.variant);
@@ -1881,7 +1882,7 @@ export class BoardRoom extends DurableObject {
 
   async initializeRoom(body){
     if(this.room){if(body.tournament?.token&&this.room.tournament?.token===body.tournament.token&&this.room.tournament.match===body.tournament.match)return json({ok:true},201);return json({ok:false,error:'room_exists'},409);}
-    const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly'].includes(game))return json({ok:false,error:'invalid_game'},400);
+    const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly','domino'].includes(game))return json({ok:false,error:'invalid_game'},400);
     let variant=tableVariant(game,body.variant);if(game==='snakes')try{variant=normalizeSnakesVariant(body.variant)}catch{return json({ok:false,error:'invalid_variant'},400)}
     let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);if(poolStake&&game!=='billiards')throw Error();}catch{return json({ok:false,error:'invalid_pool_entry'},400);}
     const tournament=['billiards','zahra','monopoly','snakes','dice','pegs'].includes(game)?cleanTournamentLink(body.tournament):null;if(body.tournament&&!tournament)return json({ok:false,error:'invalid_tournament'},400);
@@ -2020,6 +2021,7 @@ export class BoardRoom extends DurableObject {
   }
   // Jackaroo hands and deck stay private: each player sees only their own cards.
   maskGameState(source, playerId) {
+    if(this.room.game==='domino')return publicDomino(source,this.playerIndex(playerId));
     if(this.room.game==='pegs'&&isColorState(source))return publicColorTable(source,this.playerIndex(playerId));
     if(isPegsRaceTable(this.room))return publicPegsRace(source,this.playerIndex(playerId));
     if (isJewelsRaceTable(this.room)) return publicJewelsRace(source, this.playerIndex(playerId));
@@ -2454,7 +2456,7 @@ export class BoardRoom extends DurableObject {
       // 33.22.0: «أعد الرمية» in لودو costs one gem from the player's account
       if (msg.type === 'ludo_reroll') return await this.ludoReroll(ws, player, msg);
       const independentJewels = isJewelsRaceTable(this.room) && ['jewels_swap','jewels_booster','jewels_finish'].includes(msg.type)||isPegsRaceTable(this.room)&&['pegs_roll','pegs_pick','pegs_peek'].includes(msg.type);
-      if(!independentJewels&&['roll','mono','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
+      if(!independentJewels&&['roll','mono','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue','dm_place','dm_draw','dm_pass'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
       if (TABLE_GAMES.includes(this.room.game)) {
         let steps;
         try { steps = playerMove(this.room, this.playerIndex(player.id), msg, secureUnit, () => this.randomDie()); }
