@@ -13,7 +13,7 @@ if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
    menu.lobby({code:next.code,isPublic:!!next.publicMatch,deadline:next.lobbyDeadline,serverNow:next.serverNow,receivedAt:next.clientReceivedAt,
     seats:next.tableSeats||next.playerLimit,players, title:next.publicMatch?'نجمع اللاعبين':'غرفتك جاهزة',
     note:next.publicMatch?'ننتظر اكتمال الطاولة بلاعبين حقيقيين.':'ادعُ أصحابك برمز الغرفة ثم ابدأ المباراة.',
-    canStart:!next.publicMatch&&next.me?.role==='host'&&players.length>=2,startDisabled:players.some(p=>!p.connected),
+    waitingText:'بانتظار اكتمال اللاعبين',canStart:!next.publicMatch&&next.me?.role==='host'&&players.length===(next.tableSeats||next.playerLimit),startDisabled:players.some(p=>!p.connected),
     onStart:()=>client.send('start'),onLeave:leave});
    return;
   }
