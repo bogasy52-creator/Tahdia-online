@@ -2093,3 +2093,55 @@ html body .lb-v34 .lb-dice-shop{display:grid;grid-template-columns:40px minmax(0
 html body .lb-v34 .lb-dice-shop-icon{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#44316d;font-size:23px}
 html body .lb-v34 .lb-dice-shop small{font-size:12px;color:#d9cdea}
 @media(max-width:360px){html body .lb-native-tabs>*{font-size:12px}html body .gm33 .gm33-player{padding:6px;gap:6px}html body .lb-native-setup .dice-collection b{font-size:12px!important}}
+
+
+/* Dedicated dice studio — scoped to dice only; shared lobby art and real equipped dice. */
+html body .lb-v34[data-game="dice"] .lb-dice-collection{margin-top:12px;padding:10px;border:1px solid #655092;border-radius:18px;background:linear-gradient(150deg,#2d1b55,#1a1236)}
+html body .lb-v34[data-game="dice"] .lb-dice-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}
+html body .lb-v34[data-game="dice"] .lb-dice-head a{color:#e9c581;text-decoration:none;font-size:12px;padding:5px}
+html body .lb-v34[data-game="dice"] .lb-dice-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html body .lb-v34[data-game="dice"] .lb-dice-card{min-width:0;display:grid;justify-items:center;gap:5px;padding:8px 3px;border:1px solid #58427f;border-radius:13px;background:linear-gradient(160deg,#272045,#151227);color:#eee8ff;text-decoration:none;font-size:12px}
+html body .lb-v34[data-game="dice"] .lb-dice-preview{display:grid;place-items:center;min-height:68px;width:100%;background:radial-gradient(ellipse,#9e7bd12b,transparent 72%)}
+html body .lb-v34[data-game="dice"] .lb-dice-preview .die{--die-size:clamp(34px,11vw,46px)}
+html body .lb-v34[data-game="dice"] .lb-dice-card b{white-space:normal;text-align:center}
+html body.game-dice{background:radial-gradient(100% 65% at 50% 0,#2e2059,#110d25 75%) fixed!important}
+html body.game-dice #setup.lb-native-setup{padding:12px!important;border-radius:20px!important;background:linear-gradient(160deg,#2b1a54,#18112f)!important;border-color:#685099!important}
+html body.game-dice #setup .dice-collection>a{padding:10px 4px!important;background:radial-gradient(ellipse at 50% 35%,#47346d,#1c1633 72%)!important}
+html body.game-dice #setup .dice-collection .cosmetic-preview{height:84px!important;min-height:84px!important}
+html body.game-dice #game .game-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+html body.game-dice #game .game-main,html body.game-dice #game .game-side{min-width:0;padding:12px!important;border:1px solid #685099!important;border-radius:19px!important;background:linear-gradient(150deg,#2a1d50,#19132f)!important;box-shadow:0 6px 20px #08051366!important}
+html body.game-dice #game .dice-race-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 0 12px;padding:9px 10px;border-radius:12px;border:1px solid #6a509c;background:#1b1533}
+html body.game-dice #game .dice-race-banner>div:first-child{display:grid;gap:2px}
+html body.game-dice #game .dice-race-banner small{color:#bdb0d7;font-size:11px}
+html body.game-dice #game .dice-race-banner b,html body.game-dice #game .dice-race-banner strong{font-size:13px;color:#f0ce87;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body.game-dice #game .dice-goal-track{height:7px;background:#473861;border-radius:10px;overflow:hidden}
+html body.game-dice #game .dice-goal-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8361d2,#eac87c);transition:width .3s}
+html body.game-dice #game .dice-hero.dice-duel-v33{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:9px!important;padding:10px!important;min-height:0!important;border:1px solid #584480!important;border-radius:16px!important;background:radial-gradient(ellipse at 50% 25%,#353265,#17182f 70%)!important;isolation:isolate;overflow:hidden}
+html body.game-dice #game .dice-hero::before{display:none!important}
+html body.game-dice #game .duel-die{min-width:0;padding:12px 4px 8px!important;border-radius:14px!important;border:1px solid #68518f!important;background:radial-gradient(ellipse at 50% 45%,#53417c66,#201a38 74%)!important;box-shadow:none!important;opacity:1!important}
+html body.game-dice #game .duel-die.is-turn{border-color:#e8c378!important;box-shadow:inset 0 0 18px #e9c58120!important}
+html body.game-dice #game .duel-die.is-idle{opacity:.82!important}
+html body.game-dice #game .duel-pair{min-height:clamp(92px,27vw,142px)!important;width:100%;padding:5px;box-sizing:border-box}
+html body.game-dice #game .duel-pair .die.pro-die{--die-size:clamp(59px,19vw,98px)!important}
+html body.game-dice #game .duel-die small{font-size:12px!important;color:#eee4ff!important}
+html body.game-dice #game .turn-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0;padding:10px 13px;border-radius:14px;border:1px solid #735798;background:#211737;text-align:start}
+html body.game-dice #game .turn-total strong{font-size:32px;line-height:1;color:#f1d08c;font-variant-numeric:tabular-nums}
+html body.game-dice #game .turn-total .mini-note{color:#d7cbed}
+html body.game-dice #game .dice-ranking-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}
+html body.game-dice #game .dice-ranked-row{min-width:0;border:1px solid #604b87!important;border-radius:12px!important;background:#201936!important}
+html body.game-dice #game .dice-ranked-row.turn{border-color:#e5c47d!important}
+html body.game-dice #game .dice-ranked-copy{min-width:0}
+html body.game-dice #game .dice-ranked-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.game-dice #game .bank-row{gap:8px}
+html body.game-dice #game .bank-row button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:49px!important;border-radius:14px!important;font-size:15px!important}
+html body.game-dice #game #roll{background:linear-gradient(#5a3ba0,#3d2875)!important;border:1px solid #9677ce!important;color:#fff!important}
+html body.game-dice #game #bank{background:linear-gradient(#f8dfa0,#d9a74f)!important;border:1px solid #f9dfa0!important;color:#31200c!important}
+html body.game-dice #game .bank-row button:disabled{opacity:.48!important;box-shadow:none!important}
+html body.game-dice #game.dice-my-turn #status{border-color:#d6b673!important;color:#f4d99f!important}
+html body.game-dice #winnerOverlay .winner-card{background:linear-gradient(160deg,#35225d,#1b132e)!important;border:1px solid #8062af!important;border-radius:23px!important}
+html body.game-dice #winnerOverlay .dice-result-medal{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 8px;border:1px solid #8e79b8;border-radius:50%;background:linear-gradient(140deg,#655582,#3c315b);color:#eee4ff;font-size:37px}
+html body.game-dice #winnerOverlay.dice-won .dice-result-medal{background:linear-gradient(140deg,#ffe9ac,#c89743);color:#493011;border-color:#e9c785}
+html body.game-dice #winnerOverlay .dice-result-kicker{color:#d1bce9;font-size:13px;margin:4px}
+@media(min-width:760px){html body.game-dice #game .game-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}}
+@media(max-height:720px) and (orientation:portrait){html body.game-dice #game .duel-pair{min-height:85px!important}html body.game-dice #game .duel-pair .die.pro-die{--die-size:62px!important}html body.game-dice #game .game-main,html body.game-dice #game .game-side{padding:8px!important}html body.game-dice #game .dice-race-banner{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){html body.game-dice #game .dice-goal-track span{transition:none}}

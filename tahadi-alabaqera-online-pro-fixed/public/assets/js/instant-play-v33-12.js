@@ -340,9 +340,32 @@
     tabs.append(playTab, modes);
     one.append(hero, heroDetails, tabs);
     if (key === 'dice') {
-      const loadout = el('a', 'lb-dice-shop'); loadout.href = '/shop?filter=dice';
-      loadout.append(el('span', 'lb-dice-shop-icon', '🎲'), el('b', '', 'مجموعة النرد'), el('small', '', 'تخصيص نردك من المتجر ›'));
-      one.append(loadout);
+      const collection = el('section', 'lb-dice-collection');
+      const collectionHead = el('div', 'lb-dice-head');
+      const shop = el('a', '', 'المتجر ›'); shop.href = '/shop?filter=dice';
+      collectionHead.append(el('b', '', 'مجموعة النرد'), shop);
+      const cards = el('div', 'lb-dice-cards');
+      const skins = [['dice-porcelain','البورسلان',5],['dice-crystal','الكريستال',3],['dice-obsidian','الأوبسيديان',6]];
+      const previewDice = [];
+      for (const [skin,name,value] of skins) {
+        const link = el('a','lb-dice-card'); link.href = '/shop?filter=dice';
+        const stage = el('span','lb-dice-preview');
+        const die = el('span','die'); die.dataset.diceSkin = skin; die.dataset.value = String(value);
+        die.setAttribute('aria-hidden','true');
+        stage.append(die); link.append(stage,el('b','',name)); cards.append(link);
+        previewDice.push([die,skin,value]);
+      }
+      collection.append(collectionHead,cards); one.append(collection);
+      const paintPreviews = () => {
+        for (const [die,skin,value] of previewDice) {
+          if (!die.isConnected || !root.BS_DICE) continue;
+          const materials = root.BS_CAREER_CORE?.COSMETIC_STYLES?.[skin] || {};
+          for (const [prop,val] of Object.entries(materials)) die.style.setProperty(prop,val);
+          root.BS_DICE.mount(die); root.BS_DICE.set(die,value);
+        }
+      };
+      ready(paintPreviews);
+      setTimeout(paintPreviews,0);
     }
     // the main choice as three picture cards: the mode first, then the level, then the opponent
     const fit = ([, list]) => list.length >= 2 && list.length <= 3;

@@ -13,7 +13,7 @@ for(const name of await readdir(root)){
  if(!atelier)next=next.replace(/<\/head>/i,css+'</head>').replace(/<\/body>/i,js+'</body>');
  next=next.replace(/(assets\/js\/)([a-z0-9/-]+)(\.js\?v=)v?[\d.]+/g,(_all,prefix,file,suffix)=>prefix+file+suffix+release);
  // Force a new immutable URL for the shared lobby, without bumping the game version.
- next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby2');
+ next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby3');
  next=next.replace(/<script[^>]+src=["'][^"']*legend-(?:frame-art|frames)-v33-11-5\.js[^"']*["'][^>]*><\/script>/g,'');
  if(next.includes('profile-core.js'))next=next.replace(/<\/body>/i,'<script src="/assets/js/legend-frame-art-v33-11-5.js?v='+release+'"></script><script src="/assets/js/legend-frames-v33-11-5.js?v='+release+'"></script></body>');
  if(next!==raw){await writeFile(target,next);count++;}
