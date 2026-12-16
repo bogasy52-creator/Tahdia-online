@@ -681,6 +681,7 @@ const ON_DEMAND = [
   "/assets/js/cue-controls-v33-10-3.js",
   "/assets/js/dice-3d-v31-1.js",
   "/assets/js/dice-leaderboard-v33-11-5.js",
+  "/assets/js/domino-live.js",
   "/assets/js/domino-v33-46.js",
   "/assets/js/emoji-faces-v33-8.js",
   "/assets/js/engines/arcade-engine.js",

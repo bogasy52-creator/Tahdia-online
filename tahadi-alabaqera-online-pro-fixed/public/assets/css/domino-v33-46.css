@@ -79,3 +79,72 @@ body.domino-page .dm-players button{min-width:0}
 @media(prefers-reduced-motion:reduce){body.domino-page .dm-board .dm-tile{animation:none!important}body.domino-page .dm-hand-tile{transition:none}}
 body.domino-page{overflow-x:hidden}
 body.domino-page .ng-intro .ng-cover{display:block;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:588/240;object-fit:cover;transform:none!important;animation:none!important;margin:0 0 6px!important;border-radius:16px;border:1px solid #9671d788}
+
+/* Stable traditional domino table: no bouncing hand, readable ivory tiles and gold turn indicator. */
+html body.domino-page.dm-running .dm-app{width:100%;max-width:720px;min-width:0;margin-inline:auto;box-sizing:border-box;overflow-x:hidden}
+html body.domino-page .dm-game{min-width:0;width:100%;box-sizing:border-box;gap:10px;padding:0 2px max(12px,env(safe-area-inset-bottom))}
+html body.domino-page .dm-seats{grid-template-columns:repeat(auto-fit,minmax(0,1fr));min-width:0;gap:5px}
+html body.domino-page .dm-seat{min-width:0;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 5px;background:linear-gradient(165deg,#382168,#1b103a);border-radius:14px}
+html body.domino-page .dm-seat-words{flex:1 1 36px;text-align:center}
+html body.domino-page .dm-face{width:34px;height:34px;position:relative;flex:none;overflow:visible}
+html body.domino-page .dm-own-face{width:40px;height:40px}
+html body.domino-page .dm-seat.is-turn,html body.domino-page .dm-me.is-turn{border-color:#ffd67b;box-shadow:inset 0 0 0 1px #ffd67b55,0 0 12px #ffd67b33}
+html body.domino-page .dm-info{min-width:0;flex-wrap:wrap}
+html body.domino-page .dm-chip{min-width:0;padding-inline:8px}
+html body.domino-page .dm-table{position:relative;display:flex;flex:1 1 auto;min-width:0;min-height:clamp(220px,41svh,410px);padding:9px;border:2px solid #b18b49;border-radius:24px;background:radial-gradient(ellipse at 50% 38%,#206b50,#0c3e2e 70%,#092a24);box-shadow:inset 0 0 0 5px #071e1b,inset 0 0 32px #0007,0 8px 18px #08041499;overflow:hidden}
+html body.domino-page .dm-board{flex:1 1 auto;align-self:stretch;min-width:0;height:auto;min-height:clamp(200px,39svh,385px);direction:ltr;isolation:isolate}
+html body.domino-page .dm-tile{direction:ltr;border-radius:calc(var(--s) * .13);background:linear-gradient(150deg,#fffdf7,#f1e8d6 80%,#cbbf9e);box-shadow:0 0 0 .7px #342c2388,1px 2px 2px #0009,inset 0 1px 2px #fff}
+html body.domino-page .dm-tile.is-double{box-shadow:0 0 0 .8px #342c2388,1px 2px 2px #0009,inset 0 1px 2px #fff}
+html body.domino-page .dm-half>i.dm-pip{background:radial-gradient(circle at 35% 25%,#333,#0b1010 72%);width:calc(var(--s)*.21);height:calc(var(--s)*.21)}
+html body.domino-page .dm-tile .dm-bar{background:#6c6254}
+html body.domino-page .dm-board .dm-tile.is-new{animation:dm-soft-appear .18s ease-out}
+@keyframes dm-soft-appear{from{opacity:.65}to{opacity:1}}
+html body.domino-page .dm-board .dm-tile.is-target{animation:none;outline:2px solid #ffd67b;outline-offset:1px}
+html body.domino-page .dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:10px 4px;border:1px solid #655096;border-radius:16px;background:linear-gradient(180deg,#231746,#160e30);min-width:0;box-sizing:border-box}
+html body.domino-page .dm-hand-tile .dm-tile{--s:clamp(29px,8.2vw,41px)}
+html body.domino-page .dm-hand-tile.can{transform:none}
+html body.domino-page .dm-hand-tile:disabled{opacity:.87}
+html body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #d9b35f,0 3px 7px #0008}
+html body.domino-page .dm-hand-tile.is-picked{transform:translateY(-5px)}
+html body.domino-page .dm-hand-tile.is-picked .dm-tile{box-shadow:0 0 0 2px #fff0a8,0 0 10px #f8c65c77}
+html body.domino-page .dm-status{min-height:24px;color:#ffe4a0}
+html body.domino-page .dm-me{min-width:0;padding:8px 10px}
+@media(max-width:360px){html body.domino-page .dm-seat{padding:6px 3px}html body.domino-page .dm-face{width:29px;height:29px}html body.domino-page .dm-own-face{width:35px;height:35px}html body.domino-page .dm-backs{font-size:10px}html body.domino-page .dm-hand{gap:4px}}
+@media(prefers-reduced-motion:reduce){html body.domino-page .dm-board .dm-tile.is-new{animation:none}}
+
+/* Approved royal domino: shared purple shell, gold-rim green felt, fixed mobile layout. */
+html body.domino-page{background:radial-gradient(ellipse at 50% 5%,#38206b 0,#190b3b 44%,#10081e 100%)!important}
+html body.domino-page .dm-app{width:100%;max-width:720px;box-sizing:border-box;margin-inline:auto;min-width:0}
+html body.domino-page .dm-game{max-width:100%;gap:10px}
+html body.domino-page .dm-table{border:3px solid #c39442;outline:1px solid #fce3a0;outline-offset:-5px;background:radial-gradient(ellipse at 48% 37%,#1d6948,#0d432d 65%,#092c22);box-shadow:inset 0 0 0 7px #2b170b,inset 0 0 0 9px #d7b369,inset 0 0 36px #0007,0 8px 24px #03020c9e;padding:13px}
+html body.domino-page .dm-table:before{content:'';position:absolute;inset:15px;border:1px solid #d8b5724d;border-radius:12px;pointer-events:none}
+html body.domino-page .dm-tile{border:1px solid #be9755;background:linear-gradient(145deg,#fffaf0,#f7e7c9 80%,#e6c68a);box-shadow:0 2px 0 #a4722d,0 3px 4px #0008,inset 0 1px 1px #fff}
+html body.domino-page .dm-tile.is-double{box-shadow:0 2px 0 #a4722d,0 3px 4px #0008,inset 0 1px 1px #fff}
+html body.domino-page .dm-hand{background:linear-gradient(145deg,#34205e,#1d103b);border:1px solid #8c65bf;box-shadow:inset 0 1px #ffffff1c,0 6px 20px #08041299;padding:10px 5px 12px}
+html body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #ffce70,0 2px 0 2px #ac792b,0 4px 10px #f3bd3b33}
+html body.domino-page .dm-seat{background:linear-gradient(150deg,#3b246d,#21103e);border-color:#815ab7}
+html body.domino-page .dm-me{background:linear-gradient(145deg,#492676,#201036);border-color:#b99a59}
+html body.domino-page .dm-status{background:linear-gradient(90deg,#22113e,#38215d,#22113e);border:1px solid #684593;border-radius:14px;padding:7px 4px;font-weight:900}
+html body.domino-page .dm-face-photo{width:100%;height:100%;object-fit:cover;border-radius:50%}
+html body.domino-page.dm-online #dmIntro{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0;padding:12px;width:100%;box-sizing:border-box;background:linear-gradient(145deg,#2e1957,#1a1034)!important;border:1px solid #7952a9;border-radius:20px}
+html body.domino-page.dm-online #dmIntro[hidden]{display:none!important}
+html body.domino-page.dm-online #dmIntro>:not(#gameMenu):not(.lb-native-cover):not(.ng-cover){display:none!important}
+html body.domino-page.dm-online #dmIntro:has(.lb-native-cover)>.ng-cover{display:none!important}
+html body.domino-page.dm-online #gameMenu{width:100%;min-width:0}
+html body.domino-page.dm-online .gm33{margin:0;min-width:0;width:100%;--gm-surface:#251344;--gm-surface-2:#3a2364;--gm-deep:#190d33;--gm-line:#7853a9;--gm-text:#fff5e0;--gm-muted:#d6c4ef;--gm-gold:#f7ca72}
+html body.domino-page.dm-online .gm33-lobby{display:grid;gap:14px;border:1px solid #825ab7;border-radius:19px;background:linear-gradient(150deg,#34205d,#21123e);padding:14px 10px}
+html body.domino-page.dm-online .gm33-lobby[hidden]{display:none!important}
+html body.domino-page.dm-online .gm33-lobby-head{display:grid;justify-items:center;grid-template-columns:minmax(0,1fr)!important;text-align:center;gap:12px}
+html body.domino-page.dm-online .gm33-lobby-head:has(.gm33-ring){grid-template-columns:minmax(0,1fr)!important}
+html body.domino-page.dm-online .gm33-lobby-head h2{color:#ffe19a!important;font-weight:900}
+html body.domino-page.dm-online .gm33-ring{grid-row:2;width:92px;height:92px;margin-inline:auto}
+html body.domino-page.dm-online .gm33-players{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+html body.domino-page.dm-online .gm33-player{background:linear-gradient(145deg,#3e286c,#22133e);border:1px solid #815bb5;min-width:0;padding:9px 6px;border-radius:14px}
+html body.domino-page.dm-online .gm33-player.is-me{border-color:#f4ca73!important;box-shadow:0 0 14px #f4ca7333}
+html body.domino-page.dm-online .gm33-player-name b{font-size:clamp(11px,3.6vw,15px);overflow-wrap:anywhere}
+html body.domino-page.dm-online .gm33-leave{background:linear-gradient(#82284e,#57162d)!important;border-color:#d7a467!important;color:#fff!important;min-width:110px}
+html body.domino-page.dm-online .gm33-lobby-actions{justify-content:center}
+html body.domino-page.dm-online .gm33-menu{width:100%;min-width:0}
+html body.domino-page.dm-online .gm33-menu[hidden]{display:none!important}
+html body.domino-page.dm-online .gm33-mode.is-on{border-color:#eecb81!important}
+@media(max-width:375px){html body.domino-page .dm-table{padding:10px}html body.domino-page .dm-hand{gap:4px}html body.domino-page.dm-online .gm33-player{padding:7px 4px}}

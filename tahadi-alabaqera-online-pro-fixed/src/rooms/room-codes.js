@@ -37,6 +37,7 @@ export const ROOM_FAMILIES = Object.freeze({
   ten: { from: 3, to: 3, page: '/ten' },
   // 33.24.0: «احتكار» online — codes 02xxxx
   monopoly: { from: 2, to: 2, page: '/monopoly' },
+  domino: { from: 1, to: 1, page: '/domino' },
 });
 
 const random = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
@@ -69,7 +70,7 @@ function probeFor(kind, env, code) {
   const [name, url] = names[kind] || [];
   return name && usable(env.ROOMS) && { stub: env.ROOMS.get(env.ROOMS.idFromName(name)), url };
 }
-const BOARD_GAMES = new Set(['snakes', 'zahra', 'jackaroo', 'dice', 'baloot', 'billiards', 'jewels', 'carrom', 'pegs', 'monopoly']);
+const BOARD_GAMES = new Set(['snakes', 'zahra', 'jackaroo', 'dice', 'baloot', 'billiards', 'jewels', 'carrom', 'pegs', 'monopoly', 'domino']);
 const kindOf = (game) => (['focus','cipher','wordbomb','chaos'].includes(game)?'challenge':BOARD_GAMES.has(game) ? 'board' : ['memory', 'logic', 'puzzle', 'reaction', 'jewels', 'colors'].includes(game) ? 'duel' : game);
 
 async function probe(kind, env, code) {
