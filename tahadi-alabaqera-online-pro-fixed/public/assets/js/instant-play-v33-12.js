@@ -151,6 +151,42 @@
     nav.append(quick); wrap.append(nav); host.prepend(wrap);
   }
   domReady(decorateNativeLobby);
+
+  // Stable mobile viewport: only the page/dialog scrolls vertically; in-game rails keep their own scroll.
+  domReady(() => {
+    const style = doc.createElement('style'); style.id = 'lb-mobile-stability';
+    style.textContent = `
+html:has(body .lb-v34),html.lb-connecting,html:has(body .lb-result),html:has(body .gm33-lobby:not([hidden])){overflow-x:hidden!important;overscroll-behavior-x:none}
+html body :is(.lb-v34,.lb-connect,.lb-result){box-sizing:border-box;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none;overflow-anchor:none}
+html body .lb-v34{align-items:flex-start!important}
+html body .lb-v34 .lb-card{width:100%!important;max-width:560px!important;min-width:0!important;flex:0 0 auto!important;box-sizing:border-box;animation:none!important;transform:none!important;margin-inline:auto!important}
+html body .lb-v34 .lb-card>*{min-width:0;max-width:100%;box-sizing:border-box}
+html body .lb-v34 .lb-top{min-width:0!important;max-width:100%;flex-wrap:nowrap!important}
+html body .lb-v34 .lb-me{min-width:0!important;flex:1 1 0!important}
+html body .lb-v34 .lb-who{min-width:0!important;overflow:hidden}
+html body .lb-v34 .lb-chip{min-width:0!important}
+html body .lb-v34 .lb-chip b{font-size:clamp(10px,3.3vw,13px)!important}
+html body .lb-v34 .lb-wide{min-width:0!important;width:100%!important;overflow:hidden!important;flex:none!important}
+html body .lb-v34 .lb-wide>.lb-wide-art.ip-cover{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:588/240!important;object-fit:contain!important;transform:none!important;animation:none!important;position:static!important;float:none!important}
+html body .lb-v34 .lbx-tab{white-space:normal!important}
+html body .lb-connect-card{width:100%!important;max-width:420px!important;min-width:0!important;grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+html body .lb-connect-art{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:588/240!important;object-fit:contain!important;position:static!important;float:none!important;transform:none!important;animation:none!important;box-sizing:border-box}
+html body :is(.lb-native-setup, #setup.dice-one-lobby):has(.gm33-lobby:not([hidden])){display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;width:100%!important;min-width:0!important;max-width:560px!important;margin-inline:auto!important;box-sizing:border-box;overflow-x:hidden}
+html body :is(.lb-native-cover,.dice-lobby-cover){display:block;min-width:0!important;width:100%!important;max-width:100%!important;grid-column:1/-1!important;float:none!important;box-sizing:border-box}
+html body :is(.lb-native-cover,.dice-lobby-cover)>img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:588/240!important;object-fit:contain!important;object-position:center!important;position:static!important;float:none!important;margin:0!important;transform:none!important;animation:none!important}
+html body .gm33:has(.gm33-lobby:not([hidden])),html body .gm33 .gm33-lobby:not([hidden]){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;grid-template-columns:minmax(0,1fr)!important;overflow:hidden}
+html body .gm33 .gm33-lobby-head{grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;min-width:0}
+html body .gm33 .gm33-lobby-head:has(.gm33-ring){grid-template-columns:72px minmax(0,1fr)!important}
+html body .gm33 .gm33-lobby-head>div{min-width:0;overflow-wrap:anywhere}
+html body .gm33 .gm33-players{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;min-width:0;padding:0!important}
+html body .gm33 .gm33-player-name{min-width:0;overflow-wrap:anywhere}
+html body .gm33 .gm33-players>.gm33-player:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 4px);justify-self:center;box-sizing:border-box}
+html body .gm33 .gm33-lobby-actions{justify-content:center}
+@media(max-width:375px){html body .lb-v34 .lb-top{gap:3px!important}html body .lb-v34 .lb-me .lb-face{--lb-face:40px!important}html body .lb-v34 .lb-chip{padding-inline:3px!important}html body .lb-v34 .lb-gear{width:30px!important;flex:none}}
+`;
+    doc.head.append(style);
+  });
+
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   async function find(selector, tries, text) {
     for (let i = 0; i < tries; i++) {
@@ -393,7 +429,7 @@
       }
       if (game.running) for (let i = 0; i < 25 && !doc.querySelector(game.running); i++) await wait(120);
       // the board itself, not the page's title, is what the player sees first
-      if (game.focus) { const el = doc.querySelector(game.focus); if (el) { el.style.scrollMarginTop = '64px'; el.scrollIntoView({ block: 'start' }); } }
+      if (game.focus) { const el = doc.querySelector(game.focus); if (el) { el.style.scrollMarginTop = '64px'; el.scrollIntoView({ block: 'start', inline: 'nearest' }); } }
     } catch { /* the page's menu stays: the same as before this file */ }
     show();
   }
@@ -730,13 +766,13 @@
       if (event.key === 'Tab') {
         const items = [...box.querySelectorAll('button:enabled, a[href]')].filter((n) => n.offsetParent);
         const edge = event.shiftKey ? items[0] : items.at(-1);
-        if (doc.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0])?.focus(); }
+        if (doc.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0])?.focus({ preventScroll: true }); }
       }
       const row = event.target.closest?.('.ip-options');
       if (row && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
         const buttons = [...row.querySelectorAll('button:enabled')], at = buttons.indexOf(doc.activeElement);
         const nextBtn = buttons[(at + (event.key === 'ArrowLeft' ? 1 : -1) + buttons.length) % buttons.length];
-        nextBtn?.focus(); nextBtn?.click(); event.preventDefault();
+        nextBtn?.focus({ preventScroll: true }); nextBtn?.click(); event.preventDefault();
       }
     });
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !go.disabled && !doc.querySelector('.ip-how')) loc.href = '/'; });
