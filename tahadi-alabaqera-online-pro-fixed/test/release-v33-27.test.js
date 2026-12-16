@@ -11,14 +11,18 @@ test('33.27.0 or later is the release everywhere', () => {
   assert.ok(v[0] > 33 || (v[0] === 33 && v[1] >= 27));
 });
 
-test('every invite the server sends is one the phone shows (Monopoly invites were dropped)', () => {
-  assert.ok(read('public/assets/js/compact/social-client.js').includes('|ten|bridge|monopoly)'));
-  for (const file of ['public/assets/js/social-client.js']) {
-    const source = read(file), body = source.match(/INVITE_PATH\s*=\s*\/(.*?)\/;/)?.[1];
-    assert.ok(body, file);
-    const re = new RegExp(body);
+test('every invite the server sends is one the phone shows (including Monopoly)', () => {
+  for (const file of ['public/assets/js/social-client.js', 'public/assets/js/compact/social-client.js']) {
+    const source = read(file);
+    const prefix = '/^(?:\\/(?:party|';
+    const at = source.indexOf(prefix);
+    const end = source.indexOf('$/', at);
+    assert.ok(at >= 0 && end > at, file + ' invite path validator');
+    const re = new RegExp(source.slice(at + 1, end + 1));
     for (const game of SOCIAL_ONLINE_GAMES) assert.ok(re.test(gameJoinPath(game, '123456')), file + ' ' + game);
     for (const game of SOCIAL_CHALLENGE_GAMES) { const path = gameJoinPath(game, ''); if (path) assert.ok(re.test(path), file + ' ' + game); }
+    assert.ok(re.test('/monopoly?room=123456'), file + ' Monopoly room');
+    for (const path of ['/monopoly?room=12345', '//evil.example', '/unknown', '/domino?room=abcdef']) assert.equal(re.test(path), false, file + ' invalid ' + path);
   }
 });
 
