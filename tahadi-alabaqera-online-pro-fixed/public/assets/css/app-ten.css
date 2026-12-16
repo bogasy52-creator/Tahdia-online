@@ -931,6 +931,17 @@ html body .lb-v34 .lb-wide.lb-wide-plain .lb-title{position:absolute!important;i
 html body .lb-v34 .lb-wide.lb-wide-plain .lb-laurel{display:none}
 html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title .lb-laurel{display:none!important}
 
+
+/* 33.47.0 — nothing slides sideways: the results, the «ندخلك…» card and the invite never scroll across,
+   a legendary frame at the edge stays inside the screen, and a card picture is never zoomed out of place */
+html body .lb-result,html body .lb-connect,html body .lb-invite,html body .ip-sheet.lb-v34{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y}
+html body :is(.lb-result,.lb-v34) .lb-top{padding-inline:8px 4px}
+html body .lb-connect-art{transform:none!important;animation:none!important;max-width:100%!important;margin:0 auto!important;object-fit:contain!important}
+/* the game's name over a card picture is for screen readers only: it never sticks out of the screen */
+html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title{position:absolute!important;inset:0 auto auto 0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title>*{position:static!important;transform:none!important}
+html body .lb-podium .lb-spot.is-ghost{visibility:hidden;min-height:1px;pointer-events:none}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}
@@ -1168,7 +1179,7 @@ html body .ip-card:has(>.ip-cover[src*="/home-v34/"])>.ip-head h2{position:absol
 html body .ip-card:has(>.ip-cover[src*="/home-v34/"])>.ip-about{margin:0!important;font-size:14px!important;line-height:1.55!important;text-align:center}
 html body img[data-v34-cover]{aspect-ratio:2.45/1!important;height:auto!important;object-fit:cover!important;object-position:center!important;border-radius:18px!important}
 /* the rooms list crops the art side of the same pictures */
-html body img[src*="/home-v34/"]:not(.ip-cover):not([data-v34-cover]){object-fit:cover;object-position:right center}
+html body.party-app img[src*="/home-v34/"]:not(.ip-cover):not([data-v34-cover]){object-fit:cover;object-position:right center}
 html body .ip-card .ip-play:not(:disabled){color:#3a1d00!important}
 @media (max-height:720px){
  html body .ip-card{gap:8px!important}
@@ -1225,7 +1236,8 @@ html body.challenge-page[data-challenge=cipher] #chStage .ch-revealed-digits i{b
 /* the play button keeps its weight on every game */
 html body .ip-card .ip-play{font-weight:800!important}
 /* room tiles: only the picture side of the card */
-html body img[src*="/home-v34/"]:not(.ip-cover):not([data-v34-cover]){transform:scale(1.25);transform-origin:right center}
+/* 33.47.0: only the room tiles of «غرف الأصدقاء»; elsewhere a card picture is never zoomed or pushed aside */
+html body.party-app img[src*="/home-v34/"]:not(.ip-cover):not([data-v34-cover]){transform:scale(1.25);transform-origin:right center}
 html body.challenge-page .ch-button.primary{font-weight:800!important}
 
 /* 33.43.0 — the faces at the game tables are bigger, and a frame sits neatly on the picture:
@@ -1403,3 +1415,9 @@ html body :is(.lb-native-setup,body.game-dice #setup):has(.gm33-lobby:not([hidde
 html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby h2{color:#fff!important;-webkit-text-fill-color:#fff}
 html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby .gm33-code{background:transparent!important;color:#ffd24f!important;-webkit-text-fill-color:#ffd24f;border:0!important}
 html body .gm33 .gm33-share{border-color:#e9c36f!important;color:#ffe7a6!important;font-weight:800!important;background:linear-gradient(#3b2276,#24124f)!important}
+/* 33.47.0 — no page is wider than the phone, so nothing can be dragged sideways (rooms, games, results) */
+html,html body{overflow-x:clip}
+@supports not (overflow:clip){html body{overflow-x:hidden}}
+/* 33.47.0 — a table of three fits on the phone: no player card cut at the edge */
+@media(max-width:640px){:is(html,#v31) body:is(.game-zahra,.game-jackaroo,.game-dice) #game#game #players:has(>:nth-child(3):last-child)>*{max-width:none!important;flex:1 1 0!important;min-width:0!important}}
+html body.game-baloot .bs-topbar{min-width:0;overflow:hidden}

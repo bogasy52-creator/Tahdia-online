@@ -479,3 +479,14 @@ html body .lb-v34 .lb-wide.lb-wide-plain>.lb-wide-art.ip-cover{object-fit:cover!
 html body .lb-v34 .lb-wide.lb-wide-plain .lb-title{position:absolute!important;inset:auto 14px 12px auto!important;inline-size:auto!important;block-size:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;margin:0!important;padding:6px 14px!important;border-radius:14px;background:#14082ecc;font:900 22px/1.2 Tajawal,system-ui,sans-serif;color:#ffd76a;text-shadow:0 2px 6px #000a}
 html body .lb-v34 .lb-wide.lb-wide-plain .lb-laurel{display:none}
 html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title .lb-laurel{display:none!important}
+
+
+/* 33.47.0 — nothing slides sideways: the results, the «ندخلك…» card and the invite never scroll across,
+   a legendary frame at the edge stays inside the screen, and a card picture is never zoomed out of place */
+html body .lb-result,html body .lb-connect,html body .lb-invite,html body .ip-sheet.lb-v34{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y}
+html body :is(.lb-result,.lb-v34) .lb-top{padding-inline:8px 4px}
+html body .lb-connect-art{transform:none!important;animation:none!important;max-width:100%!important;margin:0 auto!important;object-fit:contain!important}
+/* the game's name over a card picture is for screen readers only: it never sticks out of the screen */
+html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title{position:absolute!important;inset:0 auto auto 0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title>*{position:static!important;transform:none!important}
+html body .lb-podium .lb-spot.is-ghost{visibility:hidden;min-height:1px;pointer-events:none}

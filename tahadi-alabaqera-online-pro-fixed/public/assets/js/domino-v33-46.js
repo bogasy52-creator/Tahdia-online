@@ -67,7 +67,7 @@
     const names = shuffle([...BOT_NAMES]);
     const players = [{ id: 'me', name: me(), me: true, hand: [], score: 0 }];
     for (let i = 1; i < opts.players; i++) players.push({ id: 'b' + i, name: names[i - 1], bot: true, hand: [], score: 0 });
-    game = { id: 'domino:' + Date.now().toString(36) + ':' + Math.random().toString(36).slice(2, 7), players, round: 0, starter: -1, startedAt: Date.now(), over: false };
+    game = { seq: 0, id: 'domino:' + Date.now().toString(36) + ':' + Math.random().toString(36).slice(2, 7), players, round: 0, starter: -1, startedAt: Date.now(), over: false };
     doc.body.classList.add('dm-running');
     $('dmIntro').hidden = true; $('dmGame').hidden = false; $('dmResult').hidden = true;
     $('dmLevel').textContent = (opts.mode === 'draw' ? 'سحب' : 'بلوك') + ' · ' + opts.players + ' لاعبين · الهدف ' + opts.target;
@@ -89,26 +89,29 @@
     $('dmRound').hidden = true;
     say(game.round === 1 ? (game.players[game.turn].me ? 'عندك أعلى دبل، ابدأ أنت' : game.players[game.turn].name + ' عنده أعلى دبل ويبدأ') : 'الجولة ' + game.round + ' — يبدأ ' + (game.players[game.turn].me ? 'أنت' : game.players[game.turn].name));
     paint();
-    setTimeout(step, 700);
+    later(700);
   }
   const current = () => game.players[game.turn];
+  // one turn at a time: a step scheduled for an older turn never runs (no double moves, no double passes)
+  function later(ms) { const seq = ++game.seq; setTimeout(() => step(seq), ms); }
   function nextTurn() { game.turn = (game.turn + 1) % game.players.length; }
 
   /* ---------------------------------------------------------------- one turn */
-  async function step() {
-    if (!game || game.over || game.roundOver) return;
+  async function step(seq) {
+    if (!game || game.over || game.roundOver || seq !== game.seq) return;
     const p = current(); picked = null; paint();
     let moves = movesFor(p);
     if (p.me) {
       if (moves.length) { say('دورك — اختر قطعة تركب'); return; }
       if (opts.mode === 'draw' && game.pool.length) { say('ما عندك قطعة تركب — اسحب من الكوم'); paint(); return; }
-      say('ما عندك قطعة تركب، تمرّر'); await wait(1100); return pass(p);
+      say('ما عندك قطعة تركب، تمرّر'); await wait(1100); if (seq !== game.seq) return; return pass(p);
     }
     busy = true; say('دور ' + p.name + '…');
     await wait(reduced ? 250 : opts.level === 'easy' ? 900 : 750);
-    if (!game || game.roundOver) { busy = false; return; }
+    if (!game || game.roundOver || seq !== game.seq) { busy = false; return; }
     while (!moves.length && opts.mode === 'draw' && game.pool.length) { p.hand.push(game.pool.pop()); sound('tap'); paint(); await wait(reduced ? 60 : 260); moves = movesFor(p); }
     busy = false;
+    if (seq !== game.seq || game.roundOver) return;
     if (!moves.length) return pass(p);
     const m = botChoice(p, moves);
     play(p, m.tile, m.side);
@@ -136,25 +139,27 @@
     return best;
   }
   function play(p, tile, side) {
+    if (!game || game.roundOver || p !== current() || !p.hand.includes(tile)) return;
     p.hand = p.hand.filter((t) => t !== tile);
     place(tile, side);
     game.passes = 0; game.lastPlaced = { side: game.left.length + game.right.length === 0 ? 'C' : side };
     sound('tap');
     if (!p.hand.length) { paint(); return endRound(game.players.indexOf(p), false); }
     nextTurn(); paint();
-    setTimeout(step, reduced ? 150 : 420);
+    later(reduced ? 150 : 420);
   }
   function pass(p) {
+    if (!game || game.roundOver || p !== current()) return;
     const i = game.players.indexOf(p);
     if (game.ends) { game.lacks[i].add(game.ends[0]); game.lacks[i].add(game.ends[1]); }
     game.passes++;
     flash(i, 'مرّر');
     if (game.passes >= game.players.length) return endRound(-1, true);
     nextTurn(); paint();
-    setTimeout(step, reduced ? 150 : 520);
+    later(reduced ? 150 : 520);
   }
   function endRound(winner, blocked) {
-    game.roundOver = true;
+    game.roundOver = true; game.seq++;
     if (blocked) {
       const low = Math.min(...game.players.map(handPips)), lows = game.players.map((p, i) => [p, i]).filter(([p]) => handPips(p) === low);
       winner = lows.length === 1 ? lows[0][1] : -1;

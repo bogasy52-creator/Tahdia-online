@@ -91,11 +91,13 @@
     const shown = []; for (let k = 1; k <= Math.min(3, seats); k++) shown.push(k);
     if (!shown.includes(mine)) shown[shown.length - 1] = mine;
     // the second on the left, the first in the middle, the third on the right (as in the picture)
-    const order = shown.length === 3 ? [shown[2], shown[0], shown[1]] : shown.length === 2 ? [shown[0], shown[1]] : shown;
+    // 33.47.0: two players keep the winner in the middle (an empty place on the right), so nothing sits to one side
+    const order = shown.length === 3 ? [shown[2], shown[0], shown[1]] : shown.length === 2 ? [0, shown[0], shown[1]] : shown;
     let bot = 0;
     const rivalName = (k) => { const n = names?.[k - 1]; if (n) return n; bot++; return 'منافس'; };
     const label = draw ? 'تعادل' : PLACE[mine - 1] || String(mine);
     const podium = order.map((k) => {
+      if (!k) return '<div class="lb-spot is-3 is-ghost" aria-hidden="true"></div>';
       const self = k === mine, prize = draw && self ? ticket.stake : (ticket.prizes[k - 1] || 0), tier = Math.min(k, 3);
       return `<div class="lb-spot is-${tier}${self ? ' is-me' : ''}">${k === 1 ? '<i class="lb-crown" aria-hidden="true"></i>' : `<em class="lb-place">${draw && self ? '=' : k}</em>`}<span class="lb-spot-face" data-face="${self ? 1 : 0}">${self ? '' : SIL}</span>${k === 1 ? `<em class="lb-place">${draw && self ? '=' : 1}</em>` : ''}<span class="lb-plate"><b>${esc(self ? who.name : rivalName(k))}</b>${staked ? `<small>${prize ? signed(prize) : '—'} ${COIN}</small>` : ''}</span><i class="lb-disc" aria-hidden="true"></i></div>`;
     }).join('');

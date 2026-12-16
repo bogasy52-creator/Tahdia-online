@@ -263,7 +263,7 @@
     const box = el('div', 'lb-connect'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-live', 'polite');
     const card = el('div', 'lb-connect-card');
     const art = EMBLEM_OF[key] || key;
-    if (WIDE_COVERS.includes(art)) { const pic = el('img', 'lb-connect-art'); pic.src = '/assets/brand/home-v34/' + art + '.webp'; pic.alt = ''; pic.width = 588; pic.height = 240; pic.addEventListener('error', () => pic.remove(), { once: true }); card.append(pic); }
+    if (WIDE_COVERS.includes(art)) { const pic = el('img', 'lb-connect-art'); pic.setAttribute('data-v34-cover', ''); pic.src = '/assets/brand/home-v34/' + art + '.webp'; pic.alt = ''; pic.width = 588; pic.height = 240; pic.addEventListener('error', () => pic.remove(), { once: true }); card.append(pic); }
     const spin = el('span', 'lb-connect-spin'); spin.setAttribute('aria-hidden', 'true');
     const say = el('p', 'lb-connect-line', line);
     const back = el('a', 'lb-connect-back', 'رجوع للوبي'); back.href = loc.pathname;
@@ -280,10 +280,13 @@
       const err = i > 5 && doc.querySelector('.gm33-status.is-error')?.textContent?.trim();
       if (err) { card.fail(err); return false; }
       if (i === 60) card.say(kind === 'online' ? 'لسّا ندوّر… أول ما يكتمل العدد ندخلك' : 'شوي بس… نجهّز الغرفة');
-      if (i > 100 && !doc.querySelector('.gm33.is-pending')) break;
+      if (i > 100 && doc.querySelector('.gm33') && !doc.querySelector('.gm33.is-pending')) break;
       await wait(200);
     }
     card.fail('ما قدرنا نوصل للسيرفر. تأكد من النت وحاول مرة ثانية.');
+    // a slow search that still finds a table takes the card away by itself
+    const late = setInterval(() => { if (!card.box.isConnected) return clearInterval(late); if (arrivedNow()) { clearInterval(late); card.box.remove(); html.classList.remove('lb-connecting'); inviteWhenRoomReady(); } }, 500);
+    setTimeout(() => clearInterval(late), 180000);
     return false;
   }
   // ?play=online / ?play=room: the page's own buttons are pressed behind the card, and the card
