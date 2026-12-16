@@ -43,7 +43,7 @@
     chaos: { alias: 'uno' },
     sudoku: { steps: ['#sudokuContinue'], running: 'body.sudoku-playing' },
     // 33.46.0: «دومينو» took «جسر الألوان»'s place
-    domino: { groups: [['الطور', [['سحب', '[data-dm-mode="draw"]'], ['بلوك', '[data-dm-mode="block"]']]], ['اللاعبين', [['2', '[data-dm-players="2"]'], ['3', '[data-dm-players="3"]'], ['4', '[data-dm-players="4"]']]], ['الهدف', [['51', '[data-dm-target="51"]'], ['101', '[data-dm-target="101"]']]], ['المستوى', [['سهل', '[data-dm-level="easy"]'], ['متوسط', '[data-dm-level="mid"]'], ['صعب', '[data-dm-level="hard"]']]]], start: '#dmPlay', running: 'body.dm-running' },
+    domino: { own: true, online: true, groups: [['الطور', [['سحب', '[data-dm-mode="draw"]'], ['بلوك', '[data-dm-mode="block"]']]], ['اللاعبين', [['2', '[data-dm-players="2"]'], ['3', '[data-dm-players="3"]'], ['4', '[data-dm-players="4"]']]], ['الهدف', [['51', '[data-dm-target="51"]'], ['101', '[data-dm-target="101"]']]], ['المستوى', [['سهل', '[data-dm-level="easy"]'], ['متوسط', '[data-dm-level="mid"]'], ['صعب', '[data-dm-level="hard"]']]]], start: '#dmPlay', running: 'body.dm-running' },
     blocks: { groups: [['الطور', [['كلاسيك', '[data-bk-mode="classic"]'], ['دقيقتين ⏱', '[data-bk-mode="timed"]']]], ['المستوى', [['سهل', '[data-bk-level="casual"]'], ['متوسط', '[data-bk-level="standard"]'], ['صعب', '[data-bk-level="expert"]']]]], start: '#bkPlay', running: 'body.bk-running' },
     ten: { groups: [['المنافسين', [['سهل', '[data-ts-level="casual"]'], ['متوسط', '[data-ts-level="standard"]'], ['صعب', '[data-ts-level="expert"]']]]], start: '#tsPlay', running: 'body.ts-running', online: true },
     // games that are played online only: the quick table, completed by the computer
