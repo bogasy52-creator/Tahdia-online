@@ -269,3 +269,21 @@ html body.game-dice #setup .gm33-foot{padding:4px 0;gap:6px}
 html body.game-dice #setup:has(.gm33-lobby:not([hidden])) :is(.dice-shelf,.dice-lobby-intro){display:none!important}
 html body.game-dice #setup :is(button,a,input,summary):focus-visible{outline:2px solid #f3d99a;outline-offset:2px}
 @media(max-width:360px){html body.game-dice #setup.dice-one-lobby{padding:9px!important;gap:8px}html body.game-dice .dice-lobby-tab{font-size:12px}html body.game-dice .dice-match-card b{font-size:12px}html body.game-dice #setup .dice-preview-stage{min-height:62px}}
+
+/* 33.45.0 — a frame shows on the picture at the top of the home page and in the lobby */
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-gold{box-shadow:0 0 0 2px #fff6c8,0 0 0 5px #f0b81c,0 0 0 7px #6b4500,0 0 14px #ffd23f99!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-diamond{box-shadow:0 0 0 2px #fff,0 0 0 5px #9fdcff,0 0 0 7px #fff,0 0 0 8px #2a6fa8,0 0 18px #bfe9ff!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-crown{box-shadow:0 0 0 2px #fff6c8,0 0 0 5px #f0b81c,0 0 0 8px #6a2bd0,0 0 0 9px #2a0a6a,0 0 20px #b07aff!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-eclipse{--signature-edge:#d8b178;box-shadow:0 0 0 2px #d8b178,0 0 20px #d8b17844!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-tide{--signature-edge:#7ce6df;box-shadow:0 0 0 2px #7ce6df,0 0 20px #7ce6df44!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-sakura{--signature-edge:#d28caa;box-shadow:0 0 0 2px #d28caa,0 0 20px #d28caa44!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-forge{--signature-edge:#df713b;box-shadow:0 0 0 2px #df713b,0 0 20px #df713b44!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-astral{--signature-edge:#a9baff;box-shadow:0 0 0 2px #a9baff,0 0 20px #a9baff44!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-arabesque{--signature-edge:#b38b42;box-shadow:0 0 0 2px #b38b42,0 0 20px #b38b4244!important}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-pearl{--rim:#83eadb;--halo:#26d6b090}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-dune{--rim:#ffd986;--halo:#fe943590}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-glacier{--ring:#285388;--edge:#8ce9ff;--axis:12deg}
+html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-sandstone{--ring:#a5681e;--edge:#ffe7a1;--axis:9deg}
+/* 33.45.0 — the dice lobby picture keeps its card size: an older hero zoom made it wider than the phone */
+html body.game-dice .dice-lobby-cover{overflow:hidden;border-radius:16px}
+html body.game-dice .dice-lobby-cover img{transform:none!important;max-width:100%!important;margin:0!important;animation:none!important}

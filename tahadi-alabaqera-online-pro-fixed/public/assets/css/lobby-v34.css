@@ -36,7 +36,6 @@ html body .lb-v34 .lb-sq svg{width:20px;height:20px}
 html body :is(.lb-v34,.lb-result) .lb-face{--lb-face:48px;position:relative;display:block;flex:none;width:var(--lb-face);height:var(--lb-face);border-radius:50%;box-sizing:border-box;border:2.5px solid #ffcf5a;background:#24154f;box-shadow:0 0 0 2px #1a0b40,0 0 14px #ffcf5a55}
 html body :is(.lb-v34,.lb-result) .lb-face>img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 html body :is(.lb-v34,.lb-result) .lb-face.legend-decorated{width:var(--lb-face)!important;height:var(--lb-face)!important;margin:0!important;border:2.5px solid #ffcf5a;box-shadow:0 0 0 2px #1a0b40,0 0 16px #ffcf5a77!important;border-radius:50%}
-html body :is(.lb-v34,.lb-result) .lb-face :is(.legend-ornament,.legend-aura){display:none!important}
 
 /* ------------------------------------------------ screen one: the hall, the name and the emblem */
 html body .lb-v34 .lb-hero{position:relative;display:flex;flex-direction:column;align-items:center;flex:none;padding-top:clamp(10px,2.4svh,22px)}
@@ -354,3 +353,76 @@ html body .lb-v34 :is(button,a):focus-visible{outline:2px solid #e8d9ff;outline-
  html body .lb-v34 .lb-cards .lb-art svg{max-height:39px}
  html body .lb-v34 .lb-gold{margin-top:10px!important}
 }
+
+
+/* 33.45.0 — one unified lobby on top of the approved 33.44 card picture: the home page's player bar,
+   «العب» and «الأوضاع والأونلاين» as two tabs of the same page, tidy settings rows and one gold button. */
+html.ip-boot .ch-sheet,html.ip-asking .ch-sheet{visibility:visible!important;z-index:2147483003!important}
+html body .lb-v34 .lb-top{direction:ltr;flex-wrap:nowrap;align-items:center;gap:5px;height:auto;min-height:60px;min-width:0}
+html body .lb-v34 .lb-me{flex:1 1 auto;min-width:118px;display:flex;align-items:center;direction:ltr;color:#fff;text-decoration:none}
+html body .lb-v34 .lb-me .lb-face{--lb-face:54px;z-index:2;border-width:3px;border-color:#f4c45a;box-shadow:0 0 0 2px #6b2fb0,0 0 12px #b56bff88,0 4px 10px #0009}
+html body .lb-v34 .lb-who{direction:ltr;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;margin-inline-start:-14px;padding:5px 10px 6px 24px;border-radius:0 14px 14px 0;border:1px solid #9b72d8aa;border-left:0;background:linear-gradient(#3a2279,#1d1046);box-shadow:inset 0 1px #ffffff1a,0 4px 10px #0007}
+html body .lb-v34 .lb-who b{font:800 14px/1.2 Tajawal,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body .lb-v34 .lb-who small{direction:rtl;align-self:flex-start;text-align:left;font:700 11.5px/1.2 Tajawal,system-ui,sans-serif;color:#ffd36a;white-space:nowrap}
+html body .lb-v34 .lb-who small em{font-style:normal;color:#fff;font-weight:800}
+html body .lb-v34 .lb-xp{display:block;height:6px;width:100%;border-radius:6px;background:#120a28;border:1px solid #7f5cc066;overflow:hidden;box-shadow:inset 0 1px 2px #000a}
+html body .lb-v34 .lb-xp em{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8d48ff,#ffcf5a)}
+html body .lb-v34 .lb-chip{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 3px 0 7px;border-radius:20px;border:1px solid #8d66cc;background:linear-gradient(#2c1b50,#150f30);flex:none}
+html body .lb-v34 .lb-chip b{font:800 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .lb-v34 .lb-gear{width:36px;height:36px;border-radius:12px;border-color:#8d66cc;cursor:pointer}
+html body .lb-v34 .lb-gear svg{width:22px;height:22px}
+html body :is(.lb-v34,.lb-result) .lb-face.legend-decorated{width:var(--lb-face)!important;height:var(--lb-face)!important;margin:0!important;border-radius:50%}
+html body :is(.lb-v34,.lb-result) .lb-face.legend-decorated>.legend-ornament{left:-25%!important;top:-34.375%!important;width:150%!important;height:168.75%!important}
+html body :is(.lb-v34,.lb-result) .lb-face.legend-decorated>.legend-aura{inset:-12%!important}
+html body .lb-v34 .lbx-tabs.ip-more-ways{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;flex:none;margin:10px 0 0;padding:4px;border-radius:18px;border:1px solid #59418a;background:#180d36}
+html body .lb-v34 .lbx-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:0 8px;border-radius:14px;border:1px solid transparent;background:transparent;color:#cbbbef;font:800 14.5px/1.2 Tajawal,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+html body .lb-v34 .lbx-tab svg{width:21px;height:21px;flex:none;opacity:.7}
+html body .lb-v34 .lbx-tab.is-on{border-color:#e9c36f;background:linear-gradient(#5832a6,#3a2077);color:#fff;box-shadow:0 0 12px #ffcf5a30,inset 0 1px #ffffff22}
+html body .lb-v34 .lbx-tab.is-on svg{opacity:1}
+html body .lb-v34 .lb-pane{display:flex;flex-direction:column;gap:10px;flex:none;margin-top:12px}
+html body .lb-v34 .lb-pane[hidden],html body .lb-v34 .lb-main-options[hidden]{display:none!important}
+html body .lb-v34 .lb-play>.lb-dice-shop{margin:0}
+html body .lb-v34 .lb-play .lb-main-options{margin-top:0!important}
+html body .lb-v34 .lb-main-options:not(:has(.lb-cards)) .lb-settings{border-top:0;padding-top:0}
+html body .lb-v34 .lb-settings{display:flex;flex-direction:column;gap:9px}
+html body .lb-v34 .lb-chips{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;align-items:start;gap:8px!important;padding-top:9px;border-top:1px solid #ffffff10}
+html body .lb-v34 .lb-chips>.ip-label{padding-top:10px;font:800 12.5px/1.25 Tajawal,system-ui,sans-serif!important;color:#d9cff2!important}
+html body .lb-v34 .lb-chips .ip-options,html body .lb-v34 .lb-chips .ip-options.is-many{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important;gap:6px!important;overflow:visible;padding:1px}
+html body .lb-v34 .lb-stake .ip-options.lb-stake-chips{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .lb-v34 .lb-chips .ip-options button,html body .lb-v34 .lb-chips .ip-options.is-many button{min-width:0;width:100%;min-height:38px!important;padding:4px 5px!important;white-space:normal;line-height:1.2!important;text-align:center;overflow-wrap:anywhere;border-radius:11px!important;font-size:12.5px!important}
+html body .lb-v34 .lb-chips .ip-options button[hidden]{display:none!important}
+html body .lb-v34 .lb-play>.lb-gold.lb-go{margin:2px 0 0!important}
+html body .lb-v34 .lb-friends-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:0 12px;border-radius:15px;border:1px solid #5c438e;background:linear-gradient(#2a1958,#1a1040);color:#f1e8ff;font:800 14px/1.2 Tajawal,system-ui,sans-serif;text-decoration:none;box-shadow:inset 0 1px #ffffff14}
+html body .lb-v34 .lb-friends-link svg{width:22px;height:22px;flex:none}
+html body .lb-v34 .lb-modes{gap:9px}
+html body .lb-v34 .lb-way{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 14px;border-radius:19px;border:1.5px solid #5a3fa0;background:linear-gradient(155deg,#2e195b,#1a1037);color:#fff;text-decoration:none;box-shadow:inset 0 1px #ffffff14,0 6px 16px #0006}
+html body .lb-v34 .lb-way:first-child{border-color:#e9c36f;box-shadow:0 0 12px #ffcf5a2a,inset 0 1px #ffffff22}
+html body .lb-v34 .lb-way-ico{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(#4a2596,#2a1460);border:1px solid #ffd25a66;font-size:22px;color:#ffd24f}
+html body .lb-v34 .lb-way-words{flex:1;min-width:0;display:grid;gap:3px}
+html body .lb-v34 .lb-way-words b{font:900 15.5px/1.25 Tajawal,system-ui,sans-serif}
+html body .lb-v34 .lb-way-words small{font:600 12.5px/1.4 Tajawal,system-ui,sans-serif;color:#cbbbef}
+html body .lb-v34 .lb-way-go{flex:none;font:900 26px/1 Tajawal,system-ui,sans-serif;color:#ffd24f}
+html body .lb-v34 .lb-all{align-self:center;padding:6px 10px;color:#bfaee8;font:700 13px/1.4 Tajawal,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+html body .lb-v34 .lb-bottom{padding-top:14px}
+@media(max-width:370px){
+ html body .lb-v34 .lb-me{min-width:104px}
+ html body .lb-v34 .lb-me .lb-face{--lb-face:48px}
+ html body .lb-v34 .lb-who{height:46px;padding-inline-start:20px}
+ html body .lb-v34 .lb-chip{padding-left:5px}
+ html body .lb-v34 .lb-chip b{font-size:12px}
+ html body .lb-v34 .lb-gear{width:33px;height:33px}
+ html body .lb-v34 .lbx-tab{font-size:13px;gap:5px}
+ html body .lb-v34 .lb-chips{grid-template-columns:1fr!important;gap:5px!important}
+ html body .lb-v34 .lb-chips>.ip-label{padding-top:0}
+}
+@media(max-height:720px){
+ html body .lb-v34 .lb-top{min-height:54px}
+ html body .lb-v34 .lb-me .lb-face{--lb-face:48px}
+ html body .lb-v34 .lb-who{height:46px}
+ html body .lb-v34 .lbx-tab{min-height:40px}
+ html body .lb-v34 .lb-pane{margin-top:9px;gap:8px}
+ html body .lb-v34 .lb-chips .ip-options button{min-height:34px!important}
+ html body .lb-v34 .lb-bottom{padding-top:10px}
+}
+/* the gold «العب» stays in reach on short phones: it rides the bottom edge until its own place scrolls in */
+html body .lb-v34 .lb-play>.lb-gold.lb-go{position:sticky!important;bottom:max(8px,env(safe-area-inset-bottom))!important;z-index:4!important;box-shadow:0 3px 0 #966222,0 8px 22px #0b0520cc,0 0 0 6px #100b2599,inset 0 1px #fff9!important}

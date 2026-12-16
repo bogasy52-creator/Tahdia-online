@@ -44,12 +44,13 @@ test('the server and the client speak «stake» and «payout»', () => {
   assert.match(client, /payout:\(\{id,place,win,draw\}=\{\}\)=>mutate\('payout'/);
 });
 
-test('the lobby of every game: the bar, the emblem, two ways in, picture cards, the stake, the seats and «خروج»', () => {
+test('the lobby of every game: one page with the home bar, the card picture, two tabs, picture cards, the stake and «خروج»', () => {
   const js = read('public/assets/js/instant-play-v33-12.js');
-  for (const part of ["el('div', 'lb-top')", "el('section', 'lb-page lb-one')", "el('section', 'lb-page lb-two')", "el('div', 'lb-hero')", "el('div', 'lb-crown-line')", "el('nav', 'lb-tabs ip-more-ways')", "el('section', 'lb-panel')", "el('section', 'lb-panel lb-settings')", "el('section', 'lb-panel lb-room')", "el('button', 'lb-gold lb-next')", "el('div', 'lb-bottom')", "el('a', 'lb-exit')", "'تجمع اللاعبين'", "'مقعد فارغ'", "'مبلغ اللعب'"]) assert.ok(js.includes(part), part);
-  assert.match(js, /next\.addEventListener\('click', \(\) => showTwo\(true\)\);/, '«تجمع اللاعبين» is the second screen');
+  for (const part of ["el('div', 'lb-top')", "el('div', 'lb-hero')", "el('div', 'lb-crown-line')", "el('nav', 'lbx-tabs ip-more-ways')", "el('section', 'lb-pane lb-play')", "el('section', 'lb-pane lb-modes')", "el('section', 'lb-panel lb-main-options')", "el('section', 'lb-settings')", "el('button', 'ip-play lb-gold lb-go')", "el('div', 'lb-bottom')", "el('a', 'lb-exit')", "'مبلغ اللعب'", "'الأوضاع والأونلاين'"]) assert.ok(js.includes(part), part);
+  for (const gone of ['lb-two', 'showTwo', 'تجمع اللاعبين', 'مقعد فارغ', 'lb-next']) assert.ok(!js.includes(gone), gone + ': one lobby, no second screen');
+  assert.match(js, /modesTab\.addEventListener\('click', \(\) => setTab\(true\)\);/, '«الأوضاع والأونلاين» opens in the same lobby');
   assert.match(js, /domReady\(\(\) => \{ clearTimeout\(safety\); sheet\(\); \}\);/, 'games with nothing to choose open the lobby too');
-  assert.match(js, /monopoly: \{ own: true, groups: \[\['الخصم'/);
+  assert.match(js, /monopoly: \{ own: true, online: true, groups: \[\['الخصم'/);
   assert.match(js, /if \(\(play === 'online' \|\| play === 'room'\) && !game\.own\)/);
   const emblems = js.match(/const EMBLEMS = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
   for (const e of emblems) assert.ok(has('public/assets/brand/lobby-v34/' + e + '.webp'), e);
@@ -57,9 +58,11 @@ test('the lobby of every game: the bar, the emblem, two ways in, picture cards, 
   for (const g of ['monopoly', 'ludo', 'billiards', 'carrom', 'hockey', 'jewels', 'pegs', 'memory', 'logic', 'puzzle', 'picture', 'cipher', 'wordbomb', 'reaction']) assert.ok(staked.includes("'" + g + "'"), g);
   const css = read('public/assets/css/lobby-v34.css');
   assert.match(css, /\.lb-crown-line\{display:flex;align-items:center;justify-content:center;gap:8px;width:66%;height:30px;margin-bottom:clamp\(6px,1\.2svh,12px\)\}/, 'the crown keeps its distance from the name');
-  assert.match(css, /:is\(\.lb-v34,\.lb-result\) \.lb-face :is\(\.legend-ornament,\.legend-aura\)\{display:none!important\}/);
+  assert.doesNotMatch(css, /\.lb-face :is\(\.legend-ornament,\.legend-aura\)\{display:none/, 'legendary frames show in the lobby too');
+  assert.match(css, /html\.ip-boot \.ch-sheet,html\.ip-asking \.ch-sheet\{visibility:visible!important/, '«الساحة» opens over the lobby');
   const stake = read('public/assets/js/stake-v34.js');
   assert.match(stake, /const order = shown\.length === 3 \? \[shown\[2\], shown\[0\], shown\[1\]\]/, 'the second on the left, the third on the right');
+  assert.match(stake, /holder\.classList\.add\('bs-frame', 'bs-frame-' \+ who\.frame\.replace/, 'the frame of the player on every picture');
   for (const part of ['lb-r-stage', 'lb-disc', 'lb-reward-pair', 'lb-gold-btn']) assert.ok(stake.includes(part), part);
   assert.match(read('scripts/build-styles.mjs'), /lobby=hasLobby&&\/stake-v34\\\.js\/\.test\(html\)/);
 });

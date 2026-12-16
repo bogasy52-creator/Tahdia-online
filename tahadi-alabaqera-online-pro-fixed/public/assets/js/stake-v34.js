@@ -30,7 +30,9 @@
     return { name, user, level: Number(p.level) || 1, xp: Number(p.xp) || 0, coins: Number(p.coins) || 0, gems: Number(p.gems) || 0, face: photo || hero || '/icon-192.png', hero, frame: p.equipped?.frame || 'frame-none', rank: p.rank || 'Bronze' };
   }
   function avatar(holder, who = me(), size) {
-    holder.classList.add('lb-face');
+    holder.classList.add('lb-face', 'bs-avatar');
+    for (const c of [...holder.classList]) if (c.startsWith('bs-frame')) holder.classList.remove(c);
+    if (who.frame && who.frame !== 'frame-none') holder.classList.add('bs-frame', 'bs-frame-' + who.frame.replace(/^frame-/, ''));
     if (size) holder.style.setProperty('--lb-face', size + 'px');
     const img = doc.createElement('img'); img.alt = ''; img.decoding = 'async'; img.src = who.face;
     img.onerror = () => { if (who.hero && img.getAttribute('src') !== who.hero) img.src = who.hero; else { img.onerror = null; img.src = '/icon-192.png'; } };

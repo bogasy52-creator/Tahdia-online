@@ -25,8 +25,8 @@ html body.home-v34 .palace-profile small{direction:ltr;justify-content:flex-star
 html body.home-v34 .palace-profile small [data-career-level]{color:#fff;font-weight:800;font-size:13px}
 html body.home-v34 .palace-profile small>span:first-child{display:inline-flex;flex-direction:row-reverse;gap:4px}
 html body.home-v34 .palace-profile .palace-experience{display:none!important}
-html body.home-v34 .palace-profile i{flex:none;display:block!important;height:6px!important;width:100%!important;margin:1px 0 0!important;border-radius:6px!important;background:#120a28!important;border:1px solid #7f5cc066!important;overflow:hidden!important;box-shadow:inset 0 1px 2px #000a}
-html body.home-v34 .palace-profile i em{display:block!important;height:100%!important;border-radius:6px!important;background:linear-gradient(90deg,#8d48ff,#ffcf5a)!important;min-width:8%}
+html body.home-v34 .palace-profile>span:not(.palace-face)>i{flex:none;display:block!important;height:6px!important;width:100%!important;margin:1px 0 0!important;border-radius:6px!important;background:#120a28!important;border:1px solid #7f5cc066!important;overflow:hidden!important;box-shadow:inset 0 1px 2px #000a}
+html body.home-v34 .palace-profile>span:not(.palace-face)>i em{display:block!important;height:100%!important;border-radius:6px!important;background:linear-gradient(90deg,#8d48ff,#ffcf5a)!important;min-width:8%}
 
 html body.home-v34 .palace-wallet{order:1;display:flex!important;gap:6px!important;flex:none!important;width:auto!important;max-width:none!important;grid-area:auto!important;min-width:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
 html body.home-v34 .palace-wallet>.v34-chip{flex:none!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:6px!important;height:32px!important;min-height:0!important;min-width:0!important;padding:0 4px 0 9px!important;padding-inline:9px 4px!important;border-radius:20px!important;border:1px solid #8d66cc!important;background:linear-gradient(#2c1b50,#150f30)!important;box-shadow:inset 0 1px #ffffff26,0 3px 8px #0007!important;color:#fff!important;text-decoration:none!important;font:800 14px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums;direction:ltr}
@@ -273,5 +273,23 @@ html body.home-v34 .palace-profile>span:not(.palace-face)>small{line-height:1.15
 /* 33.43.0 — the picture at the top is clean: no crown badge by the name, and a frame shows as a neat
    gold ring here (its big ornament stays for the profile and the game tables, where it has room) */
 html body.home-v34 .palace-profile::before,html body.home-v34 .palace-profile::after{display:none!important;content:none!important}
-html body.home-v34 .palace-profile :is(.legend-ornament,.legend-aura){display:none!important}
-html body.home-v34 .palace-profile .legend-decorated{box-shadow:0 0 0 2.5px #ffcf5a,0 0 14px #ffcf5a66!important;border-radius:50%}
+html body.home-v34 .palace-profile .legend-decorated>.legend-ornament{left:-25%!important;top:-34.375%!important;width:150%!important;height:168.75%!important}
+html body.home-v34 .palace-profile .legend-decorated>.legend-aura{inset:-12%!important}
+
+/* 33.45.0 — the bar never squeezes the name: the extra tools live in the manager's space and the settings,
+   and the name keeps room next to the picture */
+html body.home-v34 .palace-utilities .palace-more{display:none!important}
+html body.home-v34 .palace-topbar>.palace-profile{min-width:148px!important;flex:1 1 auto!important}
+html body.home-v34 .palace-profile>span:not(.palace-face){min-width:84px!important}
+@media (max-width:400px){
+ html body.home-v34 .palace-wallet>.v34-chip{gap:4px!important;padding-inline:7px 3px!important}
+ html body.home-v34 .palace-wallet>.v34-chip>i{width:21px!important;height:21px!important;font-size:16px!important}
+ html body.home-v34 .palace-wallet>.v34-chip b{font-size:13px!important}
+}
+/* a legendary frame keeps the picture its full size, with no extra space around it */
+html body.home-v34 .palace-topbar .palace-profile>.palace-face.legend-decorated{width:58px!important;height:58px!important;margin:0!important;flex:none!important}
+html body.home-v34 .palace-profile>span:not(.palace-face){padding-inline-start:28px!important}
+@media (max-width:410px){html body.home-v34 .palace-topbar .palace-profile>.palace-face.legend-decorated{width:50px!important;height:50px!important}}
+html body.home-v34 .palace-profile .legend-name{font-family:Tajawal,system-ui,sans-serif!important;font-weight:800!important}
+/* the sparks around a legendary frame are not bars: older bar rules leave them alone */
+html body.home-v34 .palace-profile .legend-decorated>.legend-aura>i{position:absolute!important;inset:0!important;display:block!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}

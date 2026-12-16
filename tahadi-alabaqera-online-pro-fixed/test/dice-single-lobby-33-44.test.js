@@ -13,6 +13,6 @@ test('dice single lobby: one real menu, tabs keep original room callbacks and no
  assert.ok(!js.includes("const collection = el('section', 'lb-dice-collection')"));
  for(const part of ['quickPanel.append(quick)','onlinePanel.append','quickPanel.hidden=online','onlinePanel.hidden=!online','setDiceTab(initial','setDiceTab(\'online\')','humanSelect.value=value','options.onQuick?.','options.onCreate?.','options.onJoin?.'])assert.ok(gm.includes(part),part);
  assert.ok(css.includes('.dice-lobby-panel[hidden]'));
- assert.ok(html.includes('game-menu-v33.js?v=33.44.0-lobby4'));
- assert.ok(html.includes('board-table-v33.js?v=33.44.0-lobby4'));
+ assert.ok(html.includes('game-menu-v33.js?v=33.45.0-lobby4'));
+ assert.ok(html.includes('board-table-v33.js?v=33.45.0-lobby4'));
 });
