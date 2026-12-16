@@ -110,7 +110,7 @@
   const params = new URLSearchParams(loc.search), play = params.get('play') || '';
   // anything else in the address belongs to the page (a room code, a party round, a level…)
   const own = [...params.keys()].some((name) => !['play', 'utm_source', 'utm_medium', 'utm_campaign', 'from'].includes(name));
-  const instant = Boolean(game) && !own && !['menu', 'online', 'room'].includes(play) && !root.BS_PARTY_LINK && root.top === root.self;
+  const instant = Boolean(game) && key !== 'dice' && !own && !['menu', 'online', 'room'].includes(play) && !root.BS_PARTY_LINK && root.top === root.self;
   const party = { carrom: 'carrom', uno: 'chaos', online: 'quiz', 'paths-online': 'paths-online' }[key] || key;
   // بلوت has no seat in the group room: its friends play in its own room
   // 33.21.0: «عشر ثواني» has its own live rooms now: its friends room opens on its own page
@@ -130,7 +130,7 @@
   const nativeCovers = ['monopoly','ludo','baloot','jackaroo','pegs','uno','carrom','billiards','dice','snakes','ten','quiz','hockey','cipher','wordbomb','memory','reaction','sudoku','logic','paths-online','puzzle','jewels','picture','tanks','serpent'];
   const nativeHosts = {monopoly:'#mpIntro',ludo:'#setup',baloot:'#setup',jackaroo:'#setup',pegs:'#pegsMenu',uno:'#chSetup',carrom:'#carromMenu',billiards:'#menu',dice:'#setup',snakes:'#setup',ten:'#tsIntro',quiz:'.quiz-hub-hero',online:'.quizOnlineHero',hockey:'#menu',cipher:'#chSetup',wordbomb:'#chSetup',reaction:'#chSetup',focus:'#chSetup',sudoku:'#sudokuHub',tanks:'#menu',serpent:'#arenaMenu',picture:'.picture-intro','paths-online':'.paths-hero',jewels:'#menu'};
   function decorateNativeLobby() {
-    if (!nativeCovers.includes(nativeArt) || root.top !== root.self) return;
+    if (key === 'dice' || !nativeCovers.includes(nativeArt) || root.top !== root.self) return;
     const host = doc.querySelector(nativeHosts[key] || '#setup, #menu, #arcadeMenu, .arcade-intro, .arcade-hero') || doc.querySelector('#gameMenu')?.parentElement;
     if (!host || host.querySelector('.lb-native-cover')) return;
     host.classList.add('lb-native-setup');
@@ -339,34 +339,6 @@
     friends.classList.remove('is-on'); friends.classList.add('lb-friends-link');
     tabs.append(playTab, modes);
     one.append(hero, heroDetails, tabs);
-    if (key === 'dice') {
-      const collection = el('section', 'lb-dice-collection');
-      const collectionHead = el('div', 'lb-dice-head');
-      const shop = el('a', '', 'المتجر ›'); shop.href = '/shop?filter=dice';
-      collectionHead.append(el('b', '', 'مجموعة النرد'), shop);
-      const cards = el('div', 'lb-dice-cards');
-      const skins = [['dice-porcelain','البورسلان',5],['dice-crystal','الكريستال',3],['dice-obsidian','الأوبسيديان',6]];
-      const previewDice = [];
-      for (const [skin,name,value] of skins) {
-        const link = el('a','lb-dice-card'); link.href = '/shop?filter=dice';
-        const stage = el('span','lb-dice-preview');
-        const die = el('span','die'); die.dataset.diceSkin = skin; die.dataset.value = String(value);
-        die.setAttribute('aria-hidden','true');
-        stage.append(die); link.append(stage,el('b','',name)); cards.append(link);
-        previewDice.push([die,skin,value]);
-      }
-      collection.append(collectionHead,cards); one.append(collection);
-      const paintPreviews = () => {
-        for (const [die,skin,value] of previewDice) {
-          if (!die.isConnected || !root.BS_DICE) continue;
-          const materials = root.BS_CAREER_CORE?.COSMETIC_STYLES?.[skin] || {};
-          for (const [prop,val] of Object.entries(materials)) die.style.setProperty(prop,val);
-          root.BS_DICE.mount(die); root.BS_DICE.set(die,value);
-        }
-      };
-      ready(paintPreviews);
-      setTimeout(paintPreviews,0);
-    }
     // the main choice as three picture cards: the mode first, then the level, then the opponent
     const fit = ([, list]) => list.length >= 2 && list.length <= 3;
     const pick = (re) => groups.findIndex((g) => re.test(g[0]) && fit(g));

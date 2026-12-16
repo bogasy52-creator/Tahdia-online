@@ -51,6 +51,7 @@ test('a plain visit plays at once; rooms, parties, frames and ?play=menu keep th
   }
   assert.equal(run('/hockey', { framed: true }).instant.instant, false, 'a game inside the group room is left to the room');
   assert.equal(run('/hockey', { search: '?utm_source=whatsapp' }).instant.instant, true);
+  for (const search of ['', '?play=menu', '?play=online', '?play=room', '?room=951234']) { const r = run('/dice', { search }); assert.equal(r.instant.instant, false, 'dice owns its single lobby '+search); assert.ok(!r.classes.has('ip-boot')); }
   assert.deepEqual(run('/quiz').replaced, ['/online'], 'the questions open on the quick round');
   assert.equal(run('/baloot').instant.partyUrl, '/baloot?play=room', 'بلوت plays with friends in its own room');
   assert.equal(run('/uno').instant.partyUrl, '/party?game=chaos');

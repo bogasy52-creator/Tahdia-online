@@ -100,6 +100,7 @@
     if(!target)throw new Error('menu_target_missing');
     const game=options.game,title=options.title||TITLES[game],modes=Array.isArray(options.modes)?options.modes.filter(m=>m&&m.id):[];
     let mode=modes.length?(modes.some(m=>m.id===store.get(MODE_KEY(game)))?store.get(MODE_KEY(game)):options.mode&&modes.some(m=>m.id===options.mode)?options.mode:modes[0].id):null;
+    const diceSingle = game === 'dice';
     let pending=false,view='menu',lobbyTimer=null,friendsFor='';
     const box=make('div','gm33');box.dataset.game=game||'';box.setAttribute('dir','rtl');
     target.replaceChildren(box);
@@ -162,6 +163,53 @@
     friendsBody.append(form,make('small','gm33-friends-note',options.roomNote||'الغرفة تبدأ بمن حضر، وتكتمل بقية المقاعد تلقائيًا.'));
     friends.append(summary,friendsBody);
     if(options.onCreate||options.onJoin)menu.append(friends);
+    // Dice uses one real menu for all entry paths. Tabs switch existing live controls, never URLs.
+    let setDiceTab = () => {};
+    let diceMatchCards = [];
+    if (diceSingle) {
+      const nav=make('div','dice-lobby-tabs');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','طرق اللعب');
+      const playTab=button('dice-lobby-tab','العب',()=>setDiceTab('play'));
+      const onlineTab=button('dice-lobby-tab','الأوضاع والأونلاين',()=>setDiceTab('online'));
+      const quickPanel=make('section','dice-lobby-panel dice-quick-panel'),onlinePanel=make('section','dice-lobby-panel dice-online-panel');
+      quickPanel.id='diceQuickPanel';onlinePanel.id='diceOnlinePanel';
+      playTab.id='dicePlayTab';onlineTab.id='diceOnlineTab';
+      for(const [tab,panel] of [[playTab,quickPanel],[onlineTab,onlinePanel]]){
+        tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+        panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
+      }
+      nav.append(playTab,onlineTab);
+      const matchLabel=humanSelect?.parentElement;
+      quickPanel.append(make('b','dice-panel-title','اختر منافسيك'));
+      if(humanSelect&&matchLabel){
+        const picks=make('div','dice-match-cards');picks.setAttribute('role','radiogroup');picks.setAttribute('aria-label','نوع المنافس');
+        for(const [value,title,hint,mark] of [['mixed','طاولة سريعة','تكتمل المقاعد تلقائيًا','⚡'],['human','لاعبون حقيقيون','انتظار لاعبين متصلين','♟']]){
+          const pick=button('dice-match-card',null,()=>{
+            if(pending)return;humanSelect.value=value;humanSelect.dispatchEvent(new Event('change',{bubbles:true}));sound('select');
+          });
+          pick.dataset.match=value;pick.setAttribute('role','radio');
+          pick.append(make('span','dice-match-mark',mark),make('b',null,title),make('small',null,hint));picks.append(pick);diceMatchCards.push(pick);
+        }
+        const sync=()=>{for(const pick of diceMatchCards){const on=pick.dataset.match===humanSelect.value;pick.classList.toggle('is-on',on);pick.setAttribute('aria-checked',String(on));}};
+        humanSelect.addEventListener('change',sync);sync();
+        matchLabel.classList.add('dice-match-native');matchLabel.hidden=true;
+        quickPanel.append(matchLabel,picks);
+      }
+      if(options.onQuick)quickPanel.append(quick);
+      friends.open=true;onlinePanel.append(make('b','dice-panel-title','غرف الأصدقاء'),friends);
+      setDiceTab=(which,focus=false)=>{
+        const online=which==='online';
+        quickPanel.hidden=online;onlinePanel.hidden=!online;
+        for(const [tab,on] of [[playTab,!online],[onlineTab,online]]){
+          tab.classList.toggle('is-on',on);tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
+        }
+        if(online)friends.open=true;
+        if(focus)(online?onlineTab:playTab).focus();
+      };
+      nav.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();setDiceTab(event.key==='Home'?'play':event.key==='End'?'online':onlinePanel.hidden?'online':'play',true);}});
+      menu.append(nav,quickPanel,onlinePanel);
+      const initial=new URLSearchParams(root.location.search).get('play');
+      setDiceTab(initial==='menu'||initial==='room'?'online':'play');
+    }
     const opponents=make('details','gm33-friends gm33-opponents');
     const opponentsTitle=make('summary');
     opponentsTitle.append(make('span','gm33-friends-icon','🎮'),make('b',null,'كيف تكتمل المباراة؟'));
@@ -221,6 +269,7 @@
     function setPending(value){
       pending=value;box.classList.toggle('is-pending',value);
       for(const el of box.querySelectorAll('button,input'))if(!el.closest('.gm33-lobby'))el.disabled=value;
+      if(diceSingle&&humanSelect)humanSelect.disabled=value;
     }
     function say(text,error=false){status.textContent=text||'';status.classList.toggle('is-error',Boolean(error&&text));}
 
@@ -316,7 +365,7 @@
       setMode,menu:showMenu,lobby:showLobby,say,
       busy:setPending,
       name:playerName,
-      prefillCode(value){const clean=normalizeCode(value);if(clean){code.value=clean;friends.open=true;}},
+      prefillCode(value){const clean=normalizeCode(value);if(clean){code.value=clean;friends.open=true;setDiceTab('online');}},
       destroy(){clearInterval(lobbyTimer);box.remove();}
     };
   }

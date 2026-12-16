@@ -38,6 +38,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
 
   const menu=window.BS_GAME_MENU.mount(menuHost,{
     game,title,modes,modesLabel,seats,seatsDefault,quickNote,roomNote,humanChoice:true,humansOnly:quickHumans,
+    ...(game==='dice'?{showPawn:false,loadoutHref:'/shop?filter=dice'}:{}),
     onQuick:async({mode,seats:count,humansOnly=false})=>{quickHumans=humansOnly;quickMode=mode;quickSeats=count||null;retriedQuick=false;connect();await client.quick(menu.name(),{variant:mode||'classic',seats:count||null,humansOnly:quickHumans,...roomOptions?.()});window.BS_AUDIO?.play?.('join');},
     onCreate:async({mode,seats:count})=>{quickMode=null;connect();await client.create(menu.name(),0,{variant:mode||'classic',seats:count||null,...roomOptions?.()});window.BS_AUDIO?.play?.('join');},
     onJoin:async({code})=>{quickMode=null;connect();await client.join(code,menu.name());window.BS_AUDIO?.play?.('join');},
