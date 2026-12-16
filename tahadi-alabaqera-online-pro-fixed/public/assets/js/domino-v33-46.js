@@ -61,7 +61,7 @@
   }
 
   /* ---------------------------------------------------------------- the players */
-  let game = null, busy = false, picked = null;
+  let game = null, busy = false, picked = null, online = null;
   function me() { let name = ''; try { name = root.BS_SOCIAL?.profile?.()?.displayName || root.BS_STAKE?.me?.()?.name || ''; } catch { /* signed out */ } return name && name !== 'لاعب العباقرة' ? name : 'أنت'; }
   function newMatch() {
     if (game && !game.over) return;
@@ -143,6 +143,7 @@
   }
   function play(p, tile, side) {
     if (!game || game.over || game.roundOver || busy || current() !== p || !movesFor(p).some((m) => m.tile === tile && m.side === side)) return;
+    if(online){const index=p.hand.indexOf(tile);picked=null;return sendOnline('dm_place',{index,side});}
     picked = null;
     p.hand = p.hand.filter((t) => t !== tile);
     place(tile, side);
@@ -280,16 +281,17 @@
       if (p.me) return;
       const seat = el('div', 'dm-seat' + (i === game.turn && !game.roundOver ? ' is-turn' : ''));
       const face = el('span', 'dm-face', p.name.trim()[0] || '؟');
+      if(p.identity && root.BS_PORTRAITS?.identity(p.identity)?.src){face.replaceChildren(root.BS_PORTRAITS.portrait(p.identity,'dm-face-photo'));}
       face.setAttribute('aria-hidden', 'true');
       const words = el('span', 'dm-seat-words'); words.append(el('b', '', p.name), el('small', '', p.score + ' نقطة'));
       const backs = el('span', 'dm-backs'); backs.append(el('i'), el('em', '', '×' + p.hand.length));
       seat.append(face, words, backs);
-      if (game.roundOver) { const open = el('span', 'dm-reveal'); p.hand.forEach((t) => open.append(tileNode(t[0], t[1], { size: 9 }))); seat.append(open); }
+      if (game.roundOver && !online) { const open = el('span', 'dm-reveal'); p.hand.forEach((t) => open.append(tileNode(t[0], t[1], { size: 9 }))); seat.append(open); }
       seats.append(seat);
     });
   }
   function paintHand() {
-    const hand = $('dmHand'), mine = game.players.find((p) => p.me), turn = current()?.me && !game.roundOver && !busy;
+    const hand = $('dmHand'), mine = game.players.find((p) => p.me), turn = current()?.me && !game.over && !game.roundOver && !busy;
     const moves = turn ? movesFor(mine) : [];
     hand.replaceChildren();
     for (const t of mine.hand) {
@@ -308,6 +310,8 @@
     $('dmMe').textContent = mine.name; $('dmMyScore').textContent = mine.score + ' نقطة';
     $('dmMeBox').classList.toggle('is-turn', Boolean(turn));
     const canDraw = turn && !moves.length && opts.mode === 'draw' && game.pool.length > 0;
+    $('dmPass').hidden = !(online && turn && !moves.length && !canDraw);
+    $('dmPass').disabled = $('dmPass').hidden;
     $('dmDraw').hidden = !canDraw;
     $('dmDraw').disabled = !canDraw;
     $('dmPool').textContent = opts.mode === 'draw' ? 'الكوم: ' + game.pool.length : 'بلوك';
@@ -334,23 +338,37 @@
   $('dmDraw').addEventListener('click', () => {
     if (!game || game.over || game.roundOver || busy || opts.mode !== 'draw') return;
     const p = current(); if (!p?.me || !game.pool.length || movesFor(p).length) return;
+    if(online)return sendOnline('dm_draw');
     p.hand.push(game.pool.pop()); sound('tap');
     const moves = movesFor(p);
     if (moves.length) { say('سحبت قطعة تركب — العبها'); paint(); return; }
     if (game.pool.length) { say('ما زالت ما تركب — اسحب ثانية'); paint(); return; }
     say('خلص الكوم وما عندك قطعة تركب، تمرّر'); busy = true; paint(); const match = game, round = game.round, seat = game.turn; setTimeout(() => { if (validTurn(match, round, seat)) { busy = false; pass(p); } }, 900);
   });
+  $('dmPass').addEventListener('click',()=>{if(online && !busy && current()?.me && !movesFor(current()).length)sendOnline('dm_pass');});
   $('dmPlay').addEventListener('click', newMatch);
-  $('dmAgain').addEventListener('click', newMatch);
+  $('dmAgain').addEventListener('click',()=>{if(online){online.leave();location.href='/domino?play=online';}else newMatch();});
   $('dmQuit').addEventListener('click', () => { if (!game || game.over || confirmQuit()) { doc.body.classList.remove('dm-running'); location.href = location.pathname; } });
   function confirmQuit() {
     const box = $('dmLeave'); box.hidden = false;
-    $('dmLeaveYes').onclick = () => { box.hidden = true; doc.body.classList.remove('dm-running'); location.href = location.pathname; };
+    $('dmLeaveYes').onclick = () => { if(online)online.leave(); box.hidden = true; doc.body.classList.remove('dm-running'); location.href = location.pathname; };
     $('dmLeaveNo').onclick = () => { box.hidden = true; };
     return false;
   }
   const redraw = () => { if (game && !game.over && !$('dmGame').hidden) paintBoard(); };
   root.addEventListener('resize', redraw);
   if (root.ResizeObserver) { const observer = new root.ResizeObserver(redraw); observer.observe($('dmBoard')); }
+  function sendOnline(type,payload={}){busy=true;paint();if(!online.send(type,payload)){busy=false;paint();say('تعذر إرسال الحركة — تحقق من الاتصال');}}
+  root.BS_DOMINO_LIVE=Object.freeze({
+    attach(adapter){online=adapter;},
+    status(message){if(game&&!game.over){busy=false;paint();say(message);}},
+    apply(room){const s=room.state,me=room.me?.index;if(!s||me==null||!s.players[me])return;const prior=game?.round;opts.mode=s.mode;opts.target=s.target;busy=false;picked=null;
+      game={...s,players:s.players.map((p,i)=>({...p,me:i===me,name:room.players.find(x=>x.index===i)?.name||p.name,identity:room.players.find(x=>x.index===i)})),roundOver:false,over:room.status==='finished'};
+      $('dmIntro').hidden=true;$('dmGame').hidden=false;doc.body.classList.add('dm-running');$('dmLevel').textContent='أونلاين · '+room.code+' · الهدف '+s.target;
+      paint();const moves=current()?.me?movesFor(current()):[];say(current()?.me?(moves.length?'دورك — اختر قطعة تركب':(s.mode==='draw'&&s.pool.length?'اسحب من الكوم':'مرّر الدور')):'دور '+current()?.name);
+      if(prior&&prior!==s.round&&s.lastRound)say('الجولة '+s.round+' · '+(s.lastRound.winner==null?'تعادل':game.players[s.lastRound.winner].name+' +'+s.lastRound.gain));
+      if(game.over){$('dmResultTitle').textContent=s.winner===me?'فزت بالمباراة!':'انتهت المباراة';$('dmResultNote').textContent='الهدف '+s.target+' · '+s.round+' جولات';const list=$('dmRanks');list.replaceChildren();[...game.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{const li=el('li',p.me?'is-me':'');li.append(el('i','',String(i+1)),el('b','',p.name),el('span','',String(p.score)));list.append(li);});$('dmResult').hidden=false;}
+    }
+  });
   root.BS_DOMINO = Object.freeze({ get state() { return game; }, movesFor: (i) => movesFor(game.players[i]), layout: (W, H) => layout(W, H) });
 })(window);
