@@ -1,0 +1,78 @@
+name: Dice studio mobile visual check
+on:
+  push:
+    branches: ['qa/dice-studio-512-visual']
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Apply exact uploaded update in isolated checkout
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,zipfile,pathlib
+          root=pathlib.Path('tahadi-alabaqera-online-pro-fixed')
+          with zipfile.ZipFile('Tahdia-Dice-Studio-33.44.0.zip') as z:
+            m=json.loads(z.read('patch-manifest.json'))
+            for f in m['files']:
+              p=root/f['path']; b=z.read('game-patch/'+f['path'])
+              assert hashlib.sha256(b).hexdigest()==f['sha256']
+              old=hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+              assert old in f['previous_sha256'] or old==f['sha256']
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+          PY
+      - name: Build actual app
+        working-directory: tahadi-alabaqera-online-pro-fixed
+        run: |
+          npm ci --include=dev --no-audit --no-fund
+          npm run prepare:release
+          npx playwright install --with-deps chromium
+      - name: Capture actual rendered UI
+        working-directory: tahadi-alabaqera-online-pro-fixed
+        run: |
+          mkdir -p qa-dice
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import './scripts/play-local.mjs';
+          const browser=await chromium.launch({headless:true});
+          const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+          const page=await context.newPage(),errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          const url='http://localhost:4173/dice';
+          await page.goto(url);
+          await page.locator('.lb-v34 .lb-wide-art').waitFor({state:'visible',timeout:30000});
+          await page.waitForFunction(()=>document.querySelectorAll('.lb-dice-card .pro-die').length===3);
+          await page.evaluate(()=>document.fonts.ready);
+          await page.screenshot({path:'qa-dice/01-lobby.png',fullPage:true});
+          await page.goto(url+'?play=menu');
+          await page.locator('.lb-native-cover img').waitFor({state:'visible'});
+          await page.screenshot({path:'qa-dice/02-online-options.png',fullPage:true});
+          // Test-only fixture runs the actual render/apply functions. No real account or live room.
+          const html=await readFile('public/dice.html','utf8');
+          await page.route('**/dice?play=menu&qa=1',r=>r.fulfill({status:200,contentType:'text/html',body:html.replace('const table = createTable({','window.__qaApply = apply;\nconst table = createTable({')}));
+          await page.goto(url+'?play=menu&qa=1');
+          await page.waitForFunction(()=>window.__qaApply&&window.BS_DICE);
+          const snapshot={code:'123456',publicMatch:true,status:'playing',startedAt:Date.now(),me:{index:0,id:'qa',role:'host'},players:[{index:0,id:'qa',name:'لاعب التجربة',look:{dice:'dice-crystal'}},{index:1,id:'qa2',name:'المنافس',look:{dice:'dice-obsidian'}},{index:2,id:'qa3',name:'لاعب ثالث',look:{dice:'dice-porcelain'}}],state:{target:50,turn:0,turnTotal:8,winner:null,players:[{name:'لاعب التجربة',score:26},{name:'المنافس',score:19},{name:'لاعب ثالث',score:12}],history:[]}};
+          await page.evaluate(async s=>{await window.__qaApply(s,{animate:false});for(const [id,v] of [['die',5],['dieOpp',3]]){const d=document.getElementById(id);window.BS_DICE.mount(d);window.BS_DICE.set(d,v);}},snapshot);
+          await page.locator('#game .dice-race-banner').waitFor({state:'visible'});
+          await page.screenshot({path:'qa-dice/03-match-fixture.png',fullPage:true});
+          snapshot.status='finished';snapshot.state.winner=0;snapshot.state.players[0].score=50;
+          await page.evaluate(async s=>window.__qaApply(s,{animate:false}),snapshot);
+          await page.locator('#winnerOverlay.show').waitFor({state:'visible'});
+          await page.screenshot({path:'qa-dice/04-result-fixture.png',fullPage:true});
+          await writeFile('qa-dice/README.txt','Actual project UI rendered in mobile Chromium. Lobby and advanced menu use original code. Match and result use sample test state, not a live match. Errors: '+JSON.stringify(errors));
+          await browser.close();process.exit(0);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dice-studio-mobile-screenshots
+          path: tahadi-alabaqera-online-pro-fixed/qa-dice/
+          if-no-files-found: warn
