@@ -15,7 +15,7 @@ test('33.47.0: a card picture is zoomed only in the room tiles of «غرف ال�
 test('33.47.0: nothing slides sideways — the results, the cards, the lobby and every page', () => {
   const lobby = read('public/assets/css/lobby-v34.css'), theme = read('public/assets/css/theme-v34.css');
   assert.match(lobby, /html body \.lb-result,html body \.lb-connect,html body \.lb-invite,html body \.ip-sheet\.lb-v34\{overflow-x:hidden!important;overscroll-behavior-x:none;touch-action:pan-y\}/);
-  assert.match(theme, /html,html body\{overflow-x:clip\}/);
+  assert.match(theme, /html\{overflow-x:hidden;overscroll-behavior:none\}\nhtml body\{overflow-x:clip;overscroll-behavior-x:none\}/);
   assert.match(lobby, /\.lb-wide:not\(\.lb-wide-plain\) \.lb-title\{position:absolute!important;inset:0 auto auto 0!important;width:1px!important/);
   assert.match(theme, /#players:has\(>:nth-child\(3\):last-child\)>\*\{max-width:none!important;flex:1 1 0!important/);
 });
@@ -31,7 +31,7 @@ test('33.47.0: a slow real search still lands at the table, after the card says 
   const js = read('public/assets/js/instant-play-v33-12.js');
   assert.match(js, /if \(i > 100 && doc\.querySelector\('\.gm33'\) && !doc\.querySelector\('\.gm33\.is-pending'\)\) break;/);
   assert.match(js, /const late = setInterval\(\(\) => \{ if \(!card\.box\.isConnected\) return clearInterval\(late\); if \(arrivedNow\(\)\)/);
-  assert.equal(JSON.parse(read('package.json')).version, '33.47.0');
+  assert.ok(['33.47.0', '33.48.0'].includes(JSON.parse(read('package.json')).version));
 });
 
 test('33.47.0 دومينو: one turn at a time, so a tile is never played twice', () => {

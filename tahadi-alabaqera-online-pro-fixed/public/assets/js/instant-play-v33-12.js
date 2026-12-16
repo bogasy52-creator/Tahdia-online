@@ -321,6 +321,9 @@
       } catch { card.fail('صار خلل بسيط، حاول مرة ثانية.'); }
     });
   }
+  // 33.48.0 — iPhone: if anything ever leaves the page or a layer scrolled sideways, it goes straight back
+  root.addEventListener('scroll', () => { if (root.scrollX) root.scrollTo(0, root.scrollY); }, { passive: true });
+  doc.addEventListener('scroll', (event) => { const t = event.target; if (t && t.nodeType === 1 && t.scrollLeft && t.matches?.('.ip-sheet, .lb-result, .lb-invite, .lb-connect')) t.scrollLeft = 0; }, { passive: true, capture: true });
   ready(watchMenu);
   ready(inviteWhenRoomReady);
   if (!instant) {

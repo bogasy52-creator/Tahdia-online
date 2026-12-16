@@ -833,6 +833,13 @@ html body .lb-connect-art{transform:none!important;animation:none!important;max-
 html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title{position:absolute!important;inset:0 auto auto 0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title>*{position:static!important;transform:none!important}
 html body .lb-podium .lb-spot.is-ghost{visibility:hidden;min-height:1px;pointer-events:none}
+/* 33.48.0 — iPhone: a layer scrolls up and down only, never sideways and never on into the page behind it;
+   what is inside it (a frame's glow, a long word) is cut at its edge instead of widening it */
+html body .ip-sheet.lb-v34,html body .lb-result{overscroll-behavior:contain!important;touch-action:pan-y!important}
+html body .ip-sheet.lb-v34>.ip-card,html body .lb-result>.lb-result-card{overflow-x:clip;max-width:100%}
+html body .lb-v34 .lbx-tab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body .lb-connect,html body .lb-invite{touch-action:none}
+html body .lb-invite-card{touch-action:pan-y}
 
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
@@ -1963,8 +1970,14 @@ html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby h2{color:#fff!
 html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby .gm33-code{background:transparent!important;color:#ffd24f!important;-webkit-text-fill-color:#ffd24f;border:0!important}
 html body .gm33 .gm33-share{border-color:#e9c36f!important;color:#ffe7a6!important;font-weight:800!important;background:linear-gradient(#3b2276,#24124f)!important}
 /* 33.47.0 — no page is wider than the phone, so nothing can be dragged sideways (rooms, games, results) */
-html,html body{overflow-x:clip}
+html{overflow-x:hidden;overscroll-behavior:none}
+html body{overflow-x:clip;overscroll-behavior-x:none}
 @supports not (overflow:clip){html body{overflow-x:hidden}}
+/* 33.48.0 — iPhone: while the lobby, «ندخلك…» or the invite covers the page, the page under it is pinned:
+   a swipe on the layer can never drag the page (and the layer with it) to the side and back */
+html:has(body>:is(.ip-sheet,.lb-connect,.lb-invite)),html:has(body>:is(.ip-sheet,.lb-connect,.lb-invite)) body{overflow:hidden!important;overscroll-behavior:none!important}
+html:has(body>:is(.ip-sheet,.lb-connect,.lb-invite)) body{touch-action:none}
+html:has(body>.lb-result),html:has(body>.lb-result) body{overflow:hidden!important;overscroll-behavior:none!important}
 /* 33.47.0 — a table of three fits on the phone: no player card cut at the edge */
 @media(max-width:640px){:is(html,#v31) body:is(.game-zahra,.game-jackaroo,.game-dice) #game#game #players:has(>:nth-child(3):last-child)>*{max-width:none!important;flex:1 1 0!important;min-width:0!important}}
 html body.game-baloot .bs-topbar{min-width:0;overflow:hidden}
