@@ -268,6 +268,38 @@ body.domino-page .dm-players button{min-width:0}
 body.domino-page{overflow-x:hidden}
 body.domino-page .ng-intro .ng-cover{display:block;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:588/240;object-fit:cover;transform:none!important;animation:none!important;margin:0 0 6px!important;border-radius:16px;border:1px solid #9671d788}
 
+/* Stable traditional domino table: no bouncing hand, readable ivory tiles and gold turn indicator. */
+html body.domino-page.dm-running .dm-app{width:100%;max-width:720px;min-width:0;margin-inline:auto;box-sizing:border-box;overflow-x:hidden}
+html body.domino-page .dm-game{min-width:0;width:100%;box-sizing:border-box;gap:10px;padding:0 2px max(12px,env(safe-area-inset-bottom))}
+html body.domino-page .dm-seats{grid-template-columns:repeat(auto-fit,minmax(0,1fr));min-width:0;gap:5px}
+html body.domino-page .dm-seat{min-width:0;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 5px;background:linear-gradient(165deg,#382168,#1b103a);border-radius:14px}
+html body.domino-page .dm-seat-words{flex:1 1 36px;text-align:center}
+html body.domino-page .dm-face{width:34px;height:34px;position:relative;flex:none;overflow:visible}
+html body.domino-page .dm-own-face{width:40px;height:40px}
+html body.domino-page .dm-seat.is-turn,html body.domino-page .dm-me.is-turn{border-color:#ffd67b;box-shadow:inset 0 0 0 1px #ffd67b55,0 0 12px #ffd67b33}
+html body.domino-page .dm-info{min-width:0;flex-wrap:wrap}
+html body.domino-page .dm-chip{min-width:0;padding-inline:8px}
+html body.domino-page .dm-table{position:relative;display:flex;flex:1 1 auto;min-width:0;min-height:clamp(220px,41svh,410px);padding:9px;border:2px solid #b18b49;border-radius:24px;background:radial-gradient(ellipse at 50% 38%,#206b50,#0c3e2e 70%,#092a24);box-shadow:inset 0 0 0 5px #071e1b,inset 0 0 32px #0007,0 8px 18px #08041499;overflow:hidden}
+html body.domino-page .dm-board{flex:1 1 auto;align-self:stretch;min-width:0;height:auto;min-height:clamp(200px,39svh,385px);direction:ltr;isolation:isolate}
+html body.domino-page .dm-tile{direction:ltr;border-radius:calc(var(--s) * .13);background:linear-gradient(150deg,#fffdf7,#f1e8d6 80%,#cbbf9e);box-shadow:0 0 0 .7px #342c2388,1px 2px 2px #0009,inset 0 1px 2px #fff}
+html body.domino-page .dm-tile.is-double{box-shadow:0 0 0 .8px #342c2388,1px 2px 2px #0009,inset 0 1px 2px #fff}
+html body.domino-page .dm-half>i.dm-pip{background:radial-gradient(circle at 35% 25%,#333,#0b1010 72%);width:calc(var(--s)*.21);height:calc(var(--s)*.21)}
+html body.domino-page .dm-tile .dm-bar{background:#6c6254}
+html body.domino-page .dm-board .dm-tile.is-new{animation:dm-soft-appear .18s ease-out}
+@keyframes dm-soft-appear{from{opacity:.65}to{opacity:1}}
+html body.domino-page .dm-board .dm-tile.is-target{animation:none;outline:2px solid #ffd67b;outline-offset:1px}
+html body.domino-page .dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:10px 4px;border:1px solid #655096;border-radius:16px;background:linear-gradient(180deg,#231746,#160e30);min-width:0;box-sizing:border-box}
+html body.domino-page .dm-hand-tile .dm-tile{--s:clamp(29px,8.2vw,41px)}
+html body.domino-page .dm-hand-tile.can{transform:none}
+html body.domino-page .dm-hand-tile:disabled{opacity:.87}
+html body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #d9b35f,0 3px 7px #0008}
+html body.domino-page .dm-hand-tile.is-picked{transform:translateY(-5px)}
+html body.domino-page .dm-hand-tile.is-picked .dm-tile{box-shadow:0 0 0 2px #fff0a8,0 0 10px #f8c65c77}
+html body.domino-page .dm-status{min-height:24px;color:#ffe4a0}
+html body.domino-page .dm-me{min-width:0;padding:8px 10px}
+@media(max-width:360px){html body.domino-page .dm-seat{padding:6px 3px}html body.domino-page .dm-face{width:29px;height:29px}html body.domino-page .dm-own-face{width:35px;height:35px}html body.domino-page .dm-backs{font-size:10px}html body.domino-page .dm-hand{gap:4px}}
+@media(prefers-reduced-motion:reduce){html body.domino-page .dm-board .dm-tile.is-new{animation:none}}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}
