@@ -47,6 +47,7 @@
       <button type="button" data-dm-level="mid">متوسط</button>
       <button type="button" data-dm-level="hard">صعب</button>
     </div>
+    <div id="gameMenu" hidden></div>
     <button id="dmPlay" class="ng-play" type="button">العب الحين</button>
   </section>
 
@@ -65,6 +66,7 @@
     </div>
     <div id="dmMeBox" class="dm-me">
       <span class="dm-me-words"><b id="dmMe">أنت</b><small id="dmMyScore">0 نقطة</small></span>
+      <button id="dmPass" class="dm-draw" type="button" hidden>تمرير الدور</button>
       <button id="dmDraw" class="dm-draw" type="button" hidden>اسحب من الكوم</button>
     </div>
     <div id="dmHand" class="dm-hand" aria-label="قطعك"></div>
@@ -99,7 +101,9 @@
     </div>
   </section>
 </main>
-<script src="assets/js/domino-v33-46.js?v=33.46.0-domino2"></script>
+<script src="assets/js/domino-v33-46.js?v=33.46.0-domino3"></script>
+<script src="assets/js/game-menu-v33.js?v=33.46.0-domino3"></script>
+<script type="module" src="assets/js/domino-live.js?v=33.46.0-domino3"></script>
 <script src="assets/js/compact/social-client.js?v=33.46.0"></script>
 <script src="assets/js/compact/profile-core.js?v=33.46.0-pro1"></script>
 <script src="assets/js/compact/career-client.js?v=33.46.0"></script>
