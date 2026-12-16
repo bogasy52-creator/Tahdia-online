@@ -4,6 +4,7 @@ if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
  const $=id=>document.getElementById(id),host=$('gameMenu'),intro=$('dmIntro'),menuAPI=window.BS_GAME_MENU,live=window.BS_DOMINO_LIVE;
  const names=()=>menuAPI.playerName();let client=null,room=null,menu=null;
  document.body.classList.add('dm-online');host.hidden=false;
+ const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/css/game-menu-v33.css?v=33.46.0';document.head.append(style);
  const leave=()=>{if(room?.code)menuAPI.forget('domino',room.code);client?.close();client=null;room=null;location.href='/domino';};
  const onState=next=>{
   room=next;menuAPI.remember('domino',next.code,{status:next.status,page:'/domino?room='+next.code});
@@ -20,7 +21,7 @@ if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
   live.apply(next);
  };
  const connect=()=>{client?.close();client=new BoardOnlineClient('domino',{onState,onStatus:s=>{if(s.reconnecting)live.status(s.text);},onError:m=>{menu?.say(m,true);live.status(m);}});return client;};
- const options={game:'domino',title:'دومينو',modes:[{id:'classic',label:'الكلاسيك',hint:'101 نقطة'},{id:'quick',label:'سريع',hint:'51 نقطة'},{id:'block',label:'بلوك',hint:'بدون سحب'},{id:'block-quick',label:'بلوك سريع',hint:'51 نقطة'}],seats:[2,3,4],seatsDefault:2,humanChoice:false,humansOnly:true,
+ const options={game:'domino',title:'دومينو',modes:[{id:'classic',label:'الكلاسيك',hint:'101 نقطة'},{id:'quick',label:'سريع',hint:'51 نقطة'},{id:'block',label:'بلوك',hint:'بدون سحب'},{id:'block-quick',label:'بلوك سريع',hint:'51 نقطة'}],seats:[2,3,4],seatsDefault:2,seatsNote:'تبدأ الطاولة عند اكتمال عدد اللاعبين الحقيقيين.',friendsOpen:play==='room',humanChoice:false,humansOnly:true,
   onQuick:({mode,seats})=>connect().quick(names(),{variant:mode||'classic',seats:seats||2,humansOnly:true}),
   onCreate:({mode,seats})=>connect().create(names(),seats||2,{variant:mode||'classic',seats:seats||2}),
   onJoin:({code})=>connect().join(code,names()),onResume:({code})=>connect().join(code,names())};
