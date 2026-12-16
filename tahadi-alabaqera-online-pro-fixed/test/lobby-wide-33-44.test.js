@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('approved wide lobby uses existing full art and preserves game options',()=>{
+ const js=read('public/assets/js/instant-play-v33-12.js');
+ const css=read('public/assets/css/lobby-v34.css');
+ const covers=js.match(/const WIDE_COVERS = Object.freeze\(\[([^\]]+)\]\)/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1));
+ assert.equal(new Set(covers).size,covers.length);
+ for(const name of covers)assert.ok(existsSync(new URL('../public/assets/brand/home-v34/'+name+'.webp',import.meta.url)),name);
+ assert.ok(js.includes("cover.width = 588; cover.height = 240"));
+ assert.ok(js.includes("cover.setAttribute('data-v34-cover', '')"));
+ assert.ok(js.includes("hero.classList.add('lb-wide')"));
+ assert.ok(js.includes("cover.remove(); fallbackHero();"));
+ assert.ok(js.includes("mainPanel.append(settings)"));
+ assert.ok(js.includes("one.insertBefore(friends, next)"));
+ assert.ok(js.includes("two.append(room)"));
+ assert.ok(js.includes("next.addEventListener('click', () => showTwo(true))"));
+ assert.ok(js.includes("await start(chosen)"));
+ assert.ok(css.includes('aspect-ratio:588/240!important;object-fit:contain!important'));
+ assert.ok(css.includes('border-style:solid!important'));
+ assert.ok(css.includes('overflow-x:hidden;overflow-y:auto'));
+ assert.ok(read('public/tower.html').includes('class="tw-lobby-cover"'));
+ assert.equal(JSON.parse(read('package.json')).version,'33.44.0');
+});

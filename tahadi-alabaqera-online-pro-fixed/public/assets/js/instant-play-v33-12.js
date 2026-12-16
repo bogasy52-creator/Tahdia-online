@@ -221,7 +221,10 @@
   // on its stage, «العب مع أصدقائك» and «الأوضاع والأونلاين», the main choice as picture cards, the stake,
   // and «تجمع اللاعبين» with the seats. Every choice still presses the page's own controls.
   const EMBLEMS = ['monopoly', 'ludo', 'baloot', 'jackaroo', 'pegs', 'uno', 'carrom', 'billiards', 'snakes', 'dice', 'tanks', 'ten', 'hockey', 'memory', 'logic', 'puzzle', 'paths-online', 'picture', 'jewels', 'cipher', 'wordbomb', 'reaction', 'sudoku', 'quiz', 'tower', 'serpent', 'party'];
-  const EMBLEM_OF = { chaos: 'uno', race: 'carrom', focus: 'reaction' };
+  const EMBLEM_OF = { chaos: 'uno', race: 'carrom', focus: 'reaction', online: 'quiz' };
+  // Approved 33.44.0 mobile lobby: reuse the original, already titled 588×240 home art.
+  const WIDE_COVERS = Object.freeze(['monopoly','ludo','baloot','jackaroo','pegs','uno','carrom','billiards','snakes','dice','tanks','ten','hockey','memory','logic','puzzle','paths-online','picture','jewels','cipher','wordbomb','reaction','sudoku','quiz','tower','serpent','party']);
+  const WIDE_TITLES = Object.freeze({online:'تحدي الأسئلة',reaction:'مواجهة التركيز',focus:'مواجهة التركيز',dice:'تحدي النرد',cipher:'ساحة الشفرات',wordbomb:'صيد الكلمات',sudoku:'سودوكو',serpent:'حلبة الثعابين'});
   // the games that report their result to the stake (BS_STAKE.settle) — the others play free for now
   const STAKED = ['monopoly', 'ludo', 'billiards', 'carrom', 'race', 'hockey', 'jewels', 'pegs', 'memory', 'logic', 'puzzle', 'picture', 'cipher', 'wordbomb', 'reaction', 'focus'];
   const ICON = {
@@ -250,7 +253,10 @@
   }
   const PLAYER_LABELS = /^(اللاعبين|الدبابات|المنافسين)$/;
   function sheet() {
-    const [title = (doc.title.split('—')[0] || '').trim(), image] = ART[key] || [];
+    const [artTitle = (doc.title.split('—')[0] || '').trim(), image] = ART[key] || [];
+    const title = WIDE_TITLES[key] || artTitle;
+    const coverKey = EMBLEM_OF[key] || key;
+    const wideSrc = WIDE_COVERS.includes(coverKey) ? '/assets/brand/home-v34/' + coverKey + '.webp' : '';
     const meta = ((doc.querySelector('meta[name="description"]')?.content || '').split(/[.؟!]/)[0] || '').replace(/^[^:]{1,24}:\s*/, '').trim();
     const about = ABOUT[key] || (meta.length > 24 && !/لعبة العباقرة|تحدي العباقرة/.test(meta) ? meta.slice(0, 140) : '');
     const chosen = picks();
@@ -292,12 +298,26 @@
     const stage = el('div', 'lb-stage');
     if (emblemSrc) { const pic = el('img', 'ip-cover lb-emblem'); pic.src = emblemSrc; pic.alt = ''; pic.decoding = 'async'; pic.addEventListener('error', () => pic.remove(), { once: true }); stage.append(pic); }
     const plinth = el('span', 'lb-plinth'); plinth.setAttribute('aria-hidden', 'true'); stage.append(plinth);
-    hero.append(banner('r'), banner('l'), crown, h, stage);
+    const fallbackHero = () => { hero.classList.remove('lb-wide'); hero.append(banner('r'), banner('l'), crown, h, stage); };
+    if (wideSrc) {
+      hero.classList.add('lb-wide');
+      const cover = el('img', 'ip-cover lb-wide-art');
+      cover.src = wideSrc; cover.alt = ''; cover.width = 588; cover.height = 240;
+      cover.setAttribute('data-v34-cover', ''); cover.decoding = 'async';
+      cover.addEventListener('error', () => { cover.remove(); fallbackHero(); }, { once: true });
+      hero.append(h, cover);
+    } else fallbackHero();
+    const heroDetails = el('div', 'lb-cover-details');
+    if (about) heroDetails.append(el('p', '', about));
     const tabs = el('nav', 'lb-tabs ip-more-ways'); tabs.setAttribute('aria-label', 'طرق اللعب');
     const friends = el('a', 'lb-tab is-on'); friends.href = partyUrl; friends.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6" fill="url(#lbGold)"/><path fill="url(#lbGold)" d="M1.8 20.2c0-4 3-6.6 6.7-6.6s6.7 2.6 6.7 6.6c0 .5-.4.8-.9.8H2.7c-.5 0-.9-.3-.9-.8Z"/><circle cx="16.4" cy="7.4" r="3" fill="url(#lbGold)" opacity=".85"/><path fill="url(#lbGold)" opacity=".85" d="M16.3 12.4c3.3 0 5.9 2.3 5.9 5.8 0 .4-.3.7-.7.7h-4.8c0-2.4-.9-4.6-2.6-6 .7-.3 1.4-.5 2.2-.5Z"/></svg><span>العب مع أصدقائك</span>';
     const modes = el('a', 'lb-tab'); modes.href = hasOnline && !game.quick ? root.BS_INSTANT.onlineUrl : root.BS_INSTANT.menuUrl; modes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.4 4.9V10.5l-2.3-.5-.6-1.5 1.3-2-2.1-2.1-2 1.3-1.5-.6L12.7 2.8h-3l-.5 2.3-1.5.6-2-1.3-2.1 2.1 1.3 2-.6 1.5-2.3.5v3l2.3.5.6 1.5-1.3 2 2.1 2.1 2-1.3 1.5.6.5 2.3h3l.5-2.3 1.5-.6 2 1.3 2.1-2.1-1.3-2 .6-1.5Z" fill="none" stroke="#dcd3f5" stroke-width="1.7" stroke-linejoin="round"/></svg><span>الأوضاع والأونلاين</span>';
-    tabs.append(friends, modes);
-    one.append(hero, tabs);
+    const playTab = el('button', 'lb-tab is-on lb-play-tab', 'العب'); playTab.type = 'button';
+    playTab.setAttribute('aria-current', 'page');
+    playTab.addEventListener('click', () => playTab.focus({ preventScroll: true }));
+    friends.classList.remove('is-on'); friends.classList.add('lb-friends-link');
+    tabs.append(playTab, modes);
+    one.append(hero, heroDetails, tabs);
     // the main choice as three picture cards: the mode first, then the level, then the opponent
     const fit = ([, list]) => list.length >= 2 && list.length <= 3;
     const pick = (re) => groups.findIndex((g) => re.test(g[0]) && fit(g));
@@ -317,7 +337,9 @@
       row.append(opts);
       return row;
     };
-    if (main >= 0) { const panel = el('section', 'lb-panel'); panel.append(rowOf(main, true)); one.append(panel); }
+    const mainPanel = el('section', 'lb-panel');
+    mainPanel.classList.add('lb-main-options');
+    if (main >= 0) { mainPanel.append(el('b', 'lb-main-label', 'اختر طريقتك'), rowOf(main, true)); one.append(mainPanel); }
     const next = el('button', 'lb-gold lb-next'); next.type = 'button'; next.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (game.quick ? 'العب الحين' : 'العب') + '</span>';
     one.append(next);
 
@@ -348,6 +370,7 @@
       shade.append(box2); box.append(shade); ok.focus({ preventScroll: true });
     });
     setHead.append(how);
+    heroDetails.append(how);
     if (groups.some(([, list]) => list.length > 1)) {
       const dice = el('button', 'ip-random lb-mini', '🎲 عشوائي'); dice.type = 'button'; dice.setAttribute('aria-label', 'اختيار عشوائي للإعدادات');
       dice.addEventListener('click', () => {
@@ -377,7 +400,9 @@
       stakeRow.append(chips); settings.append(stakeRow);
     }
     const prizeNote = el('p', 'lb-prize-note'); settings.append(prizeNote);
-    two.append(settings);
+    // Reuse the exact controls and handlers: settings precede Play, seats stay on page two.
+    if (main >= 0) { mainPanel.append(settings); } else one.insertBefore(settings, next);
+    one.insertBefore(friends, next);
     const room = el('section', 'lb-panel lb-room');
     const roomHead = el('div', 'lb-room-head');
     const words = el('div', 'lb-room-words'); words.append(el('h3', '', 'تجمع اللاعبين'));
@@ -395,6 +420,7 @@
     const exit = el('a', 'lb-exit'); exit.href = '/'; exit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9" fill="none" stroke="#ffd24f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>خروج</span>';
     const helpBtn = el('button', 'lb-round'); helpBtn.type = 'button'; helpBtn.setAttribute('aria-label', 'شرح اللعبة'); helpBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#lbGold)"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" fill="none" stroke="#5a2c02" stroke-width="2" stroke-linecap="round" transform="matrix(-1 0 0 1 24 0)"/><circle cx="12" cy="17.2" r="1.3" fill="#5a2c02"/></svg>'; helpBtn.addEventListener('click', () => how.click());
     const chat = el('a', 'lb-round'); chat.href = '/social#lounge'; chat.dataset.loungeOpen = ''; chat.setAttribute('aria-label', 'الساحة'); chat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="#efe7ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="12" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="15.5" cy="9.5" r="1.2" fill="#efe7ff"/></svg>';
+    chat.classList.add('lb-lounge-labelled'); chat.append(el('span', '', 'الساحة'));
     bottom.append(exit, el('span', 'lb-gap'), chat, helpBtn);
     card.append(one, two, bottom);
     const close = el('a', 'ip-close'); close.href = '/'; close.setAttribute('aria-label', 'رجوع للرئيسية'); close.textContent = '✕';
@@ -451,7 +477,7 @@
       const amount = staked && !pass ? stake : 0, prizes = amount ? stakeApi.prizes(amount, n) : [];
       prizeNote.hidden = !amount;
       if (amount) prizeNote.innerHTML = 'الجوائز: ' + prizes.map((p, i) => '<span>' + ['الأول', 'الثاني', 'الثالث'][i] + ' <b>' + p + '</b></span>').join(' · ');
-      settings.hidden = !rest.length && !(staked && !pass);
+      settings.hidden = !rest.length && !(staked && !pass) && !groups.some(([, list]) => list.length > 1);
       go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>ابدأ</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
     }
     paintMe(); paintSeats(); paintStake();
