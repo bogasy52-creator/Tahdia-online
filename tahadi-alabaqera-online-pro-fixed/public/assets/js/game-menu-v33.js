@@ -313,6 +313,8 @@
         };
         // 33.29.0: the button invites your friends straight to their phones; sharing the link is the fallback (signed out)
         const share=button('gm33-share','ادعُ صديق',()=>{
+          // 33.46.0: the one invite sheet (friends, the lounge, a link) when the lobby script is on the page
+          if(typeof root.BS_LB_INVITE==='function'){root.BS_LB_INVITE(model.code);return;}
           const social=root.BS_SOCIAL;
           if(social?.isLoggedIn?.()&&social.openInvitePicker)social.openInvitePicker({game,roomCode:model.code,variant:model.variant,title:TITLES[game]||'اللعبة',share:shareLink});
           else shareLink();

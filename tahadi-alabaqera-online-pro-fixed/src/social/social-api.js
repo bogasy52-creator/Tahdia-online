@@ -11,6 +11,7 @@ import {
   parseSessionToken,
   validUsername,
   SOCIAL_ONLINE_GAMES,
+  gameJoinPath,
 } from "./social-core.js";
 
 function json(data, status = 200) {
@@ -475,6 +476,34 @@ export async function handleSocialRequest(request, env, options = {}) {
     const body = await request.json().catch(() => ({}));
     const result = await call(auth.stub, "/notifications/read", { ids: body.ids });
     return json(result.data, result.response.status);
+  }
+
+  // 33.46.0: an invite to play, posted in «الساحة» as a card with «انضم». The room is checked here (it must
+  // still be gathering players), and the lounge only ever gets the game, the code and a path we built.
+  if (request.method === "POST" && url.pathname === "/api/social/lounge/invite") {
+    const { response, auth } = await requireAuth(request, env);
+    if (response) return response;
+    const lounge = env.BOARD_ROOMS?.get(env.BOARD_ROOMS.idFromName(LOUNGE_OBJECT));
+    if (!lounge) return json({ ok: false, error: "الساحة غير متاحة الحين" }, 503);
+    const body = await request.json().catch(() => ({}));
+    const game = normalizeGame(body?.game), roomCode = body?.roomCode ? normalizeRoomCode(body.roomCode) : "";
+    const variant = game === 'journey' && ['paths', 'jewels'].includes(body?.variant) ? body.variant : undefined;
+    if (!game || (body?.roomCode && !roomCode)) return json({ ok: false, error: "بيانات الدعوة غير صالحة" }, 400);
+    if (roomCode) {
+      if (!SOCIAL_ONLINE_GAMES.has(game)) return json({ ok: false, error: "هذه اللعبة لا تستخدم غرفًا خاصة" }, 400);
+      const room = await validateInviteRoom(env, game, roomCode);
+      if (!room.ok) return json({ ok: false, error: room.error }, room.status);
+    }
+    const path = gameJoinPath(game, roomCode, variant);
+    if (!path || !path.startsWith('/')) return json({ ok: false, error: "بيانات الدعوة غير صالحة" }, 400);
+    const title = cleanChat(String(body?.title || ''), 30);
+    return lounge.fetch(new Request("https://lounge.internal/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      username: auth.username,
+      name: cleanDisplayName(auth.profile?.displayName || auth.username),
+      photo: auth.profile?.photo || null,
+      owner: auth.profile?.role === "owner",
+      game, code: roomCode, path, title: title.ok ? title.text : "",
+    }) }));
   }
 
   // 33.33.0: «الساحة», the public room. Accounts only; the room is told who you are, you never tell it.

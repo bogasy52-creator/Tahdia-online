@@ -41,6 +41,25 @@ export class Lounge {
       return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'busraj-lounge-v1' } });
     }
     if (url.pathname === '/recent' && request.method === 'GET') return json({ ok: true, messages: this.messages.slice(-3), online: this.online() });
+    // 33.46.0: an invite card, built by the social API (game, room code and path checked there)
+    if (url.pathname === '/invite' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const username = String(body.username || '');
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return json({ ok: false, error: 'unauthorized' }, 401);
+      const until = this.mutedUntil(username);
+      if (until) return json({ ok: false, error: 'موقوف عن الكتابة في الساحة مؤقتًا' }, 403);
+      const path = String(body.path || '');
+      if (!/^\/[a-z0-9-]{2,24}(\?(room=\d{6}|game=(paths|jewels)))?$/.test(path)) return json({ ok: false, error: 'بيانات الدعوة غير صالحة' }, 400);
+      const times = this.rates.get(username) || []; this.rates.set(username, times);
+      if (!body.owner && !rateGate(times, Date.now(), { count: 3, windowMs: 60_000, gapMs: 8000 })) return json({ ok: false, error: 'شوي شوي 🙂 انتظر شوي قبل الدعوة الجاية' }, 429);
+      const title = String(body.title || '').slice(0, 30), code = /^\d{6}$/.test(String(body.code || '')) ? String(body.code) : '';
+      const message = { id: crypto.randomUUID(), at: Date.now(), u: username, n: String(body.name || username).slice(0, 24), p: body.photo || null,
+        t: '🎮 دعوة للعب' + (title ? ' ' + title : '') + (code ? ' · غرفة ' + code : ''), inv: { g: String(body.game || '').slice(0, 20), c: code, p: path, tt: title }, ...(body.owner ? { o: 1 } : {}) };
+      this.messages.push(message); if (this.messages.length > KEEP) this.messages.splice(0, this.messages.length - KEEP);
+      await this.ctx.storage.put('lounge:messages', this.messages);
+      this.broadcast({ type: 'lounge_msg', message });
+      return json({ ok: true, id: message.id });
+    }
     return json({ ok: false, error: 'not_found' }, 404);
   }
 

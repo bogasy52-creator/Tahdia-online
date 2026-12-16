@@ -1257,6 +1257,59 @@ html body .lb-v34 .lb-bottom{padding-top:14px}
 /* the gold «العب» stays in reach on short phones: it rides the bottom edge until its own place scrolls in */
 html body .lb-v34 .lb-play>.lb-gold.lb-go{position:sticky!important;bottom:max(8px,env(safe-area-inset-bottom))!important;z-index:4!important;box-shadow:0 3px 0 #966222,0 8px 22px #0b0520cc,0 0 0 6px #100b2599,inset 0 1px #fff9!important}
 
+
+/* 33.46.0 — one lobby and nothing behind it: «ادعُ صديق» and «أونلاين» under «العب», «ادخل برمز» in the modes,
+   the «ندخلك…» card while a room or a table is coming up, and the invite sheet. */
+html body .lb-v34 .lb-more-row{display:flex;gap:8px;margin:0}
+html body .lb-v34 .lb-more-row>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:46px;padding:0 10px;border-radius:15px;border:1px solid #8a6bc4;background:linear-gradient(#2e1b60,#1c1043);color:#fff;font:800 14.5px/1.2 Tajawal,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px #ffffff1a,0 4px 10px #0006}
+html body .lb-v34 .lb-more-row svg{width:22px;height:22px;flex:none}
+html body .lb-v34 .lb-more-row .lb-invite-open{border-color:#e9c36f;color:#ffe7a6;background:linear-gradient(#3b2276,#24124f)}
+html body .lb-v34 .lb-join{display:flex;align-items:center;gap:10px;min-height:64px;padding:9px 12px;border-radius:19px;border:1.5px solid #5a3fa0;background:linear-gradient(155deg,#2e195b,#1a1037);box-shadow:inset 0 1px #ffffff14,0 6px 16px #0006}
+html body .lb-v34 .lb-join .lb-join-code{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:13px;border:1px solid #6d52a4;background:#140b2e;color:#fff;font:800 17px/1 system-ui,sans-serif;letter-spacing:.12em;text-align:center;direction:ltr}
+html body .lb-v34 .lb-join .lb-join-code::placeholder{font:700 13px Tajawal,system-ui,sans-serif;letter-spacing:0;color:#a996d2}
+html body .lb-v34 .lb-join .lb-join-go{flex:none;height:44px;padding:0 18px;border-radius:13px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font:900 15px/1 Tajawal,system-ui,sans-serif;cursor:pointer}
+html.lb-connecting body>:not(.lb-connect):not(.ip-sheet):not(script):not(style){visibility:hidden!important}
+html body .lb-connect{position:fixed;inset:0;z-index:2147483004;display:grid;place-items:center;padding:18px;background:radial-gradient(110% 60% at 50% 0,#3b1a77,#1a0d3d 55%,#0c0524);direction:rtl;font-family:Tajawal,system-ui,sans-serif}
+html body .lb-connect-card{display:grid;justify-items:center;gap:14px;width:min(420px,100%);text-align:center;color:#fff}
+html body .lb-connect-art{display:block;width:100%;height:auto;aspect-ratio:588/240;object-fit:contain;border-radius:17px;border:1px solid #9671d788;box-shadow:0 8px 22px #0008}
+html body .lb-connect-spin{width:46px;height:46px;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffcc3e;animation:ip-spin .8s linear infinite}
+html body .lb-connect.is-failed .lb-connect-spin{animation:none;border-color:#ff8fa0;border-top-color:#ff8fa0}
+html body .lb-connect-line{margin:0;font:800 17px/1.5 Tajawal,system-ui,sans-serif}
+html body .lb-connect-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+html body .lb-connect-row>*{min-height:46px;padding:0 20px;border-radius:15px;display:inline-flex;align-items:center;font:800 15px/1 Tajawal,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+html body .lb-connect-back{border:1.5px solid #d99a2b;background:linear-gradient(#7d1733,#4d0c20);color:#fff}
+html body .lb-connect-again{border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04}
+html body .lb-connect-again[hidden]{display:none}
+html body .lb-invite{position:fixed;inset:0;z-index:2147483005;display:grid;place-items:end center;padding:12px;background:#07031599;backdrop-filter:blur(3px);direction:rtl;font-family:Tajawal,system-ui,sans-serif}
+html body .lb-invite-card{width:min(460px,100%);display:grid;gap:10px;padding:18px 16px max(16px,env(safe-area-inset-bottom));border-radius:24px;border:1.5px solid #e9c36f;background:linear-gradient(170deg,#331c6b,#170b39);box-shadow:0 -6px 30px #000a;color:#fff;text-align:center}
+html body .lb-invite-card h3{margin:0;font:900 20px/1.3 Tajawal,system-ui,sans-serif;color:#ffd76a}
+html body .lb-invite-game{margin:-6px 0 0;font:700 14px/1.4 Tajawal,system-ui,sans-serif;color:#d9cff2}
+html body .lb-invite-code{display:grid;gap:2px;justify-self:center;padding:8px 22px;border-radius:16px;border:1px dashed #e9c36f;background:#140b2e}
+html body .lb-invite-code small{font:700 12px Tajawal,system-ui,sans-serif;color:#cbbbef}
+html body .lb-invite-code b{font:900 30px/1.1 system-ui,sans-serif;letter-spacing:.18em;direction:ltr;color:#fff}
+html body .lb-invite-note,html body .lb-invite-status{margin:0;font:600 13px/1.5 Tajawal,system-ui,sans-serif;color:#d9cff2}
+html body .lb-invite-status:empty{display:none}
+html body .lb-invite-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .lb-invite-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:6px 8px;border-radius:15px;border:1px solid #7d5fbe;background:linear-gradient(#3a2279,#22124f);color:#fff;font:800 14.5px/1.2 Tajawal,system-ui,sans-serif;cursor:pointer}
+html body .lb-invite-btn span{font-size:20px}
+html body .lb-invite-btn:disabled{opacity:.6}
+html body .lb-invite-btn.is-lounge{border-color:#e9c36f}
+html body .lb-invite-done{min-height:48px;border-radius:15px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font:900 16px/1 Tajawal,system-ui,sans-serif;cursor:pointer}
+@media(max-width:360px){html body .lb-v34 .lb-more-row>*{font-size:13px;gap:5px}html body .lb-invite-btn{font-size:13px}}
+/* 33.46.0 — the results fit a 375×667 phone without a scroll */
+@media(max-height:690px){
+ html body .lb-podium{min-height:190px!important;padding-top:14px!important}
+ html body .lb-spot.is-1 .lb-spot-face,html body .lb-spot.is-1 .lb-spot-face.lb-face{width:76px;height:76px;--lb-face:76px}
+ html body .lb-result .lb-box{margin-top:6px;padding:8px 10px 9px}
+ html body .lb-result-actions button{min-height:54px}
+ html body .lb-result-actions{padding-top:8px!important}
+}
+html body .lb-v34 .lb-wide.lb-wide-plain{position:relative}
+html body .lb-v34 .lb-wide.lb-wide-plain>.lb-wide-art.ip-cover{object-fit:cover!important;background:#1a0d3d}
+html body .lb-v34 .lb-wide.lb-wide-plain .lb-title{position:absolute!important;inset:auto 14px 12px auto!important;inline-size:auto!important;block-size:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;margin:0!important;padding:6px 14px!important;border-radius:14px;background:#14082ecc;font:900 22px/1.2 Tajawal,system-ui,sans-serif;color:#ffd76a;text-shadow:0 2px 6px #000a}
+html body .lb-v34 .lb-wide.lb-wide-plain .lb-laurel{display:none}
+html body .lb-v34 .lb-wide:not(.lb-wide-plain) .lb-title .lb-laurel{display:none!important}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}
@@ -2224,3 +2277,10 @@ html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-
 /* 33.45.0 — the dice lobby picture keeps its card size: an older hero zoom made it wider than the phone */
 html body.game-dice .dice-lobby-cover{overflow:hidden;border-radius:16px}
 html body.game-dice .dice-lobby-cover img{transform:none!important;max-width:100%!important;margin:0!important;animation:none!important}
+/* 33.46.0 — inside a room the page shows the room, not its old menu around it */
+html body .lb-native-tabs.is-back{grid-template-columns:1fr}
+html body :is(.lb-native-setup,body.game-dice #setup):has(.gm33-lobby:not([hidden])) :is(div,section,p,h1,h2,h3,nav,ul,ol,form,label,fieldset,figure,img,a,button,small,b,details,aside,article,header,footer):not(.gm33 *):not(.gm33):not(:has(.gm33-lobby:not([hidden]))):not(.lb-native-cover):not(.lb-native-cover *):not(.dice-lobby-cover):not(.dice-lobby-cover *){display:none!important}
+html body :is(.lb-native-setup,body.game-dice #setup):has(.gm33-lobby:not([hidden])) :has(.gm33-lobby:not([hidden])):not(.gm33){background:none!important;border-color:transparent!important;box-shadow:none!important;padding-block:0!important;min-height:0!important}
+html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby h2{color:#fff!important;-webkit-text-fill-color:#fff}
+html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby .gm33-code{background:transparent!important;color:#ffd24f!important;-webkit-text-fill-color:#ffd24f;border:0!important}
+html body .gm33 .gm33-share{border-color:#e9c36f!important;color:#ffe7a6!important;font-weight:800!important;background:linear-gradient(#3b2276,#24124f)!important}

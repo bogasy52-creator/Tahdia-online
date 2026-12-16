@@ -127,7 +127,7 @@ test('the page: three ways to play, the die, the look, «عين الصقر», an
   const menu = await read('public/assets/js/game-menu-v33.js');
   assert.match(menu, /\['pegs',5,5,'\/pegs'\]/);
   const profile = await read('public/assets/js/profile-core.js');
-  assert.match(profile, /'tanks','pegs'\]/);
+  assert.match(profile, /'tanks','pegs'(?:,'domino')?\]/);
   for (const name of ['lift', 'right', 'wrong', 'place', 'streak', 'look', 'hide', 'peek', 'swap', 'tick']) await readFile(new URL('../public/assets/sounds/pegs-v33-10-1/' + name + '.wav', import.meta.url));
 });
 

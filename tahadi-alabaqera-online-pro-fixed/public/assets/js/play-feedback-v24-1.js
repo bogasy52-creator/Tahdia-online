@@ -89,6 +89,7 @@
   function loadSocial(){if(root.BS_SOCIAL?.openInvitePicker)return Promise.resolve(root.BS_SOCIAL);if(socialLoader)return socialLoader;socialLoader=new Promise((resolve,reject)=>{const script=doc.createElement('script');script.src='/assets/js/social-client.js?v=33.19.0';script.onload=()=>root.BS_SOCIAL?.openInvitePicker?resolve(root.BS_SOCIAL):reject(Error('تعذر تشغيل قائمة الأصدقاء'));script.onerror=()=>reject(Error('تعذر تحميل قائمة الأصدقاء'));doc.head.appendChild(script);}).catch(error=>{socialLoader=null;throw error;});return socialLoader;}
   let inviteOpening=false;
   async function openInvite(){
+    if(typeof root.BS_LB_INVITE==='function'){const data=inviteData();root.BS_LB_INVITE(data.joinable?data.code:'');return;}
     if(inviteOpening)return;inviteOpening=true;
     try{doc.dispatchEvent(new Event('bs-ui-overlay'));const social=await loadSocial(),data=inviteData();doc.getElementById('bsInvitePanel')?.remove();await social.openInvitePicker({game:data.game,roomCode:data.code,variant:data.variant,title:data.title,roundClosed:data.roundClosed,share:()=>{doc.getElementById('bsInviteFriendsModal')?.classList.remove('open');openShareMenu();}});}
     catch(error){root.BS_PLATFORM?.toast?.(error.message||'تعذر فتح الأصدقاء؛ تقدر تشارك الرابط');openShareMenu();}

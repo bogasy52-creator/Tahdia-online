@@ -23,11 +23,11 @@ test('the approved home: top bar, logo, three slides, four shortcuts, two column
   const quick = home.slice(home.indexOf('v34-quick'), home.indexOf('</nav>', home.indexOf('v34-quick')));
   assert.deepEqual([...quick.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]), ['المهام', 'ادخل برمز', 'غرفة الأصدقاء', 'البطولات']);
   const cards = [...home.matchAll(/<a href="([^"]+)" class="home-game[^>]*data-v34-art="(baked|plain)"/g)];
-  assert.equal(cards.length, 27);
+  assert.equal(cards.length, 28);
   assert.deepEqual(cards.slice(0, 10).map((m) => m[1]), ['/monopoly', '/ludo', '/baloot', '/jackaroo', '/pegs', '/uno', '/carrom', '/billiards', '/dice', '/snakes']);
   for (const [, route] of cards) assert.ok(exists('public/assets/brand/home-v34/' + route.slice(1) + '.webp'), route);
   // the seventeen cards that use the pictures from the owner's second image, in its order, the same card shape as the first ten
-  assert.deepEqual(cards.slice(10).map((m) => m[1]), ['/ten', '/tower', '/quiz', '/hockey', '/cipher', '/wordbomb', '/memory', '/reaction', '/sudoku', '/logic', '/paths-online', '/puzzle', '/jewels', '/picture', '/tanks', '/serpent', '/party']);
+  assert.deepEqual(cards.slice(10).map((m) => m[1]), ['/domino', '/ten', '/tower', '/quiz', '/hockey', '/cipher', '/wordbomb', '/memory', '/reaction', '/sudoku', '/logic', '/paths-online', '/puzzle', '/jewels', '/picture', '/tanks', '/serpent', '/party']);
   assert.doesNotMatch(home, /data-v34-shape/);
   const filters = [...home.matchAll(/<button data-category="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(filters.slice(0, 4), ['all', 'friends', 'board', 'brain']);
@@ -40,7 +40,7 @@ test('the approved home: top bar, logo, three slides, four shortcuts, two column
 
 test('every card carries its title and gold icon in the picture, in one font, like the first ten', () => {
   const home = read('public/index.html');
-  assert.equal((home.match(/data-v34-art="baked"/g) || []).length, 27);
+  assert.equal((home.match(/data-v34-art="baked"/g) || []).length, 28);
   assert.doesNotMatch(home, /data-v34-art="plain"/);
   for (const name of ['uno', 'ten', 'tower', 'quiz', 'hockey', 'cipher', 'wordbomb', 'memory', 'reaction', 'sudoku', 'logic', 'paths-online', 'puzzle', 'jewels', 'picture', 'tanks', 'serpent', 'party'])
     assert.match(home, new RegExp('src="assets/brand/home-v34/' + name + '\\.webp"[^>]*width="588" height="240"'), name);

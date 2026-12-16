@@ -8,7 +8,7 @@
   if (root.BS_STAKE) return;
   const doc = root.document, loc = root.location, KEY = 'bs-stake-open-v34', AGAIN = 'bs-lobby-again-v34';
   const page = (loc.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/').slice(1);
-  const GAME = { ludo: 'zahra', uno: 'chaos', chaos: 'chaos', reaction: 'focus', focus: 'focus', picture: 'puzzle', race: 'carrom', carrom: 'carrom', 'paths-online': 'paths' };
+  const GAME = { ludo: 'zahra', online: 'quiz', uno: 'chaos', chaos: 'chaos', reaction: 'focus', focus: 'focus', picture: 'puzzle', race: 'carrom', carrom: 'carrom', 'paths-online': 'paths' };
   const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch { return null; } };
   const write = (v) => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch { /* private mode */ } };
   const core = () => root.BS_CAREER_CORE || {};

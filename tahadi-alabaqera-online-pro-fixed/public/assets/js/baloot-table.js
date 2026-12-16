@@ -976,6 +976,8 @@ function showMatchEnd(winner, scores, view = ui.view) {
   if (won) celebrate();
   if (!ui.rewarded) {
     ui.rewarded = true;
+    // 33.46.0: «مبلغ اللعب» from the lobby: a team game, the winning side doubles it
+    try { window.BS_STAKE?.settle?.({ win: won, place: won ? 1 : 2 }); } catch {}
     // an account's result is kept by the room; a guest keeps it on this device
     try { if (window.BS_SOCIAL?.isLoggedIn?.()) window.BS_CAREER?.refresh?.(); else window.BS_CAREER?.record?.({ id: 'baloot:' + (ui.room?.code || '') + ':' + (ui.room?.startedAt || ''), game: 'baloot', win: won }); } catch {}
   }

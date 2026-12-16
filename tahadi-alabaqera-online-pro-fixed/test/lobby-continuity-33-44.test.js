@@ -9,12 +9,12 @@ test('native lobby, quick matching and cache revision share the approved release
  assert.ok(js.includes("dice:'#setup'"));
  assert.ok(js.includes('host.prepend(wrap)'));
  assert.ok(js.includes("html.classList.remove('ip-boot', 'ip-asking', 'ip-instant')"));
- assert.ok(js.includes("all.href = root.BS_INSTANT.menuUrl"));
+ assert.ok(js.includes("if (play === 'menu' && !game.own) { loc.replace(loc.pathname + loc.hash); return; }"));
  assert.ok(js.includes('=.gm33-match-choice select=human'));
  assert.ok(js.includes("if (match && key !== 'dice'"));
  assert.ok(css.includes('.lb-native-cover>img[data-v34-cover]'));
  assert.ok(css.includes('.gm33 .gm33-player.is-open{border-style:solid!important'));
- assert.ok(read('public/dice.html').includes('instant-play-v33-12.js?v=33.45.0-lobby4'));
+ assert.ok(read('public/dice.html').includes('instant-play-v33-12.js?v=33.46.0-lobby4'));
  assert.ok(read('scripts/service-worker-runtime.txt').includes("cache:'no-cache'"));
- assert.equal(JSON.parse(read('package.json')).version,'33.45.0');
+ assert.equal(JSON.parse(read('package.json')).version,'33.46.0');
 });

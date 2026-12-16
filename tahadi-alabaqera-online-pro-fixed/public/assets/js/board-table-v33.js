@@ -27,7 +27,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     window.BS_GAME_MENU?.remember(game,next.code,{status:next.status==='finished'?'finished':'playing',page:where(next.code)});
     await apply(next,{animate,signal});
     if(!signal?.aborted){
-      clockOf(next);nearWin(next);
+      clockOf(next);nearWin(next);stakeResult(next);
       if(next.status==='finished'&&next.revenge&&client){
         client.resultShown=next.startedAt;
         const latest=window.BS_BOARD_ROOM;
@@ -57,6 +57,18 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     clock.set({end:Number(next.turnDeadline),total:Number(next.turnTotal)||0,clock:()=>base+(Date.now()-got),mine,key:next.code+':'+next.turnDeadline,label:mine?'دورك':who?'دور '+who.name:''});
   }
   // 33.7.0: one step from winning: a heartbeat for everybody else, a gold note for the player
+  // 33.46.0: «مبلغ اللعب» from the lobby is paid from the table's own result (once: the stake keeps a receipt)
+  function stakeResult(next){
+    try{
+      if(next.status!=='finished'||!window.BS_STAKE?.current?.())return;
+      const s=next.state||{},me=next.me?.index,players=next.players||[];if(me==null||me<0)return;
+      const win=game==='jackaroo'?(s.winnerTeam!=null&&me%2===s.winnerTeam):s.winner===me;
+      const progress=i=>{const p=s.players?.[i]||{};const n=Number(p.position??p.score??p.points);return Number.isFinite(n)?n:(p.tokens||p.marbles||[]).reduce((t,v)=>t+Math.max(0,Number(v)+1),0);};
+      const order=[...players].sort((a,b)=>(b.index===s.winner)-(a.index===s.winner)||progress(b.index)-progress(a.index));
+      const place=win?1:Math.max(2,order.findIndex(p=>p.index===me)+1);
+      window.BS_STAKE.settle({win,place,ranking:order.map(p=>({name:p.name,me:p.index===me}))});
+    }catch{}
+  }
   function nearWin(next){
     const s=next.state;if(!window.BS_CLOCK||next.stepOf||next.status!=='playing'||!s?.players)return;
     const me=next.me?.index,tag=game+':'+next.code+':'+(next.startedAt||0)+':',name=i=>(next.players||[]).find(p=>p.index===i)?.name||'لاعب';

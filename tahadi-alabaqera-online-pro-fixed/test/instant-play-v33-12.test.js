@@ -51,7 +51,9 @@ test('a plain visit plays at once; rooms, parties, frames and ?play=menu keep th
   }
   assert.equal(run('/hockey', { framed: true }).instant.instant, false, 'a game inside the group room is left to the room');
   assert.equal(run('/hockey', { search: '?utm_source=whatsapp' }).instant.instant, true);
-  for (const search of ['', '?play=menu', '?play=online', '?play=room', '?room=951234']) { const r = run('/dice', { search }); assert.equal(r.instant.instant, false, 'dice owns its single lobby '+search); assert.ok(!r.classes.has('ip-boot')); }
+  // 33.46.0: تحدي النرد opens in the one lobby like every game; its rooms and links stay its own
+  assert.equal(run('/dice').instant.instant, true, 'dice opens in the one lobby');
+  for (const search of ['?play=menu', '?play=online', '?play=room', '?room=951234']) { const r = run('/dice', { search }); assert.equal(r.instant.instant, false, search); assert.ok(!r.classes.has('ip-boot')); }
   assert.deepEqual(run('/quiz').replaced, ['/online'], 'the questions open on the quick round');
   assert.equal(run('/baloot').instant.partyUrl, '/baloot?play=room', 'بلوت plays with friends in its own room');
   assert.equal(run('/uno').instant.partyUrl, '/party?game=chaos');
@@ -138,7 +140,8 @@ test('home: the library in order, the newer games, the cards fit, and the games 
   const order = [...home.matchAll(/<a href="([^"]+)" class="home-game/g)].map((m) => m[1]);
   // 33.15.0: «خدعة الألوان» and «خزنة الألوان» are retired, «رص البلوكات» replaced «جسر الألوان»
   // 33.18.0: «برج التحديات» joins, right after لودو
-  assert.equal(order.length, 27);
+  // 33.46.0: «دومينو» joins right after the board games
+  assert.equal(order.length, 28);
   // 33.41.0: the approved design: two columns, احتكار and لودو first
   assert.deepEqual(order.slice(0, 10), ['/monopoly', '/ludo', '/baloot', '/jackaroo', '/pegs', '/uno', '/carrom', '/billiards', '/dice', '/snakes']);
   assert.doesNotMatch(home, /href="\/(?:bridge|colorbluff)/);

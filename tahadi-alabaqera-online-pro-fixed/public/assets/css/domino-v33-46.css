@@ -1,0 +1,81 @@
+/* لعبة العباقرة 33.46.0 — دومينو: the table, the tiles and the hand, in the purple and gold of the platform */
+body.domino-page{--dm-gold:#e9c36f;--dm-line:#5f4697}
+body.domino-page .dm-game{display:flex;flex-direction:column;gap:8px;min-height:calc(100svh - 72px);padding:0 2px 10px}
+body.domino-page .dm-game[hidden]{display:none}
+body.domino-page .dm-round-no{width:auto;min-width:44px;padding:0 8px;font:800 12px/1 Tajawal,system-ui,sans-serif;color:#ffd76a}
+
+/* the rivals */
+body.domino-page .dm-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+body.domino-page .dm-seat{position:relative;display:flex;align-items:center;gap:7px;min-width:0;padding:7px 8px;border-radius:15px;border:1px solid var(--dm-line);background:linear-gradient(155deg,#2e195b,#1a1037);box-shadow:inset 0 1px #ffffff12}
+body.domino-page .dm-seat.is-turn{border-color:var(--dm-gold);box-shadow:0 0 12px #ffcf5a40,inset 0 1px #ffffff1c}
+body.domino-page .dm-face{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--dm-gold);background:radial-gradient(circle at 35% 30%,#6a3fd0,#2a1468);font:900 15px/1 Tajawal,system-ui,sans-serif;color:#fff}
+body.domino-page .dm-seat-words{flex:1;min-width:0;display:grid;gap:1px}
+body.domino-page .dm-seat-words b{font:800 13px/1.2 Tajawal,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+body.domino-page .dm-seat-words small{font:700 11px/1.2 Tajawal,system-ui,sans-serif;color:#ffd76a}
+body.domino-page .dm-backs{flex:none;display:flex;align-items:center;gap:3px}
+body.domino-page .dm-backs i{width:11px;height:20px;border-radius:3px;background:linear-gradient(#4b2a9a,#2a1468);border:1px solid #9b7be0;box-shadow:2px 0 0 -1px #2a1468,2px 0 0 0 #9b7be0}
+body.domino-page .dm-backs em{font:800 12px/1 system-ui,sans-serif;font-style:normal;color:#e9e2ff}
+body.domino-page .dm-reveal{position:absolute;inset:auto 6px -16px 6px;display:flex;justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
+body.domino-page .dm-game.is-reveal .dm-seats{margin-bottom:14px}
+
+/* the bar above the table */
+body.domino-page .dm-info{display:flex;align-items:center;gap:6px}
+body.domino-page .dm-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--dm-line);background:#180d36;font:700 12.5px/1 Tajawal,system-ui,sans-serif;color:#d9cff2}
+body.domino-page .dm-chip b{font:900 14px/1 system-ui,sans-serif;color:#ffd76a;direction:ltr}
+body.domino-page .dm-info .ng-quit{margin-inline-start:auto}
+
+/* the table */
+body.domino-page .dm-table{flex:1 1 auto;min-height:250px;padding:6px;border-radius:22px;border:1.5px solid #3f8a5c;background:radial-gradient(120% 90% at 50% 40%,#1f7a4a 0,#145a36 55%,#0c3d25 100%);box-shadow:inset 0 0 0 4px #0b2c1c,inset 0 8px 30px #0006,0 8px 20px #0007}
+body.domino-page .dm-board{position:relative;width:100%;height:100%;min-height:236px}
+body.domino-page .dm-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:800 15px/1.4 Tajawal,system-ui,sans-serif;color:#d6f3e2;opacity:.85}
+body.domino-page .dm-board .dm-tile{position:absolute}
+body.domino-page .dm-board .dm-tile.is-new{animation:dm-pop .28s ease-out}
+body.domino-page .dm-board .dm-tile.is-target{cursor:pointer;outline:3px solid #ffd24f;outline-offset:2px;animation:dm-pulse 1s ease-in-out infinite}
+@keyframes dm-pop{from{transform:scale(1.25);filter:brightness(1.3)}to{transform:none;filter:none}}
+@keyframes dm-pulse{50%{outline-color:#fff3b0;box-shadow:0 0 14px #ffd24f}}
+
+/* a tile: two halves of a 3×3 pip grid and a gold bar between them */
+body.domino-page .dm-tile{--s:30px;box-sizing:border-box;display:flex;border-radius:calc(var(--s) * .18);background:linear-gradient(145deg,#fffdf6,#efe6d2 62%,#dccfb4);box-shadow:0 0 0 1px #2a1b4f,1px 2px 3px #0007,inset -1px -2px 3px #0000002a,inset 1px 1px 2px #fff;overflow:hidden}
+body.domino-page .dm-tile.is-h{flex-direction:row;width:calc(var(--s) * 2);height:var(--s)}
+body.domino-page .dm-tile.is-v{flex-direction:column;width:var(--s);height:calc(var(--s) * 2)}
+body.domino-page .dm-tile.is-double{box-shadow:0 0 0 1.5px #b98a2a,1px 2px 3px #0007,inset -1px -2px 3px #0000002a,inset 1px 1px 2px #fff}
+body.domino-page .dm-half{flex:1 1 0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s) * .12);min-width:0;min-height:0}
+body.domino-page .dm-half>i{display:block;place-self:center;width:0;height:0}
+body.domino-page .dm-half>i.dm-pip{width:calc(var(--s) * .2);height:calc(var(--s) * .2);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b3a7a,#120a2b)}
+body.domino-page .dm-tile .dm-bar{flex:none;background:linear-gradient(90deg,#8a6a2a,#e9c36f,#8a6a2a)}
+body.domino-page .dm-tile.is-h .dm-bar{width:2px;margin:18% 0}
+body.domino-page .dm-tile.is-v .dm-bar{height:2px;margin:0 18%}
+
+/* the player's own row and hand */
+body.domino-page .dm-status{margin:0;min-height:22px;text-align:center;font:800 14px/1.5 Tajawal,system-ui,sans-serif;color:#ffe7a6}
+body.domino-page .dm-choose{display:flex;gap:8px}
+body.domino-page .dm-choose[hidden]{display:none}
+body.domino-page .dm-side{flex:1;min-height:44px;border-radius:14px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font:900 15px/1 Tajawal,system-ui,sans-serif;cursor:pointer}
+body.domino-page .dm-me{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:15px;border:1px solid var(--dm-line);background:linear-gradient(155deg,#2e195b,#1a1037)}
+body.domino-page .dm-me.is-turn{border-color:var(--dm-gold);box-shadow:0 0 12px #ffcf5a40}
+body.domino-page .dm-me-words{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+body.domino-page .dm-me-words b{font:800 14px/1.2 Tajawal,system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.domino-page .dm-me-words small{font:800 12px/1 Tajawal,system-ui,sans-serif;color:#ffd76a}
+body.domino-page .dm-draw{min-height:36px;padding:0 14px;border-radius:12px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font:900 13.5px/1 Tajawal,system-ui,sans-serif;cursor:pointer}
+body.domino-page .dm-draw[hidden]{display:none}
+body.domino-page .dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 2px 2px}
+body.domino-page .dm-hand-tile{padding:0;border:0;background:none;cursor:pointer;transition:transform .15s ease,opacity .15s}
+body.domino-page .dm-hand-tile .dm-tile{--s:clamp(30px,8.4vw,38px)}
+body.domino-page .dm-hand-tile:disabled{cursor:default;opacity:.55}
+body.domino-page .dm-hand-tile.can{transform:translateY(-6px)}
+body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #ffd24f,0 6px 12px #0008,0 0 14px #ffd24f66}
+body.domino-page .dm-hand-tile.is-picked{transform:translateY(-12px) scale(1.06)}
+body.domino-page .dm-hand-tile:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+
+/* the round's scores */
+body.domino-page .dm-scores{display:grid;gap:6px;margin:10px 0 14px;padding:0;list-style:none}
+body.domino-page .dm-scores li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;border-radius:13px;background:#ffffff10;border:1px solid #ffffff1c}
+body.domino-page .dm-scores li.is-me{border-color:var(--dm-gold)}
+body.domino-page .dm-scores b{font-weight:800}
+body.domino-page .dm-scores span{font:900 18px/1 system-ui,sans-serif;color:#ffd76a}
+body.domino-page .dm-scores small{grid-column:1/-1;font-size:11.5px;color:#cbbbef}
+body.domino-page .dm-players button{min-width:0}
+@media(max-height:700px){body.domino-page .dm-table{min-height:210px}body.domino-page .dm-board{min-height:196px}body.domino-page .dm-seat{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){body.domino-page .dm-board .dm-tile{animation:none!important}body.domino-page .dm-hand-tile{transition:none}}
+body.domino-page{overflow-x:hidden}
+body.domino-page .ng-intro .ng-cover{display:block;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:588/240;object-fit:cover;transform:none!important;animation:none!important;margin:0 0 6px!important;border-radius:16px;border:1px solid #9671d788}

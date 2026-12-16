@@ -954,3 +954,10 @@ html body :is(.home-v34 .palace-profile,.lb-v34,.lb-result) .bs-avatar.bs-frame-
 /* 33.45.0 — the dice lobby picture keeps its card size: an older hero zoom made it wider than the phone */
 html body.game-dice .dice-lobby-cover{overflow:hidden;border-radius:16px}
 html body.game-dice .dice-lobby-cover img{transform:none!important;max-width:100%!important;margin:0!important;animation:none!important}
+/* 33.46.0 — inside a room the page shows the room, not its old menu around it */
+html body .lb-native-tabs.is-back{grid-template-columns:1fr}
+html body :is(.lb-native-setup,body.game-dice #setup):has(.gm33-lobby:not([hidden])) :is(div,section,p,h1,h2,h3,nav,ul,ol,form,label,fieldset,figure,img,a,button,small,b,details,aside,article,header,footer):not(.gm33 *):not(.gm33):not(:has(.gm33-lobby:not([hidden]))):not(.lb-native-cover):not(.lb-native-cover *):not(.dice-lobby-cover):not(.dice-lobby-cover *){display:none!important}
+html body :is(.lb-native-setup,body.game-dice #setup):has(.gm33-lobby:not([hidden])) :has(.gm33-lobby:not([hidden])):not(.gm33){background:none!important;border-color:transparent!important;box-shadow:none!important;padding-block:0!important;min-height:0!important}
+html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby h2{color:#fff!important;-webkit-text-fill-color:#fff}
+html body :is(.lb-native-setup,body.game-dice #setup) .gm33-lobby .gm33-code{background:transparent!important;color:#ffd24f!important;-webkit-text-fill-color:#ffd24f;border:0!important}
+html body .gm33 .gm33-share{border-color:#e9c36f!important;color:#ffe7a6!important;font-weight:800!important;background:linear-gradient(#3b2276,#24124f)!important}

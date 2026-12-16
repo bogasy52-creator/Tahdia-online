@@ -138,7 +138,16 @@
     const row = el('div', 'ch-lmsg' + (mine ? ' is-mine' : '') + (m.o ? ' is-owner' : '') + (fresh ? ' is-new' : '')); row.dataset.id = m.id;
     const body = el('div', 'ch-lbody'), name = el('b', null, m.n || m.u);
     if (m.o) name.append(el('i', 'ch-crown', '👑 المدير'));
-    body.append(name, el('p', null, m.t), el('time', null, when(m.at)));
+    if (m.inv && /^\/[a-z0-9-]{2,24}(\?(room=\d{6}|game=(paths|jewels)))?$/.test(String(m.inv.p || ''))) {
+      // 33.46.0: an invite to play: a card with «انضم» (it lasts fifteen minutes, like a room that waits)
+      const card = el('div', 'ch-invite'), live = Date.now() - Number(m.at || 0) < 15 * 60 * 1000;
+      card.append(el('span', 'ch-invite-ico', '🎮'));
+      const words = el('span', 'ch-invite-words'); words.append(el('b', null, 'دعوة للعب' + (m.inv.tt ? ' · ' + m.inv.tt : '')), el('small', null, m.inv.c ? 'غرفة ' + m.inv.c : 'تحدي مفتوح'));
+      card.append(words);
+      if (live && !mine) { const go = el('a', 'ch-invite-go', 'انضم'); go.href = m.inv.p; card.append(go); }
+      else card.append(el('small', 'ch-invite-off', mine ? 'دعوتك' : 'انتهت'));
+      body.append(name, card, el('time', null, when(m.at)));
+    } else body.append(name, el('p', null, m.t), el('time', null, when(m.at)));
     row.append(face(m.u, m.n, m.p), body);
     if (!mine || st.owner) { const more = el('button', 'ch-more', '⋯'); more.type = 'button'; more.setAttribute('aria-label', 'خيارات الرسالة'); more.onclick = () => menu(st, m); row.append(more); }
     st.list.append(row);

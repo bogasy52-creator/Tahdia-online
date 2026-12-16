@@ -751,6 +751,8 @@ function showResults() {
     first = resultShown !== key;
   show("arenaResults");
   const won = game.winners.length === 1 && game.winners[0] === selfId;
+  // 33.46.0: «مبلغ اللعب» from the lobby, paid from the arena's result (the stake keeps a receipt: once)
+  if (first) try { const tie = game.winners.length > 1 && game.winners.includes(selfId), ranked = [...(game.snakes || [])].sort((a, b) => (game.winners.includes(b.id) - game.winners.includes(a.id)) || ((Number(b.mass) || 0) - (Number(a.mass) || 0))); window.BS_STAKE?.settle?.({ win: won, draw: tie, place: won ? 1 : Math.max(2, ranked.findIndex((s) => s.id === selfId) + 1), ranking: ranked.map((s) => ({ name: s.name, me: s.id === selfId })) }); } catch {}
   $("arenaResultTitle").textContent =
     game.winners.length > 1
       ? "مطاردة متعادلة"

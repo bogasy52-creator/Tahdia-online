@@ -1,6 +1,6 @@
 (() => {
   const STORAGE_KEY = 'bs_social_session';
-  const CHAT_V = '33.33.1';
+  const CHAT_V = '33.46.0';
   const PROFILE_KEY = 'bs_social_profile';
   const SEEN_INVITES_KEY = 'bs_seen_invites_v25_2';
   const INBOX_INTERVAL_MS = 30000;
@@ -237,6 +237,8 @@
   async function block(username) { const data = await api('/api/social/block', { method: 'POST', body: JSON.stringify({ username }) }); state.dashboard = null; return data; }
   async function unblock(username) { const data = await api('/api/social/unblock', { method: 'POST', body: JSON.stringify({ username }) }); state.dashboard = null; return data; }
   async function settings(values) { const data = await api('/api/social/settings', { method: 'POST', body: JSON.stringify(values) }); state.dashboard = null; return data; }
+  // 33.46.0: an invite card in «الساحة»: anyone there can press «انضم»
+  async function loungeInvite({ game, roomCode, variant, title } = {}) { return api('/api/social/lounge/invite', { method: 'POST', body: JSON.stringify({ game, roomCode, variant, title }) }); }
   async function invite(username, game, roomCode, variant) { return api('/api/social/invites', { method: 'POST', body: JSON.stringify({ username, game, roomCode, ...(game === 'journey' && variant ? { variant } : {}) }) }); }
   async function readNotifications(ids = []) { dropInvites(ids); const data = await api('/api/social/notifications/read', { method: 'POST', body: JSON.stringify({ ids }),keepalive:true }); state.dashboard = null; return data; }
 
@@ -246,7 +248,7 @@
   // wordbomb, chaos) were missing here, so their invitations reached the phone and were dropped.
   const GAME_LABELS = Object.freeze({ tournament: 'بطولة', tower: 'برج التحديات', monopoly: 'احتكار', ten: 'عشر ثواني', party: 'غرفة الأصدقاء', quiz: 'تحدي العباقرة', picture: 'سباق الصور', jackaroo: 'جاكارو', baloot: 'بلوت', snakes: 'الثعابين والسلالم', zahra: 'لودو', serpent: 'حلبة الثعابين', sudoku: 'سودوكو', paths: 'توصيل الأرقام', dice: 'تحدي النرد', journey: 'رحلة النجوم', local: 'تحدي الأسئلة', logic: 'تحدي المنطق', memory: 'تحدي الذاكرة', puzzle: 'ترتيب الأرقام', reaction: 'مواجهة التركيز', focus: 'مواجهة التركيز', cipher: 'ساحة الشفرات', wordbomb: 'صيد الكلمات', chaos: 'أونو', ludo: 'لودو', tanks: 'معركة الدبابات', hockey: 'الهوكي', billiards: 'البلياردو', carrom: 'الكيرم', pegs: 'سر الألوان', jewels: 'ماستر الجواهر' });
   // 33.10.7: the newer table games (tanks … pegs) send their rooms too; their invitations were dropped here
-  const INVITE_PATH = /^(?:\/(?:party|tournament|online|picture|jackaroo|baloot|snakes|zahra|ludo|serpent|sudoku|paths-online|dice|journey|local|logic|memory|puzzle|reaction|focus|cipher|wordbomb|chaos|tanks|tower|hockey|billiards|carrom|pegs|jewels|uno|race|blocks|ten|bridge|monopoly)(?:\?room=\d{6})?|\/journey\?game=(?:paths|jewels))$/;
+  const INVITE_PATH = /^(?:\/(?:party|tournament|online|picture|jackaroo|baloot|snakes|zahra|ludo|serpent|sudoku|paths-online|dice|journey|local|logic|memory|puzzle|reaction|focus|cipher|wordbomb|chaos|tanks|tower|hockey|billiards|carrom|pegs|jewels|uno|race|blocks|ten|bridge|domino|monopoly)(?:\?room=\d{6})?|\/journey\?game=(?:paths|jewels))$/;
   const gameLabel = (game) => GAME_LABELS[game] || String(game || 'لعبة');
 
   function inviteDestination(path) {
@@ -532,6 +534,9 @@
     const feedback = document.createElement('p'); feedback.setAttribute('role','status'); feedback.hidden = true;
     panel.append(list, feedback);
     if(typeof share==='function'){const button=document.createElement('button');button.type='button';button.className='bs-btn';button.textContent='مشاركة رابط اللعبة';button.onclick=share;panel.append(button);}
+    { const lounge=document.createElement('button');lounge.type='button';lounge.className='bs-btn gold bs-lounge-invite';lounge.textContent='🏟️ أرسل الدعوة في الساحة';
+      lounge.onclick=async()=>{lounge.disabled=true;feedback.hidden=false;feedback.textContent='نرسل الدعوة للساحة…';try{await loungeInvite({game,roomCode,variant,title:gameTitle});feedback.textContent='انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.';}catch(error){feedback.textContent=error.message||'ما قدرنا نرسلها';lounge.disabled=false;}};
+      panel.append(lounge); }
     const footer = document.createElement('a'); footer.href = '/social'; footer.className = 'bs-social-picker-footer'; footer.textContent = 'إدارة الأصدقاء ←'; panel.appendChild(footer);
     modal.appendChild(panel); modal.classList.add('open');
     modal.onclick = (event) => { if (event.target === modal) dismiss(); };
@@ -546,7 +551,7 @@
     version: '25.3.0',
     recoveryCodes:password=>api('/api/social/recovery/codes',{method:'POST',body:JSON.stringify({password})}),recoveryStatus:()=>api('/api/social/recovery/status',{method:'POST',body:'{}'}),recover:body=>api('/api/social/recovery/reset',{method:'POST',body:JSON.stringify(body)}),
     signup, login, logout, me, user, requestFriend, respondFriend, removeFriend, block, unblock,
-    settings, invite, readNotifications, connectRealtime, closeRealtime, openInvitePicker,
+    settings, invite, loungeInvite, readNotifications, connectRealtime, closeRealtime, openInvitePicker,
     invites: () => openInvites(), isLoggedIn: () => Boolean(token()), profile: () => (token() ? cachedProfile() : null), events,
     accountName: () => accountName(), gameLabel, bindInviteLink, setPhoto, reportPhoto, moderation,
     dmSend, dmList, dmThread, sessionToken: () => token() || '', openLounge, loungeRecent,

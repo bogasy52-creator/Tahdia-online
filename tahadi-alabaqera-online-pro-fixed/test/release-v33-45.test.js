@@ -8,9 +8,9 @@ test('33.45.0: one unified lobby — «الأوضاع والأونلاين» ope
   const js = read('public/assets/js/instant-play-v33-12.js');
   assert.match(js, /const modesPane = el\('section', 'lb-pane lb-modes'\);/);
   assert.match(js, /way\(root\.BS_INSTANT\.onlineUrl, '🌐', 'أونلاين مع الناس'/);
-  assert.match(js, /way\(partyUrl, '👥', 'غرفة مع أصحابك'/);
-  assert.match(js, /way\('\/party', '🔑', 'ادخل برمز'/);
-  assert.match(js, /const all = el\('a', 'lb-all', 'كل الخيارات والإعدادات المتقدمة ‹'\); all\.href = root\.BS_INSTANT\.menuUrl;/);
+  assert.match(js, /way\(ROOMS \? loc\.pathname \+ '\?play=room' : partyUrl, '🏠', 'غرفة مع أصحابك'/);
+  assert.match(js, /const join = el\('form', 'lb-join'\);/, '33.46.0: «ادخل برمز» right in the lobby');
+  assert.ok(!js.includes("'lb-all'"), '33.46.0: no line back to the old page');
   assert.match(js, /go\.addEventListener\('click', begin\);/);
   assert.match(js, /gear\.dataset\.settingsOpen = '';/, 'the same settings button as the home bar');
   assert.ok(!js.includes("menu.href = root.BS_INSTANT.menuUrl"), 'no top button back to the old page');

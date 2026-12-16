@@ -34,7 +34,7 @@ test('the colour bluff and vault are retired, and old addresses lead somewhere n
   assert.doesNotMatch(pegs, /colorbluff/);
   assert.doesNotMatch(modes, /bluff|vault/);
   assert.equal(PARTY_MODES.pegs.some((m) => ['bluff', 'vault'].includes(m.id)), false);
-  assert.match(worker, /const MOVED_PAGES=Object\.freeze\(\{'\/bridge':'\/monopoly','\/blocks':'\/monopoly','\/colorbluff':'\/pegs','\/zahra':'\/ludo','\/crowd':'\/tanks','\/v5':'\/','\/reaction-classic':'\/reaction','\/local':'\/online'\}\);/);
+  assert.match(worker, /const MOVED_PAGES=Object\.freeze\(\{'\/bridge':'\/domino','\/blocks':'\/monopoly','\/colorbluff':'\/pegs','\/zahra':'\/ludo','\/crowd':'\/tanks','\/v5':'\/','\/reaction-classic':'\/reaction','\/local':'\/online'\}\);/);
   assert.match(worker, /to\.search=url\.search;return Response\.redirect\(to\.href,302\)/);
   assert.match(await read('public/assets/js/pegs/main.js'), /function openColorRoom\(\)\{ return false; \}/);
 });

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>دومينو — لعبة العباقرة</title>
+<meta name="description" content="دومينو: ركّب القطع على الأطراف وخلّص قطعك قبل منافسينك. سحب أو بلوك، من لاعبين إلى أربعة، والهدف 51 أو 101.">
+<meta name="theme-color" content="#160c2b">
+<link rel="manifest" href="/manifest.webmanifest?v=33.19.0">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0">
+
+<script src="assets/js/party-link-v32.js?v=33.46.0-room1"></script>
+<script src="/assets/js/instant-play-v33-12.js?v=33.46.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.46.0-a4187c1911"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.46.0"></head>
+<body class="release-v26 ng-page domino-page">
+<main class="ng-app dm-app">
+  <header class="ng-top">
+    <a class="ng-icon" href="/" aria-label="رجوع للرئيسية">→</a>
+    <div class="ng-title"><b>دومينو</b><small id="dmLevel">ركّب وخلّص قطعك</small></div>
+    <span class="ng-icon dm-round-no" id="dmRoundNo" aria-live="polite"></span>
+  </header>
+
+  <section id="dmIntro" class="ng-intro" aria-labelledby="dmIntroTitle">
+    <img class="ng-cover" src="/assets/brand/home-v34/domino.webp" width="588" height="240" alt="قطع دومينو بيضاء على طاولة بنفسجية">
+    <h1 id="dmIntroTitle">ركّب… وخلّص قطعك</h1>
+    <ul class="ng-rules">
+      <li><b>1</b><span>كل لاعب 7 قطع. ركّب قطعة رقمها يطابق أحد طرفين الطاولة.</span></li>
+      <li><b>2</b><span>في «سحب» إذا ما عندك قطعة تركب تسحب من الكوم، وفي «بلوك» تمرّر.</span></li>
+      <li><b>3</b><span>اللي يخلّص قطعه ياخذ نقاط قطع الباقين، وأول واحد يوصل الهدف يفوز.</span></li>
+    </ul>
+    <div class="ng-levels dm-modes" role="group" aria-label="طور اللعب">
+      <button type="button" data-dm-mode="draw">سحب<small>تسحب من الكوم</small></button>
+      <button type="button" data-dm-mode="block">بلوك<small>تمرّر إذا ما ركبت</small></button>
+    </div>
+    <div class="ng-levels dm-players" role="group" aria-label="اللاعبين">
+      <button type="button" data-dm-players="2">2</button>
+      <button type="button" data-dm-players="3">3</button>
+      <button type="button" data-dm-players="4">4</button>
+    </div>
+    <div class="ng-levels dm-targets" role="group" aria-label="الهدف">
+      <button type="button" data-dm-target="51">51<small>مباراة قصيرة</small></button>
+      <button type="button" data-dm-target="101">101<small>المباراة الكاملة</small></button>
+    </div>
+    <div class="ng-levels dm-levels" role="group" aria-label="المستوى">
+      <button type="button" data-dm-level="easy">سهل</button>
+      <button type="button" data-dm-level="mid">متوسط</button>
+      <button type="button" data-dm-level="hard">صعب</button>
+    </div>
+    <button id="dmPlay" class="ng-play" type="button">العب الحين</button>
+  </section>
+
+  <section id="dmGame" class="dm-game" hidden aria-label="طاولة الدومينو">
+    <div id="dmSeats" class="dm-seats" aria-label="المنافسين"></div>
+    <div class="dm-info">
+      <span class="dm-chip">الأطراف <b id="dmEnds">—</b></span>
+      <span class="dm-chip" id="dmPool"></span>
+      <button id="dmQuit" class="ng-quit" type="button">خروج</button>
+    </div>
+    <div class="dm-table"><div id="dmBoard" class="dm-board" aria-live="polite"></div></div>
+    <p id="dmStatus" class="dm-status" role="status" aria-live="polite"></p>
+    <div id="dmChoose" class="dm-choose" hidden>
+      <button id="dmSideL" type="button" class="dm-side"></button>
+      <button id="dmSideR" type="button" class="dm-side"></button>
+    </div>
+    <div id="dmMeBox" class="dm-me">
+      <span class="dm-me-words"><b id="dmMe">أنت</b><small id="dmMyScore">0 نقطة</small></span>
+      <button id="dmDraw" class="dm-draw" type="button" hidden>اسحب من الكوم</button>
+    </div>
+    <div id="dmHand" class="dm-hand" aria-label="قطعك"></div>
+  </section>
+
+  <section id="dmRound" class="ng-result dm-round" hidden role="dialog" aria-modal="true" aria-labelledby="dmRoundTitle">
+    <div class="ng-result-card">
+      <h2 id="dmRoundTitle"></h2>
+      <p id="dmRoundNote"></p>
+      <ol id="dmRoundScores" class="dm-scores"></ol>
+      <button id="dmNext" class="ng-play" type="button">الجولة الجاية</button>
+    </div>
+  </section>
+
+  <section id="dmLeave" class="ng-result" hidden role="dialog" aria-modal="true" aria-labelledby="dmLeaveTitle">
+    <div class="ng-result-card">
+      <h2 id="dmLeaveTitle">تطلع من المباراة؟</h2>
+      <p>المباراة بتنتهي وترجع للوبي.</p>
+      <div class="ng-result-actions"><button id="dmLeaveYes" class="ng-play" type="button">إيه، أطلع</button><button id="dmLeaveNo" class="ng-ghost" type="button">كمل اللعب</button></div>
+    </div>
+  </section>
+
+  <section id="dmResult" class="ng-result" hidden role="dialog" aria-modal="true" aria-labelledby="dmResultTitle">
+    <div class="ng-result-card">
+      <h2 id="dmResultTitle"></h2>
+      <p id="dmResultNote"></p>
+      <ol id="dmRanks" class="ng-ranks"></ol>
+      <div class="ng-result-actions">
+        <button id="dmAgain" class="ng-play" type="button">مباراة جديدة</button>
+        <a class="ng-ghost" href="/domino">رجوع للوبي</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/domino-v33-46.js?v=33.46.0"></script>
+<script src="assets/js/compact/social-client.js?v=33.46.0"></script>
+<script src="assets/js/compact/profile-core.js?v=33.46.0-pro1"></script>
+<script src="assets/js/compact/career-client.js?v=33.46.0"></script>
+
+
+<script src="/assets/js/stake-v34.js?v=33.46.0" defer></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.46.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.46.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.46.0"></script></body>
+</html>

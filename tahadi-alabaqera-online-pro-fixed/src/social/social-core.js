@@ -12,7 +12,7 @@ export const SOCIAL_ONLINE_GAMES = new Set(["monopoly", "party", "quiz", "pictur
 SOCIAL_ONLINE_GAMES.add("tournament");
 export const SOCIAL_CHALLENGE_GAMES = new Set([
   ...SOCIAL_ONLINE_GAMES,
-  "dice", "journey", "local", "logic", "memory", "puzzle", "reaction", "blocks", "ten",
+  "dice", "journey", "local", "logic", "memory", "puzzle", "reaction", "blocks", "ten", "domino",
 ]);
 
 export function normalizeUsername(value) {
@@ -62,7 +62,7 @@ export function parseSessionToken(value) {
   return { username, secret, token };
 }
 
-const GAME_ALIASES = new Map([['ludo','zahra'], ['uno','chaos'], ['race','carrom'], ['paths-online','paths'], ['online','quiz'], ['bridge','monopoly'],['blocks','monopoly']]);
+const GAME_ALIASES = new Map([['ludo','zahra'], ['uno','chaos'], ['race','carrom'], ['paths-online','paths'], ['online','quiz'], ['bridge','domino'],['blocks','monopoly']]);
 const JOIN_ROUTES = new Map([['monopoly','/monopoly'],['zahra','/ludo'], ['carrom','/race'], ['chaos','/chaos'], ['paths','/paths-online'], ['quiz','/online'], ['local','/online']]);
 export function normalizeGame(value) {
   const key = String(value || "").trim().toLowerCase();

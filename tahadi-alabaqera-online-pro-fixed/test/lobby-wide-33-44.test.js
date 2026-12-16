@@ -13,7 +13,7 @@ test('approved wide lobby uses existing full art and preserves game options',()=
  assert.ok(js.includes("hero.classList.add('lb-wide')"));
  assert.ok(js.includes("cover.remove(); fallbackHero();"));
  assert.ok(js.includes("mainPanel.append(settings)"));
- assert.ok(js.includes("playPane.append(mainPanel, go, friends)"));
+ assert.ok(js.includes("playPane.append(mainPanel, go, friendsRow)"));
  assert.ok(js.includes("go.addEventListener('click', begin)"));
  assert.ok(!js.includes("showTwo"));
  assert.ok(js.includes("await start(chosen)"));
@@ -21,5 +21,5 @@ test('approved wide lobby uses existing full art and preserves game options',()=
  assert.ok(css.includes('border-style:solid!important'));
  assert.ok(css.includes('overflow-x:hidden;overflow-y:auto'));
  assert.ok(read('public/tower.html').includes('class="tw-lobby-cover"'));
- assert.equal(JSON.parse(read('package.json')).version,'33.45.0');
+ assert.equal(JSON.parse(read('package.json')).version,'33.46.0');
 });

@@ -37,8 +37,8 @@ test('الغرف: a quick room for one game or the room of twenty, both one tap 
 
 test('every game asks its own modes first; the words never give away who the rivals are', async () => {
   const js = await read('public/assets/js/instant-play-v33-12.js');
-  for (const key of ['hockey', 'billiards', 'carrom', 'pegs', 'tanks', 'jewels', 'ludo', 'uno', 'bridge', 'ten', 'memory', 'logic']) assert.match(js, new RegExp('\\b' + key + ': \\{ (prep: [^\\n]*?)?groups: '), key);
-  assert.match(js, /كل الخيارات والإعدادات المتقدمة/); // 33.45.0: the last line of «الأوضاع والأونلاين»
+  for (const key of ['hockey', 'billiards', 'carrom', 'pegs', 'tanks', 'jewels', 'ludo', 'uno', 'domino', 'ten', 'memory', 'logic']) assert.match(js, new RegExp('\\b' + key + ': \\{ (prep: [^\\n]*?)?groups: '), key);
+  assert.match(js, /the old «كل الخيارات» page is the lobby now/); // 33.46.0: one lobby
   assert.match(js, /localStorage/);
   assert.doesNotMatch(js, /كمبيوتر|بوت/);
   const ludo = await read('public/ludo.html');
