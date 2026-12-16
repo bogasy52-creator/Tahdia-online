@@ -44,7 +44,7 @@
   function shuffle(list) { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; }
   // every way a tile can go on the table right now: {tile, side:'L'|'R'}
   function movesFor(p) {
-    if (!game.ends) return p.hand.map((tile) => ({ tile, side: 'R' }));
+    if (!game.ends) return p.hand.filter((tile) => !game.openingTile || tile === game.openingTile).map((tile) => ({ tile, side: 'R' }));
     const [l, r] = game.ends, out = [];
     for (const tile of p.hand) {
       const onL = tile[0] === l || tile[1] === l, onR = tile[0] === r || tile[1] === r;
@@ -54,7 +54,7 @@
     return out;
   }
   function place(tile, side) {
-    if (!game.ends) { game.center = { a: tile[0], b: tile[1], d: isDouble(tile) }; game.ends = [tile[0], tile[1]]; return; }
+    if (!game.ends) { game.openingTile = null; game.center = { a: tile[0], b: tile[1], d: isDouble(tile) }; game.ends = [tile[0], tile[1]]; return; }
     const v = side === 'L' ? game.ends[0] : game.ends[1], far = tile[0] === v ? tile[1] : tile[0];
     (side === 'L' ? game.left : game.right).push({ near: v, far, d: isDouble(tile) });
     if (side === 'L') game.ends[0] = far; else game.ends[1] = far;
@@ -64,6 +64,8 @@
   let game = null, busy = false, picked = null;
   function me() { let name = ''; try { name = root.BS_SOCIAL?.profile?.()?.displayName || root.BS_STAKE?.me?.()?.name || ''; } catch { /* signed out */ } return name && name !== 'لاعب العباقرة' ? name : 'أنت'; }
   function newMatch() {
+    if (game && !game.over) return;
+    busy = false; picked = null;
     const names = shuffle([...BOT_NAMES]);
     const players = [{ id: 'me', name: me(), me: true, hand: [], score: 0 }];
     for (let i = 1; i < opts.players; i++) players.push({ id: 'b' + i, name: names[i - 1], bot: true, hand: [], score: 0 });
@@ -74,40 +76,44 @@
     newRound();
   }
   function newRound() {
+    busy = false; picked = null;
     const set = shuffle(fullSet());
-    game.round++; game.center = null; game.left = []; game.right = []; game.ends = null; game.passes = 0; game.roundOver = false; game.lacks = game.players.map(() => new Set());
+    game.round++; game.center = null; game.left = []; game.right = []; game.ends = null; game.openingTile = null; game.lastPlaced = null; game.passes = 0; game.roundOver = false; game.lacks = game.players.map(() => new Set());
     for (const p of game.players) p.hand = set.splice(0, 7);
     game.pool = set;
     // the first round starts with the highest double; after that, the winner of the round before
     if (game.round === 1 || game.starter < 0) {
-      let best = -1, who = 0;
-      game.players.forEach((p, i) => p.hand.forEach((t) => { if (isDouble(t) && t[0] > best) { best = t[0]; who = i; } }));
-      if (best < 0) game.players.forEach((p, i) => p.hand.forEach((t) => { if (pips(t) > best) { best = pips(t); who = i; } }));
-      game.starter = who;
+      let best = -1, who = 0, opener = null;
+      game.players.forEach((p, i) => p.hand.forEach((t) => { if (isDouble(t) && t[0] > best) { best = t[0]; who = i; opener = t; } }));
+      if (best < 0) game.players.forEach((p, i) => p.hand.forEach((t) => { if (pips(t) > best) { best = pips(t); who = i; opener = t; } }));
+      game.starter = who; game.openingTile = opener;
     }
     game.turn = game.starter;
     $('dmRound').hidden = true;
-    say(game.round === 1 ? (game.players[game.turn].me ? 'عندك أعلى دبل، ابدأ أنت' : game.players[game.turn].name + ' عنده أعلى دبل ويبدأ') : 'الجولة ' + game.round + ' — يبدأ ' + (game.players[game.turn].me ? 'أنت' : game.players[game.turn].name));
+    say(game.round === 1 ? (game.players[game.turn].me ? 'عندك أعلى قطعة، ابدأ أنت' : game.players[game.turn].name + ' عنده أعلى قطعة ويبدأ') : 'الجولة ' + game.round + ' — يبدأ ' + (game.players[game.turn].me ? 'أنت' : game.players[game.turn].name));
     paint();
-    setTimeout(step, 700);
+    scheduleStep(700);
   }
   const current = () => game.players[game.turn];
   function nextTurn() { game.turn = (game.turn + 1) % game.players.length; }
+  const validTurn = (match, round, seat) => game === match && !match.over && !match.roundOver && match.round === round && match.turn === seat;
+  function scheduleStep(ms) { const match = game, round = game.round, seat = game.turn; setTimeout(() => { if (validTurn(match, round, seat)) step(); }, ms); }
 
   /* ---------------------------------------------------------------- one turn */
   async function step() {
-    if (!game || game.over || game.roundOver) return;
+    if (!game || game.over || game.roundOver || busy) return;
+    const match = game, round = game.round, seat = game.turn;
     const p = current(); picked = null; paint();
     let moves = movesFor(p);
     if (p.me) {
-      if (moves.length) { say('دورك — اختر قطعة تركب'); return; }
+      if (moves.length) { say(game.openingTile ? 'عندك أعلى قطعة — ابدأ بها' : 'دورك — اختر قطعة تركب'); return; }
       if (opts.mode === 'draw' && game.pool.length) { say('ما عندك قطعة تركب — اسحب من الكوم'); paint(); return; }
-      say('ما عندك قطعة تركب، تمرّر'); await wait(1100); return pass(p);
+      busy = true; say('ما عندك قطعة تركب، تمرّر'); await wait(1100); if (!validTurn(match, round, seat)) return; busy = false; return pass(p);
     }
     busy = true; say('دور ' + p.name + '…');
     await wait(reduced ? 250 : opts.level === 'easy' ? 900 : 750);
-    if (!game || game.roundOver) { busy = false; return; }
-    while (!moves.length && opts.mode === 'draw' && game.pool.length) { p.hand.push(game.pool.pop()); sound('tap'); paint(); await wait(reduced ? 60 : 260); moves = movesFor(p); }
+    if (!validTurn(match, round, seat)) return;
+    while (!moves.length && opts.mode === 'draw' && game.pool.length) { p.hand.push(game.pool.pop()); sound('tap'); paint(); await wait(reduced ? 60 : 260); if (!validTurn(match, round, seat)) return; moves = movesFor(p); }
     busy = false;
     if (!moves.length) return pass(p);
     const m = botChoice(p, moves);
@@ -136,25 +142,30 @@
     return best;
   }
   function play(p, tile, side) {
+    if (!game || game.over || game.roundOver || busy || current() !== p || !movesFor(p).some((m) => m.tile === tile && m.side === side)) return;
+    picked = null;
     p.hand = p.hand.filter((t) => t !== tile);
     place(tile, side);
     game.passes = 0; game.lastPlaced = { side: game.left.length + game.right.length === 0 ? 'C' : side };
     sound('tap');
     if (!p.hand.length) { paint(); return endRound(game.players.indexOf(p), false); }
     nextTurn(); paint();
-    setTimeout(step, reduced ? 150 : 420);
+    scheduleStep(reduced ? 150 : 420);
   }
   function pass(p) {
+    if (!game || game.over || game.roundOver || current() !== p || movesFor(p).length || (opts.mode === 'draw' && game.pool.length)) return;
+    busy = false; picked = null;
     const i = game.players.indexOf(p);
     if (game.ends) { game.lacks[i].add(game.ends[0]); game.lacks[i].add(game.ends[1]); }
     game.passes++;
     flash(i, 'مرّر');
     if (game.passes >= game.players.length) return endRound(-1, true);
     nextTurn(); paint();
-    setTimeout(step, reduced ? 150 : 520);
+    scheduleStep(reduced ? 150 : 520);
   }
   function endRound(winner, blocked) {
-    game.roundOver = true;
+    if (game.roundOver || game.over) return;
+    game.roundOver = true; busy = false; picked = null;
     if (blocked) {
       const low = Math.min(...game.players.map(handPips)), lows = game.players.map((p, i) => [p, i]).filter(([p]) => handPips(p) === low);
       winner = lows.length === 1 ? lows[0][1] : -1;
@@ -183,7 +194,8 @@
     $('dmNext').onclick = () => { box.hidden = true; if (final) finish(); else newRound(); };
   }
   function finish() {
-    game.over = true; doc.body.classList.remove('dm-running');
+    if (game.over) return;
+    game.over = true; busy = false; picked = null; doc.body.classList.remove('dm-running');
     // equal scores: the one left with fewer points in hand at the end ranks higher
     const ranked = [...game.players].sort((a, b) => b.score - a.score || handPips(a) - handPips(b)), mine = ranked.findIndex((p) => p.me) + 1, top = ranked[0].score;
     const win = mine === 1 && ranked.filter((p) => p.score === top && handPips(p) === handPips(ranked[0])).length === 1, draw = mine === 1 && !win;
@@ -212,41 +224,45 @@
     t.setAttribute('aria-label', a + ' و ' + b);
     return t;
   }
+  // Draw the complete chain as one continuous, wrapping row of real tiles.
+  // Horizontal runs show doubles crosswise; a bend uses a vertical tile.
+  // Keep the logical left/right ends even when a row changes direction.
   function layout(W, H) {
-    const tries = [];
-    for (let S = 32; S >= 9; S--) tries.push(S);
-    for (const S of tries) { const r = tryLayout(W, H, S); if (r) return r; }
-    return tryLayout(W, H, 9, true);
-  }
-  function tryLayout(W, H, S, force = false) {
-    const L = 2 * S, margin = 4, xmin = margin, xmax = W - margin, out = [];
-    const cx = W / 2, cy = H / 2, c = game.center;
-    out.push({ x: cx - L / 2, y: cy - S / 2, w: L, h: S, a: c.a, b: c.b, d: c.d, key: 'c' });
-    const arm = (list, up) => {
-      let x = up ? cx - L / 2 : cx + L / 2, y = cy, dir = up ? -1 : 1;
-      list.forEach((t, i) => {
-        const key = (up ? 'l' : 'r') + i;
-        if (dir > 0 ? x + L <= xmax : x - L >= xmin) {
-          if (dir > 0) { out.push({ x, y: y - S / 2, w: L, h: S, a: t.near, b: t.far, d: t.d, key }); x += L; }
-          else { out.push({ x: x - L, y: y - S / 2, w: L, h: S, a: t.far, b: t.near, d: t.d, key }); x -= L; }
+    const chain = [
+      ...game.left.map((t, i) => ({ a: t.far, b: t.near, d: t.d, key: 'l' + i })).reverse(),
+      { ...game.center, key: 'c' },
+      ...game.right.map((t, i) => ({ a: t.near, b: t.far, d: t.d, key: 'r' + i }))
+    ];
+    const margin = 6;
+    for (let S = Math.min(35, Math.floor((W - 2 * margin) / 3)); S >= 5; S--) {
+      const out = []; let dir = 1, x = margin, y = margin + S;
+      for (const t of chain) {
+        const w = t.d ? S : 2 * S, h = t.d ? 2 * S : S;
+        if (dir === 1 ? x + w <= W - margin : x - w >= margin) {
+          out.push({ ...t, a: dir === 1 ? t.a : t.b, b: dir === 1 ? t.b : t.a, x: dir === 1 ? x : x - w, y: y - h / 2, w, h, v: t.d });
+          x += dir * w;
         } else {
-          const vx = dir > 0 ? x - S : x;
-          if (up) out.push({ x: vx, y: y - S / 2 - L, w: S, h: L, a: t.far, b: t.near, d: t.d, v: true, key });
-          else out.push({ x: vx, y: y + S / 2, w: S, h: L, a: t.near, b: t.far, d: t.d, v: true, key });
-          y += up ? -2 * S : 2 * S; dir = -dir; x = dir > 0 ? vx + S : vx;
+          const prev = out[out.length - 1]; if (!prev) break;
+          const vx = dir === 1 ? prev.x + prev.w - S : prev.x;
+          const vy = prev.y + prev.h;
+          out.push({ ...t, x: vx, y: vy, w: S, h: 2 * S, v: true });
+          dir *= -1; x = dir === 1 ? vx + S : vx; y = vy + 1.5 * S;
         }
-      });
-    };
-    arm(game.right, false); arm(game.left, true);
-    const minY = Math.min(...out.map((o) => o.y)), maxY = Math.max(...out.map((o) => o.y + o.h));
-    if (!force && (minY < margin || maxY > H - margin)) return null;
-    const shift = force ? 0 : (margin - minY + (H - margin - maxY)) / 2;
-    for (const o of out) o.y += shift;
-    return { S, out };
+      }
+      if (out.length !== chain.length) continue;
+      const left = Math.min(...out.map(o => o.x)), right = Math.max(...out.map(o => o.x + o.w));
+      const top = Math.min(...out.map(o => o.y)), bottom = Math.max(...out.map(o => o.y + o.h));
+      if (right - left > W - 2 * margin || bottom - top > H - 2 * margin) continue;
+      // Centre the whole chain, not individual tiles, preserving its joins.
+      const dx = (W - (right - left)) / 2 - left, dy = (H - (bottom - top)) / 2 - top;
+      out.forEach(o => { o.x += dx; o.y += dy; });
+      return { S, out };
+    }
+    return { S: 5, out: [] };
   }
   function paintBoard() {
     const board = $('dmBoard'); board.replaceChildren();
-    if (!game.center) { board.append(el('p', 'dm-empty', game.players[game.turn]?.me ? 'ابدأ بأي قطعة' : 'ننتظر أول قطعة…')); return; }
+    if (!game.center) { board.append(el('p', 'dm-empty', game.players[game.turn]?.me ? (game.openingTile ? 'ابدأ بأعلى قطعة محددة' : 'ابدأ بأي قطعة') : 'ننتظر أول قطعة…')); return; }
     const W = board.clientWidth || 340, H = board.clientHeight || 300, { S, out } = layout(W, H);
     const lastKey = game.lastPlaced?.side === 'L' ? 'l' + (game.left.length - 1) : game.lastPlaced?.side === 'R' ? 'r' + (game.right.length - 1) : 'c';
     const endKeys = { L: game.left.length ? 'l' + (game.left.length - 1) : 'c', R: game.right.length ? 'r' + (game.right.length - 1) : 'c' };
@@ -264,6 +280,7 @@
       if (p.me) return;
       const seat = el('div', 'dm-seat' + (i === game.turn && !game.roundOver ? ' is-turn' : ''));
       const face = el('span', 'dm-face', p.name.trim()[0] || '؟');
+      face.setAttribute('aria-hidden', 'true');
       const words = el('span', 'dm-seat-words'); words.append(el('b', '', p.name), el('small', '', p.score + ' نقطة'));
       const backs = el('span', 'dm-backs'); backs.append(el('i'), el('em', '', '×' + p.hand.length));
       seat.append(face, words, backs);
@@ -283,10 +300,16 @@
       b.addEventListener('click', () => pick(t, sides));
       hand.append(b);
     }
+    if (!$('dmMeBox').querySelector('.dm-own-face')) {
+      const face = el('span', 'dm-face dm-own-face', mine.name.trim()[0] || '؟');
+      $('dmMeBox').prepend(face);
+      try { const who = root.BS_STAKE?.me?.(); if (who) root.BS_STAKE?.avatar?.(face, who); } catch { /* fallback initial */ }
+    }
     $('dmMe').textContent = mine.name; $('dmMyScore').textContent = mine.score + ' نقطة';
     $('dmMeBox').classList.toggle('is-turn', Boolean(turn));
     const canDraw = turn && !moves.length && opts.mode === 'draw' && game.pool.length > 0;
     $('dmDraw').hidden = !canDraw;
+    $('dmDraw').disabled = !canDraw;
     $('dmPool').textContent = opts.mode === 'draw' ? 'الكوم: ' + game.pool.length : 'بلوك';
     $('dmEnds').textContent = game.ends ? game.ends[0] + ' · ' + game.ends[1] : '—';
     const chooser = $('dmChoose');
@@ -305,16 +328,17 @@
     if (sides.length === 1) { picked = null; return play(current(), tile, sides[0]); }
     picked = { tile, sides }; say('وين تركّبها؟ اختر الطرف'); paint();
   }
-  function choose(side) { if (!picked) return; const { tile } = picked; picked = null; play(current(), tile, side); }
+  function choose(side) { if (!picked || !game || game.over || game.roundOver || busy || !current().me || !picked.sides.includes(side)) return; const { tile } = picked; picked = null; play(current(), tile, side); }
   $('dmSideL').addEventListener('click', () => choose('L'));
   $('dmSideR').addEventListener('click', () => choose('R'));
   $('dmDraw').addEventListener('click', () => {
-    const p = current(); if (!p?.me || !game.pool.length || busy) return;
+    if (!game || game.over || game.roundOver || busy || opts.mode !== 'draw') return;
+    const p = current(); if (!p?.me || !game.pool.length || movesFor(p).length) return;
     p.hand.push(game.pool.pop()); sound('tap');
     const moves = movesFor(p);
     if (moves.length) { say('سحبت قطعة تركب — العبها'); paint(); return; }
     if (game.pool.length) { say('ما زالت ما تركب — اسحب ثانية'); paint(); return; }
-    say('خلص الكوم وما عندك قطعة تركب، تمرّر'); paint(); setTimeout(() => pass(p), 900);
+    say('خلص الكوم وما عندك قطعة تركب، تمرّر'); busy = true; paint(); const match = game, round = game.round, seat = game.turn; setTimeout(() => { if (validTurn(match, round, seat)) { busy = false; pass(p); } }, 900);
   });
   $('dmPlay').addEventListener('click', newMatch);
   $('dmAgain').addEventListener('click', newMatch);
