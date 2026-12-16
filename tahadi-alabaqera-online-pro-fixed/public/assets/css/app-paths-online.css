@@ -1276,3 +1276,42 @@ html body#ludoPage.ludo-page:not(.ludo-six) #game .lp-face.legend-decorated{--lf
 html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plate.show-die .lp-face.legend-decorated{--lf:40px}
 html body .uno-rival .uno-rival-face{width:38px!important;height:38px!important}
 html body.mp-playing .ip-ways{display:none!important}
+
+
+/* Native game lobby continuity — same approved cover, controls and palette after returning from a game. */
+html body .lb-native-setup{min-width:0}
+html body .lb-native-cover{display:grid;gap:10px;min-width:0;width:100%;margin:0 0 14px;box-sizing:border-box}
+html body .lb-native-cover>img[data-v34-cover]{display:block;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:588/240!important;object-fit:contain!important;object-position:center!important;transform:none!important;border:1px solid #8763c1!important;border-radius:17px!important;box-shadow:0 5px 14px #10092077!important;box-sizing:border-box}
+html body .lb-native-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:4px;border:1px solid #63469b;border-radius:16px;background:#180d35}
+html body .lb-native-tabs>*{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:5px 8px;border-radius:12px;font-size:13px;font-weight:800;color:#f5eeff;text-decoration:none}
+html body .lb-native-tabs>[aria-current]{background:linear-gradient(#513198,#38216f);border:1px solid #d3ae69}
+html body .lb-native-tabs>a{border:1px solid transparent}
+html body .lb-native-tabs>a:focus-visible{outline:2px solid #f0d58f}
+html body .lb-native-setup :is(.ludo-hero-art,.bl-hero-fan,.tbl-hero-art,.snl-hero-art,.pg-hero-art,.bi-hero-art,.ch-setup-art,.onlineHeroOrb){display:none!important}
+html body .lb-native-setup :is(.ludo-intro,.bl-hero,.tbl-hero,.snl-hero,.pg-hero,.bi-hero,.jw-hero){grid-template-columns:minmax(0,1fr)!important;min-height:0!important;gap:8px!important;padding:10px!important}
+html body .lb-native-setup :is(.ludo-intro-copy,.bl-hero-copy,.pg-hero-copy,.bi-hero-copy,.ch-setup-copy){min-width:0;max-width:100%!important}
+html body .lb-native-setup>.bs-title{font-size:clamp(21px,5.8vw,28px)!important;margin:0 0 6px!important}
+html body .lb-native-setup>.bs-subtitle{font-size:13px!important;line-height:1.6!important;margin:0 0 12px!important}
+html body .lb-native-setup .dice-collection{gap:8px!important;margin:10px 0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .lb-native-setup .dice-collection>a{min-width:0!important;padding:8px 4px!important;background:linear-gradient(155deg,#30205a,#17122e)!important;border:1px solid #60478b!important;border-radius:15px!important;box-shadow:none!important}
+html body .lb-native-setup .dice-collection .cosmetic-preview{min-height:70px!important;background:radial-gradient(ellipse,#553b8633,transparent 75%)!important}
+html body .lb-native-setup .dice-collection :is(b,small){white-space:normal!important;text-align:center;overflow-wrap:anywhere}
+html body .lb-native-setup .dice-collection small{font-size:10px!important;color:#d5c9e7!important}
+html body .gm33{--gm-surface:#251747;--gm-surface-2:#33205c;--gm-deep:#17112d;--gm-line:#61458e;--gm-gold:#e7bf70;--gm-muted:#d0c5e2}
+html body .gm33 :is(.gm33-lobby,.gm33-friends,.gm33-player,.gm33-online-friends,.gm33-loadout,.gm33-mode,.gm33-seat,.gm33-resume-card){border-radius:15px!important;border-style:solid!important;border-color:#634a90!important;background:linear-gradient(155deg,#30205a,#1b1337)!important;box-shadow:0 3px 10px #09051838!important}
+html body .gm33 :is(.gm33-player.is-me,.gm33-mode.is-on,.gm33-seat.is-on){border-color:#e7c579!important}
+html body .gm33 .gm33-player.is-open{border-style:solid!important;opacity:.85}
+html body .gm33 :is(.gm33-quick,.gm33-start){border:1px solid #ffdfa0!important;border-radius:17px!important;background:linear-gradient(#ffe5a1,#e9b752 70%,#d99a30)!important;color:#35200a!important;box-shadow:0 3px 0 #966528,0 5px 12px #0004!important;min-height:54px!important}
+html body .gm33 .gm33-quick-icon{background:#3f255d!important;color:#f5d389!important}
+html body .gm33 .gm33-quick small{color:#40290c!important}
+html body .gm33 :is(.gm33-match-choice select,.gm33-join input,.gm33-share,.gm33-leave,.gm33-name-input){min-height:44px;border-radius:12px!important;border:1px solid #685097!important;background:#291c4b!important;color:#f8f2ff!important}
+html body .gm33 .gm33-friends summary{min-height:48px!important;padding-block:9px!important}
+html body .gm33 .gm33-players{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body .gm33 .gm33-player{min-width:0}
+html body .gm33 .gm33-ring{background:conic-gradient(#eac77b calc(var(--left)*360deg),#32234e 0)!important}
+html body .gm33 .gm33-ring::before{background:#211637!important}
+html body .gm33 .gm33-foot{gap:8px}
+html body .lb-v34 .lb-dice-shop{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:3px 10px;margin:10px 0 0;padding:9px 12px;border:1px solid #61498e;border-radius:16px;background:linear-gradient(155deg,#30205a,#1b1337);color:#fff;text-decoration:none}
+html body .lb-v34 .lb-dice-shop-icon{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#44316d;font-size:23px}
+html body .lb-v34 .lb-dice-shop small{font-size:12px;color:#d9cdea}
+@media(max-width:360px){html body .lb-native-tabs>*{font-size:12px}html body .gm33 .gm33-player{padding:6px;gap:6px}html body .lb-native-setup .dice-collection b{font-size:12px!important}}

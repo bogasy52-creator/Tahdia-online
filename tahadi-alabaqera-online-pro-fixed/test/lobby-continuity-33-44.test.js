@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('native lobby, quick matching and cache revision share the approved release',()=>{
+ const js=read('public/assets/js/instant-play-v33-12.js');
+ const css=read('public/assets/css/theme-v34.css');
+ assert.ok(js.includes('domReady(decorateNativeLobby)'));
+ assert.ok(js.includes("dice:'#setup'"));
+ assert.ok(js.includes('host.prepend(wrap)'));
+ assert.ok(js.includes("html.classList.remove('ip-boot', 'ip-asking', 'ip-instant')"));
+ assert.ok(js.includes("modes.href = root.BS_INSTANT.menuUrl"));
+ assert.ok(js.includes('=.gm33-match-choice select=human'));
+ assert.ok(js.includes("if (match && key !== 'dice'"));
+ assert.ok(css.includes('.lb-native-cover>img[data-v34-cover]'));
+ assert.ok(css.includes('.gm33 .gm33-player.is-open{border-style:solid!important'));
+ assert.ok(read('public/dice.html').includes('instant-play-v33-12.js?v=33.44.0-lobby2'));
+ assert.ok(read('scripts/service-worker-runtime.txt').includes("cache:'no-cache'"));
+ assert.equal(JSON.parse(read('package.json')).version,'33.44.0');
+});

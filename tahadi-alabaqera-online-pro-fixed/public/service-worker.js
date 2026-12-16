@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-44-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-f742dbd303b0';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-47e7a00d6afd';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.44.0",
@@ -1785,6 +1785,13 @@ self.addEventListener('fetch', event => {
   if (!allowed.has(url.pathname)) return;
   const media = url.pathname.startsWith('/assets/quiz_photos/') || url.pathname.startsWith('/assets/sounds_pro/') || /\.(?:webp|png|wav|mp3)$/.test(url.pathname);
   event.respondWith((async () => {
+    // Executable lobby assets are network-first when online, even on an installed PWA.
+    if (/\/(?:instant-play-v33-12|game-menu-v33)\.js$/.test(url.pathname)) {
+      try {
+        const fresh = await fetch(event.request, {cache:'no-cache'});
+        if (fresh.ok) { event.waitUntil(remember(RUNTIME_CACHE,event.request,fresh.clone(),144).catch(()=>{})); return fresh; }
+      } catch {}
+    }
     const found = await caches.match(event.request); if (found) return found;
     try { const response = await fetch(event.request); if (response.ok && response.type !== 'opaque') event.waitUntil(remember(media?MEDIA_CACHE:RUNTIME_CACHE,event.request,response.clone(),media?64:144).catch(() => {})); return response; }
     catch { return Response.error(); }

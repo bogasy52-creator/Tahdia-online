@@ -49,7 +49,7 @@
     snakes: { quick: true, groups: [['الطور', [['عادي', '.gm33-mode[data-mode="classic"]'], ['الصدام', '.gm33-mode[data-mode="clash"]'], ['مطوّر', '.gm33-mode[data-mode="adventure"]']]], ['اللاعبين', [['2', '.gm33-seat[data-seats="2"]'], ['3', '.gm33-seat[data-seats="3"]'], ['4', '.gm33-seat[data-seats="4"]']]]] },
     jackaroo: { quick: true, groups: [['الطور', [['الكلاسيك', '.gm33-mode[data-mode="classic"]'], ['سريع ⚡', '.gm33-mode[data-mode="quick"]']]], ['اللاعبين', [['4', '.gm33-seat[data-seats="4"]'], ['6', '.gm33-seat[data-seats="6"]']]]] },
     baloot: { quick: true, groups: [['القانون', [['مفتوح', '.gm33-mode[data-mode="open"]'], ['مقيّد', '.gm33-mode[data-mode="strict"]']]]] },
-    dice: { quick: true }, serpent: { quick: true }, online: { quick: true },
+    dice: { quick: true, groups: [['المنافسين', [['طاولة سريعة', '=.gm33-match-choice select=mixed'], ['لاعبون حقيقيون', '=.gm33-match-choice select=human']]]] }, serpent: { quick: true }, online: { quick: true },
     // the questions: the quick online round is the game itself; the group lineup lives in ?play=menu
     quiz: { go: '/online' },
   });
@@ -124,6 +124,27 @@
   // slow line, and the page sat on a spinner); pressing «العب» waits for the page to finish loading.
   function domReady(fn) { if (doc.readyState !== 'loading') setTimeout(fn, 0); else doc.addEventListener('DOMContentLoaded', () => setTimeout(fn, 0), { once: true }); }
   const loaded = new Promise((resolve) => ready(resolve));
+  // Native/advanced menus, live room gathering and returning from a match share the same art.
+  // Never change a room URL, reparent its controls or touch the running game.
+  const nativeArt = {race:'carrom',chaos:'uno',focus:'reaction',online:'quiz'}[key] || key;
+  const nativeCovers = ['monopoly','ludo','baloot','jackaroo','pegs','uno','carrom','billiards','dice','snakes','ten','quiz','hockey','cipher','wordbomb','memory','reaction','sudoku','logic','paths-online','puzzle','jewels','picture','tanks','serpent'];
+  const nativeHosts = {monopoly:'#mpIntro',ludo:'#setup',baloot:'#setup',jackaroo:'#setup',pegs:'#pegsMenu',uno:'#chSetup',carrom:'#carromMenu',billiards:'#menu',dice:'#setup',snakes:'#setup',ten:'#tsIntro',quiz:'.quiz-hub-hero',online:'.quizOnlineHero',hockey:'#menu',cipher:'#chSetup',wordbomb:'#chSetup',reaction:'#chSetup',focus:'#chSetup',sudoku:'#sudokuHub',tanks:'#menu',serpent:'#arenaMenu',picture:'.picture-intro','paths-online':'.paths-hero',jewels:'#menu'};
+  function decorateNativeLobby() {
+    if (!nativeCovers.includes(nativeArt) || root.top !== root.self) return;
+    const host = doc.querySelector(nativeHosts[key] || '#setup, #menu, #arcadeMenu, .arcade-intro, .arcade-hero') || doc.querySelector('#gameMenu')?.parentElement;
+    if (!host || host.querySelector('.lb-native-cover')) return;
+    host.classList.add('lb-native-setup');
+    const wrap = doc.createElement('div'); wrap.className = 'lb-native-cover';
+    const pic = doc.createElement('img'); pic.src = '/assets/brand/home-v34/' + nativeArt + '.webp'; pic.alt = ''; pic.width = 588; pic.height = 240; pic.decoding = 'async';
+    pic.setAttribute('data-v34-cover','');
+    pic.addEventListener('error', () => { wrap.remove(); host.classList.remove('lb-native-setup'); }, {once:true});
+    wrap.append(pic);
+    const nav = doc.createElement('nav'); nav.className = 'lb-native-tabs'; nav.setAttribute('aria-label','طرق اللعب');
+    const quick = doc.createElement('a'); quick.href = loc.pathname; quick.textContent = 'لوبي اللعب';
+    const advanced = doc.createElement('span'); advanced.textContent = 'الأوضاع والأونلاين'; advanced.setAttribute('aria-current','page');
+    nav.append(quick,advanced); wrap.append(nav); host.prepend(wrap);
+  }
+  domReady(decorateNativeLobby);
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   async function find(selector, tries, text) {
     for (let i = 0; i < tries; i++) {
@@ -151,7 +172,7 @@
   style.textContent = 'html.ip-boot body{visibility:hidden}html.ip-boot .ip-sheet{visibility:visible}html.ip-boot{background:#160a33}html.ip-boot:not(.ip-asking)::after{content:"";position:fixed;inset:50% auto auto 50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffcc3e;animation:ip-spin .8s linear infinite}@keyframes ip-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html.ip-boot::after{animation:none}}';
   (doc.head || html).appendChild(style);
   let shown = false;
-  const show = () => { if (shown) return; shown = true; html.classList.remove('ip-boot', 'ip-asking'); };
+  const show = () => { if (shown) return; shown = true; html.classList.remove('ip-boot', 'ip-asking', 'ip-instant'); html.classList.add('ip-menu'); };
   let safety = setTimeout(show, 6500);
 
   /* ---------------------------------------------------------------- the choices */
@@ -190,7 +211,7 @@
       if (game.quick) {
         for (const [i, [, list]] of (game.groups || []).entries()) { const [, control, extra] = list[chosen[i]]; await choose(control, extra); }
         const match = await find('.gm33-match-choice select', 10);
-        if (match && match.value !== 'mixed') { match.value = 'mixed'; match.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (match && key !== 'dice' && match.value !== 'mixed') { match.value = 'mixed'; match.dispatchEvent(new Event('change', { bubbles: true })); }
         const ok = await press(['.gm33-quick'], 40);
         await wait(ok ? 500 : 0);
         return show();
@@ -311,13 +332,18 @@
     if (about) heroDetails.append(el('p', '', about));
     const tabs = el('nav', 'lb-tabs ip-more-ways'); tabs.setAttribute('aria-label', 'طرق اللعب');
     const friends = el('a', 'lb-tab is-on'); friends.href = partyUrl; friends.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6" fill="url(#lbGold)"/><path fill="url(#lbGold)" d="M1.8 20.2c0-4 3-6.6 6.7-6.6s6.7 2.6 6.7 6.6c0 .5-.4.8-.9.8H2.7c-.5 0-.9-.3-.9-.8Z"/><circle cx="16.4" cy="7.4" r="3" fill="url(#lbGold)" opacity=".85"/><path fill="url(#lbGold)" opacity=".85" d="M16.3 12.4c3.3 0 5.9 2.3 5.9 5.8 0 .4-.3.7-.7.7h-4.8c0-2.4-.9-4.6-2.6-6 .7-.3 1.4-.5 2.2-.5Z"/></svg><span>العب مع أصدقائك</span>';
-    const modes = el('a', 'lb-tab'); modes.href = hasOnline && !game.quick ? root.BS_INSTANT.onlineUrl : root.BS_INSTANT.menuUrl; modes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.4 4.9V10.5l-2.3-.5-.6-1.5 1.3-2-2.1-2.1-2 1.3-1.5-.6L12.7 2.8h-3l-.5 2.3-1.5.6-2-1.3-2.1 2.1 1.3 2-.6 1.5-2.3.5v3l2.3.5.6 1.5-1.3 2 2.1 2.1 2-1.3 1.5.6.5 2.3h3l.5-2.3 1.5-.6 2 1.3 2.1-2.1-1.3-2 .6-1.5Z" fill="none" stroke="#dcd3f5" stroke-width="1.7" stroke-linejoin="round"/></svg><span>الأوضاع والأونلاين</span>';
+    const modes = el('a', 'lb-tab'); modes.href = root.BS_INSTANT.menuUrl; modes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.4 4.9V10.5l-2.3-.5-.6-1.5 1.3-2-2.1-2.1-2 1.3-1.5-.6L12.7 2.8h-3l-.5 2.3-1.5.6-2-1.3-2.1 2.1 1.3 2-.6 1.5-2.3.5v3l2.3.5.6 1.5-1.3 2 2.1 2.1 2-1.3 1.5.6.5 2.3h3l.5-2.3 1.5-.6 2 1.3 2.1-2.1-1.3-2 .6-1.5Z" fill="none" stroke="#dcd3f5" stroke-width="1.7" stroke-linejoin="round"/></svg><span>الأوضاع والأونلاين</span>';
     const playTab = el('button', 'lb-tab is-on lb-play-tab', 'العب'); playTab.type = 'button';
     playTab.setAttribute('aria-current', 'page');
     playTab.addEventListener('click', () => playTab.focus({ preventScroll: true }));
     friends.classList.remove('is-on'); friends.classList.add('lb-friends-link');
     tabs.append(playTab, modes);
     one.append(hero, heroDetails, tabs);
+    if (key === 'dice') {
+      const loadout = el('a', 'lb-dice-shop'); loadout.href = '/shop?filter=dice';
+      loadout.append(el('span', 'lb-dice-shop-icon', '🎲'), el('b', '', 'مجموعة النرد'), el('small', '', 'تخصيص نردك من المتجر ›'));
+      one.append(loadout);
+    }
     // the main choice as three picture cards: the mode first, then the level, then the opponent
     const fit = ([, list]) => list.length >= 2 && list.length <= 3;
     const pick = (re) => groups.findIndex((g) => re.test(g[0]) && fit(g));
@@ -490,6 +516,7 @@
       exit.setAttribute('href', on ? '#' : '/');
       box.scrollTop = 0;
     };
+    next.addEventListener('click', () => { if (game.quick) begin(); });
     next.addEventListener('click', () => showTwo(true));
     back.addEventListener('click', () => showTwo(false));
     exit.addEventListener('click', (e) => { if (box.classList.contains('is-two') && !go.disabled) { e.preventDefault(); showTwo(false); } });
@@ -503,6 +530,14 @@
       try { await stakeApi?.open?.({ key, title, stake: amount, seats: seatsNow() }); }
       catch (error) { counting = false; go.disabled = false; back.disabled = false; box.classList.remove('is-busy'); paintMe(); paintStake(); root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نحجز المبلغ'); return; }
       paintMe();
+      // Quick online games already have a live server countdown and real seats.
+      // Skip the simulated pre-count; show the styled native waiting room instead.
+      if (game.quick) {
+        await loaded;
+        html.classList.remove('ip-asking'); clearTimeout(safety);
+        safety = setTimeout(() => { box.remove(); show(); }, 6500);
+        await start(chosen); box.remove(); return;
+      }
       const seats = [...seatRow.querySelectorAll('.lb-seat:not(.is-me)')], still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
       const arc = ring.querySelector('.lb-ring-arc'), num = ring.querySelector('b'), total = still ? 1 : 3;
       ring.classList.add('is-counting');
