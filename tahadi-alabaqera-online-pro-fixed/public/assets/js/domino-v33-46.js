@@ -318,7 +318,7 @@
       $('dmSideL').textContent = 'ركّب على ' + game.ends[0]; $('dmSideR').textContent = 'ركّب على ' + game.ends[1];
     }
   }
-  function paint(reveal) { if (!game) return; paintSeats(); paintBoard(); paintHand(); $('dmRoundNo').textContent = 'الجولة ' + game.round; if (reveal) $('dmGame').classList.add('is-reveal'); else $('dmGame').classList.remove('is-reveal'); }
+  function paint(reveal) { if (!game) return; paintSeats(); paintHand(); paintBoard(); $('dmRoundNo').textContent = 'الجولة ' + game.round; if (reveal) $('dmGame').classList.add('is-reveal'); else $('dmGame').classList.remove('is-reveal'); }
   function say(text) { $('dmStatus').textContent = text; }
   function flash(i, text) { const p = game.players[i]; say((p.me ? 'أنت' : p.name) + ' ' + text); }
 
@@ -349,6 +349,8 @@
     $('dmLeaveNo').onclick = () => { box.hidden = true; };
     return false;
   }
-  root.addEventListener('resize', () => { if (game && !game.over) paintBoard(); });
+  const redraw = () => { if (game && !game.over && !$('dmGame').hidden) paintBoard(); };
+  root.addEventListener('resize', redraw);
+  if (root.ResizeObserver) { const observer = new root.ResizeObserver(redraw); observer.observe($('dmBoard')); }
   root.BS_DOMINO = Object.freeze({ get state() { return game; }, movesFor: (i) => movesFor(game.players[i]), layout: (W, H) => layout(W, H) });
 })(window);
