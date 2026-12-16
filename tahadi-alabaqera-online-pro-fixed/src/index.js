@@ -1890,7 +1890,7 @@ export class BoardRoom extends DurableObject {
     // 33.0.0: a room takes as many as come (up to the game's table); a group room
     // still opens a table sized for exactly its players.
     const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
-    const playerLimit=game==='baloot'?4:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
+    const playerLimit=game==='baloot'?4:game==='domino'&&tableSeats?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
     const now=Date.now(),room={code:body.code,hostKey:body.hostKey,game,variant,playerLimit:seatLimit(game,variant,playerLimit),createdAt:now,updatedAt:now,expiresAt:now+24*60*60*1000,status:'lobby',players:{},order:[],state:null,pendingRoll:null,turnDeadline:null,version:0};
     // A public table (Baloot quick, or «العب الحين») starts by itself after the lobby countdown.
     room.poolStake=poolStake;room.humansOnly=poolStake>0||body.humansOnly===true;
@@ -2431,6 +2431,7 @@ export class BoardRoom extends DurableObject {
         if (this.room.status !== "lobby") return;
         if (this.room.partyLink && TABLE_GAMES.includes(this.room.game) && !this.room.startedAt) return this.sendError(ws, "تبدأ الطاولة لحالها أول ما يوصل أصحابها");
         // 33.0.0: the table starts with whoever is here; bots take the missing seats
+        if (this.room.game==="domino"&&this.room.order.length!==this.room.playerLimit)return this.sendError(ws,"انتظر اكتمال الطاولة");
         if (!this.room.order.every((id) => this.room.players[id]?.connected)) return this.sendError(ws, "انتظر اتصال جميع اللاعبين");
         return await this.startGame();
       }
