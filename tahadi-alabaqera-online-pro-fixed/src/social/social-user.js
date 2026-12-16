@@ -161,7 +161,7 @@ export function createSocialUserClass(DurableObject) {
     }
     if (url.pathname.startsWith('/career/')) {
       const action=url.pathname.split('/')[2];
-      if (!['get','practice','purchase','equip','rename','verified','daily','claim','bundle','cart','journey','prize','gems','spend','roomspend'].includes(action)) return json({ok:false,error:'not_found'},404);
+      if (!['get','practice','purchase','equip','rename','verified','daily','claim','bundle','cart','journey','prize','gems','spend','roomspend','stake','payout'].includes(action)) return json({ok:false,error:'not_found'},404);
       if(action!=='verified'&&action!=='roomspend' && !(await this.sessionValid(body.secret)))return json({ok:false,error:'unauthorized'},401);
       if(!this.profile)return json({ok:false,error:'account_not_found'},404);
       return this.ctx.blockConcurrencyWhile(async()=>{
@@ -180,6 +180,9 @@ export function createSocialUserClass(DurableObject) {
             return json({ok:true,journey,career,stars:result?.stars,first:result?.first,access:accountAccess(this.profile),serverNow:Date.now()});
           }
           if(action==='practice'||action==='verified')career=Career.reward(career,{id:body.id,game:body.game,win:body.win===true,draw:body.draw===true,verified:action==='verified'});
+          // 33.43.0: «مبلغ اللعب» — the stake leaves the wallet when the match starts and comes back by the result
+          if(action==='stake')career=Career.openStake(career,{id:body.id,game:body.game,stake:Number(body.stake),seats:Number(body.seats)});
+          if(action==='payout')career=Career.closeStake(career,{id:body.id,place:Number(body.place),win:body.win===true,draw:body.draw===true});
           if(action==='daily')career=Career.claimDaily(career);
           // 33.2.0: a cup prize; only the Worker sends this, after the leaderboard confirmed the place
           if(action==='prize')career=Career.grant(career,{id:body.id,coins:body.coins});

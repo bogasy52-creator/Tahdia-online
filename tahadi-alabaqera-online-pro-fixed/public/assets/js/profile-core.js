@@ -547,7 +547,34 @@
     for(const [table,board] of [['table-royal','jboard-royal'],['table-majlis','jboard-majlis'],['table-cyber','jboard-carbon']])if(owned.includes(table)&&!owned.includes(board))owned.push(board);
     for(const [type,id] of Object.entries(raw.equipped||{}))if(SLOTS.includes(type)&&owned.includes(id)&&CATALOG.some(i=>i.id===id&&i.type===type))equipped[type]=id;
     const xp=finite(raw.xp),rankedXP=finite(raw.rankedXP);
-    return {version:12,dailyDay:String(raw.dailyDay||''),dailyStreak:Math.min(7,finite(raw.dailyStreak)),name:String(raw.name||'لاعب العباقرة').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,24)||'لاعب العباقرة',xp,rankedXP,coins:raw.coins==null?100:finite(raw.coins),gems:raw.gems==null?3:Math.min(100000,finite(raw.gems)),wins:finite(raw.wins),losses:finite(raw.losses),games:finite(raw.games),stats:cleanStats(raw.stats),rankedWins:finite(raw.rankedWins),rankedLosses:finite(raw.rankedLosses),level:Math.floor(xp/1000)+1,rank:rankedXP>=20000?'Diamond':rankedXP>=8000?'Gold':rankedXP>=2500?'Silver':'Bronze',owned,equipped,receipts:Array.isArray(raw.receipts)?raw.receipts.filter(x=>typeof x==='string').slice(-300):[],checkouts:Array.isArray(raw.checkouts)?raw.checkouts.slice(-60).filter(row=>row&&typeof row.id==='string'&&/^[a-zA-Z0-9_-]{16,80}$/.test(row.id)&&Array.isArray(row.ids)&&row.ids.length>0&&row.ids.length<=12&&row.ids.every(id=>CATALOG.some(item=>item.id===id))&&Number.isSafeInteger(row.price)&&row.price>=0).map(row=>({id:row.id,ids:[...row.ids],price:row.price})):[],practiceDay:String(raw.practiceDay||''),practiceCount:finite(raw.practiceCount),missions:{daily:period(raw.missions?.daily),weekly:period(raw.missions?.weekly)},achievements:[...new Set(Array.isArray(raw.achievements)?raw.achievements:[])].filter(x=>OBJECTIVES.some(o=>o.id===x&&o.kind==='achievement'))};
+    return {version:12,dailyDay:String(raw.dailyDay||''),dailyStreak:Math.min(7,finite(raw.dailyStreak)),name:String(raw.name||'لاعب العباقرة').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,24)||'لاعب العباقرة',xp,rankedXP,coins:raw.coins==null?100:finite(raw.coins),gems:raw.gems==null?3:Math.min(100000,finite(raw.gems)),wins:finite(raw.wins),losses:finite(raw.losses),games:finite(raw.games),stats:cleanStats(raw.stats),rankedWins:finite(raw.rankedWins),rankedLosses:finite(raw.rankedLosses),level:Math.floor(xp/1000)+1,rank:rankedXP>=20000?'Diamond':rankedXP>=8000?'Gold':rankedXP>=2500?'Silver':'Bronze',owned,equipped,receipts:Array.isArray(raw.receipts)?raw.receipts.filter(x=>typeof x==='string').slice(-300):[],checkouts:Array.isArray(raw.checkouts)?raw.checkouts.slice(-60).filter(row=>row&&typeof row.id==='string'&&/^[a-zA-Z0-9_-]{16,80}$/.test(row.id)&&Array.isArray(row.ids)&&row.ids.length>0&&row.ids.length<=12&&row.ids.every(id=>CATALOG.some(item=>item.id===id))&&Number.isSafeInteger(row.price)&&row.price>=0).map(row=>({id:row.id,ids:[...row.ids],price:row.price})):[],practiceDay:String(raw.practiceDay||''),practiceCount:finite(raw.practiceCount),missions:{daily:period(raw.missions?.daily),weekly:period(raw.missions?.weekly)},achievements:[...new Set(Array.isArray(raw.achievements)?raw.achievements:[])].filter(x=>OBJECTIVES.some(o=>o.id===x&&o.kind==='achievement')),stakes:cleanStakes(raw.stakes),stakeDay:String(raw.stakeDay||''),stakeNet:Number.isSafeInteger(raw.stakeNet)?raw.stakeNet:0};
+  }
+  // 33.43.0: «مبلغ اللعب» — a player puts coins on a match. Prizes go by place, in whole coins:
+  // the first takes double the stake, the second gets the stake back, the third 40% of it (with four
+  // players or more). The last place takes nothing. Coins only; they never leave the game.
+  const STAKES=Object.freeze([0,50,100,250,500,1000]),STAKE_PRIZES=Object.freeze([2,1,0.4]),STAKE_MIN_MS=15000,STAKE_DAY_CAP=20000,STAKE_OPEN_MAX=3;
+  const STAKE_ID=/^stake:[a-zA-Z0-9:_.-]{6,120}$/;
+  function stakePrizes(stake,seats){const n=Math.max(2,Math.min(8,Math.floor(Number(seats)||2))),s=Math.max(0,Math.floor(Number(stake)||0));return STAKE_PRIZES.slice(0,Math.min(STAKE_PRIZES.length,n-1)).map(m=>Math.round(s*m))}
+  function cleanStakes(list){return Array.isArray(list)?list.filter(t=>t&&typeof t.id==='string'&&STAKE_ID.test(t.id)&&GAME_IDS.includes(t.game)&&STAKES.includes(t.stake)&&t.stake>0&&Number.isSafeInteger(t.seats)&&t.seats>=2&&t.seats<=8&&Number.isFinite(t.at)).slice(-STAKE_OPEN_MAX).map(t=>({id:t.id,game:t.game,stake:t.stake,seats:t.seats,at:t.at})):[]}
+  function openStake(raw,{id,game,stake,seats,now=Date.now()}={}){
+    const p=normalize(raw),ticket='stake:'+String(id||'').slice(0,120),s=Number(stake),n=Number(seats);
+    if(!STAKE_ID.test(ticket)||!GAME_IDS.includes(game)||!STAKES.includes(s)||s<=0||!Number.isSafeInteger(n)||n<2||n>8)throw new Error('invalid_stake');
+    if(p.receipts.includes(ticket)||p.stakes.some(t=>t.id===ticket))return p;
+    if(p.coins<s)throw new Error('رصيدك ما يكفي لهذا المبلغ');
+    p.coins-=s;p.stakes=[...p.stakes,{id:ticket,game,stake:s,seats:n,at:now}].slice(-STAKE_OPEN_MAX);
+    return normalize(p);
+  }
+  function closeStake(raw,{id,place,win=false,draw=false,now=Date.now()}={}){
+    const p=normalize(raw),ticket='stake:'+String(id||'').slice(0,120);
+    if(p.receipts.includes(ticket))return p;
+    const open=p.stakes.find(t=>t.id===ticket);if(!open)throw new Error('stake_missing');
+    const at=Number.isSafeInteger(Number(place))&&Number(place)>=1&&Number(place)<=open.seats?Number(place):win===true?1:open.seats;
+    let award=draw===true?open.stake:stakePrizes(open.stake,open.seats)[at-1]||0; // a draw gives the stake back
+    if(now-open.at<STAKE_MIN_MS)award=Math.min(award,open.stake); // too quick for a real match: the stake comes back, nothing more
+    const day=riyadhDay(now);if(p.stakeDay!==day){p.stakeDay=day;p.stakeNet=0}
+    if(award>open.stake)award=open.stake+Math.min(award-open.stake,Math.max(0,STAKE_DAY_CAP-p.stakeNet));
+    p.stakeNet+=award-open.stake;p.coins+=award;p.stakes=p.stakes.filter(t=>t.id!==ticket);p.receipts.push(ticket);
+    return normalize(p);
   }
   function reward(raw,{id,game,win=false,draw=false,verified=false,now=Date.now()}={}){
     const p=normalize(raw),receipt=String(id||'').slice(0,160);
@@ -670,5 +697,5 @@
   // 33.35.0: the names the computer players of the practice tables use, one list for every game (bot-people keeps the same)
   const PEOPLE=Object.freeze(['سلطان','نورة','فيصل','ريم','تركي','لمى','بدر','هيا','عبدالله','دانة','فهد','جود','ماجد','شهد','نايف','سارة','خالد','العنود','ريان','لولوة','مشعل','غلا','سعود','رهف','بندر','أبو فهد','أم سعود','ذيب','نجمة','فارس']);
   const botPeople=(count=1,exclude=[])=>{const skip=new Set([].concat(exclude).map(n=>String(n||'').trim())),pool=PEOPLE.filter(n=>!skip.has(n)),out=[];while(out.length<count&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return out;};
-  root.BS_CAREER_CORE=Object.freeze({GEM_PACKS,REROLL_GEMS,DAILY_GEMS,buyGems,spendGems,FRAME_TIERS,FRAME_ORDER,HERO_SIGNATURES,HEROES,heroOf,heroArt,heroPoster,avatarArt,pieceArt,heroFace,botHeroFace,PEOPLE,botPeople,unlockJourney,CATALOG,COLLECTION,REACTIONS,REACTION_TYPES,LEGACY_REACTIONS,STOREFRONT,SLOTS,isReaction,reactionOf,edition,forSale,REGALIA,BUNDLES,OBJECTIVES,COSMETIC_STYLES,normalize,reward,purchase,equip,DAILY_GIFTS,riyadhDay,riyadhWeek,dailyOffer,itemPrice,dailyStatus,claimDaily,objectives,claimObjective,GAME_MISSIONS,gameMissionsFor,grant,bundleQuote,purchaseBundle,cartQuote,purchaseCart});
+  root.BS_CAREER_CORE=Object.freeze({STAKES,STAKE_PRIZES,STAKE_MIN_MS,STAKE_DAY_CAP,stakePrizes,openStake,closeStake,GEM_PACKS,REROLL_GEMS,DAILY_GEMS,buyGems,spendGems,FRAME_TIERS,FRAME_ORDER,HERO_SIGNATURES,HEROES,heroOf,heroArt,heroPoster,avatarArt,pieceArt,heroFace,botHeroFace,PEOPLE,botPeople,unlockJourney,CATALOG,COLLECTION,REACTIONS,REACTION_TYPES,LEGACY_REACTIONS,STOREFRONT,SLOTS,isReaction,reactionOf,edition,forSale,REGALIA,BUNDLES,OBJECTIVES,COSMETIC_STYLES,normalize,reward,purchase,equip,DAILY_GIFTS,riyadhDay,riyadhWeek,dailyOffer,itemPrice,dailyStatus,claimDaily,objectives,claimObjective,GAME_MISSIONS,gameMissionsFor,grant,bundleQuote,purchaseBundle,cartQuote,purchaseCart});
 })(globalThis);

@@ -53,10 +53,10 @@ test('monopoly: the new picture is the cover on the home page, the game page and
   assert.ok(size > 20000 && size < 260000, 'a real picture, light enough for the home page');
   const home = read('public/index.html');
   // 33.41.0: the home page shows the approved art (card and showcase); the game page keeps this cover
-  assert.match(home, /assets\/brand\/home-v34\/monopoly\.webp/); assert.match(home, /assets\/brand\/home-v34\/hero-monopoly\.webp/);
+  assert.match(home, /assets\/brand\/home-v34\/monopoly\.webp/); assert.match(home, /assets\/brand\/home-v34\/slide-monopoly\.webp/); // 33.42.0: a taller showcase
   assert.doesNotMatch(home, /monopoly-cover-v33-24\.svg/);
-  assert.match(read('public/monopoly.html'), /<img class="ng-cover" src="\/assets\/brand\/monopoly-cover-v33-36\.webp[^"]*" width="1200" height="800"/);
-  assert.match(read('public/assets/js/instant-play-v33-12.js'), /monopoly: \['احتكار', 'brand\/monopoly-cover-v33-36\.webp'\]/);
+  assert.match(read('public/monopoly.html'), /<img class="ng-cover" src="\/assets\/brand\/home-v34\/monopoly\.webp" width="\d+" height="\d+" data-v34-cover/); // 33.42.0: the same picture as its home card
+  assert.match(read('public/assets/js/instant-play-v33-12.js'), /monopoly: \['احتكار', 'brand\/home-v34\/monopoly\.webp'\]/);
 });
 
 test('monopoly: the auction window follows the auction and closes when the hammer falls', () => {

@@ -585,7 +585,7 @@ function finish() {
   if (!ctl.rewarded) {
     ctl.rewarded = true;
     if (ctl.mode === 'online') window.BS_CAREER?.refresh?.()?.catch?.(() => {});
-    else if (ctl.mode === 'ai') { if (won) { prefs.wins++; persist(); } window.BS_CAREER?.record?.({ id: ctl.receipt, game: 'pegs', win: won && !tie })?.catch?.(() => {}); }
+    else if (ctl.mode === 'ai') { if (won) { prefs.wins++; persist(); } window.BS_CAREER?.record?.({ id: ctl.receipt, game: 'pegs', win: won && !tie })?.catch?.(() => {}); window.BS_STAKE?.settle?.({ win: won && !tie, draw: tie }); }
   }
   renderAll();
   setTimeout(() => { if (ctl.endShown && ctl.running) $('pegsResult').hidden = false; }, 1100);

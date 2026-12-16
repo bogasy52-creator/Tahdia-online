@@ -106,7 +106,7 @@ test('Monopoly is bigger, zooms to the player, and has a new cover', () => {
   const page = read('public/monopoly.html');
   assert.match(page, /id="mpZoom"/);
   assert.match(page, /id="mpScroll"/);
-  assert.match(page, /monopoly-cover-v33-(?:24\.svg|36\.webp)/);
+  assert.match(page, /monopoly-cover-v33-(?:24\.svg|36\.webp)|home-v34\/monopoly\.webp/); // 33.42.0: the home card picture
   assert.match(read('public/index.html'), /monopoly-cover-v33-(?:24\.svg|36\.webp)|home-v34\/monopoly\.webp/);
   assert.doesNotMatch(read('public/index.html'), /monopoly-cover-v33-22\.svg/);
   const css = read('public/assets/css/monopoly-v33-22.css');

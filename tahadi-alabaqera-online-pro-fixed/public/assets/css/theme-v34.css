@@ -1,0 +1,129 @@
+/* 33.42.0 — one font and one look on every page and game.
+   The lettering is the same Tajawal that is on the home cards, and the screens that still wore
+   the old teal now wear the purple and gold of the home page. Game boards themselves are left alone. */
+@font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-arabic-400.woff2) format("woff2");font-weight:100 599;font-style:normal;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-arabic-700.woff2) format("woff2");font-weight:600 1000;font-style:normal;font-display:swap}
+html body,html body :where(h1,h2,h3,h4,h5,h6,p,span,b,strong,small,em,i,a,button,input,select,textarea,label,li,dt,dd,td,th,div,section,article,header,footer,nav,aside,output,legend,summary,figcaption,text,tspan){font-family:Tajawal,"SF Arabic","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif!important}
+html body :where(h1,h2,h3){letter-spacing:0}
+
+/* the shared purple night behind the screens that were teal */
+html body:is(.challenge-page,.sudoku-page,[data-arcade],.quiz-hub-page,:has(#characterIdentity)){background:radial-gradient(120% 70% at 50% 0,#3a1590 0,#1c0848 45%,#0a0322 100%) fixed #0a0322!important}
+
+/* quick games (الشفرة، الحروف، سرعة الرد، أونو): panels, players and buttons */
+html body.challenge-page :is(.ch-topbar,.ch-player,.ch-match-meta,.ch-target-card,.ch-secret-row,.ch-bottom,.ch-focus-ask){background:linear-gradient(165deg,#2a1a56f2,#150c33f2)!important;border-color:#6e4fb0!important;color:#fff}
+html body.challenge-page .ch-player.self{border-color:#ffd25a!important;box-shadow:0 0 0 1px #ffd25a55,0 0 14px #ffd25a2e!important}
+html body.challenge-page[data-challenge=cipher] #chBoard{background:linear-gradient(165deg,#24164a,#120c2b)!important;border-color:#6e4fb0!important}
+html body.challenge-page[data-challenge=cipher] #chBoard button:not(.primary):not(:disabled){background:linear-gradient(#3a2477,#24154f)!important;border-color:#7d5bd0!important;color:#fff!important}
+html body.challenge-page :is(.ch-button,.ch-tool):not(.primary){background:linear-gradient(#3a2477,#24154f)!important;border-color:#7d5bd0!important;color:#fff!important}
+html body.challenge-page .ch-button.primary{background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f)!important;color:#3a1e04!important;border-color:#fff0b6!important;box-shadow:0 3px 0 #8a5110,0 6px 14px #0008!important}
+html body.challenge-page .ch-notice:not(:empty){background:#1d1142e6!important;border-color:#6e4fb0!important;color:#f3ecff!important}
+
+/* سودوكو */
+html body.sudoku-page :is(.sudoku-board-top,.sudoku-message){background:linear-gradient(165deg,#2a1a56,#150c33)!important;border-color:#6e4fb0!important;color:#fff!important}
+html body.sudoku-page :is(#sudokuNotes,#sudokuErase,#sudokuUndo,#sudokuCheck,#sudokuRestart){background:linear-gradient(#3a2477,#24154f)!important;border-color:#7d5bd0!important;color:#fff!important}
+
+/* the command bar at the top of a game, and its invite */
+html body .bs-game-command{background:linear-gradient(180deg,#1f1047f0,#150a35e0)!important;border-color:#6e4fb0!important}
+html body .bs-game-command :is(button,a):not(.bs-command-invite){background:#2b1a5a!important;border-color:#7d5bd0!important;color:#fff!important}
+html body .bs-game-command .bs-command-invite{background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f)!important;border-color:#fff0b6!important;color:#3a1e04!important}
+
+/* الذاكرة، المنطق، ترتيب الأرقام */
+html body[data-arcade] .arcade-arena{border-color:#6e4fb0!important;box-shadow:inset 0 1px #ffffff1f,0 8px 22px #0009!important}
+html body[data-arcade] :is(#score,#roundLabel,#time){color:#ffd25a!important}
+
+/* المسابقة */
+html body.quiz-hub-page :is(.quizOnlineHero,.quick-search-card){background:linear-gradient(165deg,#2a1a56,#150c33)!important;border-color:#6e4fb0!important}
+
+/* the invite card that opens from any game */
+html body .bs-invite-shade{background:#0a0322d9!important}
+html body .bs-invite-card{border-color:#8a63d6!important;background:radial-gradient(circle at 12% 0,#6e3fd455,transparent 42%),linear-gradient(150deg,#2a1858,#140b33)!important;color:#fff!important}
+html body .bs-invite-card .bs-invite-icon{background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f)!important;color:#3a1e04!important;box-shadow:0 10px 30px #f4b73a40!important}
+html body .bs-invite-card p{color:#d9cff2!important}
+html body .bs-invite-card :is(button,input){border-color:#6e4fb0!important;background:#24154f!important;color:#fff!important}
+html body .bs-invite-card .bs-invite-friends{border-color:#fff0b6!important;background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f)!important;color:#3a1e04!important}
+html body .bs-invite-card .bs-invite-close{background:transparent!important;border:0!important;color:#cbbbef!important}
+html body .bs-invite-card input{background:#120a28!important}
+
+/* the wallet buttons in the shop */
+html body :is(#walletOpen,#fitOpen){background:linear-gradient(#3a2477,#24154f)!important;border-color:#7d5bd0!important;color:#fff!important}
+
+/* معرض الشخصيات */
+html body:has(#characterIdentity) :is(#characterIdentity,#characterStatus){color:#e6dcff!important}
+html body.challenge-page.ch-in-match #chStage .ch-controls .ch-button.primary{background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f)!important;color:#3a1e04!important;border:1px solid #fff0b6!important;box-shadow:0 3px #8a5110!important}
+html body.sudoku-playing #sudokuPlay #sudokuPad button:not(.complete):not(.active),html body.sudoku-playing #sudokuPlay .sudoku-tools button:not([aria-pressed=true]),html body.sudoku-playing #sudokuRestart{background:linear-gradient(#3a2477,#24154f)!important;border-color:#7d5bd0!important;color:#fff!important}
+
+/* 33.42.0 — the first screen of every game shows the same picture as its card on the home page */
+html body .ip-card>.ip-cover[src*="/home-v34/"]{width:100%!important;height:auto!important;aspect-ratio:2.45/1;margin:max(12px,env(safe-area-inset-top)) 0 0!important;object-fit:cover!important;object-position:center!important;border-radius:20px!important;border:1.5px solid #9b6cf0!important;box-shadow:0 0 0 1px #2a1458,0 0 18px #8a52ff55!important;flex:none}
+html body .ip-card:has(>.ip-cover[src*="/home-v34/"])>.ip-head{display:contents}
+html body .ip-card:has(>.ip-cover[src*="/home-v34/"])>.ip-head h2{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important}
+html body .ip-card:has(>.ip-cover[src*="/home-v34/"])>.ip-about{margin:0!important;font-size:14px!important;line-height:1.55!important;text-align:center}
+html body img[data-v34-cover]{aspect-ratio:2.45/1!important;height:auto!important;object-fit:cover!important;object-position:center!important;border-radius:18px!important}
+/* the rooms list crops the art side of the same pictures */
+html body img[src*="/home-v34/"]:not(.ip-cover):not([data-v34-cover]){object-fit:cover;object-position:right center}
+html body .ip-card .ip-play:not(:disabled){color:#3a1d00!important}
+@media (max-height:720px){
+ html body .ip-card{gap:8px!important}
+ html body .ip-card>.ip-cover[src*="/home-v34/"]{aspect-ratio:3/1}
+ html body .ip-card .ip-options button{min-height:40px!important;padding-block:4px!important}
+ html body .ip-card .ip-play{min-height:54px!important}
+ html body .ip-card .ip-more-ways a{min-height:40px!important}
+}
+
+/* احتكار: a shorter card picture on short phones */
+@media (max-height:760px){html body #mpIntro .ng-cover{aspect-ratio:2.8/1!important}}
+@media (max-height:720px){
+ html body .ip-card .ip-group{gap:5px!important}
+ html body .ip-card .ip-label{font-size:12.5px!important}
+ html body .ip-card>.ip-about{display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* 33.42.0 — the first screen of a game: «شرح اللعبة» and «عشوائي», gold section labels, and the how-to pop-up */
+html body .ip-tools{display:flex;justify-content:center;gap:8px;flex:none}
+html body :is(.ip-how-open,.ip-random,.v34-how-open,.v34-random){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 16px;border-radius:20px;border:1px solid #ffd76a66;background:linear-gradient(180deg,#3a2279,#24144f);color:#ffe08a;font:800 14px/1 Tajawal,system-ui,sans-serif;box-shadow:inset 0 1px #ffffff1f,0 4px 10px #0007;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body :is(.ip-how-open,.ip-random,.v34-how-open,.v34-random):active{transform:translateY(1px)}
+html body :is(.ip-random,.v34-random).is-rolling{animation:v34-roll .55s ease-out}
+@keyframes v34-roll{0%{transform:rotate(0)}30%{transform:rotate(-8deg) scale(1.06)}60%{transform:rotate(6deg)}100%{transform:none}}
+html body .ip-card .ip-label{display:flex;align-items:center;gap:8px;color:#ffd76a!important}
+html body .ip-card .ip-label::after{content:'';flex:1;height:1px;background:linear-gradient(270deg,#ffd76a66,transparent)}
+html body .ip-card .ip-options button:not(.is-on){background:linear-gradient(180deg,#2c1b5c,#1d1142)!important;border-color:#5d42a3!important}
+html body .ip-card .ip-more-ways a{background:linear-gradient(180deg,#2c1b5c,#1d1142)!important;border-color:#5d42a3!important;color:#efe7ff!important}
+html body :is(.ip-how,.v34-how){position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:20px;background:#0a0322cc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);direction:rtl;animation:v34-fade .18s ease-out}
+html body :is(.ip-how-card,.v34-how-card){box-sizing:border-box;width:min(420px,100%);max-height:86svh;overflow:auto;padding:22px 20px 18px;border-radius:24px;border:1.5px solid #9b6cf0;background:radial-gradient(circle at 15% 0,#6e3fd455,transparent 45%),linear-gradient(160deg,#2a1858,#140b33);box-shadow:0 0 0 1px #2a1458,0 24px 80px #000c;color:#fff;text-align:right;animation:v34-pop .22s ease-out}
+html body :is(.ip-how-card,.v34-how-card) h3{margin:0 0 6px;font:900 24px/1.3 Tajawal,system-ui,sans-serif;color:transparent;background:linear-gradient(#fff4c4,#ffd25a 55%,#e9a12d);-webkit-background-clip:text;background-clip:text}
+html body :is(.ip-how-card,.v34-how-card) .ip-how-about{margin:0;color:#d9cff2;font-size:14px;line-height:1.6}
+html body :is(.ip-how-card,.v34-how-card) ol{list-style:none;counter-reset:v34s;margin:14px 0 16px;padding:0;display:grid;gap:10px}
+html body :is(.ip-how-card,.v34-how-card) li{counter-increment:v34s;display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.6;color:#f3ecff}
+html body :is(.ip-how-card,.v34-how-card) li::before{content:counter(v34s);flex:none;display:grid;place-items:center;width:26px;height:26px;margin-top:1px;border-radius:50%;background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f);color:#3a1e04;font:800 13px/1 Tajawal,system-ui,sans-serif;box-shadow:0 2px 0 #8a5110}
+html body :is(.ip-how-ok,.v34-how-ok){display:block;width:100%;min-height:50px;border:1px solid #fff0b6;border-radius:16px;background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f);color:#3a1e04;font:900 17px/1 Tajawal,system-ui,sans-serif;box-shadow:0 3px 0 #8a5110,0 8px 18px #0008;cursor:pointer}
+@keyframes v34-fade{from{opacity:0}}
+@keyframes v34-pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){html body :is(.ip-how,.v34-how,.ip-how-card,.v34-how-card,.ip-random,.v34-random){animation:none!important}}
+/* احتكار: the rules live in the pop-up now, so the start screen fits */
+html body #mpIntro .ng-rules[data-v34-moved]{display:none!important}
+html body #mpIntro .v34-tools{display:flex;justify-content:center;gap:8px;margin:2px 0 4px}
+/* the other ways to play sit on one row */
+html body .ip-card .ip-more-ways{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))!important;gap:6px!important}
+html body .ip-card .ip-more-ways a{min-height:42px!important;padding:0 6px!important;font-size:12.5px!important;white-space:nowrap}
+html body .ip-card .ip-more-ways .ip-stages{grid-column:1/-1}
+
+/* الشفرة: the keypad, the code slots and the notebook in purple and gold */
+html body.challenge-page[data-challenge=cipher] #chStage .ch-code-pad .ch-button.ch-button{background:linear-gradient(#3a2477,#24154f)!important;border-color:#7d5bd0!important;color:#fff!important;box-shadow:0 2px 0 #140b33!important}
+html body.challenge-page[data-challenge=cipher] #chStage .ch-code-slots .ch-code-slot.ch-code-slot{border-color:#7d5bd0!important;background:#1d1142!important;box-shadow:none!important;color:#fff!important}
+html body.challenge-page[data-challenge=cipher] #chStage .ch-code-slots .ch-code-slot.selected{border-color:#ffd25a!important;box-shadow:0 0 0 2px #ffd25a55!important}
+html body.challenge-page[data-challenge=cipher] #chStage .ch-notebook .ch-note-digit.ch-note-digit:not([data-mark]){background:#1d1142!important;border-color:#5d42a3!important}
+html body.challenge-page[data-challenge=cipher] #chStage :is(.ch-board.ch-cipher,.ch-target-card){box-shadow:inset 0 1px #ffffff1f,0 8px 22px #0009!important}
+html body.challenge-page[data-challenge=cipher] #chStage .ch-revealed-digits i{border-color:#7d5bd0!important;background:#24154f!important}
+/* the play button keeps its weight on every game */
+html body .ip-card .ip-play{font-weight:800!important}
+/* room tiles: only the picture side of the card */
+html body img[src*="/home-v34/"]:not(.ip-cover):not([data-v34-cover]){transform:scale(1.25);transform-origin:right center}
+html body.challenge-page .ch-button.primary{font-weight:800!important}
+
+/* 33.43.0 — the faces at the game tables are bigger, and a frame sits neatly on the picture:
+   its ornament is drawn closer around the face so it never spills over the names */
+html body .bs-avatar.legend-decorated>.legend-ornament{left:-30%!important;top:-40%!important;width:160%!important;height:180%!important}
+html body .mp-chip .face{width:40px!important;height:40px!important}
+html body#ludoPage.ludo-page:not(.ludo-six) #game .lp-face.legend-decorated{--lf:42px;margin:calc(var(--lf)*.3) calc(var(--lf)*.3)!important}
+html body#ludoPage.ludo-page:not(.ludo-six) #game .ludo-plate.show-die .lp-face.legend-decorated{--lf:40px}
+html body .uno-rival .uno-rival-face{width:38px!important;height:38px!important}
+html body.mp-playing .ip-ways{display:none!important}

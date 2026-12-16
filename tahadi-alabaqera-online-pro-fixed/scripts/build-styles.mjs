@@ -6,6 +6,7 @@ import path from 'node:path';
 const root=fileURLToPath(new URL('../public/',import.meta.url)),manifestPath=fileURLToPath(new URL('./style-bundles.json',import.meta.url));
 let sources;try{sources=JSON.parse(await readFile(manifestPath,'utf8'));}catch{sources={};}
 let packageRevision=null;try{packageRevision=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;}catch{}
+const hasTheme=await readFile(path.join(root,'assets/css/theme-v34.css')).then(()=>true,()=>false),hasLobby=await readFile(path.join(root,'assets/css/lobby-v34.css')).then(()=>true,()=>false); // 33.42.0: the shared theme, when the tree has it
 const check=process.argv.includes('--check');let count=0;
 const requested=process.argv.find(arg=>arg.startsWith('--pages='));
 const selection=requested?requested.slice('--pages='.length).split(','):null;
@@ -24,10 +25,12 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
 finalStyles.add('assets/css/smooth-v33-40.css'); // 33.40.0: shelves away from the screen are not drawn
  finalStyles.add('assets/css/home-v34.css'); // 33.41.0: the approved home screen loads after every older home layer
  finalStyles.add('assets/css/nav-v34.css'); // 33.41.0: the same bottom bar on every main page
+ finalStyles.add('assets/css/theme-v34.css'); // 33.42.0: one font and one purple-and-gold look on every page, loaded after everything
  for(const file of ['table-studio-v33-16.css','game-craft-v33-16.css'])finalStyles.add('assets/css/'+file);
  for (const style of ['home','shop','play']) finalStyles.add('assets/css/studio-'+style+'.css');
  for(const pageGroup of ['arcade','mind','duel','hockey'])finalStyles.add('assets/css/realms-'+pageGroup+'.css');
- const files=[...new Set([...sources[page].filter(x=>!finalStyles.has(x)),'assets/css/design-system.css',...sources[page].filter(x=>finalStyles.has(x))])];
+ const THEME='assets/css/theme-v34.css',LOBBY='assets/css/lobby-v34.css',lobby=hasLobby&&/stake-v34\.js/.test(html),list=page==='admin.html'||!hasTheme?sources[page]:[...sources[page].filter(x=>x!==THEME&&x!==LOBBY),...(lobby?[LOBBY]:[]),THEME]; // 33.43.0: the game lobby, on the pages that have one // 33.42.0: the shared theme closes every bundle without being listed per page
+ const files=[...new Set([...list.filter(x=>!finalStyles.has(x)),'assets/css/design-system.css',...list.filter(x=>finalStyles.has(x))])];
  const chunks=await Promise.all(files.map(async file=>'/* '+file+' */\n'+await readFile(path.join(root,file),'utf8'))),small=['index.html','sudoku.html','journey.html'].includes(page);
  const min=async text=>(await transform(text,{loader:'css',minify:true,charset:'utf8',target:'safari15',legalComments:'inline'})).code;
  const shared=['assets/css/reactions-v31.css','assets/css/mobile-club-v33-7.css','assets/css/reactions-premium-v33-7.css','assets/css/reactions-live-v33-7.css'],start=files.indexOf(shared[0]),split=small&&start>=0&&shared.every((f,i)=>files[start+i]===f);

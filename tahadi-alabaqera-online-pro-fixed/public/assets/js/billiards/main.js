@@ -1004,7 +1004,7 @@ function showEnd() {
   if (!ctl.rewarded) {
     ctl.rewarded = true;
     if (ctl.mode === 'online') window.BS_CAREER?.refresh?.()?.catch?.(() => {});
-    else if (ctl.mode === 'ai') window.BS_CAREER?.record?.({ id: ctl.receipt, game: 'billiards', win: w === 0 })?.catch?.(() => {});
+    else if (ctl.mode === 'ai') window.BS_CAREER?.record?.({ id: ctl.receipt, game: 'billiards', win: w === 0 })?.catch?.(() => {}); window.BS_STAKE?.settle?.({ win: w === 0 });
   }
 }
 $('#biAgain').addEventListener('click', () => { $('#biEnd').hidden = true; if (ctl.mode === 'online') table?.again(); else startLocal(ctl.mode); });

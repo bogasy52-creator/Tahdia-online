@@ -38,7 +38,8 @@ test('the game pictures are the ones from before the Studio update (home, the pl
   const files = ['public/index.html', 'public/assets/js/instant-play-v33-12.js', 'public/assets/js/engines/party-catalog-v29.js'];
   for (const f of files) assert.doesNotMatch(read(f), /studio\/(?:ten|uno|hockey|quiz|wordbomb|cipher|reaction|memory|logic|sudoku|puzzle|paths-online|party)\.webp/, f);
   const sheet = read('public/assets/js/instant-play-v33-12.js');
-  assert.match(sheet, /ten: \['عشر ثواني', 'brand\/ten-cover-v33-12\.svg'\]/);
-  assert.match(sheet, /hockey: \[[^\]]*'brand\/air-hockey-cover-v33-7\.svg'\]/);
-  assert.match(read('public/assets/js/engines/party-catalog-v29.js'), /assets\/challenges\/focus\.svg/);
+  // 33.42.0: the play sheet and the party list now show the same pictures as the home cards
+  assert.match(sheet, /ten: \['عشر ثواني', 'brand\/home-v34\/ten\.webp'\]/);
+  assert.match(sheet, /hockey: \[[^\]]*'brand\/home-v34\/hockey\.webp'\]/);
+  assert.match(read('public/assets/js/engines/party-catalog-v29.js'), /assets\/brand\/home-v34\/reaction\.webp/);
 });

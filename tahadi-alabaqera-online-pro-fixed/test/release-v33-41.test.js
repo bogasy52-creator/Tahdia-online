@@ -18,8 +18,8 @@ test('the approved home: top bar, logo, three slides, four shortcuts, two column
   assert.match(home, /class="coin-chip v34-chip"/);
   assert.match(home, /<p data-home-greet>اللّمة تبدأ هنا<\/p>/);
   const slides = [...home.matchAll(/class="palace-game [^"]+" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(slides, ['/monopoly', '/ludo', '/baloot']);
-  assert.match(home, /<b>احتكار سعودي<\/b><small>تملك المدن\.\. ونافس أصدقاءك<\/small>/);
+  assert.deepEqual(slides, ['/monopoly', '/ludo', '/baloot', '/jackaroo', '/uno', '/billiards']); // 33.42.0: six slides
+  assert.match(home, /<b>احتكار سعودي<\/b><small>تملّك المدن\.\. ونافس أصدقاءك<\/small>/);
   const quick = home.slice(home.indexOf('v34-quick'), home.indexOf('</nav>', home.indexOf('v34-quick')));
   assert.deepEqual([...quick.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]), ['المهام', 'ادخل برمز', 'غرفة الأصدقاء', 'البطولات']);
   const cards = [...home.matchAll(/<a href="([^"]+)" class="home-game[^>]*data-v34-art="(baked|plain)"/g)];
@@ -65,7 +65,7 @@ test('every main page has the same bottom bar, «الرئيسية» raised in th
   const premium = read('public/assets/js/tahdia-premium-v25.js');
   assert.match(premium, /\['games','الألعاب','\/#games'\],\['friends','الأصدقاء','\/social'\],\['home','الرئيسية','\/'\],\['shop','المتجر','\/shop'\],\['me','حسابي','\/\?account=1'\]/);
   assert.match(premium, /const dockRoutes = new Set\(\['tournament','journey','party','characters'\]\)/);
-  assert.match(read('public/shop.html'), /<script src="\/assets\/js\/nav-v34\.js\?v=33\.41\.0" defer><\/script>/);
+  assert.match(read('public/shop.html'), /<script src="\/assets\/js\/nav-v34\.js\?v=[0-9.]+" defer><\/script>/);
   const bundles = JSON.parse(read('scripts/style-bundles.json'));
   for (const page of ['shop', 'social', 'leaderboard', 'tournament', 'journey', 'party', 'characters']) assert.equal(bundles[page + '.html'].at(-1), 'assets/css/nav-v34.css', page);
   assert.match(read('public/assets/css/nav-v34.css'), /html body\.v34-nav \.v34-dock>\[data-v34-tab=home\]\{height:76px!important/);

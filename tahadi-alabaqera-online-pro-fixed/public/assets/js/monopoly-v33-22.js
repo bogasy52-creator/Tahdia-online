@@ -791,6 +791,7 @@ function restore() {
 function finish() {
   save(); $('mpAuction').hidden = true; $('mpSheet').hidden = true;
   const rows = M.ranking(game), mine = online ? room?.me?.index ?? -1 : setup.opp === 'ai' ? 0 : -1, won = game.winner === mine;
+ if (mine >= 0 && !onePhone()) window.BS_STAKE?.settle?.({ win: won, place: rows.findIndex((r) => r.index === mine) + 1 }); // 33.43.0: «مبلغ اللعب» by the final ranking
   $('mpResultTitle').textContent = onePhone() ? `🏆 ${game.players[game.winner].name} فاز!` : won ? '🏆 احتكرت السوق!' : `${game.players[game.winner].name} فاز`;
   $('mpResultNote').textContent = game.endedBy === 'rounds' ? 'خلصت الجولات — الترتيب بالثروة (الفلوس + العقارات + البيوت).' : 'آخر واحد بقى بعد ما أفلس الباقين.';
   $('mpRanking').innerHTML = rows.map((r, k) => `<li class="${r.index === game.winner ? 'win' : ''}${r.out ? ' out' : ''}" style="--c:${game.players[r.index].color}"><i>${k + 1}</i><b><span class="tk">${pieceHTML(game.players[r.index])}</span>${esc(r.name)}</b><span>${r.out ? 'أفلس' : fmt(r.worth)}</span><small>${r.lots} عقار</small></li>`).join('');

@@ -12,7 +12,7 @@ function registry() { const values = new Map(); return new PresenceRegistry({ st
 test('the home offers a prominent Ludo table, other live games, room entry and the complete library', async () => {
  const home=await read('public/index.html');
  for(const marker of ['home-palace','palace-ludo','palace-monopoly','palace-baloot','palace-room-actions','id="homeJoinOpen"','id="games"','data-career-coins','data-career-xp','data-open-profile','data-invite-list'])assert.ok(home.includes(marker),marker);
- const cards=[...home.matchAll(/class="palace-game [^"]+" href="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(cards,['/monopoly','/ludo','/baloot']); // 33.41.0: the approved showcase, three slides
+ const cards=[...home.matchAll(/class="palace-game [^"]+" href="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(cards,['/monopoly','/ludo','/baloot','/jackaroo','/uno','/billiards']); // 33.42.0: six games turn in the showcase // 33.41.0: the approved showcase, three slides
  for(const href of ['/party','/tournament','/jackaroo','/social','/shop'])assert.ok(home.includes('href="'+href+'"'));
  assert.ok(home.indexOf('palace-room-actions')<home.indexOf('id="games"'));
  assert.doesNotMatch(home,/1,250,000|8,430|Lv\. 56/);

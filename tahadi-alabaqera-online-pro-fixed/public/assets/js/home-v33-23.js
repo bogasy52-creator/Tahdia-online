@@ -1,5 +1,5 @@
 /* 33.23.0 — the showcase at the top of the home page: swipe it, tap a dot, or let it turn.
-   It turns every 5 seconds, stops for good once you touch it, and never moves for people
+   It turns every 4.5 seconds, rests for a while after you touch it (33.42.0), and never moves for people
    who asked their phone for less motion or while the page is hidden. */
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   if (!track || !dots) return;
   const slides = [...track.querySelectorAll('.palace-game')];
   if (!slides.length) return;
-  let current = 0, timer = 0, touched = false;
+  let current = 0, timer = 0, resume = 0;
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
   slides.forEach((slide, i) => {
     const dot = document.createElement('button');
@@ -33,17 +33,17 @@
   }
   let settle = 0;
   track.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(() => paint(nearest()), 80); }, { passive: true });
-  function stop() { touched = true; clearInterval(timer); }
+  function stop() { clearInterval(timer); clearTimeout(resume); resume = setTimeout(start, 9000); }
   for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) track.addEventListener(type, stop, { passive: true });
   function start() {
     clearInterval(timer);
-    if (touched || still()) return;
+    if (still()) return;
     timer = setInterval(() => {
       if (document.hidden) return;
       const r = track.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return; // only while it is on screen
       go(current + 1, true);
-    }, 5000);
+    }, 4500);
   }
   paint(0);
   start();

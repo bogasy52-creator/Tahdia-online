@@ -381,7 +381,7 @@ function finish() {
   if (!ctl.rewarded) {
     ctl.rewarded = true;
     if (ctl.mode === 'online') window.BS_CAREER?.refresh?.()?.catch?.(() => {});
-    else if (ctl.mode === 'ai') { if (w === 0) { prefs.wins++; persist(); } window.BS_CAREER?.record?.({ id: ctl.receipt, game: 'carrom', win: w === 0 })?.catch?.(() => {}); }
+    else if (ctl.mode === 'ai') { if (w === 0) { prefs.wins++; persist(); } window.BS_CAREER?.record?.({ id: ctl.receipt, game: 'carrom', win: w === 0 })?.catch?.(() => {}); window.BS_STAKE?.settle?.({ win: w === 0 }); }
   }
   setTimeout(() => { if (ctl.endShown) $('carromResult').hidden = false; }, 700);
 }

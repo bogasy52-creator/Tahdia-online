@@ -17,6 +17,8 @@
   const OPPONENT = (ai, two, start) => ['الخصم', [['ضد منافس', ai, { start: start[0] }], ['مع خويّك على جوال واحد', two, { start: start[1] }]]];
   const LEVEL = (sel, names = ['سهل', 'متوسط', 'صعب'], values = ['easy', 'medium', 'hard']) => ['المستوى', values.map((v, i) => [names[i], `${sel}[data-v="${v}"]`])];
   const GAMES = Object.freeze({
+    // 33.43.0: احتكار opens in the shared lobby too; its rooms (?play=room) stay its own
+    monopoly: { own: true, groups: [['الخصم', [['ضد منافسين', '[data-mp-opp="ai"]'], ['على جوال واحد', '[data-mp-opp="pass"]']]], ['اللاعبين', [['2', '[data-mp-count="2"]'], ['3', '[data-mp-count="3"]'], ['4', '[data-mp-count="4"]']]], ['الطور', [['سريعة ⚡', '[data-mp-length="20"]'], ['كلاسيك', '[data-mp-length="0"]']]]], start: '#mpPlay', running: 'body.mp-playing' },
     // pages with their own practice table
     hockey: { groups: [OPPONENT('[data-v="ai"]', '[data-v="two"]', ['#startBtn', '#startBtn']), LEVEL('', ['سهل', 'متوسط', 'صعب'], ['easy', 'mid', 'hard']), ['الأهداف', [['3', '[data-v="3"]'], ['5', '[data-v="5"]'], ['7', '[data-v="7"]']]]], running: 'body.hockey-running' },
     billiards: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="two"]', ['#biStartAi', '#biStartTwo']), LEVEL('', ['سهل', 'متوسط', 'محترف']), ['لون الطاولة', [['أخضر ملكي', '#biCloth [data-v="green"]', { live: true }], ['أحمر فاخر', '#biCloth [data-v="red"]', { live: true }]]]], running: 'body.bi-playing' }, // 33.36.0: the table colour
@@ -52,7 +54,7 @@
     quiz: { go: '/online' },
   });
   // the name and picture each game's sheet shows
-  const ART = Object.freeze({ ludo: ['لودو', 'brand/ludo-cover-v33-15.webp'], monopoly: ['احتكار', 'brand/monopoly-cover-v33-36.webp'], bridge: ['جسر الألوان', 'brand/bridge-cover-v33-12.svg'], ten: ['عشر ثواني', 'brand/ten-cover-v33-12.svg'], jackaroo: ['جاكارو', 'brand/jackaroo-cover-v33-8.webp'], baloot: ['بلوت', 'brand/baloot-cover-v32.webp'], uno: ['أونو', 'challenges/uno-table.svg'], pegs: ['سر الألوان', 'brand/pegs-cover-v33-10-3.webp'], snakes: ['الثعابين والسلالم', 'brand/snakes-studio-v29-1.webp'], billiards: ['بلياردو', 'brand/billiards-cover-33-10-nov14.webp'], carrom: ['كيرم', 'brand/carrom-cover-v33-9-6.webp'], hockey: ['هوكي الهواء', 'brand/air-hockey-cover-v33-7.svg'], memory: ['الذاكرة', 'game-cards-v27/memory.svg'], logic: ['المنطق', 'game-cards-v27/logic.svg'], puzzle: ['ترتيب الأرقام', 'game-cards-v27/puzzle.svg'], 'paths-online': ['توصيل الأرقام', 'game-cards-v27/paths-online.svg'], picture: ['سباق الصور', 'ai-v19/garden.webp'], jewels: ['ماستر الجواهر', 'brand/jewels-cover-v33-16.svg'], tanks: ['معركة الدبابات', 'brand/tanks-arena-cover-nov14.webp'] });
+  const ART = Object.freeze({ ludo: ['لودو', 'brand/home-v34/ludo.webp'], monopoly: ['احتكار', 'brand/home-v34/monopoly.webp'], bridge: ['جسر الألوان', 'brand/bridge-cover-v33-12.svg'], ten: ['عشر ثواني', 'brand/home-v34/ten.webp'], jackaroo: ['جاكارو', 'brand/home-v34/jackaroo.webp'], baloot: ['بلوت', 'brand/home-v34/baloot.webp'], uno: ['أونو', 'brand/home-v34/uno.webp'], pegs: ['سر الألوان', 'brand/home-v34/pegs.webp'], snakes: ['الثعابين والسلالم', 'brand/home-v34/snakes.webp'], billiards: ['بلياردو', 'brand/home-v34/billiards.webp'], carrom: ['كيرم', 'brand/home-v34/carrom.webp'], hockey: ['هوكي الهواء', 'brand/home-v34/hockey.webp'], memory: ['الذاكرة', 'brand/home-v34/memory.webp'], logic: ['المنطق', 'brand/home-v34/logic.webp'], puzzle: ['ترتيب الأرقام', 'brand/home-v34/puzzle.webp'], 'paths-online': ['توصيل الأرقام', 'brand/home-v34/paths-online.webp'], picture: ['سباق الصور', 'brand/home-v34/picture.webp'], jewels: ['ماستر الجواهر', 'brand/home-v34/jewels.webp'], tanks: ['معركة الدبابات', 'brand/home-v34/tanks.webp'] });
   // one line under each game's name, saying what it is
   const ABOUT = Object.freeze({
     ludo: 'لوحة ملكية من لاعبين لين ستة: ارمِ النرد ووصّل أحجارك الأربعة للوسط.',
@@ -61,7 +63,7 @@
     carrom: 'طاولة كيرم خشب: صوّب المضرب ودخّل حباتك في الجيوب.',
     snakes: 'ارمِ النرد، اطلع السلالم وانتبه من الثعابين.',
     jackaroo: 'حرّك أحجارك بالأوراق ووصّلها البيت قبل الكل.',
-    pegs: 'احزر ترتيب الألوان المخفي قبل خصمك.',
+    pegs: 'احفظ ألوان القطع، ارمِ النرد واقلب اللون الصح قبل خصمك.',
     uno: 'نزّل ورقة بنفس اللون أو الرقم، وخلّص أوراقك أول واحد.',
     blocks: 'حط القطع على اللوحة، كمّل الصفوف وكسّرها، واجمع أكبر كومبو.',
     tanks: 'دبابات من لاعبين لين أربعة: صوّب ودمّر وخذ الجولة.',
@@ -72,6 +74,36 @@
     'paths-online': 'وصّل الأرقام بالترتيب وعبّي كل المربعات.',
     jewels: 'بدّل الجواهر وكوّن صفوف قبل ما يخلص الوقت.',
     ten: 'وقّف العداد على 10 بالضبط، والصوت معك أول 3 ثواني بس.',
+  });
+  // 33.42.0: «شرح اللعبة» — a few lines on how to play, shown in a pop-up from the first screen
+  const HOW = Object.freeze({
+    monopoly: ['ارمِ النردين وامشِ. توقف على مدينة ما لها مالك؟ اشترها أو تدخل المزاد.', 'كمّل مدن اللون كلها: إيجارها يتضاعف وتقدر تبني بيوت ثم فندق.', 'كروت «حظ» و«صندوق الخير»، المطارات والشركات، السجن، والرهن وقت الضيق.', 'اللي يفلس يطلع. يفوز آخر واحد يبقى، أو الأغنى إذا خلصت الجولات.'],
+    ludo: ['ارمِ النرد وحرّك أحجارك على المسار.', 'الستة تطلّع الحجر من البيت وتعطيك رمية زيادة.', 'إذا وقفت على مربع خصمك تاكل حجره وترجّعه لبيته، والمربعات بالنجمة ومربعات البداية آمنة.', 'الكلاسيك: دخّل أحجارك الأربعة للوسط. السريع ⚡: أول حجر يوصل يفوز.'],
+    baloot: ['أربعة لاعبين فريقين، وكل لاعب تجيه خمس أوراق وفيه ورقة مكشوفة للشراء.', 'الشراء «حكم» على شكل الورقة المكشوفة، أو «صن» بلا حكم، والصن يغلب الحكم.', 'التزم بالشكل اللي نزل، وأعلى ورقة تاخذ الأكلة.', 'اجمع النقاط والمشاريع مع شريكك، والفريق الأعلى يفوز.'],
+    jackaroo: ['كل لاعب عنده أربعة أحجار، والهدف توصّلها كلها لخانات الأمان.', 'اختر ورقة واضغط حجرك يتحرك بقيمتها؛ الإكة 1 أو 11، والسبعة تتقسم على حجرين.', 'الحجر الواقف في بيته يقفل الطريق: ما أحد يمر عليه ولا يوقف مكانه.', 'ما تحرق ورقة إذا عندك ورقة تنلعب.'],
+    pegs: ['أول الجولة القطع تنقلب وتوريك ألوانها ثواني.. احفظها.', 'ارمِ النرد يحدد لك اللون اللي تدوّر عليه، واختر قطعة.', 'صح؟ تاخذها وتكمل. غلط؟ القطعة ترجع مكانها والدور يروح.', 'اللي يجمع قطع أكثر يفوز.'],
+    uno: ['طابق الورقة اللي فوق باللون أو الرقم أو الرمز.', 'أوراق الحركة: تخطي، عكس، +2، وتغيير اللون.', 'ما عندك ورقة تنلعب؟ اسحب من الكومة.', 'لما تبقى معك ورقة وحدة نادِ «أونو»، وأول واحد يخلّص أوراقه يفوز.'],
+    billiards: ['واحد يلعب بالكور السادة والثاني بالمخططة.', 'صوّب بإصبعك على الطاولة، واسحب شريط القوة وأفلته تضرب.', 'دخّل كورك كلها وبعدها الكرة 8 وتفوز.', 'إذا دخلت البيضاء أو ضربت كرة غير كورك أول، الكرة البيضاء تروح لخصمك.'],
+    carrom: ['حرّك الدافع على خطه من الشريط اللي تحت اللوحة.', 'حط إصبعك على اللوحة تصوّب، والخط يوريك أول حجر بيضربه.', 'اسحب شريط القوة لورا وأفلته تضرب.', 'دخّل حباتك في الجيوب قبل خصمك.'],
+    snakes: ['تحتاج 6 عشان تدخل الخانة 1، وبعدها رمية زيادة.', 'تحرّك بعدد النرد: السلم يصعدك والثعبان ينزلك.', 'لازم توصل 100 بالضبط.', 'معك درع يحميك مرة، وقدرة النردين.'],
+    tanks: ['يسار الشاشة للحركة: المس وتطلع لك عصا تحت إصبعك.', 'يمين الشاشة للتصويب: اسحب وتطلق، ولمسة سريعة تصوّب على أقرب دبابة.', 'دمّر خصومك وخلك آخر دبابة صامدة.'],
+    hockey: ['حرّك مضربك بإصبعك في نصّك من الطاولة.', 'سدّد القرص في مرمى خصمك ودافع عن مرماك.', 'أول واحد يوصل عدد الأهداف اللي اخترته يفوز.'],
+    jewels: ['بدّل جوهرتين جنب بعض وكوّن صف من ثلاث أو أكثر بنفس اللون.', 'الصفوف الأطول تعطيك جواهر خاصة أقوى.', 'المساعدات تنشحن من ألوانها، وكل تبديل يحسب حركة.', 'اجمع أعلى نتيجة قبل ما تخلص حركاتك.'],
+    memory: ['اقلب بطاقتين: إذا نفس الصورة تبقى مكشوفة.', 'احفظ أماكن الصور عشان تطابق أسرع.', 'في «تذكّر الترتيب» احفظ تسلسل الإضاءة وكرّره.', 'كل ما خلّصت أسرع وبأخطاء أقل، صارت نتيجتك أعلى.'],
+    logic: ['ألغاز من عشر فئات: أنماط وأشكال واتجاهات واستنتاج.', 'اختر الإجابة الصح قبل ما يخلص الوقت.', 'بعد كل لغز يطلع لك شرح الإجابة.', 'الصعوبة تزيد شوي شوي.'],
+    puzzle: ['حرّك القطع اللي جنب الفراغ.', 'رتّب الأرقام من 1 إلى 8 واترك الفراغ تحت يمين.', 'كل لغز له حل، والتلميح موجود إذا علقت.'],
+    'paths-online': ['وصّل كل رقم بنظيره.', 'غطِّ كل المربعات بدون ما تتقاطع الخطوط.', 'أسرع واحد يخلّص لوحته يفوز.'],
+    picture: ['الصورة متقطعة، وكل قطعة لها مكان.', 'بدّل قطعتين عشان ترجّع كل وحدة مكانها.', 'اللي يكمّل الصورة أول يفوز.'],
+    ten: ['الساعة تبدأ وتسمع تكتكتها أول 3 ثواني بس، وبعدها يختفي العدّاد. كمّل العد في قلبك.', 'اضغط «وقّف!» لما تحس إن عشر ثواني تمّت.', 'الأبعد عن العشرة يطلع كل جولة، وآخر واحد صامد يفوز.'],
+    sudoku: ['املأ اللوحة بالأرقام من 1 إلى 9.', 'بدون تكرار في الصف أو العمود أو المربع الصغير.', 'استخدم الملاحظات للأرقام المحتملة، وانتبه لفرصك.'],
+    quiz: ['أسئلة من ست فئات، وكل واحد يجاوب من جهازه.', 'لكل لاعب ثلاث مساعدات.', 'اللي يجمع نقاط أكثر يفوز.'],
+    cipher: ['كل لاعب عنده شفرة سرية من أربعة أرقام.', 'اكتب أربعة أرقام واختبرها: الأخضر رقم صح في مكانه، والذهبي رقم صح في مكان ثاني.', 'فك شفرة خصمك قبل لا يفك شفرتك.'],
+    wordbomb: ['شبكة حروف فيها كلمات مخفية، والكل يدوّر بنفس الوقت.', 'اسحب على الحروف تحدد الكلمة، وأول واحد يلقاها ياخذ نقاطها.', 'ثلاث جولات، والأعلى نقاط يفوز.'],
+    reaction: ['تحديات انتباه سريعة بترتيب جديد كل مباراة.', 'اقرأ المطلوب واضغط الإجابة بسرعة وبثقة.', 'الإجابات الصح ورا بعض ترفع مكافأتك.'],
+    bridge: ['الطريق الآمن يضوي صف صف في البداية، وبعدها يختفي. احفظه.', 'في كل صف بلاطة وحدة تتحمّلك.', 'البلاطة الغلط تنكسر وترجّعك للبداية.'],
+    race: null,
+    chaos: null,
+    focus: null,
   });
   const key = GAMES[page]?.alias || page, game = GAMES[key];
   if (!game) return;
@@ -107,7 +139,7 @@
   }
   if (!instant) {
     // ?play=online / ?play=room from «الغرف» or the sheet: the page's own buttons, pressed for you
-    if (play === 'online' || play === 'room') ready(async() => {const rule=new URLSearchParams(loc.search).get('rule');if(key==='baloot'&&['open','strict'].includes(rule))await press(['.gm33-mode[data-mode="'+rule+'"]'],12);const done=await press(play === 'online' ? ['[data-v="online"]', '[data-mode="online"]', '.gm33-quick', '#tkQuick', '#chQuick'] : ['.gm33-create', '#tkCreate', '#chCreate'], 12);
+    if ((play === 'online' || play === 'room') && !game.own) ready(async() => {const rule=new URLSearchParams(loc.search).get('rule');if(key==='baloot'&&['open','strict'].includes(rule))await press(['.gm33-mode[data-mode="'+rule+'"]'],12);const done=await press(play === 'online' ? ['[data-v="online"]', '[data-mode="online"]', '.gm33-quick', '#tkQuick', '#chQuick'] : ['.gm33-create', '#tkCreate', '#chCreate'], 12);
       // 33.37.0: pressed once: «?play=…» leaves the address, so a reload never opens a second room
       try{const u=new URL(loc.href);if(u.searchParams.get('play')===play){u.searchParams.delete('play');u.searchParams.delete('rule');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch{}
       return done;});
@@ -185,105 +217,285 @@
   }
 
   /* ---------------------------------------------------------------- the sheet */
+  // 33.43.0: the lobby of every game, after the approved pictures: the player's bar, the game's emblem
+  // on its stage, «العب مع أصدقائك» and «الأوضاع والأونلاين», the main choice as picture cards, the stake,
+  // and «تجمع اللاعبين» with the seats. Every choice still presses the page's own controls.
+  const EMBLEMS = ['monopoly', 'ludo', 'baloot', 'jackaroo', 'pegs', 'uno', 'carrom', 'billiards', 'snakes', 'dice', 'tanks', 'ten', 'hockey', 'memory', 'logic', 'puzzle', 'paths-online', 'picture', 'jewels', 'cipher', 'wordbomb', 'reaction', 'sudoku', 'quiz', 'tower', 'serpent', 'party'];
+  const EMBLEM_OF = { chaos: 'uno', race: 'carrom', focus: 'reaction' };
+  // the games that report their result to the stake (BS_STAKE.settle) — the others play free for now
+  const STAKED = ['monopoly', 'ludo', 'billiards', 'carrom', 'race', 'hockey', 'jewels', 'pegs', 'memory', 'logic', 'puzzle', 'picture', 'cipher', 'wordbomb', 'reaction', 'focus'];
+  const ICON = {
+    stars: (n, c1, c2, rim, id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><ellipse cx="40" cy="70" rx="26" ry="5" fill="${rim}" opacity=".45"/><rect x="16" y="26" width="48" height="40" rx="9" fill="url(#${id})" stroke="${rim}" stroke-width="2.4"/><g stroke="#ffffff55" stroke-width="1.4"><path d="M32 26v40M48 26v40M16 39h48M16 53h48"/></g>${n === 3 ? '<path d="M24 22 27 6l7 9 6-11 6 11 7-9 3 16Z" fill="#ffd24f" stroke="#a8670b" stroke-width="1.6"/>' : [...Array(n)].map((_, i) => { const x = 40 + (i - (n - 1) / 2) * 15; return `<path d="m${x} 6 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z" fill="#ffd24f" stroke="#a8670b" stroke-width="1.2"/>`; }).join('')}</svg>`,
+    cards: (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a873ff"/><stop offset="1" stop-color="#5a24c9"/></linearGradient></defs><ellipse cx="40" cy="72" rx="24" ry="4.5" fill="#7d4dff" opacity=".45"/><rect x="14" y="16" width="34" height="48" rx="6" transform="rotate(-12 31 40)" fill="url(#${id})" stroke="#e3ceff" stroke-width="2"/><rect x="32" y="14" width="34" height="48" rx="6" transform="rotate(10 49 38)" fill="#fff8e8" stroke="#ffd24f" stroke-width="2.2"/><path d="M50 26c-6 6-10 9-10 14a5 5 0 0 0 9 3l-2 6h6l-2-6a5 5 0 0 0 9-3c0-5-4-8-10-14Z" transform="rotate(10 49 38)" fill="#5a24c9"/></svg>`,
+    bolt: (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="${id}" cx=".4" cy=".35"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#1c55d6"/></radialGradient></defs><ellipse cx="40" cy="72" rx="24" ry="4.5" fill="#3d8bff" opacity=".45"/><path d="M8 34h12M4 44h14M10 54h10" stroke="#6fc3ff" stroke-width="3" stroke-linecap="round"/><rect x="35" y="6" width="10" height="7" rx="2" fill="#cfd8ff"/><circle cx="42" cy="42" r="25" fill="url(#${id})" stroke="#d7e6ff" stroke-width="3"/><circle cx="42" cy="42" r="19" fill="#0d2a78" opacity=".55"/><path d="M45 25 32 45h9l-4 15 14-21h-9Z" fill="#ffd24f" stroke="#a8670b" stroke-width="1.4"/></svg>`,
+    trophy: (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc93a"/><stop offset="1" stop-color="#c77b0d"/></linearGradient></defs><ellipse cx="40" cy="72" rx="24" ry="4.5" fill="#ffc93a" opacity=".4"/><path d="M24 12h32v14a16 16 0 0 1-32 0Z" fill="url(#${id})" stroke="#8a5110" stroke-width="1.6"/><path d="M24 16H13v4a11 11 0 0 0 12 11M56 16h11v4a11 11 0 0 1-12 11" fill="none" stroke="url(#${id})" stroke-width="4"/><path d="M35 41h10v10H35zM27 52h26l3 10H24z" fill="url(#${id})" stroke="#8a5110" stroke-width="1.4"/><path d="m40 16 2.5 5.2 5.7.7-4.2 3.9 1.1 5.6-5.1-2.8-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7Z" fill="#fff6d0"/></svg>`,
+    robot: (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48bff"/><stop offset="1" stop-color="#4d22b8"/></linearGradient></defs><ellipse cx="40" cy="72" rx="24" ry="4.5" fill="#7d4dff" opacity=".45"/><path d="M40 8v8" stroke="#ffd24f" stroke-width="3"/><circle cx="40" cy="7" r="4" fill="#ffd24f"/><rect x="14" y="16" width="52" height="40" rx="13" fill="url(#${id})" stroke="#e3ceff" stroke-width="2.2"/><rect x="21" y="25" width="38" height="20" rx="10" fill="#140b33"/><circle cx="31" cy="35" r="5" fill="#ffd24f"/><circle cx="49" cy="35" r="5" fill="#ffd24f"/><path d="M28 56v8h24v-8" fill="url(#${id})" stroke="#e3ceff" stroke-width="2"/></svg>`,
+    people: (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#e39a1c"/></linearGradient></defs><ellipse cx="40" cy="72" rx="24" ry="4.5" fill="#ffc93a" opacity=".4"/><circle cx="29" cy="26" r="11" fill="url(#${id})"/><path d="M8 64c0-13 9-22 21-22s21 9 21 22Z" fill="url(#${id})"/><circle cx="54" cy="24" r="9" fill="url(#${id})" opacity=".85"/><path d="M53 38c11 0 19 8 19 20v6H52c0-10-3-18-9-23 3-2 6-3 10-3Z" fill="url(#${id})" opacity=".85"/></svg>`,
+    count: (n, id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="${id}" cx=".4" cy=".3"><stop offset="0" stop-color="#9d6bff"/><stop offset="1" stop-color="#36138f"/></radialGradient></defs><ellipse cx="40" cy="72" rx="24" ry="4.5" fill="#7d4dff" opacity=".45"/><circle cx="40" cy="38" r="27" fill="url(#${id})" stroke="#ffd24f" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-family="Tajawal,system-ui,sans-serif" font-weight="800" font-size="32" fill="#fff4c4">${n}</text></svg>`,
+  };
+  let iconSerial = 0;
+  function iconFor(label, name, i, count) {
+    const id = 'lbi' + (++iconSerial), t = String(name);
+    if (/سريع|⚡|سرعة/.test(t)) return ICON.bolt(id);
+    if (/مع خوي|جوال واحد|أصحاب|فريق|الفرق|فريقان/.test(t)) return ICON.people(id);
+    if (/ضد منافس|منافس/.test(t)) return ICON.robot(id);
+    if (/الموسم|الكبير|بطولة|ماستر|خبير/.test(t)) return ICON.trophy(id);
+    if (/^\d+$/.test(t.trim())) return ICON.count(t.trim(), id);
+    if (/المستوى|الصعوبة|المنافسين/.test(label) || /سهل|متوسط|صعب|مريح|متوازن|محترف|هادي|منافس/.test(t)) {
+      const tier = count <= 1 ? 1 : Math.round((i / (count - 1)) * 2);
+      return [ICON.stars(1, '#3ee07a', '#0b7a3a', '#58ffa0', id), ICON.stars(2, '#4ea8ff', '#1440b8', '#7cc4ff', id), ICON.stars(3, '#ff5d73', '#9b0f2a', '#ff8fa0', id)][tier];
+    }
+    if (/كلاسيك|الكلاسيكي|عادي|كلاسيكي/.test(t)) return ICON.cards(id);
+    return [ICON.cards(id), ICON.bolt(id), ICON.trophy(id)][i % 3];
+  }
+  const PLAYER_LABELS = /^(اللاعبين|الدبابات|المنافسين)$/;
   function sheet() {
     const [title = (doc.title.split('—')[0] || '').trim(), image] = ART[key] || [];
     const meta = ((doc.querySelector('meta[name="description"]')?.content || '').split(/[.؟!]/)[0] || '').replace(/^[^:]{1,24}:\s*/, '').trim();
     const about = ABOUT[key] || (meta.length > 24 && !/لعبة العباقرة|تحدي العباقرة/.test(meta) ? meta.slice(0, 140) : '');
     const chosen = picks();
-    const box = doc.createElement('div');
-    box.className = 'ip-sheet';
-    // Leave room for settings on shorter screens, including landscape phones.
-    const compact = (game.groups?.length || 0) > 2;
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-labelledby', 'ipSheetTitle');
-    const card = doc.createElement('div'); card.className = 'ip-card';
-    const head = doc.createElement('div'); head.className = 'ip-head';
-    const h = doc.createElement('h2'); h.id = 'ipSheetTitle'; h.textContent = title || 'جاهز؟';
-    const back = doc.createElement('a'); back.href = '/'; back.className = 'ip-close'; back.setAttribute('aria-label', 'رجوع للرئيسية'); back.textContent = '✕';
-    head.append(h, back); card.append(head);
-    if (about) { const p = doc.createElement('p'); p.className = 'ip-about'; p.textContent = about; card.append(p); }
-    if (image) { const pic = doc.createElement('img'); pic.className = 'ip-cover'; pic.src = '/assets/' + image; pic.alt = ''; pic.decoding = 'async';
-      if (compact) pic.style.height = 'clamp(100px, 25svh, 246px)';
-      pic.addEventListener('error', () => pic.remove(), { once: true });
-      card.insertBefore(pic, head); }
-    (game.groups || []).forEach(([label, list], g) => {
-      const row = doc.createElement('div'); row.className = 'ip-group'; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', label);
-      const name = doc.createElement('span'); name.className = 'ip-label'; name.textContent = label; row.append(name);
-      const opts = doc.createElement('div'); opts.className = 'ip-options' + (list.length > 4 ? ' is-many' : '');
-      list.forEach(([text], i) => {
-        const b = doc.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('role', 'radio');
-        const paint = () => { const on = chosen[g] === i; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); };
-        b.addEventListener('click', () => { chosen[g] = i; if (list[i][2]?.live) choose(list[i][1], list[i][2]); opts.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('is-on', j === i); x.setAttribute('aria-checked', String(j === i)); }); });
-        paint(); opts.append(b);
-      });
-      row.append(opts); card.append(row);
+    const groups = game.groups || [];
+    const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const box = el('div', 'ip-sheet lb-v34');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'ipSheetTitle');
+    box.dataset.game = key;
+    const card = el('div', 'ip-card lb-card');
+    const stakeApi = root.BS_STAKE;
+    const who = stakeApi?.me?.() || { name: 'لاعب العباقرة', level: 1, coins: 0, gems: 0 };
+
+    /* 1 — the player's bar */
+    const top = el('div', 'lb-top');
+    const menu = el('a', 'lb-sq lb-menu'); menu.href = root.BS_INSTANT.menuUrl; menu.setAttribute('aria-label', 'كل الخيارات'); menu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    const bell = el('a', 'lb-sq lb-bell'); bell.href = '/social'; bell.setAttribute('aria-label', 'الأصدقاء والتنبيهات'); bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2.5 15a2.5 2.5 0 0 0 5 0" fill="url(#lbGold)" stroke="#8a5110" stroke-width=".8"/></svg>';
+    const coins = el('a', 'lb-chip lb-coins'); coins.href = '/shop?view=wallet'; coins.setAttribute('aria-label', 'عملاتك');
+    coins.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c541" stroke="#b77a12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff3b0" stroke-width="1.2"/><path d="m12 8.2 1.1 2.4 2.6.3-1.9 1.8.5 2.6-2.3-1.3-2.3 1.3.5-2.6-1.9-1.8 2.6-.3Z" fill="#b77a12"/></svg><b data-lb-coins></b><i>+</i>';
+    const gems = el('a', 'lb-chip lb-gems'); gems.href = '/shop'; gems.setAttribute('aria-label', 'جواهرك');
+    gems.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9Z" fill="#4fb8ff" stroke="#bfe6ff" stroke-width="1"/><path d="M3 9h18M7 3l5 18M17 3l-5 18M7 3l-1 6 6 12M17 3l1 6-6 12" fill="none" stroke="#e8f7ff" stroke-width=".7" opacity=".8"/></svg><b data-lb-gems></b><i>+</i>';
+    const prof = el('a', 'lb-me'); prof.href = '/?account=1'; prof.setAttribute('aria-label', 'حسابك');
+    const who2 = el('span', 'lb-who'); const nm = el('b', '', who.name), lv = el('small', '', 'المستوى ' + who.level); who2.append(nm, lv);
+    const faceBox = el('span', 'lb-face'); prof.append(who2, faceBox);
+    top.append(prof, gems, coins, bell, menu);
+    const paintMe = () => {
+      const w = stakeApi?.me?.(); if (!w) return;
+      nm.textContent = w.name; lv.textContent = 'المستوى ' + w.level;
+      top.querySelector('[data-lb-coins]').textContent = w.coins.toLocaleString('en-US');
+      top.querySelector('[data-lb-gems]').textContent = w.gems.toLocaleString('en-US');
+      if (!faceBox.dataset.src || faceBox.dataset.src !== w.face + '|' + w.frame) { faceBox.dataset.src = w.face + '|' + w.frame; stakeApi.avatar(faceBox, w); }
+      paintSeats(); paintStake();
+    };
+    root.addEventListener('bs-career-change', paintMe);
+
+    /* 2 — the emblem on its stage */
+    const hero = el('div', 'lb-hero');
+    const h = el('h2', 'lb-title'); h.id = 'ipSheetTitle'; h.textContent = title || 'جاهز؟';
+    const crown = el('i', 'lb-crown-top'); crown.setAttribute('aria-hidden', 'true');
+    const ek = EMBLEM_OF[key] || key, emblemSrc = EMBLEMS.includes(ek) ? '/assets/brand/lobby-v34/' + ek + '.webp' : image ? '/assets/' + image : '';
+    const stage = el('div', 'lb-stage');
+    if (emblemSrc) { const pic = el('img', 'ip-cover lb-emblem'); pic.src = emblemSrc; pic.alt = ''; pic.decoding = 'async'; pic.addEventListener('error', () => pic.remove(), { once: true }); stage.append(pic); }
+    const close = el('a', 'ip-close'); close.href = '/'; close.setAttribute('aria-label', 'رجوع للرئيسية'); close.textContent = '✕';
+    hero.append(crown, h, stage);
+    card.append(top, hero);
+
+    /* 3 — the two ways in */
+    const tabs = el('nav', 'lb-tabs ip-more-ways'); tabs.setAttribute('aria-label', 'طرق اللعب');
+    const friends = el('a', 'lb-tab is-on'); friends.href = partyUrl; friends.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6" fill="url(#lbGold)"/><path fill="url(#lbGold)" d="M1.8 20.2c0-4 3-6.6 6.7-6.6s6.7 2.6 6.7 6.6c0 .5-.4.8-.9.8H2.7c-.5 0-.9-.3-.9-.8Z"/><circle cx="16.4" cy="7.4" r="3" fill="url(#lbGold)" opacity=".85"/><path fill="url(#lbGold)" opacity=".85" d="M16.3 12.4c3.3 0 5.9 2.3 5.9 5.8 0 .4-.3.7-.7.7h-4.8c0-2.4-.9-4.6-2.6-6 .7-.3 1.4-.5 2.2-.5Z"/></svg><span>العب مع أصدقائك</span>';
+    const modes = el('a', 'lb-tab'); modes.href = hasOnline && !game.quick ? root.BS_INSTANT.onlineUrl : root.BS_INSTANT.menuUrl; modes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 5-.1-3-2.2-.5-.6-1.4 1.2-1.9-2.1-2.1-1.9 1.2-1.4-.6L13 3h-3l-.5 2.2-1.4.6-1.9-1.2-2.1 2.1 1.2 1.9-.6 1.4L2.5 10.5v3l2.2.5.6 1.4-1.2 1.9 2.1 2.1 1.9-1.2 1.4.6.5 2.2h3l.5-2.2 1.4-.6 1.9 1.2 2.1-2.1-1.2-1.9.6-1.4Z" fill="none" stroke="#d9cff2" stroke-width="1.6"/></svg><span>الأوضاع والأونلاين</span>';
+    tabs.append(friends, modes);
+    card.append(tabs);
+
+    /* 4 — the choices: the main one as picture cards, the rest as a row of chips */
+    const panel = el('section', 'lb-panel');
+    const head = el('div', 'lb-panel-head');
+    const steps = HOW[key] || HOW[{ race: 'carrom', chaos: 'uno', focus: 'reaction' }[key]] || [];
+    const how = el('button', 'ip-how-open lb-mini', '📖 شرح اللعبة'); how.type = 'button'; how.setAttribute('aria-haspopup', 'dialog');
+    how.addEventListener('click', () => {
+      const shade = el('div', 'ip-how'); shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-labelledby', 'ipHowTitle');
+      const box2 = el('div', 'ip-how-card');
+      const h3 = el('h3', '', 'شرح ' + (title || 'اللعبة')); h3.id = 'ipHowTitle'; box2.append(h3);
+      if (about) box2.append(el('p', 'ip-how-about', about));
+      if (steps.length) { const ol = el('ol'); for (const text of steps) ol.append(el('li', '', text)); box2.append(ol); }
+      else box2.append(el('p', 'ip-how-about', 'القواعد كاملة داخل اللعبة من «كل الخيارات».'));
+      if (staked) box2.append(el('p', 'ip-how-about lb-how-prize', 'مبلغ اللعب: الأول ياخذ ضعف مبلغه، الثاني يرجع له مبلغه، والثالث 40٪ منه إذا كانوا أربعة أو أكثر.'));
+      const ok = el('button', 'ip-how-ok', 'فهمت، يلا نلعب'); ok.type = 'button'; box2.append(ok);
+      const shut = () => { shade.remove(); how.focus({ preventScroll: true }); };
+      ok.addEventListener('click', shut);
+      shade.addEventListener('click', (e) => { if (e.target === shade) shut(); });
+      shade.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
+      shade.append(box2); box.append(shade); ok.focus({ preventScroll: true });
     });
-    if (key === 'pegs') {
-      const rows = card.querySelectorAll('.ip-group');
-      const syncPegs = () => {
-        const shared = chosen[0] === 1;
-        const formats = rows[1].querySelectorAll('button');
-        if (shared && chosen[1] >= 3) formats[1].click();
-        for (const button of [...formats].slice(3)) {
-          button.disabled = shared;
-          button.hidden = shared;
+    head.append(el('b', '', 'اختر طريقتك'), how);
+    if (groups.some(([, list]) => list.length > 1)) {
+      const dice = el('button', 'ip-random lb-mini', '🎲 عشوائي'); dice.type = 'button'; dice.setAttribute('aria-label', 'اختيار عشوائي للإعدادات');
+      dice.addEventListener('click', () => {
+        for (const row of panel.querySelectorAll('.ip-group')) {
+          if (row.style.display === 'none') continue;
+          const options = [...row.querySelectorAll('.ip-options button')].filter((b) => !b.hidden && !b.disabled);
+          if (options.length > 1) options[Math.floor(Math.random() * options.length)].click();
         }
-        rows[2].style.display = shared ? 'none' : '';
+        dice.classList.remove('is-rolling'); void dice.offsetWidth; dice.classList.add('is-rolling');
+      });
+      head.append(dice);
+    }
+    panel.append(head);
+    // the main choice: the mode first, then the level, then the opponent, then any short list
+    const fit = ([, list]) => list.length >= 2 && list.length <= 3;
+    const pick = (re) => groups.findIndex((g) => re.test(g[0]) && fit(g));
+    let main = pick(/^الطور$/); if (main < 0) main = pick(/^(المستوى|الصعوبة)$/); if (main < 0) main = pick(/^الخصم$/); if (main < 0) main = groups.findIndex(fit);
+    const order = groups.map((g, i) => i).sort((a, b) => (a === main ? -1 : b === main ? 1 : a - b));
+    for (const g of order) {
+      const [label, list] = groups[g], big = g === main;
+      const row = el('div', 'ip-group' + (big ? ' lb-cards' : ' lb-chips')); row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', label);
+      row.append(el('span', 'ip-label', label));
+      const opts = el('div', 'ip-options' + (list.length > 4 ? ' is-many' : ''));
+      list.forEach(([text], i) => {
+        const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio');
+        if (big) { const art = el('span', 'lb-art'); art.innerHTML = iconFor(label, text, i, list.length); b.append(art, el('span', 'lb-name', text)); } else b.textContent = text;
+        b.addEventListener('click', () => { chosen[g] = i; if (list[i][2]?.live) choose(list[i][1], list[i][2]); opts.querySelectorAll('button').forEach((x, j) => { x.classList.toggle('is-on', j === i); x.setAttribute('aria-checked', String(j === i)); }); paintSeats(); paintStake(); });
+        b.classList.toggle('is-on', chosen[g] === i); b.setAttribute('aria-checked', String(chosen[g] === i));
+        opts.append(b);
+      });
+      row.append(opts); panel.append(row);
+    }
+    if (game.stages) { const st = el('a', 'ip-stages lb-stages', '★ مراحل اللعب الفردي'); st.href = loc.pathname + game.stages; panel.append(st); }
+    if (groups.length) card.append(panel); else card.classList.add('lb-no-panel');
+    if (key === 'pegs') {
+      const rows = [...panel.querySelectorAll('.ip-group')], byLabel = (i) => rows.find((r) => r.getAttribute('aria-label') === groups[i][0]);
+      const syncPegs = () => {
+        const shared = chosen[0] === 1, formats = byLabel(1).querySelectorAll('button');
+        if (shared && chosen[1] >= 3) formats[1].click();
+        for (const button of [...formats].slice(3)) { button.disabled = shared; button.hidden = shared; }
+        byLabel(2).style.display = shared ? 'none' : '';
       };
-      rows[0].addEventListener('click', syncPegs);
+      byLabel(0).addEventListener('click', syncPegs);
       syncPegs();
     }
-    const go = doc.createElement('button'); go.type = 'button'; go.className = 'ip-play'; go.textContent = game.quick ? 'العب الحين' : 'العب';
-    go.addEventListener('click', async () => {
-      if (go.disabled) return;
-      const memory = {}; (game.groups || []).forEach(([label, list], g) => { memory[label] = list[chosen[g]][0]; }); save(memory);
-      go.disabled = true; go.classList.add('is-busy'); go.textContent = 'نجهّز اللعبة…'; box.classList.add('is-busy');
+
+    /* 5 — «تجمع اللاعبين»: the stake, the seats and the start */
+    const staked = STAKED.includes(key) && Boolean(stakeApi);
+    const hotseat = () => groups.some(([label, list], g) => label === 'الخصم' && /جوال واحد|خويّك/.test(list[chosen[g]]?.[0] || ''));
+    const seatsNow = () => { for (const [g, [label, list]] of groups.entries()) if (PLAYER_LABELS.test(label)) { const n = parseInt(list[chosen[g]]?.[0], 10); if (n >= 2) return Math.min(8, n); } return 2; };
+    const STAKE_KEY = 'bs-lb-stake';
+    let stake = 0; try { stake = Number(localStorage.getItem(STAKE_KEY)) || 0; } catch { /* private mode */ }
+    const room = el('section', 'lb-room');
+    const roomHead = el('div', 'lb-room-head');
+    const words = el('div', 'lb-room-words'); words.append(el('h3', '', 'تجمع اللاعبين'));
+    const note = el('p', 'lb-room-note'); words.append(note);
+    const ring = el('div', 'lb-ring'); ring.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="#2a1858" stroke-width="4"/><circle class="lb-ring-arc" cx="22" cy="22" r="19" fill="none" stroke="url(#lbGold)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 22 22)"/></svg><b></b>';
+    roomHead.append(ring, words);
+    room.append(roomHead);
+    const stakeRow = el('div', 'lb-stake'); stakeRow.setAttribute('role', 'radiogroup'); stakeRow.setAttribute('aria-label', 'مبلغ اللعب');
+    if (staked) {
+      stakeRow.append(el('span', 'ip-label', 'مبلغ اللعب'));
+      const chips = el('div', 'lb-stake-chips');
+      for (const amount of root.BS_CAREER_CORE?.STAKES || [0, 50, 100, 250, 500, 1000]) {
+        const b = el('button'); b.type = 'button'; b.dataset.stake = amount; b.setAttribute('role', 'radio');
+        b.innerHTML = amount ? '<i class="lb-dot" aria-hidden="true"></i>' + amount : 'مجاني';
+        b.addEventListener('click', () => { stake = amount; try { localStorage.setItem(STAKE_KEY, String(amount)); } catch { /* private mode */ } paintStake(); });
+        chips.append(b);
+      }
+      stakeRow.append(chips); room.append(stakeRow);
+    }
+    const seatRow = el('div', 'lb-seats');
+    room.append(seatRow);
+    const go = el('button', 'ip-play lb-go'); go.type = 'button';
+    card.append(room);
+
+    /* 6 — the bottom: help, the lounge, and the way out */
+    const bottom = el('div', 'lb-bottom');
+    const helpBtn = el('button', 'lb-round'); helpBtn.type = 'button'; helpBtn.setAttribute('aria-label', 'شرح اللعبة'); helpBtn.textContent = '📖'; helpBtn.addEventListener('click', () => how.click());
+    const chat = el('a', 'lb-round'); chat.href = '/social#lounge'; chat.dataset.loungeOpen = ''; chat.setAttribute('aria-label', 'الساحة'); chat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="#efe7ff" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="12" cy="9.5" r="1.2" fill="#efe7ff"/><circle cx="15.5" cy="9.5" r="1.2" fill="#efe7ff"/></svg>';
+    const exit = el('a', 'lb-exit'); exit.href = '/'; exit.innerHTML = '<span>خروج</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9" fill="none" stroke="#ffd24f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="matrix(-1 0 0 1 24 0)"/></svg>';
+    bottom.append(exit, go, helpBtn, chat); // the start sits under the thumb, between «خروج» and the help
+    card.append(bottom);
+    box.append(card, close);
+    // one shared gold gradient for the inline icons
+    const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); defs.setAttribute('class', 'lb-defs'); defs.setAttribute('aria-hidden', 'true');
+    defs.innerHTML = '<defs><linearGradient id="lbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#ffc93a"/><stop offset="1" stop-color="#d48a12"/></linearGradient></defs>';
+    box.append(defs);
+
+    function paintSeats() {
+      const n = seatsNow(), two = hotseat(), w = stakeApi?.me?.() || who;
+      ring.querySelector('b').textContent = String(n);
+      note.textContent = two ? 'جوال واحد: مرّروا الجوال لصاحب الدور.' : game.quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'تبدأ بعد العد ضد منافسين بالمستوى اللي اخترته.';
+      const shown = Math.min(n, 4);
+      seatRow.replaceChildren(); seatRow.style.setProperty('--seats', String(shown));
+      for (let i = 0; i < shown; i++) {
+        const seat = el(i === 0 ? 'div' : 'a', 'lb-seat' + (i === 0 ? ' is-me' : ''));
+        if (i === 0) { const f = el('span', 'lb-seat-face'); stakeApi?.avatar?.(f, w); seat.append(f, el('b', '', w.name)); }
+        else {
+          seat.href = partyUrl; seat.setAttribute('aria-label', 'ادعُ صديق لهذا المقعد');
+          seat.append(el('span', 'lb-seat-add'), el('b', '', two ? 'لاعب ' + (i + 1) : 'مقعد فارغ'));
+          if (i === shown - 1 && n > shown) seat.append(el('em', 'lb-more', '+' + (n - shown)));
+        }
+        seatRow.append(seat);
+      }
+    }
+    function paintStake() {
+      const two = hotseat(), w = stakeApi?.me?.() || who, n = seatsNow();
+      if (staked) {
+        stakeRow.hidden = two;
+        for (const b of stakeRow.querySelectorAll('button')) { const a = Number(b.dataset.stake); b.disabled = a > 0 && a > w.coins; const on = a === stake; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); }
+        if (stake > w.coins) { stake = 0; stakeRow.querySelector('[data-stake="0"]')?.classList.add('is-on'); }
+      }
+      const amount = staked && !two ? stake : 0, prizes = amount ? stakeApi.prizes(amount, n) : [];
+      go.innerHTML = '';
+      go.append(el('span', '', game.quick ? 'العب الحين' : 'العب'));
+      if (amount) { const tag = el('small', 'lb-go-prize'); tag.innerHTML = '<i class="lb-dot" aria-hidden="true"></i>' + amount + ' · الجائزة ' + prizes[0]; go.append(tag); }
+    }
+    paintMe(); paintSeats(); paintStake();
+
+    let counting = false;
+    async function begin() {
+      if (go.disabled || counting) return;
+      const memory = {}; groups.forEach(([label, list], g) => { memory[label] = list[chosen[g]][0]; }); save(memory);
+      const amount = staked && !hotseat() ? stake : 0;
+      counting = true; go.disabled = true; box.classList.add('is-busy');
+      if (amount) {
+        go.textContent = 'نحجز مبلغك…';
+        try { await stakeApi.open({ key, title, stake: amount, seats: seatsNow() }); }
+        catch (error) { counting = false; go.disabled = false; box.classList.remove('is-busy'); paintStake(); root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نحجز المبلغ'); paintMe(); return; }
+      } else stakeApi?.open?.({ stake: 0 });
+      // the countdown: the seats fill one by one, then the page's own game starts
+      const n = seatsNow(), seats = [...seatRow.querySelectorAll('.lb-seat:not(.is-me)')], still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+      const arc = ring.querySelector('.lb-ring-arc'), num = ring.querySelector('b'), total = still ? 1 : 3;
+      ring.classList.add('is-counting');
+      for (let t = total; t > 0; t--) {
+        num.textContent = String(t); arc.style.strokeDasharray = (t / total) * 100 + ' 100';
+        const ready = seats[total - t]; if (ready && !hotseat()) { ready.classList.add('is-ready'); ready.querySelector('b').textContent = 'منافس جاهز'; }
+        go.textContent = 'نجمع اللاعبين… ' + t;
+        await wait(still ? 200 : 650);
+      }
+      for (const s of seats) if (!hotseat()) { s.classList.add('is-ready'); s.querySelector('b').textContent = 'منافس جاهز'; }
+      num.textContent = '✓'; arc.style.strokeDasharray = '0 100'; go.textContent = 'نجهّز اللعبة…';
       await loaded;
       html.classList.remove('ip-asking'); clearTimeout(safety); safety = setTimeout(() => { box.remove(); show(); }, 6500);
       await start(chosen); box.remove();
-    });
-    card.append(go);
-    const more = doc.createElement('div'); more.className = 'ip-more-ways';
-    const link = (href, text) => { const a = doc.createElement('a'); a.href = href; a.textContent = text; return a; };
-    // 33.34.0: a game with a single-player campaign offers it right on the quick card
-    if (game.stages) { const st = link(loc.pathname + game.stages, '★ مراحل اللعب الفردي'); st.className = 'ip-stages'; more.append(st); }
-    more.append(link(partyUrl, '👥 غرفة مع أصحابك'));
-    if (hasOnline && !game.quick) more.append(link(root.BS_INSTANT.onlineUrl, '🌐 أونلاين'));
-    more.append(link(root.BS_INSTANT.menuUrl, '⚙ كل الخيارات'));
-    card.append(more); box.append(card);
+      void n;
+    }
+    go.addEventListener('click', begin);
     doc.body.append(box);
     html.classList.add('ip-asking');
     clearTimeout(safety);
     go.focus({ preventScroll: true });
     // Keep keyboard navigation on the same sheet as touch navigation.
-    box.addEventListener('keydown', event => {
+    box.addEventListener('keydown', (event) => {
       if (event.key === 'Tab') {
         const items = [...box.querySelectorAll('button:enabled, a[href]')];
         const edge = event.shiftKey ? items[0] : items.at(-1);
-        if (doc.activeElement === edge) {
-          event.preventDefault();
-          (event.shiftKey ? items.at(-1) : items[0])?.focus();
-        }
+        if (doc.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0])?.focus(); }
       }
       const row = event.target.closest?.('.ip-options');
-      if (!row || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-      event.preventDefault();
-      const opts = [...row.children].filter(b => !b.disabled && !b.hidden), i = opts.indexOf(event.target);
-      const index = event.key === 'Home' ? 0 : event.key === 'End' ? opts.length-1 :
-        (i + (event.key === 'ArrowLeft' ? 1 : -1) + opts.length) % opts.length;
-      opts[index].click();
-      opts[index].focus();
+      if (row && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        const buttons = [...row.querySelectorAll('button:enabled')], at = buttons.indexOf(doc.activeElement);
+        const next = buttons[(at + (event.key === 'ArrowLeft' ? 1 : -1) + buttons.length) % buttons.length];
+        next?.focus(); next?.click(); event.preventDefault();
+      }
     });
-    box.addEventListener('keydown', e => { if (e.key === 'Escape' && !go.disabled) loc.href = '/'; });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !go.disabled) loc.href = '/'; });
+    // «العب مرة أخرى» from the results: the same choices, straight into the count
+    if (stakeApi?.again?.()) setTimeout(begin, 350);
   }
-  domReady(() => { if (game.groups?.length) { clearTimeout(safety); sheet(); } });
-  ready(() => {
-    if (game.groups?.length) return;
-    clearTimeout(safety);
-    safety = setTimeout(show, 6500);
-    start([]);
-  });
+  domReady(() => { clearTimeout(safety); sheet(); });
 
   // the way to play with friends (outside, in الغرف) and to the full menu, on the page itself
   ready(() => {

@@ -155,7 +155,6 @@ html body.home-v34 #games .v14-empty{color:var(--v34-muted)!important}
 html body.home-v34 :is(.home-today-v17,.home-hub,.home-profile){margin-top:22px!important}
 html body.home-v34 :is(.home-today-v17,.home-profile,.palace-lounge,#todayMissions){border:1px solid #6e4fb0!important;background:linear-gradient(165deg,#24164a,#120c2b)!important;border-radius:18px!important;box-shadow:inset 0 1px #ffffff1f,0 6px 14px #0008!important}
 html body.home-v34 .home-today-v17{padding:14px!important}
-html body.home-v34 .palace-lounge{order:4!important;margin:18px 0 0!important}
 html body.home-v34 .bs-footer{background:none!important;border:0!important;color:#9a8fbf!important}
 
 /* ---------- five-tab bar ---------- */
@@ -242,3 +241,37 @@ html body.home-v34 #games .home-game[href="/serpent"]{--v34-title-icon:url("data
 /* Approved complete card art: preserve the full frame, no crop, no artificial padding. */
 html body.home-v34 #games .home-game:is([href="/tower"],[href="/ten"],[href="/hockey"],[href="/quiz"],[href="/wordbomb"],[href="/cipher"],[href="/reaction"],[href="/memory"],[href="/logic"],[href="/sudoku"],[href="/puzzle"],[href="/paths-online"],[href="/picture"],[href="/jewels"],[href="/serpent"],[href="/tanks"],[href="/party"]){border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
 html body.home-v34 #games .home-game:is([href="/tower"],[href="/ten"],[href="/hockey"],[href="/quiz"],[href="/wordbomb"],[href="/cipher"],[href="/reaction"],[href="/memory"],[href="/logic"],[href="/sudoku"],[href="/puzzle"],[href="/paths-online"],[href="/picture"],[href="/jewels"],[href="/serpent"],[href="/tanks"],[href="/party"])[data-v34-art=baked] .game-cover img{object-fit:fill!important;object-position:center!important;transform:none!important;border-radius:0!important;}
+
+/* 33.42.0 — a taller showcase with six games that turn on their own */
+html body.home-v34 .h23-track>.palace-game{aspect-ratio:2.3/1!important;border-radius:20px!important;border-color:#a777ff!important}
+html body.home-v34 .h23-track>.palace-game>img{width:70%!important;object-fit:cover!important;object-position:center!important;-webkit-mask:linear-gradient(90deg,#000 58%,transparent 97%)!important;mask:linear-gradient(90deg,#000 58%,transparent 97%)!important}
+html body.home-v34 .h23-track>.palace-game::after{display:block!important;content:''!important;position:absolute!important;inset:0!important;z-index:0!important;background:linear-gradient(270deg,#1d0f45 0,#1d0f45d9 34%,#1d0f4500 64%)!important;pointer-events:none!important}
+html body.home-v34 .h23-track>.palace-game .palace-game-copy{z-index:1!important;width:52%!important;gap:7px!important;padding:0 16px 0 4px!important}
+html body.home-v34 .h23-track>.palace-game .palace-game-copy b{font-size:clamp(23px,7.4vw,32px)!important}
+html body.home-v34 .h23-track>.palace-game .palace-game-copy small{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(12px,3.5vw,14.5px)!important;line-height:1.45!important;color:#f3ecff!important}
+html body.home-v34 .h23-track>.palace-game .palace-game-copy i{height:clamp(30px,8.6vw,38px)!important;padding:0 18px!important;font-size:clamp(13px,3.9vw,16px)!important;margin-top:6px!important}
+html body.home-v34 .h23-track>.palace-game .h23-new{display:block!important;position:absolute!important;top:10px!important;left:10px!important;right:auto!important;z-index:2!important;margin:0!important;padding:3px 11px!important;border-radius:20px!important;border:1px solid #ffe8a0!important;background:linear-gradient(#ff6a7d,#e0233f)!important;color:#fff!important;font:800 12px/1.3 Tajawal,system-ui,sans-serif!important;font-style:normal!important;box-shadow:0 3px 8px #0009!important;transform:none!important}
+html body.home-v34 .h23-dots{margin-top:10px!important}
+html body.home-v34 .h23-dots button{transition:width .3s,background .3s}
+html body.home-v34 .h23-dots button[aria-selected=true]{width:24px!important;height:9px!important;border-radius:6px!important}
+@media (min-width:700px){html body.home-v34 .h23-track>.palace-game{aspect-ratio:3.2/1!important}}
+@media (max-width:370px){html body.home-v34 .h23-track>.palace-game{aspect-ratio:2.15/1!important}}
+
+/* 33.42.0 — the lounge sits right under the showcase, in the same purple and gold */
+html body.home-v34 .palace-lounge{order:initial!important;margin:12px 0 2px!important;padding:11px 13px!important;border-color:#8a63d6!important;background:linear-gradient(120deg,#33196e,#1f1048 60%,#2b1260)!important}
+html body.home-v34 .palace-lounge::after{background:radial-gradient(circle at 20% 50%,#ffd25a22,transparent 45%)!important}
+html body.home-v34 .palace-lounge .pl-icon{width:46px!important;height:46px!important;font-size:0!important;border:1px solid #ffd25a66;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd25a' d='M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3v-3A2.5 2.5 0 0 1 3 10.5Z'/%3E%3Cpath fill='%23f0a92c' d='M19 8.2a2.5 2.5 0 0 1 2 2.4v4.9a2.5 2.5 0 0 1-2.5 2.5V21l-3.5-3h-4.5a2.5 2.5 0 0 1-2.3-1.6H15a4 4 0 0 0 4-4Z'/%3E%3Ccircle cx='7' cy='8' r='1.1' fill='%233b1f08'/%3E%3Ccircle cx='10' cy='8' r='1.1' fill='%233b1f08'/%3E%3Ccircle cx='13' cy='8' r='1.1' fill='%233b1f08'/%3E%3C/svg%3E") center/28px no-repeat,linear-gradient(160deg,#4a2596,#2a1460)!important}
+html body.home-v34 .palace-lounge .pl-copy b{font-size:16px!important;color:#ffe08a!important}
+html body.home-v34 .palace-lounge .pl-line{font-size:12.5px!important;color:#e6dcff!important}
+
+/* 33.42.0 — the name on the profile pill was squeezed to a sliver */
+html body.home-v34 .palace-profile>span:not(.palace-face){padding-block:4px!important;gap:2px!important;justify-content:center!important}
+html body.home-v34 .palace-profile>span:not(.palace-face)>*{flex:none!important}
+html body.home-v34 .palace-profile>span:not(.palace-face)>b{line-height:1.25!important;min-height:1.25em;white-space:nowrap;text-overflow:ellipsis}
+html body.home-v34 .palace-profile>span:not(.palace-face)>small{line-height:1.15!important}
+
+/* 33.43.0 — the picture at the top is clean: no crown badge by the name, and a frame shows as a neat
+   gold ring here (its big ornament stays for the profile and the game tables, where it has room) */
+html body.home-v34 .palace-profile::before,html body.home-v34 .palace-profile::after{display:none!important;content:none!important}
+html body.home-v34 .palace-profile :is(.legend-ornament,.legend-aura){display:none!important}
+html body.home-v34 .palace-profile .legend-decorated{box-shadow:0 0 0 2.5px #ffcf5a,0 0 14px #ffcf5a66!important;border-radius:50%}

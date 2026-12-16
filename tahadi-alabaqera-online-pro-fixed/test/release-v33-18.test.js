@@ -130,7 +130,7 @@ test('the tower is wired in: its code family, routes, page, home card and menus'
 
 test('every game opens on a full-screen start page that comes up early and stays until the game is on', async () => {
   const js = await read('public/assets/js/instant-play-v33-12.js'), css = await read('public/assets/css/instant-play-v33-12.css');
-  assert.match(js, /function domReady\(fn\)/); assert.match(js, /domReady\(\(\) => \{ if \(game\.groups\?\.length\) \{ clearTimeout\(safety\); sheet\(\); \} \}\);/);
+  assert.match(js, /function domReady\(fn\)/); assert.match(js, /domReady\(\(\) => \{ clearTimeout\(safety\); sheet\(\); \}\);/); // 33.43.0: every game opens its lobby
   assert.match(js, /await loaded;/); assert.match(js, /نجهّز اللعبة…/); assert.match(js, /await start\(chosen\); box\.remove\(\);/);
   assert.match(js, /const ABOUT = Object\.freeze\(\{/);
   assert.match(css, /\.ip-card\{[^}]*min-height:100%/); assert.match(css, /\.ip-cover\{[^}]*height:min\(44vh,380px\)/); assert.match(css, /\.ip-play\{position:sticky;/);

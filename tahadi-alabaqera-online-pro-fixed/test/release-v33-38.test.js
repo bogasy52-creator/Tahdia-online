@@ -36,7 +36,7 @@ test('لودو: the new stylesheet loads last, and the top bar, the names and th
   assert.match(css, /\.lp-face\.legend-decorated\{--lf:36px;[^}]*margin:calc\(var\(--lf\)\*\.5\) calc\(var\(--lf\)\*\.56\)/);
   assert.match(css, /\.ludo-plates\[data-count="1"\]/);
   assert.match(css, /\.ludo-dock \.ludo-roll\{width:100%;min-width:0;max-width:100%/);
-  assert.ok(read('public/assets/css/app-ludo.css').trimEnd().endsWith(css.trimEnd()), 'the route bundle ends with the 33.38.0 rules');
+  const bundle = read('public/assets/css/app-ludo.css'); assert.ok(bundle.includes(css.trimEnd()), 'the route bundle carries the 33.38.0 rules'); assert.ok(bundle.trimEnd().endsWith(read('public/assets/css/theme-v34.css').trimEnd()), '33.42.0: only the shared theme comes after them');
 });
 
 test('لودو: home sockets are round like the stones, a move with no real choice plays itself, a dead roll passes on its own', () => {

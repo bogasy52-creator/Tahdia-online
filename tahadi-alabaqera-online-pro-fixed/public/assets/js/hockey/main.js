@@ -236,7 +236,7 @@ function handleEvents() {
 function showResult(winner) {
   if (over) return; over = true;
   const ai = ['ai','online'].includes(prefs.mode),draw=winner<0,mine=!draw&&(ai?winner===0:true);
-  if(online)window.BS_CAREER?.refresh?.()?.catch?.(()=>{});else window.BS_CAREER?.record?.({id:roundReceipt,game:'hockey',win:winner===0})?.catch?.(()=>{});
+  if(online)window.BS_CAREER?.refresh?.()?.catch?.(()=>{});else window.BS_CAREER?.record?.({id:roundReceipt,game:'hockey',win:winner===0})?.catch?.(()=>{});window.BS_STAKE?.settle?.({win:winner===0});
   prefs.played++; if (ai && winner === 0) prefs.wins++; save({ played: prefs.played, wins: prefs.wins });
   $('resTitle').textContent = draw?'انتهت بالتعادل':ai ? (winner === 0 ? 'فزت بالمباراة! 🏆' : (online?'فاز خصمك':'فاز '+rival)) : `فاز ${names()[winner]}! 🏆`;
   $('resEyebrow').textContent = draw?'مواجهة متكافئة':ai ? (winner === 0 ? 'مبروك' : 'حاول مرة ثانية') : 'نهاية المباراة';

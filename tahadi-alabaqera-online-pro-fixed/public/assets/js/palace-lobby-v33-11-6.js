@@ -42,7 +42,7 @@
   const copy=document.createElement('div');copy.className='pl-copy';const title=document.createElement('b');title.textContent='الساحة';const line=document.createElement('span');line.className='pl-line';line.textContent='سوالف مع كل اللاعبين، برا الألعاب';copy.append(title,line);
   const side=document.createElement('div');side.className='pl-side';const online=document.createElement('span');online.className='pl-online';const go=document.createElement('span');go.className='pl-go';go.textContent='ادخل';side.append(online,go);
   card.append(icon,copy,side);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}});
-  games.after(card); // 33.41.0: under the games, so the top of home matches the approved design
+  (document.querySelector('.h23-hero')||games).after(card); // 33.42.0: right under the showcase, where it is seen first
   let lines=[],k=0,timer=0;
   const rotate=()=>{if(!lines.length)return;line.style.opacity='0';setTimeout(()=>{line.textContent=lines[k++%lines.length];line.style.opacity='1';},300);};
   const load=()=>{if(!window.BS_SOCIAL?.isLoggedIn?.()||document.hidden)return;window.BS_SOCIAL.loungeRecent?.().then(d=>{online.textContent=d.online?'● '+d.online+' متواجد':'';lines=(d.messages||[]).map(m=>(m.n||m.u)+': '+m.t);k=0;rotate();clearInterval(timer);if(lines.length>1)timer=setInterval(rotate,4500);}).catch(()=>{});};

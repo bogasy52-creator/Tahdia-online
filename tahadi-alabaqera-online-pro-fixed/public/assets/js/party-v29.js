@@ -82,7 +82,7 @@ $('create').onclick=()=>task($('create'),async()=>{const controller=new AbortCon
 /* 33.13.0: two kinds of room. «غرفة سريعة»: one game, ready in one tap (بلوت has its own room);
    «غرفة العشرين»: the series of games for up to twenty. */
 const QUICK_ORDER=['ludo','tower','ten','jackaroo','baloot','monopoly','chaos','pegs','snakes','dice','billiards','carrom','hockey','quiz','wordbomb','cipher','focus','memory','logic','sudoku','puzzle','paths-online','picture','jewels','serpent','tanks'];
-const quickGames=()=>QUICK_ORDER.map(id=>id==='baloot'?{id,name:'بلوت',image:'assets/brand/baloot-cover-v32.webp',own:'/baloot?play=room',maxPlayers:4}:id==='monopoly'?{id,name:'احتكار',image:'assets/brand/monopoly-cover-v33-36.webp',own:'/monopoly?play=room',maxPlayers:4}:partyGame(id)).filter(Boolean); // 33.37.0: احتكار opens its own room too
+const quickGames=()=>QUICK_ORDER.map(id=>id==='baloot'?{id,name:'بلوت',image:'assets/brand/home-v34/baloot.webp',own:'/baloot?play=room',maxPlayers:4}:id==='monopoly'?{id,name:'احتكار',image:'assets/brand/home-v34/monopoly.webp',own:'/monopoly?play=room',maxPlayers:4}:partyGame(id)).filter(Boolean); // 33.37.0: احتكار opens its own room too
 let roomKind='quick',quickPick='',quickCreating=false,quickChoices={};try{quickChoices=JSON.parse(localStorage.getItem('bs-quick-room-choices')||'{}')||{};}catch{}
 const quickGame=id=>quickGames().find(g=>g.id===id);
 const quickChoice=id=>normalizeQuickRoomChoice(id,quickChoices[id],quickGame(id)?.maxPlayers||20);

@@ -65,7 +65,7 @@ test('tanks: a player who reloads in the lobby takes a seat again, and the host 
 test('«احتكار» in «الغرف»: a quick room for friends with its own length and seats, opened on its own page', async () => {
   const hub = read('public/assets/js/party-v29.js');
   assert.match(hub, /const QUICK_ORDER=\['ludo','tower','ten','jackaroo','baloot','monopoly',/);
-  assert.match(hub, /id==='monopoly'\?\{id,name:'احتكار',image:'assets\/brand\/monopoly-cover-v33-36\.webp',own:'\/monopoly\?play=room',maxPlayers:4\}/);
+  assert.match(hub, /id==='monopoly'\?\{id,name:'احتكار',image:'assets\/brand\/home-v34\/monopoly\.webp',own:'\/monopoly\?play=room',maxPlayers:4\}/);
   assert.match(hub, /if\(id==='monopoly'\)\{location\.href='\/monopoly\?play=room&mode='\+encodeURIComponent\(choice\.mode\)\+'&seats='\+encodeURIComponent\(choice\.seats\);return;\}/);
   assert.match(hub, /quick-room-options-v33-14-1\.js\?v=33\.37\.0/);
   const { quickRoomModes, quickRoomSeats, normalizeQuickRoomChoice } = await import('../public/assets/js/engines/quick-room-options-v33-14-1.js');
