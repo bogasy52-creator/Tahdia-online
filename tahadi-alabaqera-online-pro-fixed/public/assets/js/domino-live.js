@@ -29,6 +29,9 @@ if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
  // A direct invitation rejoins its exact room. The online tab opens the real
  // table options; no simulated countdown and no local fallback.
  if(/^\d{6}$/.test(code||'')){menu.busy(true);connect().join(code,names()).catch(e=>{menu.busy(false);menu.say(e.message,true);});}
- else if(play==='room'){const create=host.querySelector('.gm33-create');create?.focus({preventScroll:true});}
+ else if(query.get('auto')==='1'){
+   const variant=query.get('variant'),seats=Number(query.get('seats'));if(['classic','quick','block','block-quick'].includes(variant))menu.setMode(variant);if([2,3,4].includes(seats))host.querySelector('.gm33-seat[data-seats="'+seats+'"]')?.click();
+   host.querySelector(play==='room'?'.gm33-create':'.gm33-quick')?.click();
+ }else if(play==='room'){const create=host.querySelector('.gm33-create');create?.focus({preventScroll:true});}
  window.addEventListener('pagehide',()=>client?.stopTransport());
 }
