@@ -1,6 +1,7 @@
 import {loadParty,storeParty} from './party-storage.js';
 import {retirePartyChallenges,createParty,addPartyPlayer,partySnapshot,partyRoundView,configureParty,applyPartyAction,advanceParty,openPartyLink,failPartyLink,applyLinkResult} from './party-engine.js';
 import {createLinkedRoom} from './party-link.js';
+import {getSocialStub} from '../social/social-api.js';
 import {steerSerpent,serpentSnapshot} from '../../public/assets/js/engines/serpent-engine.js';
 import {compactSerpentFrame,compactSerpentKeyframe} from '../../public/assets/js/serpent-network.js';
 const PROTOCOL='tahdia-party-v29',json=(value,status=200)=>Response.json(value,{status,headers:{'cache-control':'no-store'}});
@@ -15,6 +16,7 @@ export class PartyRoom{
   // a round played in the real game only waits for its result (or opens that game's room)
   if(room.status==='playing'&&(r.link&&r.link.status!=='failed'||r.local)){next=Math.min(next,r.deadline);if(r.link?.status==='creating')next=Math.min(next,now+50);}
   else if(room.status==='playing'){next=Math.min(next,r.deadline);if(['quiz','logic'].includes(r.game))next=Math.min(next,r.revealUntil||r.questionDeadline,now<r.answerOpensAt?r.answerOpensAt:Infinity);if(r.game==='reaction')next=Math.min(next,r.signal==='wait'?r.signalAt:r.signalDeadline);if(r.tables)next=Math.min(next,now+650);if(r.game==='memory'&&r.memoryPreviewUntil&&!r.memoryPreviewEnded)next=Math.min(next,r.memoryPreviewUntil);if(r.game==='memory')for(const p of Object.values(r.participants))if(p.unlockAt)next=Math.min(next,p.unlockAt);if(r.game==='serpent')next=Math.min(next,now+5000);}
+  if(room.status==='finished'&&room.prizes?.on&&!room.prizesPaid?.done)next=Math.min(next,Math.max(now+50,room.prizeRetryAt||0));
   const host=room.order.map(id=>room.players[id]).find(p=>p.role==='host');if(host&&!host.connected&&host.disconnectedAt){const grace=host.disconnectedAt+60000;if(now<grace)next=Math.min(next,grace);else if(room.order.some(id=>room.players[id].connected))next=Math.min(next,now+20);}
   await this.ctx.storage.setAlarm(Math.max(now+20,next));
  }
@@ -41,11 +43,22 @@ export class PartyRoom{
   // two failures: the round is played inside the party instead
   return r.link.attempts>=2?failPartyLink(this.room,Date.now()):true;
  }
+ // 33.50.0: the manager's prizes: when the night ends, the first three (signed-in accounts) get their coins,
+ // once (each payment has its own receipt; a failure is tried again a little later)
+ async payPrizes(now){
+  const r=this.room;if(r?.status!=='finished'||!r.prizes?.on||r.prizesPaid?.done||now<(r.prizeRetryAt||0))return false;
+  const ranking=partySnapshot(r,null,now).players,paid=r.prizesPaid?.rows||[];let failed=false;
+  for(const row of ranking.filter(x=>x.rank<=3&&!x.watching)){const coins=r.prizes.amounts[row.rank-1]||0;if(!coins||paid.some(x=>x.id===row.id))continue;
+   if(!row.username){paid.push({id:row.id,name:row.name,place:row.rank,coins:0,guest:true});continue;}
+   try{const stub=getSocialStub(this.env,row.username);const res=stub&&await stub.fetch('https://social.internal/career/award',{method:'POST',body:JSON.stringify({id:'prize:party:'+r.sessionId+':'+row.rank+':'+row.id.slice(0,8),coins})});if(!res?.ok)throw Error('award_failed');paid.push({id:row.id,name:row.name,place:row.rank,coins});}
+   catch{failed=true;}}
+  r.prizesPaid={rows:paid,done:!failed||(r.prizeTries||0)>=5};if(failed){r.prizeTries=(r.prizeTries||0)+1;r.prizeRetryAt=now+15000;}return true;
+ }
  async step(now,arenaTick=false){if(!this.room)return;if(this.dirty){await this.save();this.broadcast([],true);}const result=advanceParty(this.room,now),promoted=this.promoteHost(now);if(await this.ensureLink()){result.changed=true;result.full=true;}if(arenaTick&&this.room.status==='playing'&&this.room.round?.game==='serpent'&&this.room.round.arena){
   const arena=this.room.round.arena;if(arena.tick%2===0){const state={round:this.room.round.id,status:'playing',game:serpentSnapshot(arena)},full=!this.lastFrame||now-(this.lastKeyframeAt||0)>=2000,packet=full?compactSerpentKeyframe(state,'efficient'):compactSerpentFrame(state,this.lastFrame,'efficient');const payload=JSON.stringify({type:'arena',roundId:this.room.round.id,frame:packet});let legacyPayload;for(const ws of this.members()){if(!ws.deserializeAttachment().arenaKeyframes){legacyPayload??=JSON.stringify({type:'arena',roundId:this.room.round.id,frame:full?{type:'state',state}:compactSerpentFrame(state,this.lastFrame,'tight')});this.send(ws,legacyPayload);}else this.send(ws,payload);}this.lastFrame=state;if(full)this.lastKeyframeAt=now;}
   if(now-this.lastSavedAt>=5000||promoted){await this.save();if(promoted)this.broadcast();await this.schedule();}return;
  }
- if(this.room.status!=='playing'||this.room.round?.game!=='serpent'||!this.room.round.arena)this.stop();if(result.changed||promoted){await this.save();this.broadcast(result.privateIds,result.full);await this.schedule();this.run();}else if(!arenaTick)await this.schedule();}
+ if(this.room.status!=='playing'||this.room.round?.game!=='serpent'||!this.room.round.arena)this.stop();if(await this.payPrizes(now))result.changed=true;if(result.changed||promoted){await this.save();this.broadcast(result.privateIds,result.full);await this.schedule();this.run();}else if(!arenaTick)await this.schedule();}
  async fetch(request){await this.ready;const url=new URL(request.url);
   if(url.pathname==='/init'&&request.method==='POST')return this.enqueue(async()=>{if(this.room&&this.room.expiresAt>Date.now())return json({ok:false,error:'room_exists'},409);try{this.room=createParty({...await request.json(),links:true,continuous:true});await this.save();await this.schedule();return json({ok:true,capacity:this.room.capacity},201);}catch(e){return json({ok:false,error:e.message},400);}});
   if(!this.room||this.room.expiresAt<=Date.now())return json({ok:false,error:'الغرفة انتهت أو غير موجودة'},404);

@@ -9,5 +9,5 @@ test('dice studio retains the actual online game and equipped dice',()=>{
  for(const skin of ['dice-porcelain','dice-crystal','dice-obsidian'])assert.ok(html.includes('data-dice-lobby-skin="'+skin+'"'));
  assert.ok(html.includes('window.BS_DICE.mount(die)')); assert.ok(html.includes('window.BS_DICE.set(die, value)'));
  assert.ok(css.includes('body.game-dice #game .duel-pair .die.pro-die'));
- assert.ok(html.includes('instant-play-v33-12.js?v=33.48.0-lobby4'));
+ assert.ok(html.includes('instant-play-v33-12.js?v=33.50.0-lobby4'));
 });

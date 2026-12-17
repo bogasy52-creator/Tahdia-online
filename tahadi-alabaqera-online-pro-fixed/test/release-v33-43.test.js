@@ -36,7 +36,7 @@ test('a stake leaves the wallet at the start and comes back by the place, once',
 test('the server and the client speak «stake» and «payout»', () => {
   assert.match(read('src/social/social-api.js'), /\|stake\|payout\)\)\?\$/);
   const user = read('src/social/social-user.js');
-  assert.match(user, /'roomspend','stake','payout'\]\.includes\(action\)/);
+  assert.match(user, /'roomspend','stake','payout'(?:,'award')?\]\.includes\(action\)/);
   assert.match(user, /if\(action==='stake'\)career=Career\.openStake\(career,\{id:body\.id,game:body\.game,stake:Number\(body\.stake\),seats:Number\(body\.seats\)\}\);/);
   assert.match(user, /if\(action==='payout'\)career=Career\.closeStake\(career,\{id:body\.id,place:Number\(body\.place\),win:body\.win===true,draw:body\.draw===true\}\);/);
   const client = read('public/assets/js/career-client.js');

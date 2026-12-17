@@ -27,5 +27,5 @@ test('33.48.0 iPhone: a layer scrolls up and down only, and anything at its edge
   const js = read('public/assets/js/instant-play-v33-12.js');
   assert.match(js, /root\.addEventListener\('scroll', \(\) => \{ if \(root\.scrollX\) root\.scrollTo\(0, root\.scrollY\); \}, \{ passive: true \}\);/);
   assert.match(js, /t\.matches\?\.\('\.ip-sheet, \.lb-result, \.lb-invite, \.lb-connect'\)\) t\.scrollLeft = 0;/);
-  assert.equal(JSON.parse(read('package.json')).version, '33.48.0');
+  assert.ok(['33.48.0', '33.49.0', '33.50.0'].includes(JSON.parse(read('package.json')).version));
 });

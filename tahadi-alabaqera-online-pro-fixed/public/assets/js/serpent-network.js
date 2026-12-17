@@ -1,7 +1,7 @@
 /* Compact presentation frames; gameplay continues to use full precision on the server. */
 const q=n=>Math.round(n*10)/10;
 function packedBody(points,tight=false,scale=2){
- if(points.length<128)return null;
+ if(points.length<2)return null;
  const origin=[Math.round(points[0].x*scale),Math.round(points[0].y*scale)],bytes=new Uint8Array((points.length-1)*2);let x=origin[0],y=origin[1];
  for(let i=1;i<points.length;i++){const nx=Math.round(points[i].x*scale),ny=Math.round(points[i].y*scale),dx=nx-x,dy=ny-y;if(Math.abs(dx)>127||Math.abs(dy)>127)return null;bytes[(i-1)*2]=dx&255;bytes[(i-1)*2+1]=dy&255;x=nx;y=ny;}
  if(tight){const small=new Uint8Array(points.length-1);let fits=true;for(let i=0;i<small.length;i++){const dx=bytes[i*2]>127?bytes[i*2]-256:bytes[i*2],dy=bytes[i*2+1]>127?bytes[i*2+1]-256:bytes[i*2+1];if(dx< -8||dx>7||dy< -8||dy>7){fits=false;break;}small[i]=(dx+8)*16+dy+8;}if(fits)return{origin,count:points.length,encoding:scale===1?'n4u1':'n4',data:btoa(Array.from(small,b=>String.fromCharCode(b)).join(''))};}

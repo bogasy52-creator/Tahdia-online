@@ -52,7 +52,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.48.0';
+const RELEASE='33.50.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -288,6 +288,23 @@ function makePlan(categoryIds, rounds = 12, recentQids = [], extra = null) {
   const order = shuffle(plan.slice(0, rounds));
   const modes = roundModes(order.length);
   return order.map((x, i) => ({ ...x, mode: modes[i] }));
+}
+
+// 33.50.0: «لوحة الفئات» — six categories, each with a 100, a 200 and a 300 question; whoever's
+// turn it is picks a category and its points, and that question goes to everyone at the same moment
+const BOARD_VALUES = [100, 200, 300];
+function makeBoard(categoryIds, recentQids = [], extra = null) {
+  const chosen = shuffle([...categoryIds]).map((id) => CATEGORY_MAP.get(id) || extra?.get(id)).filter(Boolean).slice(0, 6);
+  const recent = new Set(Array.isArray(recentQids) ? recentQids : []), tiles = [];
+  for (const cat of chosen) for (const value of BOARD_VALUES) {
+    const taken = (q) => tiles.some((t) => t.qid === questionRef(cat, q));
+    const exact = cat.questions.filter((q) => q.v === value && !taken(q)), any = cat.questions.filter((q) => !taken(q));
+    const pool = exact.filter((q) => !recent.has(questionRef(cat, q))).length ? exact.filter((q) => !recent.has(questionRef(cat, q))) : exact.length ? exact : any;
+    if (!pool.length) continue;
+    const q = pick(pool);
+    tiles.push({ catId: cat.id, qid: questionRef(cat, q), value, mode: 'secret', used: false, by: null, team: null });
+  }
+  return tiles;
 }
 
 function qFromRef(catId, qid, extra = null) {
@@ -539,7 +556,7 @@ export default {
       if(url.pathname==='/api/party/rooms'&&request.method==='POST'){
         const text=await request.text();if(text.length>6000)return json({ok:false,error:'طلب كبير'},413);
         let body;try{body=JSON.parse(text);normalizePlaylist(body.playlist);if(!Number.isInteger(body.capacity)||body.capacity<1||body.capacity>20)throw Error('اختر عددًا من 1 إلى 20');}catch(e){return json({ok:false,error:e.message||'إعدادات غير صالحة'},400);}
-        for(let i=0;i<8;i++){const code=roomCodeFor('party'),hostKey=token(),stub=env.ROOMS.get(env.ROOMS.idFromName('party:'+code)),res=await stub.fetch('https://party.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,capacity:body.capacity,playlist:body.playlist})});if(res.status===201){const data=await res.json();return json({ok:true,code,hostKey,capacity:data.capacity});}if(res.status===400)return res;}
+        for(let i=0;i<8;i++){const code=roomCodeFor('party'),hostKey=token(),stub=env.ROOMS.get(env.ROOMS.idFromName('party:'+code)),res=await stub.fetch('https://party.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,capacity:body.capacity,playlist:body.playlist,compete:['league','knockout','cup'].includes(body.compete)?body.compete:'league'})});if(res.status===201){const data=await res.json();return json({ok:true,code,hostKey,capacity:data.capacity});}if(res.status===400)return res;}
         return json({ok:false,error:'تعذر إنشاء غرفة الآن'},503);
       }
       const m=url.pathname.match(/^\/api\/party\/rooms\/(\d{6})\/(ws|status)$/);if(!m)return json({ok:false,error:'not_found'},404);if(request.method!=='GET')return json({ok:false,error:'method_not_allowed'},405);
@@ -1087,6 +1104,7 @@ export class GameRoom extends DurableObject {
         // came); otherwise everyone plays for themselves, up to twenty
         mode: body.teams === true ? 'teams-6' : [4,6].includes(Number(body.playerLimit)) ? `teams-${Number(body.playerLimit)}` : 'free',
         relayEnabled: body.teams === true || [4,6].includes(Number(body.playerLimit)),
+        quizStyle: body.quizStyle === 'auto' ? 'auto' : 'board',
         playerLimit: body.teams === true ? 6 : Number.isInteger(body.playerLimit)&&body.playerLimit>=2&&body.playerLimit<=20 ? body.playerLimit : 20,
         expiresAt: now + 24 * 60 * 60 * 1000,
         // 32.1.0: opened by a group room, which gets the final ranking back
@@ -1275,6 +1293,16 @@ export class GameRoom extends DurableObject {
           }
           break;
 
+        case "set_style":
+          if (player.role !== "host" || this.room.status !== "lobby") return this.sendError(ws, "للمضيف فقط");
+          if (this.room.partyLink) return this.sendError(ws, "طريقة اللعب محددة من الجمعة");
+          if (!['board', 'auto'].includes(msg.style)) return this.sendError(ws, "طريقة غير معروفة");
+          this.room.quizStyle = msg.style;
+          await this.persistAndBroadcast();
+          break;
+        case "pick":
+          await this.handlePick(player, Number(msg.tile), ws);
+          break;
         case "set_relay":
           if(player.role!=='host'||this.room.status!=='lobby')return this.sendError(ws,'للمضيف فقط');
           if(!['teams-4','teams-6'].includes(this.room.mode)||typeof msg.enabled!=='boolean')return this.sendError(ws,'سلسلة الفريق متاحة لفريقين من 4 أو 6 لاعبين');
@@ -1470,11 +1498,16 @@ export class GameRoom extends DurableObject {
       players,
       me: me ? { id: me.id, role: me.role, powers: me.powers } : null,
       roundIndex: this.room.roundIndex,
-      roundCount: this.room.roundCount,
+      roundCount: this.room.board ? this.room.board.length : this.room.roundCount,
       winnerId: this.room.winnerId,
       lastReveal: this.room.lastReveal,
       party: this.room.partyLink ? { expected: this.room.partyExpected || 2, first: !this.room.matchId } : undefined,
       lobbyDeadline: this.room.lobbyDeadline || null,
+      style: this.room.quizStyle === 'auto' ? 'auto' : 'board',
+      board: this.room.board ? {
+        categories: [...new Set(this.room.board.map((t) => t.catId))].map((id) => { const cat = CATEGORY_MAP.get(id) || this.extraCategories()?.get(id); return { id, name: cat?.name || id, icon: cat?.icon || '' }; }),
+        tiles: this.room.board.map((t) => ({ catId: t.catId, value: t.value, used: t.used, team: t.team || null, by: t.by || null })),
+      } : null,
       current: null,
     };
 
@@ -1495,6 +1528,7 @@ export class GameRoom extends DurableObject {
       };
 
       if (c.mode === "secret" && c.phase === "secret") base.options = c.options;
+      if (c.mode === 'pick') { base.pickerId = c.pickerId; base.team = c.team || null; }
       if(c.mode==='relay'){
         base.relay=relayView(c.relays?.[me?.team],playerId);
         base.teamProgress=Object.entries(c.relays||{}).map(([team,r])=>({team,stage:r.stage,count:r.members.length,complete:r.complete,failed:r.failed}));
@@ -1548,8 +1582,10 @@ export class GameRoom extends DurableObject {
     this.room.winnerId = null;
     this.room.lastReveal = null;
     this.room.roundIndex = -1;
-    this.room.roundPlan = makePlan(this.room.selectedCategories, this.room.roundCount, this.room.recentQids || [], this.extraCategories());
-    if(this.room.relayEnabled&&['teams-4','teams-6'].includes(this.room.mode))this.room.roundPlan=this.room.roundPlan.map((round,index)=>({...round,mode:(index+1)%4===0?'relay':round.mode}));
+    this.room.turnIndex = 0;
+    this.room.board = this.room.quizStyle === 'board' ? makeBoard(this.room.selectedCategories, this.room.recentQids || [], this.extraCategories()) : null;
+    this.room.roundPlan = this.room.board ? this.room.board.map((t) => ({ catId: t.catId, qid: t.qid, mode: 'secret' })) : makePlan(this.room.selectedCategories, this.room.roundCount, this.room.recentQids || [], this.extraCategories());
+    if(!this.room.board&&this.room.relayEnabled&&['teams-4','teams-6'].includes(this.room.mode))this.room.roundPlan=this.room.roundPlan.map((round,index)=>({...round,mode:(index+1)%4===0?'relay':round.mode}));
     this.room.recentQids = [...new Set([
       ...this.room.roundPlan.map((x) => x.qid),
       ...(this.room.recentQids || []),
@@ -1564,6 +1600,7 @@ export class GameRoom extends DurableObject {
   }
 
   async startNextRound() {
+    if (this.room.board) return this.startPick();
     this.room.roundIndex += 1;
     this.room.lastReveal = null;
 
@@ -1578,6 +1615,61 @@ export class GameRoom extends DurableObject {
       await this.startNextRound();
       return;
     }
+    return this.beginQuestion(plan, found);
+  }
+
+  // 33.50.0: whose turn it is to pick: two teams take turns, and inside a team its members take
+  // turns too (everyone picks in their turn); everyone for themselves: one after another
+  pickerFor(turn) {
+    const r = this.room, teams = String(r.mode || '').startsWith('teams-');
+    if (teams) {
+      const team = turn % 2 ? 'B' : 'A', members = r.order.filter((id) => r.players[id]?.team === team);
+      return { id: members.length ? members[Math.floor(turn / 2) % members.length] : null, team };
+    }
+    return { id: r.order.length ? r.order[turn % r.order.length] : null, team: null };
+  }
+
+  async startPick() {
+    const r = this.room;
+    r.lastReveal = null;
+    if (!r.board.some((t) => !t.used)) { await this.finishMatch(); return; }
+    this.syncConnectedFlags();
+    const { id, team } = this.pickerFor(r.turnIndex || 0), picker = r.players[id];
+    // a computer player or someone who is away: the pick is made for them, after a short moment
+    const away = !picker || picker.bot || !picker.connected;
+    const now = Date.now();
+    r.current = { mode: 'pick', phase: 'pick', pickerId: id, team, startedAt: now, deadline: now + (away ? 2500 : 15000), answers: {} };
+    await this.persistAndBroadcast();
+    await this.ctx.storage.setAlarm(r.current.deadline);
+  }
+
+  async handlePick(player, index, ws) {
+    const r = this.room, c = r.current;
+    if (r.status !== 'playing' || c?.mode !== 'pick' || !r.board) return;
+    const picker = r.players[c.pickerId];
+    const mine = player.id === c.pickerId || (c.team && player.team === c.team && (!picker || !picker.connected));
+    if (!mine) return this.sendError(ws, c.team ? 'الدور على زميلك يختار' : 'انتظر دورك في الاختيار');
+    await this.pickTile(index, player.id);
+  }
+
+  async pickTile(index, by) {
+    const r = this.room, c = r.current, tile = r.board?.[index];
+    if (!tile || tile.used || c?.mode !== 'pick') return;
+    tile.used = true; tile.by = by || c.pickerId; tile.team = c.team || null;
+    r.turnIndex = (r.turnIndex || 0) + 1;
+    r.roundIndex += 1;
+    const found = qFromRef(tile.catId, tile.qid, this.extraCategories());
+    if (!found) { await this.startPick(); return; }
+    await this.beginQuestion(tile, found);
+  }
+
+  async autoPick() {
+    const r = this.room, open = (r.board || []).map((t, i) => t.used ? -1 : i).filter((i) => i >= 0);
+    if (!open.length) { await this.finishMatch(); return; }
+    await this.pickTile(open[Math.floor(Math.random() * open.length)], r.current?.pickerId);
+  }
+
+  async beginQuestion(plan, found) {
     const { cat, q } = found;
     if(plan.mode==='relay'){
       const now=Date.now(),seed=this.room.roundIndex+this.room.matchId.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
@@ -1595,7 +1687,7 @@ export class GameRoom extends DurableObject {
       mode: "secret",
       phase: "secret",
       category: { id: cat.id, name: cat.name, icon: cat.icon },
-      value: q.v,
+      value: plan.value || q.v,
       question: q.q,
       media: q.media ? {
         type: q.media, src: q.src, zoom: q.zoom || null, hintZoom: q.hintZoom || null,
@@ -1668,7 +1760,7 @@ export class GameRoom extends DurableObject {
 
   async usePower(player, power) {
     const c = this.room.current;
-    if (this.room.status !== "playing" || !c) return;
+    if (this.room.status !== "playing" || !c || c.mode === "pick") return;
     if (Date.now() < (c.answerOpensAt || c.startedAt || 0)) return;
     if (Date.now() >= c.deadline) return;
     if (!["double", "time", "block"].includes(power)) return;
@@ -1759,6 +1851,8 @@ export class GameRoom extends DurableObject {
     this.room.status = "lobby";
     this.room.roundIndex = -1;
     this.room.roundPlan = [];
+    this.room.board = null;
+    this.room.turnIndex = 0;
     this.room.current = null;
     this.room.lastReveal = null;
     this.room.winnerId = null;
@@ -1853,6 +1947,7 @@ export class GameRoom extends DurableObject {
     }
 
     if(c.mode==='relay'){await this.finalizeRelay();return;}
+    if(c.mode==='pick'){await this.autoPick();return;}
 
     // A buzzer round saved before 32.0.1 ends without points when its time is up.
     const results = Object.fromEntries(this.room.order.map((id) => [id, { correct: false, gain: 0, choice: null }]));

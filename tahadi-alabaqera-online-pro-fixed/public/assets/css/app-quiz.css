@@ -934,6 +934,30 @@ body[data-arcade] .bs-topbar{flex-wrap:wrap}body[data-arcade] .bs-actions{min-in
 
 .quiz-v19 #modal .qcard{display:flex;flex-direction:column;overflow-y:auto}.quiz-v19 #modal .qcard>*{flex-shrink:0}.quiz-v19 #modal .qcard .mediaArea{max-height:none;min-height:0;overflow:visible;flex:0 0 auto}.quiz-v19 #modal .qcard:has(.quiz-relay) .question,.quiz-v19 #modal .qcard:has(.quiz-relay) #modalAssists{display:none!important}.quiz-v19 #modal .qcard:has(.quiz-relay) .relay-note{margin-bottom:0}.quiz-v19 .relay-choices .choice{border-radius:14px}
 
+/* 33.50.0 — «لوحة الفئات»: six categories × 100 · 200 · 300, picked in turn */
+.quiz-board-v50{padding:14px 12px 12px;margin-top:10px}
+.quiz-board-v50[hidden]{display:none!important}
+.quiz-board-v50 .qb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.quiz-board-v50 .qb-head b{font-size:17px;color:#f4dfa6;line-height:1.4;min-width:0}
+.quiz-board-v50 .qb-timer{flex:none;min-width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:2px solid #f0c36c;color:#fff;font-weight:900;font-size:17px}
+.quiz-board-v50 .qb-grid{display:grid;gap:8px}
+.quiz-board-v50 .qb-row{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+.quiz-board-v50 .qb-cat{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 9px;border-radius:13px;background:#ffffff0d;border:1px solid #ffffff1f;font-weight:800;font-size:13px;line-height:1.3}
+.quiz-board-v50 .qb-cat svg{width:20px;height:20px;flex:none}
+.quiz-board-v50 .qb-cat span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quiz-board-v50 .qb-tile{min-height:46px;border-radius:13px;border:1px solid #f0c36c80;background:linear-gradient(180deg,#3a1f86,#241057);color:#f7e2a8;font:inherit;font-weight:900;font-size:17px;cursor:pointer}
+.quiz-board-v50 .qb-tile:not(:disabled):active{transform:scale(.97)}
+.quiz-board-v50 .qb-tile:disabled{cursor:default}
+.quiz-board-v50 .qb-tile:not(.used):disabled{opacity:.72}
+.quiz-board-v50 .qb-tile.used{background:#ffffff08;border-color:#ffffff1a;color:#ffffff55;font-size:15px}
+.quiz-board-v50 .qb-tile.used.team-A{border-color:#60a5fa66;color:#93c5fd}
+.quiz-board-v50 .qb-tile.used.team-B{border-color:#fb718566;color:#fda4af}
+.quiz-board-v50 .qb-note{display:block;margin-top:10px;color:#c3c6dc;font-size:12px;text-align:center}
+.styleOpt{min-height:40px;padding:6px 12px;border:1px solid var(--line,#2a3550);border-radius:11px;background:#0e1322;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.styleOpt.active{border-color:#f0b94a;background:rgba(240,185,74,.14);color:#ffd884}
+.styleOpt:disabled{cursor:default}
+.party-embedded #stylePicker{display:none!important}
+
 /* assets/css/game-interaction-v34.css */
 html,body{overflow-x:clip}
 html{touch-action:pan-x pan-y}

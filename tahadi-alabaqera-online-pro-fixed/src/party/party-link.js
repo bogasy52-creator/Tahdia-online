@@ -98,7 +98,7 @@ function initFor(game, settings, count, code, hostKey, party, seats = count) {
     const playerLimit = Math.min(20, Math.max(2, [4, 6].includes(room) ? room + 1 : room));
     // 33.10.6: the host may pick the categories (several); none picked means six at random
     const categories = Array.isArray(settings?.categories) ? settings.categories.slice(0, 40) : undefined;
-    return { ns: 'ROOMS', name: code, url: 'https://room.internal/init', body: { code, hostKey, name: 'party', playerLimit, expected: count, party, ...(categories?.length ? { categories } : {}),...(mode==='teams'?{teams:true}:{}) } };
+    return { ns: 'ROOMS', name: code, url: 'https://room.internal/init', body: { code, hostKey, name: 'party', playerLimit, expected: count, party, ...(categories?.length ? { categories } : {}),...(mode==='teams'?{teams:true}:{}), quizStyle: settings?.quizStyle === 'auto' ? 'auto' : 'board' } };
   }
   // 33.9.1: these start by themselves too, once the players the room sent are in
   if (game === 'sudoku') return { ns: 'ROOMS', name: 'sudoku:' + code, url: 'https://sudoku.internal/init', body: { code, hostKey, difficulty, capacity: room, expected: count, party } };

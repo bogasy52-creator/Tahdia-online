@@ -138,7 +138,7 @@ export class SerpentRoom {
   const text=typeof raw==='string'?raw:new TextDecoder().decode(raw);if(text.length>1024)return this.error(ws,'الرسالة أكبر من المسموح');let msg;try{msg=JSON.parse(text)}catch{return this.error(ws,'رسالة غير صالحة')}
   if(!msg||typeof msg!=='object'||Array.isArray(msg))return this.error(ws,'رسالة غير صالحة');
   if(msg.type==='ping'){try{ws.send(JSON.stringify({type:'pong',sentAt:Number.isFinite(msg.sentAt)?msg.sentAt:null,serverNow:Date.now()}))}catch{}return;}
-  if(msg.type==='resync'){const now=Date.now();if(!p.resyncAt||now-p.resyncAt>=500){p.resyncAt=now;this.broadcast(true);}return;}
+  if(msg.type==='resync'){const now=Date.now();if(!p.resyncAt||now-p.resyncAt>=500){p.resyncAt=now;/* 33.49.0: only the phone that lost its place gets the full picture: the one the next update builds on, so the other nineteen are not sent it too */if(this.room.status==='playing'&&this.lastFrame?.game){try{ws.send(JSON.stringify({type:'state',state:this.lastFrame}));}catch{}}else this.broadcast(true);}return;}
   if(msg.type==='configure'){
    if(p.role!=='host')return this.error(ws,'تعديل المنافسين الإضافيين للمضيف فقط');if(this.room.status!=='lobby')return;
    if(this.room.publicMatch)return this.error(ws,'إعدادات المواجهة السريعة يحددها السيرفر');

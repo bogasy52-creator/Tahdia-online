@@ -269,3 +269,8 @@ body.party-app{--pv-surface:#141e33;--pv-raised:#1a2741;--pv-mint:#8fe3c3;--pv-g
 .party-jack-dock .party-move-options {justify-content:flex-start;flex-wrap:nowrap;overflow:auto;max-height:35px;margin-top:3px}
 .party-jack-dock .party-move-options:empty {display:none}
 .party-jack-dock .party-move-options button {min-height:31px;flex:none;padding:2px 7px;font-size:11px}
+
+/* 33.49.0 — the game waits for everyone in the group room, then all start together */
+.party-game-connect.party-game-wait{gap:6px;text-align:center;padding:0 24px}
+.party-game-wait b{color:#f4dfa6;font-size:26px;line-height:1.3}
+.party-game-wait small{color:#b6ded8;font-size:15px;font-weight:600;line-height:1.6}

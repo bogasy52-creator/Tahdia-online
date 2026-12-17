@@ -52,7 +52,7 @@
 #finalScores .rankRow.mine{box-shadow:inset 0 0 0 1px rgba(147,240,178,.45)}
 </style>
 
-<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.48.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.48.0-8ee0e3360a"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.48.0"></head>
+<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.50.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.50.0-d14d3c64cd"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.50.0"></head>
 <body class="release-v26 quiz-v19">
 <div class="app" id="app">
 <div class="top"><div class="brand"><div class="logo">♛</div><div><h1>التحدي الأونلاين</h1><div class="mut">منافسة فردية وفرق • النتيجة من الخادم</div></div></div><div class="topBtns"><span id="net" class="net"><i class="dot"></i><span id="netText">غير متصل</span></span><button class="ib" data-audio-toggle aria-label="كتم الصوت">🔊</button><button class="ib" data-settings-open aria-label="إعدادات الصوت">⚙️</button><button class="ib" onclick="location.href='./'">⌂</button></div></div>
@@ -94,6 +94,7 @@
 <div id="lobby" class="card" style="margin-top:10px">
 <div class="roomHead"><div><b>اختيار الفئات</b><div id="lobbyHelp" class="mut">المضيف يختار 6 فئات.</div></div><b id="catCount" style="color:#f0c36c">0 / 6</b></div>
 <div id="cats" class="lobbyGrid"></div>
+<div id="stylePicker" class="roundPicker quiz-mode-picker-v33"><b>طريقة الأسئلة</b><div><button class="styleOpt" data-style="board">لوحة الفئات</button><button class="styleOpt" data-style="auto">أسئلة متتالية</button></div><small id="styleNote"></small></div>
 <div id="modePicker" class="roundPicker quiz-mode-picker-v33"><b>طريقة اللعب</b><div><button class="modeOpt" data-mode="free">كل واحد لنفسه</button><button class="modeOpt" data-mode="teams">فريقين</button></div><small id="modeNote"></small></div><label id="relayOnlineSetting" class="quiz-relay-setting"><input id="relayOnline" type="checkbox"><span><b>سلسلة الفريق</b><small>كل جولة رابعة مهمة مشتركة؛ لكل عضو جزء، والنجاح يكمل السلسلة.</small></span></label>
 <div id="hostActions" class="lobbyActions hidden"><button id="saveCats" class="btn sec">اعتماد الفئات</button><button id="randomCats" class="btn cyan">🎲 اختيار 6 فئات عشوائيًا</button><div class="roundPicker" id="roundPicker"><b>عدد الجولات</b><div><button class="roundOpt" data-round="12">12</button><button class="roundOpt" data-round="18">18</button><button class="roundOpt" data-round="24">24</button></div></div></div>
 <p id="lobbyWait" class="mut quiz-lobby-wait-v33" hidden>بانتظار المضيف يبدأ المنافسة.</p>
@@ -102,6 +103,7 @@
 
 <div id="match" class="hidden">
 <div class="matchTop"><div id="score0" class="scoreCard"></div><div id="roundBadge" class="roundBadge">1 / 12</div><div id="score1" class="scoreCard"></div></div>
+<div id="quizBoard" class="card quiz-board-v50" hidden></div>
 <div class="card questionCard">
 <div id="qmeta" class="qmeta"></div>
 <div id="media" class="media"></div>
@@ -120,15 +122,15 @@
 <div class="footer">© 2026 لعبة العباقرة — تحدي العباقرة Online. اللعب السريع متزامن مباشرة، والغرف الخاصة تعمل بمحرك السيرفر.</div>
 <div id="toast" class="toast hidden"></div>
 </div>
-<script src="assets/js/party-link-v32.js?v=33.48.0-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.48.0"></script>
-<script src="assets/js/quiz-audio-v29.js?v=33.48.0"></script><script src="assets/js/quiz-visuals-v28.js?v=33.48.0"></script>
-<script src="/assets/js/reaction-performers.js?v=33.48.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.48.0-club1"></script><script type="module" src="assets/js/quiz-team-v28.js?v=33.48.0"></script>
-<script src="assets/js/compact/platform.js?v=33.48.0"></script>
+<script src="assets/js/party-link-v32.js?v=33.50.0-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.50.0"></script>
+<script src="assets/js/quiz-audio-v29.js?v=33.50.0"></script><script src="assets/js/quiz-visuals-v28.js?v=33.50.0"></script>
+<script src="/assets/js/reaction-performers.js?v=33.50.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.50.0-club1"></script><script type="module" src="assets/js/quiz-team-v28.js?v=33.50.0"></script>
+<script src="assets/js/compact/platform.js?v=33.50.0"></script>
 
 
-<script src="assets/js/matchmaking.js?v=33.48.0"></script>
-<script src="assets/js/compact/social-client.js?v=33.48.0"></script>
-<script src="assets/js/game-menu-v33.js?v=33.48.0-lobby4"></script><script>
+<script src="assets/js/matchmaking.js?v=33.50.0"></script>
+<script src="assets/js/compact/social-client.js?v=33.50.0"></script>
+<script src="assets/js/game-menu-v33.js?v=33.50.0-lobby4"></script><script>
 (() => {
 const root=document.getElementById('app'), $=s=>root.querySelector(s);
 function icon(k){const p={
@@ -317,6 +319,7 @@ function renderLobby(){
  $('#lobbyWait').hidden=host&&!partyWait;
  $('#lobbyWait').textContent=partyWait?'تبدأ الجولة لحالها أول ما يوصل أصحاب الجمعة ('+people.length+' من '+state.party.expected+')، أو بعد 15 ثانية بمن حضر.':'بانتظار المضيف يبدأ المنافسة.';
  document.querySelectorAll('.modeOpt').forEach(b=>{const on=(b.dataset.mode==='teams')===Boolean(teams);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.disabled=!host;b.onclick=()=>{if(!on)send('set_mode',{mode:b.dataset.mode})}});
+ const board=state.style!=='auto';document.querySelectorAll('.styleOpt').forEach(b=>{const on=(b.dataset.style==='board')===board;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.disabled=!host;b.onclick=()=>{if(!on)send('set_style',{style:b.dataset.style})}});$('#styleNote').textContent=board?'6 فئات × 100 و200 و300 · '+(teams?'الفريقين يتبادلون الاختيار، وكل عضو بدوره':'كل لاعب يختار بدوره')+' · السؤال يطلع للكل بنفس اللحظة':'الأسئلة تطلع وحدة ورا الثانية بدون اختيار';$('#roundPicker').hidden=board;
  $('#modeNote').textContent=teams?'فريقان من الحاضرين: 2 ضد 2 أو 3 ضد 3':'كل واحد لنفسه · لو كنت وحدك ينضم لك منافسان';
  // categories picked on the quiz page: the host's room takes them once
  if(host&&state.status==='lobby'){let picked=null;try{picked=JSON.parse(sessionStorage.getItem('bs-quiz-categories-v33')||'null')}catch{}if(Array.isArray(picked)&&picked.length===6){try{sessionStorage.removeItem('bs-quiz-categories-v33')}catch{}hostSel=new Set(picked);send('set_categories',{categories:picked});}}
@@ -336,11 +339,25 @@ function renderMatch(){
  $('#lobby').classList.add('hidden');$('#match').classList.remove('hidden');$('#finished').classList.add('hidden');renderScores();
  clearInterval(tickId);
  if(state.lastReveal){stopQuestionAudio();renderReveal(state.lastReveal);tickId=setInterval(updateRevealCountdown,250);updateRevealCountdown();return}
- const c=state.current;if(!c){stopQuestionAudio();$('#question').textContent='تجهيز الجولة التالية…';$('#action').innerHTML='';$('#powers').innerHTML='';$('#media').innerHTML='';return}
+ renderBoard();const c=state.current;if(c?.mode==='pick'){stopQuestionAudio();document.querySelector('.questionCard').hidden=true;tickId=setInterval(updatePickTimer,200);updatePickTimer();return}document.querySelector('.questionCard').hidden=false;if(!c){stopQuestionAudio();$('#question').textContent='تجهيز الجولة التالية…';$('#action').innerHTML='';$('#powers').innerHTML='';$('#media').innerHTML='';return}
  const audioPhase=state.matchId+':'+state.roundIndex;if(audioPhase!==lastAudioPhase){lastAudioPhase=audioPhase;lastAudioSecond=null;BS_AUDIO?.play?.(c.mode==='relay'?'relay':'round')}
  $('#qmeta').innerHTML='<span class="pill">'+c.category.name+'</span><span class="pill gold">'+c.value+' نقطة</span><span class="pill">'+(c.mode==='relay'?'سلسلة الفريق':'إجابة سرية')+'</span>';
  const memorizing=Boolean(c.answerOpensAt&&serverNow()<c.answerOpensAt);$('#question').textContent=memorizing?'👀 احفظ ما يظهر أمامك…':c.question;renderMedia(c.media,false);renderCurrentAction(c);renderPowers(c);if(memorizing){const wait=Math.max(20,c.answerOpensAt-serverNow()+35);const round=state.roundIndex,match=state.matchId;memoryTimer=setTimeout(()=>{if(state?.current&&state.roundIndex===round&&state.matchId===match&&serverNow()>=state.current.answerOpensAt)renderMatch()},wait)}tickId=setInterval(updateTimer,120);updateTimer();
 }
+// 33.50.0: «لوحة الفئات»: whose turn it is picks a category and its points; the rest watch it fill
+function renderBoard(){
+ const box=$('#quizBoard'),b=state.board,c=state.current,picking=c?.mode==='pick';box.hidden=!b||!picking;if(!b||!picking)return;
+ const me=myPlayer(),picker=state.players.find(p=>p.id===c.pickerId),teams=state.mode?.startsWith('teams-');
+ const mine=Boolean(me&&(c.pickerId===me.id||(c.team&&me.team===c.team&&picker&&!picker.connected)));
+ const who=picker?(picker.id===myId?'دورك':'دور '+safeName(picker.name)):'—';
+ const head='<div class="qb-head"><b>'+(mine?'اختر الفئة والنقاط':who+(c.team?' · الفريق '+c.team:'')+' يختار')+'</b><span id="pickTimer" class="qb-timer">15</span></div>';
+ const rows=b.categories.map(cat=>{const tiles=b.tiles.map((t,i)=>({...t,i})).filter(t=>t.catId===cat.id);return '<div class="qb-row"><div class="qb-cat">'+icon(cat.icon)+'<span>'+safeName(cat.name)+'</span></div>'+tiles.map(t=>'<button type="button" class="qb-tile'+(t.used?' used':'')+(t.team?' team-'+t.team:'')+'" data-tile="'+t.i+'" '+(t.used||!mine?'disabled':'')+'>'+(t.used?'✓':t.value)+'</button>').join('')+'</div>'}).join('');
+ const key=JSON.stringify([c.pickerId,c.startedAt,mine,b.tiles.map(t=>t.used)]);if(box.dataset.key===key)return;box.dataset.key=key;
+ box.innerHTML=head+'<div class="qb-grid">'+rows+'</div>'+(teams?'<small class="qb-note">الفريقين يتبادلون الاختيار، وداخل كل فريق كل عضو بدوره</small>':'<small class="qb-note">كل لاعب يختار بدوره · السؤال يطلع للكل بنفس اللحظة</small>');
+ if(mine){const r=box.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.55)box.scrollIntoView({block:'start',behavior:'smooth'})}
+ box.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{box.querySelectorAll('[data-tile]').forEach(x=>x.disabled=true);send('pick',{tile:Number(t.dataset.tile)})});
+}
+function updatePickTimer(){const c=state?.current,el=$('#pickTimer');if(!c||c.mode!=='pick'||!el)return;el.textContent=Math.max(0,Math.ceil((c.deadline-serverNow())/1000))}
 function updateTimer(){
  const c=state?.current;if(!c)return;const now=serverNow(),memorizing=Boolean(c.answerOpensAt&&now<c.answerOpensAt),ms=memorizing?Math.max(0,c.answerOpensAt-now):Math.max(0,c.deadline-now),sec=(ms/1000).toFixed(ms<10000?1:0),whole=Math.ceil(ms/1000);$('#timer').textContent=memorizing?('👀 '+sec):sec;const span=memorizing?Math.max(1,(c.answerOpensAt-(c.startedAt||now))):(c.mode==='relay'?60000:30000);$('#bar').style.width=Math.min(100,Math.max(0,ms/span*100))+'%';if(c.media?.type==='zoom'&&activeZoomImg&&!state.lastReveal){const key=state.roundIndex;if(!zoomLevels.has(key))zoomLevels.set(key,Number(c.media.zoom)||5);if(ms<span*.58&&zoomLevels.get(key)!==Number(c.media.hintZoom)){const z=Math.max(1,Number(c.media.hintZoom)||3);zoomLevels.set(key,z);activeZoomImg.style.transform='scale('+z+')'}}if(!memorizing&&whole!==lastAudioSecond){lastAudioSecond=whole;if(whole>0)BS_AUDIO?.timerTick?.(whole);else BS_AUDIO?.timerEnd?.()}
 }
@@ -432,6 +449,6 @@ const quickMatchParam=qs.get('quickMatch')||qs.get('match');
 if(roomCode){$('#entry').classList.add('hidden');$('#room').classList.remove('hidden');connect()}else if(quickMatchParam){$('#entry').classList.add('hidden');setNet('','مزامنة المواجهة')}else{$('#entry').classList.remove('hidden');setNet('','اللعب السريع جاهز')}
 })();
 </script>
-<script type="module" src="assets/js/quick-match-game.js?v=33.48.0"></script>
-<script src="assets/js/compact/profile-core.js?v=33.48.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.48.0"></script><script defer src="assets/js/client-health.js?v=33.48.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.48.0"></script><script src="/assets/js/character-player.js?v=33.48.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.48.0-full1"></script><script src="/assets/js/reactions-v31.js?v=33.48.0-studio1"></script><script src="/assets/js/stake-v34.js?v=33.48.0" defer></script>
-<script src="/assets/js/tahdia-premium-v25.js?v=33.48.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.48.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.48.0"></script></body></html>
+<script type="module" src="assets/js/quick-match-game.js?v=33.50.0"></script>
+<script src="assets/js/compact/profile-core.js?v=33.50.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.50.0"></script><script defer src="assets/js/client-health.js?v=33.50.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.50.0"></script><script src="/assets/js/character-player.js?v=33.50.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.50.0-full1"></script><script src="/assets/js/reactions-v31.js?v=33.50.0-studio1"></script><script src="/assets/js/stake-v34.js?v=33.50.0" defer></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.50.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.50.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.50.0"></script></body></html>

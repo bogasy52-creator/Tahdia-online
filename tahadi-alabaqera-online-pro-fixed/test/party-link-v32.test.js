@@ -331,7 +331,11 @@ for (const [Room, kind, game] of [[SudokuRoom, 'sudoku', 'sudoku'], [PathsRoom, 
       await f.init();
       assert.deepEqual(f.room.room.partyLink, LINK);
       const host = f.add('a', 'سعد', 'host', 'saad_1'); f.add('b', 'نورة'); f.add('c', 'ريم');
+      // 33.49.0: the first one in cannot start (or change) a group room's round: it starts by itself once everyone is in
       await host.send({ type: 'start' });
+      assert.equal(f.room.room.status, 'lobby');
+      await f.room.partyArrival();
+      assert.equal(f.room.room.status, 'countdown');
       f.time(f.room.room.startsAt); await f.room.alarm();
       assert.equal(f.room.room.status, 'playing');
       f.room.room.players.b.correct = 7; f.room.room.players.a.correct = 3;

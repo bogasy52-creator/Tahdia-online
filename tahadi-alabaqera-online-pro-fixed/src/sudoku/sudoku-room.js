@@ -29,7 +29,7 @@ export class SudokuRoom{
   snapshot(id){
     const r=this.room,p=r.players[id],live=['playing','finished'].includes(r.status);
     const players=r.order.map(id=>r.players[id]).sort((a,b)=>(b.finishedAt>0)-(a.finishedAt>0)||(a.finishedAt&&b.finishedAt?a.finishedAt-b.finishedAt:0)||(a.eliminatedAt>0)-(b.eliminatedAt>0)||(b.correct||0)-(a.correct||0)||a.joinedAt-b.joinedAt);
-    return {code:r.code,status:r.status,difficulty:r.difficulty,capacity:r.capacity,round:r.round,startsAt:r.startsAt||0,deadline:r.deadline||0,serverNow:Date.now(),lobbyMs:r.partyLink?PARTY_LOBBY_MS:LOBBY_MS,winnerId:r.winnerId||null,finishedAt:r.finishedAt||0,
+    return {code:r.code,status:r.status,difficulty:r.difficulty,capacity:r.capacity,round:r.round,startsAt:r.startsAt||0,deadline:r.deadline||0,serverNow:Date.now(),lobbyMs:r.partyLink?PARTY_LOBBY_MS:LOBBY_MS,party:r.partyLink?{expected:r.partyExpected||r.capacity,here:r.order.filter(id=>r.players[id]?.connected).length,until:r.lobbyDeadline||0}:null,winnerId:r.winnerId||null,finishedAt:r.finishedAt||0,
       initial:live?r.initial:[],total:live?r.initial.filter(v=>!v).length:0,
       maxMistakes:MAX_MISTAKES,
       players:players.map((x,i)=>({id:x.id,name:x.name,role:x.role,connected:x.connected,correct:x.correct||0,mistakes:x.mistakes||0,eliminatedAt:x.eliminatedAt||0,finishedAt:x.finishedAt||0,rank:i+1})),
@@ -142,6 +142,7 @@ export class SudokuRoom{
       if(m.type==='leave'){
         if(['playing','countdown'].includes(r.status))return this.error(ws,'ارجع للمدخل لإغلاق اتصالك؛ مقعدك محفوظ حتى نهاية الجولة');
         delete r.players[p.id];r.order=r.order.filter(id=>id!==p.id);this.cleanup();try{ws.close(4002,'left');}catch{}
+      }else if(r.partyLink&&['settings','start','cancel'].includes(m.type)){return this.error(ws,'تبدأ الجولة لحالها أول ما يوصل الكل');
       }else if(m.type==='settings'&&p.role==='host'&&r.status==='lobby'){
         if(!sudokuSettings(m)||m.capacity<r.order.length)return this.error(ws,'اختر صعوبة من 1 إلى 5 وعددًا يستوعب الموجودين حتى 20');
         r.difficulty=m.difficulty;r.capacity=m.capacity;

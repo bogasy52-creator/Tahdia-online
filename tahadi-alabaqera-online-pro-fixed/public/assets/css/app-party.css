@@ -707,6 +707,11 @@ body.party-app{--pv-surface:#141e33;--pv-raised:#1a2741;--pv-mint:#8fe3c3;--pv-g
 .party-jack-dock .party-move-options:empty {display:none}
 .party-jack-dock .party-move-options button {min-height:31px;flex:none;padding:2px 7px;font-size:11px}
 
+/* 33.49.0 — the game waits for everyone in the group room, then all start together */
+.party-game-connect.party-game-wait{gap:6px;text-align:center;padding:0 24px}
+.party-game-wait b{color:#f4dfa6;font-size:26px;line-height:1.3}
+.party-game-wait small{color:#b6ded8;font-size:15px;font-weight:600;line-height:1.6}
+
 /* assets/css/party-v33-9-1.css */
 /* 33.9.1 — every round in the friends room is the game's own page. While it plays, the page
    gives it the whole screen under a slim bar (the game, the round, its clock), and the
@@ -1168,6 +1173,56 @@ body.party-app .party-room-actions #invite,body.party-app .party-room-actions #s
 
 /* 33.14.1: choose first; create once after the visible mode and seat count. */
 .rm-picked{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px;padding:16px;border-radius:22px}.rm-picked>img{width:56px;height:56px;object-fit:cover;border-radius:13px}.rm-picked>span{min-width:0}.rm-quick-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-column:1/-1}.rm-quick-fields label{display:grid;align-content:start;gap:6px;min-width:0;color:#f4dfbb;font-size:13px}.rm-quick-fields select{width:100%;min-width:0;min-height:48px;padding:8px 10px;border:1px solid #ad85bc;border-radius:12px;background:#2b163b;color:#fff;font:700 14px Tajawal,system-ui}.rm-quick-fields small{font-size:10px;color:#c5abcf}.rm-picked>.rm-quick-note{grid-column:1/-1;margin:0;font-size:12px;line-height:1.8;color:#d8c3e5}.rm-picked>button{grid-column:1/-1;width:100%;min-height:48px}.rm-quick-fields select:disabled{opacity:.7}.rm-picked>button:disabled{opacity:.6;cursor:wait}
+
+/* 33.50.0 — the rooms page: every card shows its picture inside the card, the same as the home page */
+html body.party-app .rm-game img{transform:none!important;object-position:right center}
+html body.party-app .party-game-library .party-card-art img{transform:none!important}
+/* «غرفة العشرين» on one page: a short head, then setup, then the games as the same compact cards */
+.rm-twenty .party-hero.v50{padding:6px 2px 4px;text-align:right}
+.rm-twenty .party-hero.v50 h1{margin:0 0 4px;font-size:24px}
+.rm-twenty .party-hero.v50 p{margin:0;color:#cfc6ef;font-size:14px;line-height:1.7}
+.rm-twenty .party-game-library{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.rm-twenty .party-game-card{display:grid!important;grid-template-columns:1fr!important;gap:4px!important;padding:6px 6px 8px!important;border-radius:16px!important;min-height:0!important;text-align:center!important;position:relative}
+.rm-twenty .party-game-card .party-card-art{width:100%!important;aspect-ratio:16/10;border-radius:11px;overflow:hidden;position:relative}
+.rm-twenty .party-game-card .party-card-art img{width:100%;height:100%;object-fit:cover;object-position:right center}
+.rm-twenty .party-game-card .party-card-body{display:grid;gap:2px;min-width:0}
+.rm-twenty .party-game-card .party-card-body b{font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-twenty .party-game-card .party-card-body small,.rm-twenty .party-game-card .party-card-meta>span:not(.party-cap){display:none!important}
+.rm-twenty .party-game-card .party-card-meta{justify-content:center;font-size:11px}
+.rm-twenty .party-game-card .party-card-toggle{position:absolute;top:10px;left:10px;width:24px;height:24px;font-size:14px}
+.rm-twenty .party-game-card .party-card-order{position:absolute;bottom:6px;right:6px}
+.rm-twenty .party-library .party-section-title p{display:none}
+/* the playlist rows: the mode stays on one line */
+.party-preview-item .party-mode-summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+
+/* 33.50.0 — league · knockout · cup, and the manager's prizes */
+.party-compete-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 12px}
+.party-compete-opt{display:grid;gap:3px;align-content:start;padding:9px 8px;border-radius:14px;border:1px solid #5b33b8;background:#1b0846;color:#fff;font:inherit;text-align:center;cursor:pointer;min-width:0}
+.party-compete-opt b{font-size:15px}
+.party-compete-opt small{font-size:11px;line-height:1.5;color:#cfc6ef}
+.party-compete-opt.on{border-color:#f0c36c;background:linear-gradient(180deg,#3b2178,#24104f);box-shadow:0 0 0 1px #f0c36c55 inset}
+.party-compete-opt.on b{color:#f7d27e}
+.party-compete-box{margin:0 0 12px;padding:12px;border-radius:18px;border:1px solid #ffffff1f;background:#ffffff08}
+.party-compete-box:empty{display:none}
+.party-compete-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.party-compete-chip{padding:4px 12px;border-radius:999px;background:#f0c36c;color:#241400;font-weight:900;font-size:13px}
+.party-compete-head small{color:#cfc6ef;font-size:12.5px;line-height:1.6;min-width:0;flex:1}
+.party-compete-pick.in-room{margin:10px 0 0}
+.party-prize-line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;font-size:13px;color:#f7e2a8}
+.party-prize-line b{padding:3px 9px;border-radius:9px;background:#f0c36c1f;border:1px solid #f0c36c55}
+.party-prize-paid{margin-top:8px;font-size:12.5px;color:#a7f3d0;line-height:1.7}
+.party-prize-admin{margin-top:10px;border-top:1px dashed #ffffff26;padding-top:8px}
+.party-prize-admin summary{cursor:pointer;font-weight:800;color:#f7d27e;font-size:13.5px}
+.party-prize-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 8px}
+.party-prize-fields label{display:grid;gap:4px;font-size:12px;color:#cfc6ef}
+.party-prize-fields input{width:100%;min-width:0;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #5b33b8;background:#12052e;color:#fff;font:inherit;font-weight:800;text-align:center}
+.party-prize-toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin:2px 0 8px}
+.party-primary.small{min-height:40px;padding:8px 14px;font-size:14px;width:100%}
+.party-out-tag{display:block;font-size:11px;color:#fda4af;font-weight:700}
+.party-cut-note{color:#fda4af;font-size:13.5px}
+.party-prize-admin .party-prize-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;justify-content:flex-start}
+.party-prize-admin .party-prize-toggle input{width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:0;accent-color:#f0c36c}
+.party-prize-note{display:block;margin-top:8px;color:#cfc6ef;font-size:12px;line-height:1.7;background:none}
 
 /* assets/css/nav-v34.css */
 /* 33.41.0 — the five-tab bar of the main pages (الألعاب، الأصدقاء، الرئيسية، المتجر، حسابي), the same as the home page.

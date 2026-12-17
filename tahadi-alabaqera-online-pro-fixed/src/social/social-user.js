@@ -161,8 +161,8 @@ export function createSocialUserClass(DurableObject) {
     }
     if (url.pathname.startsWith('/career/')) {
       const action=url.pathname.split('/')[2];
-      if (!['get','practice','purchase','equip','rename','verified','daily','claim','bundle','cart','journey','prize','gems','spend','roomspend','stake','payout'].includes(action)) return json({ok:false,error:'not_found'},404);
-      if(action!=='verified'&&action!=='roomspend' && !(await this.sessionValid(body.secret)))return json({ok:false,error:'unauthorized'},401);
+      if (!['get','practice','purchase','equip','rename','verified','daily','claim','bundle','cart','journey','prize','gems','spend','roomspend','stake','payout','award'].includes(action)) return json({ok:false,error:'not_found'},404);
+      if(action!=='verified'&&action!=='roomspend'&&action!=='award' && !(await this.sessionValid(body.secret)))return json({ok:false,error:'unauthorized'},401);
       if(!this.profile)return json({ok:false,error:'account_not_found'},404);
       return this.ctx.blockConcurrencyWhile(async()=>{
         let career=accountCareer(await this.ctx.storage.get('career')||{name:this.profile.displayName},this.profile);
@@ -186,6 +186,8 @@ export function createSocialUserClass(DurableObject) {
           if(action==='daily')career=Career.claimDaily(career);
           // 33.2.0: a cup prize; only the Worker sends this, after the leaderboard confirmed the place
           if(action==='prize')career=Career.grant(career,{id:body.id,coins:body.coins});
+          // 33.50.0: a prize the manager set for a group night; only the Worker's group room reaches «award» (the public API never routes to it)
+          if(action==='award'){if(!/^prize:party:/.test(String(body.id||'')))throw new Error('invalid_prize');career=Career.grant(career,{id:body.id,coins:body.coins});}
           if(action==='purchase')career=Career.purchase(career,body.id,{expectedPrice:body.expectedPrice});
           if(action==='equip')career=Career.equip(career,body.id);
           // 33.22.0: gems — a pack bought with coins, a re-roll in a practice game, or one a Ludo room
