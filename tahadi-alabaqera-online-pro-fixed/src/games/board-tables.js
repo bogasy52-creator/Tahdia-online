@@ -1,3 +1,4 @@
+import {createDomino,dominoVariant,playDomino,autoDomino} from './domino-server.js';
 import {isColorState,createColorTable,playColorTable,colorTimeout,chooseColorMove} from '../../public/assets/js/engines/color-tables-v33-14.js';
 // Tahdia 33.0.0 — the board tables (الثعابين والسلالم، الزهرة، جاكارو، تحدي النرد، والبلياردو من 33.9.0)
 // inside the BoardRoom Durable Object.
@@ -30,9 +31,9 @@ import { Career } from '../career/core.js';
 
 // 33.9.0: billiards (8-ball pool) is a table of two: a quick table gives you a person or a computer player
 // 33.9.5: «ماستر الجواهر» is a duel too: one board, two players
-export const TABLE_GAMES = Object.freeze(['snakes', 'zahra', 'jackaroo', 'dice', 'billiards', 'jewels', 'carrom', 'pegs', 'monopoly']);
-export const MAX_SEATS = Object.freeze({ snakes: 10, zahra: 6, jackaroo: 6, dice: 10, billiards: 2, jewels: 2, carrom: 2, pegs: 6, monopoly: 4 });
-export const QUICK_SEATS = Object.freeze({ snakes: 4, zahra: 6, jackaroo: 6, dice: 3, billiards: 2, jewels: 2, carrom: 2, pegs: 2, monopoly: 4 });
+export const TABLE_GAMES = Object.freeze(['snakes', 'zahra', 'jackaroo', 'dice', 'billiards', 'jewels', 'carrom', 'pegs', 'monopoly', 'domino']);
+export const MAX_SEATS = Object.freeze({ snakes: 10, zahra: 6, jackaroo: 6, dice: 10, billiards: 2, jewels: 2, carrom: 2, pegs: 6, monopoly: 4, domino: 4 });
+export const QUICK_SEATS = Object.freeze({ snakes: 4, zahra: 6, jackaroo: 6, dice: 3, billiards: 2, jewels: 2, carrom: 2, pegs: 2, monopoly: 4, domino: 2 });
 export const TABLE_LOBBY_MS = 10_000;
 // a group room's table starts when all its players are in, or this long after the first one came
 // 33.9.1: the group room's players come straight in, so a missing one is waited for 15 seconds
@@ -78,7 +79,7 @@ export function pickBotLevel(rng = Math.random) {
 }
 
 // 33.4.0: snakes & ladders lets you pick the table size: 2, 3 or 4 players
-export const TABLE_SIZES = Object.freeze({ snakes: [2, 3, 4], dice:[2,3,4,5,6,7,8,9,10], zahra:[4,6],jackaroo:[4,6], pegs: [2, 3, 4, 5, 6], ludo: [2, 3, 4, 6], monopoly: [2, 3, 4] });
+export const TABLE_SIZES = Object.freeze({ snakes: [2, 3, 4], dice:[2,3,4,5,6,7,8,9,10], zahra:[4,6],jackaroo:[4,6], pegs: [2, 3, 4, 5, 6], ludo: [2, 3, 4, 6], monopoly: [2, 3, 4], domino: [2,3,4] });
 /** A table size the player picked, when this game offers one; otherwise null. */
 export function chosenSeats(game, value, variant = null) {
   const n = Number(value);
@@ -123,6 +124,7 @@ function makeBot(seat, rng, taken) {
 /** 33.10.4: the ways a table can be played. Snakes keep theirs; جاكارو and الزهرة have «سريع»
     (the first marble or stone home wins); every other game plays its one way. */
 export function tableVariant(game, variant) {
+  if(game==='domino')return dominoVariant(variant);
   if(game==='pegs')return PEG_VARIANTS.includes(variant)?variant:'classic';
   if (game === 'snakes') { try { return normalizeSnakesVariant(variant || 'classic'); } catch { return 'classic'; } }
   if (game === 'monopoly') return variant === 'classic' ? 'classic' : 'quick';
@@ -137,6 +139,7 @@ export function seatLimit(game, variant, limit) {
 }
 
 function createState(game, names, variant, rng, now=Date.now()) {
+  if(game==='domino')return createDomino(names,variant,rng);
   if (game === 'snakes') return createSnakesServerGame(names, { variant: variant || 'classic' });
   if (game === 'zahra') return createLudoGame(names, { quick: variant === 'quick' || variant === 'ludo-quick', ...(isLudoVariant(variant) ? { layout: 'classic' } : {}) });
   // 33.7.0: four seats play on the board of the picture: 19 places a seat, the home lane filled
@@ -413,6 +416,7 @@ export function monoStepMs(state) {
 export function botTurn(room, steps, rng, roll = rollWith(rng)) {
   const seat = seatOf(room), bot = room.players[room.order[seat]], level = bot?.level || 'medium';
   const s = room.state;
+  if(room.game==='domino'){room.state=autoDomino(s,rng);recordStep(room,steps);return true;}
   if (room.game === 'snakes') {
     if(s.variant==='choice'){
       if(!s.pendingChoice){playSnakes(room,seat,roll);recordStep(room,steps);}
@@ -502,6 +506,7 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
   if (room.game === 'monopoly') { const steps = monoPlayer(room, seat, msg, rng); runBots(room, steps, rng, roll); return steps; }
   if (seat !== seatOf(room)) throw new Error('wrong_turn');
   const steps = beginSteps(room);
+  if(room.game==='domino'){room.state=playDomino(room.state,seat,msg,rng);recordStep(room,steps);runBots(room,steps,rng,roll);return steps;}
   if(isColorState(room.state)){room.state=playColorTable(room.state,seat,msg,{rng,now});recordStep(room,steps);runBots(room,steps,rng,roll);return steps;}
   if (room.game === 'snakes') {
     if(room.state.variant==='choice'){
@@ -587,6 +592,7 @@ export function timeoutMove(room, rng, roll = rollWith(rng), now=Date.now()) {
     return steps.list.length?steps:null;
   }
   const seat = seatOf(room), steps = beginSteps(room), s = room.state;
+  if(room.game==='domino'){room.state=autoDomino(s,rng);recordStep(room,steps);runBots(room,steps,rng,roll);return steps;}
   if (room.game === 'snakes') {
     if(s.variant==='choice'){if(!s.pendingChoice){playSnakes(room,seat,roll);recordStep(room,steps);}room.state=chooseChoiceTurn(room.state,bestChoice(room.state));}
     else playSnakes(room,seat,roll,null);recordStep(room,steps);

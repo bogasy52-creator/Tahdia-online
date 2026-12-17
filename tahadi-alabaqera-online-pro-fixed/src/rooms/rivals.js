@@ -15,5 +15,5 @@ export function duelResult(room,index) {
 }
 export function canRevenge(room){
  const pair=rivals(room);
- return !!(pair&&!room.publicMatch&&pair.every(p=>p.connected)&&(room.game!=='billiards'||room.skillReported!==false));
+ return !!(pair&&!room.publicMatch&&pair.every(p=>p.connected));
 }

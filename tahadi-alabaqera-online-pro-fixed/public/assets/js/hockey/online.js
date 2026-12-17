@@ -9,12 +9,12 @@ export class HockeyOnline{
  loadToken(code){try{const saved=JSON.parse(this.storage()?.getItem('hockey:'+code)||'null');return saved?.account===session()?saved.token||'':'';}catch{return '';}}
  remember(token){this.token=token||this.token;try{this.storage()?.setItem('hockey:'+this.code,JSON.stringify({token:this.token,account:session()}));}catch{}}
  async enter(kind,{name,target,code}={}){
-  this.close();this.closed=false;const epoch=++this.epoch;this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';this.retry=0;this.state=null;this.seq=0;this.lastInput=0;
+  this.close();this.closed=false;const epoch=++this.epoch;this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';this.retry=0;this.state=null;this.seq=0;this.lastInput=0;this.seatTicket='';
   if(kind!=='join'){
-   const response=await fetch('/api/hockey/'+(kind==='quick'?'quick':'rooms'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target}),signal:AbortSignal.timeout(10000),cache:'no-store'});
+   const response=await fetch('/api/hockey/'+(kind==='quick'?'quick?seat=1':'rooms'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target}),signal:AbortSignal.timeout(10000),cache:'no-store'});
    const data=await response.json().catch(()=>null);if(this.closed||epoch!==this.epoch)throw abort();
    if(!response.ok||!data?.ok||!/^95\d{4}$/.test(data.code||'')){const msg=response.status===401?'انتهت جلسة حسابك. سجّل الدخول مجددًا.':[404,405].includes(response.status)?'خدمة الهوكي غير متاحة في هذه النسخة. حدّث الصفحة ثم جرّب.':data?.error||'تعذر فتح المواجهة الآن. أعد المحاولة.';throw Error(msg);}
-   code=data.code;this.hostKey=data.hostKey||'';
+   code=data.code;this.hostKey=data.hostKey||'';this.seatTicket=/^[0-9a-f]{32}$/.test(data.ticket||'')?data.ticket:'';
   }else this.hostKey='';
   if(!/^95\d{4}$/.test(code||''))throw Error('اكتب رمز غرفة الهوكي المكوّن من 6 أرقام');
   this.code=code;this.token=this.loadToken(code);return this.connect(epoch);
@@ -23,7 +23,7 @@ export class HockeyOnline{
  connect(epoch=this.epoch){
   if(this.closed||epoch!==this.epoch)return Promise.reject(abort());this.drop();clearTimeout(this.retryTimer);this.statusOf(this.retry?'نعيد الاتصال بمواجهتك…':'جارٍ دخول المواجهة…');
   return new Promise((resolve,reject)=>{
-   let settled=false,welcomed=false;const account=session(),protocols=['bs-hockey-v1',...(this.hostKey?['hk.'+this.hostKey]:[]),...(this.token?['rt.'+this.token]:[]),...(account?['st.'+account]:[])];
+   let settled=false,welcomed=false;const account=session(),protocols=['bs-hockey-v1',...(this.hostKey?['hk.'+this.hostKey]:[]),...(this.token?['rt.'+this.token]:[]),...(account?['st.'+account]:[]),...(this.seatTicket?['rs.'+this.seatTicket]:[])];
    const finish=(error)=>{if(settled)return;settled=true;clearTimeout(this.openTimer);this.cancelOpening=null;error?reject(error):resolve(this.code);};
    this.cancelOpening=()=>finish(abort());let ws;
    try{ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/hockey/rooms/'+this.code+'/ws?name='+encodeURIComponent(this.name),protocols);}catch{finish(Error('تعذر بدء الاتصال. تحقق من الإنترنت.'));return;}
@@ -36,7 +36,7 @@ export class HockeyOnline{
     const next=message.state;
     if(message.type==='welcome'){
      if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length){finish(Error('وصلت حالة غرفة غير صالحة. أعد الدخول.'));this.statusOf('تعذر تجهيز المواجهة');this.drop();return;}
-     welcomed=true;this.retry=0;this.remember(message.token);finish();this.send({type:'ready'});clearInterval(this.heartbeat);
+     welcomed=true;this.retry=0;this.seatTicket='';this.remember(message.token);finish();this.send({type:'ready'});clearInterval(this.heartbeat);
      this.heartbeat=setInterval(()=>{if(this.closed||this.ws!==ws||document.hidden)return;if(Date.now()-this.lastMessage>35000){try{ws.close(1012,'heartbeat');}catch{}return;}this.send({type:'ping'});},12000);
     }
     if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length)return;

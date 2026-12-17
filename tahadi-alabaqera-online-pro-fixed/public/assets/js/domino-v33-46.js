@@ -20,6 +20,38 @@
   const reduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
   const sound = (name) => { try { root.BS_AUDIO?.play?.(name); } catch { /* no sound */ } };
 
+  const gameBox = $('dmGame'), finishPicker = $('dmFinishPicker');
+  let finishStyle = 'ivory';
+  try { if (localStorage.getItem('bs-domino-tile') === 'onyx') finishStyle = 'onyx'; } catch {}
+  function skin() {
+    const onyx = finishStyle === 'onyx';
+    gameBox.dataset.finish = finishStyle;
+    finishPicker.textContent = onyx ? 'عقيق' : 'عاجي';
+    finishPicker.setAttribute('aria-pressed', String(onyx));
+  }
+  finishPicker.addEventListener('click', () => {
+    finishStyle = finishStyle === 'ivory' ? 'onyx' : 'ivory'; skin();
+    try { localStorage.setItem('bs-domino-tile', finishStyle); } catch {}
+  });
+  skin();
+  function stoneSound() {
+    try {
+      const audio = root.BS_AUDIO, settings = audio?.getSettings?.();
+      if (settings?.muted || settings?.effects === false) return;
+      const ctx = audio?.context?.(), volume = Number(settings?.volume ?? .7);
+      if (!ctx || !Number.isFinite(volume)) return sound('tap');
+      if (ctx.state !== 'running') audio.unlock?.();
+      for (const [freq, delay, length, strength] of [[410,0,.06,.17],[955,.004,.033,.058],[238,.009,.082,.075]]) {
+        const t = ctx.currentTime + delay, hit = ctx.createOscillator(), envelope = ctx.createGain();
+        hit.type = 'triangle'; hit.frequency.setValueAtTime(freq,t);
+        hit.frequency.exponentialRampToValueAtTime(freq*.61,t+length);
+        envelope.gain.setValueAtTime(.0001,t); envelope.gain.linearRampToValueAtTime(Math.max(.0001,strength*Math.max(0,Math.min(1,volume))),t+.002);
+        envelope.gain.exponentialRampToValueAtTime(.0001,t+length);
+        hit.connect(envelope).connect(ctx.destination); hit.start(t);hit.stop(t+length+.01);
+      }
+    } catch { sound('tap'); }
+  }
+
   /* ---------------------------------------------------------------- the choices on the page */
   function bind(attr, key, cast) {
     const buttons = [...doc.querySelectorAll('[' + attr + ']')];
@@ -44,7 +76,7 @@
   function shuffle(list) { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; }
   // every way a tile can go on the table right now: {tile, side:'L'|'R'}
   function movesFor(p) {
-    if (!game.ends) return p.hand.map((tile) => ({ tile, side: 'R' }));
+    if (!game.ends) return p.hand.filter((tile) => !game.openingTile || (tile[0] === game.openingTile[0] && tile[1] === game.openingTile[1])).map((tile) => ({ tile, side: 'R' }));
     const [l, r] = game.ends, out = [];
     for (const tile of p.hand) {
       const onL = tile[0] === l || tile[1] === l, onR = tile[0] === r || tile[1] === r;
@@ -54,64 +86,74 @@
     return out;
   }
   function place(tile, side) {
-    if (!game.ends) { game.center = { a: tile[0], b: tile[1], d: isDouble(tile) }; game.ends = [tile[0], tile[1]]; return; }
+    if (!game.ends) { game.openingTile = null; game.center = { a: tile[0], b: tile[1], d: isDouble(tile) }; game.ends = [tile[0], tile[1]]; return; }
     const v = side === 'L' ? game.ends[0] : game.ends[1], far = tile[0] === v ? tile[1] : tile[0];
     (side === 'L' ? game.left : game.right).push({ near: v, far, d: isDouble(tile) });
     if (side === 'L') game.ends[0] = far; else game.ends[1] = far;
   }
 
   /* ---------------------------------------------------------------- the players */
-  let game = null, busy = false, picked = null;
+  let game = null, busy = false, picked = null, online = null, sequence = 0;
   function me() { let name = ''; try { name = root.BS_SOCIAL?.profile?.()?.displayName || root.BS_STAKE?.me?.()?.name || ''; } catch { /* signed out */ } return name && name !== 'لاعب العباقرة' ? name : 'أنت'; }
   function newMatch() {
+    if (game && !game.over) return;
+    busy = false; picked = null; $('dmBoard').removeAttribute('data-stamp');
     const names = shuffle([...BOT_NAMES]);
     const players = [{ id: 'me', name: me(), me: true, hand: [], score: 0 }];
     for (let i = 1; i < opts.players; i++) players.push({ id: 'b' + i, name: names[i - 1], bot: true, hand: [], score: 0 });
-    game = { seq: 0, id: 'domino:' + Date.now().toString(36) + ':' + Math.random().toString(36).slice(2, 7), players, round: 0, starter: -1, startedAt: Date.now(), over: false };
+    game = { id: 'domino:' + Date.now().toString(36) + ':' + Math.random().toString(36).slice(2, 7), players, round: 0, starter: -1, startedAt: Date.now(), over: false };
     doc.body.classList.add('dm-running');
     $('dmIntro').hidden = true; $('dmGame').hidden = false; $('dmResult').hidden = true;
     $('dmLevel').textContent = (opts.mode === 'draw' ? 'سحب' : 'بلوك') + ' · ' + opts.players + ' لاعبين · الهدف ' + opts.target;
     newRound();
   }
   function newRound() {
+    busy = false; picked = null;
     const set = shuffle(fullSet());
-    game.round++; game.center = null; game.left = []; game.right = []; game.ends = null; game.passes = 0; game.roundOver = false; game.lacks = game.players.map(() => new Set());
+    game.round++; game.center = null; game.left = []; game.right = []; game.ends = null; game.openingTile = null; game.lastPlaced = null; game.passes = 0; game.roundOver = false; game.lacks = game.players.map(() => new Set());
     for (const p of game.players) p.hand = set.splice(0, 7);
     game.pool = set;
     // the first round starts with the highest double; after that, the winner of the round before
     if (game.round === 1 || game.starter < 0) {
-      let best = -1, who = 0;
-      game.players.forEach((p, i) => p.hand.forEach((t) => { if (isDouble(t) && t[0] > best) { best = t[0]; who = i; } }));
-      if (best < 0) game.players.forEach((p, i) => p.hand.forEach((t) => { if (pips(t) > best) { best = pips(t); who = i; } }));
-      game.starter = who;
+      let best = -1, who = 0, opener = null;
+      game.players.forEach((p, i) => p.hand.forEach((t) => { if (isDouble(t) && t[0] > best) { best = t[0]; who = i; opener = t; } }));
+      if (best < 0) game.players.forEach((p, i) => p.hand.forEach((t) => { if (pips(t) > best) { best = pips(t); who = i; opener = t; } }));
+      game.starter = who; game.openingTile = opener;
     }
     game.turn = game.starter;
     $('dmRound').hidden = true;
-    say(game.round === 1 ? (game.players[game.turn].me ? 'عندك أعلى دبل، ابدأ أنت' : game.players[game.turn].name + ' عنده أعلى دبل ويبدأ') : 'الجولة ' + game.round + ' — يبدأ ' + (game.players[game.turn].me ? 'أنت' : game.players[game.turn].name));
+    say(game.round === 1 ? (game.players[game.turn].me ? 'عندك أعلى قطعة، ابدأ أنت' : game.players[game.turn].name + ' عنده أعلى قطعة ويبدأ') : 'الجولة ' + game.round + ' — يبدأ ' + (game.players[game.turn].me ? 'أنت' : game.players[game.turn].name));
     paint();
-    later(700);
+    scheduleStep(700);
   }
   const current = () => game.players[game.turn];
-  // one turn at a time: a step scheduled for an older turn never runs (no double moves, no double passes)
-  function later(ms) { const seq = ++game.seq; setTimeout(() => step(seq), ms); }
-  function nextTurn() { game.turn = (game.turn + 1) % game.players.length; }
+  function nextTurn(prefix = '') {
+    game.turn = (game.turn + 1) % game.players.length;
+    const player = current(), canPlay = player.me && movesFor(player).length;
+    const message = player.me
+      ? canPlay ? 'دورك — اختر قطعة تركب' : opts.mode === 'draw' && game.pool.length ? 'اسحب من الكوم' : 'مرّر الدور'
+      : 'دور ' + player.name;
+    say(prefix + message);
+  }
+  const validTurn = (match, round, seat) => game === match && !match.over && !match.roundOver && match.round === round && match.turn === seat;
+  function scheduleStep(ms) { const match = game, round = game.round, seat = game.turn, seq = ++sequence; setTimeout(() => { if (seq === sequence && validTurn(match, round, seat)) step(); }, ms); }
 
   /* ---------------------------------------------------------------- one turn */
-  async function step(seq) {
-    if (!game || game.over || game.roundOver || seq !== game.seq) return;
-    const p = current(); picked = null; paint();
+  async function step() {
+    if (!game || game.over || game.roundOver || busy || online) return;
+    const match = game, round = game.round, seat = game.turn;
+    const p = current(); paint();
     let moves = movesFor(p);
     if (p.me) {
-      if (moves.length) { say('دورك — اختر قطعة تركب'); return; }
+      if (moves.length) { say(game.openingTile ? 'عندك أعلى قطعة — ابدأ بها' : 'دورك — اختر قطعة تركب'); return; }
       if (opts.mode === 'draw' && game.pool.length) { say('ما عندك قطعة تركب — اسحب من الكوم'); paint(); return; }
-      say('ما عندك قطعة تركب، تمرّر'); await wait(1100); if (seq !== game.seq) return; return pass(p);
+      say('ما عندك قطعة تركب — مرّر الدور'); return;
     }
     busy = true; say('دور ' + p.name + '…');
     await wait(reduced ? 250 : opts.level === 'easy' ? 900 : 750);
-    if (!game || game.roundOver || seq !== game.seq) { busy = false; return; }
-    while (!moves.length && opts.mode === 'draw' && game.pool.length) { p.hand.push(game.pool.pop()); sound('tap'); paint(); await wait(reduced ? 60 : 260); moves = movesFor(p); }
+    if (!validTurn(match, round, seat)) return;
+    while (!moves.length && opts.mode === 'draw' && game.pool.length) { p.hand.push(game.pool.pop()); sound('tap'); paint(); await wait(reduced ? 60 : 260); if (!validTurn(match, round, seat)) return; moves = movesFor(p); }
     busy = false;
-    if (seq !== game.seq || game.roundOver) return;
     if (!moves.length) return pass(p);
     const m = botChoice(p, moves);
     play(p, m.tile, m.side);
@@ -139,33 +181,36 @@
     return best;
   }
   function play(p, tile, side) {
-    if (!game || game.roundOver || p !== current() || !p.hand.includes(tile)) return;
+    if (!game || game.over || game.roundOver || busy || current() !== p || !movesFor(p).some((m) => m.tile === tile && m.side === side)) return;
+    if(online){const index=p.hand.indexOf(tile);picked=null;return sendOnline('dm_place',{index,side});}
+    picked = null;
     p.hand = p.hand.filter((t) => t !== tile);
     place(tile, side);
     game.passes = 0; game.lastPlaced = { side: game.left.length + game.right.length === 0 ? 'C' : side };
-    sound('tap');
+    stoneSound();
     if (!p.hand.length) { paint(); return endRound(game.players.indexOf(p), false); }
     nextTurn(); paint();
-    later(reduced ? 150 : 420);
+    scheduleStep(reduced ? 150 : 420);
   }
   function pass(p) {
-    if (!game || game.roundOver || p !== current()) return;
+    if (!game || game.over || game.roundOver || current() !== p || movesFor(p).length || (opts.mode === 'draw' && game.pool.length)) return;
+    busy = false; picked = null;
     const i = game.players.indexOf(p);
     if (game.ends) { game.lacks[i].add(game.ends[0]); game.lacks[i].add(game.ends[1]); }
     game.passes++;
-    flash(i, 'مرّر');
     if (game.passes >= game.players.length) return endRound(-1, true);
-    nextTurn(); paint();
-    later(reduced ? 150 : 520);
+    nextTurn((p.me ? 'مرّرت' : p.name + ' مرّر') + ' · '); paint();
+    scheduleStep(reduced ? 150 : 520);
   }
   function endRound(winner, blocked) {
-    game.roundOver = true; game.seq++;
+    if (game.roundOver || game.over) return;
+    game.roundOver = true; busy = false; picked = null;
     if (blocked) {
       const low = Math.min(...game.players.map(handPips)), lows = game.players.map((p, i) => [p, i]).filter(([p]) => handPips(p) === low);
       winner = lows.length === 1 ? lows[0][1] : -1;
     }
     const gained = winner < 0 ? 0 : game.players.reduce((n, p, i) => n + (i === winner ? 0 : handPips(p)), 0);
-    if (winner >= 0) { game.players[winner].score += gained; game.starter = winner; }
+    if (winner >= 0) { game.players[winner].score += gained; game.starter = winner; } else game.starter = (game.turn + 1) % game.players.length;
     paint(true);
     const champ = game.players.find((p) => p.score >= opts.target) ? [...game.players].sort((a, b) => b.score - a.score)[0] : null;
     showRound(winner, gained, blocked, Boolean(champ));
@@ -176,7 +221,9 @@
   function showRound(winner, gained, blocked, final) {
     const box = $('dmRound'), w = winner >= 0 ? game.players[winner] : null;
     $('dmRoundTitle').textContent = blocked && !w ? 'تسكّرت متعادلة — ما أحد ياخذ نقاط' : (w.me ? 'فزت بالجولة! ' : w.name + ' فاز بالجولة ') + '+' + gained;
-    $('dmRoundNote').textContent = blocked ? 'تسكّرت اللعبة: يفوز صاحب أقل مجموع، وياخذ نقاط الباقين.' : (w?.me ? 'خلّصت قطعك أول واحد.' : w.name + ' خلّص قطعه أول واحد.');
+    const roundReason = blocked ? 'تسكّرت اللعبة: يفوز صاحب أقل مجموع.' : (w?.me ? 'خلّصت قطعك أول واحد.' : w.name + ' خلّص قطعه أول واحد.');
+    const remaining = game.players.filter(p => p !== w).map(handPips);
+    $('dmRoundNote').textContent = w ? roundReason + ' نقاط الجولة: ' + remaining.join(' + ') + ' = ' + gained + '.' : roundReason + ' تعادل، بدون نقاط.';
     const list = $('dmRoundScores'); list.replaceChildren();
     for (const p of [...game.players].sort((a, b) => b.score - a.score)) {
       const li = el('li', p.me ? 'is-me' : '');
@@ -188,7 +235,8 @@
     $('dmNext').onclick = () => { box.hidden = true; if (final) finish(); else newRound(); };
   }
   function finish() {
-    game.over = true; doc.body.classList.remove('dm-running');
+    if (game.over) return;
+    game.over = true; busy = false; picked = null; doc.body.classList.remove('dm-running');
     // equal scores: the one left with fewer points in hand at the end ranks higher
     const ranked = [...game.players].sort((a, b) => b.score - a.score || handPips(a) - handPips(b)), mine = ranked.findIndex((p) => p.me) + 1, top = ranked[0].score;
     const win = mine === 1 && ranked.filter((p) => p.score === top && handPips(p) === handPips(ranked[0])).length === 1, draw = mine === 1 && !win;
@@ -205,62 +253,123 @@
   }
 
   /* ---------------------------------------------------------------- drawing */
+  // Both halves are engraved on one rigid piece. To lay it horizontally,
+  // rotate the entire engraving by -90°, not just the order of the numbers.
+  // SVG does not inherit the page's Arabic writing direction.
+  const SVG = 'http://www.w3.org/2000/svg';
+  let artCount = 0;
+  function svg(tag, attrs = {}, parent) {
+    const node = doc.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (parent) parent.append(node);
+    return node;
+  }
   function tileNode(a, b, { vertical = true, double = false, size } = {}) {
-    const t = el('span', 'dm-tile' + (vertical ? ' is-v' : ' is-h') + (double ? ' is-double' : ''));
-    if (size) t.style.setProperty('--s', size + 'px');
-    for (const [i, n] of [[0, a], [1, b]]) {
-      if (i === 1) t.append(el('i', 'dm-bar'));
-      const half = el('span', 'dm-half'); half.dataset.n = String(n);
-      for (let k = 0; k < 9; k++) half.append(el('i', PIPS[n].includes(k) ? 'dm-pip' : ''));
-      t.append(half);
-    }
-    t.setAttribute('aria-label', a + ' و ' + b);
-    return t;
-  }
-  function layout(W, H) {
-    const tries = [];
-    for (let S = 32; S >= 9; S--) tries.push(S);
-    for (const S of tries) { const r = tryLayout(W, H, S); if (r) return r; }
-    return tryLayout(W, H, 9, true);
-  }
-  function tryLayout(W, H, S, force = false) {
-    const L = 2 * S, margin = 4, xmin = margin, xmax = W - margin, out = [];
-    const cx = W / 2, cy = H / 2, c = game.center;
-    out.push({ x: cx - L / 2, y: cy - S / 2, w: L, h: S, a: c.a, b: c.b, d: c.d, key: 'c' });
-    const arm = (list, up) => {
-      let x = up ? cx - L / 2 : cx + L / 2, y = cy, dir = up ? -1 : 1;
-      list.forEach((t, i) => {
-        const key = (up ? 'l' : 'r') + i;
-        if (dir > 0 ? x + L <= xmax : x - L >= xmin) {
-          if (dir > 0) { out.push({ x, y: y - S / 2, w: L, h: S, a: t.near, b: t.far, d: t.d, key }); x += L; }
-          else { out.push({ x: x - L, y: y - S / 2, w: L, h: S, a: t.far, b: t.near, d: t.d, key }); x -= L; }
-        } else {
-          const vx = dir > 0 ? x - S : x;
-          if (up) out.push({ x: vx, y: y - S / 2 - L, w: S, h: L, a: t.far, b: t.near, d: t.d, v: true, key });
-          else out.push({ x: vx, y: y + S / 2, w: S, h: L, a: t.near, b: t.far, d: t.d, v: true, key });
-          y += up ? -2 * S : 2 * S; dir = -dir; x = dir > 0 ? vx + S : vx;
-        }
-      });
+    const tile = el('span', 'dm-tile dm-stone' + (vertical ? ' is-v' : ' is-h') + (double ? ' is-double' : ''));
+    if (size) tile.style.setProperty('--s', size + 'px');
+    tile.dataset.a = String(a);
+    tile.dataset.b = String(b);
+    tile.setAttribute('role', 'img');
+    tile.setAttribute('aria-label', a + ' و ' + b);
+    const art = svg('svg', { class: 'dm-stone-art', viewBox: vertical ? '0 0 50 100' : '0 0 100 50', 'aria-hidden': 'true', focusable: 'false' }, tile);
+    const key = 'dmt' + (++artCount).toString(36);
+    const defs = svg('defs', {}, art);
+    const grad = (id, values, attrs = {}) => {
+      const g = svg('linearGradient', { id: key + id, x1: '8%', y1: '5%', x2: '90%', y2: '95%', ...attrs }, defs);
+      values.forEach(([offset, color, opacity = 1]) => svg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, g));
+      return 'url(#' + key + id + ')';
     };
-    arm(game.right, false); arm(game.left, true);
-    const minY = Math.min(...out.map((o) => o.y)), maxY = Math.max(...out.map((o) => o.y + o.h));
-    if (!force && (minY < margin || maxY > H - margin)) return null;
-    const shift = force ? 0 : (margin - minY + (H - margin - maxY)) / 2;
-    for (const o of out) o.y += shift;
-    return { S, out };
+    const edge = grad('e', [['0%', 'var(--stone-lit)'], ['30%', 'var(--stone-rim)'], ['78%', 'var(--stone-side)'], ['100%', 'var(--stone-rim)']]);
+    const face = grad('f', [['0%', 'var(--stone-face-high)'], ['51%', 'var(--stone-face)'], ['100%', 'var(--stone-face-low)']]);
+    const light = grad('l', [['0%', '#fff', .47], ['39%', '#fff', .09], ['63%', '#fff', 0], ['100%', '#fff', .13]]);
+    const pip = grad('p', [['0%', 'var(--stone-pip-deep)'], ['62%', 'var(--stone-pip)'], ['100%', 'var(--stone-pip-shine)']]);
+    const form = svg('g', { class: 'dm-engraving', transform: vertical ? '' : 'translate(0,50) rotate(-90)' }, art);
+    svg('rect', { x: 1.3, y: 1.3, width: 47.4, height: 97.4, rx: 8.2, fill: edge, stroke: 'var(--stone-contour)', 'stroke-width': 1.4 }, form);
+    svg('rect', { x: 3.4, y: 3.2, width: 43.2, height: 91, rx: 6.9, fill: face, stroke: 'var(--stone-inset)', 'stroke-width': 1.2 }, form);
+    svg('rect', { x: 5.2, y: 5.1, width: 39.6, height: 87.3, rx: 5.5, fill: 'none', stroke: light, 'stroke-width': .95 }, form);
+    svg('path', { d: 'M6 33V12Q6 6 12 6H31', stroke: light, 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round' }, form);
+    svg('path', { d: 'M7 49.7H43', stroke: 'var(--stone-line-shadow)', 'stroke-width': 3.4, 'stroke-linecap': 'round' }, form);
+    svg('path', { d: 'M7 49.1H43', stroke: 'var(--stone-line)', 'stroke-width': 1.35, 'stroke-linecap': 'round' }, form);
+    svg('path', { d: 'M25 46.7l2.45 2.45L25 51.6l-2.45-2.45z', fill: 'var(--stone-line)', stroke: 'var(--stone-line-shadow)', 'stroke-width': .65 }, form);
+    for (const [i, n] of [[0, a], [1, b]]) {
+      const half = svg('g', { class: 'dm-face-pips', 'data-n': n, 'data-half': i }, form);
+      for (const j of PIPS[n]) {
+        const cx = 13.2 + (j % 3) * 11.8, cy = 13.2 + Math.floor(j / 3) * 11.15 + i * 48.15;
+        svg('circle', { cx, cy: cy + .45, r: 4.65, fill: 'var(--stone-pip-lip)' }, half);
+        svg('circle', { class: 'dm-carved-pip', cx, cy, r: 3.95, fill: pip, stroke: 'var(--stone-pip-edge)', 'stroke-width': .63 }, half);
+      }
+    }
+    return tile;
+  }
+  // Draw the complete chain as one continuous, wrapping row of real tiles.
+  // Horizontal runs show doubles crosswise; a bend uses a vertical tile.
+  // Keep the logical left/right ends even when a row changes direction.
+  function layout(W, H) {
+    const chain = [
+      ...game.left.map((t, i) => ({ a: t.far, b: t.near, d: t.d, key: 'l' + i })).reverse(),
+      { ...game.center, key: 'c' },
+      ...game.right.map((t, i) => ({ a: t.near, b: t.far, d: t.d, key: 'r' + i }))
+    ];
+    const margin = 6;
+    for (let S = Math.min(35, Math.floor((W - 2 * margin) / 3)); S >= 5; S--) {
+      const out = []; let dir = 1, x = margin, y = margin + S;
+      for (const t of chain) {
+        const w = t.d ? S : 2 * S, h = t.d ? 2 * S : S;
+        if (dir === 1 ? x + w <= W - margin : x - w >= margin) {
+          out.push({ ...t, a: dir === 1 ? t.a : t.b, b: dir === 1 ? t.b : t.a, x: dir === 1 ? x : x - w, y: y - h / 2, w, h, v: t.d });
+          x += dir * w;
+        } else {
+          const prev = out[out.length - 1]; if (!prev) break;
+          const vx = dir === 1 ? prev.x + prev.w - S : prev.x;
+          const vy = prev.y + prev.h;
+          out.push({ ...t, x: vx, y: vy, w: S, h: 2 * S, v: true });
+          dir *= -1; x = dir === 1 ? vx + S : vx; y = vy + 1.5 * S;
+        }
+      }
+      if (out.length !== chain.length) continue;
+      const left = Math.min(...out.map(o => o.x)), right = Math.max(...out.map(o => o.x + o.w));
+      const top = Math.min(...out.map(o => o.y)), bottom = Math.max(...out.map(o => o.y + o.h));
+      if (right - left > W - 2 * margin || bottom - top > H - 2 * margin) continue;
+      // Centre the whole chain, not individual tiles, preserving its joins.
+      const dx = (W - (right - left)) / 2 - left, dy = (H - (bottom - top)) / 2 - top;
+      out.forEach(o => { o.x += dx; o.y += dy; });
+      return { S, out };
+    }
+    return { S: 5, out: [] };
   }
   function paintBoard() {
     const board = $('dmBoard'); board.replaceChildren();
-    if (!game.center) { board.append(el('p', 'dm-empty', game.players[game.turn]?.me ? 'ابدأ بأي قطعة' : 'ننتظر أول قطعة…')); return; }
+    const stamp = game.round + ':' + game.left.length + ':' + game.right.length + ':' + Boolean(game.center);
+    const fresh = board.dataset.stamp !== stamp; board.dataset.stamp = stamp;
+    if (!game.center) { board.append(el('p', 'dm-empty', game.players[game.turn]?.me ? (game.openingTile ? 'ابدأ بأعلى قطعة محددة' : 'ابدأ بأي قطعة') : 'ننتظر أول قطعة…')); return; }
     const W = board.clientWidth || 340, H = board.clientHeight || 300, { S, out } = layout(W, H);
     const lastKey = game.lastPlaced?.side === 'L' ? 'l' + (game.left.length - 1) : game.lastPlaced?.side === 'R' ? 'r' + (game.right.length - 1) : 'c';
     const endKeys = { L: game.left.length ? 'l' + (game.left.length - 1) : 'c', R: game.right.length ? 'r' + (game.right.length - 1) : 'c' };
     for (const o of out) {
       const node = tileNode(o.a, o.b, { vertical: Boolean(o.v), double: o.d, size: S });
       node.style.left = o.x + 'px'; node.style.top = o.y + 'px'; node.style.width = o.w + 'px'; node.style.height = o.h + 'px';
-      if (o.key === lastKey) node.classList.add('is-new');
-      if (picked && picked.sides.length > 1) for (const side of picked.sides) if (o.key === endKeys[side]) { node.classList.add('is-target'); node.dataset.side = side; node.addEventListener('click', () => choose(side)); }
+      node.dataset.stone = o.key;
+      if (o.key === lastKey) { node.classList.add('is-last'); if (fresh) node.classList.add('is-new'); }
+      if (picked?.sides.length > 1 && picked.sides.some(side => o.key === endKeys[side])) node.classList.add('is-target');
       board.append(node);
+    }
+    if (picked?.sides.length > 1) for (const side of picked.sides) {
+      const tile = out.find(o => o.key === endKeys[side]);
+      if (!tile) continue;
+      const button = el('button', 'dm-end-target', String(game.ends[side === 'L' ? 0 : 1]));
+      button.type = 'button'; button.dataset.side = side;
+      button.setAttribute('aria-label', 'ركّب على الطرف ' + (side === 'L' ? 'الأيسر' : 'الأيمن') + '، ' + button.textContent);
+      const x = tile.x + tile.w / 2 + (side === 'L' ? -18 : 18);
+      const y = tile.y + tile.h / 2;
+      button.style.left = Math.max(23, Math.min(W - 23, x)) + 'px';
+      button.style.top = Math.max(23, Math.min(H - 23, y)) + 'px';
+      // If both ends are on the first tile, stack the targets above and below
+      // so the two tap areas never sit on top of one another.
+      if (endKeys.L === endKeys.R) {
+        button.style.top = Math.max(23, Math.min(H - 23, y + (side === 'L' ? -24 : 24))) + 'px';
+      }
+      button.addEventListener('click', () => choose(side));
+      board.append(button);
     }
   }
   function paintSeats() {
@@ -269,29 +378,41 @@
       if (p.me) return;
       const seat = el('div', 'dm-seat' + (i === game.turn && !game.roundOver ? ' is-turn' : ''));
       const face = el('span', 'dm-face', p.name.trim()[0] || '؟');
+      if(p.identity && root.BS_PORTRAITS?.identity(p.identity)?.src){face.replaceChildren(root.BS_PORTRAITS.portrait(p.identity,'dm-face-photo'));}
+      face.setAttribute('aria-hidden', 'true');
       const words = el('span', 'dm-seat-words'); words.append(el('b', '', p.name), el('small', '', p.score + ' نقطة'));
       const backs = el('span', 'dm-backs'); backs.append(el('i'), el('em', '', '×' + p.hand.length));
       seat.append(face, words, backs);
-      if (game.roundOver) { const open = el('span', 'dm-reveal'); p.hand.forEach((t) => open.append(tileNode(t[0], t[1], { size: 9 }))); seat.append(open); }
+      if (game.roundOver && !online) { const open = el('span', 'dm-reveal'); p.hand.forEach((t) => open.append(tileNode(t[0], t[1], { size: 9 }))); seat.append(open); }
       seats.append(seat);
     });
   }
   function paintHand() {
-    const hand = $('dmHand'), mine = game.players.find((p) => p.me), turn = current()?.me && !game.roundOver && !busy;
+    const hand = $('dmHand'), mine = game.players.find((p) => p.me), turn = current()?.me && !game.over && !game.roundOver && !busy;
     const moves = turn ? movesFor(mine) : [];
-    hand.replaceChildren();
+    $('dmHandCount').textContent = mine.hand.length + ' قطع';
+    const scroll = hand.scrollLeft; hand.replaceChildren();
     for (const t of mine.hand) {
       const sides = moves.filter((m) => m.tile === t).map((m) => m.side);
       const b = el('button', 'dm-hand-tile' + (sides.length ? ' can' : '') + (picked?.tile === t ? ' is-picked' : ''));
-      b.type = 'button'; b.disabled = !sides.length; b.append(tileNode(t[0], t[1], { double: isDouble(t) }));
+      b.type = 'button'; b.disabled = !sides.length; b.setAttribute('aria-pressed', String(picked?.tile === t)); b.append(tileNode(t[0], t[1], { double: isDouble(t) }));
       b.setAttribute('aria-label', 'قطعة ' + t[0] + ' و ' + t[1]);
       b.addEventListener('click', () => pick(t, sides));
       hand.append(b);
     }
+    hand.scrollLeft = scroll;
+    if (!$('dmMeBox').querySelector('.dm-own-face')) {
+      const face = el('span', 'dm-face dm-own-face', mine.name.trim()[0] || '؟');
+      $('dmMeBox').prepend(face);
+      try { const who = root.BS_STAKE?.me?.(); if (who) root.BS_STAKE?.avatar?.(face, who); } catch { /* fallback initial */ }
+    }
     $('dmMe').textContent = mine.name; $('dmMyScore').textContent = mine.score + ' نقطة';
     $('dmMeBox').classList.toggle('is-turn', Boolean(turn));
     const canDraw = turn && !moves.length && opts.mode === 'draw' && game.pool.length > 0;
+    $('dmPass').hidden = !(turn && !moves.length && !canDraw);
+    $('dmPass').disabled = $('dmPass').hidden;
     $('dmDraw').hidden = !canDraw;
+    $('dmDraw').disabled = !canDraw;
     $('dmPool').textContent = opts.mode === 'draw' ? 'الكوم: ' + game.pool.length : 'بلوك';
     $('dmEnds').textContent = game.ends ? game.ends[0] + ' · ' + game.ends[1] : '—';
     const chooser = $('dmChoose');
@@ -300,36 +421,63 @@
       $('dmSideL').textContent = 'ركّب على ' + game.ends[0]; $('dmSideR').textContent = 'ركّب على ' + game.ends[1];
     }
   }
-  function paint(reveal) { if (!game) return; paintSeats(); paintBoard(); paintHand(); $('dmRoundNo').textContent = 'الجولة ' + game.round; if (reveal) $('dmGame').classList.add('is-reveal'); else $('dmGame').classList.remove('is-reveal'); }
+  function paintRoundReceipt() {
+    const receipt = $('dmLastRound'), last = online ? game.lastRound : null;
+    receipt.hidden = !last;
+    if (!last) { receipt.open = false; return; }
+    const winner = last.winner == null ? null : game.players[last.winner];
+    $('dmLastRoundTitle').textContent = 'الجولة ' + last.round + (winner ? ' · ' + winner.name + ' +' + last.gain : ' · تعادل');
+    $('dmLastRoundPoints').textContent = winner && Array.isArray(last.points)
+      ? (last.blocked ? 'تسكّرت الطاولة · ' : 'خلّص قطعه · ') + last.points.filter((_, i) => i !== last.winner).join(' + ') + ' = ' + last.gain + ' نقطة من قطع المنافسين'
+      : winner ? 'نقاط الجولة: ' + last.gain : 'ما انحسبت نقاط في هالجولة.';
+  }
+  function paint(reveal) { if (!game) return; paintRoundReceipt(); paintSeats(); paintHand(); paintBoard(); $('dmRoundNo').textContent = 'الجولة ' + game.round; if (reveal) $('dmGame').classList.add('is-reveal'); else $('dmGame').classList.remove('is-reveal'); }
   function say(text) { $('dmStatus').textContent = text; }
-  function flash(i, text) { const p = game.players[i]; say((p.me ? 'أنت' : p.name) + ' ' + text); }
 
   /* ---------------------------------------------------------------- the player's hand */
   function pick(tile, sides) {
     if (!game || game.roundOver || busy || !current().me || !sides.length) return;
     if (sides.length === 1) { picked = null; return play(current(), tile, sides[0]); }
-    picked = { tile, sides }; say('وين تركّبها؟ اختر الطرف'); paint();
+    if (picked?.tile === tile) { picked = null; say('دورك — اختر قطعة تركب'); paint(); return; }
+    picked = { tile, sides }; say('القطعة تركب بالجهتين — اختر الطرف'); paint();
   }
-  function choose(side) { if (!picked) return; const { tile } = picked; picked = null; play(current(), tile, side); }
+  function choose(side) { if (!picked || !game || game.over || game.roundOver || busy || !current().me || !picked.sides.includes(side)) return; const { tile } = picked; picked = null; play(current(), tile, side); }
   $('dmSideL').addEventListener('click', () => choose('L'));
   $('dmSideR').addEventListener('click', () => choose('R'));
   $('dmDraw').addEventListener('click', () => {
-    const p = current(); if (!p?.me || !game.pool.length || busy) return;
+    if (!game || game.over || game.roundOver || busy || opts.mode !== 'draw') return;
+    const p = current(); if (!p?.me || !game.pool.length || movesFor(p).length) return;
+    if(online)return sendOnline('dm_draw');
     p.hand.push(game.pool.pop()); sound('tap');
     const moves = movesFor(p);
     if (moves.length) { say('سحبت قطعة تركب — العبها'); paint(); return; }
     if (game.pool.length) { say('ما زالت ما تركب — اسحب ثانية'); paint(); return; }
-    say('خلص الكوم وما عندك قطعة تركب، تمرّر'); paint(); setTimeout(() => pass(p), 900);
+    say('خلص الكوم — مرّر الدور'); paint();
   });
+  $('dmPass').addEventListener('click',()=>{if(!game || game.over || game.roundOver || busy || !current()?.me || movesFor(current()).length || (opts.mode === 'draw' && game.pool.length)) return; if(online)sendOnline('dm_pass');else pass(current());});
   $('dmPlay').addEventListener('click', newMatch);
-  $('dmAgain').addEventListener('click', newMatch);
+  $('dmAgain').addEventListener('click',()=>{if(online)online.again();else newMatch();});
   $('dmQuit').addEventListener('click', () => { if (!game || game.over || confirmQuit()) { doc.body.classList.remove('dm-running'); location.href = location.pathname; } });
   function confirmQuit() {
     const box = $('dmLeave'); box.hidden = false;
-    $('dmLeaveYes').onclick = () => { box.hidden = true; doc.body.classList.remove('dm-running'); location.href = location.pathname; };
+    $('dmLeaveYes').onclick = () => { if(online)online.leave(); box.hidden = true; doc.body.classList.remove('dm-running'); location.href = location.pathname; };
     $('dmLeaveNo').onclick = () => { box.hidden = true; };
     return false;
   }
-  root.addEventListener('resize', () => { if (game && !game.over) paintBoard(); });
+  const redraw = () => { if (game && !game.over && !$('dmGame').hidden) paintBoard(); };
+  root.addEventListener('resize', redraw);
+  if (root.ResizeObserver) { const observer = new root.ResizeObserver(redraw); observer.observe($('dmBoard')); }
+  function sendOnline(type,payload={}){busy=true;paint();if(!online.send(type,payload)){busy=false;paint();say('تعذر إرسال الحركة — تحقق من الاتصال');}}
+  root.BS_DOMINO_LIVE=Object.freeze({
+    attach(adapter){online=adapter;},
+    status(message){if(game&&!game.over){busy=false;paint();say(message);}},
+    apply(room){const s=room.state,me=room.me?.index;if(!s||me==null||!s.players[me])return;const prior=game?.round, prevCount=game?.left.length+game?.right.length+(game?.center?1:0);opts.mode=s.mode;opts.target=s.target;busy=false;picked=null;
+      game={...s,players:s.players.map((p,i)=>({...p,me:i===me,name:room.players.find(x=>x.index===i)?.name||p.name,identity:room.players.find(x=>x.index===i)})),roundOver:false,over:room.status==='finished'};
+      $('dmIntro').hidden=true;$('dmGame').hidden=false;doc.body.classList.add('dm-running');$('dmLevel').textContent='أونلاين · '+room.code+' · الهدف '+s.target;
+      paint();if(prior===s.round && prevCount<s.left.length+s.right.length+(s.center?1:0))stoneSound();const moves=current()?.me?movesFor(current()):[];say(current()?.me?(moves.length?'دورك — اختر قطعة تركب':(s.mode==='draw'&&s.pool.length?'اسحب من الكوم':'مرّر الدور')):'دور '+current()?.name);
+      if(prior&&prior!==s.round&&s.lastRound)say('الجولة '+s.round+' · '+(s.lastRound.winner==null?'تعادل':game.players[s.lastRound.winner].name+' +'+s.lastRound.gain));
+      if(game.over){const again=$('dmAgain');again.disabled=!room.publicMatch&&room.me.role!=='host';again.textContent=room.publicMatch?'ابحث عن طاولة جديدة':again.disabled?'بانتظار المضيف':'مباراة جديدة بنفس الطاولة';$('dmResultTitle').textContent=s.winner===me?'فزت بالمباراة!':'انتهت المباراة';$('dmResultNote').textContent='الهدف '+s.target+' · '+s.round+' جولات';const list=$('dmRanks');list.replaceChildren();[...game.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{const li=el('li',p.me?'is-me':'');const face=el('span','dm-face',p.name.trim()[0]||'؟'); if(p.me){const who=root.BS_STAKE?.me?.();if(who)root.BS_STAKE?.avatar?.(face,who);}else if(p.identity&&root.BS_PORTRAITS?.identity(p.identity)?.src){face.replaceChildren(root.BS_PORTRAITS.portrait(p.identity,'dm-face-photo'));} li.append(el('i','',String(i+1)),face,el('b','',p.name),el('span','',String(p.score)));list.append(li);});$('dmResult').hidden=false;}
+    }
+  });
   root.BS_DOMINO = Object.freeze({ get state() { return game; }, movesFor: (i) => movesFor(game.players[i]), layout: (W, H) => layout(W, H) });
 })(window);

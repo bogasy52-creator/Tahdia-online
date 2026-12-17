@@ -185,5 +185,5 @@ test('33.50.0: the rooms page keeps every picture inside its card, and the 20 ro
   const page = read('public/party.html');
   assert.match(page, /<div id="competePick" class="party-compete-pick" role="radiogroup"/);
   assert.match(page, /<section id="competeBox" class="party-compete-box"/);
-  assert.equal(JSON.parse(read('package.json')).version, '33.50.0');
+  assert.ok(['33.50.0', '33.51.0'].includes(JSON.parse(read('package.json')).version));
 });

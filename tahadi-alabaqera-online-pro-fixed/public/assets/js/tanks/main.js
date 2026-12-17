@@ -1,7 +1,7 @@
 import {TANKS,TANK_COLORS,TANK_KINDS,WEAPONS,CAMPAIGN_MAPS,createTankBattle,stepTankBattle,setTankInput,tankLineBlocked,teamed} from './core.js?v=33.34.0';
 import {CHAPTERS,STAGES,PER_CHAPTER,chapterOf,enemyNames,heroFor,starsFor,loadProgress,saveResult,unlocked,totalStars} from './campaign.js?v=33.34.0';
 import {createTankRenderer,sampleTankView,screenVectorToTank} from './render.js?v=33.34.0';
-import {TanksOnline,tankCode} from './online.js?v=33.37.0-tanks2';
+import {TanksOnline,tankCode} from './online.js?v=33.50.0-seat1';
 import {createTankAudio} from './audio.js?v=33.10.7-tanks2';
 const $=id=>document.getElementById(id),canvas=$('tkCanvas'),audio=createTankAudio(),keys=new Set(),cache={},stickResets=[];
 let light=false;try{light=localStorage.getItem('bs_tanks_light')==='1';}catch{}

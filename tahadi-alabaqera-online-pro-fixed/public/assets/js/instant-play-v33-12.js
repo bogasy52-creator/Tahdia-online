@@ -43,7 +43,7 @@
     chaos: { alias: 'uno' },
     sudoku: { steps: ['#sudokuContinue'], running: 'body.sudoku-playing' },
     // 33.46.0: «دومينو» took «جسر الألوان»'s place
-    domino: { groups: [['الطور', [['سحب', '[data-dm-mode="draw"]'], ['بلوك', '[data-dm-mode="block"]']]], ['اللاعبين', [['2', '[data-dm-players="2"]'], ['3', '[data-dm-players="3"]'], ['4', '[data-dm-players="4"]']]], ['الهدف', [['51', '[data-dm-target="51"]'], ['101', '[data-dm-target="101"]']]], ['المستوى', [['سهل', '[data-dm-level="easy"]'], ['متوسط', '[data-dm-level="mid"]'], ['صعب', '[data-dm-level="hard"]']]]], start: '#dmPlay', running: 'body.dm-running' },
+    domino: { groups: [['الطور', [['سحب', '[data-dm-mode="draw"]'], ['بلوك', '[data-dm-mode="block"]']]], ['اللاعبين', [['2', '[data-dm-players="2"]'], ['3', '[data-dm-players="3"]'], ['4', '[data-dm-players="4"]']]], ['الهدف', [['51', '[data-dm-target="51"]'], ['101', '[data-dm-target="101"]']]], ['المستوى', [['سهل', '[data-dm-level="easy"]'], ['متوسط', '[data-dm-level="mid"]'], ['صعب', '[data-dm-level="hard"]']]]], start: '#dmPlay', running: 'body.dm-running', own: true, online: true },
     blocks: { groups: [['الطور', [['كلاسيك', '[data-bk-mode="classic"]'], ['دقيقتين ⏱', '[data-bk-mode="timed"]']]], ['المستوى', [['سهل', '[data-bk-level="casual"]'], ['متوسط', '[data-bk-level="standard"]'], ['صعب', '[data-bk-level="expert"]']]]], start: '#bkPlay', running: 'body.bk-running' },
     ten: { groups: [['المنافسين', [['سهل', '[data-ts-level="casual"]'], ['متوسط', '[data-ts-level="standard"]'], ['صعب', '[data-ts-level="expert"]']]]], start: '#tsPlay', running: 'body.ts-running', online: true },
     // games that are played online only: the quick table, completed by the computer
@@ -253,6 +253,7 @@
     if (!wanted || wanted.path !== loc.pathname || Date.now() - Number(wanted.at || 0) > 90000) return;
     let tries = 0;
     const look = setInterval(() => {
+      if(key==='domino'&&playing()){clearInterval(look);try{sessionStorage.removeItem(INVITE_KEY);}catch{}return;}
       const code = roomCodeNow();
       if (code && (roomView() || /[?&]room=/.test(loc.search)) && !doc.querySelector('.lb-connect')) { clearInterval(look); try { sessionStorage.removeItem(INVITE_KEY); } catch { /* private mode */ } inviteSheet(code); }
       else if (++tries > 60) clearInterval(look);
@@ -597,25 +598,30 @@
     let starting = false;
     // 33.46.0: the invite is in reach in every game, and online is one tap away (quick games are online already)
     const ROOMS = Boolean(game.own || hasOnline);
+    const dominoRoomUrl = play => {
+      const variant=chosen[0]===1?(chosen[2]===0?'block-quick':'block'):(chosen[2]===0?'quick':'classic');
+      const seats=groups[1]?.[1]?.[chosen[1]]?.[0]||'2';
+      return loc.pathname+'?'+new URLSearchParams({play,auto:'1',variant,seats});
+    };
     const inviteNow = () => {
       if (!ROOMS) return inviteSheet('');
       try { sessionStorage.setItem(INVITE_KEY, JSON.stringify({ path: loc.pathname, at: Date.now() })); } catch { /* private mode */ }
-      loc.href = loc.pathname + '?play=room';
+      loc.href = key==='domino'?dominoRoomUrl('room'):loc.pathname + '?play=room';
     };
     const ICON_FRIENDS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6" fill="url(#lbGold)"/><path fill="url(#lbGold)" d="M1.8 20.2c0-4 3-6.6 6.7-6.6s6.7 2.6 6.7 6.6c0 .5-.4.8-.9.8H2.7c-.5 0-.9-.3-.9-.8Z"/><path d="M18 6.5v7M14.5 10h7" stroke="url(#lbGold)" stroke-width="2.2" stroke-linecap="round"/></svg>';
     const ICON_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#lbGold)" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3Z" fill="none" stroke="url(#lbGold)" stroke-width="1.8"/></svg>';
     const friendsRow = el('div', 'lb-more-row');
     const invite = el('button', 'lb-invite-open'); invite.type = 'button'; invite.innerHTML = ICON_FRIENDS + '<span>ادعُ صديق</span>';
     invite.addEventListener('click', inviteNow);
-    if (hasOnline && !game.quick) { const online = el('a', 'lb-online-open'); online.href = root.BS_INSTANT.onlineUrl; online.innerHTML = ICON_GLOBE + '<span>أونلاين</span>'; friendsRow.append(online); }
+    if (hasOnline && !game.quick) { const online = el('a', 'lb-online-open'); online.href = root.BS_INSTANT.onlineUrl; if(key==='domino')online.addEventListener('click',e=>{e.preventDefault();loc.href=dominoRoomUrl('online');}); online.innerHTML = ICON_GLOBE + (key==='domino'?'<span>أونلاين · مجاني</span>':'<span>أونلاين</span>'); friendsRow.append(online); }
     friendsRow.append(invite);
     playPane.append(mainPanel, go, friendsRow);
 
     /* 4b — «الأوضاع والأونلاين»: in the same lobby and the same look; the page's full menu only as the last small line */
     const modesPane = el('section', 'lb-pane lb-modes'); modesPane.setAttribute('role', 'tabpanel'); modesPane.hidden = true;
     const way = (href, icon, name, line) => { const a = el('a', 'lb-way'); a.href = href; a.innerHTML = '<span class="lb-way-ico" aria-hidden="true">' + icon + '</span><span class="lb-way-words"><b>' + name + '</b><small>' + line + '</small></span><span class="lb-way-go" aria-hidden="true">‹</span>'; return a; };
-    if (hasOnline) modesPane.append(way(root.BS_INSTANT.onlineUrl, '🌐', 'أونلاين مع الناس', 'العب مع لاعبين حقيقيين بنفس مستواك'));
-    modesPane.append(way(ROOMS ? loc.pathname + '?play=room' : partyUrl, '🏠', 'غرفة مع أصحابك', 'افتح غرفة خاصة، وأصحابك يدخلون برمزها'));
+    if (hasOnline) {const onlineWay=way(root.BS_INSTANT.onlineUrl, '🌐', 'أونلاين مع الناس', key==='domino'?'طاولة مجانية تبدأ عند اكتمال اللاعبين':'العب مع لاعبين حقيقيين بنفس مستواك');if(key==='domino')onlineWay.addEventListener('click',e=>{e.preventDefault();loc.href=dominoRoomUrl('online');});modesPane.append(onlineWay);}
+    const roomWay=way(ROOMS ? loc.pathname + '?play=room' : partyUrl, '🏠', 'غرفة مع أصحابك', 'افتح غرفة خاصة، وأصحابك يدخلون برمزها');if(key==='domino')roomWay.addEventListener('click',e=>{e.preventDefault();loc.href=dominoRoomUrl('room');});modesPane.append(roomWay);
     const inviteWay = way('#', '👥', 'ادعُ صديق', 'من أصدقائك، أو في الساحة، أو برابط'); inviteWay.addEventListener('click', (e) => { e.preventDefault(); inviteNow(); }); modesPane.append(inviteWay);
     // «ادخل برمز» right here: the code says which game it belongs to
     const join = el('form', 'lb-join'); join.setAttribute('aria-label', 'ادخل برمز غرفة');

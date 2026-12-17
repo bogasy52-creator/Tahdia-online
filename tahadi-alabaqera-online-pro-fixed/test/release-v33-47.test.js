@@ -31,14 +31,14 @@ test('33.47.0: a slow real search still lands at the table, after the card says 
   const js = read('public/assets/js/instant-play-v33-12.js');
   assert.match(js, /if \(i > 100 && doc\.querySelector\('\.gm33'\) && !doc\.querySelector\('\.gm33\.is-pending'\)\) break;/);
   assert.match(js, /const late = setInterval\(\(\) => \{ if \(!card\.box\.isConnected\) return clearInterval\(late\); if \(arrivedNow\(\)\)/);
-  assert.ok(['33.47.0', '33.48.0', '33.49.0', '33.50.0'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.47.0', '33.48.0', '33.49.0', '33.50.0', '33.51.0'].includes(JSON.parse(read('package.json')).version));
 });
 
 test('33.47.0 دومينو: one turn at a time, so a tile is never played twice', () => {
   const game = read('public/assets/js/domino-v33-46.js');
-  assert.match(game, /function later\(ms\) \{ const seq = \+\+game\.seq; setTimeout\(\(\) => step\(seq\), ms\); \}/);
-  assert.match(game, /if \(!game \|\| game\.over \|\| game\.roundOver \|\| seq !== game\.seq\) return;/);
-  assert.match(game, /if \(!game \|\| game\.roundOver \|\| p !== current\(\) \|\| !p\.hand\.includes\(tile\)\) return;/);
-  assert.match(game, /if \(!game \|\| game\.roundOver \|\| p !== current\(\)\) return;/);
-  assert.ok(!game.includes('setTimeout(step'), 'every step goes through later()');
+  assert.match(game, /function scheduleStep\(ms\).*seq === sequence && validTurn\(match, round, seat\)/);
+  assert.match(game, /if \(!validTurn\(match, round, seat\)\) return;/);
+  assert.match(game, /current\(\) !== p \|\| !movesFor\(p\)\.some\(\(m\) => m\.tile === tile && m\.side === side\)/);
+  assert.match(game, /current\(\) !== p \|\| movesFor\(p\)\.length/);
+  assert.ok(!game.includes('setTimeout(step'), 'every step is checked against the active round');
 });

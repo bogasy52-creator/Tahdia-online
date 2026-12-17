@@ -1,5 +1,5 @@
 import {loadParty,storeParty} from './party-storage.js';
-import {retirePartyChallenges,createParty,addPartyPlayer,partySnapshot,partyRoundView,configureParty,applyPartyAction,advanceParty,openPartyLink,failPartyLink,applyLinkResult} from './party-engine.js';
+import {retirePartyChallenges,createParty,addPartyPlayer,partySnapshot,partyPrizePlan,partyHasUnverifiedScores,partyRoundView,configureParty,applyPartyAction,advanceParty,openPartyLink,failPartyLink,applyLinkResult} from './party-engine.js';
 import {createLinkedRoom} from './party-link.js';
 import {getSocialStub} from '../social/social-api.js';
 import {steerSerpent,serpentSnapshot} from '../../public/assets/js/engines/serpent-engine.js';
@@ -47,18 +47,29 @@ export class PartyRoom{
  // once (each payment has its own receipt; a failure is tried again a little later)
  async payPrizes(now){
   const r=this.room;if(r?.status!=='finished'||!r.prizes?.on||r.prizesPaid?.done||now<(r.prizeRetryAt||0))return false;
-  const ranking=partySnapshot(r,null,now).players,paid=r.prizesPaid?.rows||[];let failed=false;
-  for(const row of ranking.filter(x=>x.rank<=3&&!x.watching)){const coins=r.prizes.amounts[row.rank-1]||0;if(!coins||paid.some(x=>x.id===row.id))continue;
-   if(!row.username){paid.push({id:row.id,name:row.name,place:row.rank,coins:0,guest:true});continue;}
-   try{const stub=getSocialStub(this.env,row.username);const res=stub&&await stub.fetch('https://social.internal/career/award',{method:'POST',body:JSON.stringify({id:'prize:party:'+r.sessionId+':'+row.rank+':'+row.id.slice(0,8),coins})});if(!res?.ok)throw Error('award_failed');paid.push({id:row.id,name:row.name,place:row.rank,coins});}
-   catch{failed=true;}}
-  r.prizesPaid={rows:paid,done:!failed||(r.prizeTries||0)>=5};if(failed){r.prizeTries=(r.prizeTries||0)+1;r.prizeRetryAt=now+15000;}return true;
+  const ranking=partySnapshot(r,null,now).players,paid=[...(r.prizesPaid?.rows||[])],failed=[];
+  if(partyHasUnverifiedScores(r)){r.prizesPaid={rows:paid,done:true,unverified:true};return true;}
+  if(!ranking.some(row=>!row.watching&&row.score>0)){r.prizesPaid={rows:[],done:true,noResult:true};return true;}
+  const plan=r.prizePlan??=partyPrizePlan(r);
+  for(const row of plan){
+   if(paid.some(x=>x.id===row.id))continue;
+   if(!row.username){paid.push({id:row.id,name:row.name,place:row.place,coins:0,guest:true});continue;}
+   try{const stub=getSocialStub(this.env,row.username);const res=stub&&await stub.fetch('https://social.internal/career/award',{method:'POST',body:JSON.stringify({id:row.receipt,coins:row.coins})});if(!res?.ok)throw Error('award_failed');paid.push({id:row.id,name:row.name,place:row.place,coins:row.coins});}
+   catch{failed.push({id:row.id,name:row.name,place:row.place,coins:row.coins});}}
+  const tries=(r.prizeTries||0)+1,done=!failed.length||tries>=6;
+  r.prizeTries=tries;r.prizeRetryAt=done?0:now+15000;
+  r.prizesPaid={rows:paid.sort((a,b)=>a.place-b.place),done,...(done&&failed.length?{failed}:{})};return true;
  }
  async step(now,arenaTick=false){if(!this.room)return;if(this.dirty){await this.save();this.broadcast([],true);}const result=advanceParty(this.room,now),promoted=this.promoteHost(now);if(await this.ensureLink()){result.changed=true;result.full=true;}if(arenaTick&&this.room.status==='playing'&&this.room.round?.game==='serpent'&&this.room.round.arena){
   const arena=this.room.round.arena;if(arena.tick%2===0){const state={round:this.room.round.id,status:'playing',game:serpentSnapshot(arena)},full=!this.lastFrame||now-(this.lastKeyframeAt||0)>=2000,packet=full?compactSerpentKeyframe(state,'efficient'):compactSerpentFrame(state,this.lastFrame,'efficient');const payload=JSON.stringify({type:'arena',roundId:this.room.round.id,frame:packet});let legacyPayload;for(const ws of this.members()){if(!ws.deserializeAttachment().arenaKeyframes){legacyPayload??=JSON.stringify({type:'arena',roundId:this.room.round.id,frame:full?{type:'state',state}:compactSerpentFrame(state,this.lastFrame,'tight')});this.send(ws,legacyPayload);}else this.send(ws,payload);}this.lastFrame=state;if(full)this.lastKeyframeAt=now;}
   if(now-this.lastSavedAt>=5000||promoted){await this.save();if(promoted)this.broadcast();await this.schedule();}return;
  }
- if(this.room.status!=='playing'||this.room.round?.game!=='serpent'||!this.room.round.arena)this.stop();if(await this.payPrizes(now))result.changed=true;if(result.changed||promoted){await this.save();this.broadcast(result.privateIds,result.full);await this.schedule();this.run();}else if(!arenaTick)await this.schedule();}
+ if(this.room.status!=='playing'||this.room.round?.game!=='serpent'||!this.room.round.arena)this.stop();
+ if(this.room.status==='finished'&&this.room.prizes?.on&&!this.room.prizesPaid?.done&&!this.room.prizePlan&&!partyHasUnverifiedScores(this.room)){
+  // Persist the payout recipients before crossing into any account's wallet.
+  this.room.prizePlan=partyPrizePlan(this.room);await this.save();
+ }
+ if(await this.payPrizes(now))result.changed=true;if(result.changed||promoted){await this.save();this.broadcast(result.privateIds,result.full);await this.schedule();this.run();}else if(!arenaTick)await this.schedule();}
  async fetch(request){await this.ready;const url=new URL(request.url);
   if(url.pathname==='/init'&&request.method==='POST')return this.enqueue(async()=>{if(this.room&&this.room.expiresAt>Date.now())return json({ok:false,error:'room_exists'},409);try{this.room=createParty({...await request.json(),links:true,continuous:true});await this.save();await this.schedule();return json({ok:true,capacity:this.room.capacity},201);}catch(e){return json({ok:false,error:e.message},400);}});
   if(!this.room||this.room.expiresAt<=Date.now())return json({ok:false,error:'الغرفة انتهت أو غير موجودة'},404);

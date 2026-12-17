@@ -292,6 +292,14 @@ body.shop31 .atelier-bag-remove{flex:0 0 auto;min-height:36px;padding:0 12px;bor
 body.shop31 .sx-bag-summary{position:sticky;bottom:0;display:grid;gap:6px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));margin-top:10px;background:linear-gradient(180deg,#0c182800,#0c1828 26%)}
 body.shop31 .sx-bag-summary>span{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:900;color:#ffe7a6}
 body.shop31 .sx-bag-summary small{color:var(--sx-muted);font-size:12px}
+/* Let the items scroll, not the checkout controls, on a narrow display. */
+@media (max-width:719px){
+ body.shop31 #bagDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:92vh;max-height:92dvh;overflow:hidden}
+ body.shop31 #bagDialog #bagItems{display:grid;align-content:start;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y}
+ body.shop31 #bagDialog .sx-bag-summary{position:static;min-width:0;margin-top:4px}
+ body.shop31 #bagCheckout{min-height:44px}
+}
+
 
 @media (prefers-reduced-motion:reduce){
  body.shop31 *{animation:none!important;transition:none!important}

@@ -61,10 +61,46 @@ export function addPartyPlayer(room,{name,username=null,now=Date.now()}={}){
 }
 export function partyRanking(room){
  // 33.50.0: in a knockout or a cup who stays in longer stands higher; at the end the last game decides
- const ko=room.compete&&room.compete!=='league',out=room.out||{},last=room.status==='finished'?room.history.at(-1):null,finalRank=id=>last?.rows.find(r=>r.id===id)?.rank??99;
+ const ko=room.compete&&room.compete!=='league',out=room.out||{},lastRound=room.status==='finished'?room.history.at(-1):null,last=lastRound&&!lastRound.aborted&&lastRound.rows.some(row=>row.points>0)?lastRound:null,finalRank=id=>last?.rows.find(r=>r.id===id)?.rank??99;
  const stage=p=>ko?(out[p.id]?out[p.id].at:p.watching?-2:1e6):0,decided=p=>ko&&last&&!out[p.id]&&!p.watching?finalRank(p.id):99;
  const rows=room.order.map(id=>room.players[id]).sort((a,b)=>stage(b)-stage(a)||decided(a)-decided(b)||b.score-a.score||b.wins-a.wins||a.joinedAt-b.joinedAt||a.id.localeCompare(b.id));let prev=null,rank=0;
  return rows.map((p,i)=>{const key=stage(p)+':'+decided(p)+':'+p.score+':'+p.wins;if(prev!==key)rank=i+1;prev=key;return{id:p.id,name:p.name,username:p.username||undefined,role:p.role,ready:p.ready,connected:p.connected,score:p.score,wins:p.wins,rank,rounds:room.history.filter(h=>h.rows.some(r=>r.id===p.id)).length,...(out[p.id]?{out:out[p.id].at+1}:{}),...(p.watching?{watching:true}:{})};});
+}
+export function partyHasUnverifiedScores(room){
+ // Older snapshots did not retain the source; treat results of old embedded
+ // local-only games conservatively rather than paying on unverifiable scores.
+ return Boolean(room.status==='playing'&&room.round?.local)||room.history.some(round=>
+  !round.aborted&&round.rows.some(row=>row.points>0)&&
+  (round.verified===false||(round.verified==null&&room.continuous&&!round.linked&&localGame(round.game))));
+}
+// The public competition rank stays tied. The three payout slots are unique.
+export function partyPrizePlan(room){
+ const known=room.prizesPaid?.rows||[];
+ // Never replay settled legacy entries; every recorded legacy slot uses one place
+ // and one recipient allowance even if several old rows show the same place.
+ const usedPlaces=new Set(known.map(row=>row.place));
+ const usedIds=new Set(known.map(row=>row.id));
+ const accountKey=name=>String(name||'').normalize('NFKC').trim().toLowerCase();
+ const seen=new Set(known.map(row=>accountKey(room.players[row.id]?.username)).filter(Boolean));
+ const ranks=room.history.filter(round=>!round.aborted).reverse().map(round=>new Map(round.rows.filter(row=>row.points>0).map(row=>[row.id,row.rank])));
+ // For an exact playing tie use a stable draw per session, never connection time.
+ const lot=id=>{let value=2166136261;for(const char of room.sessionId+':'+id)value=Math.imul(value^char.charCodeAt(0),16777619);return value>>>0;};
+ const eligible=partyRanking(room).filter(row=>!row.watching&&row.score>0&&!usedIds.has(row.id))
+  .sort((a,b)=>{if(a.rank!==b.rank)return a.rank-b.rank;for(const rank of ranks){const gap=(rank.get(a.id)??99)-(rank.get(b.id)??99);if(gap)return gap;}return lot(a.id)-lot(b.id)||a.id.localeCompare(b.id);});
+ const plan=[];
+ let place=1;
+ for(const row of eligible){
+  if(plan.length+usedIds.size>=3)break;
+  const username=accountKey(row.username);
+  if(username&&seen.has(username))continue;
+  if(username)seen.add(username);
+  while(usedPlaces.has(place))place++;
+  if(place>3)break;
+  const coins=room.prizes.amounts[place-1]||0;
+  if(coins)plan.push({id:row.id,name:row.name,username,place,coins,receipt:'prize:party:'+room.sessionId+':'+row.rank+':'+row.id.slice(0,8)});
+  place++;
+ }
+ return plan;
 }
 function choices(q,category,random){const wrong=[...new Set([...(q.distractors||[]),...shuffled(category.questions,random).map(x=>x.a)].filter(a=>a!==q.a))].slice(0,3);const options=shuffled([q.a,...wrong],random);return{...q,options,correctIndex:options.indexOf(q.a)};}
 function quizPack(game,seed,difficulty=2,picked=null){const random=seeded(seed);
@@ -105,9 +141,9 @@ export function startPartyRound(room,now=Date.now(),seed=crypto.getRandomValues(
   return;
  }
  // 33.12.0: جسر الألوان and عشر ثواني exist only on their own pages: every room plays them there
- if((room.continuous||PAGE_ONLY.has(game))&&localGame(game)){r.local=localRound(r);return;}
+ if(!room.prizes?.on&&(room.continuous||PAGE_ONLY.has(game))&&localGame(game)){r.local=localRound(r);return;}
  // 33.10.5: a game the room has no copy of, with nobody here to play it: on to the next one
- if(LINK_ONLY.has(game)){r.events.push('ما فيه لاعبين متصلين لهذي اللعبة؛ ننتقل للجولة التالية');finishPartyRound(room,now);return;}
+ if(LINK_ONLY.has(game)){r.events.push('ما فيه لاعبين متصلين لهذي اللعبة؛ ننتقل للجولة التالية');finishPartyRound(room,now,true);return;}
  setupRoundGame(room,r,now);
 }
 // 33.9.1: what a game's own page needs to play the round: everyone the same board.
@@ -153,7 +189,7 @@ export function openPartyLink(room,{code,page},now=Date.now(),table=0){
 // The real room could not open: the round is played inside the party instead.
 export function failPartyLink(room,now=Date.now()){
  const r=room.round;if(room.status!=='playing'||r?.link?.status!=='creating')return false;
- if(LINK_ONLY.has(r.game)||['focus','cipher','wordbomb','chaos'].includes(r.game)){r.events.push('تعذر فتح اللعبة؛ الانتقال للجولة التالية دون نقاط');finishPartyRound(room,now);return true;}
+ if(LINK_ONLY.has(r.game)||['focus','cipher','wordbomb','chaos'].includes(r.game)){r.events.push('تعذر فتح اللعبة؛ الانتقال للجولة التالية دون نقاط');finishPartyRound(room,now,true);return true;}
  r.link={status:'failed',page:r.link.page};r.startedAt=now;r.deadline=now+r.settings.duration*1000;setupRoundGame(room,r,now);r.revision++;return true;
 }
 /** The real room's final ranking becomes this round's result. */
@@ -189,6 +225,7 @@ export function applyPartyAction(room,id,message,now=Date.now()){
  const action=message.action;if(!action||typeof action!=='object'||Array.isArray(action))throw Error('حركة غير صالحة');
  if(p.done)throw Error('اكتملت نتيجتك؛ تابع أصحابك من الترتيب');
  const game=r.game;let feedback='move';
+ if(!r.local&&action.report!=null)throw Error('السيرفر يحسب النتيجة من الحركات');
  if(r.local){
   // 33.9.1: the game's own page reports how far its player got; a result never goes back
   const report=action.report;if(!report||typeof report!=='object'||Array.isArray(report))throw Error('حركة غير صالحة');
@@ -266,8 +303,8 @@ export function finishPartyRound(room,now=Date.now(),aborted=false){
  const r=room.round;if(room.status!=='playing'||!r||room.history.some(h=>h.id===r.id))return false;
  const rows=roundRows(room,r,now);if(aborted)for(const p of rows)p.points=0;
  for(const row of rows){const p=room.players[row.id];p.score+=row.points;if(!aborted&&row.rank===1&&row.points>0)p.wins++;}
- room.history.push({id:r.id,game:r.game,name:partyGame(r.game)?.name||'لعبة محذوفة',rows,aborted,finishedAt:now,linked:Boolean(r.link&&r.link.status!=='failed')});room.status='intermission';r.finishedAt=now;
- cutAfterRound(room,rows);
+ room.history.push({id:r.id,game:r.game,name:partyGame(r.game)?.name||'لعبة محذوفة',rows,aborted,verified:!r.local,finishedAt:now,linked:Boolean(r.link&&r.link.status!=='failed')});room.status='intermission';r.finishedAt=now;
+ if(!aborted&&rows.some(row=>row.points>0))cutAfterRound(room,rows);
  // after a game played on its own page, everyone gets a minute to come back
  const away=!room.continuous&&Boolean(r.link&&r.link.status!=='failed');room.returnWait=away;room.nextAt=now+(room.continuous?CONTINUOUS_BREAK_MS:away?PARTY_RETURN_MS:PARTY_BREAK_MS);if(r.link)r.link={...r.link,status:r.link.status==='open'||r.link.status==='creating'?'closed':r.link.status,tables:(r.link.tables||[]).map(t=>({...t,token:undefined,seatTokens:undefined}))};return true;
 }
@@ -319,9 +356,9 @@ export function configureParty(room,id,message,now=Date.now()){
   if(!['lobby','countdown'].includes(room.status))throw Error('الاستعداد متاح قبل البداية');p.ready=message.ready===true;if(!p.ready&&room.status==='countdown'){room.status='lobby';room.startsAt=0;}return;
  }
  // 33.50.0: prizes are the manager's alone: how many coins for the first three, and on or off
- if(message.type==='prizes'){if(!isOwnerName(p.username))throw Error('الجوائز للمدير فقط');if(room.status==='finished'&&room.prizesPaid)throw Error('انصرفت جوائز هذي الجمعة');room.prizes=cleanPrizes(message.prizes);return;}
+ if(message.type==='prizes'){if(!isOwnerName(p.username))throw Error('الجوائز للمدير فقط');if(room.status==='finished')throw Error('انتهت المنافسة؛ غيّر الجوائز بعد الرجوع للوبي');const prizes=cleanPrizes(message.prizes);if(prizes.on&&partyHasUnverifiedScores(room))throw Error('فعّل الجوائز قبل بدء جولة غير موثّقة. تقدر تبدأ منافسة جديدة بالجوائز.');room.prizes=prizes;return;}
  if(p.role!=='host')throw Error('هذا الخيار للمضيف فقط');
- if(message.type==='compete'){if(!['lobby','finished'].includes(room.status))throw Error('نظام المنافسة يتحدد قبل البداية');if(!COMPETE.includes(message.compete))throw Error('نظام غير معروف');room.compete=message.compete;for(const x of Object.values(room.players))x.ready=false;return;}
+ if(message.type==='compete'){if(room.status!=='lobby')throw Error('نظام المنافسة يتحدد قبل البداية');if(!COMPETE.includes(message.compete))throw Error('نظام غير معروف');room.compete=message.compete;for(const x of Object.values(room.players))x.ready=false;return;}
  if(message.type==='remove'){
   const target=room.players[message.playerId];
   if(room.status!=='lobby'||!target||target.id===id||target.connected)throw Error('يمكن إخلاء مقعد لاعب منقطع في اللوبي فقط');
@@ -337,12 +374,12 @@ export function configureParty(room,id,message,now=Date.now()){
  }
  if(message.type==='start'){
   if(room.status!=='lobby')throw Error('المنافسة بدأت');if(!room.order.length||!room.order.every(key=>room.players[key].connected&&room.players[key].ready))throw Error('انتظر اتصال واستعداد الجميع');
-  room.roster=[...room.order];room.status='countdown';room.startsAt=now+PARTY_COUNTDOWN_MS;room.sessionId=uuid();room.cursor=-1;room.history=[];room.out={};room.prizesPaid=null;for(const x of Object.values(room.players)){x.score=0;x.wins=0;delete x.watching;}return;
+  room.roster=[...room.order];room.status='countdown';room.startsAt=now+PARTY_COUNTDOWN_MS;room.sessionId=uuid();room.cursor=-1;room.history=[];room.out={};room.prizesPaid=null;room.prizePlan=null;room.prizeTries=0;room.prizeRetryAt=0;for(const x of Object.values(room.players)){x.score=0;x.wins=0;delete x.watching;}return;
  }
  if(message.type==='cancel'&&room.status==='countdown'){room.status='lobby';room.startsAt=0;return;}
  if(message.type==='next'&&!room.continuous&&room.status==='intermission'){room.nextAt=now;advanceParty(room,now);return;}
  if(message.type==='skip'&&room.status==='playing'){finishPartyRound(room,now,true);return;}
- if(message.type==='rematch'&&room.status==='finished'){room.status='lobby';room.cursor=-1;room.round=null;room.roster=[];room.history=[];room.out={};room.prizesPaid=null;room.sessionId=uuid();for(const x of Object.values(room.players)){x.score=0;x.wins=0;x.ready=false;delete x.watching;}return;}
+ if(message.type==='rematch'&&room.status==='finished'){if(room.prizes?.on&&!room.prizesPaid?.done)throw Error('انتظر اكتمال معالجة الجوائز');room.status='lobby';room.cursor=-1;room.round=null;room.roster=[];room.history=[];room.out={};room.prizesPaid=null;room.prizePlan=null;room.prizeTries=0;room.prizeRetryAt=0;room.sessionId=uuid();for(const x of Object.values(room.players)){x.score=0;x.wins=0;x.ready=false;delete x.watching;}return;}
  throw Error('الخيار غير متاح في هذه المرحلة');
 }
 function publicParticipant(r,p,now){

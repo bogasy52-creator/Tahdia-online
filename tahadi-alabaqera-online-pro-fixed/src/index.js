@@ -1,3 +1,6 @@
+import {activeBoardHolds,holdBoardSeat,boardSeatAdmission} from './rooms/board-reservations.js';
+import {enqueueRoomRewards,nextRoomReward,retryRoomRewards} from './rooms/reward-backlog.js';
+import {publicDomino} from './games/domino-server.js';
 import {isColorState,publicColorTable} from '../public/assets/js/engines/color-tables-v33-14.js';
 import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
@@ -52,7 +55,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.50.0';
+const RELEASE='33.51.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -153,6 +156,7 @@ function webSocketAuth(request) {
   return {
     reconnectToken: read("rt."),
     hostKey: read("hk."),
+    seatTicket: read("qr."),
     protocol: protocols.includes("busraj-v1") ? "busraj-v1" : "",
   };
 }
@@ -689,7 +693,7 @@ export default {
       if(!env.ROOMS)return json({ok:false,error:'خدمة المعارك غير متاحة الآن'},503);
       if(url.pathname==='/api/tanks/health'&&request.method==='GET')return json({ok:true,online:true,engine:'tanks-authoritative-v1'});
       const limited=await rateLimit(request,env,'tanks-api',120,60000);if(limited)return limited;
-      if(url.pathname==='/api/tanks/quick'&&request.method==='POST')return await env.ROOMS.get(env.ROOMS.idFromName('tanks:queue')).fetch('https://tanks.internal/queue',{method:'POST',body:'{}'});
+      if(url.pathname==='/api/tanks/quick'&&request.method==='POST')return await env.ROOMS.get(env.ROOMS.idFromName('tanks:queue')).fetch('https://tanks.internal/queue',{method:'POST',body:JSON.stringify({ticketed:url.searchParams.get('seat')==='1'})});
       if(url.pathname==='/api/tanks/rooms'&&request.method==='POST'){
         const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let b;try{b=JSON.parse(raw);}catch{return json({ok:false},400);}
         if(![2,3,4].includes(b?.capacity)||!['ffa','teams'].includes(b?.mode)||b.mode==='teams'&&b.capacity!==4)return json({ok:false,error:'اختر 2–4 لاعبين، وأربعة للفريقين'},400);
@@ -705,7 +709,7 @@ export default {
       if(url.pathname==='/api/hockey/health'&&request.method==='GET')return json({ok:!!env.ROOMS,engine:'hockey-studio-v2',online:!!env.ROOMS},env.ROOMS?200:503);
       if(!env.ROOMS)return json({ok:false,error:'خدمة المواجهات غير متاحة الآن',code:'HOCKEY_UNAVAILABLE'},503);
       const limited=await rateLimit(request,env,'hockey-api',120,60000);if(limited)return limited;
-      if(url.pathname==='/api/hockey/quick'&&request.method==='POST')return await env.ROOMS.get(env.ROOMS.idFromName('hockey:queue')).fetch('https://hockey.internal/queue',{method:'POST',body:'{}'});
+      if(url.pathname==='/api/hockey/quick'&&request.method==='POST')return await env.ROOMS.get(env.ROOMS.idFromName('hockey:queue')).fetch('https://hockey.internal/queue',{method:'POST',body:JSON.stringify({ticketed:url.searchParams.get('seat')==='1'})});
       if(url.pathname==='/api/hockey/rooms'&&request.method==='POST'){const b=await request.json();for(let i=0;i<8;i++){const code=roomCodeFor('hockey'),hostKey=token(),r=await env.ROOMS.get(env.ROOMS.idFromName('hockey:'+code)).fetch('https://hockey.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,target:b?.target})});if(r.status===201)return json({ok:true,code,hostKey});}return json({ok:false,error:'تعذر فتح الغرفة'},503);}
       const m=url.pathname.match(/^\/api\/hockey\/rooms\/(95\d{4})\/(ws|status)$/);if(!m||request.method!=='GET')return json({ok:false},404);
       const headers=new Headers(request.headers);headers.delete('x-bs-account');headers.delete('x-bs-photo');headers.delete('x-bs-name');const st=String(headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('st.'))?.slice(3);if(st){const auth=await authenticate(new Request(request.url,{headers:{authorization:'Bearer '+st}}),env);if(!auth)return json({ok:false},401);headers.set('x-bs-account',auth.username);headers.set('x-bs-photo',JSON.stringify(auth.profile?.photo||null));headers.set('x-bs-name',accountRoomName(auth));}
@@ -874,8 +878,9 @@ export default {
         // 33.0.0: open and strict play each have their own public tables
         const body = await request.json().catch(() => ({}));
         const open = body?.open !== false;
+        const account = request.headers.has('authorization')?(await authenticate(request,env))?.username||null:null;
         const stub = env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(open ? "quick:baloot:v32" : "quick:baloot:strict:v33"));
-        return await stub.fetch("https://balootquick.internal/assign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open }) });
+        return await stub.fetch("https://balootquick.internal/assign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open, account, ticketed:body.reserve===true }) });
       } catch (err) {
         if (isDurableRequestQuotaError(err)) throw err;
         console.error("baloot quick failed", err);
@@ -893,11 +898,12 @@ export default {
       if (!TABLE_GAMES.includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
       // 33.4.0: a table size the player picked (snakes: 2, 3 or 4) has its own open table
       let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
-      if(poolStake&&(game!=='billiards'||!await authenticate(request,env)))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
-      const seats = chosenSeats(game, body.seats, variant),humansOnly=poolStake>0||body.humansOnly===true;
+      const account=request.headers.has('authorization')?(await authenticate(request,env))?.username||null:null;
+      if(poolStake&&(game!=='billiards'||!account))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
+      const seats = chosenSeats(game, body.seats, variant)||(game==='domino'?2:null),humansOnly=game==='domino'||poolStake>0||body.humansOnly===true;
       try {
         const stub = env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName("quick:" + game + ":" + variant + (seats ? ":s" + seats : "") + (humansOnly?":humans":"") + (poolStake?":entry"+poolStake:"")+ ":v33"));
-        return await stub.fetch("https://tablequick.internal/assign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game, variant, seats, humansOnly,poolStake }) });
+        return await stub.fetch("https://tablequick.internal/assign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game, variant, seats, humansOnly,poolStake,account,ticketed:body.reserve===true }) });
       } catch (err) {
         if (isDurableRequestQuotaError(err)) throw err;
         console.error("board quick failed", err);
@@ -913,7 +919,7 @@ export default {
         let body = {};
         try { body = await request.json(); } catch {}
         const game = String(body.game || "");
-        if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs", "monopoly"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
+        if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs", "monopoly", "domino"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
         let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
         if(poolStake&&(game!=='billiards'||!await authenticate(request,env)))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
         let variant = tableVariant(game, body.variant);
@@ -922,7 +928,8 @@ export default {
           catch { return json({ ok: false, error: 'اختر الكلاسيك أو المطوّرة' }, 400); }
         }
         // 33.0.0: a room takes whoever comes, up to the game's table; nobody picks a count
-        const playerLimit = game === "baloot" ? 4 : seatLimit(game, variant, MAX_SEATS[game]);
+        const seats=chosenSeats(game, body.seats, variant)||(game==="domino"?2:null);
+        const playerLimit = game === "baloot" ? 4 : game === "domino" ? seats : seatLimit(game, variant, MAX_SEATS[game]);
         const name = cleanName(body.name);
         for (let attempt = 0; attempt < 12; attempt++) {
           const code = roomCodeFor(game);
@@ -931,9 +938,9 @@ export default {
           const hostKey = token();
           const res = await stub.fetch("https://board.internal/init", {
             method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ code, hostKey, game, playerLimit, name, variant,poolStake,humansOnly:poolStake>0, open: body.open !== false, seats: chosenSeats(game, body.seats, variant) }),
+            body: JSON.stringify({ code, hostKey, game, playerLimit, name, variant,poolStake,humansOnly:poolStake>0, open: body.open !== false, seats }),
           });
-          if (res.status === 201) return json({ ok: true, code, hostKey, game, playerLimit, variant, seats: chosenSeats(game, body.seats, variant) });
+          if (res.status === 201) return json({ ok: true, code, hostKey, game, playerLimit, variant, seats });
           if(res.status!==409){const failure=await res.json().catch(()=>({})),requestId=failure.requestId||crypto.randomUUID();return json({ok:false,code:failure.code==='ROOM_INITIALIZATION_FAILED'?'ROOM_INITIALIZATION_FAILED':'BOARD_ENGINE_UNAVAILABLE',error:'فشل تشغيل غرفة اللعبة على السيرفر. أعد المحاولة؛ إذا تكرر الخطأ افحص نشر محرك الغرف.',requestId,release:RELEASE},503)}
         }
         return json({ ok: false, error: "تعذر إنشاء غرفة الآن" }, 503);
@@ -982,6 +989,11 @@ export default {
     }
   },
 };
+
+async function sendRoomReward(env,job){
+  const stub=job.kind==='skill'?env.BOARD_ROOMS?.get(env.BOARD_ROOMS.idFromName(LEADERBOARD_OBJECT)):getSocialStub(env,job.body.username);
+  return stub?.fetch(job.kind==='skill'?'https://leaderboard.internal/skill/record':'https://social.internal/career/verified',{method:'POST',body:JSON.stringify(job.body)});
+}
 
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {
@@ -1357,7 +1369,8 @@ export class GameRoom extends DurableObject {
 
         case "rematch":
           if (player.role !== "host" || this.room.status !== "finished") return this.sendError(ws, "للمضيف فقط");
-          if(this.room.rewardsComplete===false)return this.sendError(ws,"جاري حفظ النتيجة");
+          if(this.room.partyLink)return this.sendError(ws,"ارجع لغرفة العشرين لبدء الجولة التالية");
+          if(this.room.rewardsComplete===false){enqueueRoomRewards(this.room,this.quizRewardJobs());await this.persist();}
           await this.resetForRematch();
           break;
 
@@ -1390,7 +1403,7 @@ export class GameRoom extends DurableObject {
       this.broadcastState();
       if (this.room.status==='finished'&&this.room.rewardsComplete===false){await this.saveQuizRewards();this.broadcastState();}
     if (["lobby", "finished"].includes(this.room.status)) {
-        await this.ctx.storage.setAlarm(Math.min(this.room.expiresAt, p.disconnectedAt + DISCONNECT_GRACE_MS));
+        await this.scheduleLobbyAlarm();
       }
     }
   }
@@ -1449,8 +1462,9 @@ export class GameRoom extends DurableObject {
   async scheduleLobbyAlarm() {
     if (!this.room || !["lobby", "finished"].includes(this.room.status)) return;
     const now = Date.now();
-    const candidates = [this.room.expiresAt];
+    const candidates = [this.room.expiresAt,Math.max(now+50,nextRoomReward(this.room))];
     if(this.room.status==='finished'&&this.room.rewardsComplete===false)candidates.push(this.room.rewardRetryAt||now+10000);
+    if(this.room.status==='finished'&&this.room.partyLink&&!this.room.partyReported)candidates.push(Math.max(now+50,this.room.partyRetryAt||now+10000));
     if(this.room.status==='lobby'&&this.room.partyLink&&this.room.lobbyDeadline)candidates.push(Math.max(this.room.lobbyDeadline,now+50));
     for (const id of this.room.order) {
       const p = this.room.players[id];
@@ -1629,6 +1643,8 @@ export class GameRoom extends DurableObject {
     return { id: r.order.length ? r.order[turn % r.order.length] : null, team: null };
   }
 
+  async setQuizAlarm(deadline){const next=Math.min(deadline,nextRoomReward(this.room));if(Number.isFinite(next))await this.ctx.storage.setAlarm(Math.max(Date.now()+50,next));}
+
   async startPick() {
     const r = this.room;
     r.lastReveal = null;
@@ -1640,7 +1656,7 @@ export class GameRoom extends DurableObject {
     const now = Date.now();
     r.current = { mode: 'pick', phase: 'pick', pickerId: id, team, startedAt: now, deadline: now + (away ? 2500 : 15000), answers: {} };
     await this.persistAndBroadcast();
-    await this.ctx.storage.setAlarm(r.current.deadline);
+    await this.setQuizAlarm(r.current.deadline);
   }
 
   async handlePick(player, index, ws) {
@@ -1675,7 +1691,7 @@ export class GameRoom extends DurableObject {
       const now=Date.now(),seed=this.room.roundIndex+this.room.matchId.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
       const relays=Object.fromEntries(['A','B'].map(team=>[team,createRelay({seed,members:this.room.order.filter(id=>this.room.players[id]?.team===team),now})]));
       this.room.current={mode:'relay',phase:'relay',category:{id:'relay',name:'سلسلة الفريق',icon:'puzzle'},value:q.v,question:'كل عضو يحل جزءًا ويسلّم الناتج لزميله. اكملوا السلسلة معًا.',media:null,relays,deadline:now+60000,startedAt:now,answerOpensAt:now,answers:{},options:[],correctIndex:-1,correctAnswer:'سلسلة الفريق · نتائج الأجزاء أدناه',double:{},blocked:{}};
-      await this.persistAndBroadcast();await this.ctx.storage.setAlarm(this.room.current.deadline);return;
+      await this.persistAndBroadcast();await this.setQuizAlarm(this.room.current.deadline);return;
     }
     const { options, correctIndex } = buildChoices(cat, q);
     const now = Date.now();
@@ -1712,7 +1728,7 @@ export class GameRoom extends DurableObject {
     const bots = this.room.order.map((id) => this.room.players[id]).filter((p) => p?.bot);
     if (bots.length) this.room.current.botPlan = planBotAnswers({ opensAt: answerOpensAt, deadline: answerOpensAt + responseMs, options: options.length, correct: correctIndex }, bots);
     await this.persistAndBroadcast();
-    await this.ctx.storage.setAlarm(Math.min(this.room.current.deadline, nextBotAnswer(this.room.current.botPlan, {})));
+    await this.setQuizAlarm(Math.min(this.room.current.deadline, nextBotAnswer(this.room.current.botPlan, {})));
   }
 
   opponentId(playerId){const player=this.room.players[playerId];return this.room.order.find(id=>id!==playerId&&this.room.players[id]?.connected&&(!player?.team||this.room.players[id].team!==player.team))||null;}
@@ -1723,7 +1739,7 @@ export class GameRoom extends DurableObject {
     const result=answerRelay(relay,{playerId:player.id,choice:msg.choice,stageId:msg.stageId,now:Date.now()});
     if(!result.accepted)return this.sendError(ws,result.error==='wrong_member'?'هذا الجزء لزميلك':result.error==='stage_changed'?'وصلنا إلى جزء جديد؛ انتظر تحديث الفريق':'انتهى الوقت أو سبق إرسال هذا الاختيار');
     if(Object.values(c.relays).every(r=>r.complete||r.failed)){await this.finalizeRelay();return;}
-    await this.persistAndBroadcast();await this.ctx.storage.setAlarm(c.deadline);
+    await this.persistAndBroadcast();await this.setQuizAlarm(c.deadline);
   }
 
   async finalizeRelay(){
@@ -1753,7 +1769,7 @@ export class GameRoom extends DurableObject {
     if (Object.keys(c.answers).length >= this.room.order.length) await this.finalizeSecret();
     else {
       // every person has answered: the bots do not keep them waiting
-      if (c.botPlan && this.room.order.every((id) => this.room.players[id]?.bot || c.answers[id])) await this.ctx.storage.setAlarm(Math.min(c.deadline, hurryBotAnswers(c.botPlan, c.answers, now)));
+      if (c.botPlan && this.room.order.every((id) => this.room.players[id]?.bot || c.answers[id])) await this.setQuizAlarm(Math.min(c.deadline, hurryBotAnswers(c.botPlan, c.answers, now)));
       await this.persistAndBroadcast();
     }
   }
@@ -1775,7 +1791,7 @@ export class GameRoom extends DurableObject {
     } else if (power === "time") {
       if (c.answers[player.id]) return;
       c.deadline += 7000;
-      await this.ctx.storage.setAlarm(c.deadline);
+      await this.setQuizAlarm(c.deadline);
     } else if (power === "block") {
       const opponentId = this.opponentId(player.id);
       if (!opponentId) return;
@@ -1826,7 +1842,7 @@ export class GameRoom extends DurableObject {
     };
     this.room.current = null;
     await this.persistAndBroadcast();
-    await this.ctx.storage.setAlarm(this.room.lastReveal.nextAt);
+    await this.setQuizAlarm(this.room.lastReveal.nextAt);
   }
 
   async finishMatch() {
@@ -1837,12 +1853,34 @@ export class GameRoom extends DurableObject {
     }else{const list=this.room.order.map(id=>this.room.players[id]).sort((a,b)=>b.score-a.score);this.room.winnerId=list.length>1&&list[0].score===list[1].score?null:list[0]?.id||null;}
     this.room.expiresAt=Date.now()+86400000;
     await this.persistAndBroadcast();await this.saveQuizRewards();
-    if(this.room.partyLink&&!this.room.partyReported){const rows=this.room.order.map(id=>this.room.players[id]).filter(p=>p&&!p.bot).sort((a,b)=>(b.score||0)-(a.score||0)).map(p=>({name:p.name,username:p.username,score:p.score||0,won:this.room.winnerId===p.id}));await settlePartyLink(this.env,this.room,'quiz',partyStandings(rows,(a,b)=>a.score===b.score));await this.persist();}
+    await this.saveQuizPartyResult();
     this.broadcastState();await this.scheduleLobbyAlarm();
+  }
+  async saveQuizPartyResult(now=Date.now()){
+    const r=this.room;
+    if(r?.status!=='finished'||!r.partyLink||r.partyReported||now<(r.partyRetryAt||0))return;
+    const rows=r.order.map(id=>r.players[id]).filter(p=>p&&!p.bot)
+      .sort((a,b)=>(b.score||0)-(a.score||0))
+      .map(p=>({name:p.name,username:p.username,score:p.score||0,won:r.winnerId===p.id}));
+    await settlePartyLink(this.env,r,'quiz',partyStandings(rows,(a,b)=>a.score===b.score));
+    r.partyRetryAt=r.partyReported?null:now+10000;
+    await this.persist();
+  }
+
+  quizRewardJobs(){
+    const r=this.room;
+    if(!r?.matchId||r.roundIndex<12||!(r.roundPlan?.length>=12)||r.finishedAt-r.startedAt<30000)return [];
+    return r.order.flatMap(id=>{
+      const p=r.players[id];return p?.username?[{body:{username:p.username,id:`quiz:${r.matchId}:${p.id}`,game:'quiz',win:r.winnerId===p.id||r.winnerId==='team:'+p.team}}]:[];
+    });
   }
   async saveQuizRewards(){
     const r=this.room;if(!r||r.status!=='finished'||r.rewardsComplete!==false)return;
-    try{if(r.matchId&&r.roundIndex>=12&&r.roundPlan.length>=12&&r.finishedAt-r.startedAt>=30000)for(const id of r.order){const p=r.players[id];if(!p.username)continue;const stub=getSocialStub(this.env,p.username);if(!stub)throw new Error('binding_missing');const res=await stub.fetch('https://social.internal/career/verified',{method:'POST',body:JSON.stringify({id:`quiz:${r.matchId}:${p.id}`,game:'quiz',win:r.winnerId===p.id||r.winnerId==='team:'+p.team})});if(!res.ok)throw new Error('reward_failed');}r.rewardsComplete=true;r.rewardRetryAt=null;}catch{r.rewardRetryAt=Date.now()+10000;}await this.persist();
+    const match=r.matchId;
+    try{for(const job of this.quizRewardJobs())if(!(await sendRoomReward(this.env,job))?.ok)throw Error('reward_failed');
+      if(this.room?.matchId===match&&this.room.status==='finished'){r.rewardsComplete=true;r.rewardRetryAt=null;}
+    }catch{if(this.room?.matchId===match&&this.room.status==='finished')r.rewardRetryAt=Date.now()+10000;}
+    await this.persist();
   }
 
   async resetForRematch() {
@@ -1892,6 +1930,7 @@ export class GameRoom extends DurableObject {
       return;
     }
     const now = Date.now();
+    if(await retryRoomRewards(this.room,job=>sendRoomReward(this.env,job),now))await this.persist();
 
     if (now >= this.room.expiresAt) {
       await this.ctx.storage.deleteAll();
@@ -1914,6 +1953,7 @@ export class GameRoom extends DurableObject {
         await this.persistAndBroadcast();
       }
       if(this.room.status==='finished'&&this.room.rewardsComplete===false&&now>=(this.room.rewardRetryAt||0)){await this.saveQuizRewards();this.broadcastState();}
+      await this.saveQuizPartyResult(now);
       if (this.cleanupLobbySeats()) await this.persistAndBroadcast();
       await this.scheduleLobbyAlarm();
       return;
@@ -1937,7 +1977,7 @@ export class GameRoom extends DurableObject {
       }
     }
     if (!c || now + 300 < c.deadline) {
-      if (c) await this.ctx.storage.setAlarm(Math.min(c.deadline, c.mode === "secret" ? nextBotAnswer(c.botPlan, c.answers) : Infinity));
+      await this.setQuizAlarm(c?Math.min(c.deadline, c.mode === "secret" ? nextBotAnswer(c.botPlan, c.answers) : Infinity):this.room.expiresAt);
       return;
     }
 
@@ -1976,7 +2016,7 @@ export class BoardRoom extends DurableObject {
 
   async initializeRoom(body){
     if(this.room){if(body.tournament?.token&&this.room.tournament?.token===body.tournament.token&&this.room.tournament.match===body.tournament.match)return json({ok:true},201);return json({ok:false,error:'room_exists'},409);}
-    const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly'].includes(game))return json({ok:false,error:'invalid_game'},400);
+    const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly','domino'].includes(game))return json({ok:false,error:'invalid_game'},400);
     let variant=tableVariant(game,body.variant);if(game==='snakes')try{variant=normalizeSnakesVariant(body.variant)}catch{return json({ok:false,error:'invalid_variant'},400)}
     let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);if(poolStake&&game!=='billiards')throw Error();}catch{return json({ok:false,error:'invalid_pool_entry'},400);}
     const tournament=['billiards','zahra','monopoly','snakes','dice','pegs'].includes(game)?cleanTournamentLink(body.tournament):null;if(body.tournament&&!tournament)return json({ok:false,error:'invalid_tournament'},400);
@@ -1984,10 +2024,10 @@ export class BoardRoom extends DurableObject {
     // 33.0.0: a room takes as many as come (up to the game's table); a group room
     // still opens a table sized for exactly its players.
     const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
-    const playerLimit=game==='baloot'?4:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
+    const playerLimit=game==='baloot'?4:game==='domino'&&tableSeats?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
     const now=Date.now(),room={code:body.code,hostKey:body.hostKey,game,variant,playerLimit:seatLimit(game,variant,playerLimit),createdAt:now,updatedAt:now,expiresAt:now+24*60*60*1000,status:'lobby',players:{},order:[],state:null,pendingRoll:null,turnDeadline:null,version:0};
     // A public table (Baloot quick, or «العب الحين») starts by itself after the lobby countdown.
-    room.poolStake=poolStake;room.humansOnly=poolStake>0||body.humansOnly===true;
+    room.poolStake=poolStake;room.humansOnly=(game==='domino'&&body.publicMatch===true)||poolStake>0||body.humansOnly===true;
     room.publicMatch=body.publicMatch===true;room.lobbyDeadline=room.publicMatch&&!room.humansOnly?now+(game==='baloot'?BALOOT_LOBBY_MS:TABLE_LOBBY_MS):null;
     if(tournament)room.tournament=tournament;
     if(tableSeats)room.tableSeats=tableSeats;
@@ -2003,9 +2043,9 @@ export class BoardRoom extends DurableObject {
     if (!this.room?.players) return;
     const ids = new Set();
     for (const ws of this.ctx.getWebSockets()) {
-      try { const a = ws.deserializeAttachment(); if (a?.playerId) ids.add(a.playerId); } catch {}
+      try { const p=this.playerForSocket(ws); if ((ws.readyState===undefined||ws.readyState===1)&&p) ids.add(p.id); } catch {}
     }
-    for (const p of Object.values(this.room.players)) p.connected = p.bot ? true : ids.has(p.id);
+    for (const p of Object.values(this.room.players)) {const connected=p.bot||ids.has(p.id);if(!connected&&p.connected&&!p.disconnectedAt)p.disconnectedAt=Date.now();p.connected=Boolean(connected);}
   }
 
   async persist() {
@@ -2015,26 +2055,46 @@ export class BoardRoom extends DurableObject {
     await this.ctx.storage.put("room", this.room);
     if(this.room.status==='finished'&&this.room.tournament&&!this.room.tournamentReported){const r=this.room,winner=r.state.winner>=0?r.players[r.order[r.state.winner]]?.username:null;r.tournamentReported=await reportTournament(this.env,r.tournament,r.game,winner||null);r.tournamentRetryAt=r.tournamentReported?null:Date.now()+10000;await this.ctx.storage.put('room',r);}
     if(this.room.status==='finished'&&this.room.game==='billiards'&&!this.room.skillReported){
-      const r=this.room;r.skillReported=false;const players=r.order.map((id,i)=>({...r.players[id],seat:i}));
-      if(players.length!==2||players.some(p=>p.bot||!p.username)||Date.now()-r.startedAt<20000)r.skillReported=true;
-      else try{const res=await this.env.BOARD_ROOMS.get(this.env.BOARD_ROOMS.idFromName(LEADERBOARD_OBJECT)).fetch('https://leaderboard.internal/skill/record',{method:'POST',body:JSON.stringify({id:'billiards:'+r.code+':'+r.startedAt,game:'billiards',players:players.map(p=>({username:p.username,name:p.name,team:p.seat,score:r.state.winner===-1 ? .5 : r.state.winner===p.seat?1:0}))})});if(!res.ok)throw Error('rating_unavailable');r.skillReported=true;}catch{r.skillRetryAt=Date.now()+10000;}await this.ctx.storage.put('room',r);
+      const r=this.room,endedAt=r.startedAt,job=this.billiardsRatingJob();
+      try{
+        if(job&&!(await sendRoomReward(this.env,job))?.ok)throw Error('rating_unavailable');
+        if(this.room.status==='finished'&&this.room.startedAt===endedAt){r.skillReported=true;r.skillRetryAt=null;}
+      }catch{if(this.room.status==='finished'&&this.room.startedAt===endedAt)r.skillRetryAt=Date.now()+10000;}
+      await this.ctx.storage.put('room',this.room);
     }
     if(this.room.status==='finished'&&!this.room.rewardsComplete){
-      const endedAt=this.room.startedAt;
-      const rewards=this.room.order.map((id,index)=>{const player=this.room.players[id];return {username:player.username,id:'board:'+this.room.code+':'+endedAt+':'+player.id,game:this.room.game,...(isJewelsRaceTable(this.room)&&this.room.state.winner===-1?{draw:true}:{}),win:this.room.game==='baloot'?balootWinFor(this.room,player):this.room.game==='jackaroo'?this.room.state.winnerTeam===index%2:this.room.game==='pegs'&&this.room.state.teams?this.room.state.winnerTeam>=0&&index%(this.room.state.players.length/2)===this.room.state.winnerTeam:this.room.state.winner===index&&!(this.room.game==='pegs'&&this.room.state.ties?.length>1)}});
-      try{
-        for(const [seat,reward] of rewards.entries()){
-          const duel=duelResult(this.room,seat);if(duel)reward.duel=duel;
-          if(!reward.username)continue;
-          const stub=getSocialStub(this.env,reward.username);if(!stub)throw new Error('career_binding_missing');
-          const result=await stub.fetch('https://social.internal/career/verified',{method:'POST',body:JSON.stringify(reward)});
-          if(!result.ok)throw new Error('career_reward_failed');
-        }
-        if(this.room.startedAt===endedAt&&this.room.status==='finished'){this.room.rewardsComplete=true;this.room.rewardRetryAt=null;await this.ctx.storage.put('room',this.room)}
-      }catch(error){if(this.room.startedAt===endedAt&&this.room.status==='finished'){this.room.rewardRetryAt=Date.now()+10000;await this.ctx.storage.put('room',this.room)}console.error('Board reward will retry',error.message)}
+      const endedAt=this.room.startedAt,jobs=this.boardRewardJobs();let failed=false;
+      for(const job of jobs)try{if(!(await sendRoomReward(this.env,job))?.ok)failed=true;}catch{failed=true;}
+      if(this.room.startedAt===endedAt&&this.room.status==='finished'){
+        this.room.rewardsComplete=!failed;this.room.rewardRetryAt=failed?Date.now()+10000:null;
+        await this.ctx.storage.put('room',this.room);
+      }
     }
-    if(this.room.status==='finished'&&this.room.partyLink&&!this.room.partyReported&&this.room.state){await settlePartyLink(this.env,this.room,this.room.game==='zahra'&&isLudoVariant(this.room.variant)?'ludo':this.room.game,this.boardStandings());await this.ctx.storage.put('room',this.room);}
+    if(this.room.status==='finished'&&this.room.partyLink&&!this.room.partyReported&&this.room.state&&Date.now()>=(this.room.partyRetryAt||0)){await settlePartyLink(this.env,this.room,this.room.game==='zahra'&&isLudoVariant(this.room.variant)?'ludo':this.room.game,this.boardStandings());this.room.partyRetryAt=this.room.partyReported?null:Date.now()+10000;await this.ctx.storage.put('room',this.room);}
   }
+  boardRewardJobs(){
+    const r=this.room;
+    if(!r?.state||!r.startedAt)return [];
+    return r.order.flatMap((id,index)=>{
+      const player=r.players[id];
+      if(!player?.username)return [];
+      const body={username:player.username,id:'board:'+r.code+':'+r.startedAt+':'+player.id,game:r.game,
+        ...(isJewelsRaceTable(r)&&r.state.winner===-1?{draw:true}:{}),
+        win:r.game==='baloot'?balootWinFor(r,player):r.game==='jackaroo'?r.state.winnerTeam===index%2:r.game==='pegs'&&r.state.teams?r.state.winnerTeam>=0&&index%(r.state.players.length/2)===r.state.winnerTeam:r.state.winner===index&&!(r.game==='pegs'&&r.state.ties?.length>1)};
+      const duel=duelResult(r,index);if(duel)body.duel=duel;
+      return [{body}];
+    });
+  }
+
+  billiardsRatingJob(){
+    const r=this.room;
+    if(r?.game!=='billiards'||!r.state||Date.now()-r.startedAt<20000)return null;
+    const players=r.order.map((id,i)=>({...r.players[id],seat:i}));
+    if(players.length!==2||players.some(p=>p.bot||!p.username))return null;
+    return {kind:'skill',body:{id:'billiards:'+r.code+':'+r.startedAt,game:'billiards',
+      players:players.map(p=>({username:p.username,name:p.name,team:p.seat,score:r.state.winner===-1?.5:r.state.winner===p.seat?1:0}))}};
+  }
+
   // 32.1.0: the final ranking of a board match, for the group room that opened it
   boardStandings(){
     const r=this.room,winners=new Set(winnerSeats(r)),rows=r.order.map((id,i)=>({p:r.players[id]||{},i})).filter(({p})=>!p.bot).map(({p,i})=>({name:p.name,username:p.username,score:seatProgress(r,i),won:winners.has(i)}));
@@ -2053,8 +2113,8 @@ export class BoardRoom extends DurableObject {
 
   playerForSocket(ws) {
     try {
-      const a = ws.deserializeAttachment();
-      return a?.playerId ? this.room?.players?.[a.playerId] : null;
+      const a = ws.deserializeAttachment(),p=this.room?.players?.[a?.playerId];
+      return p&&(!p.connection||p.connection===a.connection)?p:null;
     } catch { return null; }
   }
 
@@ -2115,6 +2175,7 @@ export class BoardRoom extends DurableObject {
   }
   // Jackaroo hands and deck stay private: each player sees only their own cards.
   maskGameState(source, playerId) {
+    if(this.room.game==='domino')return publicDomino(source,this.playerIndex(playerId));
     if(this.room.game==='pegs'&&isColorState(source))return publicColorTable(source,this.playerIndex(playerId));
     if(isPegsRaceTable(this.room))return publicPegsRace(source,this.playerIndex(playerId));
     if (isJewelsRaceTable(this.room)) return publicJewelsRace(source, this.playerIndex(playerId));
@@ -2169,7 +2230,7 @@ export class BoardRoom extends DurableObject {
         return { id: p.id, index, name: p.name,poolAccepted:p.poolAccepted||0, username: p.bot ? undefined : p.username || undefined, photo: p.photo || undefined, role: p.role, ready: Boolean(p.ready), connected: Boolean(p.connected), bot: Boolean(p.bot), level: p.bot ? p.level : undefined, look, character: look.character };
       }),
       me: me ? { id: me.id, index: this.playerIndex(me.id), role: me.role } : null,
-      ...(canRevenge(this.room)?{revenge:{by:this.room.revengeBy||'',ready:!!this.room.rewardsComplete}}:{}),
+      ...(canRevenge(this.room)?{revenge:{by:this.room.revengeBy||'',ready:true}}:{}),
       publicMatch: Boolean(this.room.publicMatch),humansOnly:Boolean(this.room.humansOnly),
       party: this.room.partyLink ? { expected: this.room.partyExpected || this.room.playerLimit, first: !this.room.startedAt } : undefined,
       lobbyDeadline: this.room.lobbyDeadline || null,
@@ -2230,10 +2291,11 @@ export class BoardRoom extends DurableObject {
   async scheduleNextAlarm() {
     if (!this.room) return;
     const now = Date.now();
-    const candidates = [this.room.expiresAt];if(this.room.poolRetryAt)candidates.push(this.room.poolRetryAt);
+    const candidates = [this.room.expiresAt,nextRoomReward(this.room)];if(this.room.poolRetryAt)candidates.push(this.room.poolRetryAt);
     if (this.room.status === 'lobby' && (this.room.publicMatch || this.room.partyLink) && this.room.lobbyDeadline) candidates.push(this.room.lobbyDeadline);
     if (this.room.game === 'baloot' && this.room.status === 'playing' && this.room.nextHandAt) candidates.push(this.room.nextHandAt);
     if(this.room.status==='finished'&&this.room.tournament&&!this.room.tournamentReported)candidates.push(this.room.tournamentRetryAt||now+10000);
+    if(this.room.status==='finished'&&this.room.partyLink&&!this.room.partyReported)candidates.push(this.room.partyRetryAt||now+10000);
     if (this.room.status==='finished'&&this.room.game==='billiards'&&!this.room.skillReported)candidates.push(this.room.skillRetryAt||now+10000);
     if (this.room.status === 'finished' && !this.room.rewardsComplete) candidates.push(this.room.rewardRetryAt || now + 10000);
     if (this.room.status === "playing" && this.room.turnDeadline) candidates.push(this.room.turnDeadline);
@@ -2290,12 +2352,23 @@ export class BoardRoom extends DurableObject {
     if (url.hostname === "presence.internal") { this.presence ??= new PresenceRegistry(this.ctx); return this.presence.fetch(request); }
     if (url.hostname === "quizai.internal") { this.quizBank ??= new QuizImageBank(this.ctx, this.env); return this.quizBank.fetch(request); }
     if (url.hostname === "balootvoice.internal") { this.voiceBank ??= new BalootVoiceBank(this.ctx, this.env); return this.voiceBank.fetch(request); }
-    if (url.hostname === "balootquick.internal") { const body = await request.json().catch(() => ({})); return this.ctx.blockConcurrencyWhile(() => this.balootQuick(body?.open !== false)); }
-    if (url.hostname === "tablequick.internal") { const body = await request.json().catch(() => ({})); return this.ctx.blockConcurrencyWhile(() => this.tableQuick(String(body.game || ''), String(body.variant || 'classic'), chosenSeats(String(body.game || ''), body.seats, tableVariant(String(body.game || ''), body.variant)),body.humansOnly===true,body.poolStake||0)); }
-    if(url.pathname==='/health'&&request.method==='GET')return json({ok:true,engine:'BoardRoom',release:RELEASE,games:['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly'],snakesVariants:['classic','clash','choice','adventure','strategy','portals']});
+    if (url.hostname === "balootquick.internal") { const body = await request.json().catch(() => ({})); return this.ctx.blockConcurrencyWhile(() => this.balootQuick(body?.open !== false,body.account,body.ticketed===true)); }
+    if (url.hostname === "tablequick.internal") { const body = await request.json().catch(() => ({})); return this.ctx.blockConcurrencyWhile(() => this.tableQuick(String(body.game || ''), String(body.variant || 'classic'), chosenSeats(String(body.game || ''), body.seats, tableVariant(String(body.game || ''), body.variant)),body.humansOnly===true,body.poolStake||0,body.account,body.ticketed===true)); }
+    if(url.pathname==='/health'&&request.method==='GET')return json({ok:true,engine:'BoardRoom',release:RELEASE,games:['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly','domino'],snakesVariants:['classic','clash','choice','adventure','strategy','portals']});
     if (url.pathname === "/init" && request.method === "POST") {
       const body=await request.json().catch(()=>({}));
       return this.ctx.blockConcurrencyWhile(()=>this.initializeRoom(body));
+    }
+
+    if(url.hostname==='board.internal'&&url.pathname==='/hold-seat'&&request.method==='POST'){
+      const body=await request.json().catch(()=>({}));
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        const previous=this.room?.seatHolds?.length||0;
+        const hold=holdBoardSeat(this.room,{account:body.account||null,ticketed:body.ticketed===true});
+        if(!hold)return json({ok:false},409);
+        if((this.room.seatHolds?.length||0)!==previous||hold.key)await this.ctx.storage.put('room',this.room);
+        return json({ok:true,ticket:hold.ticketed?hold.key:'',expiresAt:hold.expires});
+      });
     }
 
     if (url.pathname === "/status") {
@@ -2313,7 +2386,7 @@ export class BoardRoom extends DurableObject {
       if (expectedGame && expectedGame !== this.room.game) return json({ ok: false, error: "رمز الغرفة يخص لعبة أخرى" }, 409);
       if (this.room.status === "lobby" && this.cleanupStaleLobbyGuests()) await this.persist();
       const name = cleanName(url.searchParams.get("name"));
-      const { reconnectToken, hostKey, protocol } = webSocketAuth(request);
+      const { reconnectToken, hostKey, seatTicket, protocol } = webSocketAuth(request);
       if (!protocol) return json({ ok: false, error: "WebSocket protocol required" }, 426);
       let player = null;
       if (reconnectToken) player = Object.values(this.room.players).find((p) => p.token === reconnectToken) || null;
@@ -2321,15 +2394,20 @@ export class BoardRoom extends DurableObject {
         player = Object.values(this.room.players).find((p) => p.role === "host") || null;
         if (!player) player = this.addPlayer(name, "host");
       }
-      if(!player&&this.room.tournament)player=Object.values(this.room.players).find(p=>p.username===request.headers.get('x-bs-account'))||null;
-      if(player?.username&&player.username!==request.headers.get('x-bs-account'))return json({ok:false,error:'account_mismatch'},403);
-      if(this.room.poolStake&&account&&this.room.order.some(id=>this.room.players[id]?.username===account&&id!==player?.id))return json({ok:false,error:'كل لاعب يحتاج حساب مختلف'},409);
+      const ownSeat=account?this.room.order.map(id=>this.room.players[id]).find(p=>p?.username===account):null;
+      // Paid tables require the original seat credential; free tables may recover by account.
+      if(!player&&ownSeat&&this.room.poolStake)return json({ok:false,error:'كل لاعب يحتاج حساب مختلف'},409);
+      if(!player&&ownSeat)player=ownSeat;
+      if(player?.username&&player.username!==account)return json({ok:false,error:'account_mismatch'},403);
+      if(ownSeat&&ownSeat.id!==player?.id)return json({ok:false,error:'حسابك له مقعد بالفعل'},409);
       if (!player) {
         if (this.room.order.length === 0 && !this.room.publicMatch && !this.room.partyLink && !this.room.tournament) return json({ ok: false, error: "بانتظار دخول المضيف أولًا" }, 409);
         if (this.room.status !== "lobby") return json({ ok: false, error: "المباراة بدأت ولا يمكن دخول لاعب جديد" }, 409);
         this.syncConnected();
         this.cleanupStaleLobbyGuests();
-        if (this.room.order.length >= this.room.playerLimit) return json({ ok: false, error: "الغرفة ممتلئة — اللاعب المنقطع لديه مهلة للعودة" }, 409);
+        const admission=boardSeatAdmission(this.room,{account, ticket:seatTicket});
+        if(admission==='reservation_expired')return json({ok:false,error:'انتهت مهلة حجز المقعد. ابحث عن طاولة من جديد.'},409);
+        if(admission)return json({ok:false,error:'الغرفة ممتلئة — المقاعد محجوزة أو لاعبوها في مهلة العودة'},409);
         // a room opened by a group room: the first player in hosts it
         player = this.addPlayer(name, this.room.order.length === 0 && (this.room.partyLink||this.room.tournament) ? "host" : "guest");
       } else if (name) player.name = name;
@@ -2352,12 +2430,13 @@ export class BoardRoom extends DurableObject {
       // 33.22.0: the account's own picture, so every seat shows the player's photo (not the character)
       player.photo=request.headers.get('x-bs-account')?seatPhoto(request.headers.get('x-bs-photo')):null;
       {let bought=[];try{bought=JSON.parse(request.headers.get('x-bs-reactions')||'[]')}catch{}player.reactions=(Array.isArray(bought)?bought:[]).filter((id,index,list)=>PAID_REACTIONS.has(id)&&list.indexOf(id)===index);}
+      const connection=player.connection=crypto.randomUUID();
       for (const old of this.ctx.getWebSockets()) {
         try { if (old.deserializeAttachment()?.playerId === player.id) old.close(4001, "reconnected"); } catch {}
       }
       const pair = new WebSocketPair(), client = pair[0], server = pair[1];
       this.ctx.acceptWebSocket(server);
-      server.serializeAttachment({ playerId: player.id });
+      server.serializeAttachment({ playerId: player.id, connection });
       player.connected = true;
       player.disconnectedAt = null;
       await this.persist();
@@ -2369,51 +2448,39 @@ export class BoardRoom extends DurableObject {
     return json({ ok: false, error: "not_found" }, 404);
   }
 
-  // Quick Baloot: one Durable Object hands out seats on an open public table
-  // and opens a new one when it is full or about to start.
-  async balootQuick(openPlay = true) {
-    const now = Date.now();
-    let open = (await this.ctx.storage.get('balootQuick')) || null;
-    if (open && (open.assigned >= 4 || now >= open.closesAt)) open = null;
-    if (!open) {
-      for (let attempt = 0; attempt < 8 && !open; attempt++) {
-        const code = roomCodeFor('baloot');
-        const stub = this.env.BOARD_ROOMS.get(this.env.BOARD_ROOMS.idFromName(code));
-        const res = await stub.fetch('https://board.internal/init', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, hostKey: token(), game: 'baloot', playerLimit: 4, publicMatch: true, open: openPlay }) });
-        if (res.status === 201) open = { code, createdAt: now, closesAt: now + BALOOT_LOBBY_MS - 3000, assigned: 0 };
-        else if (res.status !== 409) break;
+  async assignPublicTable(key,{game,variant='classic',seats=null,humansOnly=false,poolStake=0,openPlay=true,account=null,ticketed=false}){
+    let current=await this.ctx.storage.get(key);
+    for(let i=0;i<8;i++){
+      const now=Date.now();
+      if(!current||current.closesAt<=now){
+        const code=roomCodeFor(game),stub=this.env.BOARD_ROOMS.get(this.env.BOARD_ROOMS.idFromName(code));
+        const built=await stub.fetch('https://board.internal/init',{method:'POST',body:JSON.stringify({code,hostKey:token(),game,variant,publicMatch:true,seats,humansOnly,poolStake,open:openPlay})});
+        if(built.status===409){current=null;continue;}
+        if(built.status!==201)break;
+        current={code,closesAt:now+(humansOnly?1800000:(game==='baloot'?BALOOT_LOBBY_MS:TABLE_LOBBY_MS)-2500)};
       }
-      if (!open) return json({ ok: false, error: 'تعذر فتح طاولة الآن، حاول بعد لحظة' }, 503);
+      const stub=this.env.BOARD_ROOMS.get(this.env.BOARD_ROOMS.idFromName(current.code));
+      const held=await stub.fetch('https://board.internal/hold-seat',{method:'POST',body:JSON.stringify({account,ticketed})});
+      if(held.ok){
+        const seat=await held.json();
+        await this.ctx.storage.put(key,current);
+        return json({ok:true,code:current.code,game,variant,seats,...(seat.ticket?{ticket:seat.ticket,ticketExpiresAt:seat.expiresAt}:{})});
+      }
+      if(held.status!==409&&held.status!==404)break;
+      current=null;
     }
-    open.assigned += 1;
-    await this.ctx.storage.put('balootQuick', open);
-    return json({ ok: true, code: open.code });
+    return json({ok:false,error:'تعذّر إيجاد طاولة الآن، حاول بعد لحظة'},503);
   }
 
-  // 33.0.0 «العب الحين»: one Durable Object per game hands out seats on an open
-  // public table; the table starts by itself after its 10-second lobby and bots
-  // take the seats nobody took.
-  async tableQuick(game, variant, seats = null, humansOnly=false,poolStake=0) {
-    if (!TABLE_GAMES.includes(game)) return json({ ok: false, error: 'اللعبة غير مدعومة' }, 400);
-    if (game === 'snakes') try { variant = normalizeSnakesVariant(variant); } catch { variant = 'classic'; } else variant = tableVariant(game, variant);
-    const now = Date.now(), key = 'tableQuick';
-    let open = (await this.ctx.storage.get(key)) || null;
-    if(humansOnly&&open){try{const res=await this.env.BOARD_ROOMS.get(this.env.BOARD_ROOMS.idFromName(open.code)).fetch('https://board.internal/status'),data=await res.json();if(!res.ok||data.status!=='lobby'||data.players>=(seats||seatLimit(game,variant,MAX_SEATS[game])))open=null;else open.assigned=0;}catch{return json({ok:false,error:'تعذّر التحقق من طاولة اللاعبين.'},503);}}
-    // a table of a picked size takes no more people than its seats
-    if (open && (open.assigned >= (seats || seatLimit(game, variant, MAX_SEATS[game])) || now >= open.closesAt)) open = null;
-    if (!open) {
-      for (let attempt = 0; attempt < 8 && !open; attempt++) {
-        const code = roomCodeFor(game);
-        const stub = this.env.BOARD_ROOMS.get(this.env.BOARD_ROOMS.idFromName(code));
-        const res = await stub.fetch('https://board.internal/init', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, hostKey: token(), game, variant, publicMatch: true, seats, humansOnly,poolStake }) });
-        if (res.status === 201) open = { code, createdAt: now, closesAt: now + (humansOnly?1800000:TABLE_LOBBY_MS - 2500), assigned: 0 };
-        else if (res.status !== 409) break;
-      }
-      if (!open) return json({ ok: false, error: 'تعذر فتح طاولة الآن، حاول بعد لحظة' }, 503);
-    }
-    open.assigned += 1;
-    await this.ctx.storage.put(key, open);
-    return json({ ok: true, code: open.code, game, variant, seats });
+  async balootQuick(openPlay=true,account=null,ticketed=false){
+    return this.assignPublicTable('balootQuick',{game:'baloot',openPlay,account,ticketed});
+  }
+
+  async tableQuick(game,variant,seats=null,humansOnly=false,poolStake=0,account=null,ticketed=false){
+    if(!TABLE_GAMES.includes(game))return json({ok:false,error:'اللعبة غير مدعومة'},400);
+    if(game==='snakes')try{variant=normalizeSnakesVariant(variant);}catch{variant='classic';}
+    else variant=tableVariant(game,variant);
+    return this.assignPublicTable('tableQuick',{game,variant,seats,humansOnly,poolStake,account,ticketed});
   }
 
   // Reactions are relayed to everyone in the room and never touch the game
@@ -2524,12 +2591,12 @@ export class BoardRoom extends DurableObject {
         if (this.room.status !== "lobby") return;
         if (this.room.partyLink && TABLE_GAMES.includes(this.room.game) && !this.room.startedAt) return this.sendError(ws, "تبدأ الطاولة لحالها أول ما يوصل أصحابها");
         // 33.0.0: the table starts with whoever is here; bots take the missing seats
+        if (this.room.game==="domino"&&this.room.order.length!==this.room.playerLimit)return this.sendError(ws,"انتظر اكتمال الطاولة");
         if (!this.room.order.every((id) => this.room.players[id]?.connected)) return this.sendError(ws, "انتظر اتصال جميع اللاعبين");
         return await this.startGame();
       }
       if(msg.type==='revenge'){
         if(!canRevenge(this.room)||msg.startedAt!==this.room.startedAt||!rivals(this.room).includes(player))return;
-        if(!this.room.rewardsComplete)return this.sendError(ws,'نحفظ النتيجة، حاول بعد لحظة');
         if(msg.cancel){if(this.room.revengeBy!==player.id)return;delete this.room.revengeBy;}
         else if(this.room.revengeBy){
           if(this.room.revengeBy===player.id||msg.accept!==this.room.revengeBy)return;
@@ -2541,15 +2608,15 @@ export class BoardRoom extends DurableObject {
         if(canRevenge(this.room))return this.sendError(ws,"اطلب جولة ثانية وانتظر موافقة خصمك");
         if (player.role !== "host") return this.sendError(ws, "الإعادة للمضيف فقط");
         if (this.room.status !== "finished") return;
-        if (!this.room.rewardsComplete) return this.sendError(ws, "جاري حفظ نتيجة الجولة — انتظر قليلًا ثم أعد المحاولة");
-        if(this.room.game==='billiards'&&this.room.skillReported===false)return this.sendError(ws,"جاري حفظ تصنيف المهارة");
+        if(this.room.partyLink||this.room.tournament)return this.sendError(ws,"ارجع للغرفة الأصلية لبدء الجولة التالية");
+        if(this.room.poolEntry&&!['settled','refunded'].includes(this.room.poolEntry.phase))return this.sendError(ws,"جاري تسوية عملات الطاولة");
         return await this.resetForRematch();
       }
       if (this.room.status !== "playing" || !this.room.state) return this.sendError(ws, "المباراة غير نشطة");
       // 33.22.0: «أعد الرمية» in لودو costs one gem from the player's account
       if (msg.type === 'ludo_reroll') return await this.ludoReroll(ws, player, msg);
       const independentJewels = isJewelsRaceTable(this.room) && ['jewels_swap','jewels_booster','jewels_finish'].includes(msg.type)||isPegsRaceTable(this.room)&&['pegs_roll','pegs_pick','pegs_peek'].includes(msg.type);
-      if(!independentJewels&&['roll','mono','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
+      if(!independentJewels&&['roll','mono','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue','dm_place','dm_draw','dm_pass'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
       if (TABLE_GAMES.includes(this.room.game)) {
         let steps;
         try { steps = playerMove(this.room, this.playerIndex(player.id), msg, secureUnit, () => this.randomDie()); }
@@ -2596,6 +2663,12 @@ export class BoardRoom extends DurableObject {
   async resetForRematch() {
     if(this.room.poolEntry&&!['settled','refunded'].includes(this.room.poolEntry.phase))return;delete this.room.poolEntry;this.room.poolRetryAt=null;for(const id of this.room.order)this.room.players[id].poolAccepted=0;
     if(this.room.tournament)return;
+    if (!this.room.rewardsComplete || this.room.game==='billiards'&&!this.room.skillReported){
+      const jobs=this.room.rewardsComplete?[]:this.boardRewardJobs();
+      if(!this.room.skillReported){const rating=this.billiardsRatingJob();if(rating)jobs.push(rating);}
+      enqueueRoomRewards(this.room,jobs);
+      await this.ctx.storage.put('room',this.room);
+    }
     delete this.room.revengeBy;
     if (TABLE_GAMES.includes(this.room.game)) resetTable(this.room);
     this.room.status = "lobby";
@@ -2651,7 +2724,7 @@ export class BoardRoom extends DurableObject {
     // An old connection can finish closing after its replacement welcomed the
     // same seat. Its callback must not mark the live player away.
     const reconnected = this.ctx.getWebSockets().some(other => {
-      try { return other !== ws && other.readyState === 1 && other.deserializeAttachment()?.playerId === p.id; }
+      try { return other !== ws && other.readyState === 1 && this.playerForSocket(other)?.id===p.id; }
       catch { return false; }
     });
     if (reconnected) return;
@@ -2679,12 +2752,17 @@ export class BoardRoom extends DurableObject {
       return;
     }
     const now = Date.now(),poolPhase=this.room.poolEntry?.phase;
+    if(await retryRoomRewards(this.room,job=>sendRoomReward(this.env,job),now))await this.ctx.storage.put('room',this.room);
     if(this.room.poolEntry&&((this.room.poolRetryAt&&now>=this.room.poolRetryAt)||now>=this.room.expiresAt)){try{if(this.room.status==='lobby'||now>=this.room.expiresAt){await settlePoolEntry(this,u=>getSocialStub(this.env,u),{refund:this.room.status!=='finished'});}else if(this.room.status==='finished'||['refunding','paying'].includes(this.room.poolEntry.phase))await settlePoolEntry(this,u=>getSocialStub(this.env,u));else this.room.poolRetryAt=null;}catch{this.room.poolRetryAt=now+5000;await this.ctx.storage.put('room',this.room);await this.ctx.storage.setAlarm(this.room.poolRetryAt);return;}}
     if(poolPhase!==this.room.poolEntry?.phase){if(this.room.status==='lobby'&&this.room.poolEntry?.phase==='refunded'){for(const id of this.room.order)this.room.players[id].poolAccepted=0;this.room.version++;await this.ctx.storage.put('room',this.room);}this.broadcast();}
     if (now >= this.room.expiresAt) {
       await this.ctx.storage.deleteAll();
       this.room = null;
       return;
+    }
+    if(this.room.status==='lobby'&&this.room.publicMatch&&this.room.lobbyDeadline&&now>=this.room.lobbyDeadline){
+      const holds=this.room.seatHolds=activeBoardHolds(this.room,now).filter(h=>h.ticketed);
+      if(holds.length){this.room.lobbyDeadline=Math.max(...holds.map(h=>h.expires));await this.saveAndBroadcast();return;}
     }
     if (this.room.game === 'baloot') {
       const done = balootAlarm(this.room, secureUnit, now);
@@ -2712,7 +2790,7 @@ export class BoardRoom extends DurableObject {
       await this.handleTurnTimeout();
       return;
     }
-    if (this.room.status === 'finished' && (!this.room.rewardsComplete||this.room.game==='billiards'&&!this.room.skillReported||this.room.tournament&&!this.room.tournamentReported)) await this.persist();
+    if (this.room.status === 'finished' && (!this.room.rewardsComplete||this.room.game==='billiards'&&!this.room.skillReported||this.room.tournament&&!this.room.tournamentReported||this.room.partyLink&&!this.room.partyReported)) await this.persist();
     if ((this.room.status === 'lobby' || this.room.status === 'finished' && this.room.rewardsComplete) && this.cleanupStaleLobbyGuests()) {
       await this.persist();
       this.broadcast();

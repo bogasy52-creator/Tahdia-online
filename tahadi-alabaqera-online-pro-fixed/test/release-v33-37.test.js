@@ -52,7 +52,7 @@ test('rooms: the address follows the room, so a reload takes you back to your se
   for (const f of ['challenge-client.js', 'tanks/main.js']) assert.match(read('public/assets/js/' + f), /const roomAddress=c=>\{/, f);
   assert.match(read('public/assets/js/challenge-client.js'), /\$\('chRoomCode'\)\.textContent=code;roomAddress\(code\);/);
   assert.match(read('public/assets/js/tanks/main.js'), /function lobby\(n\)\{roomAddress\(n\.code\);/);
-  assert.match(read('public/assets/js/tanks/boot.js'), /import\('\.\/main\.js\?v=33\.37\.0'\)/);
+  assert.match(read('public/assets/js/tanks/boot.js'), /import\('\.\/main\.js\?v=33\.50\.0-seat1'\)/);
 });
 
 test('tanks: a player who reloads in the lobby takes a seat again, and the host keeps their room', () => {

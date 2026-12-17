@@ -38,7 +38,7 @@ test('board rooms have disconnect grace, turn deadlines, and safe rematch lobby 
   assert.match(worker, /serverNow: Date\.now\(\)/);
   assert.match(worker, /handleTurnTimeout\(\)/);
   assert.match(worker, /cleanupStaleLobbyGuests\(\)/);
-  assert.match(worker, /msg\.type === "rematch"[\s\S]*?if \(!this\.room\.rewardsComplete\)[\s\S]*?resetForRematch\(\)/);
+  assert.match(worker, /msg\.type === "rematch"[\s\S]*?resetForRematch\(\)[\s\S]*?enqueueRoomRewards\(this\.room,jobs\)/);
   // 33.0.0: the quiz room first sends its bots away, then resets the people
   assert.match(worker, /resetForRematch\(\) \{\s*for \(const id of this\.room\.order\) if \(this\.room\.players\[id\]\?\.bot\) delete[\s\S]{0,520}ready = false/);
 });

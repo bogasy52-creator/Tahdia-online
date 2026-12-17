@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0">
 
-<script src="assets/js/party-link-v32.js?v=33.50.0-room1"></script>
-<script src="/assets/js/instant-play-v33-12.js?v=33.50.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.50.0-861fc4b07b"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.50.0"></head>
+<script src="assets/js/party-link-v32.js?v=33.51.0-room1"></script>
+<script src="/assets/js/instant-play-v33-12.js?v=33.51.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.51.0-d041b6251d"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.51.0"></head>
 <body class="release-v26 ng-page domino-page">
 <main class="ng-app dm-app">
   <header class="ng-top">
@@ -47,6 +47,7 @@
       <button type="button" data-dm-level="mid">متوسط</button>
       <button type="button" data-dm-level="hard">صعب</button>
     </div>
+    <div id="gameMenu" hidden></div>
     <button id="dmPlay" class="ng-play" type="button">العب الحين</button>
   </section>
 
@@ -57,7 +58,7 @@
       <span class="dm-chip" id="dmPool"></span>
       <button id="dmQuit" class="ng-quit" type="button">خروج</button>
     </div>
-    <div class="dm-table"><div id="dmBoard" class="dm-board" aria-live="polite"></div></div>
+    <div class="dm-table"><span class="dm-felt-mark" aria-hidden="true">تحـدي<i></i></span><div id="dmBoard" class="dm-board" aria-label="سلسلة أحجار الدومينو"></div></div>
     <p id="dmStatus" class="dm-status" role="status" aria-live="polite"></p>
     <div id="dmChoose" class="dm-choose" hidden>
       <button id="dmSideL" type="button" class="dm-side"></button>
@@ -65,9 +66,14 @@
     </div>
     <div id="dmMeBox" class="dm-me">
       <span class="dm-me-words"><b id="dmMe">أنت</b><small id="dmMyScore">0 نقطة</small></span>
+      <button id="dmPass" class="dm-draw" type="button" hidden>تمرير الدور</button>
       <button id="dmDraw" class="dm-draw" type="button" hidden>اسحب من الكوم</button>
     </div>
-    <div id="dmHand" class="dm-hand" aria-label="قطعك"></div>
+    <div class="dm-tray"><header class="dm-tray-head"><b>قطعك <span id="dmHandCount"></span></b><button type="button" id="dmFinishPicker" class="dm-finish-picker" aria-pressed="false" aria-label="تبديل خامة الأحجار">عاجي</button></header><div id="dmHand" class="dm-hand" aria-label="قطعك"></div></div>
+    <details id="dmLastRound" class="dm-receipt" hidden>
+      <summary id="dmLastRoundTitle">حسبة الجولة السابقة</summary>
+      <p id="dmLastRoundPoints"></p>
+    </details>
   </section>
 
   <section id="dmRound" class="ng-result dm-round" hidden role="dialog" aria-modal="true" aria-labelledby="dmRoundTitle">
@@ -99,12 +105,15 @@
     </div>
   </section>
 </main>
-<script src="assets/js/domino-v33-46.js?v=33.50.0"></script>
-<script src="assets/js/compact/social-client.js?v=33.50.0"></script>
-<script src="assets/js/compact/profile-core.js?v=33.50.0-pro1"></script>
-<script src="assets/js/compact/career-client.js?v=33.50.0"></script>
+<script src="assets/js/compact/audio-manager.js?v=33.51.0"></script>
+<script src="assets/js/domino-v33-46.js?v=33.51.0-domino1"></script>
+<script src="assets/js/game-menu-v33.js?v=33.51.0-lobby4"></script>
+<script type="module" src="assets/js/domino-live.js?v=33.51.0-domino1"></script>
+<script src="assets/js/compact/social-client.js?v=33.51.0"></script>
+<script src="assets/js/compact/profile-core.js?v=33.51.0-pro1"></script>
+<script src="assets/js/compact/career-client.js?v=33.51.0"></script>
 
 
-<script src="/assets/js/stake-v34.js?v=33.50.0" defer></script>
-<script src="/assets/js/tahdia-premium-v25.js?v=33.50.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.50.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.50.0"></script></body>
+<script src="/assets/js/stake-v34.js?v=33.51.0" defer></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.51.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.51.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.51.0"></script></body>
 </html>

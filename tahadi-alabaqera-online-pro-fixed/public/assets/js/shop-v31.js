@@ -271,10 +271,27 @@ $('priceDialog').addEventListener('close',()=>{$('confirmPrice').onclick=null;})
 
 /* ---------- actions ---------- */
 async function operate(work,success){
- if(pending)return;pending=true;render();
- try{await work();message(success);window.BS_AUDIO?.play?.('reward',{volume:.4});}
- catch(error){const errors={season_closed:'انتهى عرض الشهر. حدّث المتجر.',insufficient_coins:'رصيدك لا يكفي. افتح المكافآت واجمع العملات من اللعب.',insufficient_gems:'ما عندك جواهر كفاية.',price_changed:'تغيّر السعر؛ حدّثنا السعر، راجعه قبل التأكيد.',unauthorized:'انتهت جلسة الحساب. سجّل الدخول مرة أخرى.',account_changed:'تغيّر الحساب؛ راجع مقتنيات الحساب الحالي.',checkout_conflict:'تغيّرت السلة؛ راجعها قبل الشراء.',item_not_owned:'هذه القطعة غير مملوكة.',item_locked:'هذه القطعة تُفتح بإنجاز ولا تُشترى.',item_retired:'هذه القطعة لم تعد تُباع.'};if(error.message==='price_changed')checkout=null;message(errors[error.message]||'لم تكتمل العملية. أعد المحاولة بعد التحقق من الاتصال.',true);}
- finally{pending=false;render();}
+ if(pending)return false;
+ const owner=key();
+ pending=true;render();
+ try{
+  await work();
+  if(key()!==owner)return false;
+  message(success);window.BS_AUDIO?.play?.('reward',{volume:.4});return true;
+ }catch(error){
+  if(key()!==owner)return false;
+  const errors={season_closed:'انتهى عرض الشهر. حدّث المتجر.',insufficient_coins:'رصيدك لا يكفي. افتح المكافآت واجمع العملات من اللعب.',insufficient_gems:'ما عندك جواهر كفاية.',price_changed:'تغيّر السعر؛ راجعه قبل التأكيد.',unauthorized:'انتهت جلسة الحساب. سجّل الدخول مرة أخرى.',account_changed:'تغيّر الحساب؛ راجع مقتنيات الحساب الحالي.',checkout_conflict:'تغيّرت السلة؛ راجعها قبل الشراء.',item_not_owned:'هذه القطعة غير مملوكة.',item_locked:'هذه القطعة تُفتح بإنجاز ولا تُشترى.',item_retired:'هذه القطعة لم تعد تُباع.'};
+  let status=errors[error.message]||'لم تكتمل العملية. أعد المحاولة بعد التحقق من الاتصال.';
+  if(error.message==='price_changed'||error.message==='checkout_conflict')checkout=null;
+  if(owner!=='guest'&&['price_changed','insufficient_coins','checkout_conflict'].includes(error.message)&&typeof api()?.refresh==='function'){
+   if(error.message!=='checkout_conflict')checkout=null;
+   message('جاري تحديث السعر والرصيد…');
+   try{await api().refresh();}
+   catch{status='تعذّر تحديث السعر والرصيد. تحقّق من الاتصال وأعد المحاولة.';}
+  }
+  if(key()===owner)message(status,true);
+  return false;
+ }finally{pending=false;render();}
 }
 function buy(item,quotedPrice=cost(item),reviewed=false){
  const owned=profile().owned.includes(item.id);
@@ -1112,9 +1129,10 @@ $('fitOpen')?.addEventListener('click',openLooks);
 function openBag(){if($('previewDialog').open)$('previewDialog').close();renderBag();if(!$('bagDialog').open)$('bagDialog').showModal();}
 function renderBag(){
  clearExpired();
- const target=$('bagItems');clearArt(target);const p=profile();let quote={price:0};
+ const target=$('bagItems'),scroll=target.scrollTop;clearArt(target);const p=profile();let quote={price:0,items:[]};
  if(bag.length)quote=core.cartQuote(p,bag,{now:now()});else target.append(make('p','sx-bag-empty','سلتك فارغة. اضغط + على أي قطعة لتضيفها هنا.'));
- for(const id of bag){const item=core.CATALOG.find(item=>item.id===id),row=make('div','atelier-bag-row sx-bag-row');row.dataset.bagItem=id;const art=make('div','sx-bag-art');mountCollectible(art,item);const copy=make('div');copy.append(make('h3',null,item.name),make('small',null,p.owned.includes(id)?'مملوكة · تجهيز دون تكلفة':TYPE_LABEL[item.type]+' · '+fmt(cost(item))+' 🪙'));const remove=make('button','atelier-bag-remove','إزالة');remove.disabled=pending;remove.onclick=()=>{const at=bag.indexOf(id);bag=bag.filter(value=>value!==id);checkout=null;saveLists();render();($('bagItems').querySelectorAll('.atelier-bag-remove')[Math.min(at,bag.length-1)]||$('bagClose')).focus();};row.append(art,copy,remove);target.append(row);}
+ for(const {id,owned,price} of quote.items){const item=indexed.get(id),row=make('div','atelier-bag-row sx-bag-row');row.dataset.bagItem=id;const art=make('div','sx-bag-art');mountCollectible(art,item);const copy=make('div');copy.append(make('h3',null,item.name),make('small',null,owned?'مملوكة · تجهيز دون تكلفة':TYPE_LABEL[item.type]+' · '+fmt(price)+' 🪙'));const remove=make('button','atelier-bag-remove','إزالة');remove.disabled=pending;remove.onclick=()=>{const at=bag.indexOf(id);bag=bag.filter(value=>value!==id);checkout=null;saveLists();render();($('bagItems').querySelectorAll('.atelier-bag-remove')[Math.min(at,bag.length-1)]||$('bagClose')).focus();};row.append(art,copy,remove);target.append(row);}
+ if(Number.isFinite(scroll))target.scrollTop=scroll;
  $('bagTotal').textContent=String(quote.price);
  $('bagAfter').textContent=bag.length&&p.coins>=quote.price?'رصيدك بعد الشراء '+fmt(p.coins-quote.price)+' عملة':'';
 
@@ -1186,7 +1204,7 @@ $('previewDialog').addEventListener('close',()=>{
  const target=trigger||document.querySelector('[data-item="'+id+'"] [data-control="inspect"]')||$('collectionSearch');
  target?.focus({preventScroll:true});
 });
-$('bagDialog').addEventListener('close',()=>{if(!$('previewDialog').open)$('bagOpen').focus();});
+$('bagDialog').addEventListener('close',()=>{$('bagMessage').textContent='';if(!$('previewDialog').open)$('bagOpen').focus({preventScroll:true});});
 for(const dialog of [$('previewDialog'),$('bagDialog')]){
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dialog.close();return;}if(event.key!=='Tab')return;const controls=[...dialog.querySelectorAll('button,a,input,select')].filter(el=>!el.disabled&&!el.hidden&&!el.closest?.('[hidden]')),first=controls[0],last=controls.at(-1);if(!dialog.contains(document.activeElement)){event.preventDefault();first?.focus();}else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}});
