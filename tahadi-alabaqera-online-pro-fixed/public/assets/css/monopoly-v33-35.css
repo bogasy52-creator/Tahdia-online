@@ -314,3 +314,9 @@ body.mp-page #mpGame #mpTray:not(.rolling)::after{opacity:.48}
 /* 33.41.0 احتكار: «ادعُ صديق» under «أونلاين مع الناس» */
 .mp-online .v34-invite{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin:0 0 12px;border-radius:16px;border:1px solid #fff0b6;background:linear-gradient(#ffe48a,#f4b73a 60%,#dd8f1f);color:#3a1e04;font:800 16px/1 Tajawal,system-ui,sans-serif;box-shadow:0 3px 0 #8d5210,0 6px 14px #0007;cursor:pointer}
 .mp-online .v34-invite:active{transform:translateY(2px);box-shadow:0 1px 0 #8d5210}
+
+/* 33.53.0 — the sparks, ripples and the event pop stay inside the game: nothing widens the page (on iPhone the
+   whole screen used to slide sideways for a moment) */
+.mp-fx{overflow:hidden}
+#mpGame{overflow-x:clip}
+@supports not (overflow:clip){#mpGame{overflow-x:hidden}}

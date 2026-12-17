@@ -11,3 +11,16 @@
 #room[data-framed=true] .party-game-frame{height:calc(100dvh - 58px);min-height:480px}
 #room[data-framed=true] .party-roster{margin-top:14px}
 @media(min-width:900px){#room[data-framed=true] .party-game-frame{height:calc(100dvh - 70px)}}
+
+/* 33.52.0 — the game in the group room takes the whole screen, the same as its own page */
+html.party-game-on:not(.party-peek),html.party-game-on:not(.party-peek) body{overflow:hidden!important;overscroll-behavior:none}
+html.party-game-on:not(.party-peek) .mobile-dock{display:none!important}
+html.party-game-on:not(.party-peek) #room .party-stage{position:fixed!important;inset:0!important;z-index:70;display:flex!important;flex-direction:column;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;background:#0b0420!important;border-radius:0!important}
+html.party-game-on:not(.party-peek) #room .party-stage-header{position:relative!important;top:auto!important;flex:none;min-height:44px!important;padding:4px 12px 4px 104px!important;background:#0c0626!important}
+html.party-game-on:not(.party-peek) #room #gameStage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html.party-game-on:not(.party-peek) #room .party-embedded-game{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:0!important}
+html.party-game-on:not(.party-peek) #room .party-game-frame{flex:1 1 auto;height:auto!important;min-height:0!important}
+html.party-game-on:not(.party-peek) #room #feedback,html.party-game-on:not(.party-peek) #room #stageControls{display:none!important}
+.party-game-peek{position:absolute;top:calc(env(safe-area-inset-top) + 7px);left:10px;z-index:9;min-height:32px;padding:4px 14px;border-radius:999px;border:1px solid #f0c36c88;background:#2a1460;color:#f7e2a8;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.party-game-peek[hidden]{display:none}
+html.party-game-on.party-peek .party-game-peek{position:fixed;top:auto;bottom:calc(env(safe-area-inset-bottom) + 86px);left:50%;transform:translateX(-50%);z-index:80;min-height:46px;padding:8px 26px;font-size:16px;background:linear-gradient(180deg,#f7d27e,#e3a83e);color:#241400;border-color:transparent;box-shadow:0 10px 26px #0008}

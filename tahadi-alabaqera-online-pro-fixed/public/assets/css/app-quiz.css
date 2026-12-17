@@ -957,6 +957,15 @@ body[data-arcade] .bs-topbar{flex-wrap:wrap}body[data-arcade] .bs-actions{min-in
 .styleOpt.active{border-color:#f0b94a;background:rgba(240,185,74,.14);color:#ffd884}
 .styleOpt:disabled{cursor:default}
 .party-embedded #stylePicker{display:none!important}
+/* 33.52.0 — a full room (up to twenty): the scores sit in small chips so the board and the question stay on the screen */
+.quiz-v19 .matchTop.is-free.is-crowd{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+.quiz-v19 .matchTop.is-free.is-crowd .scoreCard{padding:4px 5px!important;border-radius:10px;min-height:0}
+.quiz-v19 .matchTop.is-free.is-crowd .scoreCard b{display:block;font-size:10.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quiz-v19 .matchTop.is-free.is-crowd .scoreCard .score{font-size:15px!important;line-height:1.2}
+.quiz-board-v50 .qb-row{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}
+.quiz-board-v50 .qb-cat{font-size:12px;padding:6px 7px}
+.quiz-board-v50 .qb-cat span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.quiz-board-v50 .qb-tile{min-height:44px;font-size:16px}
 
 /* assets/css/game-interaction-v34.css */
 html,body{overflow-x:clip}

@@ -186,7 +186,7 @@ let embeddedFrame=null,embeddedCode='',embeddedRound='',embeddedTimer=0,localRep
 function stopEmbedded(){
  clearTimeout(embeddedTimer);
  embeddedFrame?.remove();
- embeddedFrame=null;delete $('room').dataset.framed;
+ embeddedFrame=null;delete $('room').dataset.framed,gameScreen(false);
  if(embeddedCode)try{sessionStorage.removeItem('bs-party-seat:'+embeddedCode);}catch{}
  embeddedCode='';embeddedRound='';localReport=null;clearTimeout(reportTimer);
 }
@@ -228,6 +228,16 @@ window.addEventListener('message',event=>{
   queueReport(data.report,data.round);scheduleReport();
  }
 });
+// 33.52.0: in the group room the game takes the whole screen, exactly like its own page: a slim bar on top
+// (the game, and «الترتيب» to look at the room), no bottom bar over the game and nothing to scroll
+function gameScreen(on){
+ const root=document.documentElement;root.classList.toggle('party-game-on',on);if(!on)root.classList.remove('party-peek');
+ let peek=$('gamePeek');
+ if(on&&!peek){peek=document.createElement('button');peek.type='button';peek.id='gamePeek';peek.className='party-game-peek';
+  peek.onclick=()=>{const look=!root.classList.contains('party-peek');root.classList.toggle('party-peek',look);peek.textContent=look?'ارجع للعبة':'الترتيب';if(!look)requestAnimationFrame(()=>scrollTo({top:0,behavior:'instant'}));};
+  document.querySelector('#room .party-stage')?.append(peek);}
+ if(peek){peek.hidden=!on;peek.textContent=root.classList.contains('party-peek')?'ارجع للعبة':'الترتيب';}
+}
 function frameStage(text){
  const stage=$('gameStage');
  stage.classList.remove('party-quiz');$('stageControls').replaceChildren();
@@ -250,7 +260,7 @@ function openFrame(wrap,notice,url,title){
  };
  embeddedFrame=frame;frame.src=url;wrap.append(frame);arm();
  // the game takes the screen: the slim bar on top, the game under it
- $('room').dataset.framed='true';requestAnimationFrame(()=>{const stage=$('gameStage').closest('.party-stage');if(stage)scrollTo({top:Math.max(0,stage.getBoundingClientRect().top+scrollY),behavior:'instant'});});
+ $('room').dataset.framed='true';gameScreen(true);requestAnimationFrame(()=>{const stage=$('gameStage').closest('.party-stage');if(stage)scrollTo({top:Math.max(0,stage.getBoundingClientRect().top+scrollY),behavior:'instant'});});
 }
 function renderEmbedded(r){
  const link=ownLink(r.link),seat=Boolean(r.link?.embedded),ready=link.status==='open'&&link.code&&(!seat||r.linkSeat);

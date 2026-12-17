@@ -52,7 +52,7 @@
 #finalScores .rankRow.mine{box-shadow:inset 0 0 0 1px rgba(147,240,178,.45)}
 </style>
 
-<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.51.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.51.0-d14d3c64cd"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.51.0"></head>
+<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.53.0-f1ba4f29c5"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 quiz-v19">
 <div class="app" id="app">
 <div class="top"><div class="brand"><div class="logo">♛</div><div><h1>التحدي الأونلاين</h1><div class="mut">منافسة فردية وفرق • النتيجة من الخادم</div></div></div><div class="topBtns"><span id="net" class="net"><i class="dot"></i><span id="netText">غير متصل</span></span><button class="ib" data-audio-toggle aria-label="كتم الصوت">🔊</button><button class="ib" data-settings-open aria-label="إعدادات الصوت">⚙️</button><button class="ib" onclick="location.href='./'">⌂</button></div></div>
@@ -122,15 +122,15 @@
 <div class="footer">© 2026 لعبة العباقرة — تحدي العباقرة Online. اللعب السريع متزامن مباشرة، والغرف الخاصة تعمل بمحرك السيرفر.</div>
 <div id="toast" class="toast hidden"></div>
 </div>
-<script src="assets/js/party-link-v32.js?v=33.51.0-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.51.0"></script>
-<script src="assets/js/quiz-audio-v29.js?v=33.51.0"></script><script src="assets/js/quiz-visuals-v28.js?v=33.51.0"></script>
-<script src="/assets/js/reaction-performers.js?v=33.51.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.51.0-club1"></script><script type="module" src="assets/js/quiz-team-v28.js?v=33.51.0"></script>
-<script src="assets/js/compact/platform.js?v=33.51.0"></script>
+<script src="assets/js/party-link-v32.js?v=33.53.0-room1"></script><script src="assets/js/compact/audio-manager.js?v=33.53.0"></script>
+<script src="assets/js/quiz-audio-v29.js?v=33.53.0"></script><script src="assets/js/quiz-visuals-v28.js?v=33.53.0"></script>
+<script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.53.0-club1"></script><script type="module" src="assets/js/quiz-team-v28.js?v=33.53.0"></script>
+<script src="assets/js/compact/platform.js?v=33.53.0"></script>
 
 
-<script src="assets/js/matchmaking.js?v=33.51.0"></script>
-<script src="assets/js/compact/social-client.js?v=33.51.0"></script>
-<script src="assets/js/game-menu-v33.js?v=33.51.0-lobby4"></script><script>
+<script src="assets/js/matchmaking.js?v=33.53.0"></script>
+<script src="assets/js/compact/social-client.js?v=33.53.0"></script>
+<script src="assets/js/game-menu-v33.js?v=33.53.0-lobby4"></script><script>
 (() => {
 const root=document.getElementById('app'), $=s=>root.querySelector(s);
 function icon(k){const p={
@@ -331,7 +331,7 @@ function renderScores(){
  const isTeams=state.mode?.startsWith('teams-'),badge='<div id="roundBadge" class="roundBadge">'+Math.min(state.roundIndex+1,state.roundCount)+' / '+state.roundCount+'</div>';
  const teams=(state.teamScores||[]).map(t=>'<div class="scoreCard '+(myPlayer()?.team===t.team?'me':'')+'"><b>الفريق '+t.team+'</b><div class="score">'+t.score+'</div></div>');
  const cards=state.players.map(p=>'<div class="scoreCard '+(p.id===myId?'me':'')+'"><b>'+safeName(p.name)+'</b><div class="score">'+p.score+'</div></div>').join('');
- const top=document.querySelector('.matchTop');top.classList.toggle('is-teams',Boolean(isTeams));top.classList.toggle('is-free',!isTeams);top.innerHTML=isTeams?(teams[0]||'')+badge+(teams[1]||''):badge+cards;
+ const top=document.querySelector('.matchTop');top.classList.toggle('is-teams',Boolean(isTeams));top.classList.toggle('is-free',!isTeams);top.classList.toggle('is-crowd',!isTeams&&state.players.length>6);top.innerHTML=isTeams?(teams[0]||'')+badge+(teams[1]||''):badge+cards;
 }
 
 function renderMatch(){
@@ -354,7 +354,7 @@ function renderBoard(){
  const rows=b.categories.map(cat=>{const tiles=b.tiles.map((t,i)=>({...t,i})).filter(t=>t.catId===cat.id);return '<div class="qb-row"><div class="qb-cat">'+icon(cat.icon)+'<span>'+safeName(cat.name)+'</span></div>'+tiles.map(t=>'<button type="button" class="qb-tile'+(t.used?' used':'')+(t.team?' team-'+t.team:'')+'" data-tile="'+t.i+'" '+(t.used||!mine?'disabled':'')+'>'+(t.used?'✓':t.value)+'</button>').join('')+'</div>'}).join('');
  const key=JSON.stringify([c.pickerId,c.startedAt,mine,b.tiles.map(t=>t.used)]);if(box.dataset.key===key)return;box.dataset.key=key;
  box.innerHTML=head+'<div class="qb-grid">'+rows+'</div>'+(teams?'<small class="qb-note">الفريقين يتبادلون الاختيار، وداخل كل فريق كل عضو بدوره</small>':'<small class="qb-note">كل لاعب يختار بدوره · السؤال يطلع للكل بنفس اللحظة</small>');
- if(mine){const r=box.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.55)box.scrollIntoView({block:'start',behavior:'smooth'})}
+ {const r=box.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.45)box.scrollIntoView({block:'start',behavior:'smooth'})}
  box.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{box.querySelectorAll('[data-tile]').forEach(x=>x.disabled=true);send('pick',{tile:Number(t.dataset.tile)})});
 }
 function updatePickTimer(){const c=state?.current,el=$('#pickTimer');if(!c||c.mode!=='pick'||!el)return;el.textContent=Math.max(0,Math.ceil((c.deadline-serverNow())/1000))}
@@ -449,6 +449,6 @@ const quickMatchParam=qs.get('quickMatch')||qs.get('match');
 if(roomCode){$('#entry').classList.add('hidden');$('#room').classList.remove('hidden');connect()}else if(quickMatchParam){$('#entry').classList.add('hidden');setNet('','مزامنة المواجهة')}else{$('#entry').classList.remove('hidden');setNet('','اللعب السريع جاهز')}
 })();
 </script>
-<script type="module" src="assets/js/quick-match-game.js?v=33.51.0"></script>
-<script src="assets/js/compact/profile-core.js?v=33.51.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.51.0"></script><script defer src="assets/js/client-health.js?v=33.51.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.51.0"></script><script src="/assets/js/character-player.js?v=33.51.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.51.0-full1"></script><script src="/assets/js/reactions-v31.js?v=33.51.0-studio1"></script><script src="/assets/js/stake-v34.js?v=33.51.0" defer></script>
-<script src="/assets/js/tahdia-premium-v25.js?v=33.51.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.51.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.51.0"></script></body></html>
+<script type="module" src="assets/js/quick-match-game.js?v=33.53.0"></script>
+<script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script defer src="assets/js/client-health.js?v=33.53.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.53.0"></script><script src="/assets/js/character-player.js?v=33.53.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.53.0-full1"></script><script src="/assets/js/reactions-v31.js?v=33.53.0-studio1"></script><script src="/assets/js/stake-v34.js?v=33.53.0" defer></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

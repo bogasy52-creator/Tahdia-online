@@ -357,7 +357,9 @@ function monoAct(room, steps, fn) {
   const done = fn();
   room.state.seq = (room.state.seq || 0) + 1;
   recordStep(room, steps);
-  room.state.events = [];
+  // 33.53.0: the room keeps the events of its last step: the last step has the room's own version, so the
+  // phones play it from the room itself (it used to be emptied here: the roll you just made jumped straight
+  // to «اشترِ» with no dice and no move). A phone plays each step once (by its seq); the next action empties them.
   return done;
 }
 const MONO_ACTIONS = Object.freeze(['roll', 'buy', 'decline', 'bid', 'pass', 'build', 'sell', 'mortgage', 'unmortgage', 'payJail', 'useCard', 'payDebt', 'bankrupt', 'endTurn', 'trade', 'answer']);
