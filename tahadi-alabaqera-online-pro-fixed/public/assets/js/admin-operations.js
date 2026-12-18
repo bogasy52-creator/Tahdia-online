@@ -13,7 +13,7 @@
   return Math.floor(sec/3600)+' س '+Math.floor(sec/60)%60+' د';
  };
  const state={active:'متصل',background:'في الخلفية',left:'خرج',timeout:'فُقد الاتصال',account:'تبديل الحساب',page:'انتقل لصفحة أخرى'};
- const issues={error:'خطأ تشغيل',rejection:'خطأ في طلب',entry:'تعذّر الدخول',disconnect:'انقطاع الاتصال',stall:'تعليق أكثر من ثانيتين',cover:'تعذّر تحميل الغلاف'};
+ const issues={rearm:'إعادة جدولة مؤقت غرفة',error:'خطأ تشغيل',rejection:'خطأ في طلب',entry:'تعذّر الدخول',disconnect:'انقطاع الاتصال',stall:'تعليق أكثر من ثانيتين',cover:'تعذّر تحميل الغلاف'};
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
  const cell=(label,value)=>{const box=make('div');box.append(make('small','',label),make('strong','',value));return box;};
  let panel='',offset=0,limit=25,controller=null,cycle=0,timer=0;
@@ -39,7 +39,8 @@
  }
  function showHealth(data){
   const total=type=>data.rows.reduce((n,r)=>n+(!type||r.type===type?r.count:0),0);
-  $('issueCount').textContent=total();$('entryCount').textContent=total('entry');$('dropCount').textContent=total('disconnect');
+  $('rearmCount').textContent='مؤقتات متأخرة أُعيدت جدولتها تلقائيًا · '+total('rearm');
+  $('issueCount').textContent=total()-total('rearm');$('entryCount').textContent=total('entry');$('dropCount').textContent=total('disconnect');
   $('stabilityStatus').textContent=(data.rows.length?'آخر تحديث '+at(data.now):'ما وصل أي بلاغ خلال الساعة الماضية.')+(data.limited?' · أحدث البيانات المتاحة':'');
   $('issueRows').replaceChildren(...data.rows.map(r=>{
    const row=make('li','ops-row ops-issue'),first=make('div','ops-who');
@@ -49,15 +50,63 @@
    return row;
   }));
  }
+ const tabs=['daily','visits','stability','sales'];
+ let selectedDay=0;
+ const dayName=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',month:'short',day:'numeric'});
+ function showDaily(data){
+  const chosen=data.days[selectedDay],max=Math.max(1,...data.days.map(d=>d.visits));
+  $('dailyDates').replaceChildren(...data.days.map((day,i)=>{
+   const label=dayName.format(new Date(day.date+'T12:00:00Z'));
+   const button=make('button'),bar=make('i');
+   button.type='button';button.setAttribute('aria-label',label+'، '+day.visits+' زيارة');
+   button.setAttribute('aria-pressed',String(i===selectedDay));
+   bar.style.height=Math.round(50*day.visits/max)+'px';
+   button.append(make('b','',day.visits),bar,make('span','',i===0?'اليوم':day.date.slice(-2)));
+   button.onclick=()=>{selectedDay=i;showDaily(data);$('dailyDates').children[i].focus({preventScroll:true});};
+   return button;
+  }));
+  $('dailyVisits').textContent=chosen.visits;
+  $('dailyDevices').textContent=chosen.devices;
+  $('dailyPlays').textContent=chosen.played;
+  $('dailySplit').textContent=dayName.format(new Date(chosen.date+'T12:00:00Z'))+' · زيارات المسجلين '+chosen.members+' · زيارات الضيوف '+chosen.guests;
+  $('dailyGames').replaceChildren(...chosen.games.map(g=>{
+   const li=make('li','daily-game'),header=make('div','ops-bar'),meter=make('div','rank-meter'),bar=make('i');
+   header.append(make('b','',g.label),make('small','',g.played+' من '+g.views));
+   bar.style.width=Math.round(100*g.played/Math.max(1,chosen.games[0].played))+'%';
+   meter.append(bar);li.append(header,meter);return li;
+  }));
+  $('dailyStatus').textContent=chosen.games.length?'آخر تحديث '+at(data.now):'ما فيه زيارات لألعاب في هذا اليوم.';
+ }
+ const transactions={purchase:'شراء',gift:'هدية',invoice:'فاتورة'};
+ const statusNames={paid:'مدفوع',delivered:'تم التسليم',refunded:'مسترجع',pending:'قيد الانتظار',failed:'تعذّر الدفع',canceled:'ملغاة',expired:'منتهية',voided:'ملغاة',uncertain:'قيد التحقق'};
+ function showSales(data){
+  offset=data.offset;limit=data.limit;
+  $('saleCount').textContent='العمليات · '+data.total;
+  $('saleRows').replaceChildren(...data.rows.map(r=>{
+   const li=make('li','ops-row sale-card'),who=make('div','ops-who'),item=make('div','ops-game');
+   who.append(make('b','',transactions[r.kind]),make('small','','@'+r.user));
+   if(r.to)who.append(make('small','','إلى @'+r.to));
+   item.append(make('b','',r.item),make('span','ops-tag '+r.state,statusNames[r.state]));
+   const amount=r.currency==='SAR'?(r.amount/100).toFixed(2)+' ر.س':r.amount+' عملة';
+   li.append(who,item,cell('القيمة',amount),cell('وقت العملية',at(r.at)),cell('المرجع',r.ref));return li;
+  }));
+  $('salesStatus').textContent=data.total?'آخر تحديث '+at(data.now):'ما فيه عمليات مطابقة.';
+  $('salesPager').hidden=data.total<=limit;
+  $('salePrev').disabled=offset===0;$('saleNext').disabled=offset+limit>=data.total;
+  $('salePage').textContent=(Math.floor(offset/limit)+1)+' / '+Math.ceil(data.total/limit);
+ }
  function stop(){
   clearTimeout(timer);controller?.abort();controller=null;cycle++;
-  $('visitsRefresh').disabled=$('stabilityRefresh').disabled=false;
+  for(const tab of tabs)$(tab+'Refresh').disabled=false;
  }
  function clear(){
   stop();offset=0;
+  selectedDay=0;$('saleQuery').value='';$('saleFilter').selectedIndex=0;
+  for(const id of ['dailyDates','dailyGames','dailySplit','saleRows','rearmCount','salesStatus','dailyStatus'])$(id).replaceChildren();
+  $('salesPager').hidden=true;
   $('visitQuery').value='';$('visitFilter').selectedIndex=0;
   $('visitRows').replaceChildren();$('issueRows').replaceChildren();$('visitsPager').hidden=true;
-  for(const id of ['visitCount','issueCount','entryCount','dropCount'])$(id).textContent='—';
+  for(const id of ['dailyDevices','dailyVisits','dailyPlays','saleCount','visitCount','issueCount','entryCount','dropCount'])$(id).textContent='—';
   $('visitsStatus').textContent=$('stabilityStatus').textContent='';
  }
  async function load(){
@@ -65,18 +114,19 @@
   if(!panel||document.hidden||$(panel+'Panel').hidden)return;
   const key=session(),own=cycle,tab=panel,status=$(tab+'Status'),refresh=$(tab+'Refresh');
   if(!key){clear();return;}
-  const query=new URLSearchParams({offset,filter:$('visitFilter').value,q:$('visitQuery').value.trim()});
+  const mode=tab==='sales'?'sale':'visit';
+  const query=new URLSearchParams({offset,filter:$(mode+'Filter').value,q:$(mode+'Query').value.trim()});
   const request=new AbortController();controller=request;
   const deadline=setTimeout(()=>request.abort(),12000);
   refresh.disabled=true;status.textContent='جارٍ التحديث…';
   try{
-   const res=await fetch('/api/social/admin/'+tab+(tab==='visits'?'?'+query:''),{headers:{authorization:'Bearer '+key},cache:'no-store',signal:request.signal});
+   const res=await fetch('/api/social/admin/'+tab+(['visits','sales'].includes(tab)?'?'+query:''),{headers:{authorization:'Bearer '+key},cache:'no-store',signal:request.signal});
    if(own!==cycle||key!==session())return;
    if([401,403].includes(res.status)){clear();status.textContent='هذا القسم للمدير فقط.';return;}
    const data=await res.json();
    if(own!==cycle||key!==session())return;
    if(!res.ok||!data.ok)throw Error('report unavailable');
-   if(tab==='visits')showVisits(data);else showHealth(data);
+   ({visits:showVisits,daily:showDaily,stability:showHealth,sales:showSales})[tab](data);
   }catch{if(own===cycle)status.textContent='تعذّر التحديث. حاول مرة ثانية.';}
   finally{
    clearTimeout(deadline);
@@ -86,14 +136,16 @@
    }
   }
  }
- window.addEventListener('bs-admin-panel',e=>{stop();panel=['visits','stability'].includes(e.detail)?e.detail:'';offset=0;if(panel)load();});
+ window.addEventListener('bs-admin-panel',e=>{stop();panel=tabs.includes(e.detail)?e.detail:'';offset=0;if(panel)load();});
  window.addEventListener('bs-social-session',clear);
  window.addEventListener('storage',e=>{if(e.key==='bs_social_session'||!e.key)clear();});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():load());
  window.addEventListener('pagehide',clear);
- $('visitsRefresh').onclick=$('stabilityRefresh').onclick=load;
- $('visitQuery').oninput=()=>{stop();offset=0;timer=setTimeout(load,280);};
- $('visitFilter').onchange=()=>{offset=0;load();};
- $('visitPrev').onclick=()=>{offset=Math.max(0,offset-limit);load();};
- $('visitNext').onclick=()=>{offset+=limit;load();};
+ for(const tab of tabs)$(tab+'Refresh').onclick=load;
+ for(const tag of ['sale','visit']){
+  $(tag+'Query').oninput=()=>{stop();offset=0;timer=setTimeout(load,280);};
+  $(tag+'Filter').onchange=()=>{offset=0;load();};
+  $(tag+'Prev').onclick=()=>{offset=Math.max(0,offset-limit);load();};
+  $(tag+'Next').onclick=()=>{offset+=limit;load();};
+ }
 })();

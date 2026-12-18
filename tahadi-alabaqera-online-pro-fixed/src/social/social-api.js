@@ -1,5 +1,6 @@
 import {sendGift} from './gifts.js';
 import {OWNER_USERNAME,isOwner} from './account-policy.js';
+import {LEDGER_ID} from '../diagnostics/store-ledger.js';
 import {HEALTH_OBJECT} from '../diagnostics/stability.js';
 import {PRESENCE_OBJECT} from '../presence/presence-registry.js';
 import { cleanChat, DM_MAX } from './chat-policy.js';
@@ -197,14 +198,14 @@ export async function handleSocialRequest(request, env, options = {}) {
     return json(result.data,result.response.status);
   }
   // 32.1.0: the owner sees who is on the site right now: per game, per room, signed in or guest
-  if (url.pathname === '/api/social/admin/live' || url.pathname === '/api/social/admin/stability' || url.pathname === '/api/social/admin/visits') {
+  if (url.pathname === '/api/social/admin/live' || url.pathname === '/api/social/admin/stability' || url.pathname === '/api/social/admin/visits' || url.pathname === '/api/social/admin/daily' || url.pathname === '/api/social/admin/sales') {
     if (request.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405);
     const { response, auth } = await requireAuth(request, env); if (response) return response;
     if (!isOwner(auth.profile)) return json({ ok: false, error: 'forbidden' }, 403);
     if (!env?.BOARD_ROOMS) return json({ ok: false, error: 'unavailable' }, 503);
-    const report=url.pathname.endsWith('/stability');
-    const stub=env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(report?HEALTH_OBJECT:PRESENCE_OBJECT));
-    const endpoint=report?'https://health.internal/summary':url.pathname.endsWith('/visits')?'https://presence.internal/visits'+url.search:'https://presence.internal/summary';
+    const report=url.pathname.endsWith('/stability'),sales=url.pathname.endsWith('/sales');
+    const stub=env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(report?HEALTH_OBJECT:sales?LEDGER_ID:PRESENCE_OBJECT));
+    const endpoint=sales?'https://ledger.internal/sales'+url.search:url.pathname.endsWith('/daily')?'https://presence.internal/daily':report?'https://health.internal/summary':url.pathname.endsWith('/visits')?'https://presence.internal/visits'+url.search:'https://presence.internal/summary';
     const res=await stub.fetch(endpoint);
     return Response.json(await readJson(res),{status:res.status,headers:{'cache-control':'private, no-store'}});
   }

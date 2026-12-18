@@ -1,5 +1,6 @@
 // Each user serializes its own inventory operations. No cross-user RPC is made
 // under a storage lock. A confirmed remote decision can be replayed safely.
+import {giftSale,storeSale} from '../diagnostics/store-ledger.js';
 import {Career} from '../career/core.js';
 import {accountCareer} from './account-policy.js';
 import {normalizeUsername,validUsername} from './social-core.js';
@@ -49,7 +50,7 @@ export async function giftStep(user,action,b){
      p.coins+=g.price;changes.career=p;g.state='refunded';g.error=b.decision;
    }
    const queue=await db.get('gift:pending')||[];
-   await db.put({...changes,[key]:g,'gift:pending':queue.filter(x=>x!==g.id),'gift:sent':history(await db.get('gift:sent'),g)});
+   await storeSale(user,{...changes,[key]:g,'gift:pending':queue.filter(x=>x!==g.id),'gift:sent':history(await db.get('gift:sent'),g)},giftSale(g));
    return success({gift:brief(g)});
  }
  if(!await user.sessionValid(b.secret))return failure('unauthorized',401);
@@ -79,7 +80,7 @@ export async function giftStep(user,action,b){
  if(recent.length>=10||queue.length>=4)return failure('gift_limit',429);
  const gift={to,from:profile.username,sender:profile.displayName,born:b.born,id:b.id,ref:crypto.randomUUID(),item:item.id,price,at:now,state:'pending'};
  p.coins-=price;
- await db.put({career:p,[key]:gift,'gift:pending':[...queue,gift.id],'gift:recent':[...recent,now]});
+ await storeSale(user,{career:p,[key]:gift,'gift:pending':[...queue,gift.id],'gift:recent':[...recent,now]},giftSale(gift));
  return success({gift});
 }
 

@@ -18,7 +18,7 @@ for(const page of ['index','sudoku','journey']){
 }
 // Current card art is fetched on demand to keep installation below 1.5 MB.
 const retiredArt = /^\/assets\/brand\/(?:lobby-v34\/|[^/]+-cover[^/]*\.(?:webp|png|svg|jpg)$)/;
-for(let i=0;i<shell.length;i++)if(shell[i].startsWith('/assets/js/client-health.js?'))shell[i]+='-visits1';
+for(let i=0;i<shell.length;i++)if(shell[i].startsWith('/assets/js/client-health.js?'))shell[i]+='-ops2';
 const demand=[...new Set([...(await walk(root)),'/service-worker.js'])].filter(file=>!retiredArt.test(file)&&/\.(?:css|js|json|html|webp|png|svg|wav|mp3|woff2?)$/.test(file)).sort();
 const runtime=await readFile(new URL('./service-worker-runtime.txt',import.meta.url),'utf8');
 // Same-release fixes must invalidate every cached executable/page, including

@@ -36,6 +36,9 @@ test('hosted checkout reuses its invoice, rejects client prices, and grants only
  Object.assign(f.invoice(),{status:'paid',payments:[{invoice_id:f.invoice().id,status:'paid',amount:499,currency:'SAR',refunded:0}]});
  for(let n=0;n<2;n++){assert.equal((await f.call('status',{username:'billbuyer',orderId:checkout.data.orderId})).data.status,'paid');await f.call('callback',{id:f.invoice().id});}
  career=(await api(f.env,'/api/social/career',undefined,f.account.data.token)).data.career;assert.equal(career.owned.filter(x=>x==='character-cat').length,1);assert.equal(career.coins,100);
+ const ledger=await (await f.env.BOARD_ROOMS.get('__store_ledger__:v1').fetch('https://ledger.internal/sales')).json();
+ assert.equal(ledger.rows.length,1);assert.equal(ledger.rows[0].state,'paid');assert.equal(ledger.rows[0].amount,499);
+ assert.doesNotMatch(JSON.stringify(ledger),/invoiceId|https:|checkoutURL|secret/);
  assert.deepEqual((await f.call('admin',{})).data.metrics,{paid:1,revenue:499});assert.equal((await f.call('checkout',{...f.input,requestId:'checkout-request-0002'})).data.owned,true);assert.equal(f.counts().posts,1);
 });
 test('a lost invoice response is reconciled by order metadata without charging a second checkout',async()=>{const f=await billingFixture({uncertain:true});assert.equal((await f.call('checkout',f.input)).status,503);const retry=await f.call('checkout',f.input);assert.equal(retry.status,200);assert.equal(retry.data.status,'pending');assert.equal(f.counts().posts,1);assert.equal(f.counts().gets,1);});
@@ -57,6 +60,8 @@ test('refunded before delivery never grants an item or adds revenue on retry',as
   assert.equal(result.data.status,'refunded');
  }
  assert.deepEqual((await f.call('admin',{})).data.metrics,{paid:0,revenue:0});
+ const ledger=await (await f.env.BOARD_ROOMS.get('__store_ledger__:v1').fetch('https://ledger.internal/sales')).json();
+ assert.equal(ledger.rows.length,1);assert.equal(ledger.rows[0].state,'refunded');
  const career=(await api(f.env,'/api/social/career',undefined,f.account.data.token)).data.career;
  assert.equal(career.owned.includes('character-cat'),false);
  assert.equal(career.coins,100);

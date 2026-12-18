@@ -18,6 +18,8 @@ import {PathsRoom,pathsSettings} from './paths/paths-room.js';
 import {SudokuRoom,sudokuSettings} from './sudoku/sudoku-room.js';
 import {ImageRoom} from './images/image-room.js';
 import {imageGenerationConfig} from './images/generate.js';
+import {checkRoom} from './diagnostics/room-recovery.js';
+import {SalesLedger,flushSales} from './diagnostics/store-ledger.js';
 import {HEALTH_OBJECT,StabilityReport} from './diagnostics/stability.js';
 import {clientErrorReport} from './diagnostics/client-errors.js';
 import {PresenceRegistry,PRESENCE_OBJECT,cleanBeat} from './presence/presence-registry.js';
@@ -2355,6 +2357,10 @@ export class BoardRoom extends DurableObject {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.hostname === "ledger.internal") {
+      this.ledger??=new SalesLedger(this.ctx);
+      return this.ctx.blockConcurrencyWhile(()=>this.ledger.fetch(request));
+    }
     if (url.hostname === "billing.internal") {this.billing ??= new BillingRegistry(this.ctx,this.env);return this.ctx.blockConcurrencyWhile(()=>this.billing.fetch(request));}
     if (url.hostname === "social.internal") return (await this.socialDelegate()).fetch(request);
     if (url.hostname === "lounge.internal") { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.fetch(request); }
@@ -2552,8 +2558,12 @@ export class BoardRoom extends DurableObject {
     const text = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
     if (text.length > 8192) return this.sendError(ws, "الرسالة أكبر من المسموح");
     let msg; try { msg = JSON.parse(text); } catch { return this.sendError(ws, "رسالة غير صالحة"); }
-    if(msg.type==='ping'){try{ws.send(JSON.stringify({type:'pong',serverNow:Date.now()}))}catch{}return;}
-    if(msg.type==='resync'){try{ws.send(JSON.stringify({type:'state',state:this.publicState(player.id)}))}catch{}return;}
+    if(msg.type==='ping'||msg.type==='resync'){
+      const reply=msg.type==='ping'?{type:'pong',serverNow:Date.now()}:{type:'state',state:this.publicState(player.id)};
+      try{ws.send(JSON.stringify(reply));}catch{}
+      await checkRoom(this,RELEASE).catch(()=>{});
+      return;
+    }
     if(msg.type==='emote')return this.relayEmote(player,msg.emote,ws,msg.to);
     if(msg.type==='talk')return this.relayTalk(player,msg);
     if(msg.type==='pool_accept_entry'){if(this.room.status!=='lobby'||!this.room.poolStake||!player.username||msg.amount!==this.room.poolStake)return this.sendError(ws,'تحقق من مبلغ الطاولة قبل الموافقة');if(player.poolAccepted===msg.amount)return;player.poolAccepted=msg.amount;this.room.version++;await this.saveAndBroadcast();await this.partyTableArrival();return;}
@@ -2760,6 +2770,12 @@ export class BoardRoom extends DurableObject {
       if(this.presence||await this.ctx.storage.get('visitRegistry')){
         this.presence ??= new PresenceRegistry(this.ctx);return this.presence.alarm();
       }
+      if(this.ledger||await this.ctx.storage.get('sales:ledger')){
+        this.ledger??=new SalesLedger(this.ctx);
+        return this.ctx.blockConcurrencyWhile(()=>this.ledger.prune(Date.now()));
+      }
+      await flushSales(this.ctx,this.env);
+      if(this.social||await this.ctx.storage.get('profile'))return (await this.socialDelegate()).alarm();
       const f=await this.ctx.storage.get('festival');
       if(f&&f.expires<=Date.now()){await this.ctx.storage.delete('festival');this.festivalState=null;}
       else if(f)await this.ctx.storage.setAlarm(f.expires);

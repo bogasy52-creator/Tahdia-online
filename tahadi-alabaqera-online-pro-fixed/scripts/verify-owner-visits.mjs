@@ -36,6 +36,9 @@ try{
  const rows=admin.locator('#visitRows');
  await rows.getByText('@salem_7').waitFor();
  await rows.getByText(/ضيف /).first().waitFor();
+ await guest.locator('.ip-play').tap();
+ await guest.locator('.ip-sheet').waitFor({state:'detached'});
+ await admin.waitForFunction(async()=>{const r=await fetch('/api/social/admin/daily',{headers:{authorization:'Bearer '+localStorage.bs_social_session},cache:'no-store'});return (await r.json()).days[0].games.some(g=>g.label==='دومينو'&&g.played===1);},null,{timeout:17000,polling:1100});
  await guest.goto(url('offline.html'),{waitUntil:'domcontentloaded'});
  // Beacon request bodies are not consistently exposed to DevTools. Check delivery at the owner API.
  await admin.waitForFunction(async()=>{const res=await fetch('/api/social/admin/visits?filter=guest',{headers:{authorization:'Bearer '+localStorage.bs_social_session},cache:'no-store'});return (await res.json()).rows.some(v=>v.reason==='left');},null,{polling:800,timeout:11000});
@@ -47,13 +50,31 @@ try{
  await rows.getByText('@salem_7').waitFor();
  await admin.locator('#visitQuery').fill('nonmatchingname');
  await admin.locator('#visitRows>li').waitFor({state:'detached'});
+ await admin.locator('[data-admin-tab=daily]').tap();
+ await admin.locator('#dailyGames').getByText('دومينو').waitFor();
+ assert.equal(await admin.locator('#dailyDates button').count(),7);
+ await admin.locator('#dailyDates button').nth(1).tap();
+ assert.equal(await admin.locator('#dailyGames li').count(),0);
+ await admin.locator('#dailyDates button').first().tap();
+ await layout(admin,'#dailyPanel','daily');
+ const order=await fetch(url('api/social/career/purchase'),{method:'POST',headers:{origin:new URL(runtime.url).origin,'content-type':'application/json',authorization:'Bearer '+player},body:JSON.stringify({id:'phrase-falk'})});
+ assert.ok(order.ok,'test purchase '+order.status);
+ await admin.locator('[data-admin-tab=sales]').tap();
+ await admin.waitForFunction(async()=>{const r=await fetch('/api/social/admin/sales',{headers:{authorization:'Bearer '+localStorage.bs_social_session},cache:'no-store'});return (await r.json()).rows.some(s=>s.kind==='purchase'&&s.user==='salem_7');},null,{timeout:13000,polling:900});
+ await admin.locator('#salesRefresh').tap();
+ await admin.locator('#saleRows').getByText('@salem_7').waitFor();
+ await layout(admin,'#salesPanel','sales');
+ await admin.locator('#saleFilter').selectOption('gift');
+ await admin.locator('#saleRows li').waitFor({state:'detached'});
+ await admin.locator('#saleFilter').selectOption('purchase');
+ await admin.locator('#saleRows .paid').waitFor();
  const report=member.waitForResponse(r=>r.url().endsWith('/api/client-errors')&&r.status()===202);
  await member.evaluate(()=>window.BS_REPORT_HEALTH('entry'));await report;
  await admin.locator('[data-admin-tab=stability]').tap();
  await admin.locator('#issueRows').getByText('تعذّر الدخول').first().waitFor();
  await layout(admin,'#stabilityPanel','stability');
  await admin.evaluate(()=>{localStorage.removeItem('bs_social_session');window.dispatchEvent(new Event('bs-social-session'));});
- assert.equal(await admin.locator('.ops-row').count(),0);
+ assert.equal(await admin.locator('.ops-row,#dailyDates button,#dailyGames li').count(),0);
  assert.deepEqual(errors,[]);
- console.log('PASS guest enter/exit, member, owner search/filters, stability, sign-out reset, mobile layout');
+ console.log('PASS guest play and exit, daily report, stored purchase, member, owner search/filters, stability, sign-out reset, mobile layout');
 }finally{await browser.close();await runtime.dispose();}

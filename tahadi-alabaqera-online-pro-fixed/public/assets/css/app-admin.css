@@ -418,6 +418,23 @@ body.suite-v16{--s-bg:#080e18;--s-panel:#121e30;--s-raised:#192941;--s-line:#304
 }
 @media(max-width:430px){.ops-tools{grid-template-columns:1fr}.ops-row{padding:10px}.ops-row strong{font-size:11px}}
 
+.ops .daily-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:15px 0}
+.ops .daily-strip button{position:relative;display:grid;align-content:end;justify-items:center;gap:6px;min-height:106px;padding:7px 1px;min-width:0;color:#c7d8e9;background:#112338;border-radius:10px;border:1px solid #354e67;cursor:pointer;font:inherit;font-size:12px}
+.ops .daily-strip button[aria-pressed=true]{border-color:#e6c889;background:#2b3e4f;color:#ffe3a9}
+.ops .daily-strip i,.ops .rank-meter i{background:linear-gradient(#7fe3d6,#489bb1);border-radius:5px;display:block}
+.ops .daily-strip i{width:45%;max-width:30px}
+.ops .daily-strip button[aria-pressed=true] i{background:linear-gradient(#f7dda9,#bf9048)}
+.ops #dailySplit{margin:10px 0 20px}
+.ops #dailyGames .daily-game{background:#0b192b!important;border:1px solid #31485e;padding:12px;border-radius:12px}
+.ops #dailyGames{margin-top:8px}
+.ops .rank-meter{background:#233a53;height:6px;border-radius:5px;margin-top:9px}
+.ops .rank-meter i{height:100%}
+.ops .ops-tag.paid,.ops .ops-tag.delivered{background:#12433c;color:#afffe6}
+.ops .ops-tag.refunded,.ops .ops-tag.pending{background:#4a3724;color:#ffdd99}
+.ops .sale-card .ops-who,.ops .sale-card .ops-game{overflow-wrap:anywhere}
+.ops .sale-card small[dir=ltr]{text-align:right}
+@media(max-width:430px){.ops .daily-strip{gap:3px}.ops .daily-strip button{font-size:11px}.ops .ops-metrics b{font-size:20px}.ops .daily-game{font-size:13px}.ops .ops-bar small{font-size:11px}}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

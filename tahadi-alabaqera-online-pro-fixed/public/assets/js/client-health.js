@@ -35,7 +35,7 @@
  const rand=()=>{try{return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');}catch{return (Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);}};
  const id=(store,key)=>{let value=read(store,key);if(!/^[a-z0-9]{12}$/.test(value)){value=rand();write(store,key,value);}return value;};
  // A document owns its visit. Closing a prior page must not close the new one.
- let cid=rand(),seq=0,closed=false,proved='',proofAt=0;
+ let playing=false,cid=rand(),seq=0,closed=false,proved='',proofAt=0;
  const did=id(area('localStorage'),'bs_presence_device');
  const device=(()=>{try{const short=Math.min(screen.width||0,screen.height||0);return matchMedia('(pointer:coarse)').matches?(short>=700?'t':'m'):'d';}catch{return '';}})();
  let timer=0,last=0,sent=false,next=120000,lastRoom='',lastPath='';
@@ -57,7 +57,7 @@
   const {token,user}=account();
   if(token!==proved)proved='';
   const ask=Boolean(token)&&vis!=='leave'&&(!proved||Date.now()-proofAt>600000||Date.now()-last>=240000);
-  const code=room(),body={cid,did,seq:++seq,path:location.pathname,room:code,vis,dev:device,user,
+  const code=room(),body={cid,did,played:playing,seq:++seq,path:location.pathname,room:code,vis,dev:device,user,
    name:String(window.BS_CAREER?.get?.()?.name||'').slice(0,20)};
   const headers={'content-type':'application/json'};if(ask)headers.authorization='Bearer '+token;
   lastRoom=code;lastPath=location.pathname;last=Date.now();sent=vis!=='leave';
@@ -87,6 +87,12 @@
  window.addEventListener('bs-social-session',changed);
  window.addEventListener('storage',e=>{if(e.key==='bs_social_session'||e.key===null)changed();});
  window.addEventListener('online',arrive);
+ const markPlay=()=>{if(!playing){playing=true;arrive();}};
+ window.addEventListener('bs-game-playing',markPlay);
+ if(/^\/tower(?:\.html)?\/?$/.test(location.pathname)&&document.body&&window.MutationObserver){
+  const check=()=>{if(document.body.classList.contains('tw-playing')){observer.disconnect();markPlay();}};
+  const observer=new MutationObserver(check);observer.observe(document.body,{attributes:true,attributeFilter:['class']});check();
+ }
  setInterval(()=>{if(sent&&document.visibilityState!=='hidden'&&(room()!==lastRoom||location.pathname!==lastPath)&&Date.now()-last>15000)beat();},15000);
  arrive();
 })();

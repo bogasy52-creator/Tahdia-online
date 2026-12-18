@@ -1,3 +1,4 @@
+import {coinSale,storeSale} from '../diagnostics/store-ledger.js';
 import {giftStep} from './gifts.js';
 import {poolLedger} from '../billiards/stakes.js';
 import {issueRecovery,recoveryStatus,resetWithRecovery} from './account-recovery.js';
@@ -166,6 +167,8 @@ export function createSocialUserClass(DurableObject) {
       if(!this.profile)return json({ok:false,error:'account_not_found'},404);
       return this.ctx.blockConcurrencyWhile(async()=>{
         let career=accountCareer(await this.ctx.storage.get('career')||{name:this.profile.displayName},this.profile);
+        const purchase=['purchase','cart','bundle','gems'].includes(action);
+        const before=purchase?{coins:career.coins,owned:career.owned.slice()}:null;
         try{
           if(this.profile.suspended&&!isOwner(this.profile))throw new Error('account_suspended');
           if(action==='journey'){
@@ -205,7 +208,9 @@ export function createSocialUserClass(DurableObject) {
             this.profile.renames=(this.profile.renames||0)+1;this.profile.displayName=career.name;await this.ctx.storage.put('profile',this.profile);
           }
         }catch(e){return json({ok:false,error:e.message},400)}
-        if(action==='verified'&&body.duel)await saveResult(this,career,body);else await this.ctx.storage.put('career',career);
+        if(action==='verified'&&body.duel)await saveResult(this,career,body);
+        else if(purchase)await storeSale(this,{career},coinSale(this.profile,before,career,action,body));
+        else await this.ctx.storage.put('career',career);
         if(action==='verified')await this.reportLeaderboard({receipt:String(body.id||''),game:body.game,win:body.win===true});
         return json({ok:true,career,access:accountAccess(this.profile),serverNow:Date.now()});
       });

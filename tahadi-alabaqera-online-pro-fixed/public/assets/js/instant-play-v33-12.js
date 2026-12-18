@@ -201,8 +201,16 @@
   // Hide an obsolete setup immediately when leaving a round, including BFCache restores.
   function watchMenu() {
     if (root.top !== root.self || params.has('party') || params.get('embedded') === '1' || game.go) return;
-    let away = false, since = 0;
+    let away = false, since = 0, announced = false;
+    const inMatch = () => playing() ||
+      ((key==='logic'||key==='puzzle') && doc.body.classList.contains('studio-playing')) ||
+      (key==='serpent' && doc.body.classList.contains('serpent-active')) ||
+      (key==='paths-online' && onScreen(doc.getElementById('pathMatch'))) ||
+      (key==='online' && ['quizBoard','question'].some(id=>onScreen(doc.getElementById(id))));
     setInterval(() => {
+      if (!announced && !doc.hidden && !doc.querySelector('.ip-sheet,.lb-connect') && inMatch()) {
+        announced=true;root.dispatchEvent(new CustomEvent('bs-game-playing'));
+      }
       if (busyNow()) { if (playing() || roomView()) away = true; html.classList.remove('lb-returning'); since = 0; return; }
       if (!onScreen(hostOf())) { if (!instant || shown) away = true; html.classList.remove('lb-returning'); since = 0; return; }
       // the page's menu is up and nothing else is going on: after a match or a room, that is the lobby's job

@@ -1,3 +1,4 @@
+import {invoiceSale,queued,deliver,storeSale} from '../diagnostics/store-ledger.js';
 import {signBillingGrant} from './proof.js';
 import {TOPUPS} from './topups.js';
 import {Career} from '../career/core.js';
@@ -37,11 +38,12 @@ export class BillingRegistry{
   try{const invoice=await this.api('/invoices',{amount:order.amount,currency:'SAR',description:'تحدي العباقرة · '+item.name,metadata:{tahdia_order:order.id,tahdia_user:order.username,tahdia_item:order.item},expired_at:new Date(Date.now()+30*60000).toISOString(),callback_url:cfg.origin+'/api/billing/callback',success_url:cfg.origin+'/shop?payment='+order.id,back_url:cfg.origin+'/shop?payment='+order.id});return json(this.publicOrder(await this.attach(order,invoice)));}
   catch{order.status='uncertain';await this.ctx.storage.put('order:'+order.id,order);return json({ok:false,error:'payment_reconciliation_pending',orderId:order.id},503);}
  }
- async attach(order,invoice){if(!UUID.test(invoice.id||'')||invoice.amount!==order.amount||invoice.currency!=='SAR'||invoice.metadata?.tahdia_order!==order.id||invoice.metadata?.tahdia_user!==order.username||invoice.metadata?.tahdia_item!==order.item)throw Error('invalid_invoice');const checkoutURL=paymentURL(invoice);order.invoiceId=invoice.id;order.url=checkoutURL;order.status='pending';await this.ctx.storage.put({['order:'+order.id]:order,['invoice:'+invoice.id]:order.id});return order;}
+ async attach(order,invoice){if(!UUID.test(invoice.id||'')||invoice.amount!==order.amount||invoice.currency!=='SAR'||invoice.metadata?.tahdia_order!==order.id||invoice.metadata?.tahdia_user!==order.username||invoice.metadata?.tahdia_item!==order.item)throw Error('invalid_invoice');const checkoutURL=paymentURL(invoice);order.invoiceId=invoice.id;order.url=checkoutURL;order.status='pending';await storeSale(this,{['order:'+order.id]:order,['invoice:'+invoice.id]:order.id},invoiceSale(order));return order;}
  async verify(order){if(order.status==='paid')return order;if(!order.invoiceId)return order;const invoice=await this.api('/invoices/'+order.invoiceId);if(invoiceMatches(order,invoice)){
    const user=getSocialStub(this.env,order.username);const response=await user.fetch('https://social.internal/billing/grant',{method:'POST',body:JSON.stringify({invoiceId:order.invoiceId,item:order.item,amount:order.amount,accountCreatedAt:order.accountCreatedAt,proof:await signBillingGrant(this.env.MOYASAR_SECRET_KEY,{username:order.username,invoiceId:order.invoiceId,item:order.item,amount:order.amount,accountCreatedAt:order.accountCreatedAt})})});if(!response.ok)throw Error('fulfillment_retry');
-   order.status='paid';order.paidAt=Date.now();await this.ctx.storage.transaction(async tx=>{const stored=await tx.get('order:'+order.id);if(stored.status==='paid')return;const metrics=await tx.get('metrics')||{paid:0,revenue:0};metrics.paid++;metrics.revenue+=order.amount;await tx.put('metrics',metrics);await tx.put('order:'+order.id,order);});
-  }else if(['failed','refunded','canceled','expired','voided'].includes(invoice.status)){order.status=invoice.status;await this.ctx.storage.put('order:'+order.id,order);}return order;}
+   order.status='paid';order.paidAt=Date.now();await this.ctx.storage.transaction(async tx=>{const stored=await tx.get('order:'+order.id);if(stored.status==='paid')return;const metrics=await tx.get('metrics')||{paid:0,revenue:0};metrics.paid++;metrics.revenue+=order.amount;await tx.put('metrics',metrics);await tx.put({['order:'+order.id]:order,...queued(invoiceSale(order))});});
+   await deliver(this.ctx,this.env);
+  }else if(['failed','refunded','canceled','expired','voided'].includes(invoice.status)){order.status=invoice.status;await storeSale(this,{['order:'+order.id]:order},invoiceSale(order));}return order;}
  async fetch(request){const url=new URL(request.url),body=request.method==='POST'?await request.json().catch(()=>({})):{};
   try{
    if(url.pathname==='/checkout')return await this.checkout(body);

@@ -1,6 +1,7 @@
 // 32.1.0: who is on the site right now, for the owner's dashboard.
 // Each document has a unique ID. The live list remains device-deduplicated,
 // while the owner history records one visit per page and account.
+import {localDay,registerVisit,registerPlay,dailySummary} from './daily.js';
 export const PRESENCE_OBJECT = '__presence__:v1';
 export const PRESENCE_BEAT_MS = 120_000;          // the page beats every two minutes while visible
 export const PRESENCE_TTL_MS = 5 * 60_000;        // a tab that stops beating is gone after five minutes
@@ -60,6 +61,11 @@ export function presencePage(path) {
   return Object.hasOwn(PRESENCE_PAGES, name) ? { page: name, ...PRESENCE_PAGES[name] } : { page: 'other', ...OTHER };
 }
 
+function gameFor(page){
+ const data=PRESENCE_PAGES[page];
+ return data&&!['home','shop','social','admin','characters','leaderboard','journey','tournament','party'].includes(data.key)?data:null;
+}
+
 const cleanText = (value, max) => String(value ?? '').normalize('NFKC').replace(/[\u0000-\u001f\u007f<>‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const ID = /^[a-z0-9]{8,24}$/;
 const DEFAULT_NAMES = new Set(['لاعب العباقرة', 'لاعب', 'ضيف']); // the name a guest never chose
@@ -76,12 +82,12 @@ export function cleanBeat(body, { country = '' } = {}) {
   const cc = /^[A-Z]{2}$/.test(String(country || '')) ? String(country) : '';
   const guestName = cleanText(body.name, 20);
   const seq = Number.isSafeInteger(body.seq) && body.seq > 0 ? body.seq : 0;
-  return { cid, did, page, room, vis, dev, cc, ...(seq ? {seq} : {}), guestName: DEFAULT_NAMES.has(guestName) ? '' : guestName, signedOut: body.user === '' };
+  return { cid, did, page, room, vis, dev, cc, ...(body.played===true?{played:true}:{}), ...(seq ? {seq} : {}), guestName: DEFAULT_NAMES.has(guestName) ? '' : guestName, signedOut: body.user === '' };
 }
 
 export class PresenceRegistry {
   constructor(ctx) {
-    this.ctx=ctx; this.entries=new Map(); this.closed=new Map(); this.loaded=null;
+    this.ctx=ctx;this.days=new Map(); this.entries=new Map(); this.closed=new Map(); this.loaded=null;
     this.pending=new Map(); this.ended=new Map();this.alarmAt=0;
   }
   async load(){
@@ -100,6 +106,7 @@ export class PresenceRegistry {
           startAfter=key;
           if(key.startsWith('pv:a:'))this.entries.set(r.cid,r);
           if(key.startsWith('pv:c:'))this.closed.set(key,r);
+          if(key.startsWith('pv:d:'))this.days.set(Number(key.slice(5)),r);
         }
         if(batch.size<250)break;
       }
@@ -111,6 +118,7 @@ export class PresenceRegistry {
       if(!r.cid||this.entries.has(r.cid)||now-r.last>=PRESENCE_TTL_MS)continue;
       this.entries.set(r.cid,r);this.pending.set('pv:a:'+r.cid,r);
     }
+    if(!storage.list)this.days=new Map(previous?.days||[]);
     if(!storage.list)for(const [key,row] of previous?.closed||[])this.closed.set(key,row);
     this.prune(now);
   }
@@ -129,6 +137,7 @@ export class PresenceRegistry {
   }
   forget(key){this.closed.delete(key);this.pending.set(key,null);}
   prune(now=Date.now()){
+    for(const day of this.days.keys())if(day<localDay(now)-6){this.days.delete(day);this.pending.set('pv:d:'+day,null);}
     for(const row of this.entries.values())if(now-row.last>=PRESENCE_TTL_MS)this.finish(row,row.last,'timeout');
     for(const [key,row] of this.closed)if(now-row.end>=KEEP_MS)this.forget(key);
     for(const [id,exit] of this.ended)if(now>=exit.until)this.ended.delete(id);
@@ -141,6 +150,9 @@ export class PresenceRegistry {
       // Authentication can finish after a very short visit's leave beacon.
       if(exit.missing&&beat.vis==='visible'&&exit.did===beat.did&&beat.seq===1){
         exit.missing=false;
+        const late={page:beat.page,did:beat.did,entered:Math.min(exit.at,now),verified:!!identity};
+        registerVisit(this,late,gameFor(beat.page));
+        if(beat.played||exit.played)registerPlay(this,late,gameFor(beat.page));
         this.finish({cid:beat.cid,page:beat.page,verified:!!identity,user:identity?.user,name:identity?.name,
           guest:crypto.randomUUID().slice(0,8).toUpperCase(),first:Math.min(exit.at,now),last:exit.at},exit.at,'left');
       }
@@ -149,9 +161,12 @@ export class PresenceRegistry {
     if(beat.seq&&beat.seq<=Number(old?.seq||0))return {ok:true,throttled:true};
     if(old&&now-old.last>=PRESENCE_TTL_MS){this.finish(old,old.last,'timeout');old=null;}
     if(beat.vis==='leave'){
-      if(old)this.finish(old,now,'left');
+      if(old){
+        if(beat.played)registerPlay(this,old,gameFor(old.page));
+        this.finish(old,now,'left');
+      }
       if(beat.seq){
-        this.ended.set(beat.cid,{at:now,until:now+PRESENCE_TTL_MS,missing:!old,did:beat.did});
+        this.ended.set(beat.cid,{at:now,until:now+PRESENCE_TTL_MS,missing:!old,did:beat.did,played:beat.played});
         if(this.ended.size>MAX_ENTRIES)this.ended.delete(this.ended.keys().next().value);
       }
       return {ok:true};
@@ -165,7 +180,7 @@ export class PresenceRegistry {
       this.finish(old,now,old.user!==user?'account':'page');old=null;
     }
     const same = old && old.page === beat.page && old.room === beat.room && old.vis === beat.vis && old.user === user;
-    if (same && now - old.last < MIN_GAP_MS) return { ok: true, throttled: true };
+    if (same && !(beat.played&&!old.played) && now - old.last < MIN_GAP_MS) return { ok: true, throttled: true };
     if (!old && this.entries.size >= MAX_ENTRIES) {
       let oldest = null; for (const row of this.entries.values()) if (!oldest || row.last < oldest.last) oldest = row;
       if (oldest) this.finish(oldest,oldest.last,'timeout');
@@ -174,7 +189,9 @@ export class PresenceRegistry {
     const row={cid:beat.cid,did:beat.did,page:beat.page,room:beat.room,vis:beat.vis,
       dev:beat.dev||old?.dev||'',cc:beat.cc||old?.cc||'',user,name,verified,seq:beat.seq||0,
       guest:verified?'':old?.guest||crypto.randomUUID().slice(0,8).toUpperCase(),
-      first:old?.first||now,entered:old?.entered||old?.first||now,since,last:now};
+      first:old?.first||now,entered:old?.entered||old?.first||now,since,last:now,played:old?.played||false};
+    if(!old)registerVisit(this,row,gameFor(row.page));
+    if(beat.played)registerPlay(this,row,gameFor(row.page));
     this.entries.set(beat.cid,row);this.pending.set('pv:a:'+beat.cid,row);
     return {ok:true,verified,user:verified?user:''};
   }
@@ -183,7 +200,7 @@ export class PresenceRegistry {
     const pending=this.pending;this.pending=new Map();
     try{
       if(!storage.list){
-        await storage.put('presence',{entries:[...this.entries.values()],closed:[...this.closed]});
+        await storage.put('presence',{entries:[...this.entries.values()],closed:[...this.closed],days:[...this.days]});
         return;
       }
       const changes=[...pending];
@@ -198,7 +215,7 @@ export class PresenceRegistry {
         };
         await storage.transaction(write);
       }
-      const next=this.entries.size?now+PRESENCE_TTL_MS:(this.closed.size?now+3600000:0);
+      const next=this.entries.size?now+PRESENCE_TTL_MS:(this.closed.size||this.days.size?now+3600000:0);
       if(next&&(!this.alarmAt||this.alarmAt<=now||this.alarmAt>next)){
         await storage.setAlarm(next);this.alarmAt=next;
       }
@@ -277,6 +294,9 @@ export class PresenceRegistry {
       if (Math.random() < 0.02) this.prune(now);
       await this.save(now);
       return json({ ...result, next: PRESENCE_BEAT_MS });
+    }
+    if(url.pathname==='/daily'&&request.method==='GET'){
+      this.prune(now);await this.save(now);return json(dailySummary(this,now));
     }
     if(url.pathname==='/visits'&&request.method==='GET'){
       const result=this.visits(url.searchParams,now);await this.save(now);return json(result);
