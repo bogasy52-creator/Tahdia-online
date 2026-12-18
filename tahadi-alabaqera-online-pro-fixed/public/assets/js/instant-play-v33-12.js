@@ -209,6 +209,7 @@
   const INVITE_KEY = 'bs-lb-invite';
   function inviteSheet(code = roomCodeNow()) {
     doc.querySelector('.lb-invite')?.remove();
+    const opener = doc.activeElement;
     const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const title = WIDE_TITLES[key] || (ART[key] || [])[0] || (doc.title.split('—')[0] || '').trim() || 'لعبة العباقرة';
     const url = new URL(loc.pathname, loc.origin); if (code) url.searchParams.set('room', code);
@@ -225,7 +226,18 @@
     const signed = () => Boolean(root.BS_SOCIAL?.isLoggedIn?.());
     const grid = el('div', 'lb-invite-grid');
     grid.append(
-      act('👥', 'من أصدقائك', 'is-friends', () => { if (!signed()) return signIn(); root.BS_SOCIAL.openInvitePicker?.({ game: page, roomCode: code || undefined, title }); }),
+      act('👥', 'من أصدقائك', 'is-friends', async () => {
+        if (!signed()) return signIn();
+        if (typeof root.BS_SOCIAL?.openInvitePicker !== 'function') {
+          status.textContent = 'تعذّر فتح الأصدقاء الآن؛ تقدر تنسخ الرابط.';
+          return;
+        }
+        // This sheet sits over the shared picker. Remove it before handing off
+        // so it cannot intercept taps, and return focus outside the old sheet.
+        shut();
+        try { await root.BS_SOCIAL.openInvitePicker({ game: page, roomCode: code || undefined, title }); }
+        catch (error) { root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نفتح الأصدقاء، جرّب مرة ثانية'); }
+      }),
       act('🏟️', 'أرسل في الساحة', 'is-lounge', async (b) => {
         if (!signed() || !root.BS_SOCIAL?.loungeInvite) return signIn();
         b.disabled = true; status.textContent = 'نرسل الدعوة…';
@@ -239,7 +251,7 @@
       act('📋', 'نسخ الرابط', 'is-copy', async () => { try { await navigator.clipboard.writeText(url.href); status.textContent = 'نسخنا الرابط ✓'; } catch { status.textContent = url.href; } })
     );
     const done = el('button', 'lb-invite-done', 'تمام'); done.type = 'button';
-    const shut = () => shade.remove();
+    const shut = () => { shade.remove(); if (opener?.isConnected) opener.focus?.({ preventScroll: true }); };
     done.addEventListener('click', shut);
     shade.addEventListener('click', (e) => { if (e.target === shade) shut(); });
     shade.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });

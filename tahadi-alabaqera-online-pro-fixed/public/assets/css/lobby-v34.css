@@ -497,3 +497,12 @@ html body .ip-sheet.lb-v34>.ip-card,html body .lb-result>.lb-result-card{overflo
 html body .lb-v34 .lbx-tab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 html body .lb-connect,html body .lb-invite{touch-action:none}
 html body .lb-invite-card{touch-action:pan-y}
+
+/* Let the invite card own a vertical swipe, not the page underneath it. */
+html:has(body>.lb-invite) body {touch-action:pan-y!important}
+html body .lb-invite {touch-action:pan-y}
+html body .lb-invite-card {
+  box-sizing:border-box;min-height:0;
+  max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}

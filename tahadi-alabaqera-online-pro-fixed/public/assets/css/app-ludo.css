@@ -1401,6 +1401,15 @@ html body .lb-v34 .lbx-tab span{min-width:0;overflow:hidden;text-overflow:ellips
 html body .lb-connect,html body .lb-invite{touch-action:none}
 html body .lb-invite-card{touch-action:pan-y}
 
+/* Let the invite card own a vertical swipe, not the page underneath it. */
+html:has(body>.lb-invite) body {touch-action:pan-y!important}
+html body .lb-invite {touch-action:pan-y}
+html body .lb-invite-card {
+  box-sizing:border-box;min-height:0;
+  max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

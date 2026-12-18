@@ -52,8 +52,8 @@
 #finalScores .rankRow.mine{box-shadow:inset 0 0 0 1px rgba(147,240,178,.45)}
 </style>
 
-<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.53.0-f1ba4f29c5"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
-<body class="release-v26 quiz-v19">
+<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.53.0-6d3805e0f6"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<body class="release-v26 quiz-v19 quiz-online-mobile">
 <div class="app" id="app">
 <div class="top"><div class="brand"><div class="logo">♛</div><div><h1>التحدي الأونلاين</h1><div class="mut">منافسة فردية وفرق • النتيجة من الخادم</div></div></div><div class="topBtns"><span id="net" class="net"><i class="dot"></i><span id="netText">غير متصل</span></span><button class="ib" data-audio-toggle aria-label="كتم الصوت">🔊</button><button class="ib" data-settings-open aria-label="إعدادات الصوت">⚙️</button><button class="ib" onclick="location.href='./'">⌂</button></div></div>
 
@@ -84,20 +84,21 @@
   </div>
 </section>
 
-<section id="room" class="hidden">
+<section id="room" class="hidden mobile-quiz-room">
 <div id="roomHeader" class="card">
 <div class="roomHead"><div><div class="mut">رقم الغرفة</div><div id="roomCode" class="roomCode">------</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="inviteFriendBtn" class="btn sec">👥 دعوة صديق</button><button id="shareBtn" class="btn sec">↗ مشاركة الدعوة</button></div></div>
 <div id="players" class="players"></div>
 <div id="quizLobbyFriends" class="quiz-lobby-friends-v33" hidden></div>
 </div>
 
-<div id="lobby" class="card" style="margin-top:10px">
-<div class="roomHead"><div><b>اختيار الفئات</b><div id="lobbyHelp" class="mut">المضيف يختار 6 فئات.</div></div><b id="catCount" style="color:#f0c36c">0 / 6</b></div>
-<div id="cats" class="lobbyGrid"></div>
+<div id="lobby" class="card" style="margin-top:10px" data-phone-panel="setup">
+<div class="quiz-room-tabs" aria-label="أقسام الغرفة"><button type="button" data-room-panel="setup" aria-pressed="true">إعداد المباراة</button><button type="button" data-room-panel="cats" aria-pressed="false">الفئات</button></div>
+<div class="quiz-room-options"><section id="quizRoomCategories" aria-label="اختيار الفئات"><div class="roomHead"><div><b>اختيار الفئات</b><div id="lobbyHelp" class="mut">المضيف يختار 6 فئات.</div></div><b id="catCount" style="color:#f0c36c">0 / 6</b></div>
+<div id="cats" class="lobbyGrid"></div></section><section id="quizRoomSettings" aria-label="إعداد المباراة">
 <div id="stylePicker" class="roundPicker quiz-mode-picker-v33"><b>طريقة الأسئلة</b><div><button class="styleOpt" data-style="board">لوحة الفئات</button><button class="styleOpt" data-style="auto">أسئلة متتالية</button></div><small id="styleNote"></small></div>
 <div id="modePicker" class="roundPicker quiz-mode-picker-v33"><b>طريقة اللعب</b><div><button class="modeOpt" data-mode="free">كل واحد لنفسه</button><button class="modeOpt" data-mode="teams">فريقين</button></div><small id="modeNote"></small></div><label id="relayOnlineSetting" class="quiz-relay-setting"><input id="relayOnline" type="checkbox"><span><b>سلسلة الفريق</b><small>كل جولة رابعة مهمة مشتركة؛ لكل عضو جزء، والنجاح يكمل السلسلة.</small></span></label>
-<div id="hostActions" class="lobbyActions hidden"><button id="saveCats" class="btn sec">اعتماد الفئات</button><button id="randomCats" class="btn cyan">🎲 اختيار 6 فئات عشوائيًا</button><div class="roundPicker" id="roundPicker"><b>عدد الجولات</b><div><button class="roundOpt" data-round="12">12</button><button class="roundOpt" data-round="18">18</button><button class="roundOpt" data-round="24">24</button></div></div></div>
-<p id="lobbyWait" class="mut quiz-lobby-wait-v33" hidden>بانتظار المضيف يبدأ المنافسة.</p>
+<div class="roundPicker" id="roundPicker"><b>عدد الجولات</b><div><button class="roundOpt" data-round="12">12</button><button class="roundOpt" data-round="18">18</button><button class="roundOpt" data-round="24">24</button></div></div>
+</section></div><div id="hostActions" class="lobbyActions hidden"><button id="saveCats" class="btn sec">اعتماد الفئات</button><button id="randomCats" class="btn cyan">🎲 اختيار 6 فئات عشوائيًا</button></div><p id="lobbyWait" class="mut quiz-lobby-wait-v33" hidden>بانتظار المضيف يبدأ المنافسة.</p>
 <div id="startWrap" class="hidden"><button id="startBtn" class="btn gold" style="width:100%;margin-top:10px">⚔️ بدء المواجهة</button></div>
 </div>
 
@@ -273,7 +274,7 @@ async function connect(){
  setNet('','جار الاتصال');
  try{ws=new WebSocket(url,protocols)}catch{scheduleReconnect();return}
  ws.onopen=()=>{setNet('ok','متصل');reconnectDelay=800};
- globalThis.BS_ROOM_FX?.bind(ws);ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){myId=m.playerId;store('roomToken:'+roomCode,m.token);try{localStorage.removeItem('hostKey:'+roomCode)}catch{};state=m.state;render()}else if(m.type==='state'){state=m.state;render()}else if(m.type==='error'){toast(m.message||'خطأ');if(state?.current?.mode==='relay')renderCurrentAction(state.current);}};
+ globalThis.BS_ROOM_FX?.bind(ws);ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){myId=m.playerId;store('roomToken:'+roomCode,m.token);try{localStorage.removeItem('hostKey:'+roomCode)}catch{};state=m.state;render()}else if(m.type==='state'){state=m.state;render()}else if(m.type==='error'){toast(m.message||'خطأ');if(state?.current&&!state.lastReveal){$('#action').dataset.choiceKey='';renderCurrentAction(state.current);}}};
  ws.onclose=()=>{setNet('bad','انقطع الاتصال');if(!manualClose)scheduleReconnect()};
  ws.onerror=()=>setNet('bad','مشكلة اتصال');
 }
@@ -291,12 +292,35 @@ function render(){
  else if(state.status==='finished')renderFinished();
 }
 
+for(const tab of root.querySelectorAll('[data-room-panel]'))tab.addEventListener('click',()=>{
+ const lobby=$('#lobby');lobby.dataset.phonePanel=tab.dataset.roomPanel;
+ for(const t of root.querySelectorAll('[data-room-panel]'))t.setAttribute('aria-pressed',String(t===tab));
+ $('.quiz-room-options').scrollTop=0;
+});
 function renderPlayers(){
  const box=$('#players');box.innerHTML='';
  state.players.forEach(p=>{const d=document.createElement('div');d.className='player '+(p.id===myId?'me':'');d.innerHTML='<div class="name">'+safeName(p.name)+(p.id===myId?' • أنت':'')+'</div><div class="presence '+(p.connected?'on':'')+'">'+(p.bot||p.connected?'● متصل':'○ غير متصل')+' • '+(p.team?'الفريق '+p.team:(p.role==='host'?'المضيف':'المنافس'))+'</div><div class="score">'+p.score+'</div>';box.appendChild(d)})
 }
 
+let lobbyFitFrame=0;
+function fitQuizLobby(){
+ if(lobbyFitFrame)return;
+ lobbyFitFrame=requestAnimationFrame(()=>{
+  lobbyFitFrame=0;
+  const lobby=$('#lobby');
+  if(!quizPhoneLayout()||!lobby.getClientRects().length)return;
+  const offset=Math.ceil(lobby.getBoundingClientRect().top+window.scrollY);
+  lobby.style.setProperty('--quiz-lobby-offset',offset+'px');
+ });
+}
+window.addEventListener('resize',fitQuizLobby,{passive:true});
+window.visualViewport?.addEventListener('resize',fitQuizLobby,{passive:true});
+if(window.ResizeObserver){
+ const quizLobbyObserver=new ResizeObserver(fitQuizLobby);
+ quizLobbyObserver.observe($('#roomHeader'));quizLobbyObserver.observe(root.querySelector('.top'));
+}
 function renderLobby(){
+ fitQuizLobby();
  $('#lobby').classList.remove('hidden');$('#match').classList.add('hidden');$('#finished').classList.add('hidden');
  const me=myPlayer();if(!me)return;
  if(!hostSel.size)hostSel=new Set(state.selectedCategories);
@@ -354,8 +378,8 @@ function renderBoard(){
  const rows=b.categories.map(cat=>{const tiles=b.tiles.map((t,i)=>({...t,i})).filter(t=>t.catId===cat.id);return '<div class="qb-row"><div class="qb-cat">'+icon(cat.icon)+'<span>'+safeName(cat.name)+'</span></div>'+tiles.map(t=>'<button type="button" class="qb-tile'+(t.used?' used':'')+(t.team?' team-'+t.team:'')+'" data-tile="'+t.i+'" '+(t.used||!mine?'disabled':'')+'>'+(t.used?'✓':t.value)+'</button>').join('')+'</div>'}).join('');
  const key=JSON.stringify([c.pickerId,c.startedAt,mine,b.tiles.map(t=>t.used)]);if(box.dataset.key===key)return;box.dataset.key=key;
  box.innerHTML=head+'<div class="qb-grid">'+rows+'</div>'+(teams?'<small class="qb-note">الفريقين يتبادلون الاختيار، وداخل كل فريق كل عضو بدوره</small>':'<small class="qb-note">كل لاعب يختار بدوره · السؤال يطلع للكل بنفس اللحظة</small>');
- {const r=box.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.45)box.scrollIntoView({block:'start',behavior:'smooth'})}
- box.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{box.querySelectorAll('[data-tile]').forEach(x=>x.disabled=true);send('pick',{tile:Number(t.dataset.tile)})});
+ {const r=box.getBoundingClientRect();if(!quizPhoneLayout()&&(r.top<0||r.top>innerHeight*.45))box.scrollIntoView({block:'start',behavior:'smooth'})}
+ box.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{if(send('pick',{tile:Number(t.dataset.tile)}))box.querySelectorAll('[data-tile]').forEach(x=>x.disabled=true)});
 }
 function updatePickTimer(){const c=state?.current,el=$('#pickTimer');if(!c||c.mode!=='pick'||!el)return;el.textContent=Math.max(0,Math.ceil((c.deadline-serverNow())/1000))}
 function updateTimer(){
@@ -400,7 +424,13 @@ function renderMedia(media,full){
  if(media.type==='memory')mountMemoryChallenge(media.memory,box,{revealed:full,endAt:full?0:(state?.current?.answerOpensAt||0)});
 }
 function renderCurrentAction(c){
- const box=$('#action');box.innerHTML='';const me=myPlayer();if(!me)return;if(c.answerOpensAt&&serverNow()<c.answerOpensAt){box.innerHTML='<div class="statusText">🧠 مرحلة الحفظ — الإجابة تفتح بعد اختفاء المحتوى</div>';return;}
+ const box=$('#action'),me=myPlayer();if(!me){box.replaceChildren();return;}
+ const memorizing=Boolean(c.answerOpensAt&&serverNow()<c.answerOpensAt);
+ const ordinary=c.mode==='secret'&&c.phase==='secret'&&!memorizing&&!c.answeredPlayers.includes(myId);
+ const choiceKey=ordinary?JSON.stringify([state.matchId,state.roundIndex,c.options,Boolean(c.blocked)]):'';
+ // Broadcasts from other players must not replace live answer buttons under a finger.
+ if(choiceKey&&box.dataset.choiceKey===choiceKey&&box.querySelector('.choice'))return;
+ box.dataset.choiceKey=choiceKey;box.replaceChildren();if(c.answerOpensAt&&serverNow()<c.answerOpensAt){box.innerHTML='<div class="statusText">🧠 مرحلة الحفظ — الإجابة تفتح بعد اختفاء المحتوى</div>';return;}
  if(c.mode==='relay'){if(!window.BS_QUIZ_TEAM){box.textContent='جارٍ تجهيز سلسلة الفريق…';return;}window.BS_QUIZ_TEAM.render(box,c.relay,{names:Object.fromEntries(state.players.map(p=>[p.id,p.name])),connected:Object.fromEntries(state.players.map(p=>[p.id,p.connected])),onAnswer:(choice,stageId)=>{if(!send('relay_answer',{choice,stageId}))renderCurrentAction(c);}});return;}
  if(c.blocked){const s=document.createElement('div');s.className='statusText';s.textContent='🔒 الخصم عطّل مساعداتك لهذه الجولة';box.appendChild(s)}
  if(c.mode==='secret'&&c.phase==='secret'){
@@ -410,12 +440,12 @@ function renderCurrentAction(c){
  }
 }
 function renderChoices(options,parent){
- const grid=document.createElement('div');grid.className='choices';(options||[]).forEach((o,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{[...grid.children].forEach(x=>x.disabled=true);send('answer',{choice:i})};grid.appendChild(b)});parent.appendChild(grid)
+ const grid=document.createElement('div');grid.className='choices';(options||[]).forEach((o,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{if(send('answer',{choice:i}))[...grid.children].forEach(x=>x.disabled=true)};grid.appendChild(b)});parent.appendChild(grid)
 }
 function renderPowers(c){
  const me=myPlayer(),box=$('#powers');box.innerHTML='';if(!me||c.mode==='relay')return;if(c.answerOpensAt&&serverNow()<c.answerOpensAt)return;
  const blocked=c.blocked;
- [['double','✦','دبل','ضاعف نقاطك'],['time','+7','وقت','7 ثوانٍ'],['block','🔒','تعطيل','امنع مساعدة الخصم']].forEach(([key,ico,title,sub])=>{const b=document.createElement('button');const avail=me.powers[key];b.className='power '+(!avail?'used':'')+(blocked?' blocked':'');b.disabled=!avail||blocked;b.innerHTML='<b>'+ico+' '+title+'</b><small>'+sub+'</small>';b.onclick=()=>send('power',{power:key});box.appendChild(b)})
+ [['double','✦','دبل','ضاعف نقاطك'],['time','+7','وقت','7 ثوانٍ'],['block','🔒','تعطيل','امنع مساعدة الخصم']].forEach(([key,ico,title,sub])=>{const b=document.createElement('button');const avail=me.powers[key];b.className='power '+(!avail?'used':'')+(blocked?' blocked':'');b.disabled=!avail||blocked;b.innerHTML='<b>'+ico+' '+title+'</b><small>'+sub+'</small>';b.setAttribute('aria-label',title+' · '+sub);b.title=sub;b.onclick=()=>send('power',{power:key});box.appendChild(b)})
 }
 function renderReveal(r){
  if(lastRevealAudio!==r.roundIndex){lastRevealAudio=r.roundIndex;BS_AUDIO?.play?.('reveal');const mine=r.results?.[myId],team=myPlayer()?.team,success=team?state.players.some(p=>p.team===team&&r.results?.[p.id]?.correct):mine?.correct,cue=success?'correct':mine?.choice!=null?'wrong':null,match=state.matchId,player=myId;setTimeout(()=>{if(cue&&state?.matchId===match&&myId===player&&state?.lastReveal?.roundIndex===r.roundIndex)BS_AUDIO?.play?.(cue)},120)}
@@ -428,6 +458,7 @@ const PLACE_NAMES=['الأول','الثاني','الثالث','الرابع','ا
 function rankByScore(list){let place=0;return [...list].sort((a,b)=>b.score-a.score).map((item,index,sorted)=>{if(index&&item.score!==sorted[index-1].score)place=index;return {...item,place}})}
 function placeLabel(place){return (PLACE_MEDALS[place]?PLACE_MEDALS[place]+' ':'')+(PLACE_NAMES[place]||('رقم '+(place+1)))}
 function rankRow(place,name,score,mine,note='',mineLabel='أنت'){return '<div class="result rankRow'+(place<3?' place'+(place+1):'')+(mine?' mine':'')+'"><span class="rankPlace">'+placeLabel(place)+'</span><span class="rankName">'+name+(note?'<small>'+note+'</small>':'')+(mine?'<small class="rankYou">'+mineLabel+'</small>':'')+'</span><span class="gain">'+score+'</span></div>'}
+const quizPhoneLayout=()=>matchMedia('(max-width:760px) and (orientation:portrait), (max-height:590px) and (pointer:coarse)').matches;
 let rankedMatch='';
 function renderFinished(){
  clearInterval(tickId);stopQuestionAudio();if(!finishedAudioPlayed){finishedAudioPlayed=true;BS_AUDIO?.play?.('win');BS_AUDIO?.vibrate?.([80,50,150])}$('#lobby').classList.add('hidden');$('#match').classList.add('hidden');$('#finished').classList.remove('hidden');renderScores();
@@ -436,7 +467,7 @@ function renderFinished(){
  if(teamMatch){rows.push('<div class="rankTitle">ترتيب الفرق</div>');for(const t of rankByScore(state.teamScores||[]))rows.push(rankRow(t.place,'الفريق '+t.team,t.score,myPlayer()?.team===t.team,'','فريقك'));rows.push('<div class="rankTitle">ترتيب اللاعبين</div>');}
  for(const p of rankByScore(state.players))rows.push(rankRow(p.place,safeName(p.name),p.score,p.id===myId,teamMatch&&p.team?'الفريق '+p.team:''));
  $('#finalScores').innerHTML='<div class="rankList">'+rows.join('')+'</div>';
- if(rankedMatch!==state.matchId){rankedMatch=state.matchId;requestAnimationFrame(()=>$('#finished').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}
+ if(rankedMatch!==state.matchId){rankedMatch=state.matchId;if(!quizPhoneLayout())requestAnimationFrame(()=>$('#finished').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}
  const me=myPlayer();$('#rematch').classList.toggle('hidden',me?.role!=='host');$('#rematch').disabled=false;$('#rematch').textContent='مباراة جديدة';$('#rematch').onclick=()=>send('rematch');if(state.rewardsComplete&&lastCareerRefresh!==state.matchId){lastCareerRefresh=state.matchId;window.BS_CAREER?.refresh?.()?.catch?.(()=>{});}
 }
 
@@ -449,6 +480,6 @@ const quickMatchParam=qs.get('quickMatch')||qs.get('match');
 if(roomCode){$('#entry').classList.add('hidden');$('#room').classList.remove('hidden');connect()}else if(quickMatchParam){$('#entry').classList.add('hidden');setNet('','مزامنة المواجهة')}else{$('#entry').classList.remove('hidden');setNet('','اللعب السريع جاهز')}
 })();
 </script>
-<script type="module" src="assets/js/quick-match-game.js?v=33.53.0"></script>
+<script type="module" src="assets/js/quick-match-game.js?v=33.53.0-mobile1"></script>
 <script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script defer src="assets/js/client-health.js?v=33.53.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.53.0"></script><script src="/assets/js/character-player.js?v=33.53.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.53.0-full1"></script><script src="/assets/js/reactions-v31.js?v=33.53.0-studio1"></script><script src="/assets/js/stake-v34.js?v=33.53.0" defer></script>
 <script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

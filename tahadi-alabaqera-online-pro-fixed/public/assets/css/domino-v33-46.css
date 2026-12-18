@@ -268,3 +268,28 @@ body.domino-page .dm-backs i{
     repeating-linear-gradient(127deg,#647d981f 0 1px,transparent 1px 3px),linear-gradient(#28394c,#151e2e);
   box-shadow:inset 0 0 0 2px #0d1322,2px 0 0 #111827;
 }
+
+/* A phone round keeps the table and the entire hand above the safe area. */
+@media (max-width:760px) and (max-height:900px) and (orientation:portrait), (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+  html body.domino-page.dm-running .dm-app{height:100dvh;min-height:0;box-sizing:border-box;padding:max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:4px}
+  html body.domino-page.dm-running .dm-app>.ng-top{flex:none}
+  html body.domino-page.dm-running #dmGame:not([hidden]){flex:1 1 0;min-height:0;gap:4px;padding:0}
+  html body.domino-page.dm-running #dmGame>:not(.dm-table){flex:none}
+  html body.domino-page.dm-running #dmGame .dm-table{flex:1 1 0;min-height:0;padding:6px}
+  html body.domino-page.dm-running #dmBoard{min-height:0}
+  html body.domino-page.dm-running #dmStatus{margin:0;padding:2px 5px;min-height:18px;line-height:1.3;font-size:12px}
+  html body.domino-page.dm-running #dmMeBox{padding:3px 6px}
+  html body.domino-page.dm-running .dm-tray-head{min-height:32px;padding:2px 5px}
+  html body.domino-page.dm-running .dm-tray .dm-hand{padding:4px 4px 6px}
+}
+@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+  html body.domino-page.dm-running #dmGame:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.9fr);grid-template-rows:auto auto minmax(20px,1fr) auto auto auto;column-gap:8px}
+  html body.domino-page.dm-running #dmSeats{grid-area:1/1/2/3}
+  html body.domino-page.dm-running #dmGame .dm-info{grid-area:2/1/3/3}
+  html body.domino-page.dm-running #dmGame .dm-table{grid-area:3/1/7/2}
+  html body.domino-page.dm-running #dmStatus{grid-area:3/2/4/3;align-self:center}
+  html body.domino-page.dm-running #dmChoose{grid-area:4/2/5/3}
+  html body.domino-page.dm-running #dmMeBox{grid-area:5/2/6/3}
+  html body.domino-page.dm-running #dmGame .dm-tray{grid-area:6/2/7/3}
+  html body.domino-page.dm-running #dmLastRound{grid-column:1/-1}
+}

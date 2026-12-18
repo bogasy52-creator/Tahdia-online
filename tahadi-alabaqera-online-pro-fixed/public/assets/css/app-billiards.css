@@ -1161,6 +1161,15 @@ html body .lb-v34 .lbx-tab span{min-width:0;overflow:hidden;text-overflow:ellips
 html body .lb-connect,html body .lb-invite{touch-action:none}
 html body .lb-invite-card{touch-action:pan-y}
 
+/* Let the invite card own a vertical swipe, not the page underneath it. */
+html:has(body>.lb-invite) body {touch-action:pan-y!important}
+html body .lb-invite {touch-action:pan-y}
+html body .lb-invite-card {
+  box-sizing:border-box;min-height:0;
+  max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}
@@ -1965,6 +1974,52 @@ body.bi-playing:has(.rx-fab:not([hidden])) .bi-fine{margin-left:44px}
 /* Nov14 generated pool-hall cover; the original hero remains a fallback. */
 .bi-hero .bi-hero-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.bi-hero .bi-hero-copy{position:absolute;z-index:2;background:linear-gradient(270deg,#020a07eb,#020a0799 58%,transparent)}
 
+/* Training/same-phone lobby: retain the cover and settings, but keep the table button visible. */
+@media (max-width:760px) and (orientation:portrait), (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+  html body.billiards-page:not(.bi-playing) #app:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) {
+    padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-top {
+    margin:0 0 4px!important;padding:2px!important;min-height:44px!important;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero {
+    min-height:0!important;height:clamp(70px,20dvh,165px)!important; margin:0 0 4px!important;border-radius:14px;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero-copy {padding:7px 8px!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero-copy h1 {font-size:24px!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero-copy p {font-size:11px;margin:3px 0}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) :is(.bi-modes,.bi-cloth) {
+    margin:4px 0!important;padding:2px 3px!important;min-height:0!important;gap:4px;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) :is(.bi-modes,.bi-cloth,.bi-seg) button {
+    min-height:44px!important;padding:3px 5px!important;gap:1px;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-cloth-title {font-size:12px}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) {padding:5px 7px!important;margin:4px 0!important}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) :is(h2,.bi-panel-note) {margin:0 0 4px;font-size:12px}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) .bi-cta {margin:5px 0 0!important;min-height:46px!important;padding:4px 8px!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-rules {
+    padding:3px 7px!important;margin:4px 0 0!important;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-rules summary {min-height:36px;display:flex;align-items:center}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-rules ul {max-height:30dvh;overflow:auto}
+}
+@media (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6px;align-items:start;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) :is(.bi-top,.bi-modes,.bi-rules) {grid-column:1/-1}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero {grid-row:3/5;align-self:stretch;height:auto!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-cloth {grid-column:2}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) {grid-column:2;min-width:0}
+}
+
+/* A fixed playfield should not leave the menu scrolling underneath it. */
+html body.billiards-page.bi-playing #menu {display:none!important}
+@media (max-width:760px) and (orientation:portrait), (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+  html body.billiards-page:not(.bi-playing) #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) > :is(.lb-v34,.lb-native-head,.lb-native-hero) {display:none!important}
+}
+
 /* assets/css/premium-refinements-v33-9-11.css */
 /* 33.9.11 — Master Match premium arena refinement: remove toy-like outlines and use a restrained competitive HUD. */
 :is(html,#x) body.jewels-page.mm2{
@@ -2176,6 +2231,18 @@ html body.cm-club.carrom-running .rx-fab{position:fixed!important;z-index:61!imp
   .billiards-page .bi-fine.cue-ruler{min-height:0;grid-template-columns:40px minmax(0,1fr) 40px;max-width:560px;width:100%;justify-self:center}
 }
 @media (prefers-reduced-motion:reduce){.cue-pull-stick,.cue-pull-value{transition:none}}
+
+/* Keep the numeric alternatives on the table, never below the viewport. */
+body.cm-club .cm-control-help:not([open]) > :not(summary){display:none}
+@media (max-width:899px) and (orientation:portrait){
+ body.cm-club .cm-playfield{min-height:0}
+ body.cm-club .cm-control-help{display:block}
+ body.cm-club .cm-control-help summary{min-height:36px;line-height:36px}
+ body.cm-club .cm-control-help[open] > p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+ body.cm-club .cm-dock:has(.cm-control-help[open]) :is(.cm-ruler,.cm-pull,.cm-tip){display:none}
+ body.cm-club .cm-adjust input{height:44px}
+ body.cm-club .cm-shot-actions button{min-height:44px}
+}
 
 /* assets/css/pool-club-v33-11-6.css */
 .pool-entry-hall{margin:10px 0 20px;padding:18px;border:1px solid #dbbd7c66;border-radius:24px;background:radial-gradient(ellipse at 50% 0,#62422544,transparent 70%),linear-gradient(145deg,#201b30,#111524);box-shadow:inset 0 1px #ffe3aa22}.pool-entry-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.pool-entry-head h2{font-size:20px;color:#f5d99b;margin:0}.pool-entry-head p{margin:3px 0 0;color:#b7acc3;font-size:12px}.pool-entry-wallet{font:800 14px system-ui;color:#ffe7b0;white-space:nowrap;border:1px solid #d9b97644;padding:8px 12px;border-radius:20px;background:#3e2c1533}.pool-entry-tables{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:17px}.pool-entry-table{display:grid;place-items:center;gap:6px;position:relative;overflow:hidden;border-radius:18px;padding:15px 4px 12px;background:linear-gradient(145deg,#244136,#101d29);border:1px solid #546b6a;color:#f4ede2;cursor:pointer;font:inherit;box-shadow:inset 0 1px #ffffff22,0 3px 8px #0004}.pool-entry-table.pro{background:linear-gradient(145deg,#222c65,#15172f)}.pool-entry-table.elite{background:linear-gradient(145deg,#5a285d,#20132b)}.pool-entry-table.master{background:linear-gradient(145deg,#725223,#292017)}.pool-entry-table[aria-pressed=true]{border:2px solid #ffe196;box-shadow:inset 0 0 16px #f6cc5f22,0 0 0 2px #a27b3333}.pool-entry-table[aria-pressed=true]:after{content:'✓';position:absolute;top:7px;right:8px;border-radius:50%;color:#ffe2a1;font-size:14px}.pool-entry-table b{font-size:14px}.pool-entry-table>span:not(.pool-table-medal){font-size:13px;color:#ffdf98}.pool-entry-table small{color:#c1bacd;font-size:11px}.pool-table-medal{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 25%,#72716b,#17191a 60%);border:2px solid #e7c374;color:#fff7df;font:900 27px system-ui;box-shadow:0 5px 9px #0006,inset 0 1px 3px #fff5}.pool-entry-notice{font-size:12px;line-height:1.7;margin:14px 0 0;color:#ccc0cf}.pool-entry-consent{padding:16px;margin:12px 0;border-radius:19px;border:1px solid #e5b857;background:#3d2a1a55}.pool-entry-consent[hidden]{display:none}.pool-entry-consent p{font-size:13px;color:#ffdfb1;line-height:1.8}.pool-entry-consent button{font:800 15px inherit;color:#33200b;background:linear-gradient(#ffe5a0,#c78928);border:1px solid #ffe2a0;border-radius:13px;padding:12px 18px;cursor:pointer}.pool-entry-consent button:disabled{opacity:.6;cursor:default}.bi-stage{filter:drop-shadow(0 10px 14px #0005)}

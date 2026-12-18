@@ -133,3 +133,49 @@ body.bi-playing:has(.rx-fab:not([hidden])) .bi-fine{margin-left:44px}
 
 /* Nov14 generated pool-hall cover; the original hero remains a fallback. */
 .bi-hero .bi-hero-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.bi-hero .bi-hero-copy{position:absolute;z-index:2;background:linear-gradient(270deg,#020a07eb,#020a0799 58%,transparent)}
+
+/* Training/same-phone lobby: retain the cover and settings, but keep the table button visible. */
+@media (max-width:760px) and (orientation:portrait), (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+  html body.billiards-page:not(.bi-playing) #app:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) {
+    padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-top {
+    margin:0 0 4px!important;padding:2px!important;min-height:44px!important;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero {
+    min-height:0!important;height:clamp(70px,20dvh,165px)!important; margin:0 0 4px!important;border-radius:14px;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero-copy {padding:7px 8px!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero-copy h1 {font-size:24px!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero-copy p {font-size:11px;margin:3px 0}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) :is(.bi-modes,.bi-cloth) {
+    margin:4px 0!important;padding:2px 3px!important;min-height:0!important;gap:4px;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) :is(.bi-modes,.bi-cloth,.bi-seg) button {
+    min-height:44px!important;padding:3px 5px!important;gap:1px;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-cloth-title {font-size:12px}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) {padding:5px 7px!important;margin:4px 0!important}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) :is(h2,.bi-panel-note) {margin:0 0 4px;font-size:12px}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) .bi-cta {margin:5px 0 0!important;min-height:46px!important;padding:4px 8px!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-rules {
+    padding:3px 7px!important;margin:4px 0 0!important;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-rules summary {min-height:36px;display:flex;align-items:center}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-rules ul {max-height:30dvh;overflow:auto}
+}
+@media (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6px;align-items:start;
+  }
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) :is(.bi-top,.bi-modes,.bi-rules) {grid-column:1/-1}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-hero {grid-row:3/5;align-self:stretch;height:auto!important}
+  html body.billiards-page #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) .bi-cloth {grid-column:2}
+  html body.billiards-page #menu .bi-panel:is([data-panel=ai],[data-panel=two]) {grid-column:2;min-width:0}
+}
+
+/* A fixed playfield should not leave the menu scrolling underneath it. */
+html body.billiards-page.bi-playing #menu {display:none!important}
+@media (max-width:760px) and (orientation:portrait), (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+  html body.billiards-page:not(.bi-playing) #menu:has(.bi-panel:is([data-panel=ai],[data-panel=two]):not([hidden])) > :is(.lb-v34,.lb-native-head,.lb-native-hero) {display:none!important}
+}
