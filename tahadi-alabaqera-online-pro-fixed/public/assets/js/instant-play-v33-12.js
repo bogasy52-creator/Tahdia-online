@@ -3,8 +3,8 @@
    opponent, the level, the number of players…), the last choice already picked, and one big
    «العب». It presses the page's own controls for you, so every rule and every room stays the
    page's. Games with nothing to choose start at once. Playing with friends happens outside the
-   game, in «الغرف» (/party?game=…). `?play=menu` shows the page's full menu as before, and any
-   room, party or match in the address is left to the page exactly as it was.
+   game, in «الغرف» (/party?game=…). Old menu links return to the shared lobby.
+   Direct room links are kept behind the connection card until a real room is visible.
    Loaded in <head>: the menu stays hidden while the sheet is up. */
 (function (root) {
   'use strict';
@@ -49,7 +49,7 @@
     // games that are played online only: the quick table, completed by the computer
     snakes: { quick: true, groups: [['الطور', [['عادي', '.gm33-mode[data-mode="classic"]'], ['الصدام', '.gm33-mode[data-mode="clash"]'], ['مطوّر', '.gm33-mode[data-mode="adventure"]']]], ['اللاعبين', [['2', '.gm33-seat[data-seats="2"]'], ['3', '.gm33-seat[data-seats="3"]'], ['4', '.gm33-seat[data-seats="4"]']]]] },
     jackaroo: { quick: true, groups: [['الطور', [['الكلاسيك', '.gm33-mode[data-mode="classic"]'], ['سريع ⚡', '.gm33-mode[data-mode="quick"]']]], ['اللاعبين', [['4', '.gm33-seat[data-seats="4"]'], ['6', '.gm33-seat[data-seats="6"]']]]] },
-    baloot: { quick: true, groups: [['القانون', [['مفتوح', '.gm33-mode[data-mode="open"]'], ['مقيّد', '.gm33-mode[data-mode="strict"]']]]] },
+    baloot: { quick: true, running: 'body.bl-playing', groups: [['القانون', [['مفتوح', '.gm33-mode[data-mode="open"]'], ['مقيّد', '.gm33-mode[data-mode="strict"]']]]] },
     dice: { quick: true, groups: [['المنافسين', [['طاولة سريعة', '=.gm33-match-choice select=mixed'], ['لاعبون حقيقيون', '=.gm33-match-choice select=human']]]] }, serpent: { quick: true }, online: { quick: true },
     // the questions: the quick online round is the game itself; the group lineup lives in ?play=menu
     quiz: { go: '/online' },
@@ -114,8 +114,13 @@
   const key = GAMES[page]?.alias || page, game = GAMES[key];
   if (!game) return;
   const params = new URLSearchParams(loc.search), play = params.get('play') || '';
-  // anything else in the address belongs to the page (a room code, a party round, a level…)
-  const own = [...params.keys()].some((name) => !['play', 'utm_source', 'utm_medium', 'utm_campaign', 'from'].includes(name));
+  // Only a game-specific action can bypass the lobby. Tracking and stale version
+  // parameters sometimes survive a share or a bookmark.
+  const embedded = Boolean(root.BS_PARTY_LINK || root.top !== root.self || params.has('party') || params.get('embedded') === '1');
+  const direct = params.has('room');
+  const own = embedded || direct || params.has('daily') || params.has('level') ||
+    ['stage','round','resume','journey','challenge'].some(name=>params.has(name)) ||
+    (key === 'paths-online' && params.get('mode') === 'friends');
   const instant = Boolean(game) && !own && !['menu', 'online', 'room'].includes(play) && !root.BS_PARTY_LINK && root.top === root.self;
   const party = { carrom: 'carrom', uno: 'chaos', online: 'quiz', 'paths-online': 'paths-online' }[key] || key;
   // بلوت has no seat in the group room: its friends play in its own room
@@ -139,7 +144,9 @@
   const nativeCovers = ['domino','monopoly','ludo','baloot','jackaroo','pegs','uno','carrom','billiards','dice','snakes','ten','quiz','hockey','cipher','wordbomb','memory','reaction','sudoku','logic','paths-online','puzzle','jewels','picture','tanks','serpent'];
   const nativeHosts = {domino:'#dmIntro',monopoly:'#mpIntro',ludo:'#setup',baloot:'#setup',jackaroo:'#setup',pegs:'#pegsMenu',uno:'#chSetup',carrom:'#carromMenu',billiards:'#menu',dice:'#setup',snakes:'#setup',ten:'#tsIntro',quiz:'.quiz-hub-hero',online:'.quizOnlineHero',hockey:'#menu',cipher:'#chSetup',wordbomb:'#chSetup',reaction:'#chSetup',focus:'#chSetup',sudoku:'#sudokuHub',tanks:'#menu',serpent:'#arenaMenu',picture:'.picture-intro','paths-online':'.paths-hero',jewels:'#menu'};
   function decorateNativeLobby() {
+    if (instant || embedded) return;
     if (key === 'dice' || !nativeCovers.includes(nativeArt) || root.top !== root.self) return;
+    if (doc.querySelector('[data-v34-cover]:not(.lb-connect-art)')) return;
     const host = doc.querySelector(nativeHosts[key] || '#setup, #menu, #arcadeMenu, .arcade-intro, .arcade-hero') || doc.querySelector('#gameMenu')?.parentElement;
     if (!host || host.querySelector('.lb-native-cover')) return;
     host.classList.add('lb-native-setup');
@@ -174,8 +181,11 @@
   // lobby and from every room.
   const onScreen = (node) => { if (!node) return false; const r = node.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(node).display !== 'none'; };
   const hostOf = () => doc.querySelector(nativeHosts[key] || '#setup, #menu, #arcadeMenu') || null;
-  const roomView = () => Boolean(doc.querySelector('.gm33-lobby:not([hidden])') || ['chLobby', 'chPlay', 'tsLobby', 'hkRoom'].some((id) => onScreen(doc.getElementById(id))));
-  const playing = () => Boolean(game.running && doc.querySelector(game.running));
+  const roomView = () => onScreen(doc.querySelector('.gm33-lobby:not([hidden])')) ||
+    (key === 'baloot' && onScreen(doc.querySelector('#lobby.bl-lobby:not([hidden])'))) ||
+    ['chLobby','chPlay','tsLobby','hkRoom','arenaLobby','arenaPlay','tkLobby','pathMatch','pathRoom','quickArena','room','roomEnded'].some((id) => onScreen(doc.getElementById(id)));
+  const playing = () => Boolean(game.running && doc.querySelector(game.running)) ||
+    (game.quick && onScreen(doc.getElementById('game')));
   const busyNow = () => Boolean(doc.querySelector('.ip-sheet, .lb-result, .lb-connect, .ip-how, .lb-invite') || playing() || roomView());
   const menuOn = () => onScreen(hostOf()) && !busyNow();
   const toLobby = (note) => { try { if (note) sessionStorage.setItem('bs-lb-note', note); } catch { /* private mode */ } loc.replace(loc.pathname); };
@@ -188,14 +198,16 @@
       input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
+  // Hide an obsolete setup immediately when leaving a round, including BFCache restores.
   function watchMenu() {
     if (root.top !== root.self || params.has('party') || params.get('embedded') === '1' || game.go) return;
     let away = false, since = 0;
     setInterval(() => {
-      if (busyNow()) { if (playing() || roomView()) away = true; since = 0; return; }
-      if (!onScreen(hostOf())) { if (!instant || shown) away = true; since = 0; return; }
+      if (busyNow()) { if (playing() || roomView()) away = true; html.classList.remove('lb-returning'); since = 0; return; }
+      if (!onScreen(hostOf())) { if (!instant || shown) away = true; html.classList.remove('lb-returning'); since = 0; return; }
       // the page's menu is up and nothing else is going on: after a match or a room, that is the lobby's job
       if (!away) return;
+      html.classList.add('lb-returning');
       since ||= Date.now();
       if (Date.now() - since > 700) toLobby();
     }, 350);
@@ -289,14 +301,17 @@
     card.append(spin, say, row); box.append(card);
     return { box, say: (text) => { say.textContent = text; }, fail: (text) => { box.classList.add('is-failed'); say.textContent = text; again.hidden = false; } };
   }
-  const arrivedNow = () => /[?&]room=\d/.test(loc.search) || roomView() || playing() || !onScreen(hostOf());
+  // The address already contains a code on first load, even for an expired room.
+  const arrivedNow = () => roomView() || playing() ||
+    (!direct && !game.own && !game.quick && !onScreen(hostOf()));
   async function waitArrival(card, kind) {
     let failure = '';
     for (let i = 0; i < 300; i++) {
       if (!card.box.isConnected) return false;
       if (arrivedNow()) { await wait(250); card.box.remove(); html.classList.remove('lb-connecting'); inviteWhenRoomReady(); return true; }
-      const err = i > 5 && doc.querySelector('.gm33-status.is-error')?.textContent?.trim();
+      const err = i > 2 && doc.querySelector('.gm33-status.is-error, [role="alert"].is-error')?.textContent?.trim();
       if (err) { failure = err; break; }
+      if (direct && i >= 45) { failure = 'ما قدرنا ندخل الغرفة. تأكد من الرمز أو اطلب دعوة جديدة.'; break; }
       if (i === 60) card.say(kind === 'online' ? 'لسّا ندوّر… أول ما يكتمل العدد ندخلك' : 'شوي بس… نجهّز الغرفة');
       if (i > 100 && doc.querySelector('.gm33') && !doc.querySelector('.gm33.is-pending')) break;
       await wait(200);
@@ -345,6 +360,35 @@
   ready(watchMenu);
   ready(inviteWhenRoomReady);
   if (!instant) {
+    if (embedded) return;
+    if (game.go) { loc.replace(game.go + loc.search); return; }
+    // A legacy level link should only bypass the lobby on games that can open it.
+    if (!direct && !play && own && !['paths-online','sudoku'].includes(key)) {
+      toLobby();return;
+    }
+    // Never mount a second start screen over a link to an existing room.
+    if (direct) {
+      const raw = params.get('room') || '';
+      const code = raw.trim().replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) & 15));
+      if (!/^\d{6}$/.test(code)) { toLobby('رمز الغرفة لازم يكون ٦ أرقام'); return; }
+      if (raw !== code || play) {
+        params.set('room', code);params.delete('play');
+        loc.replace(loc.pathname + '?' + params.toString());return;
+      }
+    }
+    if (!direct && play === 'menu' && game.own) { toLobby(); return; }
+    if (!direct && (play === 'online' || play === 'room') && key === 'domino' && params.get('auto') !== '1') {
+      params.set('auto','1');loc.replace(loc.pathname + '?' + params.toString());return;
+    }
+    if (direct || (game.own && (play === 'online' || play === 'room'))) {
+      html.classList.add('lb-connecting');
+      domReady(() => {
+        const card = connectCard(direct ? 'نتحقق من الغرفة…' : play === 'room' ? 'نجهّز غرفتك…' : 'ندوّر لك طاولة…');
+        doc.body.append(card.box);
+        waitArrival(card, play);
+      });
+      return;
+    }
     // 33.46.0: the old «كل الخيارات» page is the lobby now
     if (play === 'menu' && !game.own) { loc.replace(loc.pathname + loc.hash); return; }
     // ?play=online / ?play=room from the lobby, «الغرف» or an invite: pressed for you behind «ندخلك…»
@@ -358,7 +402,15 @@
   (doc.head || html).appendChild(style);
   let shown = false;
   const show = () => { if (shown) return; shown = true; html.classList.remove('ip-boot', 'ip-asking', 'ip-instant'); html.classList.add('ip-menu'); };
-  let safety = setTimeout(show, 6500);
+  // Never reveal native setup when a slow resource delays DOMContentLoaded.
+  let safety = setTimeout(() => {
+    if (!doc.body || shown || doc.querySelector('.ip-sheet')) return;
+    const card=connectCard('نجهّز اللعبة…');
+    card.fail('تأخر تحميل اللعبة. تحقق من الاتصال وأعد المحاولة.');
+    doc.body.append(card.box);
+    html.classList.add('lb-connecting');
+    domReady(()=>{card.box.remove();html.classList.remove('lb-connecting');});
+  }, 12000);
 
   /* ---------------------------------------------------------------- the choices */
   const STORE = 'bs-ip-choice-' + key;
@@ -418,7 +470,9 @@
       if (game.running) for (let i = 0; i < 25 && !doc.querySelector(game.running); i++) await wait(120);
       // the board itself, not the page's title, is what the player sees first
       if (game.focus) { const el = doc.querySelector(game.focus); if (el) { el.style.scrollMarginTop = '64px'; el.scrollIntoView({ block: 'start' }); } }
-    } catch { /* the page's menu stays: the same as before this file */ }
+    } catch { /* the page's menu stays hidden even if the engine cannot start */
+      if (!game.quick) { toLobby('تعذّر تشغيل اللعبة. جرّب مرة ثانية.'); return; }
+    }
     show();
   }
 
@@ -474,7 +528,7 @@
     const who = stakeApi?.me?.() || { name: 'لاعب العباقرة', level: 1, coins: 0, gems: 0 };
     const steps = HOW[key] || HOW[{ race: 'carrom', chaos: 'uno', focus: 'reaction' }[key]] || [];
     const staked = STAKED.includes(key) && Boolean(stakeApi);
-    const ek = EMBLEM_OF[key] || key, emblemSrc = EMBLEMS.includes(ek) ? '/assets/brand/lobby-v34/' + ek + '.webp' : image ? '/assets/' + image : '';
+
 
     /* 1 — the player's bar: the same bar as the home page (picture and frame, name, level and progress, gems, coins, settings) */
     const top = el('div', 'lb-top');
@@ -491,18 +545,17 @@
 
     /* 2 — the game: its card picture (the same size as on the home page), one line and «شرح اللعبة» */
     const hero = el('div', 'lb-hero');
-    hero.style.setProperty('--lb-emblem', emblemSrc ? 'url("' + emblemSrc + '")' : 'none');
-    const banner = (side) => { const b = el('span', 'lb-banner lb-banner-' + side); b.setAttribute('aria-hidden', 'true'); return b; };
     const crown = el('div', 'lb-crown-line'); crown.setAttribute('aria-hidden', 'true'); crown.append(el('i'), el('b'), el('i'));
     const h = el('h2', 'lb-title'); h.id = 'ipSheetTitle';
     const leafL = el('span', 'lb-laurel lb-laurel-r'), leafR = el('span', 'lb-laurel lb-laurel-l');
     const LAUREL = '<svg viewBox="0 0 40 70" aria-hidden="true"><path d="M30 68C12 58 6 38 12 6" fill="none" stroke="url(#lbGold)" stroke-width="2.6" stroke-linecap="round"/><g fill="url(#lbGold)"><path d="M23 60c-7 0-12-3-14-7 6 0 11 2 14 7Z"/><path d="M24 59c1-7 4-11 9-13 0 6-3 10-9 13Z"/><path d="M15 49c-7-1-11-5-12-9 6 1 10 4 12 9Z"/><path d="M16 48c2-6 6-10 11-11-1 6-5 10-11 11Z"/><path d="M11 37c-6-2-9-7-9-11 5 2 8 6 9 11Z"/><path d="M12 36c3-6 7-8 12-8-2 5-6 8-12 8Z"/><path d="M10 25c-5-3-7-8-6-12 4 3 6 7 6 12Z"/><path d="M11 24c3-5 7-7 11-6-2 4-6 6-11 6Z"/><path d="M11 13c-3-4-3-8-1-11 3 3 3 7 1 11Z"/></g></svg>';
     leafL.innerHTML = LAUREL; leafR.innerHTML = LAUREL;
     h.append(leafL, el('span', 'lb-title-text', title || 'جاهز؟'), leafR);
-    const stage = el('div', 'lb-stage');
-    if (emblemSrc) { const pic = el('img', 'ip-cover lb-emblem'); pic.src = emblemSrc; pic.alt = ''; pic.decoding = 'async'; pic.addEventListener('error', () => pic.remove(), { once: true }); stage.append(pic); }
-    const plinth = el('span', 'lb-plinth'); plinth.setAttribute('aria-hidden', 'true'); stage.append(plinth);
-    const fallbackHero = () => { hero.classList.remove('lb-wide'); hero.append(banner('r'), banner('l'), crown, h, stage); };
+    const fallbackHero = () => {
+      hero.classList.remove('lb-wide', 'lb-wide-plain');
+      hero.classList.add('lb-title-fallback');
+      hero.replaceChildren(crown, h);
+    };
     if (wideSrc) {
       hero.classList.add('lb-wide');
       const cover = el('img', 'ip-cover lb-wide-art');
@@ -809,10 +862,16 @@
       const card = game.quick ? connectCard('ندوّر لك طاولة…') : null;
       if (card) { doc.body.append(card.box); html.classList.add('lb-connecting'); }
       html.classList.remove('ip-asking'); clearTimeout(safety);
-      safety = setTimeout(() => { box.remove(); show(); }, 6500);
+      safety = setTimeout(() => {
+        if (shown) return;
+        if (!game.quick && !playing() && onScreen(hostOf())) {
+          toLobby('تأخر بدء اللعبة، جرّب مرة ثانية.');return;
+        }
+        box.remove();show();
+      }, 12000);
       await start(chosen); box.remove();
       if (card) { await waitArrival(card, 'online'); return; }
-      if (!game.quick) setTimeout(() => { if (menuOn() && !playing()) toLobby('ما قدرنا نبدأ اللعبة، جرّب مرة ثانية'); }, 2600);
+      if (!game.quick && menuOn() && !playing()) toLobby('ما قدرنا نبدأ اللعبة، جرّب مرة ثانية');
     }
     go.addEventListener('click', begin);
     doc.body.append(box);

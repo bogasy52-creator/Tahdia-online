@@ -120,7 +120,13 @@ let connectionEpoch = 0,
   requestController = null,
   cancelConnect = null;
 const rewardRefreshes = new Set();
+const configPanel = $("arenaConfig");
+$("arenaOptions")?.addEventListener("click", () => {
+  if (configPanel && !configPanel.open) configPanel.showModal();
+});
+$("arenaOptionsDone")?.addEventListener("click", () => configPanel?.close());
 const show = (id, yes = true) => {
+  if (id === "arenaLobby" && !yes && configPanel?.open) configPanel.close();
   const el = $(id);
   if (!el) return;
   el.classList.toggle("hidden", !yes);
@@ -589,6 +595,8 @@ function paintLobby(state) {
     publicMatch ? "مواجهة عامة" : party ? "الجمعة" : "غرفة خاصة";
   $("arenaLeaveLobby").textContent = publicMatch ? "إلغاء البحث" : "غادر الغرفة";
   show("quickLobbyBanner", !privateRoom);
+  show("arenaOptions", privateRoom);
+  if (!privateRoom && configPanel?.open) configPanel.close();
   $("quickLobbyTitle").textContent = party
     ? "حلبتك في الجمعة · تبدأ لحالها"
     : "تجمّع اللاعبين · البداية تلقائية";

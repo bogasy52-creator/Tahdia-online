@@ -1465,6 +1465,28 @@ html.ip-asking:has(.ip-sheet.lb-v34) body{box-sizing:border-box!important;margin
  html body .lb-v34 .lb-prefs .lb-prize-note{margin:0;font-size:11px}
 }
 
+/* Active rooms keep their own roster and actions. The setup controls stay out of view. */
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden]))>:not(.ng-cover,.mp-online),
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden]))>.mp-online>:not(#gameMenu){display:none!important}
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .mp-online{margin:0!important;padding:0!important;box-shadow:none!important;background:none!important;border:0!important}
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .ng-cover{width:100%!important;max-height:22dvh;object-fit:contain;aspect-ratio:588/240}
+html body .lb-hero.lb-title-fallback{display:flex!important;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:588/240;background:radial-gradient(ellipse at 50% 15%,#4a397e,#171131 72%)!important}
+html body .lb-hero.lb-title-fallback .lb-title{display:flex!important;align-items:center;justify-content:center;position:static!important;gap:8px;color:#ffe4ac;font-size:clamp(20px,5vw,25px);height:auto!important;width:auto!important;clip-path:none!important}
+html body .lb-hero.lb-title-fallback .lb-crown-line{display:flex!important}
+html body .lb-connect.is-failed .lb-connect-spin{display:none}
+html body .ip-ways{display:none!important}
+html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover{margin-bottom:4px;gap:5px}
+html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover img[data-v34-cover]{max-height:21dvh!important;object-fit:contain!important}
+@media (max-height:740px){
+ html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover img[data-v34-cover],
+ html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .ng-cover,
+ html body.game-dice #setup:has(.gm33-lobby:not([hidden])) .dice-lobby-cover{display:none!important}
+ html body .gm33 .gm33-lobby{margin:0!important;padding:8px!important;gap:7px!important}
+ html body .gm33 .gm33-lobby .gm33-player{padding-block:5px!important}
+}
+
+html.lb-returning body{visibility:hidden!important}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}
@@ -1855,6 +1877,57 @@ body.serpent-active .arena-combat-guide,body.serpent-active .serpent-main{displa
 .serpent-page .arena-lobby-bots select:disabled{opacity:.7;cursor:default}
 .serpent-page .arena-lobby[data-kind=party] .lobby-heading .arena-eyebrow{color:#f1d39a}
 .serpent-page .arena-room-player[data-ready=false]{opacity:.65}
+
+/* Matchmaking stays inside the visible phone screen. Room setup has its own dialog. */
+body.serpent-page #arenaConfig:not([open]){display:none!important}
+body.serpent-page #arenaConfig[open]{margin:auto;inset:0;padding:0 12px 14px;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(480px,94vw);overflow:auto;overscroll-behavior:contain;border:1px solid #947cc4;border-radius:18px;color:#f9f5ff;background:#1b1234}
+body.serpent-page #arenaConfig::backdrop{background:#060311c9}
+body.serpent-page #arenaConfig header{position:sticky;inset-block-start:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;z-index:1;background:#1b1234}
+body.serpent-page #arenaConfig h2{margin:0;font-size:18px}
+body.serpent-page #arenaOptionsDone{min-height:42px;padding:0 24px;border-radius:13px;background:#ffda86;color:#241631;font:800 16px Tajawal,sans-serif}
+body.serpent-page #arenaConfig label,body.serpent-page #arenaConfig select{min-width:0;max-width:100%}
+body.serpent-page #arenaOptions:not(.hidden){width:100%;height:42px;min-height:42px;padding:3px 6px}
+@media (max-width:1024px),(max-height:780px){
+ html:has(body.serpent-page #arenaLobby:not(.hidden)),body.serpent-page:has(#arenaLobby:not(.hidden)){height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ html body.serpent-page .serpent-main:has(#arenaLobby:not(.hidden)){padding:0!important;margin:0!important;min-height:0!important}
+ html body.serpent-page #arenaLobby:not(.hidden){
+  position:fixed!important;inset:calc(94px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+  width:auto!important;max-width:670px;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;box-sizing:border-box;
+  display:flex!important;flex-direction:column;gap:clamp(5px,1.05dvh,10px);padding:clamp(9px,2.2vw,16px)!important;
+  background:radial-gradient(ellipse at 50% 0,#302057,#110d27 75%)!important;border:1px solid #9277d767!important;border-radius:20px!important;color:#faf6ff
+ }
+ body.serpent-page #arenaLobby>:not(.hidden,dialog){margin:0!important;min-width:0}
+ body.serpent-page #arenaLobby>.hidden{display:none!important}
+ body.serpent-page #arenaLobby .lobby-heading,body.serpent-page #arenaLobby #lobbyNote{display:none!important}
+ body.serpent-page #arenaLobby #quickLobbyBanner:not(.hidden){display:grid!important;place-items:center;gap:8px;padding:12px 5px!important;background:linear-gradient(150deg,#253c56,#20173c)!important;border:1px solid #bc93de60!important;border-radius:15px}
+ body.serpent-page #arenaLobby #quickLobbyTitle{font:800 15px Tajawal,sans-serif;color:white}
+ body.serpent-page #arenaLobby .quick-countdown{width:clamp(85px,17dvh,130px)!important;height:clamp(85px,17dvh,130px)!important;margin:0 auto!important}
+ body.serpent-page #arenaLobby #quickCountdownRing{width:100%!important;height:100%!important}
+ body.serpent-page #arenaLobby #quickCountdown{font-size:clamp(29px,6dvh,46px)!important}
+ body.serpent-page #arenaLobby #quickLobbyNote{font-size:12px}
+ body.serpent-page #arenaLobby .room-code-block:not(.hidden){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;padding:6px 8px!important;min-height:52px!important}
+ body.serpent-page #arenaLobby #roomCode{font-size:clamp(18px,5vw,24px)!important;letter-spacing:2px!important}
+ body.serpent-page #arenaLobby #copyRoom{font-size:12px;min-height:40px;padding:4px!important}
+ body.serpent-page #arenaLobby .arena-invite-actions:not(.hidden),body.serpent-page #arenaLobby .lobby-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
+ body.serpent-page #arenaLobby :is(.arena-invite-actions,.lobby-actions)>button:not(.hidden){flex:1 1 0;min-width:0!important;width:auto!important;min-height:44px!important;height:auto!important;margin:0!important;padding:5px!important;font-size:13px!important}
+ body.serpent-page #arenaLobby #arenaRoomPlayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1;min-height:0;align-content:start;overflow:auto}
+ body.serpent-page #arenaLobby .arena-room-player{min-width:0;padding:6px 8px!important;gap:1px!important;font-size:12px;background:#342352;border:1px solid #664993;border-radius:12px}
+ body.serpent-page #arenaLobby .arena-room-player b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+ body.serpent-page #arenaLobby #lobbyMessage{min-height:0!important;line-height:1.35;font-size:12px;color:#ccbee6}
+}
+@media(orientation:landscape) and (max-height:620px){
+ html body.serpent-page #arenaLobby:not(.hidden){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:'hero roster' 'hero roster' 'hero info' 'hero actions';align-items:center;gap:5px 10px;padding:8px!important}
+ html body.serpent-page #arenaLobby[data-kind=room]:not(.hidden){grid-template-areas:'code roster' 'invite roster' 'options roster' 'info actions';grid-template-rows:1fr auto auto auto}
+ body.serpent-page #arenaLobby #quickLobbyBanner{grid-area:hero}
+ body.serpent-page #arenaLobby #arenaRoomPlayers{grid-area:roster;align-self:stretch}
+ body.serpent-page #arenaLobby #lobbyMessage{grid-area:info}
+ body.serpent-page #arenaLobby .lobby-actions{grid-area:actions;align-self:end}
+ body.serpent-page #arenaLobby .room-code-block{grid-area:code}
+ body.serpent-page #arenaLobby .arena-invite-actions{grid-area:invite}
+ body.serpent-page #arenaLobby #arenaOptions{grid-area:options}
+ body.serpent-page #arenaLobby #quickLobbyBanner:not(.hidden){padding:6px 4px!important}
+ body.serpent-page #arenaLobby .arena-room-player{padding:3px 5px!important}
+}
 
 /* assets/css/game-interaction-v34.css */
 html,body{overflow-x:clip}

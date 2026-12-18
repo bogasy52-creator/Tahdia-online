@@ -9,7 +9,21 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => /^(?:busraj-|tahdia-)/.test(key) && ![CACHE_NAME,RUNTIME_CACHE,MEDIA_CACHE].includes(key)).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => /^(?:busraj-|tahdia-)/.test(key) && ![CACHE_NAME,RUNTIME_CACHE,MEDIA_CACHE].includes(key)).map(key => caches.delete(key)));
+    // The shell and media cache names survive same-version upgrades.
+    for (const name of [CACHE_NAME, MEDIA_CACHE]) {
+      if (!keys.includes(name)) continue;
+      const cache = await caches.open(name);
+      const retired = (await cache.keys()).filter(request => {
+        const path = new URL(request.url).pathname;
+        return path.startsWith('/assets/brand/') && !allowed.has(path) && /(?:-cover|\/lobby-v34\/)/.test(path);
+      });
+      await Promise.all(retired.map(request => cache.delete(request)));
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;

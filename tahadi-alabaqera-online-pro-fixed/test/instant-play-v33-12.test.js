@@ -11,7 +11,7 @@ import { LOCAL_GAMES, localGame } from '../src/party/party-link.js';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const GAME_PAGES = ['hockey', 'billiards', 'race', 'pegs', 'tanks', 'jewels', 'paths-online', 'ludo', 'picture', 'memory', 'logic', 'puzzle', 'reaction', 'focus', 'cipher', 'wordbomb', 'chaos', 'sudoku', 'snakes', 'dice', 'jackaroo', 'baloot', 'serpent', 'online', 'quiz', 'bridge', 'ten'];
+const GAME_PAGES = ['hockey', 'billiards', 'race', 'pegs', 'tanks', 'jewels', 'paths-online', 'ludo', 'picture', 'memory', 'logic', 'puzzle', 'reaction', 'focus', 'cipher', 'wordbomb', 'chaos', 'sudoku', 'snakes', 'dice', 'jackaroo', 'baloot', 'serpent', 'online', 'quiz', 'domino', 'monopoly', 'ten'];
 
 function boot(path, { search = '', framed = false } = {}) {
   const classes = new Set(), replaced = [], appended = [];
@@ -38,7 +38,19 @@ test('every game page loads the instant start in its <head>, and its styles in t
   assert.doesNotMatch(index, /instant-play-v33-12/, 'the home page itself is not a game');
 });
 
-test('a plain visit plays at once; rooms, parties, frames and ?play=menu keep the page as it was', async () => {
+test('retired files redirect before launching any game, retaining the invite and fragment', async () => {
+  for (const [from,to] of Object.entries({bridge:'/domino',colorbluff:'/pegs',zahra:'/ludo','reaction-classic':'/reaction',v5:'/'})) {
+    const html = await read('public/' + from + '.html');
+    const first = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
+    let destination;
+    vm.runInNewContext(first[1],{location:{search:'?room=012345',hash:'#invite',replace:url=>{destination=url;}}});
+    assert.equal(destination,to+'?room=012345#invite',from);
+    const rendered = html.replace(/<template data-retired-page>[\s\S]*?<\/template>/g,'');
+    assert.doesNotMatch(rendered, /instant-play-v33-12|game-cards-v27|brand\/[^/]+-cover|id="gameMenu"/,from);
+  }
+});
+
+test('a plain visit starts the current lobby and routes invites without exposing old menus', async () => {
   const source = await read('public/assets/js/instant-play-v33-12.js');
   const run = boot.bind({ source });
   const plain = run('/hockey');
@@ -61,10 +73,16 @@ test('a plain visit plays at once; rooms, parties, frames and ?play=menu keep th
   assert.equal(run('/race.html').instant.page, 'carrom');
   assert.equal(run('/blocks').instant.partyUrl, '/party?game=blocks');
   assert.equal(run('/').instant, undefined, 'pages that are not games are untouched');
-  // the page's own buttons, pressed in order; a failed step leaves the menu (the old behaviour)
+  // Slow loads keep users on the shared connection screen, never the old setup.
   // 33.13.0: the page's own choices (opponent, level, goals) are offered first, then pressed in order
   assert.match(source, /hockey: \{ groups: \[OPPONENT\('\[data-v="ai"\]', '\[data-v="two"\]', \['#startBtn', '#startBtn'\]\)/);
-  assert.match(source, /let safety = setTimeout\(show, 6500\)/);
+  assert.doesNotMatch(source, /setTimeout\(show,\s*\d+\)/);
+  assert.match(source, /card\.fail\('تأخر تحميل اللعبة/);
+  assert.deepEqual(run('/monopoly', { search:'?play=menu' }).replaced,['/monopoly']);
+  assert.deepEqual(run('/domino', { search:'?play=menu' }).replaced,['/domino']);
+  assert.equal(run('/ludo', { search:'?v=legacy' }).instant.instant,true);
+  assert.ok(run('/ludo', { search:'?room=123456' }).classes.has('lb-connecting'));
+  assert.equal(run('/ludo', { search:'?room=123456',framed:true }).classes.has('lb-connecting'),false);
   assert.match(source, /catch \{ \/\* the page's menu stays/);
 });
 

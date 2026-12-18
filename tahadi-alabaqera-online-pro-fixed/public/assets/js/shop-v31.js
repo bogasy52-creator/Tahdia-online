@@ -37,6 +37,7 @@ const TABLE_MATERIAL={'table-club':'club','table-gallery':'ivory','table-nocturn
 const BOARD_LOOK={'board-forest':{cell:'#18323e',alt:'#213f4a',num:'#e0edf0',frame:'#1b303e',dark:'#0c1d28',hi:'#45606c',snake:'#52f1c5',ladder:'#8fe2ef'},'board-lava':{cell:'#1d1513',alt:'#261b17',num:'#ffb27a',frame:'#24140d',dark:'#0b0604',hi:'#ff7a2e',snake:'#ff2d55',ladder:'#ff8a3d'},'board-galaxy':{cell:'#141238',alt:'#1a1745',num:'#d6ceff',frame:'#2f2868',dark:'#0c0a22',hi:'#a59cec',snake:'#ff4fa3',ladder:'#cdc4ff'},'board-royal':{cell:'#fbf8f1',alt:'#efe6d2',num:'#8a6a2f',frame:'#c8a159',dark:'#7c5a1c',hi:'#fff0c4',snake:'#8b5cf6'},'board-cyber':{cell:'#13283c',alt:'#0f2131',num:'#7fe7ff',frame:'#0e3550',dark:'#061a28',hi:'#3fd0f5',snake:'#34e0ff'}};
 const DIE_ONE={'dice-obsidian':'#ebc677','dice-crystal':'#d6fff1','dice-smoke':'#ffdf9d','dice-nebula':'#ffdf9d'};
 const TRY={entry:['/ludo','العب لودو'],ludoset:['/ludo','جرّبها في لودو'],frame:['/','شوفه في شريطك فوق'],striker:['/carrom','جرّبه في الكيرم'],cue:['/billiards','جرّبها في البلياردو'],stage:['/focus','جرّب هويتك في ساحة التركيز'],deck:['/baloot','جرّبه في البلوت'],pawn:['/snakes','جرّبها في الثعابين والسلالم'],character:['/snakes','جرّبها في الثعابين والسلالم'],dice:['/dice','افتح تحدي النرد'],table:['/jackaroo','جرّبها في الجاكارو'],board:['/snakes','افتح الثعابين والسلالم'],snake:['/serpent','افتح حلبة الثعبان'],emote:['/snakes','استخدمه في غرفة لعب'],phrase:['/snakes','استخدمها في غرفة لعب'],move:['/snakes','أطلقها في غرفة لعب'],trail:['/snakes','جرّبه في الثعابين والسلالم'],victory:['/snakes','العب واربح'],title:['/social','ملفك الشخصي']};
+let rarity='',searchTimer=null;
 let missionKind='daily',budgetOnly=false,unownedOnly=false,likedOnly=false;
 const indexed = new Map(core.CATALOG.map(item=>[item.id,item]));
 // Static previews baked from our real die shader. The studio and games still use the live renderer.
@@ -330,7 +331,11 @@ function card(item,p){
  const slot=make('div','sx-slot');inspect.append(slot);lazyArt(slot,item);inspect.onclick=()=>openPreview(item);art.append(inspect);
  art.append(make('span','sx-tier',TIER[t]));
  const favorite=make('button','atelier-favorite sx-fav');favorite.type='button';favorite.dataset.control='favorite';favorite.setAttribute('aria-label','تفضيل '+item.name);favorite.setAttribute('aria-pressed',String(favorites.includes(item.id)));favorite.append(heart());
- favorite.onclick=()=>{favorites=favorites.includes(item.id)?favorites.filter(id=>id!==item.id):[...favorites,item.id];saveLists();render();document.querySelector('[data-item="'+item.id+'"] [data-control="favorite"]')?.focus();};art.append(favorite);
+ favorite.onclick=()=>{favorites=favorites.includes(item.id)?favorites.filter(id=>id!==item.id):[...favorites,item.id];saveLists();
+  // Keep the player on the same card instead of rebuilding all shelves on a heart tap.
+  if(likedOnly||filter==='favorites')render();
+  else{favorite.setAttribute('aria-pressed',String(favorites.includes(item.id)));renderRail(profile());$('collectionGrid').shelfVersion=null;}
+  document.querySelector('[data-item="'+item.id+'"] [data-control="favorite"]')?.focus({preventScroll:true});};art.append(favorite);
  if(s.owned)art.append(make('span','atelier-owned-tag sx-owned',s.equipped?'مجهّز':REACTION.has(item.type)?'في حسابك':'في خزانتك'));
  if(s.offer)art.append(make('span','sx-deal','عرض اليوم'));
  article.append(art);
@@ -343,9 +348,14 @@ function card(item,p){
  if(!s.owned&&!locked(item)){const add=make('button','atelier-add sx-add','+');add.type='button';add.setAttribute('aria-label','إضافة '+item.name+' إلى السلة');add.disabled=pending;add.onclick=()=>addToBag(item);actions.append(add);}
  body.append(actions);article.append(body);return article;
 }
+const searchIndex = new Map();
 function matches(item){
  if(!query.trim())return true;
- const text=tidy([item.name,subtitle(item),item.description,item.text,TYPE_LABEL[item.type],TIER[tier(item)]].join(' '));
+ let text=searchIndex.get(item.id);
+ if(!text){
+  text=tidy([item.name,subtitle(item),item.description,item.text,TYPE_LABEL[item.type],TIER[tier(item)]].join(' '));
+  searchIndex.set(item.id,text);
+ }
  return tidy(query).trim().split(/\s+/).every(word=>text.includes(word));
 }
 function visibleItems(p){
@@ -353,6 +363,7 @@ function visibleItems(p){
  const rows=catalogue(p).filter(item=>{
   if(filter==='favorites'?!favorites.includes(item.id):filter!=='all'&&item.type!==filter)return false;
   if(likedOnly&&!favorites.includes(item.id))return false;
+  if(rarity&&tier(item)!==rarity)return false;
   if(unownedOnly&&owned.has(item.id))return false;
   if(budgetOnly&&(owned.has(item.id)||locked(item)||cost(item)>p.coins))return false;
   return matches(item);
@@ -370,6 +381,12 @@ function clearArt(node){
 }
 function syncTools(){
  $('shopJump').hidden=view!=='shop';
+ $('quickShop').hidden=view!=='shop';
+ const active=filter!=='all'||!!rarity||likedOnly||unownedOnly||budgetOnly||sort!=='featured';
+ $('removePicks').hidden=!active&&!query;
+ $('browseLabel').textContent=filter==='favorites'?'المفضلة':TYPE_LABEL[filter]||TIER[rarity]||'الأقسام';
+ $('browseCatalog').classList.toggle('has-picks',active);
+ $('shopTier').value=rarity;
  for(const [id,pressed] of [['shopBudget',budgetOnly],['shopFresh',unownedOnly],['shopLikes',likedOnly||filter==='favorites']]){
   const button=$(id);
   button.hidden=view==='inventory'&&id!=='shopLikes';
@@ -387,20 +404,46 @@ function renderRail(p){
  }
  if(Number.isFinite(offset))rail.scrollLeft=offset;
 }
+// Defer building off-screen rows. A filter, account change or purchase retires the
+// previous observer along with its snapshots, including callbacks already queued.
+let rowObserver=null;
+const rowBuilders=new WeakMap();
+function deferRow(list,fill){
+ if(typeof IntersectionObserver!=='function'){fill();return;}
+ if(!rowObserver)rowObserver=new IntersectionObserver((entries,watcher)=>{
+  if(watcher!==rowObserver)return;
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting||!target.isConnected)continue;
+   watcher.unobserve(target);
+   const build=rowBuilders.get(target);
+   rowBuilders.delete(target);build?.();
+  }
+ },{rootMargin:'550px 0px'});
+ list.classList.add('awaiting-row');
+ rowBuilders.set(list,()=>{list.classList.remove('awaiting-row');fill();});
+ rowObserver.observe(list);
+}
 function renderCollection(p){
  const grid=$('collectionGrid');
  // Changing tabs, prices or the owner's outfit invalidates the shelf. Merely opening the bag does not.
- const version=JSON.stringify([accountKey,view,filter,sort,query,budgetOnly,likedOnly,unownedOnly,favorites,p.owned,p.equipped,p.name,p.coins,core.riyadhDay(now()),pending,window.BS_SOCIAL?.profile?.()?.photo]);
+ const version=JSON.stringify([accountKey,view,filter,rarity,sort,query,budgetOnly,likedOnly,unownedOnly,favorites,p.owned,p.equipped,p.name,p.coins,core.riyadhDay(now()),pending,window.BS_SOCIAL?.profile?.()?.photo]);
  if(grid.shelfVersion===version)return;
+ rowObserver?.disconnect();rowObserver=null;
  const items=visibleItems(p);clearArt(grid);syncTools();
- const combined=filter==='all'&&(sort!=='featured'||!!query.trim()||budgetOnly||likedOnly);
+ $('catalogDone').textContent='عرض النتائج · '+items.length;
+ $('collection').classList.toggle('has-query',!!query.trim());
+ const combined=filter==='all'&&(sort!=='featured'||!!query.trim()||budgetOnly||likedOnly||unownedOnly||!!rarity);
  const groups=combined?[{id:'results',label:'نتائجك',about:'',items}]:filter==='all'?CATS.map(([id,label,icon,about])=>({id,label,icon,about,items:items.filter(i=>i.type===id)})).filter(g=>g.items.length):[{id:filter,label:filter==='favorites'?'المفضلة':TYPE_LABEL[filter],icon:'',about:filter==='favorites'?'القطع التي حفظتها بالقلب.':(CATS.find(c=>c[0]===filter)?.[3]||''),items}];
  const rows=filter==='all'&&!combined;
  for(const g of groups){if(!g.items.length)continue;const section=make('section','sx-section');section.dataset.section=g.id;const head=make('header','sx-section-head'),title=make('div');title.append(make('h3',null,(g.icon?g.icon+' ':'')+g.label),make('p',null,g.about));head.append(title);
   if(rows){const more=make('button','sx-see-all');more.type='button';more.append(make('span',null,'عرض الكل'),make('small',null,String(g.items.length)));more.setAttribute('aria-label','عرض كل '+g.label);more.onclick=()=>{filter=g.id;updateFilterUrl();render();$('collection').scrollIntoView?.({block:'start'});};head.append(more);}else head.append(make('span','sx-count',g.items.length+' قطعة'));
   // 33.22.0: the frames shelf is split by tier, from عادي up to أسطوري
   if(!rows&&g.id==='frame'&&sort==='featured'){section.append(head);for(const t of ['common','rare','epic','legendary','exclusive']){const tierItems=g.items.filter(i=>tier(i)===t);if(!tierItems.length)continue;const band=make('div','sx-tier-band tier-'+t);band.append(make('b',null,TIER[t]),make('small',null,t==='legendary'?'تاج متحرك ودخول وفوز خاص':t==='epic'?'حركة وبريق حول صورتك':t==='rare'?'ألوان لامعة':'صورتك كما هي'));const list=make('div','sx-grid');for(const item of tierItems)list.append(card(item,p));section.append(band,list);}grid.append(section);continue;}
-  const list=make('div',rows?'sx-row':'sx-grid');for(const item of g.items)list.append(card(item,p));section.append(head,list);grid.append(section);}
+  const list=make('div',rows?'sx-row':'sx-grid');
+  section.append(head,list);grid.append(section);
+  const fill=()=>{for(const item of g.items)list.append(card(item,p));};
+  if(rows&&g!==groups[0])deferRow(list,fill);else fill();
+ }
  grid.shelfVersion=version;$('collectionCount').textContent=items.length+' قطعة';$('collectionEmpty').hidden=items.length>0;
 }
 
@@ -654,6 +697,7 @@ function clearExpired(){
 
 function render(){
  if(key()!==accountKey){
+  closePanel('storeServices');closePanel('catalogMenu');
   $('fitRoom')?.close();if($('giftRoom')?.dataset.owner!==key())$('giftRoom')?.close();
   for(const id of ['previewDialog','priceDialog','bagDialog','coinRoom','banterRoom'])if($(id)?.open)$(id).close();
   accountKey=key();bag=readList('bag');favorites=readList('favorites');checkout=null;}
@@ -1162,6 +1206,7 @@ $('bagCheckout').onclick=()=>{
 
 /* ---------- wiring ---------- */
 function resetTools(){
+ clearTimeout(searchTimer);rarity='';
  budgetOnly=false;unownedOnly=false;likedOnly=false;
  sort='featured';$('collectionSort').value=sort;
 }
@@ -1172,11 +1217,44 @@ function updateFilterUrl(){
   history.replaceState({},'',url.pathname+url.search+url.hash);
  }catch{}
 }
-function setView(next){view=next;resetTools();window.scrollTo?.(0,0);filter='all';query='';$('collectionSearch').value='';render();try{const url=new URL(location.href);url.searchParams.set('view',view);url.searchParams.delete('filter');history.replaceState({},'',url.pathname+url.search);}catch{}}
+function setView(next){view=next;closePanel('storeServices');closePanel('catalogMenu');resetTools();window.scrollTo?.(0,0);filter='all';query='';$('collectionSearch').value='';render();try{const url=new URL(location.href);url.searchParams.set('view',view);url.searchParams.delete('filter');history.replaceState({},'',url.pathname+url.search);}catch{}}
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setView(button.dataset.view));
 $('walletButton').onclick=()=>setView('rewards');
-$('collectionFilters').onclick=event=>{const button=event.target?.closest?.('[data-filter]')||(event.target?.dataset?.filter?event.target:null);if(!button)return;const id=button.dataset.filter;if(id==='favorites'||id==='all')likedOnly=false;filter=id;renderRail(profile());renderCollection(profile());$('collectionFilters').querySelector('[data-filter="'+id+'"]')?.focus?.();try{const url=new URL(location.href);if(id==='all')url.searchParams.delete('filter');else url.searchParams.set('filter',id);history.replaceState({},'',url.pathname+url.search+url.hash);}catch{}};
-$('collectionSearch').oninput=event=>{query=event.target.value;renderCollection(profile());};
+$('collectionFilters').onclick=event=>{const button=event.target?.closest?.('[data-filter]')||(event.target?.dataset?.filter?event.target:null);if(!button)return;const id=button.dataset.filter;closePanel('catalogMenu');if(id==='favorites'||id==='all')likedOnly=false;filter=id;renderRail(profile());renderCollection(profile());$('collectionFilters').querySelector('[data-filter="'+id+'"]')?.focus?.();try{const url=new URL(location.href);if(id==='all')url.searchParams.delete('filter');else url.searchParams.set('filter',id);history.replaceState({},'',url.pathname+url.search+url.hash);}catch{}};
+function searchNow(){
+ clearTimeout(searchTimer);query=$('collectionSearch').value;renderCollection(profile());
+}
+$('collectionSearch').oninput=event=>{
+ query=event.target.value;clearTimeout(searchTimer);
+ // Coalesce rapid keyboard events, including Arabic predictive input.
+ if(!query||typeof IntersectionObserver!=='function'){renderCollection(profile());return;}
+ searchTimer=setTimeout(searchNow,120);
+};
+$('collectionSearch').addEventListener('search',searchNow);
+$('collectionSearch').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){searchNow();$('collectionSearch').blur?.();}
+});
+$('shopTier').onchange=e=>{rarity=e.target.value;renderCollection(profile());};
+$('removePicks').onclick=()=>{filter='all';query='';resetTools();updateFilterUrl();$('collectionSearch').value='';render();jump('collection');};
+function closePanel(id){
+ const panel=$(id);if(panel.open)panel.close();
+}
+function openPanel(id){
+ const panel=$(id);if(panel.open)return;
+ panel.showModal();panel.scrollTop=0;
+}
+$('openServices').onclick=()=>openPanel('storeServices');
+$('browseCatalog').onclick=()=>{searchNow();openPanel('catalogMenu');};
+for(const b of document.querySelectorAll('[data-dismiss]'))b.onclick=()=>closePanel(b.dataset.dismiss);
+for(const id of ['catalogMenu','storeServices']){
+ const panel=$(id);
+ panel.addEventListener('click',e=>{if(e.target===panel)closePanel(id);});
+}
+$('catalogMenu').addEventListener('close',()=>{
+ if(!$('collection').hidden&&!document.querySelector('dialog[open]'))jump('collection');
+});
+// Close before the original button handler opens its purchase/preview dialog.
+$('shopJump').addEventListener('click',e=>{if(e.target.closest?.('button'))closePanel('storeServices');},true);
 $('collectionSort').onchange=event=>{sort=event.target.value;renderCollection(profile());};
 $('shopBudget').onclick=()=>{budgetOnly=!budgetOnly;renderCollection(profile());};
 $('shopFresh').onclick=()=>{unownedOnly=!unownedOnly;renderCollection(profile());};

@@ -4,7 +4,7 @@ import {chromium,webkit} from 'playwright';
 import {createRuntime} from './local-runtime-v26.mjs';
 
 const routes=process.argv.slice(2);
-if(!routes.length) routes.push(...'memory puzzle logic reaction wordbomb cipher focus hockey ten ludo monopoly sudoku jackaroo snakes baloot dice billiards race jewels pegs tanks picture chaos domino blocks'.split(' '));
+if(!routes.length) routes.push(...'memory puzzle logic reaction wordbomb cipher focus hockey ten ludo monopoly sudoku jackaroo snakes baloot dice billiards carrom jewels pegs tanks picture uno domino paths-online online serpent'.split(' '));
 const viewports=[[320,568],[375,667],[390,844],[430,932],[568,320],[667,375],[844,390],[393,852]];
 const runtime=await createRuntime();
 const engine=process.env.TAHDIA_TEST_WEBKIT?webkit:chromium;
@@ -33,7 +33,7 @@ async function check(page,label,selector){
         errors.push(name+' outside');continue;
       }
       const top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-      if(!el.disabled&&top&&!el.contains(top)&&!top.contains(el))errors.push(name+' blocked by '+(top.id||top.className));
+      if(!el.disabled&&top&&!el.contains(top)&&!top.contains(el))errors.push(name+' blocked by '+(top.closest('button')?.className||top.id||top.getAttribute('class')||top.localName));
     }
     return [...new Set(errors)].slice(0,5);
   },selector);
@@ -76,6 +76,7 @@ async function verify(game){
     await play.tap();await play.waitFor({state:'detached'});
     await page.locator('.lb-connect').waitFor({state:'hidden',timeout:25000});
     await page.waitForTimeout(['jackaroo','snakes','baloot','dice'].includes(game)?12000:game==='ten'?2800:900);
+    if(game==='baloot')await page.locator('body.bl-playing #table').waitFor();
     for(const [width,height] of viewports){
       await rotate(page,width,height);await page.waitForTimeout(550);
       await check(page,game+' '+width+' match','button,input,select,canvas');

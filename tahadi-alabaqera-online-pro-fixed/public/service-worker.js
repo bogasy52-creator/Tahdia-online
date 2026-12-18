@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-53-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-e9a368ffad6c';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-6f652934b58c';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.53.0",
@@ -18,7 +18,7 @@ const APP_SHELL = [
   "/assets/js/engines/sudoku-core.js",
   "/assets/js/engines/sudoku-stages.js",
   "/assets/js/engines/paths-v20.js",
-  "/assets/brand/sudoku-cover.svg",
+  "/assets/brand/home-v34/sudoku.webp",
   "/assets/js/engines/image-puzzle.js?v=33.53.0",
   "/assets/js/home-v19.js?v=33.53.0",
   "/assets/quiz-catalog.json",
@@ -42,12 +42,6 @@ const APP_SHELL = [
   "/assets/js/engines/journey-engine.js?v=33.53.0",
   "/assets/js/engines/match3-engine.js?v=33.53.0",
   "/assets/brand/journey-world.svg",
-  "/assets/brand/jewels-cover.svg",
-  "/assets/brand/paths-cover.svg",
-  "/assets/brand/memory-cover.svg",
-  "/assets/brand/reaction-cover.svg",
-  "/assets/brand/logic-cover.svg",
-  "/assets/brand/puzzle-cover.svg",
   "/assets/js/club-ui.js?v=33.53.0",
   "/assets/js/reaction-performers.js?v=33.53.0",
   "/assets/css/play-experience-v25.css?v=33.53.0",
@@ -144,21 +138,11 @@ const ON_DEMAND = [
   "/assets/avatars-v33-9-4/princess-blue.webp",
   "/assets/avatars-v33-9-4/princess-pink.webp",
   "/assets/avatars-v33-9-4/princess.webp",
-  "/assets/brand/accuracy-cover.svg",
-  "/assets/brand/air-hockey-cover-v33-7.svg",
   "/assets/brand/app-identity-v29.json",
-  "/assets/brand/baloot-cover-v32.webp",
-  "/assets/brand/billiards-cover-33-10-nov14.webp",
-  "/assets/brand/billiards-cover-v33-9.webp",
-  "/assets/brand/blocks-cover-v33-15.svg",
-  "/assets/brand/bridge-cover-v33-12.svg",
   "/assets/brand/busraj-app-master-v29.webp",
   "/assets/brand/busraj-maskable-master-v29.webp",
-  "/assets/brand/carrom-cover-v33-7.svg",
-  "/assets/brand/carrom-cover-v33-9-6.webp",
   "/assets/brand/color-bluff-v33-14.svg",
   "/assets/brand/color-vault-v33-14.svg",
-  "/assets/brand/crowd-cover-33-10.webp",
   "/assets/brand/dice-studio-v26.webp",
   "/assets/brand/home-v34/baloot.webp",
   "/assets/brand/home-v34/billiards.webp",
@@ -192,69 +176,14 @@ const ON_DEMAND = [
   "/assets/brand/home-v34/tower.webp",
   "/assets/brand/home-v34/uno.webp",
   "/assets/brand/home-v34/wordbomb.webp",
-  "/assets/brand/jackaroo-cover-v33-8.webp",
-  "/assets/brand/jewels-cover-33-10-nov14.webp",
-  "/assets/brand/jewels-cover-v33-10-5.webp",
-  "/assets/brand/jewels-cover-v33-16.svg",
-  "/assets/brand/jewels-cover.svg",
-  "/assets/brand/jewels-duel-cover-v33-9-5.webp",
   "/assets/brand/journey-world.svg",
-  "/assets/brand/lobby-v34/baloot.webp",
-  "/assets/brand/lobby-v34/billiards.webp",
-  "/assets/brand/lobby-v34/carrom.webp",
-  "/assets/brand/lobby-v34/cipher.webp",
-  "/assets/brand/lobby-v34/dice.webp",
-  "/assets/brand/lobby-v34/hockey.webp",
-  "/assets/brand/lobby-v34/jackaroo.webp",
-  "/assets/brand/lobby-v34/jewels.webp",
-  "/assets/brand/lobby-v34/logic.webp",
-  "/assets/brand/lobby-v34/ludo.webp",
-  "/assets/brand/lobby-v34/memory.webp",
-  "/assets/brand/lobby-v34/monopoly.webp",
-  "/assets/brand/lobby-v34/party.webp",
-  "/assets/brand/lobby-v34/paths-online.webp",
-  "/assets/brand/lobby-v34/pegs.webp",
-  "/assets/brand/lobby-v34/picture.webp",
-  "/assets/brand/lobby-v34/puzzle.webp",
-  "/assets/brand/lobby-v34/quiz.webp",
-  "/assets/brand/lobby-v34/reaction.webp",
-  "/assets/brand/lobby-v34/serpent.webp",
-  "/assets/brand/lobby-v34/snakes.webp",
-  "/assets/brand/lobby-v34/sudoku.webp",
-  "/assets/brand/lobby-v34/tanks.webp",
-  "/assets/brand/lobby-v34/ten.webp",
-  "/assets/brand/lobby-v34/tower.webp",
-  "/assets/brand/lobby-v34/uno.webp",
-  "/assets/brand/lobby-v34/wordbomb.webp",
-  "/assets/brand/logic-cover.svg",
-  "/assets/brand/ludo-cover-v33-10-5.webp",
-  "/assets/brand/ludo-cover-v33-15.webp",
   "/assets/brand/ludo-palace-v33-11-6.webp",
   "/assets/brand/ludo-palace-v33-15.webp",
-  "/assets/brand/ludo-royal-cover-v33-14.svg",
-  "/assets/brand/memory-cover.svg",
   "/assets/brand/monopoly-city-v33-35.svg",
-  "/assets/brand/monopoly-cover-v33-22.svg",
-  "/assets/brand/monopoly-cover-v33-24.svg",
-  "/assets/brand/monopoly-cover-v33-36.webp",
-  "/assets/brand/paths-cover.svg",
-  "/assets/brand/pegs-cover-v33-10-1.webp",
-  "/assets/brand/pegs-cover-v33-10-2.webp",
-  "/assets/brand/pegs-cover-v33-10-3.webp",
-  "/assets/brand/puzzle-cover.svg",
-  "/assets/brand/quiz-cover.svg",
-  "/assets/brand/reaction-cover.svg",
   "/assets/brand/snakes-studio-v29-1.webp",
   "/assets/brand/sovereign-hero.webp",
   "/assets/brand/star-reward.svg",
-  "/assets/brand/sudoku-cover.svg",
   "/assets/brand/tahdia-hero-v15.webp",
-  "/assets/brand/tanks-arena-cover-nov14.webp",
-  "/assets/brand/ten-cover-v33-12.svg",
-  "/assets/brand/tower-cover-v33-18.webp",
-  "/assets/brand/tower-cover-v33-21.webp",
-  "/assets/brand/turbo-kart-cover-v33-7.svg",
-  "/assets/brand/zahra-cover-v33-10-3.webp",
   "/assets/challenges/chaos-mirage.svg",
   "/assets/challenges/chaos.svg",
   "/assets/challenges/cipher.svg",
@@ -1781,7 +1710,21 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => /^(?:busraj-|tahdia-)/.test(key) && ![CACHE_NAME,RUNTIME_CACHE,MEDIA_CACHE].includes(key)).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => /^(?:busraj-|tahdia-)/.test(key) && ![CACHE_NAME,RUNTIME_CACHE,MEDIA_CACHE].includes(key)).map(key => caches.delete(key)));
+    // The shell and media cache names survive same-version upgrades.
+    for (const name of [CACHE_NAME, MEDIA_CACHE]) {
+      if (!keys.includes(name)) continue;
+      const cache = await caches.open(name);
+      const retired = (await cache.keys()).filter(request => {
+        const path = new URL(request.url).pathname;
+        return path.startsWith('/assets/brand/') && !allowed.has(path) && /(?:-cover|\/lobby-v34\/)/.test(path);
+      });
+      await Promise.all(retired.map(request => cache.delete(request)));
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;

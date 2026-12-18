@@ -6,7 +6,7 @@
  <link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" href="/favicon-32.png?v=33.19.0">
  <link rel="preload" href="/assets/fonts/tajawal-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="assets/css/app-shop.css?v=33.53.0-2c7f9f69b2"></head>
+<link rel="stylesheet" href="assets/css/app-shop.css?v=33.53.0-f3e9b25dd5"></head>
 <body class="shop31">
  <a class="atelier-skip" href="#collection">انتقل إلى المتجر</a>
  <header class="sx-top atelier-header">
@@ -24,28 +24,20 @@
    <div class="vault-tabs" aria-label="المجموعات"><button type="button" data-chamber="dice" aria-pressed="true">النرود</button><button type="button" data-chamber="move">الهدايا</button><button type="button" data-chamber="month">مجموعة الشهر</button></div>
    <div id="jewelsGrid"></div><div id="treasuryFoot"></div>
   </section>
-  <nav id="shopJump" aria-label="اختصارات المتجر">
-   <button type="button" data-jump="collection">القطع</button><button type="button" data-jump="setsSection">الباقات</button><button type="button" data-jump="gemShelf">الجواهر</button><button type="button" data-jump="legendShowcase">الإطارات</button>
-   <div id="metalShelf" aria-label="النرد المعدني"><div><b>المجموعة المعدنية</b><small>اضغط على النرد وجرّب رميته</small></div></div>
-   <button type="button" id="banterOpen">طقطقة المجلس</button><button type="button" id="walletOpen">رصيدي والشحن</button>
-   <button type="button" id="navyOpen"><span>الياقوت الكحلي<small>جرّب النرد والطلاء الذهبي</small></span></button>
-   <button type="button" data-jump="royalSets">الأطقم الملكية</button><button type="button" id="regaliaOpen"><span>هدايا ودخول ملكي<small>جديد · مجموعة الأميرات</small></span></button>
-   <button type="button" id="giftOpen">أرسل هدية</button><button type="button" id="giftLog">سجل الهدايا</button>
-   <button type="button" id="fitOpen">✦ جرّب إطلالتك كاملة قبل الشراء</button>
+  <nav id="quickShop" aria-label="خدمات المتجر">
+   <button id="giftOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C1 7 6-5 12 7c6-12 11 0 0 0Z"/></svg>أرسل هدية</button>
+   <button type="button" data-jump="shopHero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="8" cy="8" r="1.5"/><path d="m11 16 5-5"/></svg>عرض اليوم</button>
+   <button type="button" data-jump="gemShelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 7 3h10l5 6-10 12ZM2 9h20M7 3l5 18 5-18"/></svg>جواهر لودو</button>
+   <button type="button" id="openServices" aria-haspopup="dialog" aria-controls="storeServices"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>المزيد</button>
   </nav>
-  <section class="sx-hero" id="shopHero" aria-labelledby="offerName"></section>
   <div id="shopMessage" class="sx-message" role="status" aria-live="polite"></div>
   <section id="collection" class="sx-collection" aria-labelledby="collectionTitle">
    <div class="sx-heading"><div><span class="sx-eyebrow" id="collectionEyebrow">كل ما يظهر داخل اللعب</span><h2 id="collectionTitle">المجموعة</h2></div><p id="collectionCount" aria-live="polite"></p></div>
-   <nav id="collectionFilters" class="sx-rail" aria-label="الفئات"></nav>
-   <div class="sx-tools"><label class="sx-search"><span class="sr-only">ابحث في المتجر</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="collectionSearch" type="search" placeholder="اسم، نوع أو وصف…" autocomplete="off"></label><label class="sx-sort"><span class="sr-only">ترتيب القطع</span><select id="collectionSort"><option value="featured">الترتيب المقترح</option><option value="price-low">السعر: الأقل أولًا</option><option value="price-high">السعر: الأعلى أولًا</option></select></label></div>
-   <div class="studio-filters">
-    <button type="button" id="shopBudget" aria-pressed="false">ضمن رصيدي</button>
-    <button type="button" id="shopFresh" aria-pressed="false">غير مملوكة</button>
-    <button type="button" id="shopLikes" aria-pressed="false">♡ المفضلة</button>
-   </div>
+   <div class="sx-tools"><label class="sx-search"><span class="sr-only">ابحث في المتجر</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="collectionSearch" type="search" placeholder="ابحث عن نرد، إطار، عبارة…" enterkeyhint="search" autocomplete="off"></label><button type="button" id="browseCatalog" aria-haspopup="dialog" aria-controls="catalogMenu"><span id="browseLabel">الأقسام</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18M9 3v6m6 0v6m-7 0v6"/></svg></button></div>
+   <button type="button" id="removePicks" hidden>مسح التصفية ×</button>
    <div id="collectionGrid" class="sx-sections"></div><div id="collectionEmpty" class="sx-empty" hidden><h3>لا توجد قطع بهذه الاختيارات.</h3><p>جرّب اسمًا آخر، أو اعرض كل الفئات.</p><button id="clearFilters" class="sx-button">عرض كل الفئات</button></div>
   </section>
+  <section class="sx-hero" id="shopHero" aria-labelledby="offerName"></section>
   <section id="royalSets" class="sx-sets-section" aria-labelledby="royalTitle"><div class="sx-heading"><div><span class="sx-eyebrow">من الدخول حتى الفوز · خصم 25% على الناقص</span><h2 id="royalTitle">الأطقم الملكية</h2></div></div><div id="royalGrid" class="sx-sets"></div></section>
   <section id="setsSection" class="sx-sets-section" aria-labelledby="setsTitle"><div class="sx-heading"><div><span class="sx-eyebrow">وفّر 25% على ما لا تملكه</span><h2 id="setsTitle">المجموعات</h2></div></div><div id="setsGrid" class="sx-sets"></div></section>
   <section id="rewardsSection" class="sx-rewards" aria-labelledby="rewardsTitle" hidden><div class="sx-heading"><div><span class="sx-eyebrow">العملات تأتي من اللعب</span><h2 id="rewardsTitle">المكافآت</h2></div><a class="sx-button ghost" href="/#games">اختر لعبة</a></div><div id="dailyGift" class="sx-daily"></div><div id="objectivesGrid" class="sx-objectives"></div></section>
@@ -53,6 +45,31 @@
   <section class="atelier-manager sx-manager hidden" data-manager-panel><div><h2>إدارة BoSraG</h2><p data-manager-status role="status" aria-live="polite">جارٍ التحقق من صلاحيات الحساب…</p></div><div><a class="sx-button hidden" href="/admin" data-manager-link>لوحة المدير</a><button class="sx-button ghost" data-manager-retry>أعد التحقق</button></div></section>
   <footer class="sx-footer"><span>المقتنيات للتخصيص. جواهر لودو تسمح بإعادة الرمية حسب قواعد الجولة.</span><a href="/social">حسابك وأصدقاؤك</a></footer>
  </main>
+ <dialog id="storeServices" class="shop-menu" aria-labelledby="storeServicesName">
+   <header><h2 id="storeServicesName">خدمات المتجر</h2><button type="button" data-dismiss="storeServices" aria-label="إغلاق">×</button></header>
+  <nav id="shopJump" aria-label="اختصارات المتجر">
+   <button type="button" data-jump="collection">القطع</button><button type="button" data-jump="setsSection">الباقات</button><button type="button" data-jump="gemShelf">الجواهر</button><button type="button" data-jump="legendShowcase">الإطارات</button>
+   <div id="metalShelf" aria-label="النرد المعدني"><div><b>المجموعة المعدنية</b><small>اضغط على النرد وجرّب رميته</small></div></div>
+   <button type="button" id="banterOpen">طقطقة المجلس</button><button type="button" id="walletOpen">رصيدي والشحن</button>
+   <button type="button" id="navyOpen"><span>الياقوت الكحلي<small>جرّب النرد والطلاء الذهبي</small></span></button>
+   <button type="button" data-jump="royalSets">الأطقم الملكية</button><button type="button" id="regaliaOpen"><span>هدايا ودخول ملكي<small>جديد · مجموعة الأميرات</small></span></button>
+   <button type="button" id="giftLog">سجل الهدايا</button>
+   <button type="button" id="fitOpen">✦ جرّب إطلالتك كاملة قبل الشراء</button>
+  </nav>
+
+ </dialog>
+ <dialog id="catalogMenu" class="shop-menu" aria-labelledby="catalogMenuName">
+   <header><h2 id="catalogMenuName">تصفّح الأقسام</h2><button type="button" data-dismiss="catalogMenu" aria-label="إغلاق">×</button></header>
+<label class="sx-sort"><span class="sr-only">ترتيب القطع</span><select id="collectionSort"><option value="featured">الترتيب المقترح</option><option value="price-low">السعر: الأقل أولًا</option><option value="price-high">السعر: الأعلى أولًا</option></select></label>
+   <label class="shop-tier"><span class="sr-only">ندرة القطعة</span><select id="shopTier"><option value="">كل درجات الندرة</option><option value="legendary">أسطوري</option><option value="epic">ملحمي</option><option value="rare">نادر</option><option value="common">عادي</option><option value="exclusive">حصري</option></select></label>
+   <div class="studio-filters">
+    <button type="button" id="shopBudget" aria-pressed="false">ضمن رصيدي</button>
+    <button type="button" id="shopFresh" aria-pressed="false">غير مملوكة</button>
+    <button type="button" id="shopLikes" aria-pressed="false">♡ المفضلة</button>
+   </div>
+   <nav id="collectionFilters" class="sx-rail" aria-label="الفئات"></nav>
+   <footer><button id="catalogDone" type="button" data-dismiss="catalogMenu">عرض النتائج</button></footer>
+ </dialog>
  <dialog id="previewDialog" class="sx-dialog" aria-labelledby="previewName"><div class="sx-dialog-header"><span id="previewType" class="sx-chip"></span><button id="previewClose" class="sx-icon" aria-label="إغلاق المعاينة">×</button></div><div class="sx-dialog-content"><div id="previewArt" class="sx-preview-stage"></div><div class="sx-preview-copy"><span id="previewMaterial" class="sx-eyebrow"></span><h2 id="previewName"></h2><p id="previewDescription"></p><div id="previewOptions" class="sx-preview-options"></div><div id="previewOwnership" class="sx-ownership"></div><p id="previewMessage" class="sx-inline-message" role="status" aria-live="polite"></p><button id="previewAction" class="sx-button primary"></button><button id="previewBag" class="sx-button ghost">أضف إلى السلة</button><button id="previewFunds" type="button" class="sx-button ghost" hidden>خيارات الرصيد</button><button id="previewGift" type="button" class="sx-button ghost" hidden>أهدِ هذه القطعة</button><a id="previewTry" class="sx-try" href="/jackaroo">جرّبها في الجاكارو</a><small class="sx-note">المعاينة لا تشتري القطعة ولا تغيّر تجهيزك.</small></div></div></dialog>
  <dialog id="priceDialog" class="sx-dialog" aria-labelledby="priceTitle">
   <div class="sx-dialog-header"><h2 id="priceTitle">مراجعة الشراء</h2><button class="sx-icon" id="cancelPrice" type="button" aria-label="إلغاء الشراء">×</button></div>
@@ -60,5 +77,5 @@
   <div class="price-controls"><button id="confirmPrice" class="sx-button primary" type="button"></button><button id="backPrice" class="sx-button ghost" type="button" autofocus>تراجع</button></div>
  </dialog>
  <dialog id="bagDialog" class="sx-dialog sx-bag-dialog" aria-labelledby="bagTitle"><div class="sx-dialog-header"><div><span class="sx-eyebrow">اختياراتك</span><h2 id="bagTitle">السلة</h2></div><button id="bagClose" class="sx-icon" aria-label="إغلاق السلة">×</button></div><div id="bagItems"></div><div class="sx-bag-summary"><span>الإجمالي <b id="bagTotal">0</b> <i class="sx-coin" aria-hidden="true"></i></span><strong id="bagAfter"></strong><small>آخر قطعة من كل نوع تتجهّز بعد الشراء.</small><p id="bagMessage" class="sx-inline-message" role="status" aria-live="polite"></p><button id="bagCheckout" class="sx-button primary">تأكيد الشراء والتجهيز</button></div></dialog>
- <script src="assets/js/compact/audio-manager.js?v=33.53.0-lacquer1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1-lacquer1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.53.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.53.0"></script><script src="assets/js/pro-dice.js?v=33.53.0-lacquer1"></script><script src="assets/js/pieces-v31.js?v=33.53.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.53.0"></script><script src="assets/js/reactions-v31.js?v=33.53.0-studio1"></script><script src="assets/js/card-courts.js?v=33.53.0"></script><script src="assets/js/baloot-cards.js?v=33.53.0"></script><script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.53.0-club1"></script><script src="assets/js/baloot-tables.js?v=33.53.0"></script><script type="module" src="assets/js/shop-v31.js?v=33.53.0-full1-royal-lacquer1-checkout1"></script><script defer src="assets/js/client-health.js?v=33.53.0"></script>
+ <script src="assets/js/compact/audio-manager.js?v=33.53.0-lacquer1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1-lacquer1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.53.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.53.0"></script><script src="assets/js/pro-dice.js?v=33.53.0-lacquer1"></script><script src="assets/js/pieces-v31.js?v=33.53.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.53.0"></script><script src="assets/js/reactions-v31.js?v=33.53.0-studio1"></script><script src="assets/js/card-courts.js?v=33.53.0"></script><script src="assets/js/baloot-cards.js?v=33.53.0"></script><script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.53.0-club1"></script><script src="assets/js/baloot-tables.js?v=33.53.0"></script><script type="module" src="assets/js/shop-v31.js?v=33.53.0-full1-royal-lacquer1-checkout1-catalog2"></script><script defer src="assets/js/client-health.js?v=33.53.0"></script>
 <script src="/assets/js/character-player.js?v=33.53.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.53.0-full1"></script><script src="/assets/js/character-commerce.js?v=33.53.0-signatures1"></script><script src="/assets/js/majlis.js?v=33.53.0-lacquer1"></script><script src="/assets/js/nav-v34.js?v=33.53.0" defer></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

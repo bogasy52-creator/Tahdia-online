@@ -287,7 +287,7 @@ body.tower-page .tw-dash::after{content:'';position:absolute;inset:5px;border-ra
 @media(max-width:420px){body.tower-page .tw-lobby-foot{padding:9px;gap:8px;border-radius:18px}}
 @media(max-height:650px) and (orientation:landscape){body.tower-page .tw-lobby-foot{margin-inline-start:auto;margin-inline-end:0;width:min(410px,52vw)}}
 
-body.tower-page .tw-friends-banner{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:68px;padding:10px 15px;border:1px solid #f6cf8166;border-radius:18px;background:linear-gradient(90deg,#150d2470,#211234fa 73%),url('/assets/brand/tower-cover-v33-21.webp') center 43%/cover;text-align:start;color:#fff4d8;box-shadow:0 8px 24px #0e081b55}
+body.tower-page .tw-friends-banner{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:68px;padding:10px 15px;border:1px solid #f6cf8166;border-radius:18px;background:radial-gradient(ellipse at 18% -10%,#593778,transparent 70%),linear-gradient(120deg,#281747,#18112d);text-align:start;color:#fff4d8;box-shadow:0 8px 24px #0e081b55}
 body.tower-page .tw-friends-banner span{display:grid;gap:4px}
 body.tower-page .tw-friends-banner b{font-size:1.06rem}
 body.tower-page .tw-friends-banner small{color:#e1ccea}
@@ -335,6 +335,15 @@ body.tower-page #twLobby .tw-lobby-foot .tw-tile{background:linear-gradient(#392
 @media(orientation:portrait){body.tower-page #twLobby{overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}body.tower-page #twLobby .tw-bar,body.tower-page #twLobby .tw-lobby-foot{flex:none}}
 @media(max-height:720px) and (orientation:portrait){body.tower-page #twLobby .tw-lobby-foot{gap:7px;padding:8px}body.tower-page #twLobby .tw-tile{min-height:58px;padding:5px 3px}body.tower-page #twLobby .tw-friends-banner{min-height:54px}body.tower-page #twLobby .tw-cta{min-height:53px}}
 @media(orientation:landscape){body.tower-page #twLobby .tw-lobby-cover{width:min(330px,45vw);margin-inline-end:auto;margin-inline-start:0}}
+
+body.tower-page #twLobby .tw-bar{border-radius:16px;background:linear-gradient(120deg,#201444f5,#1a1336ec);padding:5px;border:1px solid #b596f259}
+body.tower-page #twLobby .tw-brand b{color:#fff5da}
+body.tower-page #twLobby .tw-brand small{color:#e2d7ff}
+body.tower-page #twLobby .tw-friends-banner{border-color:#b794ee66}
+@media(max-height:640px) and (orientation:portrait){
+ body.tower-page #twLobby .tw-lobby-cover{width:min(100%,48dvh);margin-block:4px}
+ body.tower-page #twLobby .tw-friends-banner{padding:6px 10px;min-height:48px}
+}
 
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.

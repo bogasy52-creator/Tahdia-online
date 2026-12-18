@@ -1093,8 +1093,9 @@ function showLobby(room) {
     const card = document.createElement('div');
     card.className = 'bl-seat-card' + (p ? '' : ' empty');
     card.dataset.team = String(seat % 2);
+    const team = seat % 2 === 0 ? 'فريق ١' : 'فريق ٢';
     const face = p ? (characterPicture(p.character) || (p.bot ? characterPicture(BOT_CHARACTERS[seat % BOT_CHARACTERS.length]) : characterPicture('fox'))) : '';
-    card.innerHTML = p ? `<span class="bl-mini-face">${face ? `<img src="${esc(face)}" alt="">` : esc((p.name || '؟').slice(0, 1))}</span><span><b>${esc(p.name)}${p.id === room.me?.id ? ' (أنت)' : ''}</b><small>${seat % 2 === 0 ? 'الفريق الأول' : 'الفريق الثاني'} · ${p.connected ? 'متصل' : 'يعيد الاتصال'}</small></span>` : `<span class="bl-mini-face">؟</span><span><b>مقعد فاضي</b><small>يكتمل المقعد عند البداية</small></span>`;
+    card.innerHTML = p ? `<span class="bl-mini-face">${face ? `<img src="${esc(face)}" alt="">` : esc((p.name || '؟').slice(0, 1))}</span><span><b>${esc(p.name)}${p.id === room.me?.id ? ' (أنت)' : ''}</b><small>${p.connected ? team + ' · متصل' : 'يعيد الاتصال'}</small></span>` : `<span class="bl-mini-face">؟</span><span><b>مقعد فاضي</b><small>${team}</small></span>`;
     if(p)accountFace(card.querySelector('.bl-mini-face'),{...p,self:p.id===room.me?.id});
     seats.appendChild(card);
   }
@@ -1234,19 +1235,6 @@ function showSetup() {
   ui.menu?.menu();
 }
 function message(text) { $('setupMessage').textContent = text; }
-function heroFan() {
-  const fan = $('heroFan');
-  fan.innerHTML = '';
-  ['JS', '9S', 'AH', 'KD', 'QD'].forEach((card, i) => {
-    const img = document.createElement('img');
-    img.src = cardUrl(card);
-    img.alt = '';
-    img.style.transform = `translateX(-50%) rotate(${(i - 2) * 12}deg) translateY(${Math.abs(i - 2) * 6}px)`;
-    img.style.zIndex = String(i);
-    fan.appendChild(img);
-  });
-}
-
 function showLog() {
   const history = (ui.view?.history || []).filter((h) => !h.redeal);
   const us = teamOf(ui.me);
@@ -1262,7 +1250,6 @@ function showLog() {
 
 function init() {
   applyCosmetics();
-  heroFan();
   // 33.0.0: one menu like every game: open or strict, «العب الحين», or a room with friends
   ui.menu = window.BS_GAME_MENU.mount($('gameMenu'), {
     game: 'baloot',
@@ -1311,7 +1298,7 @@ function init() {
   $('endExit').addEventListener('click', showSetup);
   $('felt').addEventListener('click', (e) => { if (ui.picked && !e.target.closest('.bl-hand')) { const card = ui.picked; if (legalSet(ui.view)?.has(card)) { ui.picked = null; playHumanCard(card); } } });
   addEventListener('resize', () => render());
-  addEventListener('bs-career-change', () => { applyCosmetics(); heroFan(); });
+  addEventListener('bs-career-change', () => { applyCosmetics(); });
   const params = new URLSearchParams(location.search);
   const code = params.get('room') || params.get('code');
   if (code && /^\d{6}$/.test(code)) startOnline('join', code).catch((error) => { message(error.message || 'تعذر الاتصال'); toast(error.message || 'تعذر الاتصال'); });

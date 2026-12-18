@@ -952,6 +952,28 @@ html.ip-asking:has(.ip-sheet.lb-v34) body{box-sizing:border-box!important;margin
  html body .lb-v34 .lb-prefs .lb-prize-note{margin:0;font-size:11px}
 }
 
+/* Active rooms keep their own roster and actions. The setup controls stay out of view. */
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden]))>:not(.ng-cover,.mp-online),
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden]))>.mp-online>:not(#gameMenu){display:none!important}
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .mp-online{margin:0!important;padding:0!important;box-shadow:none!important;background:none!important;border:0!important}
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .ng-cover{width:100%!important;max-height:22dvh;object-fit:contain;aspect-ratio:588/240}
+html body .lb-hero.lb-title-fallback{display:flex!important;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:588/240;background:radial-gradient(ellipse at 50% 15%,#4a397e,#171131 72%)!important}
+html body .lb-hero.lb-title-fallback .lb-title{display:flex!important;align-items:center;justify-content:center;position:static!important;gap:8px;color:#ffe4ac;font-size:clamp(20px,5vw,25px);height:auto!important;width:auto!important;clip-path:none!important}
+html body .lb-hero.lb-title-fallback .lb-crown-line{display:flex!important}
+html body .lb-connect.is-failed .lb-connect-spin{display:none}
+html body .ip-ways{display:none!important}
+html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover{margin-bottom:4px;gap:5px}
+html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover img[data-v34-cover]{max-height:21dvh!important;object-fit:contain!important}
+@media (max-height:740px){
+ html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover img[data-v34-cover],
+ html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .ng-cover,
+ html body.game-dice #setup:has(.gm33-lobby:not([hidden])) .dice-lobby-cover{display:none!important}
+ html body .gm33 .gm33-lobby{margin:0!important;padding:8px!important;gap:7px!important}
+ html body .gm33 .gm33-lobby .gm33-player{padding-block:5px!important}
+}
+
+html.lb-returning body{visibility:hidden!important}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}
@@ -2179,6 +2201,69 @@ body.game-baloot.bl-playing #table #felt[data-table=diwan] .bl-center::before{co
 @media(orientation:landscape) and (max-height:360px){
  #table.bl-game #felt .bl-backs{display:none}
  #table.bl-game #felt .bl-seat{scale:.75}
+}
+
+/* Four seats and all room actions fit together while the table fills. */
+body.game-baloot:has(#setup:not([hidden]) #lobby:not([hidden])) main.bl-shell{
+ min-height:100dvh;display:grid;align-content:center;grid-template-columns:minmax(0,1fr);
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+ box-sizing:border-box
+}
+body.game-baloot main.bl-shell:has(#setup:not([hidden]) #lobby:not([hidden]))>.bs-topbar,
+body.game-baloot #setup:has(#lobby:not([hidden])) :is(.bl-rules,.lb-native-tabs,#setupMessage:empty){display:none!important}
+body.game-baloot #setup:has(#lobby:not([hidden])){padding:0;gap:10px;width:min(100%,510px);margin:auto;grid-template-columns:minmax(0,1fr)}
+body.game-baloot #setup:has(#lobby:not([hidden])) .lb-native-cover{margin:0;gap:0}
+body.game-baloot #setup:has(#lobby:not([hidden])) .lb-native-cover img[data-v34-cover]{max-height:19dvh!important;object-fit:contain!important}
+body.game-baloot #setup:has(#lobby:not([hidden])) #tableChoice{margin:0}
+body.game-baloot #tableChoice .blt-choice{padding:5px 9px;gap:8px;border-radius:15px;background:linear-gradient(110deg,#281d49,#151029)}
+body.game-baloot #tableChoice .blt-choice-copy :is(em,small),body.game-baloot #tableChoice .blt-thumb{display:none}
+body.game-baloot #tableChoice .blt-choice-copy b{font-size:14px}
+body.game-baloot #tableChoice .blt-choice-go{grid-column:3;padding:6px 12px}
+body.game-baloot #lobby.bl-lobby{
+ min-width:0;padding:clamp(10px,1.9dvh,17px);gap:clamp(8px,1.5dvh,14px);grid-template-columns:minmax(0,1fr);
+ border:1px solid #7061978c;background:linear-gradient(140deg,#2d214d,#18132c 55%,#0d192c);box-shadow:0 18px 50px #07041766
+}
+#lobby.bl-lobby .bl-lobby-head{gap:8px}
+#lobby.bl-lobby h2{font-size:clamp(17px,4vw,21px);line-height:1.35}
+#lobby.bl-lobby .bl-code{display:flex;flex:1;gap:9px;justify-content:space-between;padding:4px 8px;max-width:100%}
+#lobby.bl-lobby .bl-code b{letter-spacing:.10em;font-size:21px}
+#lobby.bl-lobby .bl-seats-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#lobby.bl-lobby .bl-seat-card{gap:6px;min-width:0;padding:9px 7px;min-height:56px;background:#100d23a6;border-color:#c4abff30}
+#lobby.bl-lobby .bl-seat-card .bl-mini-face{width:clamp(24px,8vw,34px);height:auto;aspect-ratio:1}
+#lobby.bl-lobby .bl-seat-card span+span{min-width:0}
+#lobby.bl-lobby .bl-seat-card :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lobby.bl-lobby .bl-seat-card b{font-size:13px}
+#lobby.bl-lobby .bl-seat-card small{font-size:10.5px;color:#d6ccec}
+#lobby.bl-lobby .bl-seat-card.empty{opacity:.8}
+#lobby.bl-lobby .bl-lobby-friends{margin:0}
+#lobby.bl-lobby .gm33-online-friends{padding:6px 9px;gap:4px}
+#lobby.bl-lobby .gm33-friend-list{display:flex;overflow:auto;max-width:100%;gap:8px}
+#lobby.bl-lobby .gm33-friend{flex:none}
+#lobby.bl-lobby .bl-lobby-actions{gap:6px;flex-wrap:nowrap}
+#lobby.bl-lobby .bl-lobby-actions button{flex:1 1 auto;padding:2px 7px;min-height:43px;font-size:13.5px;box-shadow:none}
+#lobby.bl-lobby .bl-btn:not(.ghost){background:#483474}
+#lobby.bl-lobby .bl-note{font-size:12.5px;color:#cec2e0}
+#lobby.bl-lobby .bl-countdown canvas{width:54px;height:54px}
+#lobby.bl-lobby:has(#copyCode[hidden]) .bl-code{display:none}
+@media (max-height:760px){
+ body.game-baloot #setup:has(#lobby:not([hidden])) .lb-native-cover{display:none!important}
+}
+@media (max-height:630px){
+ #lobby.bl-lobby #lobbyFriends{display:none}
+}
+@media (orientation:landscape) and (max-height:530px){
+ body.game-baloot #setup:has(#lobby:not([hidden])){width:min(100%,740px);gap:6px}
+ body.game-baloot #tableChoice .blt-choice{padding:2px 8px;min-height:40px}
+ body.game-baloot #lobby.bl-lobby{gap:6px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);align-items:center;padding:9px}
+ #lobby.bl-lobby .bl-lobby-head{grid-column:1;grid-row:1;display:grid;gap:5px}
+ #lobby.bl-lobby #lobbySeats{grid-column:2;grid-row:1/3}
+ #lobby.bl-lobby :is(#lobbyCountdown,#lobbyNote){grid-column:1;grid-row:2}
+ #lobby.bl-lobby:has(#lobbyCountdown:not([hidden])) #lobbyNote{display:none}
+ #lobby.bl-lobby .bl-lobby-actions{grid-column:1/-1;grid-row:3}
+ #lobby.bl-lobby .bl-seat-card{padding:5px;gap:4px}
+ #lobby.bl-lobby .bl-seat-card .bl-mini-face{width:25px}
+ #lobby.bl-lobby .bl-note{font-size:11px;line-height:1.35}
+ #lobby.bl-lobby .bl-code{gap:5px}
 }
 
 /* assets/css/play-fit-v33-40.css */

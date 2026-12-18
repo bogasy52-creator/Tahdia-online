@@ -6,6 +6,7 @@ let count=0;const css='<link rel="stylesheet" href="/assets/css/tahdia-premium-v
 const js='<script src="/assets/js/tahdia-premium-v25.js?v='+release+'"></script>';
 const changed=new Set(['arcade-games','journey-ui','paths-online-v24','picture-ui','play-feedback-v24-1','serpent-ui','social-client','sudoku-online','sudoku-ui','home-v19']);
 for(const name of await readdir(root)){
+ if(['bridge.html','zahra.html','colorbluff.html','reaction-classic.html'].includes(name))continue;
  if(!name.endsWith('.html')||['offline.html','accuracy.html','blocks.html','privacy.html','delete-account.html'].includes(name))continue;
  const target=path.join(root,name);const raw=await readFile(target,'utf8'),atelier=raw.includes('atelier-shop-v30')||raw.includes('<body class="shop31');const isolatedHome=name==='index.html'&&raw.includes('home-palace');let next=(atelier||isolatedHome)?raw.replace(/release-v26 /g,''):raw.replace(/<body class="(?![^"]*release-v26)/,'<body class="release-v26 ');
  next=next.replace(/<link\b[^>]*href=["']\/?assets\/css\/tahdia-premium-v25\.css[^"']*["'][^>]*>/g,'');
@@ -13,7 +14,9 @@ for(const name of await readdir(root)){
  if(!atelier)next=next.replace(/<\/head>/i,css+'</head>').replace(/<\/body>/i,js+'</body>');
  next=next.replace(/(assets\/js\/)([a-z0-9/-]+)(\.js\?v=)v?[\d.]+/g,(_all,prefix,file,suffix)=>prefix+file+suffix+release);
  // Force a new immutable URL for the shared lobby, without bumping the game version.
- next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
+ next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4-current2');
+ next=next.replace(/(uno-ui\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-quality1-hand2');
+ next=next.replace(/(shop-v31\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-full1-royal-lacquer1-checkout1-catalog2');
  next=next.replace(/(game-menu-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
  next=next.replace(/(board-table-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
  next=next.replace(/<script[^>]+src=["'][^"']*legend-(?:frame-art|frames)-v33-11-5\.js[^"']*["'][^>]*><\/script>/g,'');

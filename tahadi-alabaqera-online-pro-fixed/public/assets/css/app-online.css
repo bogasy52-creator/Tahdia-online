@@ -1341,6 +1341,28 @@ html.ip-asking:has(.ip-sheet.lb-v34) body{box-sizing:border-box!important;margin
  html body .lb-v34 .lb-prefs .lb-prize-note{margin:0;font-size:11px}
 }
 
+/* Active rooms keep their own roster and actions. The setup controls stay out of view. */
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden]))>:not(.ng-cover,.mp-online),
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden]))>.mp-online>:not(#gameMenu){display:none!important}
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .mp-online{margin:0!important;padding:0!important;box-shadow:none!important;background:none!important;border:0!important}
+html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .ng-cover{width:100%!important;max-height:22dvh;object-fit:contain;aspect-ratio:588/240}
+html body .lb-hero.lb-title-fallback{display:flex!important;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:588/240;background:radial-gradient(ellipse at 50% 15%,#4a397e,#171131 72%)!important}
+html body .lb-hero.lb-title-fallback .lb-title{display:flex!important;align-items:center;justify-content:center;position:static!important;gap:8px;color:#ffe4ac;font-size:clamp(20px,5vw,25px);height:auto!important;width:auto!important;clip-path:none!important}
+html body .lb-hero.lb-title-fallback .lb-crown-line{display:flex!important}
+html body .lb-connect.is-failed .lb-connect-spin{display:none}
+html body .ip-ways{display:none!important}
+html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover{margin-bottom:4px;gap:5px}
+html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover img[data-v34-cover]{max-height:21dvh!important;object-fit:contain!important}
+@media (max-height:740px){
+ html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-native-cover img[data-v34-cover],
+ html body.mp-page #mpIntro:has(.gm33-lobby:not([hidden])) .ng-cover,
+ html body.game-dice #setup:has(.gm33-lobby:not([hidden])) .dice-lobby-cover{display:none!important}
+ html body .gm33 .gm33-lobby{margin:0!important;padding:8px!important;gap:7px!important}
+ html body .gm33 .gm33-lobby .gm33-player{padding-block:5px!important}
+}
+
+html.lb-returning body{visibility:hidden!important}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

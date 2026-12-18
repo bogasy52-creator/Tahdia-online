@@ -168,7 +168,14 @@
     if (!dom) return;
     const cards = [...dom.hand.children], n = cards.length; if (!n) return;
     // the outer cards lean out (they turn about a point under the hand): room is kept for that on both sides
-    const W = dom.hand.clientWidth || 360, cw = Math.min(86, Math.max(48, W / 4.6)), spread = Math.min(22, n * 2.6), lean = Math.sin(spread / 2 * Math.PI / 180) * cw * 1.43 * 1.3;
+    const W = dom.hand.clientWidth || 360;
+    // Keep the centre of each card tappable even if its neighbour is raised.
+    const spread = Math.min(W < 295 ? 11 : 18, n * 2.6);
+    const side = Math.sin(spread / 2 * Math.PI / 180) * 1.43 * 1.3;
+    const normal = Math.min(86, Math.max(48, W / 4.6));
+    const fit = (W - 6) / (1 + 2 * side + .64 * (n - 1));
+    const cw = n > 8 ? normal : Math.min(normal, Math.max(40, fit));
+    const lean = side * cw;
     const room = n > 1 ? (W - cw - 2 * lean - 6) / (n - 1) : cw;
     const crowded = n > 8 || room < (W < 295 ? 22 : 30);
     dom.hand.classList.toggle('scrollable',crowded);

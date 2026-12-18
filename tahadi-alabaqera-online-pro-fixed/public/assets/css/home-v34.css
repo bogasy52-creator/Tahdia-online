@@ -293,3 +293,10 @@ html body.home-v34 .palace-profile>span:not(.palace-face){padding-inline-start:2
 html body.home-v34 .palace-profile .legend-name{font-family:Tajawal,system-ui,sans-serif!important;font-weight:800!important}
 /* the sparks around a legendary frame are not bars: older bar rules leave them alone */
 html body.home-v34 .palace-profile .legend-decorated>.legend-aura>i{position:absolute!important;inset:0!important;display:block!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+
+/* These approved banners already contain their title and fill the whole frame. */
+html body.home-v34 .h23-track>.palace-game:is(.palace-ludo,.palace-baloot,.palace-jackaroo)>img{
+ width:100%!important;height:100%!important;object-fit:contain!important;position:absolute!important;inset:0!important;transform:none!important;mask-image:none!important;-webkit-mask-image:none!important
+}
+html body.home-v34 .h23-track>.palace-game:is(.palace-ludo,.palace-baloot,.palace-jackaroo) .palace-game-copy{display:none!important}
+html body.home-v34 .home-today-v17 img{object-fit:contain!important}

@@ -280,3 +280,80 @@ body.shop31 .sx-sections .sx-card.tier-legendary::after,body.shop31 #shopHero::b
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  body.shop31 .sx-sections .sx-card.tier-legendary:hover::after{animation:sxShine 1.35s ease-out 1!important}
 }
+
+/* Shop navigation. Keep the collection next to the search field. */
+html body.shop31 .sx-main{padding:10px max(12px,env(safe-area-inset-right)) calc(108px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body.shop31 :is(#quickShop,#removePicks,.shop-menu)[hidden],body.shop31 .shop-menu:not([open]){display:none!important}
+body.shop31 #treasury{margin-bottom:10px;padding:12px;border-color:#deb87082;background:radial-gradient(ellipse at 5% -20%,#204770,transparent 66%),linear-gradient(135deg,#111731,#1e123a 72%,#331e49)}
+body.shop31 #treasury .vault-top small{display:none}
+body.shop31 #treasury .vault-top{padding-inline:3px}
+body.shop31 #treasury h2{font-size:clamp(18px,4.4vw,26px);margin:0}
+body.shop31 #treasury .vault-gem{padding:0;color:#ffda92;transform:rotate(-7deg);line-height:0}
+body.shop31 #treasury .vault-gem svg{width:33px;height:26px}
+body.shop31 #treasury .vault-tabs{margin:8px 0 10px;padding:3px}
+body.shop31 #treasury .vault-tabs button{min-height:38px;padding-inline:2px}
+body.shop31 #treasury .vault-item{padding-bottom:7px;border-radius:14px}
+body.shop31 #treasury .vault-art{aspect-ratio:1.27;margin-bottom:1px}
+body.shop31 #treasury .vault-item strong{font-size:clamp(11px,3.33vw,18px);line-height:1.5}
+body.shop31 #treasury .vault-price{margin-top:1px}
+body.shop31 #treasuryFoot{margin-bottom:-5px;padding-top:4px}
+body.shop31 #treasuryFoot .vault-action{min-height:34px}
+body.shop31 #quickShop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 14px}
+body.shop31 #quickShop button,body.shop31 #browseCatalog,body.shop31 #removePicks{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;border-radius:14px;border:1px solid #b3a1fc3d;background:linear-gradient(155deg,#38215c,#1e1639);color:#faf5ff;font:700 14px/1.3 Tajawal,sans-serif;padding:5px 9px;cursor:pointer}
+body.shop31 #quickShop button{flex-direction:column;gap:5px;padding:10px 1px;font-size:clamp(11.5px,3.25vw,16px)}
+body.shop31 #quickShop svg,body.shop31 #browseCatalog svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;width:23px;height:23px;color:#c7acff}
+body.shop31 #quickShop #giftOpen{background:linear-gradient(145deg,#6a2c59,#311638);border-color:#ffb5bc50}
+body.shop31 #quickShop #giftOpen svg{color:#ffbad1}
+body.shop31 #quickShop button[data-jump="gemShelf"] svg{color:#68e8ef}
+body.shop31 #quickShop button[data-jump="shopHero"] svg{color:#ffda80}
+body.shop31 #collection{margin:0;scroll-margin-top:calc(var(--sx-head,108px) + 10px)}
+body.shop31 #collection>.sx-heading{display:flex;align-items:center;margin:0 0 7px}
+body.shop31 #collectionTitle{font-size:18px}
+body.shop31 #collectionEyebrow{display:none}
+body.shop31 #collection .sx-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 12px;padding:0;position:static}
+body.shop31 #collection .sx-search input{font-size:16px!important;height:46px!important;background:#120d27!important}
+body.shop31 #collection .sx-search input::placeholder{font-size:13px;color:#c6b9d9}
+body.shop31 #browseCatalog{max-width:137px;padding-inline:12px}
+body.shop31 #browseCatalog svg{width:19px;height:19px;color:#f5d79e}
+body.shop31 #browseCatalog.has-picks{border-color:#edc47f;color:#ffe199}
+body.shop31 #removePicks{min-height:36px;margin:0 0 10px;color:#ffe1a2}
+body.shop31 #collectionGrid .sx-row.awaiting-row{min-height:306px!important}
+body.shop31 #collectionGrid .sx-section-head{align-items:center;margin-bottom:10px}
+body.shop31 #collectionGrid .sx-section-head p{margin-top:3px;max-width:46ch;line-height:1.48}
+body.shop31 #collectionGrid .sx-section:has(.sx-row) .sx-section-head p{display:none}
+body.shop31 #collectionGrid .sx-see-all{min-height:38px}
+body.shop31 #collectionGrid .sx-grid>.sx-card{content-visibility:auto;contain-intrinsic-size:auto 310px}
+body.shop31 :is(#shopHero,#gemShelf,#royalSets,#setsSection,#legendShowcase){scroll-margin-top:calc(var(--sx-head,108px) + 12px)}
+body.shop31 #shopHero{margin-top:22px}
+body.shop31 .shop-menu[open]{display:block;position:fixed;inset:0;margin:auto;width:min(510px,calc(100% - 20px));max-width:100%;height:max-content;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:0 14px 12px;border-radius:22px;border:1px solid #a792d773;color:#fcf9ff;background:#19112e;box-shadow:0 18px 70px #06020ec9}
+body.shop31 .shop-menu::backdrop{background:#060315ce}
+body.shop31 .shop-menu>header{display:flex;position:sticky;top:0;align-items:center;justify-content:space-between;gap:12px;z-index:3;background:#19112e;min-height:65px;margin-bottom:8px;border-bottom:1px solid #fff2}
+body.shop31 .shop-menu h2{font-size:19px;margin:0}
+body.shop31 .shop-menu [data-dismiss]{height:42px;min-width:42px;appearance:none;border:1px solid #ffffff36;border-radius:13px;background:#35294c;color:#fbf7ff;font-size:22px;font-weight:700;cursor:pointer}
+body.shop31 #catalogMenu label{display:inline-block;width:49%;margin-block:6px}
+body.shop31 #catalogMenu select{display:block;width:100%;height:44px;border:1px solid #ad8fe266;color:#faf7ff;background:#21173c;font:700 13px Tajawal,sans-serif;padding-inline:6px;border-radius:11px}
+body.shop31 #catalogMenu .studio-filters{margin:5px 0 12px!important}
+html body.shop31 #catalogMenu #collectionFilters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;padding:0;max-height:none;white-space:normal}
+body.shop31 #catalogMenu .sx-filter{display:flex;width:100%;min-width:0;gap:5px;align-items:center;padding:8px;min-height:48px;border-radius:12px;white-space:normal;text-align:start;font-size:13px}
+body.shop31 #catalogMenu .sx-filter-icon{font-size:16px}
+body.shop31 #catalogMenu .sx-filter small{margin-inline-start:auto;min-width:18px;padding:2px;font-size:11px}
+body.shop31 #catalogMenu footer{position:sticky;bottom:-12px;background:#19112e;z-index:3;padding:10px 0 12px;margin-bottom:-12px}
+body.shop31 #catalogDone{width:100%;color:#2b1730;background:linear-gradient(120deg,#ffe6a2,#ecb562);font:900 16px Tajawal,sans-serif;height:47px}
+body.shop31 #storeServices #shopJump{position:relative;inset:auto;margin:0;gap:8px;padding:0}
+body.shop31 #storeServices #shopJump>button{min-height:46px}
+body.shop31 #storeServices #shopJump>button[data-jump]{grid-column:span 2}
+body.shop31 #storeServices #shopJump #fitOpen{grid-column:span 4}
+body.shop31:has(.shop-menu[open]){overflow:hidden}
+@media(max-width:355px){
+ body.shop31 #treasury{padding:9px}
+ body.shop31 #treasury .vault-tabs button{font-size:12px}
+ body.shop31 #treasuryFoot small,body.shop31 #treasuryFoot .vault-action{font-size:11px}
+ body.shop31 #catalogMenu .sx-filter{padding:5px;font-size:12px}
+ body.shop31 #catalogMenu .sx-filter-icon{display:none}
+ body.shop31 #browseCatalog{max-width:107px;padding-inline:6px}
+}
+@media(min-width:680px){
+ body.shop31 #treasury .vault-top{padding-inline:8px}
+ body.shop31 #treasury #jewelsGrid{max-width:700px;margin:auto;gap:16px}
+ body.shop31 #quickShop button{flex-direction:row;gap:10px;min-height:58px}
+}

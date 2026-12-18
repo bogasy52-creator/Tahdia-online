@@ -13,7 +13,7 @@ test('carrom: the new board and coins, and the new cover on the page and the hom
   assert.match(render, /turned grooves/);
   assert.ok((await stat(new URL('../public/assets/brand/carrom-cover-v33-9-6.webp', import.meta.url))).size > 20000);
   assert.match(await read('public/index.html'), /home-v34\/carrom\.webp/); // 33.41.0: the approved card art on the home page
-  for (const page of ['public/race.html']) { const html = await read(page); assert.match(html, /carrom-cover-v33-9-6\.webp/, page); assert.doesNotMatch(html, /carrom-cover-v33-7\.svg/, page); }
+  for (const page of ['public/race.html']) { const html = await read(page); assert.match(html, /home-v34\/carrom\.webp/, page); assert.doesNotMatch(html, /carrom-cover-v33-9-6\.webp/, page); assert.doesNotMatch(html, /carrom-cover-v33-7\.svg/, page); }
 });
 
 test('carrom: the striker rail and slingshot coexist with precise angle and power controls', async () => {
