@@ -1,7 +1,7 @@
 (function(root){
  'use strict';const doc=root.document,$=id=>doc.getElementById(id);let tab='overview';
- function select(value){tab=value;doc.querySelectorAll('[data-admin-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.adminTab===tab)));doc.querySelectorAll('[data-admin-section]').forEach(section=>{section.hidden=tab!=='overview'&&section.dataset.adminSection!==tab;if(tab==='overview'&&section.dataset.adminSection==='store')section.hidden=true;});}
- doc.querySelectorAll('[data-admin-tab]').forEach(button=>button.onclick=()=>select(button.dataset.adminTab));
+ function select(value){tab=value;doc.querySelectorAll('[data-admin-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.adminTab===tab)));doc.querySelectorAll('[data-admin-section]').forEach(section=>{section.hidden=tab!=='overview'&&section.dataset.adminSection!==tab;if(tab==='overview'&&['store','visits','stability'].includes(section.dataset.adminSection))section.hidden=true;});}
+ doc.querySelectorAll('[data-admin-tab]').forEach(button=>button.onclick=()=>{select(button.dataset.adminTab);root.dispatchEvent(new CustomEvent('bs-admin-panel',{detail:tab}));});
  $('adminAuditFilter').oninput=()=>{const query=$('adminAuditFilter').value.trim().toLowerCase();$('adminAudit').querySelectorAll('tr').forEach(row=>row.hidden=Boolean(query)&&!row.textContent.toLowerCase().includes(query));};
  root.addEventListener('bs-admin-data',e=>{$('adminOverviewAudit').textContent=e.detail.auditCount;$('adminAuditFilter').oninput();});
  root.addEventListener('bs-admin-live-change',e=>{const data=e.detail;$('adminOverviewPeople').textContent=data.people;$('adminOverviewSigned').textContent=data.signed;$('adminOverviewRooms').textContent=data.inRooms;select(tab);});

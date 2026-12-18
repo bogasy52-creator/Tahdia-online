@@ -1,5 +1,6 @@
 import {sendGift} from './gifts.js';
 import {OWNER_USERNAME,isOwner} from './account-policy.js';
+import {HEALTH_OBJECT} from '../diagnostics/stability.js';
 import {PRESENCE_OBJECT} from '../presence/presence-registry.js';
 import { cleanChat, DM_MAX } from './chat-policy.js';
 import { LOUNGE_OBJECT } from './lounge.js';
@@ -196,13 +197,16 @@ export async function handleSocialRequest(request, env, options = {}) {
     return json(result.data,result.response.status);
   }
   // 32.1.0: the owner sees who is on the site right now: per game, per room, signed in or guest
-  if (url.pathname === '/api/social/admin/live') {
+  if (url.pathname === '/api/social/admin/live' || url.pathname === '/api/social/admin/stability' || url.pathname === '/api/social/admin/visits') {
     if (request.method !== 'GET') return json({ ok: false, error: 'method_not_allowed' }, 405);
     const { response, auth } = await requireAuth(request, env); if (response) return response;
     if (!isOwner(auth.profile)) return json({ ok: false, error: 'forbidden' }, 403);
     if (!env?.BOARD_ROOMS) return json({ ok: false, error: 'unavailable' }, 503);
-    const res = await env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(PRESENCE_OBJECT)).fetch('https://presence.internal/summary');
-    return json(await readJson(res), res.status);
+    const report=url.pathname.endsWith('/stability');
+    const stub=env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(report?HEALTH_OBJECT:PRESENCE_OBJECT));
+    const endpoint=report?'https://health.internal/summary':url.pathname.endsWith('/visits')?'https://presence.internal/visits'+url.search:'https://presence.internal/summary';
+    const res=await stub.fetch(endpoint);
+    return Response.json(await readJson(res),{status:res.status,headers:{'cache-control':'private, no-store'}});
   }
   if (/^\/api\/social\/admin(?:\/(account|action))?$/.test(url.pathname)) {
     const {response,auth}=await requireAuth(request,env);if(response)return response;

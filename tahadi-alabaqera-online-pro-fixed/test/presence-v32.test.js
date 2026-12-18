@@ -15,7 +15,7 @@ test('pages map to the games players know', () => {
   assert.deepEqual(presencePage('/sudoku?room=123456'), { page: 'sudoku', ...PRESENCE_PAGES.sudoku });
   assert.equal(presencePage('/online.html').key, 'quiz');
   assert.equal(presencePage('/').key, 'home');
-  assert.equal(presencePage('/party').label, 'الألعاب الجماعية');
+  assert.equal(presencePage('/party').label, 'غرفة الأصدقاء');
   assert.equal(presencePage('/nope/../x').key, 'other');
 });
 

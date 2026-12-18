@@ -14,16 +14,38 @@ function noise2(seed){
  return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=fade(xf),v=fade(yf);
   const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};
 }
+// Compute the original full-resolution wood grain once, in short slices. Both
+// the border and playing surface reuse the same alpha mask, including after a theme change.
+const GRAIN_SIZE=1000;
+let grainAlpha=null,grainStarted=false;
+function prepareGrain(){
+ if(grainStarted)return;
+ grainStarted=true;
+ const N=GRAIN_SIZE,mask=new Uint8Array(N*N),n=noise2(91),m=noise2(17);
+ let row=0;
+ function slice(){
+  const until=performance.now()+4;
+  do{
+   const y=row++;
+   for(let x=0;x<N;x++){
+    const bend=n(x*.0035,y*.012)*9+n(x*.01,y*.04)*1.5;
+    const streak=.5+.5*Math.sin(y*.42+bend*2.4);
+    const fine=m(x*.02,y*.9);
+    const a=Math.pow(streak,14)*.045+Math.pow(fine,6)*.025;
+    mask[y*N+x]=Math.round(Math.min(1,a)*255);
+   }
+  }while(row<N&&performance.now()<until);
+  if(row<N)requestAnimationFrame(slice);
+  else grainAlpha=mask;
+ }
+ requestAnimationFrame(slice);
+}
 function grainLayer(theme){
- const N=1000,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),img=g.createImageData(N,N),d=img.data;
- const n=noise2(91),m=noise2(17),[gr,gg,gb]=theme.grain;
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  // long fine streaks along the board, gently bent, with a little figure in the maple
-  const bend=n(x*.0035,y*.012)*9+n(x*.01,y*.04)*1.5;
-  const streak=.5+.5*Math.sin(y*.42+bend*2.4);
-  const fine=m(x*.02,y*.9);
-  const a=Math.pow(streak,14)*.045+Math.pow(fine,6)*.025;
-  const i=(y*N+x)*4;d[i]=gr;d[i+1]=gg;d[i+2]=gb;d[i+3]=Math.round(Math.min(1,a)*255);
+ const N=GRAIN_SIZE,c=document.createElement('canvas');c.width=c.height=N;
+ const g=c.getContext('2d'),img=g.createImageData(N,N),d=img.data;
+ const [gr,gg,gb]=theme.grain;
+ for(let i=0,j=0;j<grainAlpha.length;i+=4,j++){
+  d[i]=gr;d[i+1]=gg;d[i+2]=gb;d[i+3]=grainAlpha[j];
  }
  g.putImageData(img,0,0);return c;
 }
@@ -52,7 +74,7 @@ function wood(ctx,theme) {
  b.save();b.shadowColor='#000c';b.shadowBlur=26;b.shadowOffsetY=10;rounded(b,4,4,992,992,52,theme.edge[2]);b.restore();
  rounded(b,4,4,992,992,52,ramp(b,[0,0],[1000,1000],[theme.edge[0],theme.edge[1],theme.edge[2],theme.edge[1]]));
  b.save();b.beginPath();if(b.roundRect)b.roundRect(4,4,992,992,52);else b.rect(4,4,992,992);b.clip();
- const fg=grainLayer({grain:[0,0,0]});b.globalAlpha=.55;b.drawImage(fg,0,0,1000,1000);b.globalAlpha=1;
+ if(grainAlpha){b.globalAlpha=.55;b.drawImage(grainLayer({grain:[0,0,0]}),0,0,1000,1000);b.globalAlpha=1;}
  const shine=b.createLinearGradient(0,0,1000,1000);shine.addColorStop(0,'#ffffff30');shine.addColorStop(.18,'#ffffff08');shine.addColorStop(.5,'#ffffff00');shine.addColorStop(.82,'#00000030');
  b.fillStyle=shine;b.fillRect(0,0,1000,1000);b.restore();
  rounded(b,9,9,982,982,48,null,'#ffffff2a',2);
@@ -72,7 +94,7 @@ function wood(ctx,theme) {
  // the surface: maple under a lamp
  b.save();b.beginPath();if(b.roundRect)b.roundRect(66,66,868,868,12);else b.rect(66,66,868,868);b.clip();
  b.fillStyle=ramp(b,[100,80],[900,960],theme.wood);b.fillRect(66,66,868,868);
- b.drawImage(grainLayer(theme),66,66,868,868);
+ if(grainAlpha)b.drawImage(grainLayer(theme),66,66,868,868);
  const lamp=b.createRadialGradient(420,350,40,500,500,640);lamp.addColorStop(0,'#fffdf520');lamp.addColorStop(.55,'#ffffff00');lamp.addColorStop(1,'#30231835');
  b.fillStyle=lamp;b.fillRect(66,66,868,868);
  const inner=b.createLinearGradient(66,0,140,0);inner.addColorStop(0,'#00000040');inner.addColorStop(1,'#00000000');
@@ -145,7 +167,7 @@ function disc(kind) {
 }
 export function createCarromRenderer(canvas) {
  const ctx=canvas.getContext('2d');
- let w=1,h=1,background=null,lastTheme='',dpr=1;
+ let w=1,h=1,background=null,textured=false,lastTheme='',dpr=1;
  function resize(width,height,ratio=Math.min(2,devicePixelRatio||1)){
   w=width;h=height;dpr=Math.min(2,ratio);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -153,7 +175,10 @@ export function createCarromRenderer(canvas) {
  const view=(p,seat)=>seat===1?{x:1000-p.x,y:1000-p.y}:p;
  function draw(s,{angle=-Math.PI/2,power=.55,seat=0,aim=true}={}) {
   const theme=THEMES[lastTheme]||THEMES.walnut;
-  if(!background)background=wood(ctx,theme);
+  if(!background||(!textured&&grainAlpha)){
+   prepareGrain();
+   background=wood(ctx,theme);textured=Boolean(grainAlpha);
+  }
   const scale=Math.min(w,h)*dpr/1000;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(scale,0,0,scale,(canvas.width-1000*scale)/2,(canvas.height-1000*scale)/2);
@@ -185,7 +210,7 @@ export function createCarromRenderer(canvas) {
    ctx.drawImage(disc(b.kind),p.x-r,p.y-r*1.0,r*2,r*2);
   }
  }
- function setTheme(key){lastTheme=THEMES[key]?key:'walnut';background=null;}
+ function setTheme(key){const next=THEMES[key]?key:'walnut';if(lastTheme!==next){lastTheme=next;background=null;}}
  function point(clientX,clientY,seat=0){
   const r=canvas.getBoundingClientRect(),scale=Math.min(r.width,r.height)/1000;
   if(!(scale>0)||!Number.isFinite(clientX)||!Number.isFinite(clientY))return null;

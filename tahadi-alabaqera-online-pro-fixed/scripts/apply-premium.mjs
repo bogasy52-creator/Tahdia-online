@@ -13,8 +13,13 @@ for(const name of await readdir(root)){
  next=next.replace(/<script\b[^>]*src=["']\/?assets\/js\/tahdia-premium-v25\.js[^"']*["'][^>]*><\/script>/g,'');
  if(!atelier)next=next.replace(/<\/head>/i,css+'</head>').replace(/<\/body>/i,js+'</body>');
  next=next.replace(/(assets\/js\/)([a-z0-9/-]+)(\.js\?v=)v?[\d.]+/g,(_all,prefix,file,suffix)=>prefix+file+suffix+release);
+ if(/instant-play-v33-12\.js|client-health\.js/.test(next)||['index.html','tournament.html','party.html','tower.html','social.html','characters.html','shop.html','journey.html'].includes(name)){
+  next=next.replace(/<script\b[^>]*src=["']\/?assets\/js\/client-health\.js[^"']*["'][^>]*><\/script>/g,'');
+  next=next.replace(/<head\b[^>]*>(?:\s*<meta charset=[^>]*>)?/i,head=>head+'<script defer src="/assets/js/client-health.js?v='+release+'-visits1"></script>');
+ }
+ next=next.replace(/(admin-workspace\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-signatures1-visits1');
  // Force a new immutable URL for the shared lobby, without bumping the game version.
- next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4-current2');
+ next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4-current3');
  next=next.replace(/(uno-ui\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-quality1-hand2');
  next=next.replace(/(shop-v31\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-full1-royal-lacquer1-checkout1-catalog2');
  next=next.replace(/(game-menu-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');

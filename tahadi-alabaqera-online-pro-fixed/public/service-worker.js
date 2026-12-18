@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-53-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-6f652934b58c';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-6cd5006c8fef';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.53.0",
@@ -25,7 +25,7 @@ const APP_SHELL = [
   "/manifest.webmanifest",
   "/assets/css/app-index.css?v=33.53.0",
   "/assets/css/app-journey.css?v=33.53.0",
-  "/assets/js/client-health.js?v=33.53.0",
+  "/assets/js/client-health.js?v=33.53.0-visits1",
   "/assets/js/compact/audio-manager.js?v=33.53.0",
   "/assets/js/compact/platform.js?v=33.53.0",
   "/assets/js/compact/social-client.js?v=33.53.0",
@@ -546,6 +546,7 @@ const ON_DEMAND = [
   "/assets/js/account-recovery.js",
   "/assets/js/adaptive-board-layout.js",
   "/assets/js/admin-live-v32.js",
+  "/assets/js/admin-operations.js",
   "/assets/js/admin-quiz-ai-v31.js",
   "/assets/js/admin-voice-studio.js",
   "/assets/js/admin-workspace.js",
@@ -727,6 +728,7 @@ const ON_DEMAND = [
   "/assets/js/party-v29.js",
   "/assets/js/paths-online-v24.js",
   "/assets/js/pegs/board.js",
+  "/assets/js/pegs/graphics.js",
   "/assets/js/pegs/guard.js",
   "/assets/js/pegs/main.js",
   "/assets/js/pegs/presentation.js",

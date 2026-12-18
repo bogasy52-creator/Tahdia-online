@@ -1,36 +1,39 @@
 // 32.1.0: who is on the site right now, for the owner's dashboard.
-// Every open tab sends a small heartbeat while it is visible (see client-health.js),
-// and a goodbye when it closes. Beats live in memory; a compact snapshot is
-// written at most once a minute so a restarted object does not start empty.
+// Each document has a unique ID. The live list remains device-deduplicated,
+// while the owner history records one visit per page and account.
 export const PRESENCE_OBJECT = '__presence__:v1';
 export const PRESENCE_BEAT_MS = 120_000;          // the page beats every two minutes while visible
 export const PRESENCE_TTL_MS = 5 * 60_000;        // a tab that stops beating is gone after five minutes
-const MAX_ENTRIES = 3000, SNAPSHOT_ENTRIES = 700, SAVE_EVERY_MS = 60_000, MIN_GAP_MS = 15_000, LIST_LIMIT = 300;
+const HISTORY_LIMIT = 2000, KEEP_MS = 7 * 86400000;
+const MAX_ENTRIES = 3000, MIN_GAP_MS = 15_000, LIST_LIMIT = 300;
 
 // Page → the game (or area) it belongs to, with the name players know it by.
 export const PRESENCE_PAGES = Object.freeze({
   index: { key: 'home', label: 'الصفحة الرئيسية' },
-  quiz: { key: 'quiz', label: 'تحدي العباقرة' },
-  online: { key: 'quiz', label: 'تحدي العباقرة' },
+  quiz: { key: 'quiz', label: 'تحدي الأسئلة' },
+  online: { key: 'quiz', label: 'تحدي الأسئلة' },
   local: { key: 'quiz-local', label: 'تحدي العباقرة · جهاز واحد' },
   v5: { key: 'quiz-local', label: 'تحدي العباقرة · جهاز واحد' },
   picture: { key: 'picture', label: 'سباق الصور' },
-  baloot: { key: 'baloot', label: 'البلوت' },
+  baloot: { key: 'baloot', label: 'بلوت' },
   snakes: { key: 'snakes', label: 'الثعابين والسلالم' },
+  domino: { key: 'domino', label: 'دومينو' },
+  ten: { key: 'ten', label: 'عشر ثواني' },
+  race: { key: 'carrom', label: 'كيرم' },
   zahra: { key: 'zahra', label: 'الزهرة / لودو' },
   jackaroo: { key: 'jackaroo', label: 'جاكارو' },
-  serpent: { key: 'serpent', label: 'حلبة الثعبان' },
-  party: { key: 'party', label: 'الألعاب الجماعية' },
+  serpent: { key: 'serpent', label: 'حلبة الثعابين' },
+  party: { key: 'party', label: 'غرفة الأصدقاء' },
   sudoku: { key: 'sudoku', label: 'سودوكو' },
   'paths-online': { key: 'paths', label: 'توصيل الأرقام' },
   journey: { key: 'journey', label: 'رحلة النجوم' },
-  memory: { key: 'memory', label: 'تحدي الذاكرة' },
-  logic: { key: 'logic', label: 'تحدي المنطق' },
+  memory: { key: 'memory', label: 'الذاكرة' },
+  logic: { key: 'logic', label: 'المنطق' },
   puzzle: { key: 'puzzle', label: 'ترتيب الأرقام' },
-  reaction: { key: 'reaction', label: 'سرعة الاستجابة' },
+  reaction: { key: 'reaction', label: 'مواجهة التركيز' },
   dice: { key: 'dice', label: 'تحدي النرد' },
   wordbomb: { key: 'wordbomb', label: 'صيد الكلمات' },
-  chaos: { key: 'chaos', label: 'سباق الفوضى' },
+  chaos: { key: 'chaos', label: 'أونو' },
   uno: { key: 'chaos', label: 'أونو' },
   focus: { key: 'focus', label: 'مواجهة التركيز' },
   cipher: { key: 'cipher', label: 'ساحة الشفرات' },
@@ -42,8 +45,9 @@ export const PRESENCE_PAGES = Object.freeze({
   jewels: { key: 'jewels', label: 'ماستر الجواهر' },
   carrom: { key: 'carrom', label: 'كيرم' },
   monopoly: { key: 'monopoly', label: 'احتكار' },
-  pegs: { key: 'pegs', label: 'شطرنج الذاكرة' },
+  pegs: { key: 'pegs', label: 'سر الألوان' },
   ludo: { key: 'ludo', label: 'لودو' },
+  characters: { key: 'characters', label: 'معرض الشخصيات' },
   shop: { key: 'shop', label: 'المتجر' },
   social: { key: 'social', label: 'الأصدقاء والحساب' },
   leaderboard: { key: 'leaderboard', label: 'الأبطال' },
@@ -71,55 +75,150 @@ export function cleanBeat(body, { country = '' } = {}) {
   const dev = ['m', 't', 'd'].includes(body.dev) ? body.dev : '';
   const cc = /^[A-Z]{2}$/.test(String(country || '')) ? String(country) : '';
   const guestName = cleanText(body.name, 20);
-  return { cid, did, page, room, vis, dev, cc, guestName: DEFAULT_NAMES.has(guestName) ? '' : guestName, signedOut: body.user === '' };
+  const seq = Number.isSafeInteger(body.seq) && body.seq > 0 ? body.seq : 0;
+  return { cid, did, page, room, vis, dev, cc, ...(seq ? {seq} : {}), guestName: DEFAULT_NAMES.has(guestName) ? '' : guestName, signedOut: body.user === '' };
 }
 
 export class PresenceRegistry {
-  constructor(ctx) { this.ctx = ctx; this.entries = new Map(); this.loaded = null; this.savedAt = 0; this.dirty = false; }
-
-  load() {
-    this.loaded ??= (async () => {
-      try {
-        const saved = await this.ctx.storage.get('presence');
-        const now = Date.now();
-        for (const row of Array.isArray(saved?.entries) ? saved.entries : []) if (row?.cid && now - row.last < PRESENCE_TTL_MS) this.entries.set(row.cid, row);
-        this.savedAt = Number(saved?.at) || 0;
-      } catch {}
-    })();
-    return this.loaded;
+  constructor(ctx) {
+    this.ctx=ctx; this.entries=new Map(); this.closed=new Map(); this.loaded=null;
+    this.pending=new Map(); this.ended=new Map();this.alarmAt=0;
   }
-
-  prune(now = Date.now()) {
-    let removed = 0;
-    for (const [cid, row] of this.entries) if (now - row.last >= PRESENCE_TTL_MS) { this.entries.delete(cid); removed++; }
-    if (removed) this.dirty = true;
+  async load(){
+    if(!this.loaded)this.loaded=this.restore().catch(error=>{this.loaded=null;throw error;});
+    await this.loaded;
   }
-
-  beat(beat, identity = null, now = Date.now()) {
-    if (beat.vis === 'leave') { if (this.entries.delete(beat.cid)) this.dirty = true; return { ok: true }; }
-    const old = this.entries.get(beat.cid);
+  async restore(){
+    const storage=this.ctx.storage, now=Date.now();
+    const previous=await storage.get('presence');
+    if(storage.list){
+      // Page reads to stay below storage limits after a cold start.
+      let startAfter;
+      for(;;){
+        const batch=await storage.list({prefix:'pv:',limit:250,...(startAfter?{startAfter}:{})});
+        for(const [key,r] of batch){
+          startAfter=key;
+          if(key.startsWith('pv:a:'))this.entries.set(r.cid,r);
+          if(key.startsWith('pv:c:'))this.closed.set(key,r);
+        }
+        if(batch.size<250)break;
+      }
+      if(previous)this.pending.set('presence',null);
+      if(!await storage.get('visitRegistry'))this.pending.set('visitRegistry',true);
+      this.alarmAt=await storage.getAlarm?.()||0;
+    }
+    for(const r of previous?.entries||[]){
+      if(!r.cid||this.entries.has(r.cid)||now-r.last>=PRESENCE_TTL_MS)continue;
+      this.entries.set(r.cid,r);this.pending.set('pv:a:'+r.cid,r);
+    }
+    if(!storage.list)for(const [key,row] of previous?.closed||[])this.closed.set(key,row);
+    this.prune(now);
+  }
+  visit(row,end,reason){
+    const signed=Boolean(row.verified&&row.user);
+    return {user:signed?row.user:'',name:signed?row.name:'',guest:signed?'':row.guest||'',
+      label:presencePage(row.page).label,signed,entered:row.entered||row.first||row.since,
+      last:row.last,end,reason};
+  }
+  finish(row,at,reason){
+    this.entries.delete(row.cid);this.pending.set('pv:a:'+row.cid,null);
+    const key='pv:c:'+String(at).padStart(13,'0')+':'+crypto.randomUUID();
+    const record=this.visit(row,at,reason);
+    this.closed.set(key,record);this.pending.set(key,record);
+    while(this.closed.size>HISTORY_LIMIT)this.forget(this.closed.keys().next().value);
+  }
+  forget(key){this.closed.delete(key);this.pending.set(key,null);}
+  prune(now=Date.now()){
+    for(const row of this.entries.values())if(now-row.last>=PRESENCE_TTL_MS)this.finish(row,row.last,'timeout');
+    for(const [key,row] of this.closed)if(now-row.end>=KEEP_MS)this.forget(key);
+    for(const [id,exit] of this.ended)if(now>=exit.until)this.ended.delete(id);
+  }
+  beat(beat,identity=null,now=Date.now()){
+    let old=this.entries.get(beat.cid);
+    if(old&&old.did!==beat.did)return {ok:false};
+    const exit=this.ended.get(beat.cid);
+    if(beat.seq&&exit&&exit.until>now){
+      // Authentication can finish after a very short visit's leave beacon.
+      if(exit.missing&&beat.vis==='visible'&&exit.did===beat.did&&beat.seq===1){
+        exit.missing=false;
+        this.finish({cid:beat.cid,page:beat.page,verified:!!identity,user:identity?.user,name:identity?.name,
+          guest:crypto.randomUUID().slice(0,8).toUpperCase(),first:Math.min(exit.at,now),last:exit.at},exit.at,'left');
+      }
+      return {ok:true,throttled:true};
+    }
+    if(beat.seq&&beat.seq<=Number(old?.seq||0))return {ok:true,throttled:true};
+    if(old&&now-old.last>=PRESENCE_TTL_MS){this.finish(old,old.last,'timeout');old=null;}
+    if(beat.vis==='leave'){
+      if(old)this.finish(old,now,'left');
+      if(beat.seq){
+        this.ended.set(beat.cid,{at:now,until:now+PRESENCE_TTL_MS,missing:!old,did:beat.did});
+        if(this.ended.size>MAX_ENTRIES)this.ended.delete(this.ended.keys().next().value);
+      }
+      return {ok:true};
+    }
     // a tab keeps the account it proved; it loses it only when it signs out
     let user = old?.user || '', name = old?.user ? old.name : beat.guestName, verified = Boolean(old?.verified);
     if (identity?.user) { user = identity.user; name = identity.name || identity.user; verified = true; }
     else if (beat.signedOut && old?.user) { user = ''; name = beat.guestName; verified = false; }
     else if (!old?.user) name = beat.guestName;
+    if(old&&(old.user!==user||old.page!==beat.page)){
+      this.finish(old,now,old.user!==user?'account':'page');old=null;
+    }
     const same = old && old.page === beat.page && old.room === beat.room && old.vis === beat.vis && old.user === user;
     if (same && now - old.last < MIN_GAP_MS) return { ok: true, throttled: true };
     if (!old && this.entries.size >= MAX_ENTRIES) {
       let oldest = null; for (const row of this.entries.values()) if (!oldest || row.last < oldest.last) oldest = row;
-      if (oldest) this.entries.delete(oldest.cid);
+      if (oldest) this.finish(oldest,oldest.last,'timeout');
     }
     const since = old && old.page === beat.page && old.room === beat.room ? old.since : now;
-    this.entries.set(beat.cid, { cid: beat.cid, did: beat.did, page: beat.page, room: beat.room, vis: beat.vis, dev: beat.dev || old?.dev || '', cc: beat.cc || old?.cc || '', user, name, verified, first: old?.first || now, since, last: now });
-    this.dirty = true;
-    return { ok: true, verified, user: verified ? user : '' };
+    const row={cid:beat.cid,did:beat.did,page:beat.page,room:beat.room,vis:beat.vis,
+      dev:beat.dev||old?.dev||'',cc:beat.cc||old?.cc||'',user,name,verified,seq:beat.seq||0,
+      guest:verified?'':old?.guest||crypto.randomUUID().slice(0,8).toUpperCase(),
+      first:old?.first||now,entered:old?.entered||old?.first||now,since,last:now};
+    this.entries.set(beat.cid,row);this.pending.set('pv:a:'+beat.cid,row);
+    return {ok:true,verified,user:verified?user:''};
   }
-
-  async save(now = Date.now(), force = false) {
-    if (!this.dirty || (!force && now - this.savedAt < SAVE_EVERY_MS)) return;
-    this.savedAt = now; this.dirty = false;
-    const entries = [...this.entries.values()].sort((a, b) => b.last - a.last).slice(0, SNAPSHOT_ENTRIES);
-    try { await this.ctx.storage.put('presence', { at: now, entries }); } catch { this.dirty = true; }
+  async save(now=Date.now()){
+    const storage=this.ctx.storage;
+    const pending=this.pending;this.pending=new Map();
+    try{
+      if(!storage.list){
+        await storage.put('presence',{entries:[...this.entries.values()],closed:[...this.closed]});
+        return;
+      }
+      const changes=[...pending];
+      // Commit each open/close pair together, without copying the complete visitor list.
+      for(let i=0;i<changes.length;i+=100){
+        const chunk=changes.slice(i,i+100);
+        const puts=chunk.filter(([,value])=>value!==null);
+        const deletes=chunk.filter(([,value])=>value===null).map(([key])=>key);
+        const write=async tx=>{
+          if(puts.length)await tx.put(Object.fromEntries(puts));
+          if(deletes.length)await tx.delete(deletes);
+        };
+        await storage.transaction(write);
+      }
+      const next=this.entries.size?now+PRESENCE_TTL_MS:(this.closed.size?now+3600000:0);
+      if(next&&(!this.alarmAt||this.alarmAt<=now||this.alarmAt>next)){
+        await storage.setAlarm(next);this.alarmAt=next;
+      }
+    }catch(error){
+      for(const [key,value] of pending)if(!this.pending.has(key))this.pending.set(key,value);
+      throw error;
+    }
+  }
+  async alarm(){await this.load();this.alarmAt=0;this.prune();await this.save();}
+  visits(params,now=Date.now()){
+    this.prune(now);
+    const filter=params.get('filter'),q=(params.get('q')||'').trim().toLowerCase().slice(0,48);
+    const recent=[...this.closed.values()];
+    for(const row of this.entries.values())recent.push(this.visit(row,null,row.vis==='hidden'?'background':'active'));
+    const rows=recent.filter(v=>{
+      if(filter==='signed'&&!v.signed||filter==='guest'&&v.signed||filter==='online'&&v.end||filter==='left'&&!v.end)return false;
+      return !q||[v.user,v.name,v.guest,v.label].some(t=>t.toLowerCase().includes(q));
+    }).sort((a,b)=>b.entered-a.entered);
+    const limit=25,offset=Math.min(Math.max(0,Math.trunc(Number(params.get('offset'))||0)),Math.floor(Math.max(0,rows.length-1)/limit)*limit);
+    return {ok:true,now,total:rows.length,offset,limit,rows:rows.slice(offset,offset+limit)};
   }
 
   summary(now = Date.now()) {
@@ -173,10 +272,14 @@ export class PresenceRegistry {
       const beat = cleanBeat(body?.beat, { country: body?.beat?.cc });
       if (!beat) return json({ ok: false, error: 'invalid' }, 400);
       const identity = body?.identity?.user && /^[a-z0-9_]{3,20}$/.test(body.identity.user) ? { user: body.identity.user, name: cleanText(body.identity.name, 24) } : null;
-      const result = this.beat(beat, identity, now);
+      const received=Math.max(now-60000,Math.min(now,Number(body.received)||now));
+      const result = this.beat(beat, identity, received);
       if (Math.random() < 0.02) this.prune(now);
-      await this.save(now, beat.vis === 'leave' && this.entries.size === 0);
+      await this.save(now);
       return json({ ...result, next: PRESENCE_BEAT_MS });
+    }
+    if(url.pathname==='/visits'&&request.method==='GET'){
+      const result=this.visits(url.searchParams,now);await this.save(now);return json(result);
     }
     if (url.pathname === '/live' && request.method === 'GET') return json(this.live(now));
     if (url.pathname === '/summary' && request.method === 'GET') { const data = this.summary(now); await this.save(now); return json(data); }

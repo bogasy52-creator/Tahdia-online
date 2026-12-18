@@ -1,4 +1,5 @@
 // Bounded, same-origin error intake. No extra Durable Object or external service.
+import { incident, ISSUE_TYPES } from './stability.js';
 const limits = new Map();
 const reply = status => new Response(null, {status, headers:{'cache-control':'no-store'}});
 const clean = value => String(value || '')
@@ -7,7 +8,7 @@ const clean = value => String(value || '')
   .replace(/[A-Za-z0-9_-]{24,}/g, '[redacted]')
   .replace(/[\w.+-]+@[\w.-]+/g, '[redacted]')
   .replace(/[\u0000-\u001f]/g, ' ').slice(0,180);
-export async function clientErrorReport(request,{release='unknown',now=Date.now(),log=console.warn}={}) {
+export async function clientErrorReport(request,{release='unknown',now=Date.now(),log=console.warn,record}={}) {
   if (request.method !== 'POST') return reply(405);
   const origin = request.headers.get('origin');
   if ((origin && origin !== new URL(request.url).origin) || request.headers.get('sec-fetch-site') === 'cross-site') return reply(403);
@@ -30,8 +31,9 @@ export async function clientErrorReport(request,{release='unknown',now=Date.now(
     if (!data || typeof data !== 'object' || Array.isArray(data)) return reply(400);
     const route=String(data.route||'').split(/[?#]/)[0];
     // Canonical game routes and their real .html aliases are both valid.
-    if(!/^\/[a-z0-9/_-]{0,65}(?:\.html)?$/i.test(route)||!['error','rejection'].includes(data.type))return reply(400);
+    if(!/^\/[a-z0-9/_-]{0,65}(?:\.html)?$/i.test(route)||!ISSUE_TYPES.has(data.type))return reply(400);
     log('tahdia-client-error',JSON.stringify({release,route,type:data.type,message:clean(data.message),script:clean(String(data.script||'').split(/[?#]/)[0].split('/').at(-1)),line:Math.max(0,Math.min(100000,Number(data.line)||0))}));
+    if(record)await record(incident(data,release)).catch(()=>{});
     return reply(202);
   } catch {return reply(400);}
 }

@@ -72,10 +72,18 @@ body.game-baloot.bl-playing #table #felt[data-table=diwan] .bl-center::before{co
 }
 
 /* Four seats and all room actions fit together while the table fills. */
+/* Use one sizing box for the room. The site shell normally adds its own page
+   padding and minimum height, which can outlive a mobile viewport change. */
+html:has(body.game-baloot #setup:not([hidden]) #lobby:not([hidden])),
+body.game-baloot:has(#setup:not([hidden]) #lobby:not([hidden])){
+ margin:0!important;padding:0!important;min-height:0!important;min-width:0!important;
+ height:100%!important;box-sizing:border-box;overflow:hidden!important
+}
 body.game-baloot:has(#setup:not([hidden]) #lobby:not([hidden])) main.bl-shell{
- min-height:100dvh;display:grid;align-content:center;grid-template-columns:minmax(0,1fr);
- padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
- box-sizing:border-box
+ position:fixed;inset:0;width:100%!important;max-width:980px!important;min-width:0;height:auto;min-height:0;
+ display:grid;align-content:center;align-content:safe center;grid-template-columns:minmax(0,1fr);
+ padding:max(8px,env(safe-area-inset-top)) max(clamp(12px,4vw,24px),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(clamp(12px,4vw,24px),env(safe-area-inset-left))!important;
+ box-sizing:border-box;overflow:auto;overscroll-behavior:contain
 }
 body.game-baloot main.bl-shell:has(#setup:not([hidden]) #lobby:not([hidden]))>.bs-topbar,
 body.game-baloot #setup:has(#lobby:not([hidden])) :is(.bl-rules,.lb-native-tabs,#setupMessage:empty){display:none!important}
@@ -91,9 +99,12 @@ body.game-baloot #lobby.bl-lobby{
  min-width:0;padding:clamp(10px,1.9dvh,17px);gap:clamp(8px,1.5dvh,14px);grid-template-columns:minmax(0,1fr);
  border:1px solid #7061978c;background:linear-gradient(140deg,#2d214d,#18132c 55%,#0d192c);box-shadow:0 18px 50px #07041766
 }
-#lobby.bl-lobby .bl-lobby-head{gap:8px}
+#lobby.bl-lobby .bl-lobby-head{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+#lobby.bl-lobby .bl-lobby-head>*{min-width:0}
+#lobby.bl-lobby :is(.bl-lobby-actions,.bl-lobby-actions button){min-width:0}
 #lobby.bl-lobby h2{font-size:clamp(17px,4vw,21px);line-height:1.35}
-#lobby.bl-lobby .bl-code{display:flex;flex:1;gap:9px;justify-content:space-between;padding:4px 8px;max-width:100%}
+#lobby.bl-lobby .bl-code{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 8px;width:100%;max-width:100%;box-sizing:border-box}
+#lobby.bl-lobby .bl-code b{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #lobby.bl-lobby .bl-code b{letter-spacing:.10em;font-size:21px}
 #lobby.bl-lobby .bl-seats-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #lobby.bl-lobby .bl-seat-card{gap:6px;min-width:0;padding:9px 7px;min-height:56px;background:#100d23a6;border-color:#c4abff30}
@@ -116,6 +127,12 @@ body.game-baloot #lobby.bl-lobby{
 @media (max-height:760px){
  body.game-baloot #setup:has(#lobby:not([hidden])) .lb-native-cover{display:none!important}
 }
+@media (max-height:700px) and (orientation:portrait){
+ body.game-baloot #setup:has(#lobby:not([hidden])){gap:7px}
+ body.game-baloot #lobby.bl-lobby{padding:10px;gap:8px}
+ #lobby.bl-lobby .bl-lobby-head{gap:5px}
+ #lobby.bl-lobby .bl-note{line-height:1.45}
+}
 @media (max-height:630px){
  #lobby.bl-lobby #lobbyFriends{display:none}
 }
@@ -131,5 +148,7 @@ body.game-baloot #lobby.bl-lobby{
  #lobby.bl-lobby .bl-seat-card{padding:5px;gap:4px}
  #lobby.bl-lobby .bl-seat-card .bl-mini-face{width:25px}
  #lobby.bl-lobby .bl-note{font-size:11px;line-height:1.35}
- #lobby.bl-lobby .bl-code{gap:5px}
+ #lobby.bl-lobby .bl-code{gap:4px;padding-inline:5px}
+ #lobby.bl-lobby .bl-code b{font-size:18px;letter-spacing:.05em}
+ #lobby.bl-lobby #copyCode{padding-inline:8px}
 }

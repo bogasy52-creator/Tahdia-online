@@ -57,7 +57,9 @@ async function entry(path){
      await shot(game+width);
      const issues=await p.evaluate(()=>{
       const result=[];
-      if(document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1)result.push('page overflow');
+      if(document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1)result.push('page overflow '+[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight].join('/'));
+      const shell=document.querySelector('main.bl-shell'),setup=document.querySelector('#setup').getBoundingClientRect();
+      if(shell.scrollHeight>shell.clientHeight+1||shell.scrollWidth>shell.clientWidth+1||setup.top< -1||setup.bottom>innerHeight+1)result.push('room overflow '+[shell.scrollWidth,shell.scrollHeight,setup.top,setup.bottom].join('/'));
       for(const el of document.querySelectorAll('#lobby button, #lobbySeats .bl-seat-card, #tableChoice button')){
        const r=el.getBoundingClientRect();
        if(!r.width||!r.height)continue;

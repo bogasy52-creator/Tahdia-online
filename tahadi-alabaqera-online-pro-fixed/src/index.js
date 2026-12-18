@@ -18,6 +18,7 @@ import {PathsRoom,pathsSettings} from './paths/paths-room.js';
 import {SudokuRoom,sudokuSettings} from './sudoku/sudoku-room.js';
 import {ImageRoom} from './images/image-room.js';
 import {imageGenerationConfig} from './images/generate.js';
+import {HEALTH_OBJECT,StabilityReport} from './diagnostics/stability.js';
 import {clientErrorReport} from './diagnostics/client-errors.js';
 import {PresenceRegistry,PRESENCE_OBJECT,cleanBeat} from './presence/presence-registry.js';
 import {cleanPartyLink,settlePartyLink,standings as partyStandings} from './party/party-link.js';
@@ -348,7 +349,11 @@ export default {
 
     if(url.pathname.startsWith('/api/billing/'))return handleBillingRequest(request,env,{rateLimit});
     if(['/accuracy','/accuracy.html'].includes(url.pathname))return Response.redirect(new URL('/#games',url),302);
-    if (url.pathname === '/api/client-errors') return clientErrorReport(request,{release:RELEASE});
+    if (url.pathname === '/api/client-errors') return clientErrorReport(request,{release:RELEASE,record:async row=>{
+      if(!env?.BOARD_ROOMS)return;
+      const target=env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(HEALTH_OBJECT));
+      await target.fetch('https://health.internal/record',{method:'POST',body:JSON.stringify(row)});
+    }});
     // 32.1.0: live presence for the owner's dashboard (see src/presence/presence-registry.js)
     // 33.10.3: the home page shows how many are playing now (counts only, never who)
     if (url.pathname === '/api/presence/live' && request.method === 'GET') {
@@ -366,11 +371,12 @@ export default {
       let body = null; try { body = JSON.parse(raw); } catch {}
       const beat = cleanBeat(body, { country: request.cf?.country });
       if (!beat) return json({ ok: false, error: 'invalid' }, 400);
+      const received=Date.now();
       const asked = beat.vis !== 'leave' && Boolean(request.headers.get('authorization'));
       let identity = null;
       if (asked) { const auth = await authenticate(request, env).catch((error) => { if (isDurableRequestQuotaError(error)) throw error; return null; }); if (auth?.username) identity = { user: auth.username, name: auth.profile?.displayName || auth.username }; }
       const stub = env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(PRESENCE_OBJECT));
-      const res = await stub.fetch('https://presence.internal/beat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ beat: { ...body, cc: beat.cc }, identity }) });
+      const res = await stub.fetch('https://presence.internal/beat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ beat: { ...body, user: asked && !identity ? '' : body.user, cc: beat.cc }, identity, received }) });
       const data = await res.json().catch(() => ({ ok: false }));
       return json({ ...data, auth: identity ? 'ok' : asked ? 'failed' : 'none' }, res.status);
     }
@@ -2353,6 +2359,7 @@ export class BoardRoom extends DurableObject {
     if (url.hostname === "social.internal") return (await this.socialDelegate()).fetch(request);
     if (url.hostname === "lounge.internal") { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.fetch(request); }
     if (url.hostname === "leaderboard.internal") { this.leaderboard ??= new LeaderboardStore(this.ctx); return this.leaderboard.fetch(request); }
+    if (url.hostname === "health.internal") { this.healthReport ??= new StabilityReport(this.ctx); return this.healthReport.fetch(request); }
     if (url.hostname === "presence.internal") { this.presence ??= new PresenceRegistry(this.ctx); return this.presence.fetch(request); }
     if (url.hostname === "quizai.internal") { this.quizBank ??= new QuizImageBank(this.ctx, this.env); return this.quizBank.fetch(request); }
     if (url.hostname === "balootvoice.internal") { this.voiceBank ??= new BalootVoiceBank(this.ctx, this.env); return this.voiceBank.fetch(request); }
@@ -2750,6 +2757,9 @@ export class BoardRoom extends DurableObject {
 
   async alarm() {
     if (!this.room){
+      if(this.presence||await this.ctx.storage.get('visitRegistry')){
+        this.presence ??= new PresenceRegistry(this.ctx);return this.presence.alarm();
+      }
       const f=await this.ctx.storage.get('festival');
       if(f&&f.expires<=Date.now()){await this.ctx.storage.delete('festival');this.festivalState=null;}
       else if(f)await this.ctx.storage.setAlarm(f.expires);

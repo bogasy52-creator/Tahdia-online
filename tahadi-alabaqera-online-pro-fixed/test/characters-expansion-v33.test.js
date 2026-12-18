@@ -46,3 +46,18 @@ test('profile statistics and owner navigation render real data and preserve tab 
 });
 
 test('documented legacy HTTP checkout URLs are upgraded to HTTPS before presentation',async()=>{const f=await billingFixture({badURL:'http'}),reply=await f.call('checkout',f.input);assert.equal(reply.status,200);assert.match(reply.data.url,/^https:\/\/checkout.moyasar.com\//);});
+test('refunded before delivery never grants an item or adds revenue on retry',async()=>{
+ const f=await billingFixture();
+ const checkout=await f.call('checkout',f.input);
+ const invoice=f.invoice();
+ Object.assign(invoice,{status:'refunded',payments:[{invoice_id:invoice.id,status:'paid',currency:'SAR',amount:499,refunded:499}]});
+ for(let n=0;n<2;n++){
+  await f.call('callback',{id:invoice.id,status:'paid'});
+  const result=await f.call('status',{username:'billbuyer',orderId:checkout.data.orderId});
+  assert.equal(result.data.status,'refunded');
+ }
+ assert.deepEqual((await f.call('admin',{})).data.metrics,{paid:0,revenue:0});
+ const career=(await api(f.env,'/api/social/career',undefined,f.account.data.token)).data.career;
+ assert.equal(career.owned.includes('character-cat'),false);
+ assert.equal(career.coins,100);
+});

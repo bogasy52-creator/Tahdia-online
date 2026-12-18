@@ -81,8 +81,10 @@ async function upgrade3d() {
   const ticket=++stageEpoch,large=stageLarge;
   if (params.has('flat')) return;
   try {
+    const {webglAvailable} = await import('./graphics.js?v=33.53.0-gpu2');
+    if (ticket !== stageEpoch || !webglAvailable()) return;
     const mod = await import('./stage3d.js?v=33.29.0');
-    if (!mod.webglAvailable()) return;
+    if (ticket !== stageEpoch) return;
     const s3 = mod.createPegsStage3D({large});
     if(ticket!==stageEpoch){s3.dispose?.();return;}
     s3.onLost = () => { ctl.gen++;tweens.clear();resetFx();ctl.busy=false;ctl.waiting=false;ctl.pendingPeg=null;stage = flat; $('pegsStage').classList.remove('is-3d'); $('pegsHero').classList.remove('is-3d'); $('pegsDie').hidden = false; s3.canvas.remove(); s3.overlay.remove(); flatResize(); };

@@ -299,7 +299,7 @@
     again.addEventListener('click', () => loc.reload());
     const row = el('div', 'lb-connect-row'); row.append(again, back);
     card.append(spin, say, row); box.append(card);
-    return { box, say: (text) => { say.textContent = text; }, fail: (text) => { box.classList.add('is-failed'); say.textContent = text; again.hidden = false; } };
+    return { box, say: (text) => { say.textContent = text; }, fail: (text) => { root.BS_REPORT_HEALTH?.('entry'); box.classList.add('is-failed'); say.textContent = text; again.hidden = false; } };
   }
   // The address already contains a code on first load, even for an expired room.
   const arrivedNow = () => roomView() || playing() ||

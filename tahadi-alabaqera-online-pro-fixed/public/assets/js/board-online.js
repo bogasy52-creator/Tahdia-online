@@ -164,7 +164,7 @@ export class BoardOnlineClient {
         const text=ev.code===4001?'الغرفة مفتوحة في نافذة أخرى':terminal?'انتهت جلسة الغرفة. ادخل مجددًا.':this.closedByUser?'غير متصل':'انقطع الاتصال؛ نحاول العودة…';
         this.onStatus({online:false,reconnecting:!this.closedByUser&&!terminal,text});
         fail(ev.reason||'تعذر الاتصال بالغرفة');
-        if(!this.closedByUser&&!terminal)this.scheduleReconnect();
+        if(!this.closedByUser&&!terminal){globalThis.BS_REPORT_HEALTH?.('disconnect');this.scheduleReconnect();}
       };
     });
   }
