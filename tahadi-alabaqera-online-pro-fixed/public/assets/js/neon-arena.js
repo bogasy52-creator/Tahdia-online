@@ -54,6 +54,7 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
     if(canvas.style?.setProperty&&Number.isFinite(board.offsetLeft)){
       for(const [k,v] of [['left',board.offsetLeft+'px'],['top',board.offsetTop+'px'],['width',width+'px'],['height',height+'px'],['right','auto'],['bottom','auto'],['inset','auto']])if(k!=='inset')canvas.style.setProperty(k,v,'important');
     }
+    paintedAt=-Infinity;
     routes=entries.map((route,index)=>({...route,index,a:{x:route.a.x*width/1000,y:route.a.y*height/1000},b:{x:route.b.x*width/1000,y:route.b.y*height/1000}}));
     let snakeIndex=0;for(const r of routes)if(r.to<r.from)r.colorIndex=snakeIndex++;
     canvas.dataset.snakes=routes.filter(r=>r.to<r.from).length;canvas.dataset.ladders=routes.filter(r=>r.to>r.from).length;canvas.dataset.assets='ready';
@@ -78,7 +79,7 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
   }
   function drawLadder(r){
     const t=LADDERS[boardTheme()],cell=width/10,dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
-    const half=cell*.174,rail=Math.max(2.8,cell*.094),rungW=Math.max(2,cell*.075),s=ladders.get(r.from),active=s&&s.phase!=='idle';
+    const half=cell*.185,rail=Math.max(3.15,cell*.114),rungW=Math.max(2.3,cell*.089),s=ladders.get(r.from),active=s&&s.phase!=='idle';
     const ext=cell*.14,ax=r.a.x-ux*ext,ay=r.a.y-uy*ext,bx=r.b.x+ux*ext,by=r.b.y+uy*ext;
     const count=Math.max(3,Math.round(len/(cell*.42))),travel=active?((clock-s.at)/1100)%1:-1;
     ctx.save();ctx.lineCap='round';
@@ -94,6 +95,8 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
       ctx.shadowBlur=0;
     }
     for(const side of [-1,1])beam(ax+nx*half*side,ay+ny*half*side,bx+nx*half*side,by+ny*half*side,rail,t,false);
+    // A bright joint at each end, a narrow enamel crosspiece at the upper landing.
+    beam(r.b.x+nx*half,r.b.y+ny*half,r.b.x-nx*half,r.b.y-ny*half,rail*1.25,t,active);
     // Brass end caps and a single moving highlight while climbing.
     for(const side of [-1,1])for(const [x,y] of [[ax,ay],[bx,by]]){
       ctx.fillStyle=t.dark;ctx.beginPath();ctx.arc(x+nx*half*side,y+ny*half*side,rail*.75,0,2*Math.PI);ctx.fill();
@@ -140,23 +143,34 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
   function drawSnake(r,headOnly=false){
     const state=snakes.get(r.from)||{phase:'idle',at:0},elapsed=clock-state.at,ph=state.phase,still=reduce();
     const cell=width/10,species=speciesFor(r.colorIndex||0),A=art();
-    const shape=snakeGeometry(r.a,r.b,{width,height},{time:clock,seed:r.index,motion:!still,route:r.from,layout:r.layout||'ordered'});
-    const raw=shape.points,n=raw.length;
-    // idle slither: a small travelling wave; both ends stay on their cells
-    const amp=still?0:cell*(ph==='idle'?.06:.03),speed=ph==='digesting'?700:1500;
-    const pts=raw.map((p,i)=>{
-      const a=raw[Math.max(0,i-1)],b=raw[Math.min(n-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,t=i/(n-1);
-      const wave=Math.sin(t*Math.PI*3.2-clock/speed*Math.PI*2+r.index)*amp*Math.sin(Math.PI*t);
-      return {x:p.x+nx*wave,y:p.y+ny*wave,nx,ny,t};
-    });
+    // The head pass uses the same animated spline as the body.
+    let pts=r.spine;
+    if (!headOnly || !pts) {
+      const shape=snakeGeometry(r.a,r.b,{width,height},{time:clock,seed:r.index,motion:!still,route:r.from,layout:r.layout||'ordered'});
+      const raw=shape.points,n=raw.length;
+      // idle slither: a small travelling wave; both ends stay on their cells
+      const amp=still?0:cell*(ph==='idle'?.06:.03),speed=ph==='digesting'?700:1500;
+      pts=raw.map((p,i)=>{
+        const a=raw[Math.max(0,i-1)],b=raw[Math.min(n-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,t=i/(n-1);
+        const wave=Math.sin(t*Math.PI*3.2-clock/speed*Math.PI*2+r.index)*amp*Math.sin(Math.PI*t);
+        return {x:p.x+nx*wave,y:p.y+ny*wave,nx,ny,t};
+      });
+      r.spine=pts;
+      r.head=shape.head;
+    }
+    const n=pts.length;
     const fed=meals.get(r.from)||0,grownBy=1+fed*.08;
     const swell=ph==='digesting'?1+.3*ease(elapsed/320):ph==='releasing'?1+.12*(1-Math.min(1,elapsed/300)):1;
     const length=Math.hypot(r.a.x-r.b.x,r.a.y-r.b.y);
-    const R=cell*clamp(.1+length/(cell*70),.105,.145)*grownBy*swell;
+    const R=cell*clamp(.119+length/(cell*70),.128,.167)*grownBy*swell;
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     // The tapered silhouette supplies its own dark edge, without a blunt tail shadow.
     // body: the arena species, its scales shrunk to the board
-    if(!headOnly)drawNeonBody(ctx,pts,species,R,ph!=='idle');
+    if(!headOnly){
+      ctx.save();ctx.translate(0,R*.52);trace(pts,0,n-2);ctx.lineWidth=R*1.55;
+      ctx.strokeStyle='rgba(0,18,24,.52)';ctx.stroke();ctx.restore();
+      drawNeonBody(ctx,pts,species,R,ph!=='idle');
+    }
     // the swallowed stone runs down the body as a lump
     if(!headOnly&&ph==='swallowing'){
       const s=Math.min(1,elapsed/520),i=Math.min(n-2,Math.max(1,Math.round(s*(n-1)))),p=pts[i],lump=R*(1.55-.35*s);
@@ -167,7 +181,7 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
     }
     // head: lifts toward the stone, lunges, and grows with the snake
     if(headOnly){
-    const neck=pts[0],head=shape.head,dir=Math.atan2(head.y-neck.y,head.x-neck.x);
+    const neck=pts[0],head=r.head,dir=Math.atan2(head.y-neck.y,head.x-neck.x);
     const track=ph==='tracking'?Math.min(1,elapsed/180):ph==='attacking'?1:0,strike=ph==='attacking'?ease(elapsed/240):0,breathe=still||ph!=='idle'?0:Math.sin(clock/900+r.index)*.035;
     const size=R*2.35*(1+breathe+.14*track+.3*strike)*(1+(swell-1)*.6);
     const shake=ph==='digesting'&&!still?Math.sin(elapsed/45)*cell*.02:0;

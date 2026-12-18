@@ -135,3 +135,37 @@ html body#ludoPage.ludo-page #board.ludo-shake{animation:none!important;transfor
 html body#ludoPage.ludo-page #game .ludo-reroll.is-review{padding-inline:3px;color:#fff;background:linear-gradient(145deg,#086483,#183064);border-color:#adf8ff;animation:none}
 html body#ludoPage.ludo-page #game .ludo-reroll.is-review :is(.lr-cost,.lr-have,.lr-icon){display:none!important}
 html body#ludoPage.ludo-page #game .ludo-reroll.is-review .lr-text{display:inline!important;font-size:clamp(11px,3.5vw,15px)}
+
+/* Sapphire inlay. Keep the stage dimensions stable when a die enters the plate. */
+html body#ludoPage.ludo-page.game-running{
+ background:linear-gradient(#020c24e8,#082356a8 45%,#020814f7 94%),url('/assets/courts/table-0.webp') center/cover,#061026!important
+}
+html body#ludoPage.ludo-page.game-running #game :is(.ludo-tool,.lw-chip,.ludo-dock){
+ background:linear-gradient(#122956ea,#07152ef7)!important;border-color:#c09a595e!important;box-shadow:inset 0 1px #ffffff18,0 5px 14px #0006!important
+}
+html body#ludoPage.game-running #game .ludo-title h1{font-size:20px!important;color:#ffe5a8!important}
+html body#ludoPage.game-running #game .lp-card{
+ background:linear-gradient(145deg,color-mix(in srgb,var(--seat) 30%,#0e2448),#081529 86%)!important;
+ box-shadow:inset 0 1px #ffffff38,0 5px 10px #0008!important;border-radius:15px!important
+}
+html body#ludoPage.game-running #game .lp-meta small{color:#c4d4ee!important}
+html body#ludoPage.game-running #game .ludo-plate.is-turn .lp-card{
+ box-shadow:inset 0 -3px var(--seat),0 0 0 1px #ffe49b,0 0 16px color-mix(in srgb,var(--seat) 55%,transparent)!important;
+ transform:none!important
+}
+html body#ludoPage.game-running #game .lp-die{background:#081834!important}
+html body#ludoPage.game-running.ludo-six #game .ludo-plate.show-die .lp-face{
+ display:grid!important;flex:0 0 clamp(18px,6vw,28px)!important;width:clamp(18px,6vw,28px)!important;height:clamp(18px,6vw,28px)!important
+}
+html body#ludoPage.game-running.ludo-six #game .lp-card{gap:4px!important;padding-inline:4px!important}
+html body#ludoPage.game-running.ludo-six #game .ludo-plate.is-me.show-die .lp-meta small{display:none!important}
+html body#ludoPage.game-running.ludo-six #game .ludo-plate.is-me.show-die .lp-meta b{text-align:center!important}
+html body#ludoPage.game-running #game #board [data-medallion] text{paint-order:stroke fill;stroke-width:2.2px}
+html body#ludoPage.game-running.ludo-six #game #board [data-medallion] text{font-size:17px}
+html body#ludoPage.game-running #game .ludo-status{color:#f4f7ff!important}
+html body#ludoPage.game-running #game .ludo-roll:not(:disabled){
+ animation:none!important;transform:none!important;
+ background:linear-gradient(178deg,#fff4be,#ffc84f 67%,#e3941f)!important;border-color:#ffdc8f!important;color:#432300!important;box-shadow:0 3px #8c5313,inset 0 1px #fff8d4!important
+}
+html body#ludoPage.game-running #board .ludo-target-ring{stroke:#06275b;stroke-width:3px}
+html body#ludoPage.game-running #board .ludo-target-dot{fill:#057b92;stroke:white;stroke-width:1.4px}

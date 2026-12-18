@@ -270,7 +270,7 @@ body.domino-page .dm-backs i{
 }
 
 /* A phone round keeps the table and the entire hand above the safe area. */
-@media (max-width:760px) and (max-height:900px) and (orientation:portrait), (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:760px) and (orientation:portrait), (max-width:1000px) and (max-height:530px) and (orientation:landscape){
   html body.domino-page.dm-running .dm-app{height:100dvh;min-height:0;box-sizing:border-box;padding:max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:4px}
   html body.domino-page.dm-running .dm-app>.ng-top{flex:none}
   html body.domino-page.dm-running #dmGame:not([hidden]){flex:1 1 0;min-height:0;gap:4px;padding:0}
@@ -292,4 +292,11 @@ body.domino-page .dm-backs i{
   html body.domino-page.dm-running #dmMeBox{grid-area:5/2/6/3}
   html body.domino-page.dm-running #dmGame .dm-tray{grid-area:6/2/7/3}
   html body.domino-page.dm-running #dmLastRound{grid-column:1/-1}
+}
+
+@media(orientation:landscape) and (max-height:530px){
+ html body.domino-page.dm-running #dmGame .dm-tray .dm-hand{gap:3px;container-type:inline-size}
+ html body.domino-page.dm-running #dmGame .dm-hand-tile .dm-tile{--s:min(39px,calc((100cqi - 24px)/7),10dvh)}
+ html body.domino-page.dm-running #dmGame .dm-hand:has(:nth-child(8)) .dm-hand-tile .dm-tile{--s:min(30px,calc((100cqi - 30px)/9),6.5dvh)}
+ html body.domino-page.dm-running #dmGame .dm-tray{min-height:0}
 }

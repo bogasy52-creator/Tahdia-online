@@ -75,6 +75,8 @@ $('pegsDie').hidden = false; // the flat board's die, until the 3D table (with i
 function flatResize() { if (stage !== flat) return; const r = $('pegsStage').getBoundingClientRect(); if (r.width > 10 && r.height > 10) { flat.resize(Math.floor(r.width), Math.floor(r.height)); render(); } }
 if (typeof ResizeObserver === 'function') new ResizeObserver(flatResize).observe($('pegsStage'));
 addEventListener('resize', flatResize, { passive: true });
+// The instant lobby has its own cover. Do not start a second WebGL scene behind it.
+let deferTable=Boolean(window.BS_INSTANT?.instant);
 async function upgrade3d() {
   const ticket=++stageEpoch,large=stageLarge;
   if (params.has('flat')) return;
@@ -656,6 +658,10 @@ function showGame() {
   window.BS_LOCAL_REACTIONS = { active: ctl.mode !== 'online' }; window.dispatchEvent(new Event('bs-reaction-refresh'));
   if (stage.is3d) { $('pegsStage').classList.add('is-3d'); $('pegsHero').classList.remove('is-3d'); stage.attach($('pegsStage')); }
   else requestAnimationFrame(flatResize);
+  if(deferTable){
+    deferTable=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(stage===flat&&stageEpoch===0)upgrade3d();}));
+  }
   kick();
 }
 function showMenu() {
@@ -731,5 +737,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ctl.running) { if (ctl.peeking) { ctl.peeking = false; renderAll(); } else pause(!ctl.paused); } });
 let firstTour = false; try { firstTour = !localStorage.getItem(TOUR_KEY); } catch {}
 if (firstTour && !/[?&]room=\d{6}/.test(location.search) && !params.has('debug')) setTimeout(() => { if (!ctl.running) showTour(0); }, 900);
-upgrade3d();
+if(!deferTable)upgrade3d();
 if (params.has('debug')) window.BS_PEGS = { get ctl() { return ctl; }, get state() { return ctl.state; }, get board() { return stage; }, startLocal, doRoll, doPick, doPeek, fx, showTour };

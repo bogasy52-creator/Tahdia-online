@@ -29,3 +29,36 @@
 .jk-quick-tag[hidden]{display:none}
 
 @media (prefers-reduced-motion:reduce){[data-stone].jk-blocker .stone-bob,[data-stone].jk-blocker [data-seat-ring],:is(html,#v31) body.table-room.game-jackaroo.game-running #game#game#game#game .jk-hand-dock.is-burnt #actions .jk-burn{animation:none!important}}
+
+/* Compass room. The extra information never competes with the playable SVG. */
+:is(html,#v31) body.table-room.game-jackaroo.game-running #game#game#game.tbl31{
+ background:radial-gradient(ellipse at 50% 43%,#05374899,#031522ec 64%,#030d18fa),url('/assets/courts/table-1.webp') center/cover,#051927!important
+}
+html body.game-jackaroo.game-running #game .jack-board-wrap{position:relative}
+#jkRace,#jkLastPlay{position:absolute;display:none;inset-inline:0;pointer-events:none;justify-content:center;align-items:center;margin:auto;z-index:2}
+.jk-roomy #jkRace,.jk-roomy #jkLastPlay{display:flex}
+#jkRace{top:7px;gap:12px;width:min(96%,470px);direction:rtl}
+#jkRace>div{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:5px 12px 8px;border:1px solid #ce995345;background:linear-gradient(135deg,#291b18ab,#0a1729cc);border-radius:14px;color:#ffce88;font-weight:800;font-size:13px}
+#jkRace .mine{background:linear-gradient(135deg,#073d3fb8,#071b2ba8);border-color:#69ecd646;color:#7af6de}
+#jkRace b{color:#fff;font:700 14px system-ui;font-variant-numeric:tabular-nums}
+#jkRace progress{grid-column:1/-1;appearance:none;width:100%;height:4px;border:none;border-radius:4px;overflow:hidden;color:inherit;background:#ffffff19}
+#jkRace progress::-webkit-progress-bar{background:transparent}
+#jkRace progress::-webkit-progress-value{background:currentColor}
+#jkRace progress::-moz-progress-bar{background:currentColor}
+#jkLastPlay{bottom:10px;gap:12px;color:#ebd7b7;font-size:13px;font-weight:700;line-height:32px}
+#jkLastPlay bdi{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:38%;color:#fff}
+#jkLastPlay strong{border-radius:6px;background:#fff4da;color:#223446;min-width:36px;text-align:center;font:800 16px/32px system-ui}
+html body.table-room.game-jackaroo.game-running #game#game#game#game #players .jk-chip{display:flex!important;min-width:0;justify-content:center!important;padding:2px!important;gap:0!important;background:linear-gradient(#102d39,#061b2c)!important;border-color:#cfe2ed35!important}
+html body.table-room.game-jackaroo.game-running #game #players .jk-chip.turn{box-shadow:inset 0 -3px var(--seat),0 0 0 1px #f5cc82!important}
+html body.table-room.game-jackaroo.game-running #game #players .jk-chip-text{min-width:0;max-width:100%;flex:1!important;align-items:center!important;text-align:center}
+html body.table-room.game-jackaroo.game-running #game #players .jk-chip-text b{display:block!important;width:100%!important;text-overflow:ellipsis!important;overflow:hidden!important;white-space:nowrap!important;font-size:clamp(10px,3vw,13px)!important}
+@media(max-width:600px){
+ html body.table-room.game-jackaroo.game-running #game #players .jk-chip>svg{display:none!important}
+ html body.table-room.game-jackaroo.game-running #game #players .jk-chip-text b{color:color-mix(in srgb,var(--seat) 35%,white)!important}
+}
+:is(html,#v31) body.table-room.game-jackaroo.game-running #game#game#game#game .jk-hand-dock:not(.is-burnt){
+ background:linear-gradient(#112e3ded,#06131ff5)!important;border:1px solid #dbb37163!important;border-radius:20px 20px 0 0!important;box-shadow:inset 0 1px #fadca42e!important
+}
+@media(min-height:700px) and (orientation:portrait){
+ :is(html,#v31) body.table-room.game-jackaroo.game-running #game#game#game#game .jk-hand-dock #hand{--jk-card:clamp(48px,min(calc((100vw - 62px)/5),9svh),80px)!important}
+}

@@ -498,7 +498,7 @@ function lockBadges(root,overlay,L,state,colors){
   }
 }
 // the frame of each look: neon light, a gold band, walnut wood, or a gold line on marble
-function crossFrame(root,defs,prefix,look,seats=4){
+function crossFrame(root,defs,prefix,look,seats=4,compass=false){
   // Keep the four-seat materials; the reference six-seat table has a round rim.
   const outline=seats===6?inset=>polygon(72,98-inset,-Math.PI/2):inset=>pathOf(octagon(inset));
   const outer=outline(0),band=outline(3.1),inner=outline(4);
@@ -524,6 +524,15 @@ function crossFrame(root,defs,prefix,look,seats=4){
     if(look.frame==='goldline')root.append(n('path',{d:inner,fill:'none',stroke:'#c9a24f','stroke-width':.35,opacity:.8}));
   }
   root.append(n('path',{d:band,fill:crossWeave(defs,prefix,look.weave)}));
+  if (compass && look === BOARD_LOOKS.neon) {
+    const id = prefix + '-compass', clip = n('clipPath',{id});
+    clip.append(n('path',{d:inner})); defs.append(clip);
+    const ink = gradient(defs,prefix+'-bevel',[[0,'#fff3c3'],[.27,'#bd8741'],[.5,'#f8eabf'],[.68,'#845129'],[1,'#ffe7a2']],1,1);
+    root.append(n('image',{href:'/assets/courts/table-1.webp',x:4,y:4,width:192,height:192,opacity:.85,'clip-path':'url(#'+id+')'}),
+      n('path',{d:inner,fill:'#031829',opacity:.42}),
+      n('path',{d:band,fill:'none',stroke:ink,'stroke-width':1.65}),
+      n('path',{d:outline(5.4),fill:'none',stroke:'#ffd389','stroke-width':.35}));
+  }
 }
 // the middle: an octagon; the last three cards played, or the board's own crest before the first
 function crossMiddle(root,defs,prefix,state,look,pile,colors){
@@ -545,9 +554,15 @@ function crossMiddle(root,defs,prefix,state,look,pile,colors){
   }
   g.append(up(cards,100,100));root.append(g);
 }
-function drawJackCross(root,overlay,defs,prefix,state,L,look,active,{avatars=[],pile=null,viewer=-1}={}){
+function drawJackCross(root,overlay,defs,prefix,state,L,look,active,{avatars=[],pile=null,viewer=-1,compass=false}={}){
   const names=state.players.map(playerLabel),geo=boardGeometry(state),colors=JACK_COLORS,fill=geo.fill;
-  crossFrame(root,defs,prefix,look,L.seats);
+  crossFrame(root,defs,prefix,look,L.seats,compass);
+  if (compass && look === BOARD_LOOKS.neon) {
+    const d = 'M' + L.track.map(xy).join('L') + 'Z';
+    for (const [stroke, extra] of [['#d4a661',3.5],['#071125',2.65]]) {
+      root.append(n('path',{d,fill:'none',stroke,'stroke-width':2*L.hole+extra,'stroke-linejoin':'round',opacity:.87}));
+    }
+  }
   // the home lanes: a line from the house to the lane, the four holes up the middle of the arm
   for(let s=0;s<L.seats;s++){
     const color=colors[s],house=L.track[s*L.arm],lane=L.lanes[s],g=n('g',{'data-lane':s});
@@ -680,7 +695,7 @@ export function renderPetalBoard(target,state,options={}){
   const seat=Number.isInteger(viewer)&&viewer>=0&&viewer<g.seats?viewer:-1;
   ROT=game!=='jackaroo'||seat<0?0:g.seats===4?[0,-90,180,90][seat]:((-seat*360/g.seats)%360+540)%360-180;if(ROT===-180)ROT=180;
   const pileCards=game==='jackaroo'?(Array.isArray(pile)?pile:(state.discard||[]).slice(-3)).concat(state.lastEvent?.card||[]):[];
-  const signature=JSON.stringify([game,active,themeKey,lookKey,pawnId,legal,legalStones,quiet,looks,avatars,pileCards,g.arm,ROT,seat,state.players.map(p=>[p.name,p.tokens||p.marbles])]),existing=target.querySelector('.petal-board-v30'),previous=existing?motionHistory.get(target):null;
+  const signature=JSON.stringify([game,active,themeKey,lookKey,options.compass,pawnId,legal,legalStones,quiet,looks,avatars,pileCards,g.arm,ROT,seat,state.players.map(p=>[p.name,p.tokens||p.marbles])]),existing=target.querySelector('.petal-board-v30'),previous=existing?motionHistory.get(target):null;
   if(!preview)surfaces.set(target,{state,options});
   if(existing&&previous?.signature===signature)return existing;
   const prefix='tbl-'+(++sequence),L=layoutFor(game,g.seats,g.arm);
@@ -689,7 +704,7 @@ export function renderPetalBoard(target,state,options={}){
   const defs=n('defs'),root=n('g',{'data-board-root':'','data-rot':ROT,transform:ROT?`rotate(${ROT} 100 100)`:null});svg.append(defs,root);
   // the players' portraits stay upright in the corners of the screen, outside the turned board
   const overlay=n('g',{'data-layer':'players'});
-  if(game==='jackaroo'&&L.kind.startsWith('cross'))drawJackCross(root,overlay,defs,prefix,state,L,BOARD_LOOKS[lookKey],active,{avatars:avatars||[],pile,viewer:seat});
+  if(game==='jackaroo'&&L.kind.startsWith('cross'))drawJackCross(root,overlay,defs,prefix,state,L,BOARD_LOOKS[lookKey],active,{avatars:avatars||[],pile,viewer:seat,compass:options.compass});
   else if(game==='jackaroo')drawStar(root,defs,prefix,state,L,LOOKS[STAR_LOOK[lookKey]||'neon'],active,lookKey,{avatars:avatars||[],pile});else drawCross(root,defs,prefix,state,L,theme,active);
   const positions=new Map(),values=new Map(),motions=[],effects=[],traces=[],cellSize=L.c||12.8;
   // a marble a little bigger than its hole, never wider than the step between two holes

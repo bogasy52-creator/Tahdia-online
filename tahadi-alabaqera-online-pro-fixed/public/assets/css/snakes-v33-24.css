@@ -61,3 +61,77 @@ html[data-board=board-forest] body.game-snakes #game #boardWrap #board .snake-ce
 }
 
 .lagoon-goal{display:none}
+
+/* A single continuous lagoon, with glass tiles only on the standard board. */
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31{
+ background:linear-gradient(170deg,#06383d,#051a21 65%,#04141f)!important
+}
+html[data-board="board-forest"]:not(.high-contrast) body.game-snakes.game-running:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board{
+ background:linear-gradient(#00141c38,#001b244d),url('/assets/courts/table-3.webp') center/100% 100%,#054749!important;
+ border-radius:10px!important
+}
+html[data-board="board-forest"]:not(.high-contrast) body.game-snakes.game-running:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell:not([data-n="100"]){
+ background:linear-gradient(#003c4452,#002e395e)!important;border:1px solid #ddf8e438!important;border-radius:5px!important
+}
+html[data-board="board-forest"]:not(.high-contrast) body.game-snakes.game-running:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell.tile-alt:not([data-n="100"]){
+ background:linear-gradient(#021d2899,#0023309c)!important
+}
+html[data-board="board-forest"]:not(.high-contrast) body.game-snakes.game-running:not([data-board-contrast="true"]) #game.snl31 #boardWrap #board .snake-cell>b{
+ color:#fff!important;font-weight:900!important;letter-spacing:0!important;font-size:clamp(10px,2.8vw,15px)!important;
+ background:#00202eb3!important;line-height:1.05!important;border-radius:4px;padding:1px 2px!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .game-side{
+ background:linear-gradient(#08333d,#031723)!important;border-color:#6dd8c430!important;border-radius:14px!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #eventLog.arena-event{
+ display:block!important;box-sizing:border-box!important;padding:0 5px!important;min-height:0!important;max-height:18px!important;
+ height:18px!important;margin:0!important;background:transparent!important;border:0!important;line-height:18px!important;color:#abdfd4!important;
+ white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;font-size:12px!important;text-align:center!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #roll:not(:disabled){
+ background:linear-gradient(#fff0aa,#ffbf49)!important;color:#392709!important;box-shadow:0 3px #96622a,inset 0 1px #fff9dd!important
+}
+
+/* Keep the roster, starting pieces and both dice captions in their own rows. */
+@media(max-width:352px){
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game .table-reaction-trigger{
+   width:42px!important;min-width:42px!important;padding:2px!important
+ }
+ body.game-snakes .table-reaction-trigger span:not(.table-reaction-face){display:none}
+}
+body.game-snakes .table-heading>b{overflow:hidden;text-overflow:ellipsis}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #players{
+ gap:3px!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #players .player-row{
+ flex:1 1 0!important;padding:2px 3px!important;gap:2px!important
+}
+@media(max-width:385px),(orientation:landscape) and (max-height:620px){
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #players .player-row{
+   display:grid!important;grid-template-columns:minmax(0,1fr) 21px;grid-template-rows:16px 16px;place-items:center;gap:0 2px!important
+ }
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #players .player-row>div{width:100%!important;max-width:100%;grid-area:1/1!important;text-align:center}
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #players .player-row .score{grid-area:2/1!important}
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #players .player-row .roster-crystal{grid-area:1/2/3/3!important}
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #mobileStartLane{
+ align-items:center!important;gap:2px!important;padding:0 2px!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #mobileStartLane .start-token{
+ flex:0 1 20px!important;align-self:center!important;width:20px!important;min-width:0!important;height:20px!important;margin:0!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #mobileStartLane .start-token>*{scale:1!important}
+@media(orientation:landscape) and (max-height:620px){
+ /* Each player's starting stone is already shown alongside their score. Keep the
+    animation origin in place while reserving the full narrow column for the timer. */
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 #mobileStartLane{visibility:hidden}
+ :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31:has(#mobileStartLane:not(:empty)) #status{padding-inline-end:3px!important}
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .duel-die{
+ display:grid!important;justify-items:center;align-items:center;grid-template-rows:36px 14px!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .duel-die .duel-pair{
+ height:36px!important;min-height:0!important
+}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .duel-pair .die.pro-die{--die-size:33px!important}
+:is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .duel-die small{line-height:14px!important;height:14px!important;font-size:10px!important;width:100%;max-width:56px;white-space:nowrap;text-overflow:ellipsis;text-align:center}

@@ -153,11 +153,11 @@
     const summary=make('summary',null);summary.append(make('span','gm33-friends-icon','👥'),make('b',null,'غرفة مع أصحابك'),make('small',null,'أنشئ غرفة أو ادخل برمز من أي لعبة'));
     const create=button('gm33-create',options.createLabel||'＋ أنشئ غرفة',()=>run(()=>options.onCreate?.({mode,seats,name:playerName()})));
     const form=make('form','gm33-join');form.noValidate=true;
-    const code=make('input');code.type='text';code.inputMode='numeric';code.maxLength=7;code.placeholder='رمز من 6 أرقام';code.autocomplete='off';code.dir='ltr';code.setAttribute('aria-label','رمز الغرفة');code.name='code';
+    const code=make('input');code.type='text';code.inputMode='numeric';code.placeholder='رمز من 6 أرقام';code.autocomplete='off';code.dir='ltr';code.setAttribute('aria-label','رمز الغرفة');code.name='code';
     const join=make('button','gm33-join-btn','ادخل');join.type='submit';
     form.append(code,join);
     form.addEventListener('submit',event=>{event.preventDefault();run(()=>joinAnywhere(code.value,{game,onJoin:value=>options.onJoin?.({code:value,mode,name:playerName()})}));});
-    code.addEventListener('input',()=>{const clean=String(code.value).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/\D/g,'').slice(0,6);if(clean!==code.value)code.value=clean;});
+    code.addEventListener('input',()=>{const clean=String(code.value).normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/\D/g,'');if(clean!==code.value)code.value=clean;});
     const friendsBody=make('div','gm33-friends-body');
     if(options.onCreate)friendsBody.append(create);
     friendsBody.append(form,make('small','gm33-friends-note',options.roomNote||'الغرفة تبدأ بمن حضر، وتكتمل بقية المقاعد تلقائيًا.'));

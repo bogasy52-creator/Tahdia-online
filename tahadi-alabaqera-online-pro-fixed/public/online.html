@@ -52,12 +52,17 @@
 #finalScores .rankRow.mine{box-shadow:inset 0 0 0 1px rgba(147,240,178,.45)}
 </style>
 
-<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.53.0-6d3805e0f6"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.19.0"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.19.0"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0"><meta name="application-name" content="لعبة العباقرة"><meta name="apple-mobile-web-app-title" content="العباقرة"><script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4"></script><link rel="stylesheet" href="assets/css/app-online.css?v=33.53.0-d36cfa0022"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 quiz-v19 quiz-online-mobile">
 <div class="app" id="app">
 <div class="top"><div class="brand"><div class="logo">♛</div><div><h1>التحدي الأونلاين</h1><div class="mut">منافسة فردية وفرق • النتيجة من الخادم</div></div></div><div class="topBtns"><span id="net" class="net"><i class="dot"></i><span id="netText">غير متصل</span></span><button class="ib" data-audio-toggle aria-label="كتم الصوت">🔊</button><button class="ib" data-settings-open aria-label="إعدادات الصوت">⚙️</button><button class="ib" onclick="location.href='./'">⌂</button></div></div>
 
 <section id="entry">
+<div id="roomEnded" hidden role="status">
+  <img src="/assets/brand/home-v34/quiz.webp" width="588" height="240" alt="تحدي الأسئلة">
+  <h2 id="roomEndNote"></h2>
+  <nav><a href="/online">رجوع للوبي</a><a href="/">الرئيسية</a></nav>
+</div>
 <div class="card quizOnlineHero"><div><div class="mut">مواجهة سريعة · غرفة مع أصحابك</div><h2>ادخل مباشرة.<br><span>والتحدي يبدأ.</span></h2><p class="mut">«العب الحين» يطابقك مع منافس خلال ثوانٍ، ونجهّز لك منافسًا بمستوى متغيّر عند الحاجة.</p></div><div class="onlineHeroOrb" aria-hidden="true">🧠</div></div>
 <div class="entry entry-v33"><div id="gameMenu" class="quiz-menu-v33"></div></div>
 </section>
@@ -169,7 +174,11 @@ ai:'<path d="M4 6h10v12H4zM4 15l3-3 3 3 2-2 2 2M10 9.5h.01M18 3l.8 2.2L21 6l-2.2
 let ws=null,state=null,myId=null,roomCode=null,reconnectTimer=null,reconnectDelay=800,tickId=null,hostSel=new Set(),manualClose=false,lastAudioSecond=null,lastAudioPhase='',lastRevealAudio=-1,finishedAudioPlayed=false,questionAudio=null,questionAudioRAF=0,activeZoomImg=null,questionAudioRelease=null,memoryTimer=null;
 const soundPlayCounts=new Map(),waveCache=new Map(),zoomLevels=new Map();
 const qs=new URLSearchParams(location.search),wantTeams=['4','6'].includes(qs.get('teams'));
-roomCode=(qs.get('room')||'').replace(/\D/g,'').slice(0,6);
+function quizRoomCode(raw){
+ const digits=String(raw||'').normalize('NFKC').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\D/g,'');
+ return /^\d{6}$/.test(digits)?digits:'';
+}
+roomCode=quizRoomCode(qs.get('room'));
 function cleanName(value){return String(value||'').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,20);}
 function autoPlayerName(inputValue=''){
  const account=cleanName(window.BS_SOCIAL?.accountName?.());if(account)return account;
@@ -247,7 +256,7 @@ async function createRoom(){
  }catch(e){setNet('bad','فشل إنشاء الغرفة');throw new Error(e?.message||'تعذر الوصول لسيرفر الأونلاين')}
 }
 function joinRoom(code){
- code=String(code||'').replace(/\D/g,'').slice(0,6);
+ code=quizRoomCode(code);
  if(code.length!==6)throw new Error('رقم الغرفة 6 أرقام');
  const next=new URL('/online.html',location.origin);next.searchParams.set('room',code);const api=qs.get('api')||activeApiOrigin;if(api&&api!==location.origin)next.searchParams.set('api',api);location.href=next.href;
 }
@@ -260,26 +269,91 @@ window.BS_GAME_MENU?.mount($('#gameMenu'),{game:'quiz',loadout:false,
 {const picked=String(qs.get('categories')||'').split(',').filter(Boolean).slice(0,6);if(picked.length===6)try{sessionStorage.setItem('bs-quiz-categories-v33',JSON.stringify(picked))}catch{}}
 
 
-async function connect(){
- if(!roomCode)return;
- if(!state){try{await probeBackend();const sr=await apiFetch('/api/rooms/'+roomCode+'/status',{cache:'no-store'});if(!sr.ok){const d=await sr.json().catch(()=>({}));$('#room').classList.add('hidden');$('#entry').classList.remove('hidden');return toast(d.error||'الغرفة غير موجودة')}}catch{setNet('bad','تعذر الوصول للسيرفر');scheduleReconnect();return}}
- clearTimeout(reconnectTimer);manualClose=false;
- const name=menuName();
- const token=read('roomToken:'+roomCode);
- const hostKey=read('hostKey:'+roomCode);
- if(!activeApiOrigin){try{await probeBackend()}catch(e){setNet('bad','محرك الغرف غير متاح');toast(e.message);scheduleReconnect();return}}
- const url=websocketUrl('/api/rooms/'+roomCode+'/ws');
- url.searchParams.set('name',name);
- const protocols=['busraj-v1','qc.round-v21'];const accountSession=read('bs_social_session');if(accountSession)protocols.push('st.'+accountSession);if(token)protocols.push('rt.'+token);if(hostKey)protocols.push('hk.'+hostKey);
- setNet('','جار الاتصال');
- try{ws=new WebSocket(url,protocols)}catch{scheduleReconnect();return}
- ws.onopen=()=>{setNet('ok','متصل');reconnectDelay=800};
- globalThis.BS_ROOM_FX?.bind(ws);ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='welcome'){myId=m.playerId;store('roomToken:'+roomCode,m.token);try{localStorage.removeItem('hostKey:'+roomCode)}catch{};state=m.state;render()}else if(m.type==='state'){state=m.state;render()}else if(m.type==='error'){toast(m.message||'خطأ');if(state?.current&&!state.lastReveal){$('#action').dataset.choiceKey='';renderCurrentAction(state.current);}}};
- ws.onclose=()=>{setNet('bad','انقطع الاتصال');if(!manualClose)scheduleReconnect()};
- ws.onerror=()=>setNet('bad','مشكلة اتصال');
+let connecting=false,roomWatch=null;
+function endRoomConnection(message){
+ manualClose=true;clearTimeout(reconnectTimer);clearTimeout(roomWatch);clearInterval(tickId);
+ const old=ws;ws=null;old?.close();state=null;mediaVersion++;stopQuestionAudio();
+ $('#room').classList.add('hidden');$('#entry').classList.remove('hidden');
+ setNet('bad',message);
+ // Detach the stale invitation and give the user a deliberate way back.
+ try{const url=new URL(location.href);url.searchParams.delete('room');history.replaceState(history.state,'',url)}catch{}
+ roomCode=null;window.BS_INVITES?.set?.(null);
+ $('#roomEndNote').textContent=message;
+ $('#roomEnded').hidden=false;
+ document.body.classList.add('quiz-room-ended');
 }
-function scheduleReconnect(){clearTimeout(reconnectTimer);reconnectTimer=setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(6000,reconnectDelay*1.6)}
-window.addEventListener('online',connect);window.addEventListener('offline',()=>setNet('bad','بدون إنترنت'));
+function watchRoom(socket,ms){
+ clearTimeout(roomWatch);
+ roomWatch=setTimeout(()=>{
+  if(socket!==ws||manualClose)return;
+  roomWatch=null;
+  if(document.hidden&&socket.readyState===1&&state)return;
+  ws=null;socket.close();setNet('bad','نحاول استعادة الاتصال');scheduleReconnect();
+ },ms);
+}
+async function connect(){
+ if(!roomCode||connecting||manualClose||ws)return;
+ connecting=true;clearTimeout(reconnectTimer);
+ try{
+  if(!state){
+   await probeBackend();
+   if(manualClose)return;
+   const sr=await apiFetch('/api/rooms/'+roomCode+'/status',{cache:'no-store'});
+   if(!sr.ok){
+    if(sr.status>=500||sr.status===429)throw new Error('السيرفر مشغول');
+    const d=await sr.json().catch(()=>({}));
+    if(!manualClose)endRoomConnection(d.error||'الغرفة غير موجودة');
+    return;
+   }
+  }
+  if(!activeApiOrigin)await probeBackend();
+  if(manualClose)return;
+  const name=menuName(),token=read('roomToken:'+roomCode),hostKey=read('hostKey:'+roomCode);
+  const url=websocketUrl('/api/rooms/'+roomCode+'/ws');
+  url.searchParams.set('name',name);
+  const protocols=['busraj-v1','qc.round-v21'];const accountSession=read('bs_social_session');if(accountSession)protocols.push('st.'+accountSession);if(token)protocols.push('rt.'+token);if(hostKey)protocols.push('hk.'+hostKey);
+  setNet('','جار الاتصال');
+  const socket=new WebSocket(url,protocols);ws=socket;watchRoom(socket,12000);
+  globalThis.BS_ROOM_FX?.bind(ws);
+  socket.onmessage=e=>{
+   if(socket!==ws||manualClose)return;
+   let m;try{m=JSON.parse(e.data)}catch{return}
+   if((m.type==='welcome'||m.type==='state')&&m.state){
+    clearTimeout(roomWatch);roomWatch=null;reconnectDelay=800;setNet('ok','متصل');
+    if(m.type==='welcome'){
+     myId=m.playerId;store('roomToken:'+roomCode,m.token);
+     try{localStorage.removeItem('hostKey:'+roomCode)}catch{}
+    }
+    state=m.state;render();
+   }else if(m.type==='error'){toast(m.message||'خطأ');if(state?.current&&!state.lastReveal){$('#action').dataset.choiceKey='';renderCurrentAction(state.current);}}
+  };
+  socket.onclose=e=>{
+   if(socket!==ws||manualClose)return;
+   clearTimeout(roomWatch);roomWatch=null;ws=null;
+   if(e.code===4001)return endRoomConnection('الغرفة مفتوحة في نافذة أخرى');
+   if([1008,4002,4003,4004].includes(e.code)||e.reason==='room_expired')return endRoomConnection('انتهت جلسة الغرفة');
+   setNet('bad','انقطع الاتصال');scheduleReconnect();
+  };
+  socket.onerror=()=>{if(socket===ws)setNet('bad','مشكلة اتصال')};
+ }catch{if(!manualClose){setNet('bad','تعذر الوصول للسيرفر');scheduleReconnect()}}
+ finally{connecting=false}
+}
+function scheduleReconnect(){
+ if(manualClose||!roomCode)return;
+ clearTimeout(reconnectTimer);reconnectTimer=setTimeout(connect,reconnectDelay);
+ reconnectDelay=Math.min(6000,reconnectDelay*1.6);
+}
+function resumeRoom(){
+ if(manualClose||!roomCode||document.hidden)return;
+ if(!ws)return connect();
+ if(ws.readyState!==1||!state||roomWatch!=null)return;
+ watchRoom(ws,7500);
+ try{ws.send(JSON.stringify({type:'resync'}))}catch{ws.close()}
+}
+window.addEventListener('online',resumeRoom);
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeRoom()});
+document.addEventListener('visibilitychange',resumeRoom);
+window.addEventListener('offline',()=>{if(roomCode&&!manualClose)setNet('bad','بدون إنترنت')});
 
 let serverOffset=0,lastMatchId='',mediaKey='',mediaVersion=0,lastCareerRefresh='';const serverNow=()=>Date.now()+serverOffset;
 function render(){
@@ -475,7 +549,7 @@ $('#shareBtn').onclick=async()=>{const invite=new URL('/online.html',location.or
 $('#inviteFriendBtn').onclick=()=>{if(!state?.code)return toast('أنشئ الغرفة أولًا');if(window.BS_INVITES)return window.BS_INVITES.open();window.BS_SOCIAL?.openInvitePicker({game:'quiz',roomCode:state.status==='lobby'?state.code:'',title:'تحدي العباقرة',roundClosed:state.status!=='lobby'})};
 window.addEventListener('bs-quiz-team-ready',()=>{if(state?.current?.mode==='relay')renderCurrentAction(state.current);});
 
-let trackedSession=read('bs_social_session');function accountChanged(){if(trackedSession===read('bs_social_session'))return;trackedSession=read('bs_social_session');manualClose=true;clearTimeout(reconnectTimer);clearInterval(tickId);ws?.close();state=null;mediaVersion++;stopQuestionAudio();$('#room').classList.add('hidden');$('#entry').classList.remove('hidden');toast('تغير الحساب؛ ادخل الغرفة مجددًا.');}window.addEventListener('bs-social-session',accountChanged);window.addEventListener('storage',e=>{if(e.key==='bs_social_session')accountChanged();});
+let trackedSession=read('bs_social_session');function accountChanged(){if(trackedSession===read('bs_social_session'))return;trackedSession=read('bs_social_session');endRoomConnection('تغير الحساب، ادخل الغرفة مجددًا.');}window.addEventListener('bs-social-session',accountChanged);window.addEventListener('storage',e=>{if(e.key==='bs_social_session')accountChanged();});
 const quickMatchParam=qs.get('quickMatch')||qs.get('match');
 if(roomCode){$('#entry').classList.add('hidden');$('#room').classList.remove('hidden');connect()}else if(quickMatchParam){$('#entry').classList.add('hidden');setNet('','مزامنة المواجهة')}else{$('#entry').classList.remove('hidden');setNet('','اللعب السريع جاهز')}
 })();

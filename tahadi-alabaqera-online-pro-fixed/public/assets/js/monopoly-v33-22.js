@@ -133,7 +133,8 @@ function placeTray() {
   if (!tray || !spot || !wrap) return;
   if (wrap.classList.contains('zoomed')) { tray.style.left = ''; tray.style.top = ''; return; }
   const r = spot.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-  if (!r.width) return;
+  // The alignment point is an empty grid item. Its width can be zero when the board is flat.
+  if (!r.height || !w.width) return;
   tray.style.left = (r.left + r.width / 2 - w.left) + 'px'; tray.style.top = (r.top + r.height / 2 - w.top) + 'px';
 }
 // 33.35.0: no word is ever cut on a square — a long name (الكورنيش، الظهران) gets a slightly smaller type instead
@@ -146,12 +147,30 @@ function fitNames() {
     while ((t.scrollWidth > t.clientWidth + 0.5 || t.scrollHeight > t.clientHeight + 1) && size > min && guard++ < 14) { size -= 0.5; t.style.fontSize = size + 'px'; }
   }
 }
+// The centre label opens the same deed as the physical tile, even on narrow screens.
+$('mpLocation').addEventListener('click', () => {
+  const index = game?.players[game.turn]?.pos;
+  if (M.BOARD[index]) openSquare(index);
+});
 function paintBoard() {
   if (!game) return;
   const turnPos = game.players[game.turn]?.pos;
+  const location = $('mpLocation'), square = M.BOARD[turnPos];
+  if (square) {
+    location.querySelector('b').textContent = square.name;
+    location.setAttribute('aria-label', 'تفاصيل خانة ' + square.name);
+    location.style.setProperty('--district', square.group ? M.GROUPS[square.group].color : '#f2cb78');
+  }
   for (const sq of M.BOARD) {
     const el = cells[sq.index], owner = M.ownerOf(game, sq.index), h = M.housesOf(game, sq.index);
     el.classList.toggle('owned', owner !== null);
+    const details = [sq.name];
+    if (owner !== null) {
+      details.push('ملك ' + game.players[owner].name);
+      if (h) details.push(h === 5 ? 'فندق' : 'عدد البيوت ' + h);
+      if (game.mortgaged[sq.index]) details.push('مرهونة');
+    } else if (sq.price) details.push('السعر ' + fmt(M.priceOf(game, sq.index)));
+    el.setAttribute('aria-label', details.join('، '));
     el.classList.toggle('mortgaged', Boolean(game.mortgaged[sq.index]));
     el.classList.toggle('monopoly', Boolean(sq.group && owner !== null && M.ownsGroup(game, owner, sq.group)));
     el.style.setProperty('--owner', owner !== null ? game.players[owner].color : 'transparent');
@@ -198,7 +217,9 @@ function paintPlayers() {
   const box = $('mpPlayers'), most = Math.max(1, ...game.players.map((p) => M.netWorth(game, p.index)));
   box.innerHTML = game.players.map((p) => {
     const worth = M.netWorth(game, p.index), groups = Object.keys(M.GROUPS).filter((g) => M.ownsGroup(game, p.index, g));
+    const deeds = M.BOARD.filter(sq => sq.price && M.ownerOf(game, sq.index) === p.index).length;
     return `<div class="mp-chip${p.index === game.turn && game.winner === null ? ' on' : ''}${p.bankrupt ? ' out' : ''}" data-p="${p.index}" style="--c:${p.color}">
+    <span class="mp-deeds" aria-label="عدد الأملاك ${deeds}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 7 8 1l7 6v8h-5v-5H6v5H1Z"/></svg>${deeds}</span>
     <span class="face${p.frame ? ' bs-avatar bs-frame bs-frame-' + esc(p.frame.replace(/^frame-/, '')) : ''}">${picture(p)}<i class="pc">${pieceHTML(p)}</i>${p.lvl ? `<em class="lv" title="المستوى">${p.lvl}</em>` : ''}</span>
     <span class="meta"><b>${esc(p.name)}${p.inJail ? ' <em class="tag">سجن</em>' : ''}${p.bot ? '' : ''}</b><span class="cash" data-cash="${p.cash}">${fmt(shown.get(p.index) ?? p.cash)}</span>
     <span class="worth"><i style="width:${p.bankrupt ? 0 : Math.round((worth / most) * 100)}%"></i></span>${groups.length ? `<span class="sets">${groups.map((g) => `<i style="background:${M.GROUPS[g].color}"></i>`).join('')}</span>` : ''}</span></div>`;

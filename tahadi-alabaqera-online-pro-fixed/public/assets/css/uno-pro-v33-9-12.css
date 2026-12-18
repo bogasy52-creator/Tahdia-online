@@ -91,3 +91,9 @@
  .uno-pro .uno-hand-hint{margin-top:5px}
 }
 @media(prefers-reduced-motion:reduce){.uno-pro .uno-seats,.uno-pro .uno-hand{scroll-behavior:auto}.uno-pro .uno-rival.last-card{animation:none}}
+
+/* Leave room for the fanned outer cards and their focus ring above the safe inset. */
+html body.uno-page .uno-pro .uno-hand:not(.scrollable) .uno-hand-card{bottom:14px}
+@media (orientation:landscape) and (max-width:760px){
+ html body.uno-page .uno-pro .uno-hand.scrollable .uno-hand-card{bottom:auto}
+}

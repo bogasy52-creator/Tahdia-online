@@ -52,13 +52,14 @@ function paintBoard(){
  if(!isAssembly()){$('board').className='picture-board';return paintLegacy();}
  const n=state.size,board=pending?.board||state.me.board,key=String(state.round)+':'+n+':'+state.image+':assembly';
  if(boardKey!==key){
-  boardKey=key;$('board').replaceChildren();$('pieceTray').replaceChildren();$('board').className='picture-board picture-assembly-board';$('board').setAttribute('role','grid');$('board').setAttribute('aria-rowcount',n);$('board').setAttribute('aria-colcount',n);$('board').style.setProperty('--picture-size',n);
+  trayPage=0;boardKey=key;$('board').replaceChildren();$('pieceTray').replaceChildren();$('board').className='picture-board picture-assembly-board';$('board').setAttribute('role','grid');$('board').setAttribute('aria-rowcount',n);$('board').setAttribute('aria-colcount',n);$('board').style.setProperty('--picture-size',n);
   for(let cell=0;cell<n*n;cell++){const slot=document.createElement('button');slot.type='button';slot.className='picture-slot';slot.dataset.cell=cell;slot.dataset.number=cell+1;slot.setAttribute('role','gridcell');slot.setAttribute('aria-rowindex',Math.floor(cell/n)+1);slot.setAttribute('aria-colindex',cell%n+1);slot.onclick=()=>{if(Date.now()<suppressClickUntil)return;if(selected<0){if(canPlay())toast('اختر قطعة من الصينية أولًا.');return;}place(selected,cell);};slot.onkeydown=e=>slotKey(e,cell);$('board').append(slot);}
   tiles=state.me.tray.map(value=>{const button=document.createElement('button');button.type='button';button.className='picture-loose-piece';button.dataset.piece=value;button.append(pieceArt(value));const label=document.createElement('small');label.textContent=value+1;button.append(label);button.onclick=()=>{if(Date.now()<suppressClickUntil)return;selectPiece(value);};button.onkeydown=e=>trayKey(e,value);$('pieceTray').append(button);return button;});
  }
  $('board').classList.toggle('show-numbers',numbers);const active=document.activeElement;
  board.forEach((value,cell)=>{const slot=$('board').children[cell],filled=value===cell;slot.disabled=state.status!=='playing'||Boolean(pending)||filled;slot.classList.toggle('placed',filled);slot.classList.toggle('available',selected>=0&&!filled);if(filled&&slot.dataset.placed!==String(value)){slot.replaceChildren(pieceArt(value));slot.dataset.placed=value;}if(!filled&&slot.dataset.placed){slot.replaceChildren();delete slot.dataset.placed;}slot.setAttribute('aria-label',`صف ${Math.floor(cell/n)+1} عمود ${cell%n+1}${filled?'، قطعة ثابتة':numbers?'، مكان '+(cell+1):'، فارغ'}`);slot.tabIndex=filled?-1:0;});
  for(const button of tiles){const piece=Number(button.dataset.piece),placed=board[piece]===piece;button.hidden=placed;button.disabled=state.status!=='playing'||Boolean(pending);button.classList.toggle('selected',selected===piece);button.setAttribute('aria-pressed',String(selected===piece));button.setAttribute('aria-label','القطعة '+(piece+1)+(selected===piece?'، مختارة':''));button.querySelector('small').hidden=!numbers;}
+ paintTrayPage();
  const done=imageProgress(board);$('progress').textContent=`${done} / ${n*n} قطعة ثابتة`;$('moves').textContent=`${n*n-done} متبقية`;$('trayCount').textContent=n*n-done;$('pieceTray').setAttribute('aria-label','القطع المتبقية: '+(n*n-done));$('board').classList.toggle('picture-complete',done===n*n);$('assemblyTip').textContent=done===n*n?'اكتملت الصورة. كل قطعة وصلت مكانها.':selected>=0?'قطعتك محددة؛ اسحبها أو انقر مكانها في اللوحة.':'ابدأ بالزوايا والحواف، ثم كمل المشهد.';
  if(active?.hidden&&active.classList.contains('picture-loose-piece'))tiles.find(button=>!button.hidden)?.focus();
 }
@@ -89,7 +90,30 @@ $('board').addEventListener('pointercancel',()=>legacyDrag=null);
 $('create').onclick=create;$('join').onclick=()=>{const value=$('roomCode').value.replace(/\D/g,'');if(!/^\d{6}$/.test(value))return toast('اكتب رمزًا من 6 أرقام');playerName();openRoom(value);};$('roomCode').oninput=()=>{$('roomCode').value=$('roomCode').value.replace(/\D/g,'').slice(0,6);};$('practice').onclick=()=>practiceStart();$('resumePractice').onclick=()=>practiceStart(true);$('leave').onclick=leave;
 $('applySettings').onclick=()=>send('settings',{size:Number($('size').value),theme:$('theme').value});$('ready').onclick=()=>send('ready',{ready:!state.players.find(x=>x.id===playerId)?.ready});$('start').onclick=()=>send('start');$('rematch').onclick=()=>practice?practiceStart():send('rematch');
 $('generate').onclick=async()=>{if(!state||state.status!=='lobby')return;const v=version;$('generate').disabled=true;$('aiStatus').textContent='نرسل وصفك لاستوديو الصور…';try{await api(`/api/picture/rooms/${code}/generate`,{token:read('bs-picture-token:'+code),theme:$('aiTheme').value,description:$('description').value});if(v===version)toast('صورتكم جاهزة؛ اعتمدا الجاهزية لبدء السباق');}catch(e){if(v===version)toast(e.message);}finally{if(v===version&&state?.status==='lobby')updateAI(state.players.find(x=>x.id===playerId)?.role==='host');}};
-for(const [id,direction]of [['trayBack',-1],['trayNext',1]])$(id).onclick=()=>{$('pieceTray').scrollBy?.({left:direction*Math.max(180,$('pieceTray').clientWidth*.8),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+// A complete set of pieces per page keeps the last column tappable in RTL.
+let trayPage=0;
+const pagedTray=()=>window.innerWidth>0&&window.innerWidth<=1000;
+function paintTrayPage(){
+ if(!tiles.length||!state?.me?.board||!isAssembly())return;
+ const board=pending?.board||state.me.board;
+ const remaining=tiles.filter(b=>board[Number(b.dataset.piece)]!==Number(b.dataset.piece));
+ const mobile=pagedTray();
+ const count=mobile?(window.innerWidth>window.innerHeight&&window.innerHeight<=530?8:12):tiles.length;
+ const pages=Math.max(1,Math.ceil(remaining.length/count));
+ trayPage=Math.min(pages-1,Math.max(0,trayPage));
+ remaining.forEach((button,i)=>{button.hidden=Math.floor(i/count)!==trayPage;});
+ $('trayBack').disabled=mobile&&!trayPage;$('trayNext').disabled=mobile&&trayPage+1>=pages;
+ $('trayTitle').textContent=pages>1?'القطع '+(trayPage+1)+' / '+pages:'قطعك هنا';
+}
+for(const [id,direction]of [['trayBack',-1],['trayNext',1]])$(id).onclick=()=>{
+ if(!pagedTray()){
+  const tray=$('pieceTray');
+  tray.scrollBy?.({left:direction*Math.max(180,tray.clientWidth*.8),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  return;
+ }
+ trayPage+=direction;paintTrayPage();
+};
+window.addEventListener('resize',paintTrayPage);
 $('reference').onclick=()=>{$('referenceImage').src=imageUrl(state.image);$('imageDialog').showModal();};$('closeImage').onclick=()=>$('imageDialog').close();/* 32.1.0: the pieces carry no numbers; the picture alone guides the assembly */;
 $('share').onclick=()=>window.BS_INVITES?.open();$('invite').onclick=()=>window.BS_INVITES?.open();
 function accountChanged(){if(accountSession===session())return;accountSession=session();leave();toast('تغير الحساب؛ ادخل الغرفة بالحساب الجديد.');}

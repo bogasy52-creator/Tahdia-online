@@ -125,9 +125,12 @@
   root.BS_INSTANT = Object.freeze({ page: key, instant, play, partyUrl, menuUrl: loc.pathname + '?play=menu', onlineUrl: loc.pathname + '?play=online' });
   const html = doc.documentElement;
   html.classList.add(instant ? 'ip-instant' : 'ip-menu');
-  function ready(fn) { if (doc.readyState === 'complete') setTimeout(fn, 60); else root.addEventListener('load', () => setTimeout(fn, 60), { once: true }); }
-  // 33.18.0: the choice comes up as soon as the page's HTML is in (images and fonts can take long on a
-  // slow line, and the page sat on a spinner); pressing «العب» waits for the page to finish loading.
+  // Deferred game modules have bound their controls by DOMContentLoaded. A slow image,
+  // video or font must not keep the Play button or the invitation dialog waiting.
+  function ready(fn) {
+    if (doc.readyState === 'complete') setTimeout(fn, 60);
+    else domReady(() => setTimeout(fn, 60));
+  }
   function domReady(fn) { if (doc.readyState !== 'loading') setTimeout(fn, 0); else doc.addEventListener('DOMContentLoaded', () => setTimeout(fn, 0), { once: true }); }
   const loaded = new Promise((resolve) => ready(resolve));
   // Native/advanced menus, live room gathering and returning from a match share the same art.
@@ -288,15 +291,17 @@
   }
   const arrivedNow = () => /[?&]room=\d/.test(loc.search) || roomView() || playing() || !onScreen(hostOf());
   async function waitArrival(card, kind) {
+    let failure = '';
     for (let i = 0; i < 300; i++) {
+      if (!card.box.isConnected) return false;
       if (arrivedNow()) { await wait(250); card.box.remove(); html.classList.remove('lb-connecting'); inviteWhenRoomReady(); return true; }
       const err = i > 5 && doc.querySelector('.gm33-status.is-error')?.textContent?.trim();
-      if (err) { card.fail(err); return false; }
+      if (err) { failure = err; break; }
       if (i === 60) card.say(kind === 'online' ? 'لسّا ندوّر… أول ما يكتمل العدد ندخلك' : 'شوي بس… نجهّز الغرفة');
       if (i > 100 && doc.querySelector('.gm33') && !doc.querySelector('.gm33.is-pending')) break;
       await wait(200);
     }
-    card.fail('ما قدرنا نوصل للسيرفر. تأكد من النت وحاول مرة ثانية.');
+    card.fail(failure || 'ما قدرنا نوصل للسيرفر. تأكد من النت وحاول مرة ثانية.');
     // a slow search that still finds a table takes the card away by itself
     const late = setInterval(() => { if (!card.box.isConnected) return clearInterval(late); if (arrivedNow()) { clearInterval(late); card.box.remove(); html.classList.remove('lb-connecting'); inviteWhenRoomReady(); } }, 500);
     setTimeout(() => clearInterval(late), 180000);
@@ -605,7 +610,33 @@
       stakeRow.append(chips); settings.append(stakeRow);
     }
     const prizeNote = el('p', 'lb-prize-note'); settings.append(prizeNote);
-    mainPanel.append(settings);
+    // Keep every action reachable. Editing secondary choices never submits a stake.
+    const preferences = el('dialog', 'lb-prefs');
+    preferences.setAttribute('aria-label', 'إعدادات المباراة');
+    const adjust = el('button', 'lb-adjust');
+    adjust.type = 'button'; adjust.setAttribute('aria-haspopup','dialog');
+    const summary = el('span', 'lb-summary');
+    adjust.append(el('b', '', 'إعدادات المباراة'), summary, el('i', '', '‹'));
+    const done = el('button', 'lb-prefs-done', 'تم');
+    done.type = 'button';
+    const collection = playPane.querySelector('.lb-dice-collection');
+    preferences.append(settings);
+    if (collection) preferences.append(collection);
+    preferences.append(done);
+    adjust.addEventListener('click', () => {
+      if (!preferences.open) preferences.showModal();
+      done.focus({preventScroll:true});
+    });
+    done.addEventListener('click', () => preferences.close());
+    preferences.addEventListener('close', () => adjust.focus({preventScroll:true}));
+    preferences.addEventListener('keydown', e => { if(e.key==='Escape'||e.key==='Tab') e.stopPropagation(); });
+    if (typeof preferences.showModal === 'function') {
+      mainPanel.append(adjust, preferences);
+    } else {
+      // Older embedded browsers still expose every choice in the main panel.
+      mainPanel.append(settings);
+      if (collection) mainPanel.append(collection);
+    }
     const go = el('button', 'ip-play lb-gold lb-go'); go.type = 'button';
     let starting = false;
     // 33.46.0: the invite is in reach in every game, and online is one tap away (quick games are online already)
@@ -638,17 +669,46 @@
     // «ادخل برمز» right here: the code says which game it belongs to
     const join = el('form', 'lb-join'); join.setAttribute('aria-label', 'ادخل برمز غرفة');
     const joinIco = el('span', 'lb-way-ico', '🔑'); joinIco.setAttribute('aria-hidden', 'true');
-    const codeIn = el('input', 'lb-join-code'); codeIn.inputMode = 'numeric'; codeIn.autocomplete = 'off'; codeIn.maxLength = 6; codeIn.placeholder = 'رمز الغرفة (6 أرقام)'; codeIn.setAttribute('aria-label', 'رمز الغرفة');
+    const codeIn = el('input', 'lb-join-code'); codeIn.inputMode = 'numeric'; codeIn.autocomplete = 'off'; codeIn.placeholder = 'رمز الغرفة (6 أرقام)'; codeIn.setAttribute('aria-label', 'رمز الغرفة');
     const joinGo = el('button', 'lb-join-go', 'ادخل'); joinGo.type = 'submit';
     join.append(joinIco, codeIn, joinGo);
-    codeIn.addEventListener('input', () => { codeIn.value = codeIn.value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 6); });
+    // Keep excess digits visible so a paste can never silently select another table.
+    const joinDigits = value => value.normalize('NFKC')
+      .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+      .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/\D/g, '');
+    codeIn.addEventListener('input', () => {
+      const digits = joinDigits(codeIn.value);
+      if (codeIn.value !== digits) codeIn.value = digits;
+      codeIn.setAttribute('aria-invalid', String(digits.length > 6));
+    });
     join.addEventListener('submit', (e) => {
-      e.preventDefault(); const code = codeIn.value;
+      e.preventDefault(); const code = joinDigits(codeIn.value);
       if (!/^\d{6}$/.test(code)) { codeIn.focus(); root.BS_PLATFORM?.toast?.('الرمز 6 أرقام'); return; }
       const menu = root.BS_GAME_MENU, other = menu?.gameOfCode?.(code);
       loc.href = (other && menu.roomUrl?.(other, code)) || loc.pathname + '?room=' + code;
     });
     modesPane.append(join);
+    // Keep the submit target in place until its click is delivered.
+    joinGo.addEventListener('mousedown', e => {
+      if (doc.activeElement === codeIn) e.preventDefault();
+    });
+    // The virtual keyboard may only resize the visual viewport on phones.
+    const view = root.visualViewport;
+    const fitJoin = () => {
+      const active = doc.activeElement === codeIn && view && innerHeight - view.height > 72;
+      box.classList.toggle('lb-keyboard', Boolean(active));
+      if (active) {
+        box.style.setProperty('--lb-visible', view.height + 'px');
+        box.style.setProperty('--lb-offset', view.offsetTop + 'px');
+      }
+    };
+    codeIn.addEventListener('focus', () => {
+      view?.addEventListener('resize',fitJoin); view?.addEventListener('scroll',fitJoin); fitJoin();
+    });
+    codeIn.addEventListener('blur', () => {
+      view?.removeEventListener('resize',fitJoin); view?.removeEventListener('scroll',fitJoin);
+      box.classList.remove('lb-keyboard');
+    });
 
     /* 5 — the bottom: the way out, the lounge and help */
     const bottom = el('div', 'lb-bottom');
@@ -719,7 +779,16 @@
       prizeNote.hidden = !amount;
       if (amount) prizeNote.innerHTML = 'الجوائز: ' + prizes.map((p, i) => '<span>' + ['الأول', 'الثاني', 'الثالث'][i] + ' <b>' + p + '</b></span>').join(' · ');
       settings.hidden = !rest.length && !(staked && !pass);
-      mainPanel.hidden = main < 0 && settings.hidden;
+      adjust.hidden = settings.hidden && !collection;
+      mainPanel.hidden = main < 0 && adjust.hidden;
+      const labels = rest.map(i => {
+        const [label,choices] = groups[i];
+        const text = choices[chosen[i]][0];
+        return PLAYER_LABELS.test(label) ? label + ' ' + text : text;
+      });
+      if (staked && !pass) labels.push(amount ? String(amount) + ' عملة' : 'مجاني');
+      if (!labels.length && collection) labels.push('مجموعة النرد');
+      summary.textContent = labels.join(' · ');
       if (!starting) go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (game.quick ? 'العب الحين' : 'العب') + '</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
     }
     paintMe(); paintStake();
@@ -752,7 +821,7 @@
     clearTimeout(safety);
     box.addEventListener('keydown', (event) => {
       if (event.key === 'Tab') {
-        const items = [...box.querySelectorAll('button:enabled, a[href]')].filter((n) => n.offsetParent);
+        const items = [...box.querySelectorAll('button:enabled, a[href], input:enabled')].filter((n) => n.offsetParent);
         const edge = event.shiftKey ? items[0] : items.at(-1);
         if (doc.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0])?.focus(); }
       }

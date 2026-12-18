@@ -1270,6 +1270,10 @@ export class GameRoom extends DurableObject {
 
     try {
       switch (msg.type) {
+        case "resync":
+          // Refresh the requesting seat only. Never reapply a choice or broadcast a private clue.
+          ws.send(JSON.stringify({ type: "state", state: this.publicState(player.id) }));
+          return;
         case "ready":
           if (this.room.status !== "lobby") break;
           player.ready = Boolean(msg.ready);

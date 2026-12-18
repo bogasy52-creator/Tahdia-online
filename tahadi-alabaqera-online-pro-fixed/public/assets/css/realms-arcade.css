@@ -63,11 +63,11 @@ html body[data-arcade]:is(.memory-playing,.studio-playing) .arcade-footer #start
 
 /* Oasis */
 html body.memory-playing[data-arcade] #arena.memory-grid-v30{
- --gap:clamp(5px,1.6vw,9px);--side:min(100vw - 44px,492px);
- --tw:min(calc((var(--side) - (var(--cols) - 1)*var(--gap))/var(--cols)),calc((100svh - var(--crown) - 224px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--rows) - 1)*var(--gap))/var(--rows)));
+ --gap:clamp(5px,1.6vw,9px);--side:min(100vw - 48px,492px);
+ --tw:max(32px,min(calc((var(--side) - (var(--cols) - 1)*var(--gap))/var(--cols)),calc((100svh - var(--crown) - 224px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--rows) - 1)*var(--gap))/var(--rows))))!important;
  grid-template-columns:repeat(var(--cols),var(--tw))!important;grid-auto-rows:var(--tw)!important;gap:var(--gap)!important;box-sizing:content-box!important;
  border:1px solid #edc4838c!important;background:linear-gradient(155deg,#445c78,#183854 44%,#101a34)!important;
- width:max-content!important;min-height:0!important;padding:8px!important;border-radius:19px!important;box-shadow:inset 0 0 0 4px #031634,inset 0 0 26px #0009,0 12px 20px #0004!important
+ width:max-content!important;min-height:0!important;padding:8px!important;justify-self:center!important;margin-inline:auto!important;border-radius:19px!important;box-shadow:inset 0 0 0 4px #031634,inset 0 0 26px #0009,0 12px 20px #0004!important
 }
 html body.memory-playing #arena.memory-grid-v30 .memory-tile-v30{background:none!important;box-shadow:none!important;opacity:1!important;border:0!important;width:var(--tw)!important;height:var(--tw)!important;min-height:0!important;min-width:0!important;border-radius:13%!important}
 html body.memory-playing #arena .memory-back-v30{background:url('../realms/compass.svg') center/100% 100% no-repeat,linear-gradient(125deg,#ffffff24 5%,transparent 40%,#35ceff18 51%,transparent 52%),radial-gradient(ellipse at 50% 28%,#195c9e,#092959 60%,#041332)!important;box-shadow:0 3px 2px #020b1ed1,inset 0 0 0 1px #ebc783,inset 0 0 12px #38caff61!important;border:0!important}
@@ -77,7 +77,7 @@ html body.memory-playing #arena .matched .memory-front-v30{box-shadow:inset 0 0 
 html body.memory-playing #arena .memory-tile-v30:not(:disabled):active{transform:translateY(2px)}
 html body.memory-playing .memory-progress-v30{height:6px;border-radius:12px;background:#020b1b;box-shadow:0 1px #fff2}
 html body.memory-playing #memoryProgress{background:linear-gradient(90deg,#35cded,#a9fcff);box-shadow:0 0 8px #40cbff}
-@media(max-height:500px){html body.memory-playing[data-arcade] #arena.memory-grid-v30{--tw:max(42px,min(calc((var(--side) - (var(--cols) - 1)*var(--gap))/var(--cols)),calc((100svh - 172px)/var(--rows))))}}
+@media(max-height:500px){html body.memory-playing[data-arcade] #arena.memory-grid-v30{--tw:max(42px,min(calc((var(--side) - (var(--cols) - 1)*var(--gap))/var(--cols)),calc((100svh - 172px)/var(--rows))))!important}}
 /* Jade sliding stones */
 html body[data-arcade=puzzle].studio-playing #arena.puzzle-grid{
  width:min(100%,max(239px,100svh - var(--crown) - 280px),446px)!important;gap:clamp(6px,1.7vw,10px)!important;box-sizing:border-box;
@@ -98,7 +98,7 @@ html body[data-arcade=puzzle].studio-playing #puzzleTools button:disabled{opacit
 html body[data-arcade=puzzle].studio-playing #puzzleHint:before{content:'✦';margin-inline-end:6px;color:#ffda6e}
 html body[data-arcade=puzzle].studio-playing #puzzleUndo:before{content:'↶';margin-inline-end:6px}
 /* Observatory */
-html body[data-arcade=logic].studio-playing #arena.logic-arena{min-height:0!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+html body[data-arcade=logic].studio-playing #arena.logic-arena{min-height:0!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0 auto!important;justify-self:center!important;width:min(100%,510px)!important}
 html body[data-arcade=logic].studio-playing #arena .cognitive-question-v34{border:1px solid #d9b8839e!important;border-radius:24px!important;background:radial-gradient(ellipse at top,#532f8170,transparent 55%),linear-gradient(160deg,#281c4a,#191433 68%)!important;box-shadow:inset 0 0 0 4px #251d4288,inset 0 1px #ffefc899,0 11px 22px #0005!important;padding:clamp(11px,2.2svh,21px) 13px!important;gap:clamp(8px,1.7svh,16px)!important;min-height:0!important;align-content:center}
 html body[data-arcade=logic] #arena .cognitive-category{background:#190e2e!important;border:1px solid #ffc87355!important;color:#f9d697!important;font-weight:bold;border-radius:24px;padding:5px 15px!important}
 html body[data-arcade=logic] #arena .cognitive-category:before{content:'✧';margin-inline-end:7px}

@@ -33,3 +33,20 @@
 @media print{.pegs-page .pg-stage,.pegs-page .pg-stage *{visibility:hidden!important}}
 
 @media(max-height:700px){.pegs-page .pg-game{gap:5px}.pegs-page .pg-seat{padding:5px}.pegs-page .pg-avatar{width:38px;height:38px}.pegs-page .pg-dock{padding:7px}.pegs-page .pg-action{min-height:54px}.pegs-page .pg-roll,.pegs-page .pg-target{min-height:52px}.pegs-page .pg-status{min-height:30px;font-size:13px}}
+
+@media(orientation:landscape) and (max-height:540px){
+ html body.pegs-page.pegs-running #pegsGame.pg-game:not([hidden]){
+   display:grid;inset:0;width:100%;height:100dvh;max-width:1080px;box-sizing:border-box;
+   grid-template-columns:minmax(0,1fr) min(47%,96dvh);
+   grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px 10px;
+   padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-left),env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom))
+ }
+ html body.pegs-page #pegsGame #pegsStage{grid-area:1/2/5/3;height:auto;width:100%;align-self:stretch;min-height:0}
+ html body.pegs-page #pegsGame .pg-bar{grid-area:1/1;min-width:0}
+ html body.pegs-page #pegsGame .pg-bar h1{font-size:15px}
+ html body.pegs-page #pegsGame #players{grid-area:2/1;min-height:0;align-self:center}
+ html body.pegs-page #pegsGame #status{grid-area:3/1}
+ html body.pegs-page #pegsGame .pg-dock{grid-area:4/1;min-width:0;padding:5px}
+ html body.pegs-page #pegsGame .pg-seat{padding:3px;min-width:0}
+ html body.pegs-page #pegsGame .pg-avatar{height:33px;width:33px}
+}

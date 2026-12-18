@@ -10,7 +10,15 @@ export class BoardOnlineClient {
     // 32.1.0: a socket still opening is left alone. On a fresh page load «pageshow» fires
     // after load; reopening then dropped the seat being taken and asked for a second one,
     // which a full room refused ("الغرفة ممتلئة"). Only a page restored from history resumes.
-    this.resume=()=>{if(!this.closedByUser&&!this.terminal&&this.code){if(this.ws?.readyState===0)return;if(this.ws?.readyState===1){if(Date.now()-this.lastMessageAt>45000)this.recoverSocket(this.ws);else this.send('ping');}else{clearTimeout(this.reconnectTimer);this.openSocket().catch(()=>{});}}};
+    this.resume=()=>{
+      if(this.closedByUser||this.terminal||!this.code||globalThis.document?.hidden)return;
+      if(this.ws?.readyState===0||this.cancelOpening)return;
+      if(this.ws?.readyState!==1){this.openSocket().catch(()=>{});return;}
+      // A phone can wake with an OPEN socket on a network that no longer exists.
+      // Ask for an authoritative snapshot once, without replaying a player's move.
+      if(Date.now()-this.lastMessageAt>45000)this.recoverSocket(this.ws);
+      else if(this.syncTimer==null)this.send('resync');
+    };
     this.visibility=()=>{if(!globalThis.document?.hidden)this.resume();};
     this.pageShow=event=>{if(event?.persisted)this.resume();};
   }
@@ -63,13 +71,29 @@ export class BoardOnlineClient {
   checkRequest(epoch){if(this.closedByUser||epoch!==this.requestEpoch)throw new Error('تم إلغاء طلب الغرفة السابق');}
   async connect(code,name,seatTicket=''){
     if(!/^\d{6}$/.test(code))throw new Error('رمز الغرفة يجب أن يكون 6 أرقام');
+    if(this.code!==code){this.token='';this.version=null;this.stateKey=null;this.retry=0;}
     this.closedByUser=false;this.terminal=false;this.code=code;this.seatTicket=seatTicket;if(this.hostCode!==code)this.hostKey='';
     if(!this.bound&&globalThis.window?.addEventListener){window.addEventListener('online',this.resume);window.addEventListener('pageshow',this.pageShow);document.addEventListener('visibilitychange',this.visibility);this.bound=true;}
     this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';
     try{this.token=localStorage.getItem(this.tokenKey(code))||''}catch{}
     await this.openSocket();return code;
   }
+  resetSync(){
+    clearTimeout(this.syncTimer);this.syncTimer=null;this.awaitingResync=false;
+  }
+  expectSnapshot(){
+    this.awaitingResync=true;
+    if(this.syncTimer!=null)return;
+    const socket=this.ws;
+    this.syncTimer=setTimeout(()=>{
+      if(this.ws!==socket)return;
+      this.resetSync();
+      if(!globalThis.document?.hidden)this.recoverSocket(socket);
+    },7500);
+    this.syncTimer?.unref?.();
+  }
   stopTransport(){
+    this.resetSync();
     clearInterval(this.heartbeat);this.heartbeat=null;
     const cancel=this.cancelOpening;this.cancelOpening=null;cancel?.();
     const old=this.ws;this.ws=null;
@@ -102,7 +126,7 @@ export class BoardOnlineClient {
         if(msg.type==='welcome'){
           if(!msg.state)return;
           this.retry=0;this.seatTicket='';this.token=msg.token||this.token;try{localStorage.setItem(this.tokenKey(this.code),this.token)}catch{}
-          const state=stamp(msg.state);state.resync=true;this.awaitingResync=false;this.onState(state);announceRoom(this,state);this.onStatus({online:true,reconnecting:false,text:'متصل'});
+          const state=stamp(msg.state);state.resync=true;this.resetSync();this.onState(state);announceRoom(this,state);this.onStatus({online:true,reconnecting:false,text:'متصل'});
           if(!settled){settled=true;clearTimeout(timer);this.cancelOpening=null;resolve(state);}
           clearInterval(this.heartbeat);this.heartbeat=setInterval(()=>{
             if(this.ws!==ws||globalThis.document?.hidden)return;
@@ -110,8 +134,9 @@ export class BoardOnlineClient {
             if(ws.readyState===WebSocket.OPEN)this.send('ping');
           },20000);this.heartbeat?.unref?.();
         }else if(msg.type==='state'){
-          if(!msg.state||!this.awaitingResync&&this.version!=null&&(msg.state.version<this.version||msg.state.version===this.version&&identity(msg.state)===this.stateKey))return;
-          const state=stamp(msg.state);if(this.awaitingResync){state.resync=true;this.awaitingResync=false;}this.onState(state);announceRoom(this,state);
+          if(!msg.state||this.version!=null&&msg.state.version<this.version)return;
+          if(!this.awaitingResync&&this.version!=null&&msg.state.version===this.version&&identity(msg.state)===this.stateKey)return;
+          const state=stamp(msg.state);if(this.awaitingResync){state.resync=true;this.resetSync();}this.onState(state);announceRoom(this,state);
         }else if(msg.type==='emote'){
           announce('bs-board-emote',{from:msg.from,name:msg.name,emote:msg.emote,at:msg.at,...(msg.to?{to:msg.to}:{})});
         }else if(msg.type==='emote-locked'){
@@ -131,8 +156,9 @@ export class BoardOnlineClient {
       };
       ws.onerror=()=>{if(this.ws===ws)this.onStatus({online:false,reconnecting:true,text:'نتحقق من الاتصال…'});};
       ws.onclose=(ev)=>{
-        clearTimeout(timer);clearInterval(this.heartbeat);this.heartbeat=null;
-        if(this.ws!==ws)return;this.ws=null;
+        clearTimeout(timer);
+        if(this.ws!==ws)return;
+        this.resetSync();clearInterval(this.heartbeat);this.heartbeat=null;this.ws=null;
         const terminal=[4001,4002,4003,1008].includes(ev.code)||ev.reason==='room_expired';
         this.terminal=terminal;
         const text=ev.code===4001?'الغرفة مفتوحة في نافذة أخرى':terminal?'انتهت جلسة الغرفة. ادخل مجددًا.':this.closedByUser?'غير متصل':'انقطع الاتصال؛ نحاول العودة…';
@@ -152,7 +178,7 @@ export class BoardOnlineClient {
   send(type,payload={}){
     if(!this.ws||this.ws.readyState!==WebSocket.OPEN){this.onError('الاتصال غير جاهز — جاري إعادة الاتصال');return false}
     if((this.ws.bufferedAmount||0)>65536){this.onError('الاتصال بطيء؛ انتظر وصول آخر حركة');return false}
-    try{if(type==='resync')this.awaitingResync=true;this.ws.send(JSON.stringify({type,expectedVersion:this.version,...payload}));return true}catch{this.onError('تعذر إرسال الحركة؛ نتصل مجددًا');this.recoverSocket(this.ws);return false}
+    try{if(type==='resync')this.expectSnapshot();this.ws.send(JSON.stringify({type,expectedVersion:this.version,...payload}));return true}catch{this.onError('تعذر إرسال الحركة؛ نتصل مجددًا');this.recoverSocket(this.ws);return false}
   }
   // Table talk (Baloot): a ready phrase or emoji by id; best effort like reactions.
   talk(kind,id){

@@ -24,7 +24,7 @@
   const COLOR_ORDER = ['red','gold','green','blue','wild'];
   let match = null, hooks = null, mounted = false, paused = false, armed = false;
   let ringSpin = 0, ringTurn = null;
-  let selected = null, handKey = '', topKey = '', seen = -1, resultKey = '', winnerActor = null, dockObserver = null;
+  let selected = null, handKey = '', topKey = '', seen = -1, resultKey = '', winnerActor = null, dockObserver = null, dockFrame = 0;
   let dom = null, prev = null, lastFrom = null, pile = [], sorted = false, pickerReturn = null, shownTurn = '';
   const rivals = new Map();
   const me = () => match?.players.find(p => p.id === hooks.me);
@@ -149,7 +149,18 @@
       seconds:meter.querySelector('.uno-seconds'),bar:clockbar,mode:heading.querySelector('small')};
     mounted = true;
     const fitDock = () => { fan(); table.style.setProperty('--uno-dock-height',(dock.getBoundingClientRect?.().height||200)+'px'); };
-    if(typeof ResizeObserver!=='undefined'){dockObserver=new ResizeObserver(fitDock);dockObserver.observe(dock);}
+    if(typeof ResizeObserver!=='undefined'){
+      // Re-fanning the hand also changes the dock's height. Write in the next
+      // frame so rotating the phone cannot resize the observed element mid-pass.
+      dockObserver = new ResizeObserver(() => {
+        if (dockFrame || dom?.dock !== dock) return;
+        dockFrame = requestAnimationFrame(() => {
+          dockFrame = 0;
+          if (dom?.dock === dock) fitDock();
+        });
+      });
+      dockObserver.observe(dock);
+    }
     fitDock();
   }
   /* Your hand as a fan: the cards overlap as they must and lean out from the middle. */
@@ -157,9 +168,9 @@
     if (!dom) return;
     const cards = [...dom.hand.children], n = cards.length; if (!n) return;
     // the outer cards lean out (they turn about a point under the hand): room is kept for that on both sides
-    const W = dom.hand.clientWidth || 360, cw = Math.min(86, Math.max(58, W / 4.6)), spread = Math.min(22, n * 2.6), lean = Math.sin(spread / 2 * Math.PI / 180) * cw * 1.43 * 1.3;
+    const W = dom.hand.clientWidth || 360, cw = Math.min(86, Math.max(48, W / 4.6)), spread = Math.min(22, n * 2.6), lean = Math.sin(spread / 2 * Math.PI / 180) * cw * 1.43 * 1.3;
     const room = n > 1 ? (W - cw - 2 * lean - 6) / (n - 1) : cw;
-    const crowded = n > 8 || room < 30;
+    const crowded = n > 8 || room < (W < 295 ? 22 : 30);
     dom.hand.classList.toggle('scrollable',crowded);
     dom.hand.setAttribute('tabindex',crowded?'0':'-1');
     dom.hand.setAttribute('aria-label',crowded?'أوراقك · مرّر أفقيًا لرؤية جميع الأوراق':'أوراقك');
@@ -397,6 +408,8 @@
   function clear() {
     closePicker(false);
     dockObserver?.disconnect();dockObserver=null;
+    if(dockFrame)cancelAnimationFrame(dockFrame);
+    dockFrame=0;
     if(winnerActor)window.BS_CHARACTERS?.dispose?.(winnerActor);
     winnerActor=null;mounted=false;match=null;hooks=null;dom=null;paused=false;armed=false;
     selected=null;handKey='';topKey='';seen=-1;ringTurn=null;resultKey='';rivals.clear();prev=null;lastFrom=null;pile=[];sorted=false;pickerReturn=null;shownTurn='';

@@ -58,7 +58,7 @@ function renderPlates() {
       card.dataset.playerTag = String(seat);
       card.setAttribute('role', 'button'); card.tabIndex = 0;
       card.setAttribute('aria-label', `${p.name}، ${colourName(seat)}، ${done} من 4 في الوسط`);
-      card.innerHTML = `<span class="lp-face">${face(seat)}</span><span class="lp-meta"><b>${esc(p.name)}</b><small>${mine ? 'أنت · ' : ''}${colourName(seat)}</small><span class="lp-home" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k < done ? 'in' : ''}"></i>`).join('')}</span></span>`;
+      card.innerHTML = `<span class="lp-face">${face(seat)}</span><span class="lp-meta"><b>${mine && state.players.length === 6 ? 'أنت' : esc(p.name)}</b><small>${mine ? 'أنت · ' : ''}${colourName(seat)}</small><span class="lp-home" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k < done ? 'in' : ''}"></i>`).join('')}</span></span>`;
     }
     const image=plate.querySelector('.lp-face'),frame=seatLook(room,seat).frame;
     if(image){image.className='lp-face bs-avatar'+(frame&&frame!=='frame-none'?' bs-frame bs-frame-'+frame.replace(/^frame-/,''):'');}
@@ -114,6 +114,7 @@ function renderBoard(move = null) {
   // 33.23.0: show where each movable pawn lands (and whether it takes someone there); 33.39.0: for the die you chose
   const chosen = legal.length ? pickValue() : null, targets = move || chosen === null ? [] : getLegalLudoMoves(state, chosen).map((token) => landing(token, chosen)).filter(Boolean);
   motion = renderLudoBoard($('#board'), state, {
+    sapphire: true,
     viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move, targets,
     onPick: (token) => moveToken(token),
     onStep: (n) => ludoSound.step(n),

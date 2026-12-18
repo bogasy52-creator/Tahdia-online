@@ -7,3 +7,66 @@
 .suit[data-suit] svg{display:block;width:.84em;height:.84em;fill:currentColor}
 .bl-act .suit[data-suit]{font-size:17px;margin-inline-start:6px}
 .bl-banner .suit[data-suit]{margin-inline-end:.22em}
+
+/* Emerald table. Cosmetics with their own felt keep their original materials. */
+:is(html,#v31) body.game-baloot.bs-page.bl-playing{background:radial-gradient(ellipse at 50% 36%,#104639,#071d20 58%,#030d15)!important}
+body.game-baloot.bl-playing #table #felt[data-table=diwan]{
+ --t-frame:linear-gradient(142deg,#ffe9ac,#925d24 25%,#f6de93 43%,#794720 60%,#efb95b 85%,#623717);
+ --t-band:3px;--t-felt:12px;--t-rx:36px;--t-ry:36px;
+ --t-band-bg:linear-gradient(148deg,#543025,#180d09 48%,#69391c 83%,#2c1b11);
+ --t-band-ring:inset 0 0 0 2px #27170b,inset 0 0 0 3px #dba9588c;
+ --t-felt-bg:radial-gradient(ellipse,#0b665033,#051a1d33),url('/assets/courts/table-2.webp') center/100% 100%,#074237;
+ --t-felt-ring:inset 0 0 0 1.5px #f5ca7f,inset 0 0 20px #00110ee8;
+ --t-weave:none;--t-plate:#021913eb;--t-plate-ink:#fff7dd
+}
+body.game-baloot.bl-playing #table #felt[data-table=diwan]::after,
+body.game-baloot.bl-playing #table #felt[data-table=diwan] .bl-center::before{content:none!important}
+#table #felt .bl-seat.is-turn .bl-name b{background:#ffdf9b;color:#372405;text-shadow:none}
+#table #felt .bl-seat.is-turn .bl-avatar{box-shadow:0 0 0 2px #f6d999,0 0 22px #ffe08077}
+#table #felt .bl-backs{scale:.83;transform-origin:center}
+#table .bl-score{position:relative;background:linear-gradient(#113937,#041d20);border-color:#cc9c597d;box-shadow:inset 0 1px #faf4b921,0 3px 10px #0005}
+#table .bl-team.us b{color:#70f6d6}
+#table .bl-team.them b{color:#ffa47b}
+#blTrickRail:not([hidden]){display:flex;gap:3px;position:absolute;inset-inline:12%;height:4px;bottom:3px;pointer-events:none}
+#blTrickRail i{flex:1;background:#ffffff26;border-radius:5px}
+#blTrickRail .ours{background:#70f6d6}
+#blTrickRail .theirs{background:#ffa47b}
+#table #openBadge{background:#0b2e29;color:#ffdf9b;border:1px solid #d9ad6159}
+#table .bl-actions .bl-act{border-radius:15px;box-shadow:0 3px #0008,inset 0 1px #fff6}
+#table .bl-actions .bl-act.sun{background:linear-gradient(#fff1ac,#ecac3d);color:#452900}
+#table .bl-actions .bl-act.pass{background:linear-gradient(#164743,#072625);border:1px solid #51746a}
+#table .bl-hand .bl-card{box-shadow:0 5px 10px #0009,-1px -1px 1px #654c275c}
+#table .bl-hand .bl-card.picked{box-shadow:0 0 0 2px #ffe7a4,0 0 16px #f9bf6799}
+#table #felt .bl-slot .bl-card.win{box-shadow:0 0 0 3px #ffda75,0 0 18px #fff3b1,0 8px 12px #0019079e}
+@media (prefers-reduced-motion:no-preference){
+ #table #felt .bl-seat.is-turn .bl-name b{animation:blTurnGold .27s ease-out}
+ @keyframes blTurnGold{from{opacity:.6;translate:0 3px}to{opacity:1;translate:0}}
+}
+
+/* In landscape the felt gets the full available height. The fan stays in the controls column. */
+@media(orientation:landscape) and (max-height:560px) and (min-width:560px){
+ html body.game-baloot.bl-playing{--bl-card-w:clamp(43px,14dvh,68px)}
+ html body.game-baloot.bl-playing main.bl-shell{padding-inline:max(5px,env(safe-area-inset-left),env(safe-area-inset-right))!important}
+ body.game-baloot.bl-playing #table.bl-game{
+  grid-template-columns:minmax(0,1.2fr) minmax(248px,1fr);direction:ltr;
+  grid-template-rows:auto auto minmax(42px,1fr) auto auto;gap:3px 8px;
+  min-height:0!important;height:calc(100dvh - env(safe-area-inset-top) - max(6px,env(safe-area-inset-bottom)) - 5px)
+ }
+ #table.bl-game>:not(.bl-hand){direction:rtl}
+ #table.bl-game #felt{grid-column:1;grid-row:1/6;min-height:0;width:100%;height:100%}
+ #table.bl-game :is(.bl-hud,.bl-contract-line,.bl-tools,.bl-hand,.bl-actions){grid-column:2;min-width:0}
+ #table.bl-game .bl-contract-line{gap:2px}
+ #table.bl-game .bl-actions{gap:4px}
+ #table.bl-game .bl-act{min-width:42px;padding-inline:9px;font-size:14px;min-height:38px}
+ #table.bl-game .bl-score{padding:4px}
+ #table.bl-game .bl-hud{gap:4px}
+ #table.bl-game .bl-tools{align-self:center}
+ #table.bl-game .bl-hand{height:calc(var(--bl-card-w)*1.85)}
+ #table.bl-game #felt .bl-seat{scale:.84}
+ #table.bl-game .bl-seat[data-pos=top]{transform-origin:0 0}
+ #table.bl-game .bl-seat[data-pos=bottom]{transform-origin:0 100%}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #table.bl-game #felt .bl-backs{display:none}
+ #table.bl-game #felt .bl-seat{scale:.75}
+}

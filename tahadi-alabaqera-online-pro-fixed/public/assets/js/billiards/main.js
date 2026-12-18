@@ -956,7 +956,24 @@ function fitTable() {
   view.fit(r.width, r.height, r.height > r.width * 1.05);
   invalidate();
 }
-new ResizeObserver(() => { if (!$('#game').hidden) fitTable(); }).observe($('#biWrap'));
+// Updating a canvas backing store from its own resize delivery can trigger
+// another layout in the same frame. Coalesce and measure after layout instead.
+function observeTableSize(node, visible, resize) {
+  let frame=null, width=-1, height=-1;
+  const observer=new ResizeObserver(()=>{
+    if(frame!==null)return;
+    frame=requestAnimationFrame(()=>{
+      frame=null;
+      if(!visible()){width=height=-1;return;}
+      const box=node.getBoundingClientRect();
+      if(width===box.width&&height===box.height)return;
+      width=box.width;height=box.height;
+      resize();
+    });
+  });
+  observer.observe(node);
+}
+observeTableSize($('#biWrap'),()=>!$('#game').hidden,fitTable);
 function largeTable(enabled,remember=false){
   $('#game').classList.toggle('bi-expanded',enabled);const button=$('#biExpand');button.setAttribute('aria-pressed',String(enabled));button.setAttribute('aria-label',enabled?'إظهار تفاصيل الطاولة':'تكبير مساحة الطاولة');button.textContent=enabled?'⤡':'⤢';
   if(remember)try{localStorage.setItem('bs_pool_large_table',enabled?'1':'0');}catch{}requestAnimationFrame(fitTable);
@@ -1100,7 +1117,7 @@ function drawHero() {
   const dx = FOOT[0] - hero.balls[0][0], dy = FOOT[1] - hero.balls[0][1], l = Math.hypot(dx, dy);
   hero.draw({ aim: { dir: [dx / l, dy / l], pull: 7 }, cue: hero.balls[0], guide: true });
 }
-new ResizeObserver(() => { if ($('#game').hidden) drawHero(); }).observe($('#biHero'));
+observeTableSize($('#biHero'),()=>$('#game').hidden,drawHero);
 if (document.fonts?.ready) document.fonts.ready.then(() => { if ($('#game').hidden) drawHero(); });
 drawHero();
 /* 33.36.0: the table colour — green or red — from the menu, or from the swatch beside the potted balls during a match */

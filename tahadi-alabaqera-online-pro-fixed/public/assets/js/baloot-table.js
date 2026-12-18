@@ -200,7 +200,9 @@ function renderHand(view) {
   const legal = legalSet(view);
   hand.classList.toggle('waiting', !legal);hand.classList.toggle('open-play',Boolean(view.open));
   const width = hand.clientWidth || 360;
-  if (!cardWidth) cardWidth = parseFloat(getComputedStyle(document.body).getPropertyValue('--bl-card-w')) || -1; // read once per size
+  // A CSS clamp is a token string. Read its resolved size from the matching table slot.
+  if (!cardWidth) cardWidth = parseFloat(getComputedStyle(document.body).getPropertyValue('--bl-card-w')) ||
+    hand.querySelector('.bl-card')?.offsetWidth || document.querySelector('.bl-slot')?.offsetWidth || 0;
   const cw = cardWidth > 0 ? cardWidth : Math.min(92, width * 0.175);
   const n = ui.handOrder.length;
   const step = n > 1 ? Math.min(cw * 0.86, (width - cw - 28) / (n - 1)) : 0;
@@ -327,6 +329,20 @@ function renderHud(view) {
   chip.innerHTML = text;
   const tricks = [0, 0];
   for (const t of view.tricks || []) tricks[teamOf(t.winner)] += 1;
+  // Eight public tricks in play order, using only the winners already announced.
+  const rail = $('blTrickRail');
+  if (rail) {
+    const order = (view.tricks || []).map(t => teamOf(t.winner) === us ? 'u' : 't').join('');
+    if (rail.dataset.order !== order) {
+      rail.dataset.order = order;
+      rail.replaceChildren(...Array.from({length:8}, (_, i) => {
+        const mark = document.createElement('i');
+        mark.className = order[i] === 'u' ? 'ours' : order[i] === 't' ? 'theirs' : '';
+        return mark;
+      }));
+    }
+    rail.hidden = !['playing','scored'].includes(view.phase);
+  }
   const tc = $('trickCount');
   tc.hidden = view.phase !== 'playing' && view.phase !== 'scored';
   tc.textContent = `الأكلات · لنا ${tricks[us]} · لهم ${tricks[1 - us]}`;

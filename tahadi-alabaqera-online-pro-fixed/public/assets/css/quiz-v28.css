@@ -291,3 +291,17 @@
   body.quiz-online-mobile #app #qmGameCard .qm-question {font-size:clamp(16px,4.8dvh,21px)!important}
   body.quiz-online-mobile #app #qmGameCard #qmStatus {justify-self:center}
 }
+
+/* A displaced tab must not invite players or autojoin the active room. */
+html body.quiz-room-ended :is(#bsGameCommand,.ip-ways,#app>.top,#app>.footer,#entry>:not(#roomEnded)){display:none!important}
+html body.quiz-room-ended #app{padding:0!important;margin:0 auto!important;width:100%;height:100dvh}
+html body.quiz-room-ended #entry{height:100%;display:grid!important;place-items:center;padding:10px}
+html body.quiz-room-ended #roomEnded:not([hidden]){
+ width:min(420px,100%);display:grid;justify-items:center;gap:16px;padding:14px;
+ background:linear-gradient(#341c66,#160c32);border:1px solid #805cba;border-radius:22px;text-align:center
+}
+html body.quiz-room-ended #roomEnded img{width:min(100%,87dvh);height:auto;border-radius:14px}
+html body.quiz-room-ended #roomEnded h2{font:800 19px/1.35 Tajawal,system-ui;margin:0}
+html body.quiz-room-ended #roomEnded nav{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:8px}
+html body.quiz-room-ended #roomEnded a{display:grid;place-items:center;font-weight:800;height:46px;border-radius:14px;text-decoration:none;color:white;background:#482e79}
+html body.quiz-room-ended #roomEnded a:first-child{background:linear-gradient(#ffe99b,#e6ab43);color:#351b06}

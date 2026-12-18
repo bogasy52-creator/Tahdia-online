@@ -47,15 +47,21 @@ export function ludoSpot(state, seat, token, progress = state.players[seat].toke
   const [r, c] = LUDO_PATH[globalLudoPosition(seat, progress, state)]; return { ...cellXY(r, c), where: 'track', cell: globalLudoPosition(seat, progress, state) };
 }
 
-function defs(root) {
+function defs(root, sapphire = false) {
   const d = el('defs');
   const lin = (id, stops, x2 = 0, y2 = 1) => d.append(el('linearGradient', { id, x1: 0, y1: 0, x2, y2 }, stops.map(([o, c]) => el('stop', { offset: o, 'stop-color': c }))));
   const rad = (id, stops, cx = .35, cy = .3, r = .75) => d.append(el('radialGradient', { id, cx, cy, r }, stops.map(([o, c]) => el('stop', { offset: o, 'stop-color': c }))));
   lin(ID + 'gold', [[0, '#fff3c0'], [.22, '#f4c752'], [.5, '#a8701a'], [.78, '#ffe18a'], [1, '#8a5810']], 1, 1);
   lin(ID + 'goldText', [[0, '#fff8d6'], [.5, '#ffd25a'], [1, '#c98a1e']]);
-  lin(ID + 'bed', [[0, '#e6bd6c'], [.5, '#c48f3a'], [1, '#a8731f']], 1, 1);
+  // One inlaid stone surface, independent of the orientation of the seats.
+  if (sapphire) {
+    d.append(el('pattern', { id: ID + 'bed', patternUnits: 'userSpaceOnUse', x: -5, y: -5, width: 610, height: 610 }, [
+      el('rect', { width: 610, height: 610, fill: '#04102d' }),
+      el('image', { href: '/assets/courts/table-0.webp', width: 610, height: 610, opacity: .82 }),
+    ]));
+  } else lin(ID + 'bed', [[0, '#e6bd6c'], [.5, '#c48f3a'], [1, '#a8731f']], 1, 1);
   lin(ID + 'tile', [[0, '#ffffff'], [.6, '#f6f2f6'], [1, '#e3dbe4']]);
-  rad(ID + 'purple', [[0, '#9a5be0'], [.55, '#5c1fa0'], [1, '#2b0a5a']], .5, .4, .7);
+  rad(ID + 'purple', sapphire ? [[0, '#2a89e0'], [.55, '#123479'], [1, '#020f29']] : [[0, '#9a5be0'], [.55, '#5c1fa0'], [1, '#2b0a5a']], .5, .4, .7);
   rad(ID + 'gem', [[0, '#fff6cc'], [.4, '#f3c548'], [1, '#8a5a0c']], .35, .3, .8);
   LUDO_COLORS.forEach((color, i) => {
     lin(ID + 'c' + i, [[0, LIGHT[i]], [.5, color], [1, DEEP[i]]], 1, 1);
@@ -133,7 +139,7 @@ function medallion(g, r, six) {
 }
 
 const INNER_CORNER = { '5,6': 3, '5,8': 2, '6,5': 1, '8,5': 2, '6,9': 0, '8,9': 3, '9,6': 0, '9,8': 1 }; // the tile corner that faces the middle (tl, tr, br, bl)
-function drawBoard(k, active) {
+function drawBoard(k, active, sapphire) {
   const P = (pt) => rotate(pt, k), g = el('g', { 'data-ludo-board': '' });
   // the frame: gold, a fine dark line, the gold bed the tiles sit on
   g.append(el('rect', { x: -11, y: -11, width: 622, height: 622, rx: 34, fill: 'url(#' + ID + 'gold)', stroke: GOLD_LINE, 'stroke-width': 1.5 }));
@@ -143,7 +149,7 @@ function drawBoard(k, active) {
     const [oy, ox] = YARD_ORIGIN[corner], mid = P({ x: ox + 120, y: oy + 120 }), on = active === corner;
     const yard = el('g', { 'data-yard': corner, class: on ? 'ludo-yard on' : 'ludo-yard' });
     if (on) yard.append(el('rect', { x: mid.x - 117, y: mid.y - 117, width: 234, height: 234, rx: 32, fill: 'none', stroke: '#fff2b0', 'stroke-width': 7, class: 'lw-yard-glow' }));
-    yard.append(el('rect', { x: mid.x - 113, y: mid.y - 113, width: 226, height: 226, rx: 30, fill: 'url(#' + ID + 'y' + corner + ')', stroke: 'url(#' + ID + 'gold)', 'stroke-width': 4 }));
+    yard.append(el('rect', { x: mid.x - 113, y: mid.y - 113, width: 226, height: 226, rx: 30, 'fill-opacity': sapphire ? .73 : undefined, fill: 'url(#' + ID + 'y' + corner + ')', stroke: 'url(#' + ID + 'gold)', 'stroke-width': 4 }));
     yard.append(el('rect', { x: mid.x - 111, y: mid.y - 111, width: 222, height: 222, rx: 28, fill: 'url(#' + ID + 'lattice)' }));
     // 33.38.0: the court is centred on the four sockets, so the stones sit in the middle of it
     yard.append(el('rect', { x: mid.x - 84, y: mid.y - 84, width: 168, height: 170, rx: 34, fill: 'none', stroke: '#ffe8a3', 'stroke-width': 7, opacity: .25 }));
@@ -179,10 +185,11 @@ function drawBoard(k, active) {
 
 // the six-player frame: a hexagon with its left and right points cut flat (the yards sit there)
 const SIX_FRAME = (inner, cut) => { const v = inner / Math.cos(Math.PI / 6), side = (v - cut) * Math.tan(Math.PI / 3); return [[300 + cut, 300 - side], [300 + v / 2, 300 - inner], [300 - v / 2, 300 - inner], [300 - cut, 300 - side], [300 - cut, 300 + side], [300 - v / 2, 300 + inner], [300 + v / 2, 300 + inner], [300 + cut, 300 + side]].map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' '); };
-function drawSix(P,active,viewer){
+function drawSix(P,active,viewer,sapphire){
  const g=el('g',{'data-ludo-board':'','data-seats':6,'data-layout':'classic-arms'});
  g.append(el('polygon',{points:SIX_FRAME(250,266),fill:'url(#'+ID+'gold)',stroke:'url(#'+ID+'gold)','stroke-width':6,'stroke-linejoin':'round'}));
  g.append(el('polygon',{points:SIX_FRAME(242,258),fill:'url(#'+ID+'bed)',stroke:'#6b3f08','stroke-width':1.5,'stroke-linejoin':'round'}));
+ if(sapphire)g.append(el('polygon',{points:SIX_FRAME(238,254),fill:'none',stroke:'#ffda85','stroke-width':1.4,opacity:.9,'stroke-linejoin':'round'}));
  const rotation=p=>(p.angle||0)+210-viewer*60,size=SIX_CELL-3;
  const square=(p,fill,attrs={})=>{const q=P(p);tile(g,q.x,q.y,size,fill,{turn:rotation(p),attrs});return q;};
  SIX_YARDS.forEach((yard,seat)=>{const p=P(yard),on=seat===active,plate=el('g',{transform:`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rotation(yard)})`,'data-yard':seat,class:on?'ludo-yard on':'ludo-yard'});
@@ -310,8 +317,9 @@ export function renderLudoBoard(host, state, options = {}) {
   const mine = options.pieces || myPieces(); // your own set dresses your pieces only
   ID = 'lb' + (++serial).toString(36) + '-';
   const svg = el('svg', { viewBox: six ? '29 45 542 510' : '-13 -13 626 626', class: 'ludo-svg' + (six ? ' is-six' : ''), role: 'img', 'aria-label': 'لوحة اللودو' });
-  defs(svg);
-  svg.append(six?drawSix(P,active,viewer):drawBoard(k, active));
+  const sapphire = options.sapphire === true;
+  defs(svg, sapphire);
+  svg.append(six?drawSix(P,active,viewer,sapphire):drawBoard(k, active,sapphire));
   const layer = el('g', { 'data-pawns': '' });
   svg.append(layer);
   host.replaceChildren(svg);
@@ -361,6 +369,9 @@ export function renderLudoBoard(host, state, options = {}) {
     if (t.capture) mark.append(el('text', { y: -r - 3, 'text-anchor': 'middle', 'font-size': six ? 11 : 16, 'pointer-events': 'none' }, [document.createTextNode('⚔️')]));
     const hit = el('circle', { r: r + 6, fill: 'transparent', class: 'ludo-hit', role: 'button', tabindex: 0, 'aria-label': `حرّك الحجر ${t.token + 1} لهنا` });
     hit.addEventListener('click', (e) => { e.stopPropagation(); options.onPick?.(t.token); });
+    hit.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); options.onPick?.(t.token); }
+    });
     mark.append(hit);
     layer.insertBefore(mark, layer.firstChild);
   }
@@ -393,13 +404,26 @@ export function renderLudoBoard(host, state, options = {}) {
       else for (let p = from; p <= to; p++) path.push(ludoSpot(state, m.seat, m.token, p));
       const pts = path.map((s) => P(s));
       pts[pts.length - 1] = mover.at;
+      // Project a shadow on the track plane, independently from the moving disc.
+      const light = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shadow = light && el('ellipse', { rx: six ? 11 : 15, ry: six ? 6 : 8, fill: '#02081e', 'pointer-events': 'none' });
+      if (shadow) {
+        layer.insertBefore(shadow, mover.node);
+        layer.append(mover.node);
+      }
       motion = new Promise((resolve) => {
         let i = 0;
         const hop = () => {
-          if (i >= pts.length - 1 || !mover.node.isConnected) { mover.node.setAttribute('transform', `translate(${mover.at.x} ${mover.at.y})`); resolve(); return; }
+          if (i >= pts.length - 1 || !mover.node.isConnected) { if (shadow) shadow.remove(); mover.node.setAttribute('transform', `translate(${mover.at.x} ${mover.at.y})`); resolve(); return; }
           const a = pts[i], b = pts[i + 1], t0 = performance.now(), dur = from < 0 ? 300 : 230; // 33.35.0: a calm hop, never rushed
           const frame = (now) => {
-            const t = Math.min(1, (now - t0) / dur), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * 14;
+            const t = Math.max(0, Math.min(1, (now - t0) / dur));
+            const lift = 4 * t * (1 - t), x = a.x + (b.x - a.x) * t, ground = a.y + (b.y - a.y) * t;
+            const y = ground - lift * (light ? from < 0 ? 27 : 14 : 0);
+            if (shadow) {
+              shadow.setAttribute('transform', 'translate(' + x + ' ' + (ground + 8) + ') scale(' + (1 - lift * .34) + ')');
+              shadow.setAttribute('opacity', .42 - .24 * lift);
+            }
             mover.node.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
             if (t < 1) requestAnimationFrame(frame); else { i++; options.onStep?.(i); hop(); }
           };

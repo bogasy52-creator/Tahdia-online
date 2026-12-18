@@ -833,6 +833,134 @@ html body .lb-invite-card {
   overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
 }
 
+/* A single viewport. The original cover keeps its intrinsic ratio in both orientations. */
+html.ip-asking,html.ip-asking body {overflow:hidden!important;overscroll-behavior:none}
+html body .ip-sheet.lb-v34{
+  --space:clamp(5px,1.15dvh,13px);
+  display:block!important;box-sizing:border-box;height:100dvh!important;width:100%!important;
+  padding:0!important;overflow-y:auto!important;scroll-padding-block:10px
+}
+html body .lb-v34 .ip-card.lb-card{
+  width:min(520px,100%,65dvh);height:100%;min-height:0!important;
+  padding:max(7px,env(safe-area-inset-top)) 12px max(7px,env(safe-area-inset-bottom));
+  gap:var(--space);overflow:visible
+}
+html body .lb-v34 .lb-top{min-height:clamp(48px,7dvh,64px)}
+html body .lb-v34 .lb-wide,html body .lb-v34 .lb-cover-details,
+html body .lb-v34 .lbx-tabs.ip-more-ways,html body .lb-v34 .lb-pane{margin:0!important}
+html body .lb-v34 .lb-bottom{padding:0}
+html body .ip-sheet.lb-v34 .lb-pane:not([hidden]){gap:var(--space);justify-content:center;flex:1 0 auto}
+html body .ip-sheet.lb-v34 .lb-play>.lb-gold.lb-go{
+ position:relative!important;bottom:auto!important;inset:auto!important;
+ min-height:44px!important;height:clamp(46px,7.2dvh,64px)!important;padding-block:0!important
+}
+html body .lb-v34 .lb-panel.lb-main-options:not([hidden]){
+ display:flex;flex-direction:column;gap:var(--space);padding:clamp(7px,1.4dvh,14px);
+ margin:0!important;min-width:0;flex:none
+}
+html body .lb-v34 .lb-main-options .lb-main-label{margin:0}
+html body .lb-v34 .lb-main-options>.lb-cards{margin:0!important;padding:0!important}
+html body .lb-v34 .lb-cards .ip-options{gap:8px!important}
+html body .lb-v34 .lb-cards .ip-options button{height:clamp(66px,12dvh,118px);min-width:0}
+html body .lb-v34 .lb-adjust:not([hidden]){
+ display:flex;align-items:center;gap:8px;min-width:0;width:100%;min-height:44px;padding:6px 12px;
+ background:linear-gradient(110deg,#3f296a,#211637);border:1px solid #9677ce88;border-radius:13px;color:#ffe0a2;
+ font:700 14px/1.35 Tajawal,system-ui,sans-serif;cursor:pointer
+}
+html body .lb-v34 .lb-adjust b{white-space:nowrap}
+html body .lb-v34 .lb-adjust i{font:24px/1 system-ui}
+html body .lb-v34 .lb-summary{color:#eee7ff;text-align:end;font-size:13px;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .lb-v34 .lb-prefs{
+ direction:rtl;width:min(460px,calc(100% - 20px));max-width:none;box-sizing:border-box;
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));
+ margin:auto;padding:14px;color:white;overflow:auto;border:1px solid #8469bf;border-radius:22px;
+ background:linear-gradient(156deg,#301a5a,#160d30);box-shadow:0 18px 60px #08051899;overscroll-behavior:contain
+}
+html body .lb-v34 .lb-prefs::backdrop{background:#080419ce}
+html body .lb-v34 .lb-prefs .lb-settings{padding:0!important;margin:0!important;border:none;gap:8px}
+html body .lb-v34 .lb-prefs .lb-chips:not([hidden]){
+ display:grid!important;grid-template-columns:60px minmax(0,1fr)!important;
+ gap:5px!important;align-items:center;padding-top:6px
+}
+html body .lb-v34 .lb-prefs .lb-chips[style*="display: none"]{display:none!important}
+html body .lb-v34 .lb-prefs .ip-label{padding:0;text-align:start}
+html body .lb-v34 .lb-prefs .ip-options button{min-height:40px!important}
+html body .lb-v34 .lb-prefs-done{width:100%;min-height:44px;padding:0;margin:12px 0 0;border-radius:14px;color:#391e00;background:linear-gradient(#ffeeb6,#ecb24a);border:1px solid #ffebb6;font:900 17px Tajawal,system-ui;cursor:pointer}
+html body .lb-v34 .lb-adjust[hidden],html body .lb-v34 .lb-prefs:not([open]){display:none!important}
+@media (max-height:740px) {
+ html body .lb-v34 .lb-cover-details,html body .lb-v34 .lb-main-options .lb-main-label{display:none}
+ html body .lb-v34 .lbx-tabs.ip-more-ways{padding:3px}
+ html body .lb-v34 .lbx-tab{min-height:40px;padding:0 4px;gap:4px}
+ html body .lb-v34 .lb-bottom>*:not(.lb-gap){height:40px;min-height:40px}
+ html body .lb-v34 .lb-more-row>*{min-height:41px}
+ html body .lb-v34 .lb-way{min-height:50px;padding:5px 10px;gap:8px}
+ html body .lb-v34 .lb-way-ico{width:36px;height:36px}
+ html body .lb-v34 .lb-join{min-height:54px;padding:4px 7px}
+}
+@media (max-height:620px) {
+ html body .ip-sheet.lb-v34{--space:5px}
+ html body .lb-v34 .lb-adjust:not([hidden]){min-height:40px;padding:4px 8px;font-size:13px}
+ html body .lb-v34 .lb-cards .ip-options button{height:63px;min-height:0!important;gap:2px;padding-block:3px!important}
+ html body .lb-v34 .lb-cards .lb-art,html body .lb-v34 .lb-cards .lb-art svg{max-height:28px}
+ html body .lb-v34 .lb-cards .lb-name{font-size:12.5px;padding-block:2px}
+ html body .lb-v34 .lb-way-words small{display:none}
+}
+@media (orientation:landscape) and (max-height:700px){
+ html body .lb-v34 .ip-card.lb-card{
+  width:min(1040px,100%);padding-inline:max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-left));
+  display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);column-gap:14px;
+  grid-template-rows:auto minmax(0,1fr) auto
+ }
+ html body .lb-v34 .lb-top{grid-area:1/1;min-width:0;min-height:47px}
+ html body .lb-v34 .lb-hero{grid-area:2/1;align-self:center;width:min(100%,49dvh * 2.45);justify-self:center}
+ html body .lb-v34 .lb-bottom{grid-area:3/1;margin:0}
+ html body .lb-v34 .lbx-tabs.ip-more-ways{grid-area:1/2;align-self:center}
+ html body .ip-sheet.lb-v34 .lb-pane:not([hidden]){grid-area:2/2/4/3;align-self:center;min-width:0}
+ html body .lb-v34 .lb-way-words small{display:none}
+ html body .lb-v34 .lb-prefs{width:min(720px,96%);padding:10px 14px}
+ html body .lb-v34 .lb-prefs .lb-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .lb-v34 .lb-prefs .lb-panel-head,html body .lb-v34 .lb-prefs .lb-prize-note{grid-column:1/-1}
+ html body .lb-v34 .lb-prefs .lb-chips:not([hidden]){grid-template-columns:1fr!important}
+ html body .lb-v34 .lb-prefs .ip-options button{min-height:35px!important}
+ html body .lb-v34[data-game="dice"] .lb-prefs .lb-dice-collection{margin:5px 0 0;padding:4px}
+ html body .lb-v34[data-game="dice"] .lb-prefs .lb-dice-head{margin:0}
+ html body .lb-v34[data-game="dice"] .lb-prefs .lb-dice-card{display:flex;justify-content:center;align-items:center;padding:2px}
+ html body .lb-v34[data-game="dice"] .lb-prefs .lb-dice-preview{width:45px;min-height:48px}
+}
+html body .ip-sheet.lb-v34.lb-keyboard{top:var(--lb-offset)!important;height:var(--lb-visible)!important}
+html body .lb-v34.lb-keyboard .ip-card.lb-card{width:min(460px,100%);display:flex;justify-content:center}
+html body .lb-v34.lb-keyboard .lb-card>:not(.lb-modes),
+html body .lb-v34.lb-keyboard .lb-modes>:not(.lb-join){display:none!important}
+html body .lb-v34 .lb-join .lb-join-code{font-size:16px}
+
+
+html.ip-asking:has(.ip-sheet.lb-v34),html.ip-asking:has(.ip-sheet.lb-v34) body{height:100dvh!important;min-height:0!important;overflow:clip!important}
+html body .lb-v34 .lb-top>.lb-me{min-width:0!important;flex:1 1 0}
+html body .lb-v34 .lb-top .lb-who{min-width:0!important}
+@media(orientation:landscape) and (max-width:760px){
+ html body .lb-v34 .lb-top{gap:3px;padding-inline:3px}
+ html body .lb-v34 .lb-top .lb-chip{padding-inline:3px;gap:2px}
+ html body .lb-v34 .lb-top .lb-chip b{font-size:11px}
+ html body .lb-v34 .lb-top .lb-who{padding-inline-start:15px}
+ html body .lb-v34 .lb-top .lb-who small{font-size:10px}
+}
+@media (max-height:530px) and (orientation:portrait){
+ html body .lb-v34 .lb-wide{width:70%;align-self:center}
+ html body .lb-v34 .lb-cards .ip-options button{height:43px}
+ html body .lb-v34 .lb-cards .lb-art{display:none}
+}
+
+html.ip-asking:has(.ip-sheet.lb-v34) body{box-sizing:border-box!important;margin:0!important}
+@media (orientation:landscape) and (max-height:360px){
+ html body .lb-v34 .lb-prefs{padding:6px 10px;max-height:calc(100dvh - 10px)}
+ html body .lb-v34 .lb-prefs .lb-settings{gap:4px 12px}
+ html body .lb-v34 .lb-prefs .lb-chips:not([hidden]){padding-top:2px;gap:2px!important}
+ html body .lb-v34 .lb-prefs .lb-panel-head .lb-mini{padding:2px 6px;min-height:30px}
+ html body .lb-v34 .lb-prefs .lb-chips .ip-options button{font-size:11px!important;padding:2px!important;line-height:1.1!important;min-height:32px!important;overflow-wrap:normal}
+ html body .lb-v34 .lb-prefs .lb-prefs-done{min-height:38px;margin-top:5px}
+ html body .lb-v34 .lb-prefs .lb-prize-note{margin:0;font-size:11px}
+}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}

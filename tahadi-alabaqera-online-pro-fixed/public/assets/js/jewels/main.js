@@ -53,7 +53,9 @@ function fitBoard(){
   const flow=Array.from(game.children).filter(el=>!el.hidden&&!/^(absolute|fixed)$/.test(style(el).position));
   const used=flow.filter(el=>el!==stage).reduce((sum,el)=>{const cs=style(el);return sum+(Number(el.offsetHeight)||0)+px(cs.marginTop)+px(cs.marginBottom);},0);
   const chrome=used+px(layout.paddingTop)+px(layout.paddingBottom)+Math.max(0,flow.length-1)*px(layout.rowGap);
-  const size=Math.max(200,Math.min(548,innerWidth-24,stage?.clientWidth||innerWidth,viewport-chrome-4));
+  const beside=layout.display==='grid'&&stage?.clientHeight;
+  const available=beside?Math.min(viewport,stage.clientHeight):viewport-chrome;
+  const size=Math.max(200,Math.min(548,innerWidth-24,stage?.clientWidth||innerWidth,available-4));
   const geometry=renderer.resize(size,window.devicePixelRatio||1);wrap.style.width=wrap.style.height=geometry.size+'px';
   game.style.setProperty('--jw-board-size',geometry.size+'px');
 }

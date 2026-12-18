@@ -320,3 +320,97 @@ body.mp-page #mpGame #mpTray:not(.rolling)::after{opacity:.48}
 .mp-fx{overflow:hidden}
 #mpGame{overflow-x:clip}
 @supports not (overflow:clip){#mpGame{overflow-x:hidden}}
+/* Riyadh by night. Property enamel, porcelain civic tiles and a live place label. */
+html body.mp-page.mp-playing{
+ background:radial-gradient(ellipse at 50% 38%,#163d55,#081c32 56%,#030f21 94%)!important
+}
+body.mp-page.mp-playing #mpGame #mpBoard{
+ background:linear-gradient(146deg,#fff0b7,#795224 26%,#e6b870 52%,#98662e 85%,#ffeca9)!important
+}
+body.mp-page #mpGame #mpBoard .mp-cell.t-property:not(.mortgaged){
+ background:linear-gradient(145deg,color-mix(in srgb,var(--band) 27%,#14344d),#091a2a 86%)!important;
+ box-shadow:inset 0 0 0 .65px #e7ca9396,inset 0 2px 3px #fff3,0 2px #20180c!important
+}
+body.mp-page #mpGame #mpBoard .mp-cell.t-property:not(.mortgaged) .mp-in>b{color:#fffdf1;text-shadow:0 1px 1px #031526}
+body.mp-page #mpGame #mpBoard .mp-cell.t-property:not(.mortgaged) .mp-in>small{color:#ffdc8d;font-variant-numeric:tabular-nums}
+body.mp-page #mpGame #mpBoard .mp-cell.t-property .band{border-radius:3px;box-shadow:inset 0 1px #fff7,0 1px #0007!important}
+body.mp-page #mpGame #mpBoard .mp-cell.here{outline:2px solid #fff4aa!important;outline-offset:-2px}
+#mpGame #mpBoard .mp-cell.owned:not(.mortgaged) .mp-in{background:linear-gradient(transparent 54%,color-mix(in srgb,var(--owner) 40%,transparent))}
+#mpGame #mpBoard .mp-cell.mortgaged .mp-in{filter:grayscale(.8)}
+#mpGame #mpBoard .mp-logo{justify-items:center;max-width:95%;z-index:2;pointer-events:auto}
+#mpGame #mpBoard #mpLocation{
+ display:inline-flex;justify-content:center;align-items:center;gap:5px;max-width:100%;min-height:0;padding:2px 10px;
+ border:1px solid var(--district);border-radius:100px;cursor:pointer;pointer-events:auto;
+ background:linear-gradient(130deg,color-mix(in srgb,var(--district) 24%,#06162b),#010f24);font:inherit
+}
+#mpGame #mpBoard #mpLocation svg{width:15px;height:15px;stroke:#ffe3a5;fill:none;stroke-width:2}
+#mpGame #mpBoard #mpLocation b{font-size:clamp(12px,3.65vw,22px)!important;color:#fff0c6;line-height:1.4!important}
+#mpGame #mpBoard .mp-logo small{color:#fff;opacity:1}
+#mpGame #mpPlayers .mp-chip:not(.out){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 21%,#0a2340),#051326 85%)!important;border-color:color-mix(in srgb,var(--c) 60%,#c9b486)!important}
+#mpGame #mpPlayers .mp-chip.on{box-shadow:inset 0 -3px var(--c),0 0 0 1px #ffdb85,0 0 14px #ffbe433b!important}
+#mpPlayers .mp-deeds{position:absolute;top:4px;inset-inline-start:4px;display:flex;align-items:center;gap:2px;color:#ffdf94;font:700 11px/1 system-ui}
+#mpPlayers .mp-deeds svg{width:10px;height:10px}
+#mpGame .mp-arena>div{border-color:#d4b27855!important;background:linear-gradient(130deg,#143453,#041328)!important}
+#mpGame #mpPrimary:not(:disabled){background:linear-gradient(#fff5bf,#ffbf43)!important;box-shadow:0 3px #855423,inset 0 1px #ffffc6!important}
+@media(max-width:360px){
+ #mpPlayers .mp-deeds{font-size:9px;top:3px;inset-inline-start:3px;gap:1px}
+ #mpPlayers .mp-deeds svg{width:8px}
+ #mpGame #mpBoard #mpLocation{padding-block:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #mpGame #mpBoard .mp-cell.here{animation:mpHereGlow .8s ease-out}
+ @keyframes mpHereGlow{from{outline-color:#fff;filter:brightness(1.45)}to{outline-color:#fff4aa;filter:brightness(1)}}
+}
+
+/* Compact tabletop with a dedicated dashboard on landscape phones. */
+@media(orientation:landscape) and (min-width:540px) and (max-width:999px) and (max-height:580px){
+ html body.mp-page.mp-playing .mp-app{padding:2px max(6px,env(safe-area-inset-left),env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom))!important;gap:3px!important;max-width:100%!important}
+ body.mp-page.mp-playing .mp-app .ng-top{height:42px;min-height:42px;padding:0 4px!important}
+ body.mp-page.mp-playing .mp-app .ng-top .ng-icon{height:38px!important}
+ body.mp-page.mp-playing #mpGame{
+  grid-template-columns:minmax(0,1fr) minmax(298px,44%)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:4px 8px!important;
+  height:calc(100dvh - 54px - env(safe-area-inset-bottom));min-height:0!important;padding:0!important
+ }
+ #mpGame #mpWrap{grid-column:1;grid-row:1/3;min-width:0;width:100%}
+ #mpGame #mpWrap:not(.zoomed) #mpBoard{width:min(100%,calc(100dvh - 56px - env(safe-area-inset-bottom)))!important;margin:0 auto!important;transform:none!important}
+ #mpGame #mpWrap.zoomed #mpScroll{height:100%!important}
+ #mpGame #mpPlayers{grid-column:2;grid-row:1;gap:4px}
+ #mpGame #mpPlayers .mp-chip{padding:2px!important;min-height:0!important}
+ #mpGame #mpPlayers .mp-chip .face{width:25px!important;height:25px!important}
+ #mpGame .mp-dock{grid-column:2;grid-row:2;align-self:stretch;min-height:0;padding:4px!important;gap:3px!important;align-content:start;overflow-y:auto}
+ #mpGame .mp-dock .mp-arena{height:42px!important}
+ #mpGame .mp-dock .mp-arena>div{min-height:0!important;padding:2px!important}
+ #mpGame .mp-dock .mp-actions .mp-btn{min-height:42px!important;padding:4px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-cell .bld{display:none!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-cell b{font-size:8px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-cell small{font-size:7px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-cell .ic{width:14px!important;height:14px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-tray .die{--die-size:32px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-tray::before{width:126px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-tray::after{width:157px!important}
+ #mpGame #mpLocation b{font-size:12px!important}
+ #mpGame #mpRound,#mpGame #mpTicker{font-size:10px!important;line-height:1.15!important}
+ #mpGame #mpTraySpot{height:43px!important;min-height:0!important}
+ #mpGame .mp-deck{width:36px!important;height:26px!important}
+}
+
+@media(orientation:portrait) and (max-height:620px){
+ body.mp-page.mp-playing .mp-app #mpGame{gap:3px!important}
+ #mpGame #mpPlayers .mp-chip{padding-block:2px!important;gap:2px!important}
+ #mpGame #mpPlayers .mp-chip .face{height:25px!important;width:25px!important}
+ #mpGame .mp-dock{gap:2px!important;padding-block:4px!important}
+ #mpGame .mp-dock .mp-arena{height:42px!important}
+ #mpGame .mp-dock .mp-arena>div{min-height:0!important;padding-block:1px!important}
+ #mpGame .mp-dock .mp-actions .mp-btn{min-height:44px!important;padding-block:3px!important}
+}
+
+@media(orientation:landscape) and (min-width:540px) and (max-height:355px){
+ html body.mp-page.mp-playing #mpGame{grid-template-columns:minmax(0,1fr) minmax(262px,47%)!important}
+ #mpGame #mpPlayers .mp-chip{gap:1px!important}
+ #mpGame #mpPlayers .mp-chip .face{height:22px!important;width:22px!important}
+ #mpGame #mpPlayers .mp-chip b{font-size:10px!important}
+ #mpGame .mp-dock .mp-arena{height:39px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-tray .die{--die-size:28px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-tray::after{width:124px!important}
+ #mpGame #mpWrap:not(.zoomed) .mp-tray::before{width:108px!important}
+}

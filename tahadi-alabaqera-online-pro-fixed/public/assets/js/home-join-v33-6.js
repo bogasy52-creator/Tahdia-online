@@ -8,6 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const open = $('homeJoinOpen'), sheet = $('homeJoinSheet'), form = $('homeJoinForm'), input = $('homeJoinCode'), error = $('homeJoinError');
   if (!open || !sheet || !form || !input) return;
+  input.removeAttribute?.('maxlength');
   const menu = () => window.BS_GAME_MENU;
   const digits = (value) => String(value ?? '').normalize('NFKC').replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776)).replace(/\D/g, '');
   let busy = false;
@@ -32,7 +33,7 @@
   open.addEventListener('click', show);
   sheet.addEventListener('click', (event) => { if (event.target === sheet || event.target.closest?.('[data-join-close]')) hide(); });
   sheet.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); hide(); } });
-  input.addEventListener('input', () => { const clean = digits(input.value).slice(0, 6); if (clean !== input.value) input.value = clean; say(''); });
+  input.addEventListener('input', () => { const clean = digits(input.value); if (clean !== input.value) input.value = clean; say(''); });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy) return;
