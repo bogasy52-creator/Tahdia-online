@@ -77,11 +77,11 @@ export class TowerRoom {
     return Math.max(0, ...active.map(p => p.awayAt ? p.awayAt + TOWER_RECONNECT : 0));
   }
   // 33.21.2: the course is sized when the round starts, so someone joining late does not change it under everyone
-  courseOf() { const r = this.r, seats = r.seats || r.players.length, key = r.seed + ':' + r.round + ':' + seats; if (!this.course || this.course.key !== key) { this.course = roundCourse(r.seed, r.round, seats, r); this.course.key = key; } return this.course; }
+  courseOf() { const r = this.r, seats = r.seats || r.players.length, key = r.seed + ':' + r.round + ':' + seats + ':' + (r.courseVersion||1) + ':' + r.mode + ':' + r.world; if (!this.course || this.course.key !== key) { this.course = roundCourse(r.seed, r.round, seats, r); this.course.key = key; } return this.course; }
   alive() { return this.r.players.filter((p) => !p.out); }
   view() {
     const r = this.r;
-    return { code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
+    return { code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
       players: r.players.map((p) => ({ id: p.sid, name: p.name, user: p.bot ? null : p.username || null, look: p.look, host: Boolean(p.host), ready: Boolean(p.ready), team: p.team ?? null, fin: p.fin ?? null, place: p.place ?? null, out: Boolean(p.out), points: p.points || 0, gems: p.gems || 0, connected: p.bot ? true : Boolean(p.connected) })) };
   }
   send(ws, m) { try { ws.send(JSON.stringify(m)); } catch { /* gone */ } }
@@ -110,6 +110,9 @@ export class TowerRoom {
       if (u.pathname !== '/ws' || req.headers.get('upgrade') !== 'websocket') return json({ ok: false }, 404);
       const protocols = String(req.headers.get('sec-websocket-protocol') || '').split(',').map((v) => v.trim()), read = (k) => protocols.find((v) => v.startsWith(k))?.slice(k.length);
       if (!protocols.includes('bs-tower-v1')) return json({ ok: false }, 426);
+      const courseVersion=u.searchParams.get('course')==='2'?2:1;
+      if((r.status==='playing'||r.status==='between')&&r.courseVersion===2&&courseVersion!==2)
+        return json({ok:false,error:'حدّث اللعبة للانضمام إلى مسار القمم'},426);
       const username = req.headers.get('x-bs-account') || null, rt = read('rt.');
       let p = rt ? r.players.find((x) => x.token === rt) : null;
       if (!p && username) p = r.players.find((x) => x.username === username && !x.bot);
@@ -136,6 +139,7 @@ export class TowerRoom {
         p.username = username;
         p.name = clean(req.headers.get('x-bs-name') || p.name);
       }
+      p.courseVersion=courseVersion;
       const old = p.connection; p.connection = crypto.randomUUID(); p.connected = true; p.awayAt = null; p.gaveUp = false;
       for (const ws of this.ctx.getWebSockets()) if (ws.deserializeAttachment()?.connection === old) try { ws.close(4001, 'resumed'); } catch { /* gone */ }
       const pair = new WebSocketPair(), ws = pair[1]; this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ tower: true, id: p.sid, connection: p.connection });
@@ -228,6 +232,10 @@ export class TowerRoom {
       for (let i = r.players.length - 1; i > 0; i--) { const j = rand() % (i + 1); [r.players[i], r.players[j]] = [r.players[j], r.players[i]]; }
     }
     r.players.forEach((p, i) => { p.team = r.mode === 'teams' ? i % 2 : null; p.out = false; p.gaveUp = false; p.points = 0; p.place = null; p.gems = 0; p.outRound = null; });
+    // Pick once for the entire match, including reconnects, late seats and elimination rounds.
+    const racers=r.players.filter(p=>!p.bot);
+    r.courseVersion=racers.length&&racers.every(p=>p.courseVersion===2)?2:1;
+    r.seats=r.players.length;
     r.seed = rand(); r.round = 0; r.match++; r.winnerTeam = null; r.reported = false; r.ended = null;
     this.startRound();
   }

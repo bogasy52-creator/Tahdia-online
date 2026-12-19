@@ -943,6 +943,14 @@ html body :is(.lb-native-setup, #setup):has(.gm33-lobby:not([hidden])) .lb-nativ
 
 html.lb-returning body{visibility:hidden!important}
 
+/* Keep cancel and retry reachable while waiting for a table on a short display. */
+@media (max-height:440px){
+ html body .lb-connect{padding: max(6px,env(safe-area-inset-top)) 12px max(6px,env(safe-area-inset-bottom));box-sizing:border-box}
+ html body .lb-connect-card{gap:6px}
+ html body .lb-connect-art{width:min(100%,420px,calc((100dvh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.45))!important}
+ html body .lb-connect-spin{width:32px;height:32px}
+}
+
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
 :root{--bs-bg:#0b1522;--bs-bg2:#112131;--bs-surface:#142738;--bs-surface2:#1a3043;--bs-line:#355061;--bs-text:#f0f4ed;--bs-muted:#abc0cd;--bs-purple:#87c6b0;--bs-pink:#b6a5d9;--bs-gold:#eed093;--bs-cyan:#8cc9d5;--bs-green:#a4d6a7;--bs-radius:18px;--bs-shadow:0 14px 40px #020a1533}
@@ -1368,7 +1376,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
    the height that is left. Loaded last on each game it covers. */
 
 /* ---------- the challenge games: الشفرة، صيد الكلمات، مواجهة التركيز، سرعة الرد ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.challenge-page.ch-in-match{overflow:hidden!important;height:100dvh;overscroll-behavior:none}
   body.challenge-page.ch-in-match .ch-shell{display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh;box-sizing:border-box;overflow:hidden;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(4px,env(safe-area-inset-bottom))!important}
   body.challenge-page.ch-in-match .ch-topbar{flex:none;min-height:0!important;margin-bottom:2px!important;padding-bottom:2px!important}
@@ -1390,7 +1398,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
   body.challenge-page.ch-in-match #chNotice:empty{display:none!important}
   body.challenge-page.ch-in-match #chNotice{flex:none;margin:3px 0 0!important;padding:0 8px!important;min-height:0!important;font-size:12px!important;line-height:1.4!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 }
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   /* the stage's parts keep their size; only the board itself (the word grid) gives up height */
   body.challenge-page.ch-in-match #chStage>*{flex-shrink:0}
   /* 33.40.1 صيد الكلمات: the letter board is one square size for the whole round. It took the height that was
@@ -1437,12 +1445,12 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
   body.challenge-page.ch-in-match:has(#chNotice:not(:empty)) .rx-fab{bottom:calc(max(4px,env(safe-area-inset-bottom)) + 30px)!important}
 }
 /* shorter phones: the «تدريب/مواجهة» line and the hints give their room to the game */
-@media (max-width:760px) and (orientation:portrait) and (max-height:860px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:860px){
   body.challenge-page.ch-in-match .ch-arena-heading{display:none!important}
   body.challenge-page.ch-in-match .ch-hint-legend,body.challenge-page.ch-in-match .ch-hunt-pick{display:none!important}
 }
 /* الشفرة on shorter phones: the notebook stays on screen after a few guesses */
-@media (max-width:760px) and (orientation:portrait) and (max-height:800px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:800px){
   body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-note-heading{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;min-width:0}
   body.challenge-page.ch-in-match .ch-cipher .ch-history-count{display:none!important}
   body.challenge-page.ch-in-match .ch-cipher .ch-attempts{max-height:62px!important}
@@ -1452,7 +1460,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
   body.challenge-page.ch-in-match .ch-cipher .ch-secret-toggle{min-height:28px!important}
   body.challenge-page.ch-in-match .ch-notebook .ch-note-digit{height:32px!important;min-height:32px!important}
 }
-@media (max-width:760px) and (orientation:portrait) and (max-height:680px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:680px){
   body.challenge-page.ch-in-match .ch-cipher .ch-attempts:has(>.ch-help:only-child){display:none!important}
   body.challenge-page.ch-in-match .ch-cipher .ch-target-card{padding-block:4px!important}
   body.challenge-page.ch-in-match .ch-code-pad{margin-bottom:6px!important;gap:5px!important}
@@ -1460,7 +1468,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 }
 
 /* ---------- توصيل الأرقام: while a board is on, the lobby links, notes and footer step aside ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.paths-online-page:has(#pathMatch:not([hidden])) .ip-ways,
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-footer,
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-help,
@@ -1487,7 +1495,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 }
 
 /* ---------- سودوكو: board, numbers and tools on one screen; the rules card waits behind «القواعد» ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.sudoku-playing{display:flow-root}
   /* the game bar on one row, like the games that use .game-running */
   body.sudoku-playing .bs-game-command{flex-wrap:nowrap!important;gap:6px!important;padding:6px 8px!important;margin:max(4px,env(safe-area-inset-top)) auto 4px!important;min-height:0!important;width:calc(100% - 16px)!important}
@@ -1532,7 +1540,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 }
 
 /* ---------- سباق الصور: timer, board and piece tray together on one screen ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.picture-playing:not(.sudoku-page){display:flow-root}
   body.picture-playing:not(.sudoku-page) .picture-footer{display:none!important}
   body.picture-playing:not(.sudoku-page) .picture-app{padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
@@ -1566,7 +1574,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
   body.picture-playing:not(.sudoku-page) .picture-tray{margin-top:6px!important}
   body.picture-playing:not(.sudoku-page) .picture-assembly-board{width:min(100%,max(160px,calc(100dvh - 424px)))!important}
 }
-@media (max-width:760px) and (orientation:portrait) and (max-height:860px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:860px){
   body.picture-playing:not(.sudoku-page) #assemblyTip{display:none!important}
 }
 
@@ -1611,7 +1619,7 @@ html[data-effects="off"] .club-sticker *,.bs-effects-off .club-sticker *{animati
 }
 
 /* ---------- احتكار: board, dice and the action buttons on one screen (🔍 still zooms the board) ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.mp-page.mp-playing .ng-app{box-sizing:border-box;gap:6px!important;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
   body.mp-page.mp-playing .ng-top{padding-block:2px!important}
   body.mp-page.mp-playing .ng-top .ng-icon{width:40px!important;height:40px!important}
@@ -1734,7 +1742,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
 }
 
 /* Landscape phones leave the board at one side and the large tools at the other. */
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape){
   body.sudoku-playing .picture-app{padding-block:0 2px!important}
   body.sudoku-playing .picture-footer{display:none!important}
   body.sudoku-playing .bs-game-command{min-height:42px!important;margin-block:0 2px!important;padding-block:2px!important}
@@ -1770,7 +1778,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   body.mp-page.mp-playing .mp-dock .mp-actions .mp-btn{min-height:44px}
 }
 
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape){
   body.picture-playing:not(.sudoku-page) .picture-app,
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-shell{padding:2px max(6px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
   body.picture-playing:not(.sudoku-page) :is(.picture-footer,#assemblyTip,.picture-board-caption){display:none!important}
@@ -1802,14 +1810,14 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-board-actions button{min-height:39px}
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-race{padding:4px!important;max-height:calc(100dvh - 175px);overflow:auto;overscroll-behavior:contain;min-height:0}
 }
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape){
   body.paths-online-page:has(#pathMatch:not([hidden])){display:flow-root}
   body.paths-online-page:has(#pathMatch:not([hidden])) :is(.ip-ways,.paths-footer,.paths-help,#pathRoomMessage:empty,#pathMoveMessage:empty){display:none!important}
   body.paths-online-page:has(#pathMatch:not([hidden])) #bsGameCommand{margin-block:0 2px!important;min-height:42px!important;padding-block:1px!important}
   body.paths-online-page:has(#pathMatch:not([hidden])) #pathRoomCode{margin:0!important;font-size:18px!important}
   body.paths-online-page:has(#pathMatch:not([hidden])) #pathLeave{min-height:38px!important;padding-block:3px!important}
 }
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape){
   body.paths-online-page:has(#pathMatch:not([hidden])) #bsGameCommand{display:none!important}
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-room-head>div{display:flex;align-items:center;gap:6px}
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-header #pathSound{min-height:38px!important;height:38px}
@@ -1843,7 +1851,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   html body.challenge-page.ch-in-match[data-challenge=focus] #chStage .ch-focus-ask{margin-block:2px!important}
 }
 
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match :is(.ch-arena-heading,.ch-studio-rules,.ip-ways,.ch-sidebar){display:none!important}
   html body.challenge-page.ch-in-match .ch-shell{height:100dvh;min-height:0!important;padding:3px max(5px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))!important;display:flex!important;flex-direction:column;gap:2px!important}
   html body.challenge-page.ch-in-match .ch-topbar{flex:none;min-height:34px!important;padding:2px 5px!important;margin:0!important}
@@ -1885,7 +1893,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   html body.challenge-page.ch-in-match[data-challenge=cipher] #chStage #chTactics:has(.ch-notebook){grid-template-areas:"book tool";grid-template-columns:minmax(0,1fr) auto}
   html body.challenge-page.ch-in-match[data-challenge=cipher] #chStage .ch-note-digit{min-height:27px!important;height:27px!important}
 }
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match #chPlay :is(#chStudioHud,#chSubstatus,#chFlow),html body.challenge-page.ch-in-match :is(.ch-footer,.ch-aside,#chNotice:empty){display:none!important}
   html body.challenge-page.ch-in-match #chPlay .ch-players{display:flex;gap:4px!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   html body.challenge-page.ch-in-match #chPlay .ch-players>*{flex:0 0 auto;min-height:0!important;padding:2px!important}
@@ -1914,7 +1922,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-label{font-size:13px}
   html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-secret-note{max-height:24px;overflow:auto;overscroll-behavior:contain}
 }
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match #chPlay .ch-match-meta{gap:4px!important}
   html body.challenge-page.ch-in-match #chPlay .ch-match-meta>*{min-height:0!important;padding:2px 5px!important;line-height:1.2!important}
   html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage{grid-template-rows:minmax(0,1fr) auto;align-items:start}
@@ -1933,7 +1941,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
 @media (max-width:760px) and (max-height:690px) and (orientation:portrait){
   html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage #chBoard.ch-hunt .ch-hunt-frame{width:min(100%,max(178px,calc(100dvh - 390px)))!important}
 }
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage #chBoard .ch-hunt-frame{width:min(100%,max(125px,calc(100dvh - 224px)))!important}
 }
 
@@ -1959,22 +1967,22 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   html body.studio-playing[data-arcade=logic] #arena .logic-options{gap:5px!important;margin:2px 0!important}
   html body.studio-playing[data-arcade=logic] #arena .logic-options .bs-btn{min-height:41px!important;font-size:16px!important;padding:3px!important}
 }
-@media (max-width:760px) and (max-height:690px) and (orientation:portrait), (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:760px) and (max-height:690px) and (orientation:portrait), (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match[data-challenge=focus] #chStage .ch-focus-pad{margin-top:2px!important;gap:4px!important}
   html body.challenge-page.ch-in-match[data-challenge=focus] #chStage .ch-focus-button{min-height:44px!important;height:44px!important;font-size:17px!important;padding:3px!important}
   html body.challenge-page.ch-in-match[data-challenge=focus] #chStage .ch-focus-ask{font-size:15px!important;line-height:1.2!important}
   html body.challenge-page.ch-in-match[data-challenge=focus] #chStage #chTactics{margin:2px 0!important;padding:2px!important}
 }
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match[data-challenge=focus] #chStage .ch-focus-pad{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 
-@media (max-width:1000px) and (max-height:530px) and (orientation:landscape){
+@media (max-width:1100px) and (max-height:800px) and (orientation:landscape), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
   html body.challenge-page.ch-in-match[data-challenge=cipher] #chStage #chBoard{align-self:stretch;max-height:100%;min-height:0!important}
 }
 
 /* Dice: put standings in one small rail, leave both turn actions above the fold. */
-@media (max-width:760px) and (orientation:portrait) and (max-height:720px), (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+@media (max-width:760px) and (orientation:portrait) and (max-height:840px), (max-width:1100px) and (orientation:landscape) and (max-height:800px){
   html body.game-dice.game-running .bs-shell {padding:0 max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
   html body.game-dice.game-running #bsGameCommand {margin:4px auto!important;padding:3px 5px!important;min-height:0!important}
   html body.game-dice.game-running #bsGameCommand .bs-command-identity small {display:none}
@@ -2002,11 +2010,11 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
   html body.game-dice.game-running #game details.rules>summary {min-height:36px}
   html body.game-dice.game-running #game details.rules>ul {max-height:25dvh;overflow:auto;overscroll-behavior:contain}
 }
-@media (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+@media (max-width:1100px) and (orientation:landscape) and (max-height:800px){
   html body.game-dice.game-running #game .game-layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
   html body.game-dice.game-running #game #livebar {display:flex;flex-wrap:nowrap}
 }
-@media (max-width:760px) and (orientation:portrait) and (max-height:720px), (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+@media (max-width:760px) and (orientation:portrait) and (max-height:840px), (max-width:1100px) and (orientation:landscape) and (max-height:800px){
   :is(html,#v31) body.game-dice.game-running #game#game .dice-hero.dice-duel-v33 {padding:3px!important;min-height:0!important}
   :is(html,#v31) body.game-dice.game-running #game#game .dice-hero.dice-duel-v33 .duel-die {padding:3px!important;gap:2px!important}
   :is(html,#v31) body.game-dice.game-running #game#game .dice-hero.dice-duel-v33 .duel-pair {min-height:50px!important;padding:1px}
@@ -2020,11 +2028,11 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
     inset-inline-start:auto!important;inset-inline-end:max(8px,env(safe-area-inset-left))!important;
   }
 }
-@media (max-width:1000px) and (orientation:landscape) and (max-height:530px){
+@media (max-width:1100px) and (orientation:landscape) and (max-height:800px){
   html body.game-dice.game-running .bs-shell {padding-bottom:env(safe-area-inset-bottom)!important}
 }
 
-@media (orientation:landscape) and (max-height:530px){
+@media (orientation:landscape) and (max-height:800px), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
  html body.challenge-page.ch-in-match[data-challenge] main.ch-shell .ch-layout>div{flex:1 1 100%!important;width:100%!important;min-width:0}
  html body.challenge-page.ch-in-match[data-challenge] main.ch-shell .ch-layout>.ch-aside{display:none!important}
  html body.challenge-page.ch-in-match:is([data-challenge=cipher],[data-challenge=wordbomb]) #chPlay .ch-match-meta{
@@ -2039,7 +2047,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
  html body.challenge-page.ch-in-match[data-challenge=cipher] #chPlay #chStage #chBoard{max-height:none!important}
  html body.challenge-page.ch-in-match[data-challenge=cipher] #chPlay #chStage #chControls{align-self:center}
 }
-@media (orientation:landscape) and (max-height:530px){
+@media (orientation:landscape) and (max-height:800px){
  html body.picture-page.picture-playing:not(.sudoku-page) .picture-header{display:none!important}
  html body.picture-page.picture-playing:not(.sudoku-page) .picture-app{width:100%!important;max-width:none!important}
  html body.picture-playing:not(.sudoku-page) #room .picture-room-head{display:flex;align-items:center;min-height:0!important;max-height:48px}
@@ -2065,7 +2073,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
    margin:2px 0!important;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 18px)/4)
  }
 }
-@media(max-width:1000px){
+@media(max-width:1100px){
  html body.picture-playing:not(.sudoku-page) #pieceTrayPanel .picture-tray{
    display:grid;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 30px)/6);
    gap:6px;justify-content:start;align-content:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
@@ -2075,12 +2083,12 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
  html body.picture-playing:not(.sudoku-page) #pieceTray .picture-loose-piece[hidden]{display:none}
  html body.picture-playing:not(.sudoku-page) .picture-tray-nav{display:flex}
 }
-@media (orientation:portrait) and (min-width:450px) and (max-width:1000px){
+@media (orientation:portrait) and (min-width:450px) and (max-width:1100px){
  html body.picture-playing:not(.sudoku-page) #pieceTrayPanel .picture-tray{grid-auto-columns:52px}
 }
 
 
-@media (orientation:landscape) and (max-height:530px){
+@media (orientation:landscape) and (max-height:800px), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
  html body.challenge-page.ch-in-match[data-challenge] main.ch-shell .ch-layout>div{flex-direction:column}
  html body.challenge-page.ch-in-match[data-challenge] #chNotice:not(.error){display:none!important}
  html body.challenge-page.ch-in-match[data-challenge] #chNotice.error{
@@ -2121,7 +2129,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
  html body.sudoku-playing #sudokuPlay .sudoku-layout .sudoku-message{grid-row:5;margin:0!important;min-height:0!important}
  html body.sudoku-playing #sudokuPlay .sudoku-layout .sudoku-lives{margin-block:0!important}
  html body.sudoku-playing #sudokuPlay .sudoku-layout :is(.sudoku-tools,.sudoku-pad) button{padding:1px!important;min-height:36px!important;height:36px!important;line-height:1.1!important}
- html body.sudoku-playing #sudokuPlay .sudoku-layout .sudoku-grid-wrap{width:min(100%,calc(100dvh - 165px))!important}
+ @media (orientation:landscape){html body.sudoku-playing #sudokuPlay .sudoku-layout .sudoku-grid-wrap{width:min(100%,calc(100dvh - 165px))!important}}
  html body.game-dice.game-running .bs-shell{padding-bottom:max(2px,env(safe-area-inset-bottom))!important;margin-block:0!important}
 }
 @media(orientation:landscape) and (max-height:350px){
@@ -2137,7 +2145,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
  html body.sudoku-playing #sudokuPlay .sudoku-layout .sudoku-lives{min-height:18px;height:18px;font-size:11px}
 }
 
-@media (orientation:landscape) and (max-height:530px){
+@media (orientation:landscape) and (max-height:800px), (min-width:540px) and (max-width:1024px) and (orientation:portrait) and (max-height:1060px){
  html body.game-dice.game-running #bsGameCommand{margin-block:0 2px!important}
  html body.game-dice.game-running{box-sizing:border-box;min-height:0!important}
  html body.challenge-page.ch-in-match[data-challenge] #chPlay #chTime .bs-clock{--size:30px!important}
@@ -2179,7 +2187,7 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
  html body.sudoku-playing #sudokuPlay .sudoku-clock{min-height:0!important;padding:1px 6px!important;font-size:14px!important}
  html body.sudoku-playing #sudokuPlay .sudoku-clock small{display:none}
 }
-@media(orientation:portrait) and (min-width:701px) and (max-width:1000px){
+@media(orientation:portrait) and (min-width:701px) and (max-width:1100px){
  html body.picture-playing:not(.sudoku-page) #pieceTrayPanel .picture-tray{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row}
 }
 
@@ -2204,6 +2212,30 @@ html body.challenge-page.ch-in-match[data-challenge=wordbomb] #chStage .ch-hunt-
  }
  html body.studio-playing[data-arcade=puzzle] .arcade-game .arcade-footer #best{font-size:11px!important}
  html body.studio-playing[data-arcade=puzzle] .arcade-game #status{line-height:1.2!important;font-size:11px!important;min-height:0!important}
+}
+
+/* Mid-size displays and split view can be wider than a phone but have less available height. */
+@media (orientation:portrait) and (max-width:1024px) and (min-height:691px){
+ html body.sudoku-playing #sudokuPlay .sudoku-layout .sudoku-grid-wrap{
+  width:min(100%,max(230px,calc(100dvh - 443px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))!important;
+  min-width:0;margin-inline:auto
+ }
+ html body.picture-playing:not(.sudoku-page) #pictureSurface #board{
+  width:min(100%,max(168px,calc(100dvh - 488px - env(safe-area-inset-bottom))))!important;margin-inline:auto
+ }
+}
+@media (orientation:portrait) and (min-width:701px) and (max-width:1024px){
+ html body.picture-playing:not(.sudoku-page) #room #pieceTrayPanel .picture-tray{grid-template-columns:repeat(6,56px);justify-content:center}
+ html body.game-dice.game-running .bs-shell{padding-bottom:env(safe-area-inset-bottom)!important}
+}
+@media (orientation:landscape) and (min-height:531px) and (max-height:800px), (min-width:540px) and (orientation:portrait) and (max-height:1060px){
+ html body.challenge-page.ch-in-match[data-challenge] .ch-topbar{min-height:48px!important;height:48px!important;padding:3px 6px!important}
+ html body.challenge-page.ch-in-match[data-challenge] #chPlay #chStage #chBoard.ch-hunt .ch-hunt-frame{width:min(100%,calc(100dvh - 270px))!important}
+}
+@media (orientation:portrait) and (min-width:701px) and (max-width:1024px){
+ html body.picture-playing:not(.sudoku-page) .picture-header{padding-block:2px!important;min-height:0!important;margin:0!important}
+ html body.picture-playing:not(.sudoku-page) #room #players>*{padding-block:4px!important;min-height:0!important}
+ html body.picture-playing:not(.sudoku-page) #pictureSurface #board{width:min(100%,max(175px,calc(100dvh - 625px)))!important}
 }
 
 /* assets/css/theme-v34.css */

@@ -3,7 +3,7 @@
    steps up low ledges, slides on ice, is carried by belts, bounced by jelly and bumpers, and knocked
    about by bars, hammers, barrels and cannon balls. Everything is checked a few times per frame, so a
    fast hammer cannot pass through a runner on a slow phone. */
-import { GRAVITY, JUMP, RUN, PLAYER_R as R, PLAYER_H as H, offset, blinkOn, hammerAt, rollAt, ballAt, barAngle, windAt } from './course.js?v=33.34.0';
+import { GRAVITY, JUMP, RUN, PLAYER_R as R, PLAYER_H as H, offset, blinkOn, hammerAt, rollAt, ballAt, barAngle, windAt } from './course.js?v=33.34.0&summit=2';
 
 const STEP = 1 / 120, STEP_UP = 0.42, COYOTE = 0.12, BUFFER = 0.14;
 const near = (p, z, pad) => {
@@ -61,7 +61,7 @@ export class Runner {
       mat = p.m || 'floor'; if (p.cv) belt = p.cv;
     }
     // walking: quick on ground, softer in the air, slippery on ice
-    const ctrl = this.stun > 0 ? 0.15 : 1, mag = Math.min(1, Math.hypot(input.x, input.z));
+    const ctrl = this.stun > 0 ? 0.15 : 1, mag = Math.hypot(input.x, input.z);
     let tx = input.x * RUN * ctrl, tz = input.z * RUN * ctrl;
     if (mag > 1) { tx /= mag; tz /= mag; }
     if (belt) { tx += belt[0]; tz += belt[1]; }

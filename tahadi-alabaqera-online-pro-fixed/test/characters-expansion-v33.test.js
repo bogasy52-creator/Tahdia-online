@@ -24,7 +24,7 @@ async function billingFixture({uncertain=false,badURL=false}={}){
   gets++;return Response.json(url.includes('?')?{invoices:invoice?[invoice]:[]}:invoice);
  });
  const call=async(path,body)=>{const response=await registry.fetch(new Request('https://billing.internal/'+path,{method:'POST',body:JSON.stringify(body)}));return{status:response.status,data:await response.json()};};
- return{env,account,call,input:{username:'billbuyer',secret,item:'character-cat',expectedAmount:499,requestId:'checkout-request-0001'},invoice:()=>invoice,counts:()=>({posts,gets})};
+ return{env,account,call,registry,ctx,input:{username:'billbuyer',secret,item:'character-cat',expectedAmount:499,requestId:'checkout-request-0001'},invoice:()=>invoice,counts:()=>({posts,gets})};
 }
 test('hosted checkout reuses its invoice, rejects client prices, and grants only after provider verification',async()=>{
  const f=await billingFixture();assert.equal((await f.call('checkout',{...f.input,expectedAmount:1})).status,409);
@@ -65,4 +65,58 @@ test('refunded before delivery never grants an item or adds revenue on retry',as
  const career=(await api(f.env,'/api/social/career',undefined,f.account.data.token)).data.career;
  assert.equal(career.owned.includes('character-cat'),false);
  assert.equal(career.coins,100);
+});
+
+test('provider refunds after fulfillment apply only the verified cumulative difference',async()=>{
+ const f=await billingFixture(),accountCreatedAt=f.account.data.profile.createdAt;
+ const {orderId}=(await f.call('checkout',{...f.input,accountCreatedAt})).data;
+ const invoice=f.invoice(), id=invoice.id;
+ const payment={id:crypto.randomUUID(),invoice_id:id,status:'paid',amount:499,currency:'SAR',refunded:0};
+ Object.assign(invoice,{status:'paid',payments:[payment]});
+ const status=async()=> (await f.call('status',{username:'billbuyer',accountCreatedAt,orderId})).data;
+ const metrics=async()=> (await f.call('admin',{})).data.metrics;
+ const refund=async()=>f.call('callback',{id,status:'refunded',refunded:499});
+ assert.equal((await f.call('status',{username:'billbuyer',orderId,accountCreatedAt:accountCreatedAt+1})).status,404);
+ await Promise.all([status(),refund(),status()]);
+ assert.deepEqual(await metrics(),{paid:1,revenue:499});
+ for(const change of [{amount:123},{currency:'USD'},{id:'unrelated'},{refunded:900},{refunded:-5},{refunded:'499'}]){
+  invoice.payments=[{...payment,refunded:499,...change}];
+  await refund();assert.deepEqual(await metrics(),{paid:1,revenue:499});
+ }
+ invoice.payments=[payment];payment.refunded=120;
+ await Promise.all([refund(),refund(),status()]);
+ assert.equal((await status()).status,'partially_refunded');
+ assert.equal((await status()).url,null);
+ assert.deepEqual(await metrics(),{paid:1,revenue:379});
+ payment.refunded=205;await refund();
+ payment.refunded=72;await refund();
+ assert.equal((await status()).refundedAmount,205);
+ assert.deepEqual(await metrics(),{paid:1,revenue:294});
+ const ledger=async()=> (await (await f.env.BOARD_ROOMS.get('__store_ledger__:v1').fetch('https://ledger.internal/sales?filter=refunded')).json()).rows;
+ const rows=await ledger();assert.equal(rows.length,1);assert.equal(rows[0].refundedAmount,205);assert.equal(rows[0].reviewRequired,true);
+ payment.refunded=499;invoice.status='refunded';payment.status='refunded';
+ await Promise.all([refund(),refund(),status()]);
+ assert.equal((await status()).status,'refunded');
+ assert.equal((await ledger())[0].state,'refunded');
+ assert.deepEqual(await metrics(),{paid:0,revenue:0});
+ const player=(await api(f.env,'/api/social/career',undefined,f.account.data.token)).data.career;
+ assert.ok(player.owned.includes('character-cat'));
+ assert.equal(player.coins,100);
+});
+
+test('billing alarm rechecks a delivered invoice without a browser or callback',async()=>{
+ const f=await billingFixture(),db=f.ctx.storage,board=f.env.BOARD_ROOMS.peek('__billing__:v1').instance;
+ const {orderId}=(await f.call('checkout',f.input)).data;
+ const invoice=f.invoice();
+ invoice.status='paid';invoice.payments=[{invoice_id:invoice.id,status:'paid',amount:499,currency:'SAR',refunded:0}];
+ await f.call('callback',{id:invoice.id});
+ const queue=await db.list({prefix:'invoice-review:'});
+ assert.equal(queue.size,1);assert.equal([...queue.values()][0],orderId);
+ await db.delete([...queue.keys()]);await db.put('invoice-review:0000000000001:'+orderId,orderId);
+ await db.deleteAlarm();board.billing=f.registry;
+ invoice.payments[0].refunded=499;invoice.status='refunded';
+ await board.alarm();
+ assert.equal((await db.get('order:'+orderId)).status,'refunded');
+ assert.deepEqual(await db.get('metrics'),{paid:0,revenue:0});
+ assert.equal((await db.list({prefix:'invoice-review:'})).size,0);
 });

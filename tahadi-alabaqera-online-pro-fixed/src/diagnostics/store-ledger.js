@@ -20,13 +20,14 @@ export function giftSale(g){
 }
 export function invoiceSale(order){
  return {id:order.id,kind:'invoice',state:order.status,user:order.username,at:order.createdAt,
-  item:title(order.item),amount:order.amount,currency:'SAR'};
+  item:title(order.item),amount:order.amount,currency:'SAR',
+  ...(order.refundedAmount?{refundedAmount:order.refundedAmount,reviewRequired:!!order.reviewRequired}:{})};
 }
 // Save the small outgoing record in the same write as the transaction it describes.
 // Retries send the original server receipt and cannot debit or grant anything.
 export function queued(event){
  if(!event)return {};
- return {[QUEUE+event.id+':'+event.state]:{...event,updated:Date.now()}};
+ return {[QUEUE+event.id+':'+event.state+(event.refundedAmount?':'+event.refundedAmount:'')]:{...event,updated:Date.now()}};
 }
 export async function flushSales(ctx,env){
  const db=ctx.storage;
@@ -48,7 +49,7 @@ export async function storeSale(owner,changes,event){
  await ctx.storage.put({...changes,...queued(event)});
  if(event)await deliver(ctx,env);
 }
-const rank={pending:1,uncertain:1,failed:2,canceled:2,expired:2,voided:2,paid:3,delivered:3,refunded:4};
+const rank={pending:1,uncertain:1,failed:2,canceled:2,expired:2,voided:2,paid:3,delivered:3,partially_refunded:4,refunded:5};
 export class SalesLedger{
  constructor(ctx){this.db=ctx.storage;}
  async prune(now){
@@ -71,7 +72,7 @@ export class SalesLedger{
     if(!Object.hasOwn(rank,e.state)||!Number.isSafeInteger(e.at)||e.at<now-AGE||e.at>now+60000)continue;
     const key=keyFor(e),prev=updates.get(key)||await this.db.get(key);
     if(!prev)increment++;
-    if(!prev||rank[e.state]>rank[prev.state])updates.set(key,e);
+    if(!prev||rank[e.state]>rank[prev.state]||e.state===prev.state&&e.refundedAmount>prev.refundedAmount)updates.set(key,e);
    }
    if(updates.size){
     await this.db.transaction(async tx=>{
@@ -89,7 +90,7 @@ export class SalesLedger{
   if(url.pathname!=='/sales'||request.method!=='GET')return new Response(null,{status:404});
   const p=url.searchParams,filter=p.get('filter'),query=(p.get('q')||'').trim().toLowerCase().slice(0,48);
   const records=await this.db.list({prefix:ROWS,limit:LIMIT,reverse:true});
-  const data=[...records.values()].filter(r=>r.at>=now-AGE&&(!filter||r.kind===filter||r.state===filter)&&
+  const data=[...records.values()].filter(r=>r.at>=now-AGE&&(!filter||r.kind===filter||r.state===filter||filter==='refunded'&&r.state==='partially_refunded')&&
     (!query||[r.user,r.to,r.item,r.id.slice(-8)].some(v=>v?.toLowerCase().includes(query))));
   const limit=25,offset=Math.min(Math.max(0,Math.floor(Number(p.get('offset'))||0)),Math.floor(Math.max(0,data.length-1)/limit)*limit);
   const rows=data.slice(offset,offset+limit).map(({id,...row})=>({...row,ref:id.slice(-8).toUpperCase()}));

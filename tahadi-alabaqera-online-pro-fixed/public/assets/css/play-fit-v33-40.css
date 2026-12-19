@@ -3,7 +3,7 @@
    the height that is left. Loaded last on each game it covers. */
 
 /* ---------- the challenge games: الشفرة، صيد الكلمات، مواجهة التركيز، سرعة الرد ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.challenge-page.ch-in-match{overflow:hidden!important;height:100dvh;overscroll-behavior:none}
   body.challenge-page.ch-in-match .ch-shell{display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh;box-sizing:border-box;overflow:hidden;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(4px,env(safe-area-inset-bottom))!important}
   body.challenge-page.ch-in-match .ch-topbar{flex:none;min-height:0!important;margin-bottom:2px!important;padding-bottom:2px!important}
@@ -25,7 +25,7 @@
   body.challenge-page.ch-in-match #chNotice:empty{display:none!important}
   body.challenge-page.ch-in-match #chNotice{flex:none;margin:3px 0 0!important;padding:0 8px!important;min-height:0!important;font-size:12px!important;line-height:1.4!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 }
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   /* the stage's parts keep their size; only the board itself (the word grid) gives up height */
   body.challenge-page.ch-in-match #chStage>*{flex-shrink:0}
   /* 33.40.1 صيد الكلمات: the letter board is one square size for the whole round. It took the height that was
@@ -72,12 +72,12 @@
   body.challenge-page.ch-in-match:has(#chNotice:not(:empty)) .rx-fab{bottom:calc(max(4px,env(safe-area-inset-bottom)) + 30px)!important}
 }
 /* shorter phones: the «تدريب/مواجهة» line and the hints give their room to the game */
-@media (max-width:760px) and (orientation:portrait) and (max-height:860px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:860px){
   body.challenge-page.ch-in-match .ch-arena-heading{display:none!important}
   body.challenge-page.ch-in-match .ch-hint-legend,body.challenge-page.ch-in-match .ch-hunt-pick{display:none!important}
 }
 /* الشفرة on shorter phones: the notebook stays on screen after a few guesses */
-@media (max-width:760px) and (orientation:portrait) and (max-height:800px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:800px){
   body.challenge-page.ch-in-match .ch-tactics:has(.ch-notebook)>.ch-note-heading{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;min-width:0}
   body.challenge-page.ch-in-match .ch-cipher .ch-history-count{display:none!important}
   body.challenge-page.ch-in-match .ch-cipher .ch-attempts{max-height:62px!important}
@@ -87,7 +87,7 @@
   body.challenge-page.ch-in-match .ch-cipher .ch-secret-toggle{min-height:28px!important}
   body.challenge-page.ch-in-match .ch-notebook .ch-note-digit{height:32px!important;min-height:32px!important}
 }
-@media (max-width:760px) and (orientation:portrait) and (max-height:680px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:680px){
   body.challenge-page.ch-in-match .ch-cipher .ch-attempts:has(>.ch-help:only-child){display:none!important}
   body.challenge-page.ch-in-match .ch-cipher .ch-target-card{padding-block:4px!important}
   body.challenge-page.ch-in-match .ch-code-pad{margin-bottom:6px!important;gap:5px!important}
@@ -95,7 +95,7 @@
 }
 
 /* ---------- توصيل الأرقام: while a board is on, the lobby links, notes and footer step aside ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.paths-online-page:has(#pathMatch:not([hidden])) .ip-ways,
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-footer,
   body.paths-online-page:has(#pathMatch:not([hidden])) .paths-help,
@@ -122,7 +122,7 @@
 }
 
 /* ---------- سودوكو: board, numbers and tools on one screen; the rules card waits behind «القواعد» ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.sudoku-playing{display:flow-root}
   /* the game bar on one row, like the games that use .game-running */
   body.sudoku-playing .bs-game-command{flex-wrap:nowrap!important;gap:6px!important;padding:6px 8px!important;margin:max(4px,env(safe-area-inset-top)) auto 4px!important;min-height:0!important;width:calc(100% - 16px)!important}
@@ -167,7 +167,7 @@
 }
 
 /* ---------- سباق الصور: timer, board and piece tray together on one screen ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.picture-playing:not(.sudoku-page){display:flow-root}
   body.picture-playing:not(.sudoku-page) .picture-footer{display:none!important}
   body.picture-playing:not(.sudoku-page) .picture-app{padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
@@ -201,7 +201,7 @@
   body.picture-playing:not(.sudoku-page) .picture-tray{margin-top:6px!important}
   body.picture-playing:not(.sudoku-page) .picture-assembly-board{width:min(100%,max(160px,calc(100dvh - 424px)))!important}
 }
-@media (max-width:760px) and (orientation:portrait) and (max-height:860px){
+@media (max-width:1024px) and (orientation:portrait) and (max-height:860px){
   body.picture-playing:not(.sudoku-page) #assemblyTip{display:none!important}
 }
 
@@ -246,7 +246,7 @@
 }
 
 /* ---------- احتكار: board, dice and the action buttons on one screen (🔍 still zooms the board) ---------- */
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:1024px) and (orientation:portrait){
   body.mp-page.mp-playing .ng-app{box-sizing:border-box;gap:6px!important;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
   body.mp-page.mp-playing .ng-top{padding-block:2px!important}
   body.mp-page.mp-playing .ng-top .ng-icon{width:40px!important;height:40px!important}

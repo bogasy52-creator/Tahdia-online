@@ -3,9 +3,11 @@
    light, ground far below, floating scenery and drifting particles; every challenge has its own
    pieces; runners are small toy figures with interchangeable headwear. All art is drawn here. */
 import * as T from '../../vendor/three-r187-pegs.js';
-import { worldById, offset, blinkOn, hammerAt, rollAt, ballAt, barAngle, windAt, rng } from './course.js?v=33.34.0';
+import { worldById, offset, blinkOn, hammerAt, rollAt, ballAt, barAngle, windAt, rng } from './course.js?v=33.34.0&summit=2';
 
-import {worldArt,paintTiles,paintTop,paintSide,addAtmosphere,installLandmarks,disposeArt,crystalGeometry} from './art.js?v=33.31.0';
+import {styleRunner,gait} from './runner-kit.js?v=33.53.0';
+import {panorama,frameScenery,inlay,landings} from './summit.js?v=33.53.0';
+import {worldArt,paintTiles,paintTop,paintSide,installLandmarks,disposeArt,crystalGeometry} from './art.js?v=33.31.0';
 
 const TAU = Math.PI * 2;
 const col = (c) => new T.Color(c);
@@ -130,6 +132,7 @@ export function buildCharacter(look = {}) {
   if (look.hat && look.hat !== 'none' && ['shmagh', 'helmet', 'beanie', 'taqiya', 'cap', 'crown'].includes(look.hat)) top.visible = false;
   const legs = [-1, 1].map((s) => { const l = new T.Mesh(new T.CylinderGeometry(0.085, 0.075, 1, 12), trim); l.castShadow = true; l.userData.hip = new T.Vector3(s * 0.16, 0, 0.02); root.add(l); return l; });
   root.userData = { body, hips, head, hands, feet, arms, legs, eyes, blink: Math.random() * 3, mat, spin: hat.userData.spin, float: hat.userData.float };
+  styleRunner(root,ch,look);
   placeArms(root);
   return root;
 }
@@ -181,18 +184,19 @@ export function animateCharacter(fig, anim, phase, t, emote = null) {
     if (emote === 'wave') { hands[1].position.set(0.5, 1.15 + Math.sin(t * 12) * 0.08, 0.15 + Math.sin(t * 12) * 0.12); hands[0].position.set(-0.55, 0.6, 0.02); body.rotation.z = Math.sin(t * 6) * 0.05; }
     if (emote === 'dance') { body.rotation.y = Math.sin(t * 7) * 0.6; body.position.y = Math.abs(Math.sin(t * 7)) * 0.12; hands.forEach((h, i) => h.position.set((i ? 1 : -1) * 0.58, 0.95 + Math.sin(t * 7 + i * Math.PI) * 0.2, 0.05)); }
     if (emote === 'laugh') { body.rotation.x = -0.2 + Math.sin(t * 22) * 0.05; head.rotation.x = -0.25; hands.forEach((h, i) => h.position.set((i ? 1 : -1) * 0.42, 0.55, 0.28)); }
-    placeArms(fig); return;
+    gait(fig,anim,phase,t,true);placeArms(fig); return;
   }
   body.rotation.y *= 0.8; head.rotation.x *= 0.8;
   // 33.21.2: after a wave, laugh or dance the hands go back to the sides (they used to stay where the dance left them)
   hands.forEach((h, i) => { h.position.x += ((i ? 1 : -1) * 0.55 - h.position.x) * 0.35; });
-  if (anim === 'dash') { body.rotation.x = 0.55; body.position.y = 0.05; hands.forEach((h, i) => h.position.set((i ? 1 : -1) * 0.5, 0.75, 0.38)); feet[0].position.z = -0.15; feet[1].position.z = 0.2; placeArms(fig); return; }
+  if (anim === 'dash') { body.rotation.x = 0.55; body.position.y = 0.05; hands.forEach((h, i) => h.position.set((i ? 1 : -1) * 0.5, 0.75, 0.38)); feet[0].position.z = -0.15; feet[1].position.z = 0.2; gait(fig,anim,phase,t,false);placeArms(fig); return; }
   if (anim === 'run') { feet[0].position.z = 0.04 + s * 0.2; feet[1].position.z = 0.04 - s * 0.2; feet[0].position.y = 0.07 + Math.max(0, s) * 0.1; feet[1].position.y = 0.07 + Math.max(0, -s) * 0.1; hands[0].position.z = -s * 0.25; hands[1].position.z = s * 0.25; body.position.y = Math.abs(s) * 0.07; body.rotation.x = 0.12; }
   else if (anim === 'jump' || anim === 'fall') { feet.forEach((f, i) => { f.position.z = i ? -0.08 : 0.16; f.position.y = 0.12; }); hands.forEach((h) => { h.position.y = 0.95; h.position.z = 0; }); body.rotation.x = anim === 'jump' ? -0.1 : 0.05; body.position.y = 0; }
   else if (anim === 'stun') { body.rotation.z = Math.sin(t * 18) * 0.25; head.rotation.y = Math.sin(t * 9) * 0.6; body.position.y *= 0.6; body.rotation.x *= 0.8; }
   else { feet.forEach((f) => { f.position.z = 0.04; f.position.y = 0.07; }); hands.forEach((h) => { h.position.z = 0.02; h.position.y = 0.6 + Math.sin(t * 2.4) * 0.03; }); body.position.y = Math.sin(t * 2.4) * 0.02; body.rotation.x = 0; }
   if (anim !== 'jump' && anim !== 'fall') hands.forEach((h) => { h.position.y = anim === 'run' ? 0.62 : h.position.y; });
   if (anim !== 'stun') { body.rotation.z *= 0.8; head.rotation.y *= 0.8; }
+  gait(fig,anim,phase,t,false);
   placeArms(fig);
 }
 
@@ -222,7 +226,7 @@ export class TowerScene {
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.quality)); this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 68 : 56; this.camera.updateProjectionMatrix();
+    this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 68 : 56; this.camera.updateProjectionMatrix(); frameScenery(this);
   }
   /** 33.19.0: «خفيفة» drops shadows, reflections, half the particles and far scenery, and draws at 1x. */
   setQuality(mode) {
@@ -235,6 +239,8 @@ export class TowerScene {
     this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
   }
   clear() {
+    this.scene.background?.dispose?.(); this.scene.background=null;
+    this.visibilityBlocks=[];
     if(this.group){this.scene.remove(this.group);disposeArt(this.group,this.landmarks?.resources,[dotTex]);}
     for(const id of this.runners.keys()) this.removeRunner(id);
     if(this.ghost){this.scene.remove(this.ghost.fig);disposeArt(this.ghost.fig,[],[saduTex,shmaghTex]);}
@@ -242,22 +248,31 @@ export class TowerScene {
     this.group=null;this.dyn=[];this.pads=[];this.doors=new Map();this.bumps=new Map();
     for(const g of this.rings||[]){this.scene.remove(g.m);g.m.geometry.dispose();g.m.material.dispose();}this.rings=[];this.sq=null;this.shake=null;
     this.winds=[];this.gemMeshes=[];this.rises=[];this.bubbles=[];this.bursts=[];
-    this.ghost=null;this.crownMesh=null;this.lavaTex=null;this.stars=null;this.dust=null;this.skyMesh=null;this.landmarks=null;
+    this.ghost=null;this.crownMesh=null;this.lavaTex=null;this.stars=null;this.dust=null;this.landmarks=null;
   }
   padKick(x, z) { let best = null, bd = 3; for (const pd of this.pads) { const d = Math.hypot(pd.p.x - x, pd.p.z - z); if (d < bd) { bd = d; best = pd; } } if (best) best.kick = 1; }
 
   /** Builds the world and every piece of a course. */
   setCourse(course) {
-    this.clear(); this.course = course;
+    this.clear(); this.course = course; this.visibilityBlocks=[];
     const W = this.W = worldById(course.world), g = this.group = new T.Group(); this.scene.add(g); this.dyn = [];
-    this.scene.fog = { isFog: true, color: col(W.fog), near: 40, far: W.stars ? 260 : 170, name: '', clone() { return this; }, toJSON() { return {}; } };
+    this.scene.fog = { isFog: true, color: col(worldArt(W.id).base), near: 38, far: W.stars ? 180 : 128, name: '', clone() { return this; }, toJSON() { return {}; } };
     this.hemi.color.set(W.sky[1]); this.hemi.groundColor.set(shade(W.floor, 0.4)); this.hemi.intensity = W.stars || W.lava ? 0.55 : 0.8;
     this.sun.color.set(W.lava ? '#ffb27a' : W.stars ? '#c9d3ff' : '#fff4dd'); this.sun.intensity = W.lava ? 1.5 : W.stars ? 1.6 : 2.1;
-    this.skyMesh = addAtmosphere(g,W); this.materials(W);
+    this.scene.background=panorama(W,this.low);frameScenery(this);this.materials(W);
+    inlay(this.M.top,W);inlay(this.M.side,W,true);inlay(this.M.start,W);
     const cols = [];
-    for (const p of course.pieces) { const m = this.piece(p, W); if (m) g.add(m); if ((p.k === 'box' && !p.mv && !/blink|crumble|wall|push/.test(p.m)) || (p.k === 'disk' && !p.w)) cols.push(p); }
-    this.columns(cols, course, W); this.scenery(course, W); this.particles(W);
-    this.landmarks=installLandmarks(g,course,W,this.low);
+    for (const p of course.pieces) { const m = this.piece(p, W); if (m) {
+        if(['box','disk','ham','bar','door','fin','pad','bump','cannon'].includes(p.k)){
+          const bin=Math.floor(p.z/22);
+          let block=this.visibilityBlocks[bin];
+          if(!block){block=this.visibilityBlocks[bin]=new T.Group();g.add(block);}
+          block.add(m);
+        }else g.add(m);
+      }
+      if ((p.k === 'box' && !p.mv && !/blink|crumble|wall|push/.test(p.m)) || (p.k === 'disk' && !p.w)) cols.push(p); }
+    landings(g,cols,worldArt(W.id)); this.scenery(course, W); this.particles(W);
+    this.landmarks=installLandmarks(g,course,W,true);
     if (this.low) { this.scene.fog.far = Math.min(this.scene.fog.far, 120); if (this.dust) this.dust.pts.geometry.setDrawRange(0, this.dust.n / 2); }
   }
   materials(W) {
@@ -321,16 +336,11 @@ export class TowerScene {
         this.rises.push({ p, m, tex }); return m;
       }
       case 'door': { const m = new T.Mesh(new T.RoundedBoxGeometry(p.w, p.h, p.d, 2, 0.12), M.door); const hinge = new T.Group(); hinge.position.set(p.x - p.w / 2, p.y, p.z); m.position.set(p.w / 2, p.h / 2, 0); m.castShadow = true; const knob = new T.Mesh(new T.SphereGeometry(0.1, 10, 8), M.doorFace); knob.position.set(p.w * 0.3, 0, p.d / 2 + 0.05); m.add(knob); const mark = new T.Mesh(new T.TorusGeometry(0.28, 0.05, 6, 20), M.doorFace); mark.position.set(0, 0.6, -p.d / 2 - 0.03); m.add(mark); hinge.add(m); this.doors ??= new Map(); this.doors.set(p.id, { hinge, open: 0 }); const frame = new T.Mesh(new T.RoundedBoxGeometry(p.w + 0.2, 0.3, p.d + 0.2, 1, 0.08), M.gold); frame.position.set(p.x, p.y + p.h + 0.15, p.z); this.group.add(frame); return hinge; }
-      case 'fin': { const g = new T.Group(); g.position.set(p.x, p.y, p.z); const arch = new T.Mesh(new T.TorusGeometry(p.w / 2, 0.38, 14, 40, Math.PI), M.gold); arch.castShadow = true; g.add(arch); const banner = new T.Mesh(new T.PlaneGeometry(p.w * 0.8, 0.9), new T.MeshStandardMaterial({ map: this.label('القمة', '#ffd45a', '#3a1590'), transparent: true, side: T.DoubleSide })); banner.position.y = p.w / 2 - 0.9; banner.rotation.y = Math.PI; g.add(banner); this.crown(g, p); this.spire(p); return g; }
+      case 'fin': { const g = new T.Group(); g.position.set(p.x, p.y, p.z); const arch = new T.Mesh(new T.TorusGeometry(p.w / 2, 0.38, 14, 40, Math.PI), M.gold); arch.castShadow = true; g.add(arch); const banner = new T.Mesh(new T.PlaneGeometry(p.w * 0.8, 0.9), new T.MeshStandardMaterial({ map: this.label('القمة', '#ffd45a', '#3a1590'), transparent: true, side: T.DoubleSide })); banner.position.y = p.w / 2 - 0.9; banner.rotation.y = Math.PI; g.add(banner); this.crown(g, p);  return g; }
       default: return null;
     }
   }
   crown(g, p) { const c = new T.Group(); c.position.y = p.w / 2 + 0.9; const band = new T.Mesh(new T.CylinderGeometry(0.7, 0.8, 0.5, 24, 1, true), this.M.gold); c.add(band); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, s = new T.Mesh(new T.CylinderGeometry(0, 0.16, 0.5, 6), this.M.gold); s.position.set(Math.sin(a) * 0.72, 0.45, Math.cos(a) * 0.72); c.add(s); } g.add(c); this.crownMesh = c; }
-  spire(p) {
-    const W = this.W, prof = [[6, -60], [5.2, -10], [4.2, 0], [4.4, 1.2], [3.6, 1.6], [3.2, 12], [3.8, 13], [2.4, 16], [0.2, 22]].map(([x, y]) => new T.Vector2(x, y));
-    const m = new T.Mesh(new T.LatheGeometry(prof, 36), new T.MeshStandardMaterial({ color: W.stone, roughness: 0.8 })); m.position.set(p.x, p.y - 1, p.z + 12); m.receiveShadow = true; this.group.add(m);
-    const band = new T.Mesh(new T.TorusGeometry(3.7, 0.25, 8, 40), new T.MeshStandardMaterial({ color: W.accent, emissive: W.accent, emissiveIntensity: 0.5 })); band.rotation.x = Math.PI / 2; band.position.set(p.x, p.y + 12.6, p.z + 12); this.group.add(band);
-  }
   nameTag(text, bg) {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
     let size = 64; const font = (n) => '800 ' + n + 'px Tajawal, system-ui, sans-serif'; g.font = font(size); while (size > 34 && g.measureText(text).width > 430) g.font = font(size -= 4);
@@ -339,31 +349,24 @@ export class TowerScene {
     const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
   }
   label(text, fg, bg) { return canvasTex(256, (g, s) => { g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(4, s / 2 - 40, s - 8, 80, 30); else g.rect(4, s / 2 - 40, s - 8, 80); g.fill(); g.fillStyle = fg; g.font = '800 54px Tajawal, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillText(text, s / 2, s / 2 + 4); }); }
-  columns(list, course, W) {
-    if (!list.length) return;
-    const geo = new T.CylinderGeometry(1, 1.25, 1, 10), mesh = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: W.stone, roughness: 0.9 }), list.length), m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), v = new T.Vector3();
-    list.forEach((p, i) => { const top = p.y - (p.h || 1), len = Math.max(2, top - course.kill + 8), rad = Math.max(0.35, Math.min(p.w || p.r * 2, p.d || p.r * 2) * 0.22); m.compose(v.set(p.x, top - len / 2, p.z), q, s.set(rad, len, rad)); mesh.setMatrixAt(i, m); });
-    mesh.receiveShadow = true; this.group.add(mesh);
-  }
   scenery(course, W) {
     const r = rng(course.seed ^ 0x5eed), L = course.length, g = this.group, kill = course.kill, few = this.low ? 0.4 : 1;
     // the ground far below
     if (W.lava) {
       const tex = canvasTex(256, (c, s) => { c.fillStyle = '#ff4a12'; c.fillRect(0, 0, s, s); for (let i = 0; i < 90; i++) { c.fillStyle = i % 3 ? '#ffb02e' : '#8a1a08'; c.globalAlpha = 0.5; c.beginPath(); c.arc(Math.random() * s, Math.random() * s, 6 + Math.random() * 22, 0, TAU); c.fill(); } }, [12, 12]);
       const lava = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshBasicMaterial({ map: tex, color: '#ffffff' })); lava.rotation.x = -Math.PI / 2; lava.position.set(0, kill + 6, L / 2); g.add(lava); this.lavaTex = tex;
-    } else if (!W.stars) {
-      const ground = new T.Mesh(new T.CircleGeometry(700, 48), new T.MeshStandardMaterial({ color: W.id === 'forest' ? '#6fbf73' : W.id === 'ice' ? '#f4fbff' : W.id === 'candy' ? '#ffd1ea' : '#f0c27e', roughness: 1 }));
-      ground.rotation.x = -Math.PI / 2; ground.position.set(0, kill - 30, L / 2); g.add(ground);
     }
     const inst = (geo, mat, n0, place) => { const n = Math.max(1, Math.round(n0 * few)), mesh = new T.InstancedMesh(geo, mat, n), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = new T.Vector3(), v = new T.Vector3(); for (let i = 0; i < n; i++) { const o = place(i); e.set(o.rx || 0, o.ry || 0, o.rz || 0); q.setFromEuler(e); m.compose(v.set(o.x, o.y, o.z), q, s.set(o.sx, o.sy ?? o.sx, o.sz ?? o.sx)); mesh.setMatrixAt(i, m); } g.add(mesh); return mesh; };
     const side = () => r.sign() * r.range(16, 70), along = () => r.range(-40, L + 60), lowY = (k = 0) => kill - 10 + r.range(0, 30) + k;
     const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.8, ...o });
     if (W.id === 'forest') {
-      const isl = []; for (let i = 0; i < 26; i++) isl.push({ x: side(), y: r.range(kill + 4, course.top + 10), z: along(), s: r.range(3, 7) });
-      inst(new T.SphereGeometry(1, 14, 8, 0, TAU, Math.PI / 2, Math.PI / 2), std('#8a5a33'), isl.length, (i) => ({ ...isl[i], sx: isl[i].s, sy: isl[i].s * 0.8 }));
-      inst(new T.CylinderGeometry(1, 1, 0.5, 16), std('#5fbf55'), isl.length, (i) => ({ ...isl[i], y: isl[i].y + 0.2, sx: isl[i].s, sy: 1 }));
-      inst(new T.CylinderGeometry(0, 1, 2.6, 8), std('#2f8f4a'), isl.length * 3, (i) => { const o = isl[i % isl.length], a = i * 2.4; return { x: o.x + Math.cos(a) * o.s * 0.5, y: o.y + 1.8, z: o.z + Math.sin(a) * o.s * 0.5, sx: 0.9, sy: 1.4 }; });
-      this.clouds(r, L, course.top, '#ffffff');
+      // Groves at the sides leave a clear sightline to the next landing.
+      const points=Array.from({length:Math.ceil(L/6)},(_,i)=>({x:r.sign()*r.range(10,19),z:i*6,y:kill-13+(i*6/L)*course.top+r.range(-5,1),s:r.range(1.3,3.6)}));
+      const pine=new T.CylinderGeometry(.02,1,2.5,8);
+      inst(pine,std('#14464f'),points.length*3,(i)=>{
+        const p=points[Math.floor(i/3)],v=i%3;
+        return {x:p.x,y:p.y+v*p.s*.83,z:p.z,sx:p.s*(1-v*.19),sy:p.s,sz:p.s*(1-v*.19)};
+      });
     } else if (W.id === 'ice') {
       inst(new T.CylinderGeometry(0.2, 1, 1, 6), new T.MeshPhysicalMaterial({ color: '#bfe8ff', roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85 }), 60, () => ({ x: side(), y: lowY(), z: along(), sx: r.range(2, 6), sy: r.range(8, 30), ry: r() * 3 }));
       this.clouds(r, L, course.top, '#ffffff');
@@ -513,16 +516,21 @@ export class TowerScene {
     if (this.dust) { const { pos, n, kind } = this.dust, c = this.camera.position; for (let i = 0; i < n; i++) { const k = i * 3; if (kind === 'lava') pos[k + 1] += dt * 2.2; else if (kind === 'space') pos[k + 2] -= dt * 0.6; else if (kind === 'desert') pos[k] += dt * 5; else pos[k + 1] -= dt * (kind === 'ice' ? 1.6 : 0.5); for (const [a, lo, hi] of [[0, -30, 30], [1, -12, 28], [2, -10, 60]]) { const rel = pos[k + a] - (a === 0 ? c.x : a === 1 ? c.y : c.z); if (rel < lo) pos[k + a] += hi - lo; else if (rel > hi) pos[k + a] -= hi - lo; } } this.dust.pts.geometry.attributes.position.needsUpdate = true; }
     for (let i = this.bursts.length - 1; i >= 0; i--) { const b = this.bursts[i]; b.life -= dt; b.vel.forEach((v, j) => { v[1] -= (b.grav ?? 14) * dt; b.pos[j * 3] += v[0] * dt; b.pos[j * 3 + 1] += v[1] * dt; b.pos[j * 3 + 2] += v[2] * dt; }); b.p.geometry.attributes.position.needsUpdate = true; b.p.material.opacity = Math.max(0, Math.min(1, b.life / Math.min(1, b.max ?? 1.1))); if (b.life <= 0) { this.scene.remove(b.p); disposeArt(b.p,[],[dotTex]); this.bursts.splice(i, 1); } }
     if (this.stars) this.stars.position.copy(this.camera.position);
-    if (this.skyMesh) this.skyMesh.position.copy(this.camera.position);
   }
   follow(x, y, z, dt, intro = 0) {
-    const want = new T.Vector3(x * 0.6, y + 5.6 + intro * 6, z - 9 - intro * 10), k = Math.min(1, dt * 5);
+    const want = new T.Vector3(x * 0.78, y + 4.75 + intro * 6.25, z - 7.2 - intro * 11.8), k = Math.min(1, dt * 5);
     this.camPos.lerp(want, k); this.camera.position.copy(this.camPos);
     if (this.shake) { const e = (performance.now() - this.shake.at) / 220; if (e < 1) { const a = this.shake.amount * (1 - e); this.camera.position.x += (Math.random() - .5) * a; this.camera.position.y += (Math.random() - .5) * a; } else this.shake = null; }
-    this.look.lerp(new T.Vector3(x * 0.85, y + 1.3, z + 5), k); this.camera.lookAt(this.look);
+    this.look.lerp(new T.Vector3(x * 0.9, y + 1.1, z + 4.1), k); this.camera.lookAt(this.look);
     this.sun.position.set(x + 8, y + 18, z - 6); this.sun.target.position.set(x, y, z + 3); this.sun.target.updateMatrixWorld();
   }
   snapCamera(x, y, z) { this.camPos.set(x * 0.6, y + 11, z - 19); this.look.set(x, y + 1.3, z + 5); }
-  render() { this.renderer.render(this.scene, this.camera); }
+  render() {
+    const z=this.camera.position.z;
+    this.visibilityBlocks?.forEach((block,i)=>{
+      block.visible=(i+1)*22>=z-16&&i*22<=z+(this.low?65:110);
+    });
+    this.renderer.render(this.scene, this.camera);
+  }
   dispose() { this.clear(); this.reflections.dispose(); this.renderer.dispose(); }
 }

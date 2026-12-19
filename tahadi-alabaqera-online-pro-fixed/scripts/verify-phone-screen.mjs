@@ -77,7 +77,10 @@ async function verify(game){
     await page.locator('.lb-connect').waitFor({state:'hidden',timeout:25000});
     await page.waitForTimeout(['jackaroo','snakes','baloot','dice'].includes(game)?12000:game==='ten'?2800:900);
     if(game==='baloot')await page.locator('body.bl-playing #table').waitFor();
-    for(const [width,height] of viewports){
+    // Include the gap between small landscape phones and tablet layouts.
+    const extra=['sudoku','dice','cipher','focus','reaction','wordbomb','picture','domino','paths-online','monopoly','carrom'].includes(game)
+      ? [[412,740],[428,820],[768,1024],[812,550],[900,640],[1024,768]]:[];
+    for(const [width,height] of [...viewports,...extra]){
       await rotate(page,width,height);await page.waitForTimeout(550);
       await check(page,game+' '+width+' match','button,input,select,canvas');
     }

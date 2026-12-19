@@ -142,10 +142,14 @@ export function createSocialUserClass(DurableObject) {
       return this.ctx.blockConcurrencyWhile(()=>url.pathname==='/management/get'?this.managedAccount():this.managementApply(body));
     }
     if(url.pathname==='/billing/grant'&&request.method==='POST'){
-      if(!(await verifyBillingGrant(this.env.MOYASAR_SECRET_KEY,{username:this.profile?.username,invoiceId:body.invoiceId,item:body.item,amount:body.amount,accountCreatedAt:body.accountCreatedAt},body.proof)))return json({ok:false,error:'invalid_billing_proof'},403);
+      if(!(await verifyBillingGrant(this.env.MOYASAR_SECRET_KEY,{username:this.profile?.username,invoiceId:body.invoiceId,item:body.item,amount:body.amount,accountCreatedAt:body.accountCreatedAt,orderedAt:body.orderedAt},body.proof)))return json({ok:false,error:'invalid_billing_proof'},403);
       const pack=TOPUPS.find(p=>p.id===body.item);
       if(!this.profile||!/^[-a-f0-9]{36}$/i.test(body.invoiceId||'')||(pack?pack.amount!==body.amount||!Number.isSafeInteger(body.accountCreatedAt)||body.accountCreatedAt!==this.profile.createdAt:!Career.CATALOG.some(i=>i.id===body.item&&i.type==='character'))||!Number.isInteger(body.amount)||body.amount<100)return json({ok:false,error:'invalid_purchase'},400);
-      return this.ctx.blockConcurrencyWhile(async()=>{const receipt='billing:invoice:'+body.invoiceId;await this.ctx.storage.transaction(async tx=>{const previous=await tx.get(receipt);if(previous){if(previous.item!==body.item)throw Error('purchase_conflict');return;}const career=accountCareer(await tx.get('career')||{name:this.profile.displayName},this.profile);const next=pack?Career.normalize({...career,coins:career.coins+pack.coins}):Career.normalize({...career,owned:[...career.owned,body.item]});await tx.put('career',next);await tx.put(receipt,{item:body.item,amount:body.amount,at:Date.now()});});return json({ok:true});});
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        if(!this.profile||body.accountCreatedAt!=null&&body.accountCreatedAt!==this.profile.createdAt||
+           body.orderedAt!=null&&body.orderedAt<this.profile.createdAt)return json({ok:false,error:'invalid_purchase'},400);
+        if(this.profile.suspended&&!isOwner(this.profile))return json({ok:false,error:'account_suspended'},403);
+        const receipt='billing:invoice:'+body.invoiceId;await this.ctx.storage.transaction(async tx=>{const previous=await tx.get(receipt);if(previous){if(previous.item!==body.item||previous.amount!==body.amount||previous.born!=null&&previous.born!==this.profile.createdAt)throw Error('purchase_conflict');return;}const career=accountCareer(await tx.get('career')||{name:this.profile.displayName},this.profile);const next=pack?Career.normalize({...career,coins:career.coins+pack.coins}):Career.normalize({...career,owned:[...career.owned,body.item]});await tx.put('career',next);await tx.put(receipt,{item:body.item,amount:body.amount,born:this.profile.createdAt,at:Date.now()});});return json({ok:true});});
     }
     if(request.method==='POST'&&/^\/gift\/(list|reserve|resume|settle|receive)$/.test(url.pathname)){
       return this.ctx.blockConcurrencyWhile(async()=>{
@@ -168,9 +172,21 @@ export function createSocialUserClass(DurableObject) {
       return this.ctx.blockConcurrencyWhile(async()=>{
         let career=accountCareer(await this.ctx.storage.get('career')||{name:this.profile.displayName},this.profile);
         const purchase=['purchase','cart','bundle','gems'].includes(action);
+        if(purchase&&!(await this.sessionValid(body.secret)))return json({ok:false,error:'unauthorized'},401);
+        let receipt=null,signature=null;
         const before=purchase?{coins:career.coins,owned:career.owned.slice()}:null;
         try{
           if(this.profile.suspended&&!isOwner(this.profile))throw new Error('account_suspended');
+          // Wallet history is bounded. Keep a separate server receipt for paid requests.
+          if((action==='cart'||action==='gems')&&typeof body.requestId==='string'&&/^[a-zA-Z0-9_-]{16,80}$/.test(body.requestId)){
+            receipt='shop:purchase:'+this.profile.createdAt+':'+action+':'+body.requestId;
+            signature=JSON.stringify([action==='cart'?body.ids:body.id,body.expectedPrice]);
+            const previous=await this.ctx.storage.get(receipt);
+            if(previous){
+              if(previous!==signature)throw Error('checkout_conflict');
+              return json({ok:true,career,access:accountAccess(this.profile),serverNow:Date.now()});
+            }
+          }
           if(action==='journey'){
             let journey=normalizeJourney(await this.ctx.storage.get('journey'));
             let result=null;
@@ -209,7 +225,10 @@ export function createSocialUserClass(DurableObject) {
           }
         }catch(e){return json({ok:false,error:e.message},400)}
         if(action==='verified'&&body.duel)await saveResult(this,career,body);
-        else if(purchase)await storeSale(this,{career},coinSale(this.profile,before,career,action,body));
+        else if(purchase){
+          const event=coinSale(this.profile,before,career,action,body);
+          await storeSale(this,{career,...(receipt&&event?{[receipt]:signature}:{})},event);
+        }
         else await this.ctx.storage.put('career',career);
         if(action==='verified')await this.reportLeaderboard({receipt:String(body.id||''),game:body.game,win:body.win===true});
         return json({ok:true,career,access:accountAccess(this.profile),serverNow:Date.now()});

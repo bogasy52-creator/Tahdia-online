@@ -78,7 +78,7 @@
   $('dailyStatus').textContent=chosen.games.length?'آخر تحديث '+at(data.now):'ما فيه زيارات لألعاب في هذا اليوم.';
  }
  const transactions={purchase:'شراء',gift:'هدية',invoice:'فاتورة'};
- const statusNames={paid:'مدفوع',delivered:'تم التسليم',refunded:'مسترجع',pending:'قيد الانتظار',failed:'تعذّر الدفع',canceled:'ملغاة',expired:'منتهية',voided:'ملغاة',uncertain:'قيد التحقق'};
+ const statusNames={paid:'مدفوع',delivered:'تم التسليم',refunded:'مسترجع',partially_refunded:'استرجاع جزئي',pending:'قيد الانتظار',failed:'تعذّر الدفع',canceled:'ملغاة',expired:'منتهية',voided:'ملغاة',uncertain:'قيد التحقق'};
  function showSales(data){
   offset=data.offset;limit=data.limit;
   $('saleCount').textContent='العمليات · '+data.total;
@@ -87,6 +87,7 @@
    who.append(make('b','',transactions[r.kind]),make('small','','@'+r.user));
    if(r.to)who.append(make('small','','إلى @'+r.to));
    item.append(make('b','',r.item),make('span','ops-tag '+r.state,statusNames[r.state]));
+   if(r.refundedAmount)item.append(make('small','','المسترجع '+(r.refundedAmount/100).toFixed(2)+' ر.س'+(r.reviewRequired?' · راجع المقتنيات المسلّمة':'')));
    const amount=r.currency==='SAR'?(r.amount/100).toFixed(2)+' ر.س':r.amount+' عملة';
    li.append(who,item,cell('القيمة',amount),cell('وقت العملية',at(r.at)),cell('المرجع',r.ref));return li;
   }));

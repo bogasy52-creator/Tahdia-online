@@ -83,3 +83,17 @@ test('top ups require both switches, verified invoice, correct account and uniqu
  for(let i=0;i<2;i++)await api(env,'/api/social/career/gems',{id:'gems-5',expectedPrice:600,requestId:'customer-gem-request-01'},token);
  const p=await account();assert.equal(p.coins,100);assert.equal(p.gems,8);
 });
+
+test('replaying an old paid gem request after wallet history rolls off never debits twice',async()=>{
+ const env=environment(),buyer=await signup(env,'gemplayer'),token=buyer.data.token;
+ const db=env.BOARD_ROOMS.peek('social:user:gemplayer').ctx.storage;
+ const career=async()=>(await api(env,'/api/social/career',undefined,token)).data.career;
+ await db.put('career',{...await career(),coins:3600});
+ const input={id:'gems-5',expectedPrice:600,requestId:'gem-bag-retry-0000'};
+ const purchase=async data=>(await api(env,'/api/social/career/gems',data,token)).data;
+ assert.ok((await purchase(input)).ok);
+ await db.put('career',{...await career(),receipts:[]});
+ assert.ok((await purchase(input)).ok);
+ assert.equal((await purchase({...input,id:'gems-15',expectedPrice:1600})).error,'checkout_conflict');
+ const player=await career();assert.equal(player.coins,3000);assert.equal(player.gems,8);
+});

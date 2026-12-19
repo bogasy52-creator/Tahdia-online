@@ -2775,6 +2775,10 @@ export class BoardRoom extends DurableObject {
         return this.ctx.blockConcurrencyWhile(()=>this.ledger.prune(Date.now()));
       }
       await flushSales(this.ctx,this.env);
+      if(this.billing||await this.ctx.storage.get('billing:watch')){
+        this.billing??=new BillingRegistry(this.ctx,this.env);
+        return this.ctx.blockConcurrencyWhile(()=>this.billing.review());
+      }
       if(this.social||await this.ctx.storage.get('profile'))return (await this.socialDelegate()).alarm();
       const f=await this.ctx.storage.get('festival');
       if(f&&f.expires<=Date.now()){await this.ctx.storage.delete('festival');this.festivalState=null;}

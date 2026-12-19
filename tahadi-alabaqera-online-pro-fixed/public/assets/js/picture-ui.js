@@ -92,13 +92,13 @@ $('applySettings').onclick=()=>send('settings',{size:Number($('size').value),the
 $('generate').onclick=async()=>{if(!state||state.status!=='lobby')return;const v=version;$('generate').disabled=true;$('aiStatus').textContent='نرسل وصفك لاستوديو الصور…';try{await api(`/api/picture/rooms/${code}/generate`,{token:read('bs-picture-token:'+code),theme:$('aiTheme').value,description:$('description').value});if(v===version)toast('صورتكم جاهزة؛ اعتمدا الجاهزية لبدء السباق');}catch(e){if(v===version)toast(e.message);}finally{if(v===version&&state?.status==='lobby')updateAI(state.players.find(x=>x.id===playerId)?.role==='host');}};
 // A complete set of pieces per page keeps the last column tappable in RTL.
 let trayPage=0;
-const pagedTray=()=>window.innerWidth>0&&window.innerWidth<=1000;
+const pagedTray=()=>window.innerWidth>0&&window.innerWidth<=1100;
 function paintTrayPage(){
  if(!tiles.length||!state?.me?.board||!isAssembly())return;
  const board=pending?.board||state.me.board;
  const remaining=tiles.filter(b=>board[Number(b.dataset.piece)]!==Number(b.dataset.piece));
  const mobile=pagedTray();
- const count=mobile?(window.innerWidth>window.innerHeight&&window.innerHeight<=530?8:12):tiles.length;
+ const count=mobile?(window.innerWidth>window.innerHeight&&window.innerHeight<=800?8:12):tiles.length;
  const pages=Math.max(1,Math.ceil(remaining.length/count));
  trayPage=Math.min(pages-1,Math.max(0,trayPage));
  remaining.forEach((button,i)=>{button.hidden=Math.floor(i/count)!==trayPage;});

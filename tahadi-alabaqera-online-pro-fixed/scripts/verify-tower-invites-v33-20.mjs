@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import {roundCourse} from '../public/assets/js/tower/course.js';
 import {createRuntime} from './local-runtime-v26.mjs';
 
 const runtime=await createRuntime();
@@ -35,7 +36,7 @@ try {
   await inbox.wait(m=>m.type==='social_welcome');
   const added=await api('/api/tower/rooms',{mode:'elim',capacity:3},a);
   assert.equal(added.status,200);
-  const {code,hostKey}=added.data, path='/api/tower/rooms/'+code+'/ws';
+  const {code,hostKey}=added.data, path='/api/tower/rooms/'+code+'/ws?course=2';
   const host=await connect(path,'bs-tower-v1','st.'+a,'hk.'+hostKey);
   const hello=await host.wait(m=>m.type==='hello');
   const invite=await api('/api/social/invites',{username:'towerbob',game:'tower',roomCode:code},a);
@@ -54,12 +55,19 @@ try {
   host.send('start');
   const race=(await host.wait(m=>m.type==='state'&&m.state.status==='playing')).state;
   assert.equal(race.players.length,2);assert.equal(race.mode,'elim');
+  const other=(await back.wait(m=>m.type==='state'&&m.state.status==='playing')).state;
+  assert.equal(race.courseVersion,2);
+  assert.equal(other.courseVersion,2);
+  const build=s=>roundCourse(s.seed,s.round,s.seats,s);
+  assert.deepEqual(build(race),build(other));assert.equal(build(race).challenges.length,5);
   back.send('pos',{x:0,y:0,z:1,ry:0,a:1,cp:0});
   await host.wait(m=>m.type==='snap'&&m.p.some(p=>p[0]===blue.id&&p[3]===1));
   back.ws.close(1000,'network');
   const raceBack=await connect(path,'bs-tower-v1','st.'+b,'rt.'+blue.token);
   const returned=await raceBack.wait(m=>m.type==='hello');
   assert.equal(returned.id,blue.id);assert.equal(returned.resume.pos[2],1);assert.equal(returned.resume.match,race.match);
+  const next=(await raceBack.wait(m=>m.type==='state'&&m.state.status==='playing')).state;
+  assert.deepEqual(build(next),build(race));
   for(const endpoint of ['/api/social/invites','/api/social/invites/check'])assert.equal((await api(endpoint,{username:'towercharlie',game:'tower',roomCode:code},a)).status,409);
   assert.equal((await api('/api/social/invites/check',{game:'tower',roomCode:code})).status,401);
   assert.equal((await api('/api/social/invites/check',{game:'tower',roomCode:'000000'},b)).status,404);

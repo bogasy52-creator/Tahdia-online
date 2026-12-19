@@ -2,13 +2,14 @@
    A hundred levels on your own (no waiting), and races for 2 to 8 in public or private rooms:
    سباق (first to the top), إقصاء (rounds until one is left) and فرق (two teams add up their places).
    Stars and gems unlock characters and outfits; progress is kept on this device. */
-import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0';
-import { TowerAudio } from './audio.js?v=33.21.3';
+import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0&summit=2';
+import { TowerAudio } from './audio.js?v=33.21.3&summit=2';
 import { normalizeRoomCode } from '../online/connection-utils.js';
-import { SEASONS } from './course.js?v=33.34.0';
+import { SEASONS } from './course.js?v=33.34.0&summit=2';
 const SEASON_NAMES = Object.freeze(Object.fromEntries(SEASONS.map((x) => [x.id, x.name])));
-import { Runner } from './physics.js?v=33.21.3';
-import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.34.0';
+import { Runner } from './physics.js?v=33.21.3&summit=2';
+import {portrait} from './runner-kit.js?v=33.53.0';
+import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.53.0';
 
 const doc = document, $ = (id) => doc.getElementById(id), body = doc.body;
 const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -45,8 +46,15 @@ function toast(text, ms = 1800) { const t = $('twToast'); t.textContent = text; 
 let scene = null, game = null, last = performance.now(), showcase = null;
 try { scene = new TowerScene($('twCanvas')); } catch { body.classList.add('tw-no3d'); }
 queueMicrotask(() => applyQuality());
-addEventListener('resize', () => scene?.resize());
-function stage() {
+function fitPreview(){
+  if(!scene)return;
+  const c=scene.camera,w=innerWidth,h=innerHeight;
+  if(current==='twWardrobe'&&w>h&&h<=560)c.setViewOffset(w,h,-w*.25,-h*.06,w,h);
+  else c.clearViewOffset();
+}
+addEventListener('resize', () => {scene?.resize();fitPreview();});
+let wardrobeTurn=0;
+function stage(look=save.look) {
   if (!scene) return;
   const n = save.last || 1, W = worldOf(n);
   const view = current === 'twWardrobe' ? 'ward' : 'lobby';
@@ -54,15 +62,21 @@ function stage() {
   const course = showcase?.key === key && scene.course ? scene.course
     : buildCourse({ challenges: view === 'ward' ? [] : ['steps','spinners'], world: W.id, seed: 9 });
   if (scene.course !== course) scene.setCourse(course);
-  const r = scene.addRunner('me', save.look, '', true); r.x = 0; r.y = 0; r.z = 2.2; r.ry = Math.PI;
+  fitPreview();
+  if(view==='ward'){scene.group.visible=false;scene.sun.position.set(4,5,-4);scene.sun.target.position.set(0,1,2.2);}
+  const r = scene.addRunner('me', look, '', true); r.x = 0; r.y = 0; r.z = 2.2; r.ry = Math.PI;
   showcase = {r, a: 0, view, key}; game = null;
 }
 function frame(now) {
-  const dt = Math.min(0.05, Math.max(0,(now - last) / 1000)); last = now;
-  if (doc.hidden) { requestAnimationFrame(frame); return; }
+  const elapsed=Math.max(0,(now-last)/1000);
+  const dt=Math.min(.1,elapsed);last=now;
+  if (doc.hidden || (game?.paused&&game.solo) || (!game&&current!=='twLobby'&&current!=='twWardrobe')) {
+    requestAnimationFrame(frame);return;
+  }
   if (scene) {
     if (game) game.tick(dt);
-    else if (showcase) { showcase.a += dt * 0.35; const t = now / 1000; scene.update(t, dt, null); const c = scene.camera; if (showcase.view === 'ward') { c.position.set(Math.sin(showcase.a) * 0.6, 0.95, 2.2 - 5.6); c.lookAt(0, -1.05, 2.2); } else { c.position.set(3.65 + Math.sin(showcase.a) * 0.45, 4.3, -5.8); c.lookAt(0.25, 1.75, 5.5); } showcase.r.ry = Math.PI + Math.sin(showcase.a * 1.7) * 0.45; showcase.r.anim = 'idle'; }
+    else if (showcase) { showcase.a += dt * 0.35; const t = now / 1000; scene.update(t, dt, null); const c = scene.camera; if (showcase.view === 'ward') { const wide=innerWidth>innerHeight&&innerHeight<=560;
+      c.position.set(0,1.2,wide?-1.35:c.aspect>.79?-3.7:-2.45);c.lookAt(0,wide?.91:-.68,2.2); } else { c.position.set(3.65 + Math.sin(showcase.a) * 0.45, 4.3, -5.8); c.lookAt(0.25, 1.75, 5.5); } showcase.r.ry = Math.PI + (showcase.view==='ward'?wardrobeTurn:0) + (scene.reduced?0:Math.sin(showcase.a * 1.7) * 0.38); showcase.r.anim = 'idle'; }
     scene.render();
   }
   requestAnimationFrame(frame);
@@ -119,7 +133,7 @@ class Run {
       Object.assign(this.runner, {x,y,z,ry});
     }
     if (online) online.resumeData = null; this.t = -3.2; this.done = Boolean(sameRound && resume.fin != null); this.paused = false; this.sent = 0; this.tickShown = 4; this.rec = []; this.bossCp = course.challenges.findIndex((c) => c.startsWith('boss'));
-    showcase = null; scene?.setCourse(course); this.me = scene?.addRunner('me', save.look, '', true, online?.myTeam ?? null);
+    showcase = null; fitPreview();scene?.setCourse(course); this.me = scene?.addRunner('me', save.look, '', true, online?.myTeam ?? null);
     scene?.snapCamera(this.runner.x, this.runner.y, this.runner.z);
     this.ghost = this.solo && key && save.ghost !== false ? loadGhost(key) : null;
     if (this.ghost?.rows?.length) scene?.addGhost(save.look, 'أفضل وقت لك · ' + fmt(this.ghost.t));
@@ -154,6 +168,7 @@ class Run {
     if (this.online && t >= 0) $('twDash').style.setProperty('--dash-ready', String(Math.max(0,1-this.runner.dashCool/1.6)));
     if (!this.done) { const clock=fmt(Math.max(0,t)); if($('twTime').textContent!==clock)$('twTime').textContent=clock; }
     const prog = Math.max(0, Math.min(1, r.z / this.course.finish.z)); $('twProgMe').style.insetInlineStart = prog * 100 + '%';
+    $('twProgMe').parentElement.style.setProperty('--distance', (prog*100).toFixed(2)+'%');
     watchFps(dt);
   }
   event(e, t) {
@@ -189,7 +204,9 @@ class Run {
     for (let i = 0; i < 3; i++) gems.append(el('i', r.gems.has(i) ? 'got' : '', '💎'));
     $('twFalls').textContent = r.falls ? '↓' + r.falls : '';
     const next = this.course.challenges[r.cp];
-    $('twCheckpoint').textContent = next ? sectionName(next,this.course.world) : 'القمة أمامك';
+    const count=this.course.challenges.length;
+    $('twCheckpoint').textContent = next ? '\u2066'+(r.cp+1)+' / '+count+'\u2069 · '+sectionName(next,this.course.world) : 'القمة أمامك';
+    $('twHud').dataset.world=this.course.world;
   }
   finish(t) {
     if (this.done) return; this.done = true; audio.intensity(0); const r0 = this.runner; r0.vx = r0.vz = 0;
@@ -205,11 +222,11 @@ class Run {
     let earned = 0; const mask = save.gems[L.n] || 0; let newMask = mask; gemsNow.forEach((i) => { if (!(mask & (1 << i))) { earned += 10; newMask |= 1 << i; } });
     if (!before) earned += 15 + Math.floor(L.n / 4);
     if (stars === 3 && (before?.s || 0) < 3) earned += 10;
-    const best = { s: Math.max(stars, before?.s || 0), t: Math.min(t, before?.t ?? Infinity) };
+    const best = { s: Math.max(stars, before?.s || 0), route:2, t: before?.route===2 ? Math.min(t,before.t) : t };
     const charsBefore = CHARACTERS.filter(charOpen).length;
     save.best[L.n] = best; save.gems[L.n] = newMask; save.wallet += earned; save.last = Math.min(LEVELS.length, L.n + 1); persist();
     const newChars = CHARACTERS.filter(charOpen).slice(charsBefore);
-    setTimeout(() => result({ stars, time: t, earned, best, level: L, gems: gemsNow.size, newChars, record: !before || t < before.t, beat }), 900);
+    setTimeout(() => result({ stars, time: t, earned, best, level: L, gems: gemsNow.size, newChars, record: before?.route!==2 || t < before.t, beat }), 900);
   }
   end() { this.online?.detach(); body.classList.remove('tw-has-dash'); game = null; }
 }
@@ -224,7 +241,7 @@ function startRun(opts, firstTip) {
 function play(n) {
   const L = levelInfo(n); if (!unlocked(L.n)) { toast('خلّص المرحلة اللي قبلها أول'); return; }
   save.last = L.n; persist();
-  startRun({ course: levelCourse(L.n), level: L, kind: 'level', key: 'level:' + L.n });
+  startRun({ course: levelCourse(L.n), level: L, kind: 'level', key: 'summit2:' + L.n });
 }
 function pause() { if (!game?.solo || game.done) return; game.paused = true; settingsView(true); $('twPause').hidden = false; }
 function resume() { if (game) game.paused = false; $('twPause').hidden = true; }
@@ -320,7 +337,7 @@ function lobby() {
   $('twStars').textContent = totalStars(); $('twGems').textContent = save.wallet; $('twStarMax').textContent = '/' + STAR_MAX;
   const n = nextLevel(), L = levelInfo(n);
   $('twContinue').querySelector('b').textContent = save.best[n] ? 'عيد المرحلة ' + n : 'المرحلة ' + n;
-  $('twContinue').querySelector('small').textContent = worldOf(n).name + ' · ' + L.title;
+  $('twContinue').querySelector('small').textContent = worldOf(n).name + ' · ' + L.title + ' · '+L.challenges.length+' تحديات';
   $('twWorldName').textContent = worldOf(n).name;
   const S = seasonOf(); $('twSeasonBtn').querySelector('small').textContent = S.name; $('twDailyBtn').querySelector('small').textContent = save.daily[dayKey()] ? '✓ ' + fmt(save.daily[dayKey()]) : 'جديدة';
 }
@@ -337,23 +354,28 @@ function openMap(world) {
   const W = WORLDS.find((w) => w.id === mapWorld), grid = $('twLevels'); grid.replaceChildren(); grid.dataset.world = W.id;
   for (const L of LEVELS.filter((l) => l.world === W.id)) {
     const open = unlocked(L.n), best = save.best[L.n], b = el('button', 'tw-level' + (open ? '' : ' locked') + (best ? ' done' : '') + (L.finale ? ' finale' : '') + (L.n === nextLevel() ? ' next' : '')); b.type = 'button';
-    b.append(el('b', '', open ? String(L.n) : '🔒'), el('span', 'tw-lv-name', L.title), el('span', 'tw-lv-stars', best ? '★'.repeat(best.s) + '☆'.repeat(3 - best.s) : '☆☆☆'));
+    b.append(el('b', '', String(L.n)), el('span', 'tw-lv-name', L.title), el('small','tw-trials', L.challenges.length+' تحديات'), el('span', 'tw-lv-stars', best ? '★'.repeat(best.s) + '☆'.repeat(3 - best.s) : '☆☆☆'));
     b.setAttribute('aria-label', 'المرحلة ' + L.n + ' ' + L.title + (open ? '' : ' مقفلة'));
     b.onclick = () => (open ? play(L.n) : toast('خلّص المرحلة ' + (L.n - 1) + ' أول'));
     grid.append(b);
   }
-  $('twMapInfo').textContent = 'كل مرحلة فيها تحدي مختلف. النجمة الأولى توصلك للقمة، الثانية بوقت أسرع، والثالثة بالوقت الذهبي مع الجواهر الثلاث.';
+  $('twMapInfo').textContent = 'عند كل بوابة تنحفظ نقطة رجوعك. اجمع الجواهر الثلاث واهزم الوقت الذهبي لتحصل على ٣ نجوم.';
 }
 function openWardrobe(tab = 'char') {
+  if(current==='twWardrobe' && showcase?.preview)stage();
+  wardrobeTurn=0;
   show('twWardrobe'); $('twWardStars').textContent = totalStars() + ' ★'; $('twWardGems').textContent = isOwner() ? 'حساب المدير: كلها مفتوحة' : save.wallet + ' 💎';
   doc.querySelectorAll('#twWardrobe [data-ward-tab]').forEach((b) => b.classList.toggle('on', b.dataset.wardTab === tab));
   const grid = $('twWardGrid'); grid.replaceChildren();
   const refresh = () => { stage(); openWardrobe(tab); };
   if (tab === 'char') for (const c of CHARACTERS) {
     const open = charOpen(c), on = save.look.char === c.id, b = el('button', 'tw-item' + (on ? ' on' : '') + (open ? '' : ' locked')); b.type = 'button';
-    const sw = el('i', 'tw-swatch'); sw.style.background = c.pattern === 'sadu' ? 'repeating-linear-gradient(135deg,#b3262c 0 8px,#1d1414 8px 12px,#f4e9d4 12px 16px)' : `radial-gradient(circle at 35% 30%,#fff8,${c.body} 45%,${c.trim})`;
-    b.append(sw, el('b', '', c.name), el('span', 'tw-about', c.about || ''), el('small', '', on ? 'لابسها' : open ? 'البسها' : '🔒 ' + c.stars + ' ★'));
-    b.onclick = () => { if (!open) { toast('اجمع ' + c.stars + ' نجمة عشان تفتحها'); return; } save.look.char = c.id; persist(); refresh(); };
+    b.append(portrait(c), el('b', '', c.name), el('span', 'tw-about', c.about || ''), el('small', '', on ? 'لابسها' : open ? 'البسها' : '🔒 ' + c.stars + ' ★'));
+    b.onclick = () => { if (!open) {
+      stage({...save.look,char:c.id});if(showcase)showcase.preview=true;
+      grid.querySelectorAll('.preview').forEach(item=>item.classList.remove('preview'));b.classList.add('preview');
+      toast('معاينة '+c.name+' · باقي '+(c.stars-totalStars())+' نجمة'); return;
+    } save.look.char = c.id; persist(); refresh(); };
     grid.append(b);
   } else for (const o of OUTFITS.filter((x) => x.slot === tab)) {
     const owned = hasOutfit(o.id), on = save.look[tab] === o.id, b = el('button', 'tw-item' + (on ? ' on' : '') + (owned ? '' : o.season ? ' locked' : ' shop')); b.type = 'button';
@@ -371,7 +393,7 @@ function openWardrobe(tab = 'char') {
 /* ------------------------------------------------------------------ pictures */
 // 33.18.1: players with an account show their profile picture (a ready one or an uploaded photo);
 // a guest, or an account without a picture, shows the colours of the runner they picked.
-function swatch(look) { const c = CHARACTERS.find((x) => x.id === look?.char) || CHARACTERS[0], sw = el('i', 'tw-swatch'); sw.style.background = c.pattern === 'sadu' ? 'repeating-linear-gradient(135deg,#b3262c 0 8px,#1d1414 8px 12px,#f4e9d4 12px 16px)' : `radial-gradient(circle at 35% 30%,#fff8,${c.body} 45%,${c.trim})`; return sw; }
+function swatch(look) { const c = CHARACTERS.find((x) => x.id === look?.char) || CHARACTERS[0], sw = el('i', 'tw-swatch'); sw.style.background = c.pattern === 'sadu' ? 'repeating-linear-gradient(135deg,#b3262c 0 8px,#1d1414 8px 12px,#f4e9d4 12px 16px)' : `radial-gradient(circle at 35% 30%,#fff8,${c.body} 45%,${c.trim})`;sw.append(portrait(c));return sw; }
 function face(user, look, name = '') {
   const sw = swatch(look); if (!user || !/^[a-zA-Z0-9_]{3,20}$/.test(user)) return sw;
   const img = el('img'); img.alt = name ? 'صورة ' + name : ''; img.decoding = 'async'; img.loading = 'lazy';
@@ -410,7 +432,7 @@ class TowerOnline {
     const name = ($('twName').value || guestName() || 'لاعب').trim().slice(0, 20);
     return new Promise((resolve, reject) => {
       let ok = false, ws;
-      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)), protocols); }
+      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)), protocols); }
       catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة (ws)')); return; }
       const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
       ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume;
@@ -654,6 +676,7 @@ doc.querySelectorAll('#twHud [data-emote]').forEach((b) => { b.onclick = () => o
 $('twRoundParty').onclick = () => { location.href = '/party?room=' + encodeURIComponent(PARTY); };
 $('twMapBtn').onclick = () => openMap();
 $('twWardrobeBtn').onclick = () => openWardrobe();
+$('twTurn').onclick=()=>{wardrobeTurn+=Math.PI/2;};
 $('twOnlineBtn').onclick = () => { show('twOnline'); onlineView(); };
 $('twFriendsBtn').onclick = () => {
   show('twOnline');

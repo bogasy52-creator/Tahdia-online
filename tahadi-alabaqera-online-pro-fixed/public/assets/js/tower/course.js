@@ -51,9 +51,16 @@ export const BOSSES = Object.freeze({
   space: { id: 'bossspin', name: 'المدار', tip: 'الأقراص تلف والأذرع تكنس، والجاذبية خفيفة' },
   lava: { id: 'bossrise', name: 'الحمم ترتفع', tip: 'الحمم ترتفع وراك، لا توقف' },
 });
+// Available to solo levels and rooms whose players support the extended courses.
+export const SUMMIT_TRIALS = Object.freeze({
+  switchback:{name:'درب الصقور',tip:'اتبع الانحناءة، وخذ قفزتك من طرف المنصة'},
+  pendulum:{name:'جسر البندول',tip:'انتظر مرور المطرقة ثم اقطع الجسر قبل رجعتها'},
+  fork:{name:'الممر المزدوج',tip:'اختر بين البلاط الثابت الضيق والطريق الهش الأوسع'},
+  orbit:{name:'مدارات القمة',tip:'تجاوز الذراع عند طرف القرص ثم اقفز إلى الرصيف الثابت'}
+});
 const BOSS_NAMES = Object.freeze(Object.fromEntries(Object.values(BOSSES).map((b) => [b.id, b.name])));
-export const sectionName = (kind, world) => CHALLENGES[kind]?.name || (world && BOSSES[world]?.id === kind ? BOSSES[world].name : BOSS_NAMES[kind]) || '';
-export const sectionTip = (kind, world) => CHALLENGES[kind]?.tip || (world && BOSSES[world]?.id === kind ? BOSSES[world].tip : Object.values(BOSSES).find((b) => b.id === kind)?.tip) || '';
+export const sectionName = (kind, world) => CHALLENGES[kind]?.name || SUMMIT_TRIALS[kind]?.name || (world && BOSSES[world]?.id === kind ? BOSSES[world].name : BOSS_NAMES[kind]) || '';
+export const sectionTip = (kind, world) => CHALLENGES[kind]?.tip || SUMMIT_TRIALS[kind]?.tip || (world && BOSSES[world]?.id === kind ? BOSSES[world].tip : Object.values(BOSSES).find((b) => b.id === kind)?.tip) || '';
 
 /* ------------------------------------------------------------------ randomness */
 export function rng(seed) {
@@ -86,7 +93,7 @@ function makeLevels() {
     const size = world.to - world.from + 1, order = WORLD_ORDER[world.id];
     for (let k = 0; k < size; k++) {
       const n = world.from + k, r = rng(n * 7919 + 17), lead = order[k % order.length];
-      const d = clamp(0.06 + 0.5 * (n - 1) / 99 + 0.36 * k / (size - 1), 0, 1);
+      const d = clamp(0.14 + 0.55 * (n - 1) / 99 + 0.31 * k / (size - 1), 0, 1);
       const finale = k === size - 1;
       const count = n <= 2 ? 1 : n <= 8 ? 2 : finale ? 4 : n <= 40 ? 2 + (k % 2) : 3;
       const pool = order.slice(0, Math.max(4, k + 2)).filter((c) => c !== lead);
@@ -100,6 +107,14 @@ function makeLevels() {
       seen.add(key);
       // the lead challenge sits in the middle of the course, where it is hardest to miss
       const list = support.slice(); list.splice(Math.min(1, list.length), 0, lead);
+      // Alternate precision jumping, timing and lane choice, with a checkpoint between each.
+      const trials=Object.keys(SUMMIT_TRIALS), offset=(n-1)%trials.length;
+      const extra=finale?3:n<3?2:n<=8?1:n<=51?2:3;
+      if(n===1)list.reverse();
+      for(let j=0;j<extra;j++){
+        const trial=trials[(offset+j)%trials.length];
+        list.splice(Math.min(list.length,1+j*2),0,trial);
+      }
       if (finale) list.push(BOSSES[world.id].id);
       out.push(Object.freeze({ n, world: world.id, lead, challenges: Object.freeze(list), d: Math.round(d * 1000) / 1000, finale, seed: n * 104729 + 3, boss: finale ? BOSSES[world.id].name : null, title: finale ? 'قمة ' + world.name + ': ' + BOSSES[world.id].name : CHALLENGES[lead].name }));
     }
@@ -121,6 +136,56 @@ function section(kind, c) {
   const icy = W.icy && r() < 0.5 ? 'ice' : 'floor';
   const g = GRAVITY * W.g;
   switch (kind) {
+    case 'switchback': {
+      const count=6+Math.round(3*d), side=r.sign(), depth=3.15-.5*d;
+      for(let i=0;i<count;i++){
+        const x=side*Math.sin((i+1)*Math.PI/3)*(1.65+1.15*d);
+        c.z+=.85+.81*d; c.y+=.54+.28*d;
+        const z=c.z+depth/2;
+        plat(x,c.y,z,3.75-1.08*d,depth,{trail:true});
+        if(i===2)gem(x,c.y,z);
+        spine(x,c.y,z,.91,1);c.z+=depth;
+      }
+      c.x=0;break;
+    }
+    case 'pendulum': {
+      const count=3+Math.round(2*d), side=r.sign();
+      for(let i=0;i<count;i++){
+        const x=side*(i%2?1:-1)*(.45+.42*d), z=c.z+3.8;
+        plat(x,c.y,z,4.45-1.05*d,7.65,{trail:true});
+        P({k:'ham',x,y:c.y+5.2,z,L:4.52,hr:.79+.23*d,amp:1.11,p:3.75-.64*d,ph:.38*i});
+        if(i===1)gem(x,c.y,z+2.5);
+        c.z+=7.6;spine(x,c.y,c.z-.55,2.05,0);
+      }
+      c.x=0;break;
+    }
+    case 'fork': {
+      const count=6+Math.round(2*d),side=r.sign();
+      for(let i=0;i<count;i++){
+        c.z+=.8+d*.9;c.y+=.33;
+        const z=c.z+1.5, wide=side*(i%4<2?1:-1);
+        plat(-wide*1.9,c.y,z,2.42-.68*d,3,{trail:true});
+        plat(wide*1.9,c.y,z,3.14,3,{m:'crumble',cr:1.6-.66*d,h:.55});
+        if(i===2)gem(wide*1.9,c.y,z);
+        spine(side*1.9,c.y,z,.94,1);c.z+=3;
+      }
+      c.x=0;break;
+    }
+    case 'orbit': {
+      const count=d>.65?3:2;
+      for(let i=0;i<count;i++){
+        const x=(i%2?-1:1)*1.4, radius=3.25, z=c.z+radius+1;
+        c.y+=.42;
+        P({k:'disk',x,y:c.y,z,r:radius,h:.8,w:(i%2?1:-1)*(.38+.36*d)});
+        P({k:'bar',x,y:c.y+.49,z,len:radius-.17,r:.25,w:(i%2?-1:1)*(.86+.7*d),ph:r()*TAU,arms:d>.76?2:1});
+        spine(x,c.y,z,1.3,1);spine(x,c.y,z+2.45,1.1,1);
+        c.z=z+radius+1;c.y+=.28;
+        plat(0,c.y,c.z+1.5,4.3,3,{trail:true});
+        if(i===0)gem(0,c.y,c.z+1.5);
+        spine(0,c.y,c.z+1.5,.91,1);c.z+=3;
+      }
+      c.x=0;break;
+    }
     case 'steps': {
       const n = 5 + Math.round(3 * d);
       for (let i = 0; i < n; i++) {
@@ -381,11 +446,19 @@ export function buildCourse({ challenges = ['steps'], d = 0.3, seed = 1, world =
 /** The course of a level of the solo tower. */
 export const levelCourse = (n) => { const L = levelInfo(n); return buildCourse({ challenges: L.challenges, d: L.d, seed: L.seed, world: L.world }); };
 
-/** An online round: a mix of four challenges at middling difficulty, from the room's seed. */
-export function roundCourse(seed, round = 0, players = 8, { mode, world } = {}) {
+/** The room locks its course version when the match starts. Old clients keep the classic draw. */
+export function roundCourse(seed, round = 0, players = 8, { mode, world, courseVersion = 1 } = {}) {
   const r = rng(seed + round * 977), randomWorld = WORLDS[r.int(0, WORLDS.length - 1)].id, bag = CHALLENGE_IDS.slice(), list = [];
   const length = mode === 'sprint' ? 2 : 4;
   while (list.length < length) list.push(bag.splice(r.int(0, bag.length - 1), 1)[0]);
+  if(courseVersion===2){
+    const trials=Object.keys(SUMMIT_TRIALS), selected=worldById(world||randomWorld);
+    const count=mode==='sprint'||mode==='elim'&&round===0?1:2;
+    for(let i=0;i<count;i++)list.splice(1+i*3,0,trials.splice(r.int(0,trials.length-1),1)[0]);
+    if(mode==='elim'&&round>=2)list.push(BOSSES[selected.id].id);
+    const difficulty=mode==='sprint'?.55:mode==='elim'?Math.min(.9,.54+.17*round):mode==='teams'?.63:.6;
+    return buildCourse({challenges:list,d:difficulty,seed:seed^(round*7919),world:selected.id,players});
+  }
   return buildCourse({ challenges: list, d: 0.42 + 0.12 * round, seed: seed ^ (round * 7919), world: world || randomWorld, players });
 }
 
