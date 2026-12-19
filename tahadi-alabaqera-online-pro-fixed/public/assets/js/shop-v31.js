@@ -789,6 +789,30 @@ function browseLooks(item,art){
  if(at<0||shelf.length<2)return;
  const count=make('span','sx-look-index',(at+1)+' / '+shelf.length);count.dir='ltr';
  art.append(count);
+ // Five local thumbnails, one active 3D renderer. Keep the current catalogue order.
+ if(item.type==='dice'){
+  const rail=make('div','sx-die-picks'),p=profile();
+  rail.setAttribute('role','group');rail.setAttribute('aria-label','معاينة النرود والأسعار');
+  const start=Math.max(0,Math.min(at-2,shelf.length-5));
+  for(const row of shelf.slice(start,start+5)){
+   const pick=make('button'),frame=stillDice.indexOf(row.id),s=state(row,p);
+   const label=s.owned?'مملوك':locked(row)?'مقفل':fmt(s.price);
+   pick.type='button';pick.dataset.sample=row.id;
+   pick.setAttribute('aria-pressed',String(row.id===item.id));
+   pick.setAttribute('aria-label',row.name+'، '+label+(s.owned||locked(row)?'':' عملة'));
+   const image=make('span',frame<0?'sx-die-name':'vault-die',frame<0?row.name:'');
+   if(frame>=0)image.style.backgroundPosition=(frame%6)*20+'% '+(Math.floor(frame/6)*100/6)+'%';
+   pick.append(image,make('small',null,label));
+   pick.onclick=()=>{
+    if(pending||row.id===previewId)return;
+    openPreview(row);
+    $('previewDialog').scrollTop=0;
+    $('previewOptions').querySelector('[aria-pressed="true"]')?.focus?.({preventScroll:true});
+   };
+   rail.append(pick);
+  }
+  $('previewOptions').append(rail);
+ }
  for(const [step,label] of [[-1,'السابق'],[1,'التالي']]){
   const target=shelf[(at+step+shelf.length)%shelf.length];
   const button=make('button','sx-look-step',step===1?'‹':'›');
@@ -850,11 +874,11 @@ function openPreview(item,source){
  const replace=extra=>{mounted.dispose();art.replaceChildren();mounted=mountCollectible(art,item,{live:true,...extra});};
  if(item.type==='pawn'&&item.id!=='pawn-character')(window.BS_PIECES?.COLORS||[]).forEach((color,i)=>{const button=make('button','sx-swatch');button.type='button';button.style.setProperty('--swatch',color);button.setAttribute('aria-label','معاينة بلون اللاعب '+(i+1));button.onclick=()=>{options.querySelectorAll('.sx-swatch').forEach(b=>b.classList.toggle('active',b===button));replace({playerColor:color});};options.append(button);});
  /* 33.10.6: a table dresses the Baloot table only (الزهرة is gone) */
- browseLooks(item,art);
  if(item.type==='dice'){
   tryDice(mounted,options);
   if(item.jewel!=null)options.append(deskButton('عاينه مع شخصيتك',()=>{$('previewDialog').close();openLooks(item.id);},'sx-try-button'));
  }
+ browseLooks(item,art);
  if(item.type==='frame')tryFrame(mounted,options);
  if(REACTION.has(item.type)){const play=make('button','sx-try-button',item.type==='move'?'شغّل الحركة':'جرّب على الشاشة');play.type='button';play.onclick=()=>window.BS_REACTIONS?.preview?.(item.id,$('previewDialog'));options.append(play);if(!window.BS_REACTIONS?.preview)play.hidden=true;}
  if(item.type==='entry'&&item.price>0){
@@ -1226,7 +1250,7 @@ document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setV
 $('walletButton').onclick=()=>setView('rewards');
 $('collectionFilters').onclick=event=>{const button=event.target?.closest?.('[data-filter]')||(event.target?.dataset?.filter?event.target:null);if(!button)return;const id=button.dataset.filter;closePanel('catalogMenu');if(id==='favorites'||id==='all')likedOnly=false;filter=id;renderRail(profile());renderCollection(profile());$('collectionFilters').querySelector('[data-filter="'+id+'"]')?.focus?.();try{const url=new URL(location.href);if(id==='all')url.searchParams.delete('filter');else url.searchParams.set('filter',id);history.replaceState({},'',url.pathname+url.search+url.hash);}catch{}};
 function searchNow(){
- clearTimeout(searchTimer);query=$('collectionSearch').value;renderCollection(profile());
+ clearTimeout(searchTimer);searchTimer=null;query=$('collectionSearch').value;renderCollection(profile());
 }
 $('collectionSearch').oninput=event=>{
  query=event.target.value;clearTimeout(searchTimer);
@@ -1248,7 +1272,7 @@ function openPanel(id){
  panel.showModal();panel.scrollTop=0;
 }
 $('openServices').onclick=()=>openPanel('storeServices');
-$('browseCatalog').onclick=()=>{searchNow();openPanel('catalogMenu');};
+$('browseCatalog').onclick=()=>{if(searchTimer||query!==$('collectionSearch').value)searchNow();openPanel('catalogMenu');};
 for(const b of document.querySelectorAll('[data-dismiss]'))b.onclick=()=>closePanel(b.dataset.dismiss);
 for(const id of ['catalogMenu','storeServices']){
  const panel=$(id);

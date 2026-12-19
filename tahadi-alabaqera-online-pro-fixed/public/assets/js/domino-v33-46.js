@@ -148,7 +148,7 @@
     game.turn = (game.turn + 1) % game.players.length;
     const player = current(), canPlay = player.me && movesFor(player).length;
     const message = player.me
-      ? canPlay ? 'دورك — اختر قطعة تركب' : opts.mode === 'draw' && game.pool.length ? 'اسحب من الكوم' : 'مرّر الدور'
+      ? canPlay ? 'دورك — اسحب الحجر أو اضغط عليه' : opts.mode === 'draw' && game.pool.length ? 'اسحب من الكوم' : 'مرّر الدور'
       : 'دور ' + player.name;
     say(prefix + message);
   }
@@ -162,7 +162,7 @@
     const p = current(); paint();
     let moves = movesFor(p);
     if (p.me) {
-      if (moves.length) { say(game.openingTile ? 'عندك أعلى قطعة — ابدأ بها' : 'دورك — اختر قطعة تركب'); return; }
+      if (moves.length) { say(game.openingTile ? 'عندك أعلى قطعة — ابدأ بها' : 'دورك — اسحب الحجر أو اضغط عليه'); return; }
       if (opts.mode === 'draw' && game.pool.length) { say('ما عندك قطعة تركب — اسحب من الكوم'); paint(); return; }
       say('ما عندك قطعة تركب — مرّر الدور'); return;
     }
@@ -398,24 +398,119 @@
       }
     }
     for(const key of old.keys())if(key)old.get(key).remove();
-    if (picked?.sides.length > 1) for (const side of picked.sides) {
-      const tile = out.find(o => o.key === endKeys[side]);
+    if (picked?.sides.length > 1) dropTargets(board,out,endKeys,picked.sides,false);
+  }
+  // The same numbered endpoints work for touch, mouse and the two choice buttons.
+  let drag = null;
+  function dropTargets(board, out, keys, sides, dragging) {
+    const W=board.clientWidth,H=board.clientHeight;
+    const targets=[];
+    for (const side of sides) {
+      const tile = out.find(o => o.key === keys[side]);
       if (!tile) continue;
-      const button = el('button', 'dm-end-target', String(game.ends[side === 'L' ? 0 : 1]));
-      button.type = 'button'; button.dataset.side = side;
-      button.setAttribute('aria-label', 'ركّب على الطرف ' + (side === 'L' ? 'الأيسر' : 'الأيمن') + '، ' + button.textContent);
-      const x = tile.x + tile.w / 2 + (side === 'L' ? -18 : 18);
-      const y = tile.y + tile.h / 2;
-      button.style.left = Math.max(23, Math.min(W - 23, x)) + 'px';
-      button.style.top = Math.max(23, Math.min(H - 23, y)) + 'px';
-      // If both ends are on the first tile, stack the targets above and below
-      // so the two tap areas never sit on top of one another.
-      if (endKeys.L === endKeys.R) {
-        button.style.top = Math.max(23, Math.min(H - 23, y + (side === 'L' ? -24 : 24))) + 'px';
+      const n=game.ends[side==='L'?0:1];
+      const target=el(dragging?'span':'button','dm-end-target',String(n));
+      target.dataset.side=side;
+      if(!dragging){
+        target.type='button';
+        target.setAttribute('aria-label','ركّب على '+n);
+        target.addEventListener('click',()=>choose(side));
       }
-      button.addEventListener('click', () => choose(side));
-      board.append(button);
+      // A row can run in either direction. Anchor over the exposed half.
+      const sign=tile.a===n?-1:1;
+      const dx=tile.v?0:sign*tile.w/4,dy=tile.v?sign*tile.h/4:0;
+      const x=Math.max(23,Math.min(W-23,tile.x+tile.w/2+dx));
+      const y=Math.max(23,Math.min(H-23,tile.y+tile.h/2+dy));
+      targets.push({target,x,y,side});
     }
+    if(targets.length===2){
+      const [a,b]=targets;
+      if(Math.abs(a.x-b.x)<48&&Math.abs(a.y-b.y)<48){
+        const mid=Math.max(47,Math.min(W-47,(a.x+b.x)/2));
+        a.x=mid-24;b.x=mid+24;
+      }
+    }
+    for(const {target,x,y} of targets){
+      target.style.left=x+'px';target.style.top=y+'px';
+      board.append(target);
+    }
+    return targets;
+  }
+  function releaseDrag(){
+    if(!drag)return;
+    const {ghost,button,targets,status}=drag;
+    drag=null;
+    button.classList.remove('is-lifted');
+    ghost?.remove();
+    for(const row of targets)row.target.remove();
+    if(ghost)say(status);
+  }
+  function bindDrag(button,tile,sides){
+    let suppress=false;
+    button.addEventListener('click',e=>{
+      if(!drag&&(!suppress||e.detail===0))pick(tile,sides);
+      suppress=false;
+    });
+    button.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary||drag||busy||!current()?.me)return;
+      suppress=false;
+      try{button.setPointerCapture(e.pointerId);}catch{return;}
+      drag={id:e.pointerId,button,x:e.clientX,y:e.clientY,targets:[],status:$('dmStatus').textContent};
+    });
+    function move(e){
+      const d=drag;
+      if(!d||d.button!==button||d.id!==e.pointerId)return;
+      if(!d.ghost){
+        if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;
+        suppress=true;
+        const board=$('dmBoard');
+        if(picked){
+          // Closing the chooser moves the table. Keep its space until release.
+          picked=null;
+          board.querySelectorAll('.dm-end-target').forEach(n=>n.remove());
+          d.status='دورك — اسحب الحجر أو اضغط عليه';
+        }
+        d.rect=board.getBoundingClientRect();
+        if(game.center){
+          const {out}=layout(board.clientWidth,board.clientHeight);
+          const keys={L:out[0]?.key,R:out.at(-1)?.key};
+          d.targets=dropTargets(board,out,keys,sides,true);
+        }
+        d.ghost=tileNode(...tile,{size:38});
+        d.ghost.classList.add('dm-float');
+        d.ghost.setAttribute('aria-hidden','true');
+        gameBox.append(d.ghost);
+        button.classList.add('is-lifted');
+      }
+      d.ghost.style.transform='translate3d('+(e.clientX-19)+'px,'+(e.clientY-90)+'px,0)';
+      const x=e.clientX-d.rect.left,y=e.clientY-d.rect.top;
+      let best=Infinity,chosen=null;
+      if(x>=0&&y>=0&&x<=d.rect.width&&y<=d.rect.height){
+        if(!game.center)chosen='R';
+        for(const mark of d.targets){
+          const distance=Math.hypot(mark.x-x,mark.y-y);
+          if(distance<best&&distance<=Math.max(53,Math.min(d.rect.width,d.rect.height)*.25)){
+            chosen=mark.side;best=distance;
+          }
+        }
+      }
+      if(d.side===chosen)return;
+      d.side=chosen;
+      for(const mark of d.targets)mark.target.classList.toggle('dm-magnet',mark.side===chosen);
+      say(chosen?(game.ends?'أفلت على '+game.ends[chosen==='L'?0:1]:'أفلت لبدء الجولة'):
+        (game.ends?'قرّب الحجر من الرقم المضيء':'اسحب الحجر إلى الطاولة'));
+    }
+    button.addEventListener('pointermove',move);
+    const end=e=>{
+      if(drag?.button!==button||drag.id!==e.pointerId)return;
+      if(e.type==='pointerup')move(e);
+      const {ghost,side}=drag;
+      releaseDrag();
+      if(!ghost)return;
+      if(e.type==='pointerup'&&side)play(current(),tile,side);
+      else{paint();say('دورك — اسحب الحجر أو اضغط عليه');}
+    };
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,end);
   }
   function paintSeats() {
     const seats = $('dmSeats'); seats.replaceChildren();
@@ -434,6 +529,7 @@
     });
   }
   function paintHand() {
+    releaseDrag();
     const hand = $('dmHand'), mine = game.players.find((p) => p.me), turn = current()?.me && !game.over && !game.roundOver && !busy;
     const moves = turn ? movesFor(mine) : [];
     $('dmHandCount').textContent = mine.hand.length+' قطع · '+handPips(mine)+' نقطة';
@@ -453,7 +549,7 @@
       if(turn&&suggestion?.tile===t)b.classList.add('suggested');
       b.type = 'button'; b.disabled = !sides.length; b.setAttribute('aria-pressed', String(picked?.tile === t)); b.append(tileNode(t[0], t[1], { double: isDouble(t) }));
       b.setAttribute('aria-label', 'قطعة ' + t[0] + ' و ' + t[1]);
-      b.addEventListener('click', () => pick(t, sides));
+      if(sides.length)bindDrag(b,t,sides);
       hand.append(b);
     }
     hand.scrollLeft = scroll;
@@ -496,7 +592,7 @@
     if (!game || game.roundOver || busy || !current().me || !sides.length) return;
     suggestion=null;
     if (sides.length === 1) { picked = null; return play(current(), tile, sides[0]); }
-    if (picked?.tile === tile) { picked = null; say('دورك — اختر قطعة تركب'); paint(); return; }
+    if (picked?.tile === tile) { picked = null; say('دورك — اسحب الحجر أو اضغط عليه'); paint(); return; }
     picked = { tile, sides }; say('القطعة تركب بالجهتين — اختر الطرف'); paint();
   }
   function choose(side) { if (!picked || !game || game.over || game.roundOver || busy || !current().me || !picked.sides.includes(side)) return; const { tile } = picked; picked = null; play(current(), tile, side); }
@@ -522,14 +618,19 @@
     $('dmLeaveNo').onclick = () => { box.hidden = true; };
     return false;
   }
-  const redraw = () => { if (game && !game.over && !$('dmGame').hidden) paintBoard(); };
+  const redraw = () => {
+    if(!game||game.over||$('dmGame').hidden)return;
+    if(drag?.ghost){releaseDrag();paintHand();}
+    paintBoard();
+  };
   root.addEventListener('resize', redraw);
   if (root.ResizeObserver) { const observer = new root.ResizeObserver(redraw); observer.observe($('dmBoard')); }
   function sendOnline(type,payload={}){busy=true;paint();if(!online.send(type,payload)){busy=false;paint();say('تعذر إرسال الحركة — تحقق من الاتصال');}}
   root.BS_DOMINO_LIVE=Object.freeze({
     attach(adapter){online=adapter;},
     status(message){if(game&&!game.over){busy=false;paint();say(message);}},
-    apply(room){const s=room.state,me=room.me?.index;if(!s||me==null||!s.players[me])return;const prior=game?.round, prevCount=game?.left.length+game?.right.length+(game?.center?1:0);const keep=picked&&prior===s.round&&s.turn===me&&game?.turn===me&&prevCount===s.left.length+s.right.length+(s.center?1:0)?picked.tile:null;
+    apply(room){const s=room.state,me=room.me?.index;if(!s||me==null||!s.players[me])return;
+      $('dmResult').hidden=room.status!=='finished';const prior=game?.round, prevCount=game?.left.length+game?.right.length+(game?.center?1:0);const keep=picked&&prior===s.round&&s.turn===me&&game?.turn===me&&prevCount===s.left.length+s.right.length+(s.center?1:0)?picked.tile:null;
       opts.mode=s.mode;opts.target=s.target;busy=false;picked=null;suggestion=null;
       game={...s,players:s.players.map((p,i)=>({...p,me:i===me,name:room.players.find(x=>x.index===i)?.name||p.name,identity:room.players.find(x=>x.index===i)})),roundOver:false,over:room.status==='finished'};
       $('dmIntro').hidden=true;$('dmGame').hidden=false;doc.body.classList.add('dm-running');$('dmLevel').textContent='أونلاين · '+room.code+' · الهدف '+s.target;
@@ -538,7 +639,7 @@
         const sides=movesFor(current()).filter(m=>m.tile===tile).map(m=>m.side);
         if(sides.length>1)picked={tile,sides};
       }
-      paint();if(prior===s.round && prevCount<s.left.length+s.right.length+(s.center?1:0))stoneSound();const moves=current()?.me?movesFor(current()):[];say(current()?.me?(moves.length?'دورك — اختر قطعة تركب':(s.mode==='draw'&&s.pool.length?'اسحب من الكوم':'مرّر الدور')):'دور '+current()?.name);
+      paint();if(prior===s.round && prevCount<s.left.length+s.right.length+(s.center?1:0))stoneSound();const moves=current()?.me?movesFor(current()):[];say(current()?.me?(moves.length?'دورك — اسحب الحجر أو اضغط عليه':(s.mode==='draw'&&s.pool.length?'اسحب من الكوم':'مرّر الدور')):'دور '+current()?.name);
       if(picked)say('القطعة تركب بالجهتين — اختر الطرف');
       if(prior&&prior!==s.round&&s.lastRound)say('الجولة '+s.round+' · '+(s.lastRound.winner==null?'تعادل':game.players[s.lastRound.winner].name+' +'+s.lastRound.gain));
       if(game.over){const again=$('dmAgain');again.disabled=!room.publicMatch&&room.me.role!=='host';again.textContent=room.publicMatch?'ابحث عن طاولة جديدة':again.disabled?'بانتظار المضيف':'مباراة جديدة بنفس الطاولة';$('dmResultTitle').textContent=s.winner===me?'فزت بالمباراة!':'انتهت المباراة';$('dmResultNote').textContent='الهدف '+s.target+' · '+s.round+' جولات';const list=$('dmRanks');list.replaceChildren();[...game.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{const li=el('li',p.me?'is-me':'');const face=el('span','dm-face',p.name.trim()[0]||'؟'); if(p.me){const who=root.BS_STAKE?.me?.();if(who)root.BS_STAKE?.avatar?.(face,who);}else if(p.identity&&root.BS_PORTRAITS?.identity(p.identity)?.src){face.replaceChildren(root.BS_PORTRAITS.portrait(p.identity,'dm-face-photo'));} li.append(el('i','',String(i+1)),face,el('b','',p.name),el('span','',String(p.score)));list.append(li);});$('dmResult').hidden=false;}

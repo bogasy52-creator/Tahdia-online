@@ -1,3 +1,4 @@
+import {expandMotion} from './motion.js?v=1';
 import {W,L} from './core.js?v=33.9.10-studio1';
 const session=()=>{try{return localStorage.getItem('bs_social_session')||'';}catch{return '';}};
 const abort=()=>Object.assign(new Error('تم إلغاء الاتصال السابق'),{name:'AbortError'});
@@ -26,24 +27,42 @@ export class HockeyOnline{
    let settled=false,welcomed=false;const account=session(),protocols=['bs-hockey-v1',...(this.hostKey?['hk.'+this.hostKey]:[]),...(this.token?['rt.'+this.token]:[]),...(account?['st.'+account]:[]),...(this.seatTicket?['rs.'+this.seatTicket]:[])];
    const finish=(error)=>{if(settled)return;settled=true;clearTimeout(this.openTimer);this.cancelOpening=null;error?reject(error):resolve(this.code);};
    this.cancelOpening=()=>finish(abort());let ws;
-   try{ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/hockey/rooms/'+this.code+'/ws?name='+encodeURIComponent(this.name),protocols);}catch{finish(Error('تعذر بدء الاتصال. تحقق من الإنترنت.'));return;}
+   try{ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/hockey/rooms/'+this.code+'/ws?motion=1&name='+encodeURIComponent(this.name),protocols);}catch{finish(Error('تعذر بدء الاتصال. تحقق من الإنترنت.'));return;}
    this.ws=ws;this.lastMessage=Date.now();
    this.openTimer=setTimeout(()=>{if(this.ws!==ws)return;finish(Error('تأخر دخول المواجهة. أعد المحاولة.'));this.drop();this.statusOf('لم يكتمل الاتصال');},10000);
    ws.onmessage=event=>{
-    if(this.closed||epoch!==this.epoch||this.ws!==ws)return;let message;try{message=JSON.parse(event.data);}catch{return;}this.lastMessage=Date.now();
+    if(this.closed||epoch!==this.epoch||this.ws!==ws)return;let message;try{message=JSON.parse(event.data);}catch{return;}
     if(message.type==='emote'){window.dispatchEvent(new CustomEvent('bs-board-emote',{detail:message}));return;}
     if(message.type==='emote-locked'){window.dispatchEvent(new CustomEvent('bs-board-emote-locked',{detail:message}));return;}
-    const next=message.state;
+    const next=expandMotion(message.state,this.state);
+    if(message.state?.motion&&!next){
+     if(message.state.round<this.state?.round)return;
+     if(!this.syncAt||Date.now()-this.syncAt>450){this.syncAt=Date.now();this.send({type:'ping'});}
+     return;
+    }
     if(message.type==='welcome'){
      if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length){finish(Error('وصلت حالة غرفة غير صالحة. أعد الدخول.'));this.statusOf('تعذر تجهيز المواجهة');this.drop();return;}
      welcomed=true;this.retry=0;this.seatTicket='';this.remember(message.token);finish();this.send({type:'ready'});clearInterval(this.heartbeat);
-     this.heartbeat=setInterval(()=>{if(this.closed||this.ws!==ws||document.hidden)return;if(Date.now()-this.lastMessage>(this.state?.status==='playing'?8000:35000)){try{ws.close(1012,'heartbeat');}catch{}return;}this.send({type:'ping'});},4000);
+     let lastPing=Date.now();
+     this.heartbeat=setInterval(()=>{
+      if(this.closed||this.ws!==ws||document.hidden)return;
+      const now=Date.now(),silence=now-this.lastMessage;
+      const playing=this.state?.status==='playing';
+      if(silence>(playing?3000:35000)){
+       // A dead TCP path can leave readyState OPEN. Replace it using the seat
+       // token without waiting for a closing handshake or forfeiting the round.
+       if(this.token)this.resume({force:true})?.catch(error=>{if(error.name!=='AbortError')this.statusOf(error.message);});
+       else ws.close(3001,'heartbeat');
+       return;
+      }
+      if(silence>=(playing?700:4000)&&now-lastPing>=1000){lastPing=now;this.send({type:'ping'});}
+     },500);
     }
     if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length)return;
     if(message.type!=='welcome'&&this.state&&(next.round<this.state.round||next.round===this.state.round&&next.frame<this.state.frame))return;
     if(this.state?.round!==next.round||message.type==='welcome'){this.seq=next.seq||0;this.hitId=next.hits?.[next.me]||0;
      this.sentAt.clear();this.lastX=this.lastY=null;this.lastInput=-Infinity;this.roster=null;
-     this.rtt=0;this.jitter=0;
+     this.rtt=0;this.jitter=0;this.syncAt=0;
     }
     // 33.9.0: how long a move takes to come back (the room's word carries the last input it took)
     const sent=this.sentAt.get(next.seq);
@@ -57,8 +76,9 @@ export class HockeyOnline{
      }
      for(const id of this.sentAt.keys())if(id<=next.seq)this.sentAt.delete(id);
     }
-    this.state=next;this.seat=next.me;this.statusOf(next.paused?'بانتظار عودة خصمك · 20 ثانية':next.status==='lobby'?'بانتظار لاعب آخر':'متصل');this.onState(next);
+    this.lastMessage=Date.now();this.state=next;this.seat=next.me;this.statusOf(next.paused?'بانتظار عودة خصمك · 20 ثانية':next.status==='lobby'?'بانتظار لاعب آخر':'متصل');this.onState(next);
     // Physics snapshots arrive at 30 Hz. Only changes in membership affect the reactions UI.
+    if(message.state?.motion)return;
     const roster=JSON.stringify([next.me,next.status,next.players]);
     if(this.roster===roster)return;
     this.roster=roster;
@@ -76,7 +96,7 @@ export class HockeyOnline{
   });
  }
  send(data){if(this.closed||this.ws?.readyState!==1||(this.ws.bufferedAmount||0)>65536)return false;try{this.ws.send(JSON.stringify(data));return true;}catch{return false;}}
- input(x,y){const now=performance.now();if(!this.state||this.state.paused||!Number.isFinite(x)||!Number.isFinite(y)||now-this.lastInput<16)return;
+ input(x,y){const now=performance.now();if(this.state?.status!=='playing'||this.state.paused||!Number.isFinite(x)||!Number.isFinite(y)||now-this.lastInput<16)return;
   // 33.9.0: a hand that has not moved says nothing (a word every half second keeps the round trip known)
   if(Math.abs(x-(this.lastX??-1e9))<.5&&Math.abs(y-(this.lastY??-1e9))<.5&&now-this.lastInput<500)return;
   if(this.ws?.bufferedAmount>4096)return;

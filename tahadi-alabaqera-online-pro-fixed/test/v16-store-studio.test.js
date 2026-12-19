@@ -16,3 +16,18 @@ test('live dice preview uses a real six-face roll without buying the die',async(
 test('checkout failure is visible within the dialog and removing an item retains focus',async()=>{
  const h=await store();for(const id of ['pawn-rook','dice-nebula'])h.doc.querySelector('[data-item="'+id+'"] .atelier-add').onclick();h.$('bagOpen').onclick();const before=h.context.BS_CAREER.get().coins;h.context.BS_CAREER.cart=async()=>{throw Error('checkout_conflict')};await h.$('bagCheckout').onclick();assert.match(h.$('bagMessage').textContent,/تغيّرت السلة/);assert.equal(h.$('bagDialog').open,true);assert.equal(h.context.BS_CAREER.get().coins,before);const remove=h.$('bagItems').querySelector('.atelier-bag-remove');remove.focus();remove.onclick();assert.equal(h.doc.activeElement.className,'atelier-bag-remove');assert.equal(h.$('bagCount').textContent,'1');
 });
+
+test('switching dice from the price strip keeps the trial and the player account independent',async()=>{
+ const h=await store(),before=structuredClone(h.context.BS_CAREER.get());
+ h.doc.querySelector('[data-item="dice-oxblood"] [data-control="inspect"]').onclick();
+ const options=h.$('previewOptions');
+ const picks=options.querySelectorAll('[data-sample]');
+ assert.equal(picks.length,5);
+ const target=Array.from(picks).find(b=>b.dataset.sample!=='dice-oxblood');
+ target.onclick();
+ const die=h.$('previewArt').querySelector('.die');
+ assert.equal(die.dataset.diceSkin,target.dataset.sample);
+ await options.querySelector('[data-trial="six"]').onclick();
+ assert.equal(die.dataset.value,'6');
+ assert.deepEqual(h.context.BS_CAREER.get(),before);
+});

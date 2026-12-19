@@ -9,6 +9,8 @@
   'use strict';
   if(root.BS_DIE3D)return;
   const doc=root.document;
+  const previewWorker=!doc&&typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope;
+  const rendererURL=doc?.currentScript?.src;
   // Faces of a standard die: opposite faces add up to 7.
   // +x:3  -x:4  +y:1  -y:6  +z:2  -z:5
   const NORMAL={1:[0,1,0],6:[0,-1,0],3:[1,0,0],4:[-1,0,0],2:[0,0,1],5:[0,0,-1]};
@@ -353,8 +355,8 @@ void main(){
   function supported(){
     if(failed||lost)return false;if(gl)return true;
     try{
-      if(root.BS_DIE3D_DISABLED||!doc?.createElement)throw new Error('off');
-      canvas=doc.createElement('canvas');canvas.width=canvas.height=2;
+      if(root.BS_DIE3D_DISABLED||(!previewWorker&&!doc?.createElement))throw new Error('off');
+      canvas=previewWorker?new root.OffscreenCanvas(2,2):doc.createElement('canvas');canvas.width=canvas.height=2;
       gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'})||canvas.getContext('experimental-webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
       if(!gl)throw new Error('no_webgl');
       const make=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');return s;};
@@ -364,7 +366,7 @@ void main(){
       const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const a=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
       for(const name of ['uRes','uRot','uPos','uBody','uPip','uEdge','uMat','uShape','uPattern','uEdgeTint','uShadow','uFov','uDist','uElev','uSmall'])loc[name]=gl.getUniformLocation(prog,name);
-      canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;for(const view of [...views])view.fallback();});
+      canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;if(previewWorker)root.postMessage(null);for(const view of [...views])view.fallback();});
       return true;
     }catch(error){failed=true;gl=null;return false;}
   }
@@ -393,6 +395,7 @@ void main(){
   function draw(view,state){
     if(!gl||lost)return false;
     const w=view.canvas.width,h=view.canvas.height;if(!w||!h)return false;
+    if(previewWorker&&canvas.width!==w)canvas.width=canvas.height=w;
     if(canvas.width<w||canvas.height<h){canvas.width=Math.max(canvas.width,w);canvas.height=Math.max(canvas.height,h);}
     gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     const s=view.skin;
@@ -403,27 +406,75 @@ void main(){
     gl.uniform4f(loc.uMat,s.metal,s.rough,s.glass,s.coat);
     gl.uniform4f(loc.uShape,s.round,Math.max(.65,s.pipRound),s.pipSize,0);
     gl.uniform1f(loc.uPattern,s.pattern||0);gl.uniform1f(loc.uEdgeTint,s.edgeTint||0);gl.uniform1f(loc.uShadow,view.shadow);
-    gl.uniform1f(loc.uFov,.52);gl.uniform1f(loc.uDist,view.dist);gl.uniform1f(loc.uElev,view.el.closest?.('.sx-art.is-live') ? .78 : .98);gl.uniform1f(loc.uSmall,0);
+    gl.uniform1f(loc.uFov,.52);gl.uniform1f(loc.uDist,view.dist);gl.uniform1f(loc.uElev,(previewWorker||view.el.closest?.('.sx-art.is-live')) ? .78 : .98);gl.uniform1f(loc.uSmall,0);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    if(previewWorker)return true;
     const c=view.ctx;c.clearRect(0,0,w,h);c.drawImage(canvas,0,canvas.height-h,w,h,0,0,w,h);
     return true;
   }
+  // Reuse this exact shader and material set off the UI thread for the shop inspector.
+  if(previewWorker){
+    root.onmessage=({data})=>{
+      try{
+        if(!supported()||!draw(data,data.state))throw new Error('no preview');
+        const frame=canvas.transferToImageBitmap();
+        root.postMessage(frame,[frame]);
+      }catch{root.postMessage(null);}
+    };
+    return;
+  }
+  function streamPreview(view,worker){
+    const {el,canvas:cv,ctx}=view;
+    // One draw in flight, plus just the latest pose. A slow GPU cannot queue a whole roll.
+    let drawing=false,next=null;
+    view.warming=true;
+    const send=packet=>{
+      drawing=true;
+      try{worker.postMessage(packet);}catch{view.fallback();}
+    };
+    view.paint=()=>{
+      const packet={canvas:{width:cv.width,height:cv.height},skin:view.skin,dist:view.dist,shadow:view.shadow,state:view.state};
+      if(drawing)next=packet;else send(packet);
+    };
+    worker.onerror=()=>view.fallback();
+    worker.onmessageerror=()=>view.fallback();
+    worker.onmessage=({data:frame})=>{
+      if(!frame){view.fallback();return;}
+      if(view.disposed){frame.close();return;}
+      drawing=false;
+      try{
+        // Until a complete frame arrives, the CSS die is both visible and playable.
+        if(!(view.warming&&el.classList.contains('is-rolling'))&&(!view.warming||!next)){
+          ctx.clearRect(0,0,cv.width,cv.height);
+          ctx.drawImage(frame,0,0,cv.width,cv.height);
+          if(view.warming){view.warming=false;el.appendChild(cv);el.classList.add('die3d');}
+        }
+      }catch{view.fallback();}
+      finally{frame.close();}
+      if(next&&!view.disposed){const packet=next;next=null;send(packet);}
+    };
+  }
   function attach(el,{shadow=.6}={}){
     if(!el||el.__die3d)return el?.__die3d||null;
-    if(!supported())return null;
+    const inspector=el.closest?.('#previewArt')&&doc.body?.classList?.contains('shop31');
+    let worker=null,warmTimer;
+    if(inspector){
+      if(!rendererURL||typeof root.Worker!=='function'||!root.OffscreenCanvas||root.BS_DIE3D_DISABLED)return null;
+
+    }else if(!supported())return null;
     const cv=doc.createElement('canvas');cv.className='die3d-canvas';cv.setAttribute('aria-hidden','true');
-    const ctx=cv.getContext('2d');if(!ctx)return null;
+    const ctx=cv.getContext('2d');if(!ctx){worker?.terminate();return null;}
     const view={el,canvas:cv,ctx,skin:skinFor(el),shadow,dist:4.0,state:{q:faceUp(Number(el.dataset.value)||1,.69),h:0,x:0,z:0},value:Number(el.dataset.value)||1,yaw:.69,raf:0,disposed:false};
-    el.appendChild(cv);el.classList.add('die3d');
+    if(!inspector){el.appendChild(cv);el.classList.add('die3d');}
     const size=()=>{const r=el.getBoundingClientRect(),dpr=Math.min(Math.max(root.devicePixelRatio||1,1.55),2.25),css=Math.max(24,r.width||64)*1.6;const px=Math.round(css*dpr);if(cv.width!==px){cv.width=cv.height=px;}};
     view.render=()=>{
-      if(view.disposed)return;
+      if(view.disposed||inspector&&(!worker||!el.getClientRects().length))return;
       if(!view.raf||!view.pixels)size();
       const last=view.last;
-      if(!view.raf&&last&&last.value===view.value&&last.id===view.skin.id&&last.pixels===cv.width&&last.yaw===view.yaw)return;
+      if(!view.warming&&!view.raf&&last&&last.value===view.value&&last.id===view.skin.id&&last.pixels===cv.width&&last.yaw===view.yaw)return;
       view.pixels=cv.width;
       view.last=view.raf?null:{id:view.skin.id,value:view.value,pixels:cv.width,yaw:view.yaw};
-      draw(view,view.state);
+      if(view.paint)view.paint();else draw(view,view.state);
     };
     view.set=value=>{if(!NORMAL[value])return;view.value=value;view.skin=skinFor(el);view.state={q:faceUp(value,view.yaw),h:0,x:0,z:0};view.render();};
     view.roll=(value,duration=760)=>new Promise(resolve=>{
@@ -451,8 +502,18 @@ void main(){
       };
       view.raf=requestAnimationFrame(frame);
     });
-    view.fallback=()=>{view.disposed=true;view.finish?.();view.observer?.disconnect?.();cv.remove();el.classList.remove('die3d');views.delete(view);delete el.__die3d;};
-    views.add(view);el.__die3d=view;view.render();
+    view.fallback=()=>{if(view.disposed)return;view.disposed=true;clearTimeout(warmTimer);worker?.terminate();view.finish?.();view.observer?.disconnect?.();cv.remove();el.classList.remove('die3d');views.delete(view);delete el.__die3d;};
+    views.add(view);el.__die3d=view;
+    if(inspector){
+      // Skip shader compilation for finishes the shopper flicks past.
+      view.warming=true;
+      warmTimer=setTimeout(()=>{
+        if(view.disposed||!el.isConnected)return view.fallback();
+        try{worker=new root.Worker(rendererURL);}catch{return view.fallback();}
+        streamPreview(view,worker);
+        view.render();
+      },190);
+    }else view.render();
     // keep the picture sharp when the layout or the equipped skin changes
     if(typeof ResizeObserver==='function'){view.observer=new ResizeObserver(()=>{if(!view.raf)view.render();});view.observer.observe(el);}
     return view;

@@ -53,3 +53,37 @@ test('hockey delivers every new frame, but only publishes room changes, and remo
   assert.equal(rooms.length,3);
  }finally{client.close();}
 });
+
+test('a silent open socket resumes the same seat without forfeit',async t=>{
+ const sockets=[],sent=[];
+ let beat;
+ class Socket{
+  readyState=1;
+  constructor(url,protocols){this.protocols=protocols;sockets.push(this);}
+  send(data){sent.push(JSON.parse(data).type);}
+  close(code){assert.equal(code,1000);}
+ }
+ for(const [key,value] of Object.entries({
+  location:{protocol:'https:',host:'localhost'},WebSocket:Socket,
+  window:{dispatchEvent(){}},document:{hidden:false},
+  setInterval:fn=>{beat=fn;return 0;}
+ })){
+  const old=Object.getOwnPropertyDescriptor(globalThis,key);
+  Object.defineProperty(globalThis,key,{value,configurable:true});
+  t.after(()=>old?Object.defineProperty(globalThis,key,old):delete globalThis[key]);
+ }
+ const client=new HockeyOnline();
+ const greet=()=>client.ws.onmessage({data:JSON.stringify({type:'welcome',token:'seat123',
+   state:{players:[{id:'a'},{id:'b'}],status:'playing',me:1,round:1,frame:3,seq:8}})});
+ try{
+  const ready=client.enter('join',{code:'950001'});greet();await ready;
+  client.lastMessage=Date.now()-3400;
+  document.hidden=true;beat();assert.equal(sockets.length,1);
+  document.hidden=false;beat();assert.equal(sockets.length,2);
+  assert.ok(sockets[1].protocols.includes('rt.seat123'));
+  assert.equal(sockets[0].onmessage,null);
+  greet();
+  assert.equal(client.seat,1);assert.equal(client.seq,8);
+  assert.equal(sent.includes('leave'),false);
+ }finally{client.close({leave:false});}
+});

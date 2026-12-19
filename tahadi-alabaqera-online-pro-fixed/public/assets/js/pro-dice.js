@@ -167,7 +167,7 @@
       if(audible()){window.BS_AUDIO?.play?.('dice',{skin,preview,signal});window.BS_AUDIO?.vibrate?.([10,30,10]);}
       if(!signal?.aborted){insignia(el,skin,true);glint(el,skin,false,false);}
       try{
-        if(el.__die3d){
+        if(el.__die3d&&!el.__die3d.warming){
           const duration=reduce?0:ROLL_MS;
           if(!quiet&&!reduce)impactTimer=setTimeout(impact,Math.round(duration*.36));
           await el.__die3d.roll(value,duration);

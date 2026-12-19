@@ -393,3 +393,20 @@ html body.shop31 #quickPicks button[aria-pressed=true] svg{stroke:currentColor}
 }
 @keyframes treasureUp{from{opacity:.4;transform:translateY(6px)}}
 @keyframes treasureLight{to{transform:translateX(110%)}}
+
+/* Tap a finish to compare it without leaving the inspector. */
+body.shop31 #previewOptions .sx-die-picks{flex:1 0 100%;display:flex;gap:5px;justify-content:center;width:100%;padding:3px 0}
+body.shop31 #previewOptions .sx-die-picks button{
+ min-width:0;max-width:72px;flex:1;display:grid;place-items:center;gap:2px;
+ border:1px solid #485777;border-radius:12px;padding:3px 1px 5px;
+ color:#c6def2;background:linear-gradient(#1c2b4a,#0c142c);cursor:pointer
+}
+body.shop31 #previewOptions .sx-die-picks button[aria-pressed=true]{border-color:#f7d18c;color:#ffe7b1;background:linear-gradient(#604629,#231e29);box-shadow:inset 0 0 10px #ffd69022}
+body.shop31 #previewOptions .sx-die-picks small{font:700 clamp(10px,2.9vw,12px)/1.3 system-ui;font-variant-numeric:tabular-nums}
+body.shop31 #previewOptions .sx-die-picks .vault-die{width:min(100%,44px);max-height:none}
+body.shop31 .sx-die-name{font:700 10px/1.2 system-ui;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ body.shop31 .sx-die-picks button:active{transform:scale(.95)}
+ body.shop31 #previewArt .sx-art.is-live{animation:polishIn .22s ease-out both}
+}
+@keyframes polishIn{from{opacity:.45;scale:.95}to{opacity:1;scale:1}}

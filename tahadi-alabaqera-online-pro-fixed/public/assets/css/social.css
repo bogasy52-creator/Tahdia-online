@@ -77,3 +77,17 @@ html body.hub-social #authPanel .bs-field>span:first-child{min-height:0;line-hei
  html body.hub-social #authPanel #signupForm .bs-field>span:first-child{line-height:1.3}
  html body.hub-social #authPanel .court-art h1{font-size:23px!important}
 }
+
+html body.hub-social #authPanel .gate-guide{font:600 12px/1.35 system-ui;color:#b7cae6;display:flex;gap:5px;align-items:center}
+#authPanel .gate-guide::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+html body.hub-social #authPanel .gate-guide[data-check=ok]{color:#70e7c0}
+html body.hub-social #authPanel .gate-guide[data-check=short]{color:#ffcb95}
+html body.hub-social #authPanel input:focus{outline:2px solid #f2c986!important;outline-offset:1px}
+html body.hub-social #authPanel form[aria-busy=true] button[type=submit]::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;margin-left:8px}
+@media(prefers-reduced-motion:no-preference){
+ #authPanel form[aria-busy=true] button[type=submit]::before{animation:gateWait .8s linear infinite}
+ #authPanel .social-auth-tabs button{transition:background-color .18s,color .18s}
+ #authPanel .court-art img{animation:gateFocus .8s ease-out both}
+}
+@keyframes gateWait{to{transform:rotate(360deg)}}
+@keyframes gateFocus{from{transform:scale(1.05);opacity:.75}to{transform:scale(1);opacity:1}}

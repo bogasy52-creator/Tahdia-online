@@ -1,6 +1,6 @@
-import {HockeyOnline,hockeyPerspective} from './online.js?v=33.53.0-glide2';
+import {HockeyOnline,hockeyPerspective} from './online.js?v=33.53.0-glide3';
 // Air Hockey — page controller: menu, touch / mouse / keyboard hands, sound, effects, goal and result screens.
-import { createGame, step, carryPuck, W, L, STRIKER_R, PUCK_R, WIN_SCORE } from './core.js?v=33.9.10-studio1';
+import { createGame, step, carryPuck, HAND_SPEED, W, L, STRIKER_R, PUCK_R, WIN_SCORE } from './core.js?v=33.9.10-studio1';
 import { createRenderer, THEMES, PUCKS, STRIKER_COLORS, drawTablePreview, drawPuckPreview, drawStrikerPreview } from './render.js?v=33.40.0-realms';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 
@@ -98,7 +98,17 @@ function netWord(){
   p.vx=now.vx;p.vy=now.vy;p.spin=now.spin||0;netFix.x=dx;netFix.y=dy;netFix.rate=theirs||far>130?42:away?28:far<14?6:14;
 }
 function netStep(dt){
-  if(!netTarget||online?.state?.paused||performance.now()-netAt>600)return;
+  if(!netTarget||online?.state?.paused)return;
+  if(performance.now()-netAt>600){
+    // While waiting, keep the local paddle responsive but never invent hits or goals.
+    const hand=g.strikers[0];
+    const dx=Math.max(STRIKER_R,Math.min(W-STRIKER_R,hand.tx))-hand.x;
+    const dy=Math.max(L/2+STRIKER_R*.35,Math.min(L-STRIKER_R,hand.ty))-hand.y;
+    const step=Math.min(1,HAND_SPEED*dt/(Math.hypot(dx,dy)||1));
+    hand.x+=dx*step;hand.y+=dy*step;hand.vx=hand.vy=0;
+    online?.statusOf?.('نستعيد تزامن اللعب…');
+    return;
+  }
   const o=netTarget.strikers[1],age=Math.min(.25,netAge()+(performance.now()-netAt)/1000),opp=g.strikers[1];
   // Bound the opponent's lead by the actual target so a stop cannot overshoot the hand.
   const lead=(pos,vel,end)=>pos+Math.sign(vel||0)*Math.min(Math.abs(vel||0)*Math.min(age,.055),Number.isFinite(end)?Math.max(0,Math.sign(vel||0)*(end-pos)):0);
@@ -301,7 +311,7 @@ const NAME_KEY='bs-player-name-v33';
 try{const saved=localStorage.getItem(NAME_KEY);if(saved&&!$('hkName').value)$('hkName').value=saved.slice(0,20);}catch{}
 $('hkName').addEventListener('change',()=>{const v=$('hkName').value.trim().slice(0,20);try{if(v)localStorage.setItem(NAME_KEY,v);}catch{}});
 let enteringOnline=false;
-async function enterOnline(kind){if(enteringOnline)return;enteringOnline=true;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=true);try{audio.init();online?.close();onlineRound=0;online=new HockeyOnline({onStatus:networkStatus,onState:packet=>{if(packet.status==='lobby'||searchTimer)showSearch(packet);if(packet.status==='lobby'||packet.status==='finished'&&!packet.g){$('hkRoom').hidden=false;$('hkRoomCode').textContent=packet.code;$('hkPeople').textContent=packet.players.map(p=>p.name+(p.bot||p.connected?' · متصل':' · انقطع')).join(' × ');}if(packet.g){if(packet.round!==onlineRound){onlineRound=packet.round;netFrame=packet.frame;startGame(packet);netTarget=hockeyPerspective(packet.g,online.seat);netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();netShow=null;g.remote=[false,true];netFix.x=netFix.y=0;myHitAt=-1e9;myHitId=0;claimAt=-1e9;updateScore();}else{const stale=performance.now()-netAt>600||netTarget.paused;netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();g.remote=[false,true];g.score=[...netTarget.score];g.phase=netTarget.phase;g.winner=netTarget.winner;g.maxRally=netTarget.maxRally;if(stale||packet.paused){
+async function enterOnline(kind){if(enteringOnline)return;enteringOnline=true;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=true);try{audio.init();online?.close();onlineRound=0;online=new HockeyOnline({onStatus:networkStatus,onState:packet=>{if(packet.status==='lobby'||searchTimer)showSearch(packet);if(packet.status==='lobby'||packet.status==='finished'&&!packet.g){$('hkRoom').hidden=false;$('hkRoomCode').textContent=packet.code;$('hkPeople').textContent=packet.players.map(p=>p.name+(p.bot||p.connected?' · متصل':' · انقطع')).join(' × ');}if(packet.g){if(packet.round!==onlineRound){onlineRound=packet.round;netFrame=packet.frame;startGame(packet);netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();netShow=null;g.remote=[false,true];netFix.x=netFix.y=0;myHitAt=-1e9;myHitId=0;claimAt=-1e9;updateScore();}else{const stale=performance.now()-netAt>600||netTarget.paused;netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();g.remote=[false,true];g.score=[...netTarget.score];g.phase=netTarget.phase;g.winner=netTarget.winner;g.maxRally=netTarget.maxRally;if(stale||packet.paused){
       Object.assign(g.puck,netTarget.puck);Object.assign(g.strikers[1],netTarget.strikers[1]);
       netFix.x=netFix.y=0;netShow=null;myHitAt=-1e9;myHitId=netHits[online.seat]||0;trail=[];
     }

@@ -588,6 +588,22 @@ html body.domino-page.dm-running #dmGame[data-finish=lapis] .dm-stone{--stone-fa
  html body.domino-page.dm-running #dmGame #dmLastRound[open] p{padding:4px 8px 8px}
 }
 
+/* Direct placement, with tap and keyboard controls retained. */
+html body.domino-page #dmGame #dmHand button.can{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#dmHand button.is-lifted{opacity:.32}
+html body.domino-page #dmGame .dm-stone.dm-float{
+ position:fixed;inset:0 auto auto 0;width:38px;height:76px;z-index:500;
+ pointer-events:none;filter:drop-shadow(0 8px 6px #001d24aa);will-change:transform
+}
+html body.domino-page #dmGame #dmBoard span.dm-end-target{
+ pointer-events:none;background:#113c45;color:#fff4cb;border:2px dashed #ffe191;
+ box-shadow:0 0 0 3px #06283199,0 0 14px #f6bc5c7a
+}
+html body.domino-page #dmGame #dmBoard span.dm-magnet{
+ background:#96ffe0;color:#063a36;border:2px solid #e4fff3;
+ box-shadow:0 0 0 5px #71f5d544,0 0 24px #51ffbe;transform:translate(-50%,-50%) scale(1.12)
+}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}
