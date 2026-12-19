@@ -37,14 +37,31 @@ export class HockeyOnline{
     if(message.type==='welcome'){
      if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length){finish(Error('وصلت حالة غرفة غير صالحة. أعد الدخول.'));this.statusOf('تعذر تجهيز المواجهة');this.drop();return;}
      welcomed=true;this.retry=0;this.seatTicket='';this.remember(message.token);finish();this.send({type:'ready'});clearInterval(this.heartbeat);
-     this.heartbeat=setInterval(()=>{if(this.closed||this.ws!==ws||document.hidden)return;if(Date.now()-this.lastMessage>35000){try{ws.close(1012,'heartbeat');}catch{}return;}this.send({type:'ping'});},12000);
+     this.heartbeat=setInterval(()=>{if(this.closed||this.ws!==ws||document.hidden)return;if(Date.now()-this.lastMessage>(this.state?.status==='playing'?8000:35000)){try{ws.close(1012,'heartbeat');}catch{}return;}this.send({type:'ping'});},4000);
     }
     if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length)return;
     if(message.type!=='welcome'&&this.state&&(next.round<this.state.round||next.round===this.state.round&&next.frame<this.state.frame))return;
-    if(this.state?.round!==next.round||message.type==='welcome'){this.seq=next.seq||0;this.hitId=next.hits?.[next.me]||0;}
+    if(this.state?.round!==next.round||message.type==='welcome'){this.seq=next.seq||0;this.hitId=next.hits?.[next.me]||0;
+     this.sentAt.clear();this.lastX=this.lastY=null;this.lastInput=-Infinity;this.roster=null;
+     this.rtt=0;this.jitter=0;
+    }
     // 33.9.0: how long a move takes to come back (the room's word carries the last input it took)
-    const sent=this.sentAt.get(next.seq);if(sent){const sample=performance.now()-sent;this.rtt=this.rtt?this.rtt*.8+sample*.2:sample;this.sentAt.delete(next.seq);}
+    const sent=this.sentAt.get(next.seq);
+    if(sent!=null){
+     // Exclude the wait for the next room tick, and retire skipped input acknowledgements.
+     const dt=performance.now()-sent-Math.min(100,Math.max(0,Number(next.inputWait)||0));
+     if(dt>0&&dt<2000){
+      const delta=this.rtt?Math.max(-90,Math.min(90,dt-this.rtt)):0;
+      this.jitter=.8*this.jitter+.2*Math.abs(delta);
+      this.rtt=this.rtt?this.rtt+delta*.22:dt;
+     }
+     for(const id of this.sentAt.keys())if(id<=next.seq)this.sentAt.delete(id);
+    }
     this.state=next;this.seat=next.me;this.statusOf(next.paused?'بانتظار عودة خصمك · 20 ثانية':next.status==='lobby'?'بانتظار لاعب آخر':'متصل');this.onState(next);
+    // Physics snapshots arrive at 30 Hz. Only changes in membership affect the reactions UI.
+    const roster=JSON.stringify([next.me,next.status,next.players]);
+    if(this.roster===roster)return;
+    this.roster=roster;
     window.dispatchEvent(new CustomEvent('bs-board-room',{detail:{client:{react:(id,to)=>this.send({type:'emote',emote:id,...(to?{to:String(to)}:{})})},state:{me:{id:next.players[this.seat]?.id},players:next.players,status:next.status}}}));
    };
    ws.onerror=()=>{if(this.ws===ws)this.statusOf('نتحقق من الاتصال…');};
@@ -62,7 +79,8 @@ export class HockeyOnline{
  input(x,y){const now=performance.now();if(!this.state||this.state.paused||!Number.isFinite(x)||!Number.isFinite(y)||now-this.lastInput<16)return;
   // 33.9.0: a hand that has not moved says nothing (a word every half second keeps the round trip known)
   if(Math.abs(x-(this.lastX??-1e9))<.5&&Math.abs(y-(this.lastY??-1e9))<.5&&now-this.lastInput<500)return;
-  this.lastInput=now;this.lastX=x;this.lastY=y;const seq=++this.seq;if(this.send({type:'input',seq,x:this.seat===1?W-x:x,y:this.seat===1?L-y:y})){this.sentAt.set(seq,now);if(this.sentAt.size>40)this.sentAt.delete(this.sentAt.keys().next().value);}}
+  if(this.ws?.bufferedAmount>4096)return;
+  const seq=++this.seq;if(this.send({type:'input',seq,x:this.seat===1?W-x:x,y:this.seat===1?L-y:y})){this.lastInput=now;this.lastX=x;this.lastY=y;this.sentAt.set(seq,now);if(this.sentAt.size>40)this.sentAt.delete(this.sentAt.keys().next().value);}}
  /** 33.9.8: your striker sent the puck — the room plays it on from what this page saw. */
  hit(p,strike=false){if(!this.state||this.state.paused||this.state.status!=='playing'||!p)return 0;const f=this.seat===1,id=(this.hitId=(this.hitId||0)+1);
   return this.send({type:'hit',id,strike:!!strike,x:f?W-p.x:p.x,y:f?L-p.y:p.y,vx:f?-p.vx:p.vx,vy:f?-p.vy:p.vy,spin:p.spin||0,lag:Math.round(Math.min(300,(this.rtt||110)/2+8))})?id:0;}

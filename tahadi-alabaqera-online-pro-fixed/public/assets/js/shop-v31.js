@@ -392,6 +392,10 @@ function syncTools(){
   button.hidden=view==='inventory'&&id!=='shopLikes';
   button.setAttribute('aria-pressed',String(pressed));
  }
+ $('quickPicks').hidden=view!=='shop';
+ for(const pick of document.querySelectorAll('#quickPicks [data-pick]')){
+  pick.setAttribute('aria-pressed',String(pick.dataset.pick==='shopBudget'?budgetOnly:pick.dataset.pick==='shopFresh'?unownedOnly:likedOnly||filter==='favorites'));
+ }
 }
 function renderRail(p){
  const rail=$('collectionFilters'),offset=rail.scrollLeft;rail.replaceChildren();const all=catalogue(p).filter(item=>view!=='inventory'||p.owned.includes(item.id));
@@ -1262,6 +1266,10 @@ $('shopLikes').onclick=()=>{
  if(filter==='favorites'){filter='all';likedOnly=false;updateFilterUrl();renderRail(profile());}
  else likedOnly=!likedOnly;
  renderCollection(profile());
+};
+for(const pick of document.querySelectorAll('#quickPicks [data-pick]'))pick.onclick=()=>{
+ $(pick.dataset.pick).click();
+ jump('collection');
 };
 $('clearFilters').onclick=()=>{filter='all';query='';resetTools();updateFilterUrl();$('collectionSearch').value='';render();$('collectionSearch').focus();};
 function jump(id){

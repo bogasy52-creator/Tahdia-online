@@ -1,4 +1,4 @@
-import {HockeyOnline,hockeyPerspective} from './online.js?v=33.50.0-seat1';
+import {HockeyOnline,hockeyPerspective} from './online.js?v=33.53.0-glide2';
 // Air Hockey — page controller: menu, touch / mouse / keyboard hands, sound, effects, goal and result screens.
 import { createGame, step, carryPuck, W, L, STRIKER_R, PUCK_R, WIN_SCORE } from './core.js?v=33.9.10-studio1';
 import { createRenderer, THEMES, PUCKS, STRIKER_COLORS, drawTablePreview, drawPuckPreview, drawStrikerPreview } from './render.js?v=33.40.0-realms';
@@ -65,7 +65,7 @@ $('muteBtn').onclick = () => { audio.mute(!prefs.muted); renderMenu(); $('muteBt
 
 // ---------- the game ----------
 const canvas = $('table'), conf = $('conf'), cctx = conf.getContext('2d'), renderer = createRenderer(canvas);
-let online=null,onlineRound=0,netFrame=-1,netTarget=null,netAt=0,myHitAt=-1e9,myHitId=0,netHits=[0,0],claimAt=-1e9,netShow=null,netHold=null,netDebt=0;const claimV={x:0,y:0};
+let online=null,onlineRound=0,netFrame=-1,netTarget=null,netAt=0,myHitAt=-1e9,myHitId=0,netHits=[0,0],claimAt=-1e9,netShow=null;const claimV={x:0,y:0};
 // 33.9.0: online, the table is played here and set right by the room. Your striker is under your finger
 // at once; the puck moves, bounces and meets your striker here between the room's words; each word of
 // the room is carried on to "now" and the puck is pulled to it (a little at a time when it is close).
@@ -74,42 +74,39 @@ let online=null,onlineRound=0,netFrame=-1,netTarget=null,netAt=0,myHitAt=-1e9,my
 // hand late, struck it a little differently, and it jumped when the room missed it). Until the room has
 // your strike, this page leads; after it the two agree, and only the other side's strikes move it here.
 const netFix={x:0,y:0,rate:10};
-const netAge=()=>Math.min(.22,((online?.rtt||110)/2+20)/1000);
+const netAge=()=>Math.min(.22,((online?.rtt||90)/2+Math.min(10,(online?.jitter||0)*.25))/1000);
 function netWord(){
   if(!netTarget||!g)return;
   const room=netTarget.puck,p=g.puck,ev=netTarget.events||[],echo=netHits?.[online?.seat||0]||0;
-  // your strike is still on its way to the room: the puck here is the right one
-  if(myHitId>echo&&performance.now()-myHitAt<700)return;
-  if(netTarget.phase!=='play'){Object.assign(p,{x:room.x,y:room.y,vx:room.vx,vy:room.vy,spin:room.spin||0});netFix.x=netFix.y=0;return;}
-  const word=[...ev].reverse().find(e=>(e.type==='hit'||e.type==='touch')&&e.who===1),theirs=Boolean(word),away=p.y<L*.5;
-  // 33.9.8: the other player's strike starts here where it started there, and this page plays a little
-  // faster for a moment to catch up with the time the word took (it jumped ahead to "now" before)
-  if(word&&Number.isFinite(word.vx)&&Number.isFinite(word.px)){
-    const turn=online?.seat===1,f=turn?-1:1,ago=Math.max(0,((netTarget.serverNow||0)-(word.at||netTarget.serverNow||0))/1000)+(word.lag||0);
-    Object.assign(p,{x:turn?W-word.px:word.px,y:turn?L-word.py:word.py,vx:word.vx*f,vy:word.vy*f});netHold=null;netFix.x=netFix.y=0;netDebt=Math.min(.4,netAge()+ago);return;
+  const nowMs=performance.now(),rtt=online?.rtt||90;
+  // A real goal, new serve or pause always wins over unacknowledged local motion.
+  if(netTarget.phase!=='play'||online?.state?.paused){
+    Object.assign(p,room); myHitId=echo; netFix.x=netFix.y=0; return;
   }
-  // the puck rests on the other striker: only that player's word moves it on (or a long silence: a miss)
-  if(netHold&&!theirs&&performance.now()-netHold.at<(online?.rtt||110)+160)return;
-  if(netDebt>.02)return;
-  if(netHold){p.vx=netHold.vx;p.vy=netHold.vy;netHold=null;}
+  const theirs=ev.some(e=>(e.type==='hit'||e.type==='touch')&&e.who===1),away=p.y<L*.5;
+  const wait=Math.min(370,Math.max(75,rtt+2*(online?.jitter||0)+40));
+  if(!theirs&&myHitId>echo&&nowMs-myHitAt<wait)return;
+  if(theirs)myHitId=echo;
+  // The room has already advanced a remote strike. Start at its current position instead
+  // of replaying the hit from the old point of contact (and charging the delay twice).
   const now=carryPuck(room,netAge()),dx=now.x-p.x,dy=now.y-p.y,far=Math.hypot(dx,dy);
   // the two sides of one wall: the room has bounced and this page is about to (or the other way): wait a word
   if(!theirs&&far<90&&((Math.sign(now.vx)!==Math.sign(p.vx)&&Math.abs(Math.abs(now.vx)-Math.abs(p.vx))<60&&Math.abs(now.vy-p.vy)<60)||(Math.sign(now.vy)!==Math.sign(p.vy)&&Math.abs(Math.abs(now.vy)-Math.abs(p.vy))<60&&Math.abs(now.vx-p.vx)<60)))return;
   // the same straight line as the room: its speed is taken whole (no blending, which bent the path)
   // and a small gap is closed gently along the way; a big one (the other side's strike) quickly
   if(window.__hockey)(window.__netlog||=[]).push([Math.round(performance.now()),Math.round(far),theirs?1:0,Math.round(Math.hypot(now.vx-p.vx,now.vy-p.vy))]);
-  p.vx=now.vx;p.vy=now.vy;p.spin=now.spin||0;netFix.x=dx;netFix.y=dy;netFix.rate=theirs?18:away||far>160?30:far<14?4:8;
+  p.vx=now.vx;p.vy=now.vy;p.spin=now.spin||0;netFix.x=dx;netFix.y=dy;netFix.rate=theirs||far>130?42:away?28:far<14?6:14;
 }
 function netStep(dt){
-  if(!netTarget)return;
+  if(!netTarget||online?.state?.paused||performance.now()-netAt>600)return;
   const o=netTarget.strikers[1],age=Math.min(.25,netAge()+(performance.now()-netAt)/1000),opp=g.strikers[1];
-  // 33.9.2: the room speaks 30 times a second; the other striker glides to each word instead of
-  // jumping to it (it stuttered), and is carried ahead only a little
-  const wx=o.x+(o.vx||0)*Math.min(age,.06),wy=o.y+(o.vy||0)*Math.min(age,.06),ease=1-Math.exp(-dt*22);
+  // Bound the opponent's lead by the actual target so a stop cannot overshoot the hand.
+  const lead=(pos,vel,end)=>pos+Math.sign(vel||0)*Math.min(Math.abs(vel||0)*Math.min(age,.055),Number.isFinite(end)?Math.max(0,Math.sign(vel||0)*(end-pos)):0);
+  const wx=lead(o.x,o.vx,o.tx),wy=lead(o.y,o.vy,o.ty);
+  const ease=(online?.jitter||0)>18?1-Math.exp(-dt*22):1-Math.exp(-dt*36);
   opp.tx=opp.x+(wx-opp.x)*ease;opp.ty=opp.y+(wy-opp.y)*ease;
   g.phase=netTarget.phase;g.bot={0:null,1:null};
-  const extra=netDebt>0?Math.min(netDebt,dt*.7):0;netDebt=Math.max(0,netDebt-extra);
-  step(g,dt+extra,{},{predict:true});
+  step(g,dt,{},{predict:true});
   // here: your strikes and the walls; the room: the goals and the other side's strikes
   g.events=g.events.filter(e=>e.type==='wall'||(e.type==='hit'&&e.who===0));
   const strike=g.events.some(e=>e.type==='hit'),now=performance.now();
@@ -119,19 +116,14 @@ function netStep(dt){
   const k=1-Math.exp(-dt*netFix.rate);g.puck.x+=netFix.x*k;g.puck.y+=netFix.y*k;netFix.x-=netFix.x*k;netFix.y-=netFix.y*k;
   netShow=netShowPuck();
 }
-// 33.9.8: the puck you see is the one played here. It does not meet the other striker here (this page
-// would only guess that strike, and the guess made it jump beside the striker when it was wrong): it rests
-// against that striker until the other player's own word of the strike comes, then glides to its path.
+// Only the rendered puck is separated at contact. Never zero its simulation velocity
+// while waiting for a remote hit. A miss must continue without waiting for an echo.
 function netShowPuck(){
-  if(!g||g.phase!=='play'){netHold=null;return null;}
-  const P=g.puck,o=g.strikers[1],dx=P.x-o.x,dy=P.y-o.y,d=Math.hypot(dx,dy),min=PUCK_R+STRIKER_R;
-  if(d<min&&d>0){
-    // it reached the other striker: it waits against it for that player's word
-    if(!netHold&&(P.vx*dx+P.vy*dy)<0)netHold={at:performance.now(),vx:P.vx,vy:P.vy};
-    P.x=o.x+dx/d*min;P.y=o.y+dy/d*min;
-  }
-  if(netHold){P.vx=0;P.vy=0;}
-  return null;
+  if(!g||g.phase!=='play')return null;
+  const p=g.puck,o=g.strikers[1],dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy),min=PUCK_R+STRIKER_R;
+  if(d>=min||d<1||p.vx*dx+p.vy*dy>=0)return null;
+  const gap=Math.min(16,min-d)/d;
+  return {x:p.x+dx*gap,y:p.y+dy*gap};
 }
 let g = null, running = false, paused = false, raf = 0, last = 0, count = 0, countShown = 0, over = false, shake = 0, flash = 0, flashColor = '#fff', bannerT = 0;
 let fx = [], trail = [], confetti = [], elapsed = 0,roundReceipt='';
@@ -170,7 +162,12 @@ function startGame(packet=null) {
   window.BS_LOCAL_REACTIONS={active:!online};window.dispatchEvent(new Event('bs-reaction-refresh'));document.body.classList.add('hockey-running');$('hkExit').hidden=!online;$('pauseBtn').hidden=!!online;if(packet?.g){count=0;g=Object.assign(g,hockeyPerspective(packet.g,online.seat));$('targetTxt').textContent='إلى '+g.target;elapsed=g.time||0;}
 }
 function toMenu() {netShow=null;window.BS_LOCAL_REACTIONS={active:false};window.dispatchEvent(new Event('bs-reaction-refresh'));online?.close();online=null;onlineRound=0;netTarget=null;showSearch(null);if($('hkRoom'))$('hkRoom').hidden=true;document.body.classList.remove('hockey-running'); running = false; cancelAnimationFrame(raf); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); $('game').hidden = true; $('menu').hidden = false; renderMenu(); }
-function updateScore() { $('scoreA').textContent = String(g.score[0]); $('scoreB').textContent = String(g.score[1]); }
+function updateScore() {
+  for(const [i,id] of ['scoreA','scoreB'].entries()){
+    const el=$(id),score=String(g.score[i]);
+    if(el.textContent!==score)el.textContent=score;
+  }
+}
 
 // ----- hands -----
 const isTouch = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
@@ -186,12 +183,12 @@ canvas.addEventListener('pointerdown', (e) => {
   for (const v of hands.values()) if (v === idx && prefs.mode === 'two') { /* a hand already holds it: let the new one take over */ }
   for (const [pid, v] of hands) if (v === idx) hands.delete(pid);
   hands.set(e.pointerId, idx); activeHand[idx] = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* old webview */ }
-  const tt = targetFor(e, idx); g.strikers[idx].tx = tt.x; g.strikers[idx].ty = tt.y;
+  const tt = targetFor(e, idx); g.strikers[idx].tx = tt.x; g.strikers[idx].ty = tt.y;if(idx===0)online?.input(tt.x,tt.y);
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!running || paused || over) return; const idx = hands.get(e.pointerId);
   if (idx === undefined) { if (e.pointerType === 'mouse' && ['ai','online'].includes(prefs.mode) && !hands.size) { const tt = targetFor(e, 0); g.strikers[0].tx = tt.x; g.strikers[0].ty = tt.y; activeHand[0] = true; } return; }
-  e.preventDefault(); const tt = targetFor(e, idx); g.strikers[idx].tx = tt.x; g.strikers[idx].ty = tt.y;
+  e.preventDefault(); const tt = targetFor(e, idx); g.strikers[idx].tx = tt.x; g.strikers[idx].ty = tt.y;if(idx===0)online?.input(tt.x,tt.y);
 });
 const release = (e) => { const idx = hands.get(e.pointerId); if (idx !== undefined) { hands.delete(e.pointerId); activeHand[idx] = false; } };
 canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release); canvas.addEventListener('lostpointercapture', release);
@@ -299,12 +296,16 @@ const networkStatus=text=>{$('hkConnection').textContent=text;const live=$('hkLi
 const reconnect=document.createElement('button');reconnect.id='hkReconnect';reconnect.type='button';reconnect.hidden=true;reconnect.className='hk-reconnect';reconnect.textContent='إعادة الاتصال';reconnect.onclick=()=>online?.resume({force:true})?.catch(e=>networkStatus(e.message));$('game').append(reconnect);
 // 33.8.0: while a quick match waits, the seconds before a computer opponent sits down
 let searchTimer=0;
-function showSearch(packet){const box=$('hkSearch');if(!box)return;clearInterval(searchTimer);const waiting=packet?.status==='lobby'&&Number.isFinite(packet.botIn);box.hidden=!waiting;$('hkRoom').classList.toggle('is-quick',waiting);if(!waiting)return;const until=Date.now()+packet.botIn;const paint=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));box.textContent=left?'نبحث لك عن منافس… '+left:'لقينا لك منافس…';if(!left)clearInterval(searchTimer);};paint();searchTimer=setInterval(paint,500);}
+function showSearch(packet){const box=$('hkSearch');if(!box)return;clearInterval(searchTimer);const waiting=packet?.status==='lobby'&&Number.isFinite(packet.botIn);box.hidden=!waiting;$('hkRoom').classList.toggle('is-quick',waiting);if(!waiting){searchTimer=0;return;}const until=Date.now()+packet.botIn;const paint=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));box.textContent=left?'نبحث لك عن منافس… '+left:'لقينا لك منافس…';if(!left)clearInterval(searchTimer);};paint();searchTimer=setInterval(paint,500);}
 const NAME_KEY='bs-player-name-v33';
 try{const saved=localStorage.getItem(NAME_KEY);if(saved&&!$('hkName').value)$('hkName').value=saved.slice(0,20);}catch{}
 $('hkName').addEventListener('change',()=>{const v=$('hkName').value.trim().slice(0,20);try{if(v)localStorage.setItem(NAME_KEY,v);}catch{}});
 let enteringOnline=false;
-async function enterOnline(kind){if(enteringOnline)return;enteringOnline=true;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=true);try{audio.init();online?.close();onlineRound=0;online=new HockeyOnline({onStatus:networkStatus,onState:packet=>{showSearch(packet);if(packet.status==='lobby'||packet.status==='finished'&&!packet.g){$('hkRoom').hidden=false;$('hkRoomCode').textContent=packet.code;$('hkPeople').textContent=packet.players.map(p=>p.name+(p.bot||p.connected?' · متصل':' · انقطع')).join(' × ');}if(packet.g){if(packet.round!==onlineRound){onlineRound=packet.round;netFrame=packet.frame;startGame(packet);netTarget=hockeyPerspective(packet.g,online.seat);netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();netShow=null;netHold=null;netDebt=0;g.remote=[false,true];netFix.x=netFix.y=0;myHitAt=-1e9;myHitId=0;claimAt=-1e9;updateScore();}else{netTarget=hockeyPerspective(packet.g,online.seat);netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();g.remote=[false,true];g.score=[...netTarget.score];g.phase=netTarget.phase;g.winner=netTarget.winner;g.maxRally=netTarget.maxRally;if(packet.frame!==netFrame){netFrame=packet.frame;if(count<=0)netWord();g.events=(netTarget.events||[]).filter(e=>e.type!=='wall'&&!(e.type==='hit'&&e.who===0));handleEvents();}updateScore();}if(packet.status==='finished'&&!over)showResult(g.winner);}}});await online.enter(kind,{name:window.BS_SOCIAL?.accountName?.()||$('hkName').value||'لاعب',target:prefs.target,code:$('hkCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))});}catch(e){if(e.name!=='AbortError')networkStatus(e.message);}finally{enteringOnline=false;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=false);}}
+async function enterOnline(kind){if(enteringOnline)return;enteringOnline=true;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=true);try{audio.init();online?.close();onlineRound=0;online=new HockeyOnline({onStatus:networkStatus,onState:packet=>{if(packet.status==='lobby'||searchTimer)showSearch(packet);if(packet.status==='lobby'||packet.status==='finished'&&!packet.g){$('hkRoom').hidden=false;$('hkRoomCode').textContent=packet.code;$('hkPeople').textContent=packet.players.map(p=>p.name+(p.bot||p.connected?' · متصل':' · انقطع')).join(' × ');}if(packet.g){if(packet.round!==onlineRound){onlineRound=packet.round;netFrame=packet.frame;startGame(packet);netTarget=hockeyPerspective(packet.g,online.seat);netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();netShow=null;g.remote=[false,true];netFix.x=netFix.y=0;myHitAt=-1e9;myHitId=0;claimAt=-1e9;updateScore();}else{const stale=performance.now()-netAt>600||netTarget.paused;netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();g.remote=[false,true];g.score=[...netTarget.score];g.phase=netTarget.phase;g.winner=netTarget.winner;g.maxRally=netTarget.maxRally;if(stale||packet.paused){
+      Object.assign(g.puck,netTarget.puck);Object.assign(g.strikers[1],netTarget.strikers[1]);
+      netFix.x=netFix.y=0;netShow=null;myHitAt=-1e9;myHitId=netHits[online.seat]||0;trail=[];
+    }
+    if(packet.frame!==netFrame){netFrame=packet.frame;if(count<=0)netWord();g.events=(netTarget.events||[]).filter(e=>e.type!=='wall'&&!(e.type==='hit'&&e.who===0));handleEvents();}updateScore();}if(packet.status==='finished'&&!over)showResult(g.winner);}}});await online.enter(kind,{name:window.BS_SOCIAL?.accountName?.()||$('hkName').value||'لاعب',target:prefs.target,code:$('hkCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))});}catch(e){if(e.name!=='AbortError')networkStatus(e.message);}finally{enteringOnline=false;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=false);}}
 $('hkQuick').onclick=()=>enterOnline('quick');$('hkCreate').onclick=()=>enterOnline('create');$('hkJoin').onclick=()=>/^95[0-9]{4}$/.test($('hkCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)))?enterOnline('join'):networkStatus('اكتب رمز غرفة الهوكي المكوّن من 6 أرقام');
 $('hkCode').addEventListener('keydown',event=>{if(event.key==='Enter')$('hkJoin').click();});
 $('hkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/hockey?room='+online.code);networkStatus('تم نسخ الرابط');}catch{networkStatus('رمز غرفتك: '+online.code);}};$('hkCancel').onclick=()=>{online?.close();online=null;showSearch(null);$('hkRoom').hidden=true;networkStatus('');};$('hkExit').onclick=toMenu;

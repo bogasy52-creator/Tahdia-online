@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0">
 
 <script src="assets/js/party-link-v32.js?v=33.53.0-room1"></script>
-<script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4-current4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.53.0-7bcc73d24e"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4-current4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.53.0-50ffce099e"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 ng-page domino-page">
 <main class="ng-app dm-app">
   <header class="ng-top">
@@ -58,7 +58,7 @@
       <span class="dm-chip" id="dmPool"></span>
       <button id="dmQuit" class="ng-quit" type="button">خروج</button>
     </div>
-    <div class="dm-table"><span class="dm-felt-mark" aria-hidden="true">تحـدي<i></i></span><div id="dmBoard" class="dm-board" aria-label="سلسلة أحجار الدومينو"></div></div>
+    <div class="dm-table"><div class="dm-seal" aria-hidden="true"></div><div id="dmBoard" class="dm-board" aria-label="سلسلة أحجار الدومينو"></div></div>
     <p id="dmStatus" class="dm-status" role="status" aria-live="polite"></p>
     <div id="dmChoose" class="dm-choose" hidden>
       <button id="dmSideL" type="button" class="dm-side"></button>
@@ -69,7 +69,7 @@
       <button id="dmPass" class="dm-draw" type="button" hidden>تمرير الدور</button>
       <button id="dmDraw" class="dm-draw" type="button" hidden>اسحب من الكوم</button>
     </div>
-    <div class="dm-tray"><header class="dm-tray-head"><b>قطعك <span id="dmHandCount"></span></b><button type="button" id="dmFinishPicker" class="dm-finish-picker" aria-pressed="false" aria-label="تبديل خامة الأحجار">عاجي</button></header><div id="dmHand" class="dm-hand" aria-label="قطعك"></div></div>
+    <div class="dm-tray"><header class="dm-tray-head"><b id="dmHandCount"></b><button id="dmSort" class="dm-finish-picker" type="button" aria-label="ترتيب الأحجار" aria-pressed="false">رتّب</button><button id="dmHint" class="dm-finish-picker" type="button">تلميح</button><button type="button" id="dmFinishPicker" class="dm-finish-picker" aria-pressed="false" aria-label="تبديل خامة الأحجار">عاجي</button></header><div id="dmHand" class="dm-hand" aria-label="قطعك"></div></div>
     <details id="dmLastRound" class="dm-receipt" hidden>
       <summary id="dmLastRoundTitle">حسبة الجولة السابقة</summary>
       <p id="dmLastRoundPoints"></p>
@@ -106,7 +106,7 @@
   </section>
 </main>
 <script src="assets/js/compact/audio-manager.js?v=33.53.0"></script>
-<script src="assets/js/domino-v33-46.js?v=33.53.0-domino1"></script>
+<script src="assets/js/domino-v33-46.js?v=33.53.0-domino1-majlis2"></script>
 <script src="assets/js/game-menu-v33.js?v=33.53.0-lobby4"></script>
 <script type="module" src="assets/js/domino-live.js?v=33.53.0-domino1"></script>
 <script src="assets/js/compact/social-client.js?v=33.53.0"></script>

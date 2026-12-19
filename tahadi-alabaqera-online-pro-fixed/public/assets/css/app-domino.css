@@ -489,6 +489,105 @@ body.domino-page .dm-backs i{
  html body.domino-page.dm-running #dmGame .dm-tray{min-height:0}
 }
 
+/* Pearl court. The table, scores and rack share the visible play area. */
+html body.domino-page.dm-running:has(#dmGame){background:radial-gradient(ellipse at 45% 8%,#123b46 0,#0b1c2b 42%,#050f1b 99%)!important;color:#f6f1e2}
+html body.domino-page.dm-running .dm-app{box-sizing:border-box;display:flex;flex-direction:column;max-width:1060px;margin:auto;gap:5px;height:100dvh;min-height:0;padding:max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+html body.domino-page.dm-running .ng-top{margin:0;min-height:0;padding:1px 0;flex:none}
+html body.domino-page.dm-running .ng-top .ng-icon{background:linear-gradient(160deg,#244354,#0d1c2a);border-color:#84c4c23b;border-radius:14px;box-shadow:inset 0 1px #ffffff17;color:#ffda93}
+html body.domino-page.dm-running .ng-title b{font-weight:900;color:#ffdea8}
+html body.domino-page.dm-running #dmLevel{color:#c2dfdf}
+html body.domino-page.dm-running #dmGame:not([hidden]){min-height:0;flex:1 1 0;gap:5px;padding:0}
+html body.domino-page.dm-running #dmGame .dm-table{border:0;outline:none;min-height:0;flex:1 1 0;background:#074e42 url('/assets/court/felt.webp') center/100% 100% no-repeat;border-radius:clamp(14px,5vmin,32px);padding:clamp(10px,3.5vmin,25px);box-shadow:0 6px 16px #0006,0 0 0 1px #e8bd7444}
+html body.domino-page.dm-running #dmGame .dm-table:before,html body.domino-page.dm-running #dmGame .dm-table:after{display:none}
+html body.domino-page.dm-running #dmBoard{height:auto;min-height:0;background:none;border:none;box-shadow:none;overflow:visible}
+html body.domino-page.dm-running #dmBoard .dm-empty{top:50%;bottom:auto;display:flex;flex-direction:column;align-items:center;gap:15px;transform:translateY(-50%);color:#fef0cb;opacity:1;letter-spacing:0}
+html body.domino-page.dm-running #dmBoard .dm-empty:before{content:"";display:block;width:34px;height:66px;border:1.5px dashed #f1ddabb0;background:linear-gradient(transparent 49%,#ffedc76b 50%,transparent 52%),#03282066;border-radius:8px;box-shadow:inset 0 0 15px #eee8c615,0 0 20px #c7fff72a}
+html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me,.dm-tray){position:relative;min-width:0;border:1px solid #a6ddde35;border-radius:16px;background:linear-gradient(150deg,#173348,#0b1927 79%);box-shadow:inset 0 1px #d9fffc10,0 4px 9px #0003}
+html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me){flex-wrap:nowrap;gap:6px;justify-content:flex-start;padding:6px 10px 8px}
+html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me)::after{content:"";position:absolute;inset:auto 12px 3px;height:2px;border-radius:4px;background:linear-gradient(to left,#ffd291 var(--won),#85a1af29 var(--won))}
+html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me).is-turn{background:linear-gradient(100deg,#102a36,#12494d);border-color:#54d4b9;box-shadow:inset 0 0 13px #4af7d11c}
+html body.domino-page.dm-running #dmGame .dm-face{background:linear-gradient(140deg,#265379,#091832);border:1px solid #dbbb80;color:#fff1cd;box-shadow:0 0 0 2px #081928;flex:none}
+html body.domino-page.dm-running #dmGame .is-turn .dm-face{background:linear-gradient(160deg,#28b296,#076869);border-color:#d1ffe8}
+html body.domino-page.dm-running #dmGame .dm-seat-words{min-width:0;flex:1;text-align:right}
+html body.domino-page.dm-running #dmGame .dm-seat-words b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+html body.domino-page.dm-running #dmGame .dm-backs{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+html body.domino-page.dm-running #dmGame .dm-info{gap:7px;align-items:center;padding:0 2px}
+html body.domino-page.dm-running #dmGame :is(.dm-chip,.ng-quit){display:inline-flex;align-items:center;gap:6px;border:0;padding:3px 8px;background:#102837;color:#d4e4ed;font-size:12px;min-height:30px;border-radius:10px}
+html body.domino-page.dm-running #dmGame .ng-quit{background:#45232c;color:#ffced0}
+#dmEnds{display:inline-flex;direction:ltr;gap:4px}
+#dmEnds i{display:grid;place-items:center;background:#fee8b6;width:22px;height:22px;border-radius:6px;color:#173337;font:900 14px system-ui;box-shadow:inset 0 -2px #ae8953}
+html body.domino-page.dm-running #dmStatus{background:none;color:#d4efec;border:none;box-shadow:none;font-size:13px;margin:0;line-height:1.35;padding:3px;min-height:0}
+html body.domino-page.dm-running #dmGame[data-turn=me] #dmStatus{color:#ffde99}
+html body.domino-page.dm-running #dmGame .dm-draw,html body.domino-page.dm-running #dmGame .dm-side{border-radius:11px;border:1px solid #ffdf95;background:linear-gradient(#ffedbc,#edb758);box-shadow:inset 0 -2px #b5772c;color:#241c18;min-height:36px;font-size:13px;padding:4px 13px}
+html body.domino-page.dm-running #dmGame .dm-tray{padding:1px 3px 3px}
+html body.domino-page.dm-running #dmGame .dm-tray-head{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-height:32px;padding:3px 4px 1px}
+#dmHandCount{font:700 12px/1.45 Tajawal,system-ui;flex:1;color:#d1e5e9;white-space:nowrap}
+html body.domino-page.dm-running #dmGame .dm-finish-picker{background:#1c3a4b;border:1px solid #98bec042;color:#ffe7b5;min-height:31px;padding:3px 10px;line-height:1.2;font-size:12px}
+#dmGame #dmHint:disabled{opacity:.46}
+html body.domino-page.dm-running #dmGame #dmSort[aria-pressed=true]{background:#116558;border-color:#37ae94;color:#fff}
+html body.domino-page.dm-running #dmGame .dm-tray #dmHand{padding:10px 3px 6px;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;overflow:visible;border:none;background:none;box-shadow:none;container-type:inline-size}
+html body.domino-page.dm-running #dmGame #dmHand .dm-hand-tile{padding:0;border:none;min-height:0;line-height:0;flex:none}
+html body.domino-page.dm-running #dmGame #dmHand .dm-tile{--s:min(49px,calc((100cqi - 32px)/7),10dvh)}
+html body.domino-page.dm-running #dmGame #dmHand[data-rows="2"] .dm-tile{--s:min(32px,calc((100cqi - 32px)/7),5.6dvh)}
+html body.domino-page.dm-running #dmGame #dmHand[data-rows="3"] .dm-tile{--s:min(25px,calc((100cqi - 47px)/10),4.1dvh)}
+html body.domino-page.dm-running #dmGame #dmHand .can .dm-stone{box-shadow:0 0 0 1px #fff1b5,0 4px 9px #e79c3655}
+html body.domino-page.dm-running #dmGame #dmHand .can{transform:translateY(-3px)}
+html body.domino-page.dm-running #dmGame #dmHand .can:is(.suggested,.is-picked) .dm-stone{box-shadow:0 0 0 2px #6dffdf,0 0 15px #38fcc2ad}
+html body.domino-page.dm-running #dmGame #dmHand .can:is(.suggested,.is-picked){transform:translateY(-7px)}
+html body.domino-page.dm-running #dmGame[data-turn=me] .dm-hand-tile:disabled{opacity:.69}
+html body.domino-page.dm-running #dmGame .dm-stone.is-last{box-shadow:0 0 13px #ffc9719e;outline:1px solid #fed18a}
+html body.domino-page.dm-running #dmGame .dm-stone{--stone-face:#fff8eb;--stone-face-low:#d9c5ae;--stone-side:#845c3e}
+html body.domino-page.dm-running #dmGame[data-finish=onyx] .dm-stone{--stone-face:#293749;--stone-face-low:#111722;--stone-side:#080b0f}
+html body.domino-page.dm-running #dmGame[data-finish=lapis] .dm-stone{--stone-face-high:#2663a6;--stone-face:#132f63;--stone-face-low:#051634;--stone-side:#030b1d;--stone-inset:#5e8cc5;--stone-lit:#ffeec1;--stone-rim:#ddac51;--stone-line:#ffcd69;--stone-line-shadow:#594227;--stone-pip-deep:#edb348;--stone-pip:#ffda8b;--stone-pip-shine:#fff7e2;--stone-pip-edge:#94662d;--stone-pip-lip:#0007}
+@media(max-height:700px),(max-width:370px){
+ html body.domino-page.dm-running #dmGame .dm-finish-picker{padding:2px 7px}
+ html body.domino-page.dm-running #dmGame :is(.dm-me,.dm-seat){padding:3px 6px 6px;gap:4px}
+ html body.domino-page.dm-running #dmGame #dmHand{padding-block:7px 3px}
+ html body.domino-page.dm-running #dmStatus{font-size:11px;padding:1px}
+}
+@media(max-width:480px){
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-seat{display:grid;grid-template-columns:auto 1fr;padding-inline:4px;gap:4px}
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-face{width:25px;height:25px}
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs{position:absolute;left:6px;bottom:6px;font-size:10px}
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs i{display:none}
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-seat-words small{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:800px){
+ html body.domino-page.dm-running #dmGame:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(242px,39%);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:4px}
+ html body.domino-page.dm-running #dmSeats{grid-area:1/2/2/3}
+ html body.domino-page.dm-running #dmGame .dm-info{grid-area:2/2/3/3}
+ html body.domino-page.dm-running #dmGame .dm-table{grid-area:1/1/7/2}
+ html body.domino-page.dm-running #dmGame .dm-seat{padding:2px 5px 5px;gap:4px}
+ html body.domino-page.dm-running #dmGame .dm-finish-picker{padding:2px 6px;min-height:26px;font-size:11px}
+ html body.domino-page.dm-running #dmGame .dm-chip{font-size:11px;padding-inline:4px;min-height:24px}
+ html body.domino-page.dm-running #dmGame .dm-tray-head{padding:0 2px;min-height:26px}
+ html body.domino-page.dm-running #dmGame .dm-tray #dmHand{padding:6px 1px 1px;gap:3px}
+ html body.domino-page.dm-running #dmGame #dmHand .dm-tile{--s:min(38px,calc((100cqi - 20px)/7),8.5dvh)}
+ html body.domino-page.dm-running #dmGame #dmHand[data-rows="2"] .dm-tile{--s:min(30px,calc((100cqi - 29px)/10),4.5dvh)}
+ html body.domino-page.dm-running #dmGame #dmHand[data-rows="3"] .dm-tile{--s:min(22px,calc((100cqi - 32px)/11),4dvh)}
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(2)) :is(.dm-face,.dm-backs i){display:none}
+ html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(2)) .dm-backs{font-size:10px}
+ html body.domino-page.dm-running:has(#dmLastRound:not([hidden])) .ng-title{padding-left:min(29vw,200px);min-width:0}
+ html body.domino-page.dm-running #dmGame #dmLastRound{position:fixed;inset:calc(4px + env(safe-area-inset-top)) auto auto calc(66px + env(safe-area-inset-left));width:min(28vw,190px);z-index:6;color:#ffe1aa;background:#102632;border-color:#d7ac615e}
+ html body.domino-page.dm-running #dmGame #dmLastRound summary{font-size:11px;line-height:26px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body.domino-page.dm-running #dmGame #dmLastRound[open]{width:min(62vw,340px);box-shadow:0 6px 22px #000a}
+}
+@media(orientation:landscape) and (max-height:400px){
+ html body.domino-page.dm-running .dm-app{padding-block:3px;gap:2px}
+ html body.domino-page.dm-running .ng-top{height:33px}
+ html body.domino-page.dm-running .ng-top .ng-icon{height:32px;min-height:0;width:48px;font-size:12px}
+ html body.domino-page.dm-running .ng-title b{font-size:13px}
+ html body.domino-page.dm-running #dmGame:not([hidden]){gap:2px}
+ html body.domino-page.dm-running #dmGame :is(.dm-draw,.dm-side,.ng-quit){min-height:26px;padding:2px 6px}
+ html body.domino-page.dm-running #dmGame :is(.dm-me,.dm-seat) .dm-face{width:26px;height:26px}
+}
+
+
+@media(orientation:landscape) and (max-height:800px){
+ html body.domino-page.dm-running #dmGame #dmLastRound{padding:0 3px;box-sizing:border-box}
+ html body.domino-page.dm-running #dmGame #dmLastRound[open] p{padding:4px 8px 8px}
+}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}

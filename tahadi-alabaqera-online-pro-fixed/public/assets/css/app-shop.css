@@ -1360,6 +1360,42 @@ body.shop31:has(.shop-menu[open]){overflow:hidden}
  body.shop31 #quickShop button{flex-direction:row;gap:10px;min-height:58px}
 }
 
+/* The treasury has one static painted header. Only the three featured products animate. */
+html body.shop31:has(#treasury){background:radial-gradient(ellipse 100% 700px at 60% 0,#23365d 0,#0a142c 75%,#080f23)!important}
+html body.shop31:has(#treasury) header.sx-top{background:linear-gradient(125deg,#101f40,#162446 65%,#121b3c)!important;border-color:#acbee13b}
+html body.shop31:has(#treasury) .sx-views button.active{color:#ffe1a3!important;background:linear-gradient(0deg,#ecc7761c,transparent)!important}
+html body.shop31 #treasury{--pad:clamp(9px,3vw,14px);padding:var(--pad);background:linear-gradient(153deg,#17294a,#0a1530 65%,#202746);border-color:#cfad6f9e;box-shadow:0 8px 20px #03091d4d}
+html body.shop31 #treasury .vault-top{position:relative;isolation:isolate;min-height:clamp(64px,18vw,108px);padding:0 calc(var(--pad) + 3px);margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;background:linear-gradient(115deg,#152853,#122143);border-bottom:1px solid #dfbc7738}
+html body.shop31 #treasury .vault-top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 0 32%,#13254b 58%,transparent 80%),url('/assets/court/crown.webp') left 39% / 58% auto no-repeat}
+html body.shop31 #treasury .vault-top small{display:block;color:#ffdb8d;font-size:clamp(11px,3.2vw,15px);margin-bottom:3px}
+html body.shop31 #treasury .vault-top h2{color:#fff5de;line-height:1.42;font-size:clamp(15px,4.7vw,26px);text-shadow:0 2px 4px #0a1333}
+html body.shop31 #treasury .vault-gem{display:none}
+html body.shop31 #treasury .vault-tabs{background:#071127;border-color:#adc3f12e}
+html body.shop31 #treasury .vault-tabs button[aria-pressed=true]{background:linear-gradient(155deg,#ffecba,#e6b466);color:#2a1a0e;box-shadow:inset 0 -2px #af7844}
+html body.shop31 #treasury .vault-item{overflow:hidden;border-color:color-mix(in srgb,var(--accent) 55%,#27314b)}
+html body.shop31 #quickShop button:not(#giftOpen),html body.shop31 #browseCatalog{background:linear-gradient(150deg,#20365c,#132344)!important;border-color:#8cb4e640}
+html body.shop31 #quickShop button{padding-block:7px;min-height:55px}
+html body.shop31 #collection :is(.sx-search,.sx-card,.sx-section){border-color:#acc8ff40}
+html body.shop31 #collection .sx-grid>.sx-card{background:linear-gradient(145deg,#223660,#111f40 65%,#0c172e)!important}
+html body.shop31 #quickPicks:not([hidden]){display:flex;align-items:center;gap:6px;max-width:100%;margin:9px 0 2px}
+html body.shop31 #quickPicks button{display:flex;justify-content:center;align-items:center;gap:5px;flex:1 1 auto;color:#d8e5ff;background:#142546;border:1px solid #809dcc4a;border-radius:20px;min-height:38px;font:inherit;font-size:clamp(11px,3.2vw,15px);font-weight:700;padding:3px;white-space:nowrap}
+html body.shop31 #quickPicks svg{flex:none;width:16px;height:16px;fill:none;stroke:#9fc2fd;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body.shop31 #quickPicks button[aria-pressed=true]{background:#f9d68f;color:#30200b;border-color:#fff1c4}
+html body.shop31 #quickPicks button[aria-pressed=true] svg{stroke:currentColor}
+@media(max-width:350px){
+ html body.shop31 #quickPicks button{gap:3px}
+ html body.shop31 #quickPicks svg{width:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body.shop31 #treasury .vault-item{animation:treasureUp .28s ease-out backwards}
+ html body.shop31 #treasury .vault-item:nth-child(2){animation-delay:.045s}
+ html body.shop31 #treasury .vault-item:nth-child(3){animation-delay:.09s}
+ html body.shop31 :is(#treasury,#quickShop,#quickPicks) button:active{scale:.97}
+ html body.shop31 #treasury .vault-top::after{content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-110%);background:linear-gradient(117deg,transparent 39%,#fff8ce35 50%,transparent 61%);animation:treasureLight 1.25s ease-out .25s}
+}
+@keyframes treasureUp{from{opacity:.4;transform:translateY(6px)}}
+@keyframes treasureLight{to{transform:translateX(110%)}}
+
 /* assets/css/smooth-v33-40.css */
 /* تحدي العباقرة 33.40.0 — a lighter page for phones.
    The shop drew all 283 cards and their shine on every frame, even the shelves far below the screen:
