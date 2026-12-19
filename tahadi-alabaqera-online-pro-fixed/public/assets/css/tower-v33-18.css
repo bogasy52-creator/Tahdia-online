@@ -131,7 +131,7 @@ body.tower-page .tw-board-sm li{padding:8px 10px}
 
 /* ---------------------------------------------------------------- the race */
 body.tower-page .tw-hud{position:absolute;inset:0;pointer-events:none}
-body.tower-page .tw-hud-top{position:absolute;inset:max(8px,env(safe-area-inset-top)) 10px auto;display:flex;align-items:center;gap:8px;pointer-events:auto}
+body.tower-page .tw-hud-top{position:absolute;inset:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;pointer-events:auto}
 body.tower-page .tw-round-btn{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;border:1px solid var(--tw-line);background:#12072bb3;backdrop-filter:blur(6px);font-weight:800;font-size:16px}
 body.tower-page .tw-hud-title{flex:1;display:grid;justify-items:center;min-width:0;padding:5px 10px;border-radius:15px;background:#12072bb3;backdrop-filter:blur(6px);border:1px solid var(--tw-line)}
 body.tower-page .tw-hud-title b{font-size:13px;color:var(--tw-soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -211,7 +211,7 @@ body.tower-page.tw-has-dash .tw-dash{display:grid}
 body.tower-page .tw-dash span{font-size:24px;line-height:1}
 body.tower-page .tw-dash small{font-size:11.5px;font-weight:800}
 body.tower-page .tw-dash.down{transform:translateY(3px) scale(.95);box-shadow:0 2px 0 #33137f}
-body.tower-page .tw-emotes{display:none;position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 74px);right:10px;flex-direction:column;gap:6px;pointer-events:auto}
+body.tower-page .tw-emotes{display:none;position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 104px);right:max(10px,env(safe-area-inset-right));flex-direction:column;gap:6px;pointer-events:auto}
 body.tower-page.tw-has-dash .tw-emotes{display:flex}
 body.tower-page .tw-emotes button{width:42px;height:42px;border-radius:14px;border:1px solid var(--tw-line);background:#12072bb3;backdrop-filter:blur(6px);font-size:20px}
 body.tower-page .tw-emotes button:active{transform:scale(.92)}
@@ -343,6 +343,7 @@ body.tower-page .tw-hud :is(.tw-hud-title,.tw-round-btn,.tw-hud-side){
 body.tower-page #twCheckpoint{color:var(--gem);font-weight:700;font-size:12px;line-height:1.4;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 body.tower-page #twTime{font:800 21px/1.18 system-ui;color:#fff1cf;font-variant-numeric:tabular-nums}
 body.tower-page #twHud .tw-prog{
+ left:calc(24px + env(safe-area-inset-left));right:calc(24px + env(safe-area-inset-right));
  top:calc(max(8px,env(safe-area-inset-top)) + 82px);
  background:linear-gradient(to left,var(--gem) var(--distance,0%),#0c142e var(--distance,0%));border:1px solid #e7cd91aa
 }
@@ -350,6 +351,14 @@ body.tower-page #twHud .tw-stick{background:radial-gradient(circle,#00182f99 39%
 body.tower-page #twKnob{background:radial-gradient(circle at 36% 25%,#fff,var(--gem) 42%,#285675 82%);border:2px solid #f2fdffbc}
 body.tower-page #twJump{background:radial-gradient(circle at 40% 20%,#fff9ce,#ffd16b 43%,#e89322);border:3px solid #ffebad;outline:5px solid #09152c99;color:#3b210f}
 body.tower-page .tw-toast{top:calc(max(8px,env(safe-area-inset-top)) + 101px);pointer-events:none}
+body.tower-page.tw-has-dash .tw-toast{max-width:min(510px,calc(100% - 128px - 2 * max(env(safe-area-inset-right),env(safe-area-inset-left))))}
+@media(max-width:380px){
+ body.tower-page.tw-has-dash #twJump{width:82px;height:82px;right:14px}
+ body.tower-page.tw-has-dash #twDash{width:60px;height:60px;right:109px}
+ body.tower-page.tw-has-dash #twStick:not(.on){left:6px;transform-origin:left bottom;transform:scale(.9)}
+ body.tower-page.tw-has-dash .tw-stick-hint{left:10px;bottom:calc(162px + env(safe-area-inset-bottom))}
+ body.tower-page.tw-has-dash .tw-toast{font-size:12px;padding:6px 8px}
+}
 @media(min-width:680px){
  body.tower-page #twWorldTabs{grid-template-columns:repeat(6,minmax(0,1fr))}
  body.tower-page #twLevels{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
@@ -360,10 +369,16 @@ body.tower-page .tw-toast{top:calc(max(8px,env(safe-area-inset-top)) + 101px);po
  body.tower-page #twTime{grid-area:1/2/3/3;align-self:center}
  body.tower-page .tw-hud #twCheckpoint{grid-column:1}
  body.tower-page #twHud .tw-prog{top:calc(max(8px,env(safe-area-inset-top)) + 53px)}
+ body.tower-page .tw-emotes{top:calc(max(8px,env(safe-area-inset-top)) + 74px);gap:4px}
+ body.tower-page .tw-emotes button{height:clamp(36px,11.5dvh,42px);display:grid;place-items:center;padding:0}
  body.tower-page .tw-toast{top:calc(max(8px,env(safe-area-inset-top)) + 70px);font-size:12px;padding-block:4px}
  body.tower-page #twJump{width:78px;height:78px;bottom:max(15px,env(safe-area-inset-bottom))}
  body.tower-page #twStick:not(.on){bottom:6px;left:max(8px,env(safe-area-inset-left))}
  body.tower-page .tw-stick-hint{bottom:145px}
+}
+@media(orientation:landscape) and (max-height:315px){
+ body.tower-page .tw-emotes{flex-direction:row}
+ body.tower-page.tw-has-dash .tw-toast{left:10px;right:158px;max-width:calc(100% - 180px)}
 }
 body.tower-page #twCount.go{font-size:clamp(27px,7dvh,53px);place-items:start center;padding-top:29dvh}
 body.tower-page #twCount:not(.go){font-size:clamp(45px,12dvh,90px)}

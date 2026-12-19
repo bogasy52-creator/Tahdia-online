@@ -413,7 +413,7 @@ dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/asset
 5dfa8f17d657c5eb566516376e98075ffcce749fe0cc5e5551d14a96b0b77f0b  ./public/assets/css/app-ten.css
 dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/assets/css/app-territory.css
 19f9586455b0f01878b5249cf0a99f18541c18ba27e6cb153706d3ea0bff5168  ./public/assets/css/app-tournament.css
-e8daa35cd92e69b5b512e703654b0fa99a65a332fe5c6c129c47dc1d8936473a  ./public/assets/css/app-tower.css
+43094d390e798f1485aa3fcd5bf5472ac94c84324a0b17edf2b4128a80aabc1d  ./public/assets/css/app-tower.css
 0430412b33600ee9bd37a77e6ae470397ebe7c65874751019060fce6932408a7  ./public/assets/css/app-v5.css
 beadb3e2bf43db45f8b7f45a75f5ceeba19fd234cdb2912a40e9a528b79a7fbf  ./public/assets/css/app-wordbomb.css
 41311d0fc7602f2cce44e0ed96f6913f04e87fb3e00973fd31451c47fefa8061  ./public/assets/css/app-zahra.css
@@ -605,7 +605,7 @@ fbd4ed73d5cc1f2e936d686222cc7d7657649f1389e935590c17a30c1dfb84e5  ./public/asset
 aa1cb378eccb29ad8391d979de1ce7b70dbbbd0a1cc2bb89fe0fc1748930306c  ./public/assets/css/tanks-v33-34.css
 bcafc9ad2f88fa6c1b5e4f64bbd71d1677aa46b023edcadb720d0988b81714d0  ./public/assets/css/theme-v34.css
 7b7b4d09cab084ea888d4d89453ce39cd02ab3a685ae617ff892882ccd0feb11  ./public/assets/css/tournament.css
-1b84f5f2a4ad3a41659c7590256c656106a5e43c8028c0cb6705098790db718f  ./public/assets/css/tower-v33-18.css
+089d67f044627c4c6853dde1b8aac4c986327a9b70131e8557a043b17f125738  ./public/assets/css/tower-v33-18.css
 4685becbe54614f9fc53902866c768f7b0a3d67e1a3907808a0293531545dc75  ./public/assets/css/trio-premium-v33-10.css
 910fe60bbe9da698d5c63b60e171b11f04f17d715bd4ecf0acb1e1b252ea1eb3  ./public/assets/css/uno-pro-v33-9-12.css
 c6efe94adf0eb70a6c2d7ee9e7f885b6dfdaba577cef4b18fc96519393ec0347  ./public/assets/css/uno-v33-7.css
@@ -1889,7 +1889,7 @@ d9cd24958d55b263c24d4a21853c4c1efa878537b9fe211f23bcf2a06fbbd125  ./public/priva
 530a219e0bf642c6b598428c58e029e54e3b9d8ce646280d92bedcbaec5c6848  ./public/reaction-classic.html
 02c56657d6a6937c81cf24d78decef66e4c234a69112e4ac0fae0a75b5be7b52  ./public/reaction.html
 2763bd0ffa63ec6d22ec712c1571dbc7c54cbbe96490389edf4e721a72761ecf  ./public/serpent.html
-0c1ea5feddb9079224df3710917fe5600f82dc92477912ad0c7b87ab4c6ad3bd  ./public/service-worker.js
+3dd7569b850d51b2e8a3491ed001346cd8a36d7683b5b7661edd82df81e68245  ./public/service-worker.js
 02b4a3d4cb562ff26544649cb40f1c2bf7f51290e3eb4c118e427eb80f5b35a9  ./public/shop.html
 484c11dc5ffa6fcf5395a622967ee381c229f9217030db22007cb9bc7f583d78  ./public/snakes.html
 3e2d7c4a7ca3cc2ecbc2f66c7ec91babccece36ba53eba606b265c688f1036c7  ./public/social.html
@@ -1899,7 +1899,7 @@ d9cd24958d55b263c24d4a21853c4c1efa878537b9fe211f23bcf2a06fbbd125  ./public/priva
 373605a8d071bddf9dcd5213a59a2f6b4500555665e140e58fbaf22117f3d3e8  ./public/ten.html
 738bb1ea81d597c4a23a9a0e12728725f59ca5af2048baeabf75b10c8f74ad3c  ./public/territory.html
 c23fed9ab2f6efc45bd667cdb913e312bcc6cc9179ee557865a8850477f106b5  ./public/tournament.html
-f7e15287ad1884cc647b356b5760e8fa57d631e775c7d258b2cf8a43a3b87264  ./public/tower.html
+d1fc8887fcf4471caf833edd51377b02eee13585947fa28aa03e38014e738124  ./public/tower.html
 13c785cdd86b98604bdabe8381164eacb29f24908b41bc4e40d366a962718c65  ./public/v5.html
 cddaa9e2f70a5b12197f67778c656805d5b78e45f74ecf72ea24ae90d34da1b3  ./public/wordbomb.html
 a59fc6d7338fd8aa16f797f7e21b31565cb7b79d9ddb0c6d1061b7b583d9b348  ./public/zahra.html
@@ -2105,7 +2105,7 @@ fba1e3fda58ea4ea273e2f6cb599bc07aa64f56692bc41b83de54e16f1148296  ./scripts/veri
 9187c888848245863d4409a93d8464b0a67264dea085d7aac6e491546d0501a6  ./scripts/verify-party-v33-11-2.mjs
 6ec9852f343424ea65651f71a38eb08b367035fcadadced674c10ee0be5d9db9  ./scripts/verify-paths-v24-runtime.mjs
 9755a7968f6fd29c1189afad1262ed559c29fa4c407c8997f99bfa6fbb8e3b77  ./scripts/verify-pegs-v33-11.mjs
-ed7a0491021625e9bd623098802c7002b5a4671f1924fde2006b6e0612002dce  ./scripts/verify-phone-screen.mjs
+5714db2587cd089e474b461cc65bd6f66bec7f6bff6ca24cb748fd0dce8b09e4  ./scripts/verify-phone-screen.mjs
 4f1245b96409bfeb5bbf7a1a37dcbe3f47ee2d99e5c18dfd8c9d5e27aa612247  ./scripts/verify-picture-runtime.mjs
 6f76193bda50d001455c1c911c88cca3ea1b694ea4bca1886483a217da7c1b86  ./scripts/verify-pool-entry-v33-11-6.mjs
 61290f5b1ed582892f0528ea15d76e0d835a8e7c29ba3bad1fb8bd7580227844  ./scripts/verify-pool-worker-v33-11-6.mjs
