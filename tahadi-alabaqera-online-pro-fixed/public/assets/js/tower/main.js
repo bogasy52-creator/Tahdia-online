@@ -3,8 +3,8 @@
    سباق (first to the top), إقصاء (rounds until one is left) and فرق (two teams add up their places).
    Stars and gems unlock characters and outfits; progress is kept on this device. */
 import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0&summit=2';
-import { playRing } from './ring-play.js?v=2';
-import { TowerAudio } from './audio.js?v=33.21.3&summit=2';
+import { playRing } from './ring-play.js?v=3';
+import { TowerAudio } from './audio.js?v=33.21.3&summit=2&fight=1';
 import { normalizeRoomCode } from '../online/connection-utils.js';
 import { SEASONS } from './course.js?v=33.34.0&summit=2';
 const SEASON_NAMES = Object.freeze(Object.fromEntries(SEASONS.map((x) => [x.id, x.name])));
@@ -463,7 +463,7 @@ class TowerOnline {
     const name = ($('twName').value || guestName() || 'لاعب').trim().slice(0, 20);
     return new Promise((resolve, reject) => {
       let ok = false, ws;
-      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0), protocols); }
+      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0) + '&brawl=1&arena=' + (ring?.opening??-1), protocols); }
       catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة (ws)')); return; }
       const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
       ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume;
@@ -605,6 +605,7 @@ function lobbyView(s, o) {
   if (online !== o || o?.closed) { clearTimeout(lobbyView.timer); return; }
   show('twOnline'); $('twOnlineHome').hidden = true; $('twRoomBox').hidden = false;
   $('twRoomCode').textContent = s.party ? 'غرفة الأصدقاء' : s.quick ? (s.mode==='ring'?'حلبة عامة':'سباق عام') : s.code; $('twRoomMode').textContent = MODES[s.mode] + ' · ' + s.players.length + '/' + s.capacity + (s.world ? ' · ' + worldById(s.world).name : '');
+  if(s.mode==='ring'&&ring?.title(s.opening))$('twRoomMode').textContent+=' · '+ring.title(s.opening);
   const list = $('twRoomPlayers'); list.replaceChildren();
   for (const p of s.players) { const li = el('li', p.id === o.me ? 'me' : ''); li.append(face(p.user, p.look, p.name), el('b', '', p.name), el('small', '', !p.connected ? 'يعيد الاتصال' : p.host ? 'صاحب الغرفة' : p.ready ? 'جاهز' : 'يستعد')); if (s.mode === 'teams') li.dataset.team = p.team; list.append(li); }
   const me = s.players.find((p) => p.id === o.me);

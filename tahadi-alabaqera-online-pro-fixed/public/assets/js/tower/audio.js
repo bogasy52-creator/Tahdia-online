@@ -99,6 +99,12 @@ export class TowerAudio {
     if (!this.sfx || !this.ensure()) return;
     const t = this.ctx.currentTime + 0.005, b = this.sbus;
     switch (name) {
+      case 'bell':
+        for(const f of [710,1131,1703])this.osc('sine',f,t,.6,.072,b,{verb:.27});
+        this.hiss(t,.033,.14,b,{f:4000});break;
+      case 'impact':
+        this.osc('sine',165,t,.19,.5,b,{slide:.28});
+        this.hiss(t,.09,.34,b,{type:'lowpass',f:3400,f2:380});break;
       case 'jump': this.hiss(t, 0.18, 0.25, b, { f: 600, f2: 2400, q: 1.2 }); this.osc('triangle', 520, t, 0.12, 0.12, b, { slide: 1.6 }); break;
       case 'land': this.osc('sine', 95, t, 0.12, 0.35, b, { slide: 0.55 }); this.hiss(t, 0.08, 0.12, b, { type: 'lowpass', f: 700 }); break;
       case 'pad': this.osc('sine', 220, t, 0.45, 0.25, b, { slide: 3.6, verb: 0.3 }); this.hiss(t, 0.35, 0.18, b, { f: 500, f2: 3000 }); break;

@@ -536,3 +536,68 @@ body.tower-page.ring-active .tw-app{background:none!important}
 #twRing #ringCue:empty{display:none}
 #ringControls.cool #ringJump{filter:none}
 @media(orientation:portrait) and (max-height:655px){#twRing header{padding:4px 6px}#twRing header button{padding:6px 7px;font-size:13px}}
+
+/* Foundry / fight night */
+body.tower-page #twLobby .ring-banner{
+ border-radius:12px;background:repeating-linear-gradient(115deg,#0000 0 15px,#ffffff04 15px 19px),linear-gradient(115deg,#161e25 45%,#303d46);
+ border:1px solid #56666f;border-right:5px solid #ffad45;box-shadow:0 4px 9px #090f18a8
+}
+#ringSolo small{color:#c3ced6}
+#ringOnline{border-radius:7px;background:#ffb454;color:#161b20}
+#twPick{background:linear-gradient(#08121e77,transparent 32%,#09111ae6 78%);--bronze:#ffbc67;--frost:#95e4eb}
+#twPick header,#twPick .slime-sheet,#twRing header,#twRing #ringEnd{
+ background:linear-gradient(125deg,#1e2a33fa,#0d151efc 64%);border:1px solid #61758477;border-top:2px solid #9cadb755;
+ border-radius:12px;box-shadow:0 12px 22px #03091288,inset 0 1px #0009
+}
+#twPick header{border-top-color:var(--bronze);font-size:18px}
+#twPick button,#twPick select,#twRing header button{
+ background:#202e38;border:1px solid #51606c;color:#ecf2f4;border-radius:7px;box-shadow:none
+}
+#twPick #slimeWindow button{background:#0c1823bb;color:white;border:1px solid #bdcdda75;border-radius:8px}
+#twPick span,#twPick .slime-sheet>small{color:#b5c3d0}
+#twPick #slimeName{color:var(--bronze);font-weight:900;line-height:1.25}
+#twPick .slime-title{font-size:14px}
+#twPick #slimeList{gap:5px;direction:ltr}
+#twPick #slimeList button{border-radius:5px;aspect-ratio:1.08;background:linear-gradient(135deg,#2a3946,#17222e);border:1px solid #b9dae92e;border-bottom:4px solid var(--skin);color:#ebf1fa;font:800 14px/1 system-ui;max-width:48px;letter-spacing:.3px}
+#twPick #slimeList button:before{display:none}
+#twPick #slimeList button[aria-pressed=true]{color:#0e1521;background:var(--skin);outline-color:white}
+#twPick #slimeMaps{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#twPick #slimeMaps button{
+ font-size:clamp(11px,3.1vw,14px);min-height:54px;position:relative;
+ background:linear-gradient(145deg,#31414d,#1c2732 70%);border:1px solid #536979aa;box-shadow:none;padding:6px 0;line-height:1.4
+}
+#twPick #slimeMaps button small{color:#9eb6c6;font-size:11px}
+#twPick #slimeMaps button[aria-pressed=true],#twPick #slimeRandom[aria-pressed=true]{
+ background:linear-gradient(130deg,#ffcc83,#f0a243);border-color:#ffdea1;outline:none;color:#142332
+}
+#twPick #slimeMaps button[aria-pressed=true] small{color:#222e39}
+#twPick #slimeMaps button:nth-child(n+7):after{content:"";position:absolute;inset:0 auto auto 0;border-top:9px solid #8ed3e2;border-right:9px solid transparent}
+#twPick .slime-actions button{background:#2d444f;border:1px solid #78a0b4;color:#eeffff;box-shadow:none;border-radius:7px}
+#twPick #slimeStart,#twRing #ringAgain{background:linear-gradient(105deg,#ffcb82,#f5a137);color:#101923;border:1px solid #ffd395;border-radius:7px}
+#twRing #ringLife,#twRing #ringGoal{color:#f5f7fb;border:1px solid #a1b9ca52;background:#0e1923eb;border-radius:7px}
+#twRing #ringGoal{color:#ffbd63}
+#twRing #ringControls button{border:2px solid #e8f0f463;box-shadow:inset 0 0 0 4px #0f18284f,0 4px 10px #0006;font-size:15px}
+#twRing #ringControls [data-fight=jump]{background:linear-gradient(145deg,#4e7485,#142d3c)}
+#twRing #ringControls [data-fight=dash]{background:linear-gradient(145deg,#566370,#202c37)}
+#twRing #ringControls [data-fight=push]{background:linear-gradient(145deg,#ff9954,#c74719)}
+#twRing #ringControls [data-fight=grab]{background:linear-gradient(145deg,#386c73,#144249)}
+#twRing #ringControls #ringJump.recover{background:#ffab48;color:#1c1510;text-shadow:none}
+#twRing #ringPad{background:#0e192577;box-shadow:inset 0 0 0 8px #111b2480;border-color:#f4fcff86}
+#twRing #ringKnob{background:radial-gradient(at 35% 20%,#a4b7c3,#425465 55%,#1c2c3a);border:1px solid #a5bac8}
+#twRing.struck{box-shadow:inset 0 0 54px #bf3d2257}
+#twRing #ringScores li:before{border-radius:2px}
+#twRing #ringEnd.champion{border-top:3px solid #f9b451}
+#twRing #ringCue{font-weight:900;text-shadow:0 2px 6px #1b1e22,0 1px 4px #000}
+@media(max-height:720px){
+ #twPick #slimeMaps button{min-height:43px;font-size:11px;padding:3px 0}
+ #twPick #slimeMaps button small{font-size:10px}
+ #twPick #slimeList button{max-width:34px;font-size:12px}
+ #twPick .slime-sheet{gap:6px}
+ #twPick .slime-actions button{padding:6px 0;font-size:15px}
+ #twRing #ringControls button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ #twPick header{font-size:14px}
+ #twPick #slimeMaps button{min-height:39px}
+ #twPick .slime-sheet{gap:5px}
+}

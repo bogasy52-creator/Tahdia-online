@@ -1,14 +1,59 @@
 // Fixed 60 Hz simulation shared by offline matches and the room. Clients only send controls.
-export const VENUES=['دوّار الميناء','بحيرة الشفق','فوهة البركان','حدائق العسل','مصنع النيون','خليج الحلوى'];
-export const HINTS=['اقفز فوق الذراع الدوّارة','انتبه للانزلاق','تجنّب فتحات اللهب','اقفز عن البلاطة الحمراء','السيور تعكس اتجاهها','الفطر يقذفك بعيدًا'];
+export const VENUES=['رصيف الميناء','المستودع البارد','المصفاة','سطح منهار','خط الإنتاج','المكابس'];
+export const HINTS=['اقفز فوق الذراع الدوّارة','انتبه للانزلاق','تجنّب فتحات اللهب','ابتعد عن اللوح الأحمر','السيور تعكس اتجاهها','احذر المكابس','قاوم الريح أو اقفز','اعبر الجسر أو اقفز بين العربتين'];
 export const OBJECTIVES=[0,1,2,1,0,2];
 export const GOALS=['آخر صامد','سيطر على الدائرة','اجمع الجواهر'];
-export const SLIMES=['قطرة','جمرة','لوز','عسّول','وردة','فستق','برق','غيمة'];
-export const COLORS=['#17daff','#ff6244','#b886ff','#ffbf24','#ff6fae','#78e646','#3785ff','#fff0dc'];
+export const SLIMES=['الشبح','العقرب','الفولاذ','الصقر','الظل','الذئب','العاصفة','القطبي'];
+export const COLORS=['#13bec2','#ec492e','#748b9f','#ffac26','#a473f4','#89ae55','#3d81e5','#dad7c6'];
+export const ARENAS=[...VENUES,'الناقلة الجوية','قطار الشحن'];
 export const STEP=1/60;
 export const vents=[[-2,0],[2,0],[0,-2],[0,2],[0,0]];
 export const caps=[[-2.42,-1.96],[2.42,-1.96],[-2.42,1.96],[2.42,1.96]];
 const dist=Math.hypot,pi=Math.PI;
+// Knockout matches select a new industrial arena each round. The server
+// fixes this sequence before the countdown, including across reconnects.
+export function newFight(seats,seed,round=0,opening=-1){
+ const first=Number.isInteger(opening)&&opening>=0&&opening<ARENAS.length?opening:seed%ARENAS.length;
+ const jump=[1,3,5,7][(seed>>>8)&3];
+ const map=(first+round*jump)%ARENAS.length;
+ const s=newRing(seats,seed,round);
+ Object.assign(s,{brawl:true,opening:first,map,goal:0});
+ for(const [i,p] of s.roster.entries()){
+  if(map===7){
+   p.x=(Math.floor(i/2)-(Math.ceil((seats.length-i%2)/2)-1)/2)*1.9;
+   p.z=(i%2?-1:1)*2.5;
+  }
+  p.angle=Math.atan2(-p.x,-p.z);
+  Object.assign(p,{hang:0,grace:0,kos:0,lastBy:null,lastAt:-10,combo:0,kick:0,breakTime:0});
+ }
+ return s;
+}
+export const bridgeX=t=>Math.sin(t*.92)*3.1;
+export const gale=t=>t%6<4?0:(Math.floor(t/6)%2?-1:1)*Math.sin((t%6-4)*Math.PI/2);
+function fallOrCatch(s,p,live){
+ const r=ringRadius(s),d=dist(p.x,p.z);
+ let x,z;
+ if(s.map===6||s.map===4||s.map===7||s.map===3){
+  const w=s.map===7?5:4.8,h=s.map===7?4.32:s.map===6?3.95:4.8;
+  if(Math.abs(p.x)<=w&&Math.abs(p.z)<=h)return false;
+  x=Math.max(-w,Math.min(w,p.x));z=Math.max(-h,Math.min(h,p.z));
+ }else{
+  x=p.x*r/d;z=p.z*r/d;
+ }
+ if(p.grace>0||p.y>.06||dist(p.x-x,p.z-z)>.72||p.vy< -8.3)return false;
+ const length=dist(x,z)||1;
+ const nx=s.map===7&&Math.abs(x)<5?0:x/length;
+ const nz=s.map===7&&Math.abs(z)<4.32?0:z/length;
+ Object.assign(p,{hang:1.06,x,z,y:-1.03,vx:0,vz:0,vy:0,stun:0,hit:0,hold:null,dash:0,angle:Math.atan2(-nx,-nz)});
+ for(const v of live)if(v.hold===p.id)v.hold=null;
+ return true;
+}
+function impact(s,p,by){
+ if(!s.brawl)return;
+ p.lastBy=by.id;p.lastAt=s.t;
+ p.combo=s.t<(p.breakTime||0)?p.combo+1:1;p.breakTime=s.t+1.55;
+ if(p.combo>=2){p.stun=.72;p.hit=.48;p.combo=0;}
+}
 export function ringRadius(s){
  if(s.map>=3||s.goal)return 5.2;
  return Math.max(1.6,5.2-Math.max(0,s.t-(s.map===1?6:17))*(s.map===1?.14:.23));
@@ -33,6 +78,8 @@ export function slab(t,i){
 }
 export const belt=(t,z)=>Math.abs(z)<.96?0:Math.sign(z)*(Math.floor(t/4)%2?-1:1);
 export function onDeck(s,x,z){
+ if(s.map===6)return Math.abs(x)<=4.8&&Math.abs(z)<=3.95;
+ if(s.map===7)return Math.abs(x)<=5&&Math.abs(z)<=4.32&&(Math.abs(z)>=.75||Math.abs(x-bridgeX(s.t))<=.98);
  if(s.map===3||s.map===4){
   if(Math.max(Math.abs(x),Math.abs(z))>4.8)return false;
   const i=Math.round(x/1.92)+5*Math.round(z/1.92)+12;
@@ -66,16 +113,18 @@ export function newRing(seats,seed=0,round=0,legacy=false){
 function steer(s,p,i,others){
  const q=others[0],d=dist(q.x-p.x,q.z-p.z);
  const home=!onDeck(s,p.x*1.19,p.z*1.19);
- const [x,z]=s.goal===1?zoneAt(s):s.goal===2?gemAt(s):home?[0,0]:[q.x,q.z];
+ let [x,z]=s.goal===1?zoneAt(s):s.goal===2?gemAt(s):home?[0,0]:[q.x,q.z];
+ if(s.brawl&&p.hold){x=p.x*2;z=p.z*2;}
+ if(s.map===7&&home){x=0;z=Math.sign(p.z)*2.45;}
  const a=Math.atan2(x-p.x,z-p.z)+Math.sin(s.t*2+i*4)*(s.goal?.12:.32);
  const attack=(s.t+i*.37)%(1.18+i*.06)<.24;
- const jump=s.map===0&&Math.cos(beamAngle(s.t)-Math.atan2(p.x,p.z))>.72&&Math.sin(beamAngle(s.t)-Math.atan2(p.x,p.z))<-.35
+ const jump=s.map===7&&Math.sign(q.z)!==Math.sign(p.z)&&Math.abs(p.z)<2.03||s.map===0&&Math.cos(beamAngle(s.t)-Math.atan2(p.x,p.z))>.72&&Math.sin(beamAngle(s.t)-Math.atan2(p.x,p.z))<-.35
    ||s.map===3&&!onDeck({...s,t:s.t+.35},p.x+Math.sin(a)*1.16,p.z+Math.cos(a)*1.16)
    ||s.map===2&&ventAt(s).phase>.65&&dist(p.x-vents[ventAt(s).index][0],p.z-vents[ventAt(s).index][1])<1.26;
  const rush=!p.charge&&d>2.45&&dist(p.x,p.z)<3.2&&(s.t+i*.56)%3.5<.1;
  const speed=s.goal===1&&dist(p.x-x,p.z-z)<.72?.22:.85;
  return {x:Math.sin(a)*speed,z:Math.cos(a)*speed,
-  action:jump&&i%3!==1?'jump':attack&&d<1.68?(i%3===1&&d<1.3?'grab':'push'):rush?'dash':''};
+  action:jump&&(s.map===7||i%3!==1)?'jump':attack&&d<1.68?(i%3===1&&d<1.3?'grab':'push'):rush?'dash':''};
 }
 function knock(p,x,z,speed,up=3){
  p.vx=x*speed;p.vz=z*speed;p.vy=up;p.stun=.31;p.hit=.33;p.hold=null;p.dash=0;
@@ -98,15 +147,30 @@ export function stepRing(s,controls={}){
  }
  for(const [i,p] of s.roster.entries()){
   if(p.out)continue;
+  if(s.brawl){
+   for(const k of ['grace','kick'])p[k]=Math.max(0,p[k]-STEP);
+   if(p.hang>0){
+    p.hang=Math.max(0,p.hang-STEP);
+    const recover=p.bot?i%4!==3&&p.hang<.66:controls[p.id]?.action==='jump';
+    if(recover){
+     p.hang=0;p.grace=2.7;p.y=.05;p.vy=5.4;
+     p.vx=Math.sin(p.angle)*4.5;p.vz=Math.cos(p.angle)*4.5;p.cool=.3;
+     p.x+=p.vx*.13;p.z+=p.vz*.13;
+    }
+    continue;
+   }
+   if(s.map===7&&Math.abs(p.z)<.75&&p.y<.06&&Math.abs(p.x-bridgeX(s.t-STEP))<1.03)
+    p.x+=bridgeX(s.t)-bridgeX(s.t-STEP);
+  }
   for(const k of ['cool','stun','hit','punch'])p[k]=Math.max(0,p[k]-STEP);
   p.charge=Math.max(0,(p.charge||0)-STEP);
   p.dash=Math.max(0,(p.dash||0)-STEP);
   const distance=q=>dist(p.x-q.x,p.z-q.z);
-  const others=live.filter(q=>q!==p).sort((a,b)=>distance(a)-distance(b));
+  const others=live.filter(q=>q!==p&&!q.hang&&q.y>=0).sort((a,b)=>distance(a)-distance(b));
   const c=(p.bot&&others.length?steer(s,p,i,others):controls[p.id])||{};
   const x=Number.isFinite(c.x)?c.x:0,z=Number.isFinite(c.z)?c.z:0,len=Math.max(1,dist(x,z));
   if(!p.stun&&!p.dash){
-   const speed=p.hold?2.5:4.25,grip=p.y>.03?1.8:s.map===1?3.6:11;
+   const speed=p.hold?2.5:s.brawl?4.65:4.25,grip=p.y>.03?1.8:s.map===1?3.6:11;
    p.vx+=(x/len*speed-p.vx)*STEP*grip;p.vz+=(z/len*speed-p.vz)*STEP*grip;
    if(dist(x,z)>.08)p.angle=Math.atan2(x,z);
    const q=others[0];
@@ -115,11 +179,14 @@ export function stepRing(s,controls={}){
     p.grip-=STEP;
     if(!victim||distance(victim)>2.3)p.hold=null;
     else if(p.grip<=0||c.action==='push'||c.action==='grab'){
-     knock(victim,Math.sin(p.angle),Math.cos(p.angle),11.8,5);p.hold=null;p.cool=.95;p.punch=.3;
+     const lifted=s.brawl&&p.grip<.83;
+     knock(victim,Math.sin(p.angle),Math.cos(p.angle),lifted?12.2:11.8,lifted?5.75:5);impact(s,victim,p);p.hold=null;p.cool=.95;p.punch=.3;
     }else{
      victim.vx=p.vx+12*(p.x+Math.sin(p.angle)*.99-victim.x);
      victim.vz=p.vz+12*(p.z+Math.cos(p.angle)*.99-victim.z);
-     victim.y=.32;victim.vy=0;victim.stun=.1;victim.hold=null;
+     victim.y=s.brawl?.32+Math.min(1,Math.max(0,(1.24-p.grip)*2.8)):.32;
+     victim.vy=0;victim.stun=.1;victim.hold=null;
+     if(s.brawl)victim.angle=p.angle+Math.PI;
     }
    }else if(!p.charge&&c.action==='dash'){
     p.dash=.17;p.charge=2.7;p.cool=.2;
@@ -127,14 +194,17 @@ export function stepRing(s,controls={}){
    }else if(!p.cool&&c.action==='jump'&&p.y<=.01){
     p.vy=6.6;p.cool=.34;
    }else if(!p.cool&&(c.action==='push'||c.action==='grab')){
-    const grab=c.action==='grab';p.punch=.24;p.cool=grab?.92:.65;
+    const grab=c.action==='grab',kick=s.brawl&&!grab&&p.y>.15;
+    p.punch=.24;p.cool=grab?.92:s.brawl?.47:.65;
+    if(kick)p.kick=.34;
     if(q&&distance(q)<(grab?1.46:1.92)&&Math.abs(q.y-p.y)<.9){
      p.angle=Math.atan2(q.x-p.x,q.z-p.z);
-     if(grab&&!live.some(v=>v.hold===q.id)){p.hold=q.id;p.grip=.85;q.stun=.12;q.hold=null;}
-     else{for(const v of live)if(v.hold===q.id)v.hold=null;knock(q,Math.sin(p.angle),Math.cos(p.angle),8.5);p.vx-=Math.sin(p.angle);p.vz-=Math.cos(p.angle);}
+     if(grab&&!live.some(v=>v.hold===q.id)){p.hold=q.id;p.grip=s.brawl?1.24:.85;q.stun=.12;q.hold=null;if(s.brawl){q.lastBy=p.id;q.lastAt=s.t;}}
+     else{for(const v of live)if(v.hold===q.id)v.hold=null;knock(q,Math.sin(p.angle),Math.cos(p.angle),kick?10.8:s.brawl?6.55:8.5,kick?4:3);impact(s,q,p);p.vx-=Math.sin(p.angle);p.vz-=Math.cos(p.angle);}
     }else{p.vx+=Math.sin(p.angle)*1.3;p.vz+=Math.cos(p.angle)*1.3;}
    }
   }
+  if(s.map===6&&p.y<.1)p.x+=STEP*3.55*gale(s.t);
   if(s.map===4&&p.y<.08)p.x+=STEP*2.35*belt(s.t,p.z);
   if(s.t>1&&p.y<.46&&!p.hit){
    if(s.map===5)for(const [u,v] of caps){
@@ -155,19 +225,25 @@ export function stepRing(s,controls={}){
  }
  for(let i=0;i<live.length;i++)for(const b of live.slice(i+1)){
   const a=live[i],dx=b.x-a.x,dz=b.z-a.z,d=dist(dx,dz);
-  if(d>=.96||Math.abs(a.y-b.y)>1.05)continue;
+  if(a.hang||b.hang||d>=.96||Math.abs(a.y-b.y)>1.05)continue;
   const nx=d?dx/d:1,nz=d?dz/d:0,sep=(.96-d)/2;
   const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vz-b.vz)*nz)*.6;
   a.x-=nx*sep;a.z-=nz*sep;b.x+=nx*sep;b.z+=nz*sep;
-  if(a.dash&&!b.dash){knock(b,nx,nz,9,4);a.dash=0;a.vx*=.22;a.vz*=.22;continue;}
-  if(b.dash&&!a.dash){knock(a,-nx,-nz,9,4);b.dash=0;b.vx*=.22;b.vz*=.22;continue;}
+  if(a.dash&&!b.dash){knock(b,nx,nz,9,4);impact(s,b,a);a.dash=0;a.vx*=.22;a.vz*=.22;continue;}
+  if(b.dash&&!a.dash){knock(a,-nx,-nz,9,4);impact(s,a,b);b.dash=0;b.vx*=.22;b.vz*=.22;continue;}
   a.vx-=impulse*nx;a.vz-=impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
  }
- for(const p of live)if(!onDeck(s,p.x,p.z)&&p.y<.18&&p.vy<=0){
+ for(const p of live)if(!p.hang&&(p.y<0||(!onDeck(s,p.x,p.z)&&p.y<.18&&p.vy<=0))){
+  if(s.brawl&&p.y>=0&&fallOrCatch(s,p,live))continue;
+  if(s.brawl){
+   const attacker=s.roster.find(v=>v.id===p.lastBy);
+   if(attacker&&s.t-p.lastAt<3.8)attacker.kos++;
+   p.lastBy=null;p.grace=1.3;p.hold=null;
+  }
   for(const v of live)if(v.hold===p.id)v.hold=null;
   p.falls=(p.falls||0)+1;p.dash=0;
   if(!s.goal&&--p.lives<=0)p.out=s.t;
-  else Object.assign(p,{x:p.x*.18,z:p.z*.18,y:4,vy:0,vx:0,vz:0,stun:.26,hold:null});
+  else Object.assign(p,{x:p.x*.18,z:s.map===7?(p.z<0?-2.4:2.4):p.z*.18,y:4,vy:0,vx:0,vz:0,stun:.26,hold:null});
  }
  if(s.goal===1){
   const [x,z]=zoneAt(s);
@@ -185,5 +261,5 @@ export function stepRing(s,controls={}){
  }
 }
 export function standings(s,final=false){
- return [...s.roster].sort((a,b)=>(final?b.points-a.points:0)||(s.goal?b.score-a.score||a.falls-b.falls:0)||((b.out||99)-(a.out||99))||(b.lives-a.lives)||dist(a.x,a.z)-dist(b.x,b.z));
+ return [...s.roster].sort((a,b)=>(final?b.points-a.points:0)||(s.goal?b.score-a.score||a.falls-b.falls:0)||((b.out||99)-(a.out||99))||(b.lives-a.lives)||(s.brawl?b.kos-a.kos:0)||dist(a.x,a.z)-dist(b.x,b.z));
 }
