@@ -120,3 +120,28 @@ test('online shields and timeout rewards use the same enhanced rules as local ga
  assert.equal(h.board.room.state.rulesVersion,2);
  assert.equal(h.board.room.state.players[0].bonusTurns,0);
 });
+
+test('island room shares one map and processes a key spend once across peers and replay',async()=>{
+ const h=await makeBoard();
+ const {board,a,b,socket}=h;
+ const s=board.room.state;
+ assert.ok(s.island);
+ Object.assign(s.players[0],{position:26,keys:1,claimed:1});
+ const version=board.room.version;
+ const msg=JSON.stringify({type:'roll',expectedVersion:version,power:'double',keys:99,island:'fake'});
+ const dice=[1,2];
+ board.randomDie=()=>{assert.ok(dice.length);return dice.shift()};
+ await board.webSocketMessage(socket(b),msg);
+ assert.equal(dice.length,2);
+ await board.webSocketMessage(socket(a),msg);
+ await board.webSocketMessage(socket(a),msg);
+ assert.equal(dice.length,0);
+ for(const seat of [a,b]){
+  const visible=board.publicState(seat.id).state;
+  assert.deepEqual(visible.jumps,s.jumps);
+  assert.equal(visible.island,s.island);
+  assert.equal(visible.players[0].keys,0);
+  assert.equal(visible.players[0].position,29);
+  assert.equal(visible.moveCount,1);
+ }
+});

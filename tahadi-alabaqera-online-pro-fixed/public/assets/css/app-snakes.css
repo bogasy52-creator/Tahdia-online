@@ -800,6 +800,74 @@ body.game-snakes .table-heading>b{overflow:hidden;text-overflow:ellipsis}
 :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .duel-pair .die.pro-die{--die-size:33px!important}
 :is(html,#v31) body.table-room.game-snakes.game-running #game#game#game.snl31 .duel-die small{line-height:14px!important;height:14px!important;font-size:10px!important;width:100%;max-width:56px;white-space:nowrap;text-overflow:ellipsis;text-align:center}
 
+/* Treasure islands share the table controls and use the remaining vertical space. */
+.island-scene{display:none}
+#game[data-island=falls]{--sky:.5%;--gem:#77f9d6;--sea:#104a49;--deep:#0a333a}
+#game[data-island=ember]{--sky:50%;--gem:#ffaf70;--sea:#662e2d;--deep:#352234}
+#game[data-island=city]{--sky:99.5%;--gem:#ffda89;--sea:#275273;--deep:#192c51}
+#game[data-island]:not([data-island=""]) .game-main{--vista:clamp(54px,calc(33dvh - 177px),122px);overflow:hidden!important}
+#game[data-island]:not([data-island=""]) .island-scene{
+ z-index:3;
+ display:flex;position:absolute;inset:0 0 auto;height:calc(var(--vista) - 3px);align-items:flex-end;justify-content:space-between;
+ background:linear-gradient(0deg,#030e1ce6,transparent 70%),linear-gradient(270deg,#051022a6,transparent 53%),url("../court/islands.webp") center var(--sky)/100% 306% no-repeat;
+ border-radius:15px;border:1px solid color-mix(in srgb,var(--gem) 48%,transparent);overflow:hidden;padding:5px 12px;color:white;text-shadow:0 2px 3px #00101c;line-height:1.35;
+}
+.island-scene b{display:block;font-size:clamp(15px,2.35dvh,23px);color:#ffedbf}
+.island-scene span{font-size:12px;font-weight:700}
+#islandKeys{background:#071622d9;color:#ffdf85;border:1px solid #e8b054aa;font-size:12px;padding:4px 10px;border-radius:18px}
+body.game-snakes #game#game#game#game#game[data-island]:not([data-island=""]) #boardWrap{
+ inset:var(--vista) 0 0!important;height:calc(100% - var(--vista))!important;block-size:calc(100% - var(--vista))!important;border-color:var(--gem)!important;
+}
+html[data-board=board-forest]:not(.high-contrast) body.game-snakes:not([data-board-contrast=true]) #game#game#game#game#game[data-island]:not([data-island=""]) #board .snake-cell:not([data-n="100"]){
+ background:linear-gradient(145deg,#ffffff0c,transparent 46%,#0003),color-mix(in srgb,var(--tile,var(--deep)) 87%,transparent)!important;
+ box-shadow:inset 0 1px #ffffff2b,inset 0 -2px #03101a73!important;border-radius:14%!important;
+}
+#game .snake-cell.tile-alt{--tile:var(--sea)}
+#game#game#game#game#game .gate-cell{outline:1.5px solid #dfb25e!important;outline-offset:-2px}
+.gold-key{position:absolute;display:block;left:42%;top:45%;width:30%;aspect-ratio:1;border:3px solid #ffdb75;border-radius:50%;transform:rotate(40deg);filter:drop-shadow(1px 1px 1px #4b2309);z-index:3}
+.gold-key:after{content:"";position:absolute;top:100%;left:calc(50% - 1px);width:5px;height:140%;border:solid #ffda70;border-width:0 0 3px 3px}
+.gate-cell.collected .gold-key{opacity:.35}
+#game#game#game#game#game .gate-cell.collected{outline-color:#ffffff22!important}
+body.game-snakes #game#game#game#game#game #players .arena-inventory{display:none!important}
+body.game-snakes #game#game#game#game#game #players .player-row{flex:1 1 0!important;gap:3px!important;padding:2px 4px!important}
+body.game-snakes #game#game#game#game#game #players .player-row>div{min-width:0!important;flex:1!important}
+body.game-snakes #game#game#game#game#game #players .player-row>div>b{display:block!important;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#game#game#game#game#game[data-island]:not([data-island=""]) .power-btn:not(:disabled){background:linear-gradient(#214963,#112b44)!important;color:#fff!important;border:1px solid var(--gem)!important}
+#game#game#game#game#game[data-island]:not([data-island=""]) .power-btn[aria-pressed=true]{background:linear-gradient(#ffe38d,#e99c43)!important;color:#2c1703!important;box-shadow:inset 0 1px white,0 0 10px #ffcd6766!important}
+@media(max-height:545px){
+ #game[data-island]:not([data-island=""]) .game-main{--vista:30px}
+ #game .island-scene{padding:2px 8px!important;align-items:center!important}
+ #game .island-scene b{display:inline;font-size:12px;margin-left:6px}
+ #game .island-scene span,#game #islandKeys{font-size:10px;padding:2px 3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .island-scene:after{content:"";position:absolute;left:32%;bottom:20%;width:3px;height:3px;border-radius:50%;background:#ffef9f;box-shadow:50px 12px #fff,120px 6px #fff,36px -19px var(--gem),-21px -6px var(--gem),72px 5px #ffe177;animation:islandGlint 3.8s ease-in-out infinite;pointer-events:none}
+ .next-gate .gold-key{animation:keyGlow 1.8s ease-in-out infinite}
+ #game[data-island]:not([data-island=""]) .snake-token.active:not(.motion-hidden){animation:stoneBounce 1.9s ease-in-out infinite}
+ @keyframes islandGlint{0%,100%{opacity:0}40%{opacity:.9}100%{transform:translate(12px,-44px)}}
+ @keyframes keyGlow{50%{filter:drop-shadow(0 0 4px #ffad30) brightness(1.35)}}
+ @keyframes stoneBounce{45%{translate:0 -6%}55%{translate:0 0}65%{translate:0 -3%}}
+}
+#game .island-scene{direction:rtl}
+#game .gate-cell .gold-key{width:clamp(8px,min(30%,1.6dvh),17px);min-width:8px}
+#game .gate-cell .gold-key:after{height:max(7px,140%)}
+@media(orientation:landscape) and (max-height:620px){
+ body.game-snakes #game#game#game#game#game #powerStrip .power-btn{font-size:10px!important;gap:2px!important;white-space:nowrap;padding:0 2px!important}
+ body.game-snakes #game#game#game#game#game #players .player-row.turn:before{display:none!important}
+}
+@media(orientation:landscape) and (max-height:355px){
+ body.game-snakes #game#game#game#game#game .game-side:not(:has(.snakes-choice-dock:not(.hidden))){grid-template-rows:64px 22px 56px 42px 40px 0 18px!important;gap:1px!important;padding:2px!important}
+ body.game-snakes #game#game#game#game#game #players{height:64px!important;grid-template-rows:repeat(2,30px)!important}
+ body.game-snakes #game#game#game#game#game #players .player-row{height:30px!important;min-height:0!important}
+ body.game-snakes #game#game#game#game#game #roll{height:40px!important;min-height:40px!important}
+ body.game-snakes #game#game#game#game#game #powerStrip .power-btn{height:38px!important;min-height:38px!important}
+}
+@media(orientation:landscape) and (max-height:355px){
+ body.game-snakes #game#game#game#game#game #players .player-row{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;padding:0 2px!important}
+ body.game-snakes #game#game#game#game#game #players .player-row .score{font-size:11px!important;margin:0!important;align-self:center!important;position:static!important}
+ body.game-snakes #game#game#game#game#game #players .player-row .roster-crystal{height:22px!important;width:12px!important;min-width:12px!important;align-self:center!important}
+}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}

@@ -10,6 +10,7 @@ import {isColorState,createColorTable,playColorTable,colorTimeout,chooseColorMov
 //   player action costs one Durable Object request however many bots answer.
 // - Each seat carries its owner's dice, stone and character from the shop.
 import {chooseChoiceTurn,bestChoice} from '../../public/assets/js/engines/snakes-choice.js';
+import {canSpendIslandPower} from '../../public/assets/js/engines/snakes-adventure.js';
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from './snakes-server.js';
 import { snakesTurnDisplayMs, botThinkMs } from '../../public/assets/js/snakes-v4-fx.js';
 import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn, ludoStacks, ludoDice, usableLudoDice, ludoHandFresh, throwLudoDie, moveLudoDie, passLudoDice, rethrowLudoDie } from '../../public/assets/js/engines/ludo-engine.js';
@@ -140,7 +141,7 @@ export function seatLimit(game, variant, limit) {
 
 function createState(game, names, variant, rng, now=Date.now()) {
   if(game==='domino')return createDomino(names,variant,rng);
-  if (game === 'snakes') return createSnakesServerGame(names, { variant: variant || 'classic' });
+  if (game === 'snakes') return createSnakesServerGame(names, { variant: variant || 'classic',rng });
   if (game === 'zahra') return createLudoGame(names, { quick: variant === 'quick' || variant === 'ludo-quick', ...(isLudoVariant(variant) ? { layout: 'classic' } : {}) });
   // 33.7.0: four seats play on the board of the picture: 19 places a seat, the home lane filled
   if (game === 'jackaroo') return createJackarooGame(names, { rng, arm: jackarooArm(names.length), home: 'fill', quick: variant === 'quick' });
@@ -426,6 +427,12 @@ export function botTurn(room, steps, rng, roll = rollWith(rng)) {
       const best=bestChoice(room.state),rolls=room.state.pendingChoice.rolls,close=Math.abs(rolls[0]-rolls[1])<=2,slip=level==='easy'?(close?.45:.2):level==='medium'?(close?.18:.05):0;
       room.state=chooseChoiceTurn(room.state,rng()<slip?1-best:best);recordStep(room,steps);return true;
     }
+    if(s.island){
+      const p=s.players[seat],risk=Object.keys(s.jumps).some(k=>k>p.position&&k<=p.position+6&&s.jumps[k]<k);
+      const power=risk&&canSpendIslandPower(p,'shield')?'shield':
+       canSpendIslandPower(p,'double')&&p.position<89&&(!risk||p.shield||level==='easy')?'double':null;
+      playSnakes(room,seat,roll,power);recordStep(room,steps);return true;
+    }
     const want = chooseSnakePower(s, level, rng);
     playSnakes(room, seat, roll, s.variant==='portals'?(s.players[seat].double>0&&s.players[seat].position<90&&rng()<.25?'double':null):s.variant==='strategy'?want:want === 'double' && s.rulesVersion === 2 && s.players[seat].double > 0 && s.players[seat].position > 0 ? 'double' : null);
     recordStep(room, steps);
@@ -522,7 +529,7 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
     const power = msg.power ?? null, p = room.state.players[seat];
     if(power!==null){
       const strategy=['strategy','portals'].includes(room.state.variant);
-      const allowed=strategy?['shield','double'].includes(power)&&p[power]>0:power==='double'&&room.state.rulesVersion===2&&p.double>0&&p.position>0;
+      const allowed=room.state.island?canSpendIslandPower(p,power):strategy?['shield','double'].includes(power)&&p[power]>0:power==='double'&&room.state.rulesVersion===2&&p.double>0&&p.position>0;
       if(!allowed)throw new Error('power_unavailable');
     }
     playSnakes(room, seat, roll, power);

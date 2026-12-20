@@ -2,19 +2,19 @@ import {createChoiceGame,openChoiceTurn} from '../../public/assets/js/engines/sn
 import {createPortalGame,playPortalTurn} from '../../public/assets/js/engines/snakes-portals.js';
 import {createClashGame,playClashTurn} from '../../public/assets/js/engines/snakes-clash.js';
 import { createSnakesGame, playSnakesRoll, TACTICS_JUMPS } from '../../public/assets/js/engines/snakes-engine.js';
-import { createEnhancedGame, playEnhancedTurn, enhancedLanding, BONUS_CELLS, createAdventureGame, playAdventureTurn } from '../../public/assets/js/engines/snakes-adventure.js';
+import { createIslandGame, canSpendIslandPower, playEnhancedTurn, enhancedLanding, BONUS_CELLS, createAdventureGame, playAdventureTurn } from '../../public/assets/js/engines/snakes-adventure.js';
 
 export function normalizeSnakesVariant(variant = 'classic') {
   if (!['classic','adventure','strategy','portals','choice','clash'].includes(variant)) throw new Error('invalid_variant');
   return variant;
 }
 
-export function createSnakesServerGame(names, { variant = 'classic' } = {}) {
+export function createSnakesServerGame(names, { variant = 'classic',rng=Math.random } = {}) {
   if(normalizeSnakesVariant(variant)==='clash')return createClashGame(names);
   if(normalizeSnakesVariant(variant)==='choice')return createChoiceGame(names);
   if(normalizeSnakesVariant(variant)==='portals')return createPortalGame(names);
   if(normalizeSnakesVariant(variant)==='strategy'){const s=createAdventureGame(names);s.variant='strategy';s.rulesVersion=3;s.jumps={...TACTICS_JUMPS};return s;}
-  return normalizeSnakesVariant(variant) === 'adventure' ? createEnhancedGame(names) : createSnakesGame(names);
+  return normalizeSnakesVariant(variant) === 'adventure' ? createIslandGame(names,rng) : createSnakesGame(names);
 }
 
 export function serverDiceRoll(rng = Math.random) {
@@ -50,8 +50,12 @@ export function rollSnakesServer(state, actorSeat, rng = Math.random, { power = 
   }
   const enhanced = state.rulesVersion === 2;
   const player = state.players[actorSeat];
-  if (power && (!enhanced || power !== 'double')) throw new Error('invalid_power');
-  if (power && (!(player.double > 0) || player.position === 0)) throw new Error('power_unavailable');
+  if (power && state.island) {
+    if (!canSpendIslandPower(player,power)) throw Error('power_unavailable');
+  } else {
+    if (power && (!enhanced || power !== 'double')) throw new Error('invalid_power');
+    if (power && (!(player.double > 0) || player.position === 0)) throw new Error('power_unavailable');
+  }
   const rolls = [serverDiceRoll(rng)];
   if (power === 'double') rolls.push(serverDiceRoll(rng));
   const landed = enhanced ? enhancedLanding(state, rolls) : null;

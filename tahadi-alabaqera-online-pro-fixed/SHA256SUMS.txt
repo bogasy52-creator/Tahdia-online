@@ -356,6 +356,7 @@ fe52f8165292b9dfe9c8157e2d6c636c403fc45eeba2d6c1123c982559de10d1  ./public/asset
 1ff10c79137d60a1d2982b1e1d4c6276e57bda1d82304d00f84f61d9b2a5f7ea  ./public/assets/collectibles-v33-11-4/frame-tide.svg
 edfa7f770ba380e106412c4d6b064680d15e11fbb5ca3538ab4228d97e6aa518  ./public/assets/court/crown.webp
 5077aa8ba5fc58be54480cebac253c19113178dfab6f54b26f97a3641977e3e5  ./public/assets/court/felt.webp
+8ff2d73fac163fda3b30c3679cf8c876a7bbef270aaf1c4702336f3596ec3beb  ./public/assets/court/islands.webp
 fc2b6b9e02877ed839ea8be575301b21f5aa54a4ccf7a7d4ae4cdd1db73e3255  ./public/assets/courts/table-0.webp
 80652e5dc1f9a093ce482c704167df23dc3851e4110c759cd7bd56c8488de7b3  ./public/assets/courts/table-1.webp
 d6cbd2ab39c4c5ce80303fff9519d1905b7e1a4c2d88c639376cea0700925c52  ./public/assets/courts/table-2.webp
@@ -406,7 +407,7 @@ ce9955efbecdcb4d18c99119f298cc7afa8f1a160f48769d9fc299af4afb4f1f  ./public/asset
 a76f8e9e20b369a491d8eaae2328386317c5414522be7efd8190c8cffe9a36a8  ./public/assets/css/app-reaction.css
 916aefc0511e771390de4fd7332573276a69c651f675921d53df4f05835daa11  ./public/assets/css/app-serpent.css
 da22c9d18fd8d1b12062d57cf391597586643ec645eaa704ba978c867f83bc92  ./public/assets/css/app-shop.css
-da7c84816f47c46994ea147363fb5b4453c691364be06871fd26f970684ea6c3  ./public/assets/css/app-snakes.css
+e4f6219cbbbd938d1ec4aa51ae75780e0d525f5f89b0de41c4743e68cb8e691b  ./public/assets/css/app-snakes.css
 356534a87e92d9129f5156c6bb958a9af99f6baf8b87b424e2a2130e70b6c739  ./public/assets/css/app-social.css
 69b658689ff80b3701094d5d47402604bf5dcc085963e70080a571e0aad08982  ./public/assets/css/app-sudoku-tail.css
 498ff20f057985df29f51224ea689bd8ec82767b817d0dfc00333456409891e2  ./public/assets/css/app-sudoku.css
@@ -583,7 +584,7 @@ f3901158d27b2dbee1e552b3bbb655e9abb0873c1631ab74bac9ab535bd1daed  ./public/asset
 4a2206fa609df3f558d311479bbc1d4aa3cb989aeb6c9404e72c5b88ac507f0a  ./public/assets/css/snakes-premium.css
 f3cdc8d8b4ee05b30fdd637c205f2efb70a008eef2c5e101fb62be4a4e0a7ecc  ./public/assets/css/snakes-screen-v33-3.css
 128b6c43450774f4fc6dd3f08fbe2dae1fd14d37a309480056679ebf1b9cb8f0  ./public/assets/css/snakes-v31.css
-fbdccf856b85c934bc3fad7945d6f6d0b17666f71cddf7eac836b2c746b8bf35  ./public/assets/css/snakes-v33-24.css
+804aaadb3cfa18cc29bf9ae0bfb17cef292e0dc3b816e95d7b4847914d70ac52  ./public/assets/css/snakes-v33-24.css
 66fee95798e54555bf81dae9b074743b9169f1fc0db5ea7deae4c3279ecb793c  ./public/assets/css/snakes-v33-8.css
 e516fcc5efcc02fa79f4e6998ff6baccafa913f680b674b7acf49a46cdd3b2ca  ./public/assets/css/social.css
 ac5a954ed6ac7a91b744b40bc02c5b5134f3404d32c5a64d2e53f8e2729eaf00  ./public/assets/css/store-v11.css
@@ -769,7 +770,7 @@ ee52bcbf77e38ffcbd254e85c83f9f1488b6929566a055063284ed4669be13b8  ./public/asset
 a1a9c31d3fa4e1787d7102bc3879dd92bf5d7019903263e4a464a6564be03387  ./public/assets/js/engines/reaction-challenge.js
 a3c7183ba51d6c4e5720be9b0cac1a1cb3a17a94892e116f913e6c5bb70e1ec0  ./public/assets/js/engines/serpent-combat-v23.js
 46393a49ad5c6716129e69ba3e16e2b7e43add03cdab489de56fb6870612e8f9  ./public/assets/js/engines/serpent-engine.js
-94df0cb3d2bd4e08a53a3c1c87013817b7049c40e5c148a0bb1245b387ed4119  ./public/assets/js/engines/snakes-adventure.js
+b80c5cc1640c5afaa133f9dc892e3947301eb971038516492421c2001ec524a0  ./public/assets/js/engines/snakes-adventure.js
 975e49aac239caa9bfc304c930ebc32145a1b1448f6bd5387a9681c65bcd574d  ./public/assets/js/engines/snakes-choice.js
 92d8d2c88126bff54c7b004e0fe2977c9f6e062ae7ae7224e50b8a8b89d71bde  ./public/assets/js/engines/snakes-clash.js
 68913af332ceffbd9038cd88158b27fa9b02274f6f5fe3917691ec04e064e52e  ./public/assets/js/engines/snakes-engine.js
@@ -802,7 +803,7 @@ b403a0fac8e0d015ff703d4dc821752516cd22f6cdcc8c4db4fd5cf77446eeef  ./public/asset
 eb7224b1d3c44c2ac75243944ebc20912465ae3329811ae4659df2d9c6344e64  ./public/assets/js/home-v33-10-3.js
 52cea484ac007f80b2cd5d2f550d2a0929d500c7e12d3a516b86f0edb0163831  ./public/assets/js/home-v33-23.js
 ca83e526bffffb1a8cd7fef42ee92b87be090740dbe9de6f4b47735f30fa27a1  ./public/assets/js/home-v34.js
-5b5ffd3fba05c26ba942d9afa62d37e89e678c4634ebf5d55af3b2e91d15da9d  ./public/assets/js/instant-play-v33-12.js
+e2e2c5182e75d479716678175d83cb31d3eb637ad299dd67c845486f3d883875  ./public/assets/js/instant-play-v33-12.js
 808e03eabfd56e4cd82fe3044404d911533353b1d1acab86aaf579829612e6b6  ./public/assets/js/invite-v34.js
 bc14453fe5bf69dd16898e57184d8ccd91c39df423f06a032809f4eb59b340ec  ./public/assets/js/jackaroo-cards.js
 f4ee3b2dd6a4dfe5bac82440b72c08640a6cc9491907257bb5bbed579a608a5f  ./public/assets/js/jackaroo-play-v33-8.js
@@ -833,7 +834,7 @@ d72564355235962d6b5be3c2be2593b59919a4a5965c8b4fb4d2a1a2d66e80c1  ./public/asset
 2f2e890986d9ef99109208cefd5877b0e2039f613ed7184eaf8e6e667d4c7eef  ./public/assets/js/monopoly-v33-22.js
 d5ca77ce53568245cab7c62860ed4d4b281ff6b664cb2a9dd992ee1f4afb903e  ./public/assets/js/native-play-v33.js
 0b38ca9088d63746e152ff59571ed242112d798305b9e8a374228ddc0c179e07  ./public/assets/js/nav-v34.js
-a365c5679d17d2018e01594993faff501b75ca6619b47e6b353c9b241382a3b8  ./public/assets/js/neon-arena.js
+5856617c5be661daa62f86e4210365535bc36aba974d2c330620a338245cdd89  ./public/assets/js/neon-arena.js
 a89620f901512fba9e5be0ee970c58131fbf127bbb6d020430767063ac7c8f35  ./public/assets/js/neon-snakes-v33.js
 cb9be95eba95953ffe74fcfdc973fc2b18e3f04f1508588b3f9b7ec5e9b44679  ./public/assets/js/online/connection-utils.js
 6f02843302abc162ac4e3cdfd47b75be305ab2b30de75e1779d9688922e6816d  ./public/assets/js/online/room-client.js
@@ -896,7 +897,7 @@ f1423bddc3da9f17f6efe192196401bb4a7edf6cca6918eb57b3a7d1b95e8fea  ./public/asset
 1cdc15ffff3afbdb8309a9052507aea4713d44196536c45ec89fbbb254edf0ab  ./public/assets/js/sudoku-online.js
 f1fecdf92438fcc37594082baba3b3e57c52f0daaf558b9fb324a9ca81f688b2  ./public/assets/js/sudoku-ui.js
 07c7e0e70f02029124440563b19d08040c2d83a7b9aee79f6edb2cf18fcdb13c  ./public/assets/js/table-studio-v33-16.js
-e3f22ed06f201955fd5570148cfb8c5234e6f169d4b355eceb89fc14ee8d0f8d  ./public/assets/js/table-viewport-v33-7.js
+fb8cf811750938fb652e8e00299e81f52830c933e1d53c64cae6a3237eb61dd9  ./public/assets/js/table-viewport-v33-7.js
 070f8a170eb5529259c0a7bf32623e27e69834686249ae34949f8759f8824ef4  ./public/assets/js/tahdia-premium-v25.js
 f22ac0b2072f9ae5391313c8f0a1b2243f811ed7a574365c6dc5bf15d599633e  ./public/assets/js/tanks/audio.js
 29e185ec3c7dd4086b200af406bc8fb1a8316ae30f1e2db9d96f876d3536bbee  ./public/assets/js/tanks/boot.js
@@ -1892,9 +1893,9 @@ d9cd24958d55b263c24d4a21853c4c1efa878537b9fe211f23bcf2a06fbbd125  ./public/priva
 530a219e0bf642c6b598428c58e029e54e3b9d8ce646280d92bedcbaec5c6848  ./public/reaction-classic.html
 02c56657d6a6937c81cf24d78decef66e4c234a69112e4ac0fae0a75b5be7b52  ./public/reaction.html
 2763bd0ffa63ec6d22ec712c1571dbc7c54cbbe96490389edf4e721a72761ecf  ./public/serpent.html
-e2745e4941a127826aa6471e99b48c2913eb6d05f68128055636c0d5563406ed  ./public/service-worker.js
+e2809b3ca32f25feb100f7000658453efac158825b8fffea4104f8485072fb1b  ./public/service-worker.js
 fa14695124363779259f440f70dcf1d03f5f575c0d6e45491e67302aebdfdb77  ./public/shop.html
-484c11dc5ffa6fcf5395a622967ee381c229f9217030db22007cb9bc7f583d78  ./public/snakes.html
+6a0b6a9190b2627afe5caa979a60fdf0781d40ae40f5b21ff68e0441cbf26254  ./public/snakes.html
 093fd84368e591ab06e09ab04d98ed1de28554da58295c442b506daa803a1ed7  ./public/social.html
 5554232e416cc4fceca9bf7681f789355d6a774f15902014a762f5269d4e454d  ./public/sudoku.html
 9a7ebce1b5a08fa241d45f9ff92f052f9e74459a4ba55f2b9389e757bfa75099  ./public/survival.html
@@ -2020,7 +2021,7 @@ cf1550abe165c1692e31d66e1302e11914daa86709c0ffb546eb111bc710a0f1  ./RELEASE-CHEC
 7045ea213397860fec788e33136740190f4b49638684f0889a025c9f4f676b3b  ./RELEASE-CHECKS-IVORY-AR.txt
 300c5729486948bd1dc8347c921daf190e322b47b66d53cc0920be40a3a10a94  ./RELEASE-CHECKS-LUXURY-AR.txt
 7c96271a38fa5542099946a9854e13aadb6810c866483e35e376b5043b109f7c  ./REMOVE_INCOMPLETE_CHARACTERS_AR.md
-ba51d50e927c42a3231b721054454cb7be1b38fdc989219455d9c71622655fd5  ./scripts/apply-premium.mjs
+21f3c266e7a3e2a41e65cff3a712f5466b900307f7d66b15f524cc2c2c3f24e9  ./scripts/apply-premium.mjs
 1299900dbbb5239a4d127b158a6805b67f007915c9d8d5347516286e9efa5394  ./scripts/benchmark-long-serpent-v29.mjs
 9bf1560359d0f25d0b26dc9947cc86874742ce606485450358deb00c3f28f338  ./scripts/build-character-foley.py
 9b6842623d15c30c06ee17d9cf01655cb4247675705aef52e3e02e409b5fcb0c  ./scripts/build-character-sounds.mjs
@@ -2155,10 +2156,10 @@ dcd7693dfc957845dbeaab145f9fe964613aba6b6863e7a0434f55d7e9ef51a0  ./src/diagnost
 e2ae34de8529f7d3bbe9232b29e759f6c8973b06376c246d094dd742cabaa39b  ./src/festival/service.js
 661675e4e13be94c1c1ed45563110d0376818cc498682ada430957e713b4759e  ./src/games/baloot-server.js
 c122c24648c485ad2b99fbce235acc22a8fd2e97e2d64c094b2f2c88318ba827  ./src/games/baloot-voice-bank.js
-f778792682cc25cb8b79e0638d4e199031a29ea23266b6a20dbf1de90ad3d53d  ./src/games/board-tables.js
+08573e04d4db3ff8eb6f759d4643b35ff4c5a3dde1e5d51158d1adec95cc4d95  ./src/games/board-tables.js
 e93b93f9e43cb6cef0aab83b39a88a8a651318d0febe5bdf20fb33fbd015c318  ./src/games/domino-server.js
 09d0c36594f63674629c7a67258739cc5e2bb3a6cf0d8517ad306f4350c51b9c  ./src/games/jackaroo-server.js
-963abd93a461178b80c029a98886e3c881b444602f404bada16ac13a3b6b01e5  ./src/games/snakes-server.js
+18c47f129017ceba16125817943afa91150e07c932ffe0ce4b86bb75180d52ce  ./src/games/snakes-server.js
 cedc0e4cfb86a6a2b0a962c544f0508f401a323c2b4d897116cb102f2869f742  ./src/hockey/hockey-room.js
 90ba6d8495c7b31586b4e84504d817a81111db34ab5e1125f1f4ff6c243d9d0d  ./src/images/generate.js
 1b4e772597f279bc028bc3cbb2c5682f3c1789b29b1e102d80f70fc85d432aa3  ./src/images/image-room.js
@@ -2308,6 +2309,7 @@ ec1935320f560787362cd5c31a0691af8090991468b8fd9c46552ed3ccc6bb4e  ./test/interfa
 74f4df9094b8b4d6a034414f92a30ad0c8e8c34f654f7751c8d0c0256e45522f  ./test/invite-reliability-v25-2.test.js
 9a9365b54c04cb021ba46613c4af9cdebb011c3346e4401da25cde0294da693d  ./test/invites-pegs-v33-10-7.test.js
 ae61ce72142b9a1c12312db0218d824d94e1290980ee99d7e20c7a7238580af0  ./test/invites-v33-6.test.js
+37679162426285c975d4fb8557ecf8b45ab1f0a7ba3f17e638a71e368e2b5a91  ./test/island-treasure.test.js
 611bfed281a2bf488d9c6d1b04d0765779a9b6dbcc1e7c9e354f71fc8918ad9b  ./test/jackaroo-board-v33-7.test.js
 457420476503cd2e391129df85316b9db5720c0b3ef17c230f01894ab92f709f  ./test/jackaroo-engine.test.js
 f2dc644ec93775583e149b83c9837ec273a83b185df5e1fa777adffb928425da  ./test/jackaroo-quality-v33-9-12.test.js
@@ -2481,7 +2483,7 @@ bdd39039c990693ed5a76a587d2bc442733f94362cea5980891dfec4974c7124  ./test/shop-v3
 942386e1b1109244dba23b735923161d387261d20f3d70e7864278454551e1a6  ./test/six-tables-v33-11-3.test.js
 7f6e2bda3e2ffbe760a9e0b72e4836ed6b709413ff4a84ec8e62eb7923b13526  ./test/snake-reference-skin.test.js
 0b528bdd2e4e9fee946536d0390dec20495c96c708c4df58cff2293146b205dd  ./test/snakes-engine.test.js
-036f5bc7f92b8c04252ca4c4a2e42f7f1d2f3a48e1be522bbad340097753c32a  ./test/snakes-online-enhanced.test.js
+b10ba0be54a65ad794c0eaee5ea796da4ae8a2c6744bf0de7d6440f8b1051188  ./test/snakes-online-enhanced.test.js
 2d4516aeecf0b22750b0c95e17d4874e9e6b8b9e293f02e64fbe0b3c6395321d  ./test/snakes-online-ui.test.js
 fead7e6dfc3fd0ff4884b9f8e44302dd31b25e67b46ff42b2e2fc7b2c7d74f1c  ./test/snakes-premium-ui.test.js
 10107d104412634e0aa6bbad9cc81bd8ed4c98d935afed899abc5237b792c7c4  ./test/snakes-reference-skin.test.js

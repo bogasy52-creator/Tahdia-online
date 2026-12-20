@@ -78,7 +78,9 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
     ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   }
   function drawLadder(r){
-    const t=LADDERS[boardTheme()],cell=width/10,dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+    const zone=document.getElementById('game')?.dataset?.island;
+    const material=zone==='falls'?'classic':zone==='ember'?'ember':zone==='city'?'royal':boardTheme();
+    const t=LADDERS[material],cell=width/10,dx=r.b.x-r.a.x,dy=r.b.y-r.a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
     const half=cell*.185,rail=Math.max(3.15,cell*.114),rungW=Math.max(2.3,cell*.089),s=ladders.get(r.from),active=s&&s.phase!=='idle';
     const ext=cell*.14,ax=r.a.x-ux*ext,ay=r.a.y-uy*ext,bx=r.b.x+ux*ext,by=r.b.y+uy*ext;
     const count=Math.max(3,Math.round(len/(cell*.42))),travel=active?((clock-s.at)/1100)%1:-1;
@@ -87,6 +89,27 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
     ctx.strokeStyle=t===LADDERS.classic?'rgba(28,14,4,.26)':'rgba(0,0,0,.42)';
     for(const side of [-1,1]){ctx.lineWidth=rail*1.1;ctx.beginPath();ctx.moveTo(ax+nx*half*side+cell*.06,ay+ny*half*side+cell*.1);ctx.lineTo(bx+nx*half*side+cell*.06,by+ny*half*side+cell*.1);ctx.stroke();}
     for(let i=1;i<count;i++){const f=i/count,x=r.a.x+dx*f+cell*.06,y=r.a.y+dy*f+cell*.1;ctx.lineWidth=rungW;ctx.beginPath();ctx.moveTo(x+nx*half,y+ny*half);ctx.lineTo(x-nx*half,y-ny*half);ctx.stroke();}
+    // Longer crossings are suspended walkways, lashed to twin ropes.
+    if(zone&&len>cell*2.7){
+      for(const side of [-1,1]){
+        const x=nx*half*side,y=ny*half*side;
+        beam(ax+x,ay+y,bx+x,by+y,rail*1.28,LADDERS.classic,false);
+        ctx.setLineDash([rail*.65,rail*.24]);
+        beam(ax+x,ay+y,bx+x,by+y,rail,LADDERS.classic,false);
+        ctx.setLineDash([]);
+      }
+      ctx.lineCap='butt';
+      const step=len/count;
+      for(let i=0;i<=count;i++){
+        const f=i/count,x=r.a.x+dx*f,y=r.a.y+dy*f,w=half*(1.32+.07*Math.sin(i*6.7));
+        beam(x+nx*w,y+ny*w,x-nx*w,y-ny*w,Math.min(step*.74,cell*.26),t,active&&Math.abs(f-travel)<.16);
+        for(const side of [-1,1]){
+          ctx.fillStyle=active?'#fff1a2':t.peg;
+          ctx.beginPath();ctx.arc(x+nx*half*side,y+ny*half*side,rail*.26,0,2*Math.PI);ctx.fill();
+        }
+      }
+      ctx.restore();return;
+    }
     // rungs, then the rails over their ends
     for(let i=1;i<count;i++){
       const f=i/count,x=r.a.x+dx*f,y=r.a.y+dy*f,lit=active&&Math.abs(f-travel)<.14;
@@ -182,7 +205,9 @@ import {snakeGeometry} from './arena-geometry.js?v=29.1.0';
     // head: lifts toward the stone, lunges, and grows with the snake
     if(headOnly){
     const neck=pts[0],head=r.head,dir=Math.atan2(head.y-neck.y,head.x-neck.x);
-    const track=ph==='tracking'?Math.min(1,elapsed/180):ph==='attacking'?1:0,strike=ph==='attacking'?ease(elapsed/240):0,breathe=still||ph!=='idle'?0:Math.sin(clock/900+r.index)*.035;
+    const game=document.getElementById('game'),distance=r.from-Number(game?.dataset?.scout);
+    const threat=game?.dataset?.island&&game.dataset.scout!==''&&!still&&distance>0&&distance<=6&&ph==='idle';
+    const track=ph==='tracking'?Math.min(1,elapsed/180):ph==='attacking'?1:0,strike=ph==='attacking'?ease(elapsed/240):0,breathe=still||ph!=='idle'?0:threat?.08+.085*Math.sin(clock/180):Math.sin(clock/900+r.index)*.035;
     const size=R*2.35*(1+breathe+.14*track+.3*strike)*(1+(swell-1)*.6);
     const shake=ph==='digesting'&&!still?Math.sin(elapsed/45)*cell*.02:0;
     ctx.save();

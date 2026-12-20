@@ -22,6 +22,7 @@ for(const name of await readdir(root)){
  if(name==='shop.html')next=next.replace(/(dice-3d-v31-1\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'.3');
  // Force a new immutable URL for the shared lobby, without bumping the game version.
  next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4-current4');
+ if(name==='snakes.html')next=next.replace('lobby4-current4','lobby4-current4-isles1');
  next=next.replace(/(uno-ui\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-quality1-hand2');
  next=next.replace(/(shop-v31\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-full1-royal-lacquer1-checkout1-catalog2-court3');
  next=next.replace(/(game-menu-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
