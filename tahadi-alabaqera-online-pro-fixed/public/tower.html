@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.53.0-ops3"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>برج التحديات — لعبة العباقرة</title><meta name="description" content="برج التحديات: سباق عقبات ثلاثي الأبعاد. 100 مرحلة في 6 عوالم وزعيم في قمة كل عالم، ومرحلة اليوم وموسم كل شهر، وسباقات أونلاين من 2 إلى 8 لاعبين: سباق، إقصاء وفرق."><meta name="theme-color" content="#160c2b"><meta name="color-scheme" content="only light"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
-<link rel="stylesheet" href="assets/css/app-tower.css?v=33.53.0-01c47d9fd2"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<link rel="stylesheet" href="assets/css/app-tower.css?v=33.53.0-7fb250b62f"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 tower-page" data-world="forest">
 <canvas id="twCanvas" class="tw-canvas" aria-hidden="true"></canvas>
 <main class="tw-app">
@@ -20,8 +20,26 @@
       <small id="eventNote">ثلاث جولات بأطوار مختلفة • المضيف يختار في الغرفة الخاصة</small>
     </div>
   </section>
+  <section id="twLeague" hidden aria-label="كأس السلايم">
+    <div class="cup-sheet">
+      <header><button type="button" data-back aria-label="رجوع">→</button><b>كأس السلايم</b><span>٣ جولات</span></header>
+      <div class="cup-hero"><small>بطولة الفرق</small><b>فريق واحد<br>ثلاث ساحات</b></div>
+      <strong>اختر ساحة البداية</strong>
+      <div id="cupCourts" class="cup-options"></div>
+      <div id="cupRule" aria-live="polite"></div>
+      <div class="cup-select"><strong>حجم الفريق</strong><button id="cupSkin" type="button" aria-label="تغيير شخصية السلايم"></button></div>
+      <div id="cupSize" class="cup-options"><button>٢ ضد ٢</button><button>٣ ضد ٣</button><button>٤ ضد ٤</button></div>
+      <strong>توزيع الأصدقاء في الغرفة</strong>
+      <div id="cupSide" class="cup-options"><button>مع بعض</button><button>ضد بعض</button></div>
+      <small id="cupDetails"></small>
+      <div class="cup-options"><button id="cupSolo">العب الآن</button><button id="cupNet">غرفة أصدقاء</button></div>
+    </div>
+  </section>
   <section id="twRing" hidden aria-label="صراع السلايم">
     <header><button id="ringExit" type="button">خروج</button><b id="ringStage"></b><b id="ringTime"></b></header>
+    <div class="cup-board"><div class="cup-strip"><b id="cupFriendly"></b><small id="cupRound"></small><b id="cupRival"></b></div>
+      <div class="cup-field"><canvas id="leagueCanvas" width="800" height="1200"></canvas></div>
+      <div id="cupTip" aria-live="polite"></div></div>
     <div id="ringLife"></div><div id="ringGoal"></div><p id="ringHint"></p>
     <strong id="ringCue"></strong>
     <div id="ringControls">
@@ -41,7 +59,8 @@
       <div class="tw-brand"><b id="twLobbyTitle">برج التحديات</b><small id="twWorldName">الغابة</small></div>
       <div class="tw-wallet"><span title="النجوم">⭐ <b id="twStars">0</b><small id="twStarMax">/300</small></span><span title="الجواهر">💎 <b id="twGems">0</b></span></div><button id="twSettingsBtn" class="tw-back tw-gear" type="button" aria-label="الإعدادات">⚙️</button>
     </header>
-    <div class="tw-lobby-cover"><img src="/assets/brand/home-v34/tower.webp" width="588" height="240" alt="برج التحديات" decoding="async"></div>
+    <div class="tw-lobby-cover"><button type="button" id="cupEntry"><small>بطولة الفرق</small><b>كأس السلايم</b><span>كوّن فريقك ‹</span></button></div>
+    <div id="courtLinks" aria-label="ساحات كأس السلايم"></div>
     <div class="tw-lobby-foot">
       <div class="ring-banner"><button id="ringSolo" type="button"><b>صراع السلايم</b><small>٦ أطوار · ٨ ساحات</small></button><button id="ringOnline" type="button">أونلاين</button></div>
       <button id="twFriendsBtn" class="tw-friends-banner" type="button"><span><b>غرفة الأصدقاء</b><small>أنشئ غرفة أو ادخل بالكود</small></span><i aria-hidden="true">‹</i></button>
@@ -180,5 +199,5 @@
 </div>
 
 <script src="assets/js/party-link-v32.js?v=33.53.0-room1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script>
-<script type="module" src="assets/js/tower/main.js?v=33.53.0-summit2-ring5"></script>
+<script type="module" src="assets/js/tower/main.js?v=33.53.0-summit2-ring6"></script>
 <script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

@@ -3,7 +3,9 @@
    سباق (first to the top), إقصاء (rounds until one is left) and فرق (two teams add up their places).
    Stars and gems unlock characters and outfits; progress is kept on this device. */
 import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0&summit=2';
-import { playRing } from './ring-play.js?v=5';
+import { playRing } from './ring-play.js?v=6';
+import { cupMenu } from './league-menu.js';
+import { COURTS } from './league.js';
 import { TowerAudio } from './audio.js?v=33.21.3&summit=2&fight=2';
 import { normalizeRoomCode } from '../online/connection-utils.js';
 import { SEASONS } from './course.js?v=33.34.0&summit=2';
@@ -38,7 +40,7 @@ doc.addEventListener('visibilitychange', () => { if (doc.hidden) audio.stop(); e
 const buzz = (ms) => { try { navigator.vibrate?.(ms); } catch { /* not allowed */ } };
 
 /* ------------------------------------------------------------------ screens */
-const screens = ['twLobby', 'twPick', 'twMap', 'twWardrobe', 'twOnline', 'twBoard', 'twHud', 'twDaily', 'twSeason'];
+const screens = ['twLobby', 'twLeague', 'twPick', 'twMap', 'twWardrobe', 'twOnline', 'twBoard', 'twHud', 'twDaily', 'twSeason'];
 let current = null;
 function show(id) { if (current === id && (id === 'twHud') === (game !== null)) return; current = id; for (const s of screens) $(s).hidden = s !== id; body.classList.toggle('tw-playing', id === 'twHud'); if(id==='twLobby'){showcase=null;game=null;scene?.resize();ring?.invalidate();}
   else if(id==='twWardrobe')stage();
@@ -48,19 +50,27 @@ function toast(text, ms = 1800) { const t = $('twToast'); t.textContent = text; 
 /* ------------------------------------------------------------------ the 3D view */
 let scene = null, game = null, last = performance.now(), showcase = null;
 try { scene = new TowerScene($('twCanvas')); } catch { body.classList.add('tw-no3d'); }
-const ring=scene?playRing(scene.renderer,audio,(net,again)=>{
+const ring=playRing(scene?.renderer,audio,(net,again)=>{
   if(net){leaveOnline();if(again)enterRoom(client=>client.quick('ring'));}
   else{show('twLobby');lobby();}
-},()=>save.gfx==='auto'):null;
-function openRing(){
-  if(!ring){toast('الحلبة تحتاج تشغيل الرسومات ثلاثية الأبعاد',3500);return false;}
-  show('twRing');body.classList.add('tw-playing');scene.resize();
+},()=>save.gfx==='auto');
+function openRing(cup=false){
+  if(!scene&&!cup){toast('الحلبة تحتاج تشغيل الرسومات ثلاثية الأبعاد',3500);return false;}
+  show('twRing');body.classList.add('tw-playing');scene?.resize();
   window.dispatchEvent(new CustomEvent('bs-game-playing'));return true;
 }
 $('ringSolo').onclick=()=>{
- if(!ring){openRing();return;}
+ if(!scene){openRing();return;}
  show('twPick');ring.pick();
 };
+cupMenu(ring,()=>{
+ ring.releasePreview();show('twLeague');
+},prefs=>{
+ if(openRing(true))ring.leagueSolo(prefs);
+},prefs=>{
+ save.mode='ring';persist();show('twOnline');onlineView();
+ enterRoom(client=>{client.leaguePrefs=prefs;return client.create('ring',prefs.size*2,null);});
+});
 $('slimeStart').onclick=()=>{if(openRing())ring.solo();};
 $('slimeNet').onclick=()=>{ring.releasePreview();$('ringOnline').click();};
 $('slimeBack').onclick=()=>{ring.releasePreview();show('twLobby');};
@@ -97,7 +107,7 @@ function frame(now) {
     requestAnimationFrame(frame);return;
   }
   if(!game&&current==='twLobby'&&ring){
-    if(!doc.hidden)ring.lobby();
+    // The match renderer stays idle until a player opens a 3D activity.
     requestAnimationFrame(frame);return;
   }
   if(ring?.active){if(!doc.hidden)ring.draw(Math.min(.25,elapsed));requestAnimationFrame(frame);return;}
@@ -463,7 +473,7 @@ class TowerOnline {
     const name = ($('twName').value || guestName() || 'لاعب').trim().slice(0, 20);
     return new Promise((resolve, reject) => {
       let ok = false, ws;
-      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0) + '&brawl=1&gel=1&tide=1&event='+(ring?.event??-1)+'&arena=' + (ring?.opening??-1), protocols); }
+      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0) + '&brawl=1&gel=1&tide=1&event='+(ring?.event??-1)+'&arena=' + (ring?.opening??-1)+'&cup=1'+(this.leaguePrefs?'&first='+this.leaguePrefs.first+'&split='+Number(this.leaguePrefs.split):''), protocols); }
       catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة (ws)')); return; }
       const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
       ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume;
@@ -522,7 +532,7 @@ class TowerOnline {
     const s = this.state; if (!s) return;
     if(s.mode==='ring'&&s.ring&&s.status!=='lobby'){
       if(s.ended==='abandoned'){leaveOnline();return;}
-      if(ring?.active||openRing())ring.sync(this,s);
+      if(ring?.active||openRing(s.ring.league))ring.sync(this,s);
       return;
     }
     const restored = this.resumeData?.match === s.match && this.resumeData.round === s.round && !this.run?.finishPending;
@@ -585,7 +595,13 @@ function leaveOnline(explicit = true) {
   if (online?.code) $('twCode').value = online.code;
   if (explicit !== false) online?.send({ type: 'leave' });
   if (!LINK?.embedded) { const url = new URL(location.href); url.searchParams.delete('room'); history.replaceState(null,'',url); } online?.close(); online = null; game?.end?.(); body.classList.remove('tw-online'); $('twRound').hidden = true; show('twOnline'); onlineView(); }
+function roomBrand(cup){
+  $('twOnline').classList.toggle('cup-room',!!cup);
+  $('twOnlineTitle').textContent=cup?'كأس السلايم':'غرف برج التحديات';
+  $('twOnlineTitle').nextElementSibling.textContent=cup?'البداية في '+COURTS[cup.first]:'من 2 إلى 8 لاعبين';
+}
 function onlineView() {
+  roomBrand(null);
   $('twOnlineHome').hidden = false; $('twRoomBox').hidden = true;
   doc.querySelectorAll('#twOnline [data-tw-mode]').forEach(b => {
     const active = b.dataset.twMode === save.mode;
@@ -607,8 +623,14 @@ function lobbyView(s, o) {
   $('twRoomCode').textContent = s.party ? 'غرفة الأصدقاء' : s.quick ? (s.mode==='ring'?'حلبة عامة':'سباق عام') : s.code; $('twRoomMode').textContent = MODES[s.mode] + ' · ' + s.players.length + '/' + s.capacity + (s.world ? ' · ' + worldById(s.world).name : '');
   if(s.mode==='ring'&&ring&&s.playlist!=null)$('twRoomMode').textContent+=' · '+ring.mode(s.playlist);
   if(s.mode==='ring'&&ring?.title(s.opening))$('twRoomMode').textContent+=' · '+ring.title(s.opening);
+  roomBrand(s.cup);
+  $('twRoomStart').querySelector('b').textContent=s.cup?'ابدأ الكأس':s.mode==='ring'?'ابدأ الصراع':'ابدأ السباق';
+  if(s.cup)$('twRoomMode').textContent=s.cup.size+' ضد '+s.cup.size+' · '+(s.cup.split?'بالتناوب':'مع بعض')+' · '+s.players.length+'/'+s.capacity;
   const list = $('twRoomPlayers'); list.replaceChildren();
-  for (const p of s.players) { const li = el('li', p.id === o.me ? 'me' : ''); li.append(face(p.user, p.look, p.name), el('b', '', p.name), el('small', '', !p.connected ? 'يعيد الاتصال' : p.host ? 'صاحب الغرفة' : p.ready ? 'جاهز' : 'يستعد')); if (s.mode === 'teams') li.dataset.team = p.team; list.append(li); }
+  for (const p of s.players) { const li = el('li', p.id === o.me ? 'me' : ''); li.append(face(p.user, p.look, p.name), el('b', '', p.name), el('small', '', !p.connected ? 'يعيد الاتصال' : p.host ? 'صاحب الغرفة' : p.ready ? 'جاهز' : 'يستعد')); if(s.cup){
+    const i=s.players.indexOf(p),pink=s.cup.split?i%2:i>=s.cup.size;
+    li.append(el('small','',pink?'الورد':'المدّ'));li.dataset.team=pink?'1':'0';
+  } if (s.mode === 'teams') li.dataset.team = p.team; list.append(li); }
   const me = s.players.find((p) => p.id === o.me);
   const present = s.players.filter(p=>p.connected).length;
   const ready = $('twRoomReady');
@@ -618,6 +640,10 @@ function lobbyView(s, o) {
   $('twRoomStart').hidden = !me?.host || s.quick || Boolean(s.party); $('twRoomStart').disabled = present < 2 || (s.mode === 'teams' && present % 2 !== 0);
   $('twRoomShare').hidden = s.quick || Boolean(s.party); $('twRoomFriend').hidden = s.quick || Boolean(s.party);
   $('twRoomNote').textContent = me?.host && s.mode==='teams' && present>1 && present%2 ? 'طور الفرق يحتاج عددًا زوجيًا. ادعُ لاعبًا آخر.' : s.party ? 'تبدأ الجولة عند اكتمال أصحابك أو انتهاء الانتظار' : s.quick ? (s.startsIn ? 'السباق يبدأ بعد ' + Math.max(1, Math.ceil((s.startsIn - o.now()) / 1000)) + ' ثانية' : 'ندوّر لك على لاعبين…') : me?.host ? (s.players.length < 2 ? 'ادعُ صديق من قائمة أصحابك أو شارك الرابط. تقدر تبدأ أول ما يدخل واحد.' : 'اضغط ابدأ لما يكتمل أصحابك') : 'انتظر صاحب الغرفة يبدأ';
+  if(s.cup){
+    const note=me?.host?(present<2?'شارك الرابط مع صديق':'تقدر تبدأ الكأس الآن'):'بانتظار المضيف';
+    $('twRoomNote').textContent=note+(present<s.capacity?' · نكمّل العدد بلاعبين آليين':'');
+  }
   // 33.26.1: the countdown only redraws the room you are still in; after «اطلع» it stops for good
   clearTimeout(lobbyView.timer); if (s.quick && s.startsIn) lobbyView.timer = setTimeout(() => { if (online === o && !o.closed && o.state?.status === 'lobby') lobbyView(o.state, o); }, 500);
 }
@@ -737,7 +763,7 @@ $('twRoomReady').onclick = () => {
   const me = online?.state?.players.find(p => p.id === online.me);
   if (me) online.send({ type: 'ready', ready: !me.ready });
 };
-$('twRoomShare').onclick = async () => { const url = location.origin + '/tower?room=' + online?.code; try { if (navigator.share) await navigator.share({ title: 'برج التحديات', text: 'تعال سابقني في برج التحديات! الكود ' + online?.code, url }); else { await navigator.clipboard.writeText(url); toast('نسخنا الرابط'); } } catch { /* cancelled */ } };
+$('twRoomShare').onclick = async () => { const url = location.origin + '/tower?room=' + online?.code; try { if (navigator.share) await navigator.share({ title: 'برج التحديات', text: (online?.state?.cup?'تعال نلعب كأس السلايم! الكود ':'تعال سابقني في برج التحديات! الكود ') + online?.code, url }); else { await navigator.clipboard.writeText(url); toast('نسخنا الرابط'); } } catch { /* cancelled */ } };
 // 33.18.1: a direct invitation to a friend (it pops up on their screen), beside the shareable link
 $('twRoomFriend').onclick = () => { const code = online?.code; if (!code) return; if (window.BS_SOCIAL?.openInvitePicker) window.BS_SOCIAL.openInvitePicker({ game: 'tower', roomCode: code, title: 'برج التحديات' }); else $('twRoomShare').click(); };
 $('twRoomLeave').onclick = leaveOnline;

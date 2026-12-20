@@ -649,3 +649,85 @@ body.tower-page #twLobby .ring-banner{
 
 #twRing #ringGoal.ownColor{color:#fff}
 #twRing #ringGoal.ownColor:before{content:"";display:inline-block;vertical-align:middle;margin-inline-end:7px;border-radius:60% 45% 51% 42%;background:var(--ink);width:13px;height:13px;border:1px solid white}
+
+/* Slime Cup */
+body.tower-page #twLobby .tw-lobby-cover{pointer-events:auto}
+#cupEntry,.cup-hero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;width:100%;aspect-ratio:2.3;border-radius:18px;padding:0 6%;color:#fff;border:1px solid #57bdc48c;font:inherit;line-height:1.3;background:linear-gradient(90deg,transparent 42%,#0619331c 56%,#05182ec2),url(/assets/brand/tower/league.webp) center center/cover;box-shadow:inset 0 -2px 0 #70d0fd14,0 12px 28px #030a1b44}
+#cupEntry{cursor:pointer;touch-action:manipulation}
+#cupEntry small,.cup-hero small{color:#90ffec;font-weight:800;font-size:clamp(11px,2dvh,16px)}
+#cupEntry b,.cup-hero b{font-weight:950;font-size:clamp(19px,min(6.6vw,3.6dvh),34px);text-shadow:0 2px 4px #0009}
+#cupEntry span{background:#ffce65;color:#211418;padding:5px 14px;border-radius:9px;font-size:clamp(12px,1.85dvh,16px);font-weight:900;margin-top:6px}
+#twLeague{position:fixed;inset:0;z-index:10;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;color:white;background:radial-gradient(ellipse at top right,#153d50,transparent 55%),#060f20;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.cup-sheet{max-width:500px;display:grid;gap:clamp(6px,1.12dvh,14px);margin:auto}
+#twLeague header{display:flex;align-items:center;gap:14px;font-size:20px}
+#twLeague header span{margin-inline-start:auto;color:#b2cdde;font-size:13px}
+#twLeague button{color:#e1eefa;cursor:pointer;background:#172940;border:1px solid #96c4d838;border-radius:12px;font:inherit;font-size:15px;font-weight:800;min-height:44px;touch-action:manipulation}
+#twLeague header button{width:44px;font-size:22px}
+.cup-hero{height:clamp(120px,21dvh,205px);aspect-ratio:auto}
+.cup-sheet strong{font-size:14px;text-align:right}
+.cup-options,.cup-strip{display:flex;gap:7px;align-items:stretch}
+.cup-options button{flex:1;min-width:0;padding:3px}
+#twLeague button[aria-pressed=true]{border-color:#65ffeb;background-color:#153f4f;color:#86ffeb;box-shadow:inset 0 0 0 1px #65ffeb}
+#twLeague #cupCourts button{display:flex;flex-direction:column;align-items:center;justify-content:end;padding-bottom:6px;height:clamp(94px,15dvh,150px);background:linear-gradient(transparent 12%,#051327e6 82%),var(--art) center top/cover;line-height:1.45}
+#cupCourts small{font-size:11px;color:#e3efff}
+#cupRule{font-size:13px;text-align:right;color:#cae8f1;line-height:1.5;min-height:2.9em}
+#cupDetails{text-align:center;color:#a6becf;font-size:12px}
+#twLeague #cupSolo,#twLeague #cupNet{font-size:16px;min-height:50px;margin-top:4px}
+#twLeague #cupSolo{color:#172023;background:linear-gradient(110deg,#ffe393,#ffbc48)}
+#twLeague #cupNet{color:#152736;background:linear-gradient(110deg,#75f6d7,#47d5e2)}
+@media(max-height:720px){.cup-hero{display:none}#twLeague .cup-sheet{gap:5px}}
+@media(orientation:landscape) and (max-height:570px){#twLeague .cup-sheet{grid-template-columns:1fr 1fr;max-width:860px;column-gap:18px}
+ .cup-sheet>header,.cup-sheet>strong:first-of-type,#cupCourts,#cupRule{grid-column:1}
+ .cup-sheet>strong:nth-of-type(2){grid-area:1/2}#cupSize{grid-area:2/2}
+ .cup-sheet>strong:nth-of-type(3){grid-area:3/2;align-self:start}#cupSide{grid-area:3/2;align-self:end}
+ #cupDetails{grid-area:4/2}.cup-options:last-child{grid-column:1/-1}}
+.cup-board,#twRing.league :is(#ringLife,#ringHint,#ringGoal){display:none}
+#twRing.league{--controls:clamp(115px,17dvh,166px);--safeTop:max(6px,env(safe-area-inset-top));--safeBottom:max(10px,env(safe-area-inset-bottom));background:linear-gradient(#030f21f5,#07172ada,#061427f5),var(--pitch) center/cover,#061528;padding:var(--safeTop) 0 0}
+#twRing.league header{box-sizing:border-box;width:calc(100% - 18px);height:44px;padding:3px 7px;font-size:14px;max-width:520px}
+#twRing.league header button{padding:5px 10px}
+#twRing.league #ringTime{font-size:15px}
+#twRing.league .cup-board{display:grid;grid-template-rows:32px 1fr 28px;position:absolute;inset:calc(44px + var(--safeTop)) 0 calc(var(--safeBottom) + var(--controls));pointer-events:none}
+.cup-strip{align-items:center;justify-content:space-between;width:min(92%,470px);margin:auto;font-size:15px}
+.cup-strip small{font-size:12px;color:#d5eaff}
+.cup-field{min-height:0;display:flex;justify-content:center;align-items:center;container-type:size}
+#leagueCanvas{width:min(100cqw,66.6667cqh);height:min(150cqw,100cqh);border-radius:15px;background-size:100% 100%;box-shadow:0 3px 26px #01091899}
+#cupTip{display:grid;place-items:center;color:#fff3bf;font-size:13px}
+#twRing.league #ringControls{--key:min(18vw,calc(var(--controls)*.428));--pad:min(34vw,calc(var(--controls)*.94));bottom:var(--safeBottom);height:var(--controls);max-width:500px;margin:auto}
+#twRing.league #ringControls button{font-size:clamp(12px,1.9dvh,15px)}
+#twRing.league #ringControls button.spent{filter:brightness(.65)}
+#twRing.league #ringCue{top:45%;color:#ffdf81}
+#twRing.league #ringEnd{max-height:78dvh;overflow:auto;touch-action:pan-y}
+@media(orientation:landscape){
+ #twRing.league{--controls:min(34vh,150px)}
+ #twRing.league .cup-board{bottom:var(--safeBottom)}
+ #twRing.league #ringControls{max-width:980px}
+ #twRing.league #ringControls button{font-size:12px}
+}
+body.tower-page #twLobby{background:radial-gradient(ellipse at 90% 20%,#14364c,transparent 60%),#071122}
+body.tower-page #twLobby :is(.tw-lobby-foot,.tw-bar){background:linear-gradient(130deg,#162840,#0c1628);border-color:#354b65}
+body.tower-page #twLobby .tw-lobby-foot :is(.tw-tile,.tw-friends-banner){background:linear-gradient(#1d344d,#102139);border-color:#39546f}
+body.tower-page #twLobby .tw-tile small{color:#96f2ed}
+#courtLinks{display:flex;gap:7px;min-height:0;flex:1;max-height:185px;width:min(560px,100%);margin:0 auto;pointer-events:auto}
+#courtLinks button{display:flex;flex:1;min-width:0;align-items:center;justify-content:end;flex-direction:column;padding:4px 0 8px;margin-bottom:9px;border-radius:14px;border:1px solid #6b9bb273;background:linear-gradient(#00173505 10%,#041224ef 95%),var(--art) center top/cover;color:white;font:inherit;font-size:14px;font-weight:900;text-shadow:0 1px 4px #000;cursor:pointer}
+#courtLinks small{color:#d8edf4;font-size:11px}
+.cup-select{display:flex;align-items:center;justify-content:space-between}
+#twLeague #cupSkin{min-height:35px;padding:4px 14px;border-radius:22px;font-size:14px}
+#cupSkin:before{content:"";display:inline-block;background:var(--slime);width:14px;height:14px;vertical-align:middle;border-radius:55% 65% 45% 43%;box-shadow:inset 2px 2px 3px #fff8,inset -2px -3px 4px #00153666;margin-inline-end:7px}
+#twRing.league #ringControls small{display:none}
+@media(orientation:landscape) and (min-width:900px){#twRing.league #ringControls small{display:block;left:0;right:auto;bottom:calc(var(--controls) + 12px);max-width:24%;font-size:12px}}
+@media(max-height:790px),(orientation:landscape){#courtLinks{display:none}}
+@media(orientation:landscape) and (max-height:570px){
+ .cup-sheet>.cup-select{grid-area:1/2}.cup-sheet>strong:nth-of-type(2){grid-area:3/2;align-self:start}
+}
+body.tower-page #twOnline.cup-room{background:radial-gradient(ellipse at top right,#173950,#071122 72%)}
+#twOnline.cup-room .tw-roomhead{background:linear-gradient(90deg,#04142533,#07162de8 48%,#071830ed),url(/assets/brand/tower/league.webp) center/cover;justify-items:start;align-content:center;min-height:120px;padding-inline:6%;border:1px solid #69dfd655;border-radius:17px}
+#twOnline.cup-room .tw-roomhead b{font-size:clamp(26px,8vw,38px);letter-spacing:3px}
+#twOnline.cup-room .tw-roomhead span{color:#a4ffef}
+#twOnline.cup-room .tw-players li{border-color:#54728a66;border-inline-start:4px solid var(--team);background:#14263b}
+#twOnline.cup-room li[data-team="0"]{--team:#4ff5de}
+#twOnline.cup-room li[data-team="1"]{--team:#ff73a5}
+#twOnline.cup-room .tw-players li small:last-child{color:var(--team);font-weight:800}
+#twOnline.cup-room .tw-btn:not(.tw-ghost){color:#082135;background:linear-gradient(130deg,#9bf7df,#5dd7ec);border-color:#91f3ea}
+#twOnline.cup-room #twRoomReady[aria-pressed=true]{background:#1a4951;color:#befff4}
+@media(min-height:791px) and (orientation:portrait){#courtLinks{min-height:75px}}
+#twOnline.cup-room #twRoomPlayers li[data-team]{border-left:1px solid #54728a66;border-right:4px solid var(--team)}

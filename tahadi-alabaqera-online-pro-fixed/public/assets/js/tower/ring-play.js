@@ -1,5 +1,7 @@
 import {newRing,newTide,gameType,GEL_MODES,GEL_TIPS,stepRing,STEP,standings,ARENAS,HINTS,GOALS,COLORS,SLIMES} from './ring.js?v=5';
 import {ringView} from './ring-view.js?v=5';
+import {newLeague,stepLeague,leagueRows} from './league.js';
+import {leagueView} from './league-view.js';
 const $=id=>document.getElementById(id);
 export function playRing(renderer,audio,quit,autoQuality){
  let view,state,host,match,me,names,clock,buffer,lastSend,announced,active=false,stick=null;
@@ -7,7 +9,6 @@ export function playRing(renderer,audio,quit,autoQuality){
  let skin=0,chosen=-1,lastMap=-1,modelState,spin=0;
  try{skin=Number(localStorage.getItem('bs-gel-skin'));}catch{}
  if(!Number.isInteger(skin)||skin<0||skin>=SLIMES.length)skin=0;
- const faces=newRing([{id:'a'},{id:'b'}],3);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function choose(i){
   skin=(i+SLIMES.length)%SLIMES.length;
@@ -54,13 +55,6 @@ export function playRing(renderer,audio,quit,autoQuality){
   modelState.roster[0].angle=reduced?0:Math.sin(modelState.t*1.6)*.62;
   preview.draw(modelState,spin);dirty=false;spin=0;
  }
- faces.roster.forEach((p,i)=>Object.assign(p,{x:i?1.08:-1.08,z:3.2,angle:i?-.48:.48,punch:0}));
- function lobby(){
-  if(!dirty)return;
-  faces.roster[0].skin=skin;faces.roster[1].skin=(skin+1)%SLIMES.length;
-  preview??=ringView(renderer,faces,null,true,true);
-  preview.draw(faces,1);dirty=false;
- }
  function invalidate(){dirty=true;}
  function releasePreview(){preview?.dispose();preview=null;dirty=true;}
  const keys=new Set(),input={x:0,z:0,action:''};
@@ -71,7 +65,7 @@ export function playRing(renderer,audio,quit,autoQuality){
  }
  function stop(){
   clear();active=false;view?.dispose();view=null;host=null;
-  document.body.classList.remove('ring-active');$('twRing').hidden=true;
+  document.body.classList.remove('ring-active');$('twRing').hidden=true;$('twRing').classList.remove('league');
  }
  function send(){
   if(!active||!host||state.done||clock>0)return;
@@ -111,6 +105,7 @@ export function playRing(renderer,audio,quit,autoQuality){
  addEventListener('keydown',keyboard);addEventListener('keyup',keyboard);
  addEventListener('blur',()=>{if(active){clear();send();}});
  function show(s){
+  $('ringControls').querySelector('small').textContent=s.league?'الأسهم للحركة · J هجوم · K تعاون · L اندفاع · مسافة للدرع':'الأسهم للحركة · J دفع · K مسك ورمي · L اندفاع · مسافة للقفز';
   releasePreview();slow=0;active=true;state=s;clear();announced=false;lastSend=buffer=0;
   document.body.classList.add('ring-active');
   $('twRing').hidden=false;$('ringEnd').hidden=true;
@@ -120,8 +115,15 @@ export function playRing(renderer,audio,quit,autoQuality){
   $('twRing').classList.toggle('fight',!!s.brawl);
   $('ringGoal').classList.remove('ownColor');draw.pulling=false;draw.core=null;draw.wave=0;draw.lastKos=0;draw.stamp=0;draw.leader=null;draw.heavy=false;
   Object.assign(draw,{score:0,falls:0,rush:false,hit:false,swing:false,air:false});
-  view?.dispose();view=ringView(renderer,s,me,matchMedia('(prefers-reduced-motion: reduce)').matches);
+  $('twRing').classList.toggle('league',!!s.league);
+  $('twRing').classList.remove('struck');
+  $('ringControls').classList.remove('cool','rest');
+  view?.dispose();view=s.league?leagueView($('leagueCanvas'),s,me,audio,reduced,!!host):ringView(renderer,s,me,matchMedia('(prefers-reduced-motion: reduce)').matches);
   clock=host?Math.max(0,-host.raceTime()):3;
+ }
+ function leagueSolo({first,size,split}){
+  host=null;me='p0';names=new Map();
+  show(newLeague([{id:me,skin}],Math.floor(Math.random()*4294967296),0,first,size,split));
  }
  function solo(){
   host=null;me='p0';
@@ -140,28 +142,44 @@ export function playRing(renderer,audio,quit,autoQuality){
  }
  function finish(){
   announced=true;
-  const final=state.round===2,rows=standings(state,final);
+  const final=state.round===2,rows=state.league?leagueRows(state,final):standings(state,final);
+  const mine=rows.find(p=>p.id===me),lead=state.league?(final?Math.sign(state.wins[0]-state.wins[1]):state.winner<0?0:1-state.winner*2):0;
+  const win=state.league?lead===(mine.team?-1:1):rows[0].id===me;
   $('ringEnd').hidden=false;
-  $('ringEnd').classList.toggle('champion',rows[0].id===me);
+  $('ringEnd').classList.toggle('champion',win);
   $('ringWinner').textContent=final?(rows[0].id===me?'أنت بطل القمة!':'البطل · '+label(rows[0].id)):'فاز بالجولة · '+label(rows[0].id);
+  if(state.league){
+   const outcome=final?state.wins:state.scores;
+   const title=!lead?'تعادل':final?(win?'الكأس لفريقك!':'الكأس للخصم'):(win?'فزتم بالجولة':'الجولة للخصم');
+   $('ringWinner').textContent=title+'  ·  '+outcome[mine.team]+' – '+outcome[1-mine.team];
+  }
   $('ringScores').replaceChildren(...rows.map(p=>{
    const li=document.createElement('li');
    const stat=state.pads?p.score+(state.event===4?' بوابة':' نقطة لعب'):state.jelly&&gameType(state)===0?(p.score/60).toFixed(1)+' ث':state.brawl?'إسقاطات '+p.kos:state.goal===1?(p.score/60).toFixed(1)+' ث':state.goal===2?p.score+' جوهرة':'';
    li.style.setProperty('--tint',COLORS[p.skin]||'#fff');
-   li.textContent=[label(p.id),!final&&stat,p.points+' نقطة'].filter(Boolean).join(' · ');li.classList.toggle('mine',p.id===me);return li;
+   li.textContent=[label(p.id),!final&&stat,p.points+' نقطة'].filter(Boolean).join(' · ');if(state.league){
+    li.style.setProperty('--tint',p.team?'#ff679b':'#54f7ea');
+    li.textContent=(p.team===mine.team?'فريقك':'الخصم')+' · '+(p.id===me?'أنت':names.get(p.id)||SLIMES[p.skin])+' · '+(final?p.points:p.score)+(p.assists?' · صنع '+p.assists:'');
+   }
+   li.classList.toggle('mine',p.id===me);return li;
   }));
   $('ringAgain').hidden=!!host&&(!final||(!host.state.quick&&!host.state.players.find(p=>p.id===me)?.host));
   $('ringAgain').textContent=final?'مباراة جديدة':'الساحة التالية';
   $('ringWaiting').textContent=host&&!final?'ننتقل للساحة التالية…':host&&$('ringAgain').hidden?'بانتظار المضيف':'';
-  audio.fx(rows[0].id===me?'win':'bell');
+  audio.fx(win?'win':'bell');
  }
  $('ringAgain').onclick=()=>{
   if(host){if(host.state.quick){stop();quit(true,true);}else host.send({type:'start'});return;}
+  if(state.league){
+   if(state.round===2)leagueSolo({first:state.opening,size:state.size,split:state.split});
+   else show(newLeague(state.roster,state.seed,state.round+1,state.opening,state.size,state.split,state));
+   return;
+  }
   if(state.round===2)solo();else show(newTide(state.roster,state.seed,state.round+1,state.opening,state.playlist));
  };
  $('ringExit').onclick=()=>{const net=!!host;stop();quit(net,false);};
  function draw(dt){
-  if(autoQuality()&&renderer.getPixelRatio()>.7){
+  if(!state.league&&autoQuality()&&renderer.getPixelRatio()>.7){
    slow=dt>.043?slow+1:Math.max(0,slow-1);
    if(slow>=10){renderer.setPixelRatio(Math.max(.7,renderer.getPixelRatio()*.72));slow=0;}
   }
@@ -171,12 +189,17 @@ export function playRing(renderer,audio,quit,autoQuality){
    if(host){if(performance.now()-lastSend>65)send();}
    else{
     buffer+=dt;
-    while(buffer>=STEP){stepRing(state,{[me]:input});buffer-=STEP;input.action='';}
+    while(buffer>=STEP){(state.league?stepLeague:stepRing)(state,{[me]:input});buffer-=STEP;input.action='';}
    }
   }
   if(was>0&&!clock)audio.fx('bell');
   const p=state.roster.find(p=>p.id===me);
   if(!p)return;
+  if(state.league){
+   if(!announced)view.draw(state,dt,clock,input);
+   if(state.done&&!announced)finish();
+   return;
+  }
   if(state.jelly){
    if(state.carrier!==draw.core&&state.carrier===me)audio.fx('cp');
    if(p.wave>draw.wave)audio.fx('splat');
@@ -240,6 +263,6 @@ export function playRing(renderer,audio,quit,autoQuality){
   if(state.done&&!announced)finish();
   view.draw(state,dt);
  }
- return {get event(){return Number(eventPick.value);},mode:i=>GEL_MODES[i]||'كأس منوّع',get opening(){return chosen;},title:i=>ARENAS[i]||'',get skin(){return skin;},pick,model,get active(){return active;},solo,stop,draw,sync,lobby,invalidate,releasePreview,
+ return {get event(){return Number(eventPick.value);},mode:i=>GEL_MODES[i]||'كأس منوّع',get opening(){return chosen;},title:i=>ARENAS[i]||'',get skin(){return skin;},pick,model,get active(){return active;},choose,leagueSolo,solo,stop,draw,sync,invalidate,releasePreview,
   packet(m){if(active&&host&&m.match===match&&m.ring.round===state.round&&!state.done)state=m.ring;}};
 }

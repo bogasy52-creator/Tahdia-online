@@ -12,6 +12,7 @@ import { cleanPartyLink, settlePartyLink, standings as partyStandings } from '..
 const json = (v, status = 200) => Response.json(v, { status, headers: { 'cache-control': 'no-store' } });
 const clean = (v) => String(v || 'لاعب').normalize('NFKC').replace(/[<>\u0000-\u001f‪-‮⁦-⁩]/g, '').trim().slice(0, 20) || 'لاعب';
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0];
+import {newLeague,stepLeague,leagueRows} from '../../public/assets/js/tower/league.js';
 export const TOWER_MODES = Object.freeze(['race', 'sprint', 'elim', 'teams','ring']);
 export function towerCapacity(mode, requested) {
   const seats=Math.max(2,Math.min(8,Math.floor(Number(requested))||8));
@@ -82,7 +83,7 @@ export class TowerRoom {
   alive() { return this.r.players.filter((p) => !p.out); }
   view() {
     const r = this.r;
-    return { ...(r.ring ? {ring:r.ring}:{}), ...(r.mode==='ring'?{opening:r.players.every(p=>p.bot||p.brawl)?r.opening:-1,playlist:r.players.every(p=>p.bot||p.tide)?r.playlist:null}:{}), code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
+    return { ...(r.cup?{cup:r.cup}:{}), ...(r.ring ? {ring:r.ring}:{}), ...(r.mode==='ring'?{opening:r.players.every(p=>p.bot||p.brawl)?r.opening:-1,playlist:r.players.every(p=>p.bot||p.tide)?r.playlist:null}:{}), code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
       players: r.players.map((p) => ({ id: p.sid, name: p.name, user: p.bot ? null : p.username || null, look: p.look, host: Boolean(p.host), ready: Boolean(p.ready), team: p.team ?? null, fin: p.fin ?? null, place: p.place ?? null, out: Boolean(p.out), points: p.points || 0, gems: p.gems || 0, connected: p.bot ? true : Boolean(p.connected) })) };
   }
   send(ws, m) { try { ws.send(JSON.stringify(m)); } catch { /* gone */ } }
@@ -111,6 +112,8 @@ export class TowerRoom {
       if (u.pathname !== '/ws' || req.headers.get('upgrade') !== 'websocket') return json({ ok: false }, 404);
       const protocols = String(req.headers.get('sec-websocket-protocol') || '').split(',').map((v) => v.trim()), read = (k) => protocols.find((v) => v.startsWith(k))?.slice(k.length);
       if (!protocols.includes('bs-tower-v1')) return json({ ok: false }, 426);
+      const cup=u.searchParams.get('cup')==='1';
+      if(r.cup&&!cup)return json({ok:false,error:'حدّث اللعبة للمشاركة في الكأس'},426);
       const courseVersion=u.searchParams.get('course')==='2'?2:1;
       if((r.status==='playing'||r.status==='between')&&r.courseVersion===2&&courseVersion!==2)
         return json({ok:false,error:'حدّث اللعبة للانضمام إلى مسار القمم'},426);
@@ -147,10 +150,14 @@ export class TowerRoom {
         const tide=jelly&&u.searchParams.get('tide')==='1';
         if((r.tide&&!tide||r.jelly&&!jelly||r.brawl&&!brawl)&&r.status==='playing')return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
         if(r.status!=='playing'){
-          p.brawl=brawl;p.jelly=jelly;p.tide=tide;
+          p.cup=cup;p.brawl=brawl;p.jelly=jelly;p.tide=tide;
           const chosen=u.searchParams.get('slime');
           if(jelly&&/^[0-9]$/.test(chosen))p.skin=Number(chosen);
           if(p.host&&brawl&&!r.quick&&!r.partyLink){
+            const first=u.searchParams.get('first');
+            if(!r.cup&&r.status==='lobby'&&tide&&cup&&/^[012]$/.test(first)&&[4,6,8].includes(r.capacity)&&r.players.every(x=>x.cup)){
+              r.cup={first:Number(first),size:r.capacity/2,split:u.searchParams.get('split')==='1'};
+            }
             const event=u.searchParams.get('event');
             r.playlist=tide&&/^[0-5]$/.test(event)?Number(event):-1;
             const picked=u.searchParams.get('arena');
@@ -159,6 +166,10 @@ export class TowerRoom {
         }
       }
       p.courseVersion=courseVersion;
+      if(r.cup&&r.status==='playing'){
+        const player=r.ring.roster.find(v=>v.id===p.sid);
+        if(player)player.bot=false;
+      }
       const old = p.connection; p.connection = crypto.randomUUID(); p.connected = true; p.awayAt = null; p.gaveUp = false;
       for (const ws of this.ctx.getWebSockets()) if (ws.deserializeAttachment()?.connection === old) try { ws.close(4001, 'resumed'); } catch { /* gone */ }
       const pair = new WebSocketPair(), ws = pair[1]; this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ tower: true, id: p.sid, connection: p.connection });
@@ -270,7 +281,12 @@ export class TowerRoom {
     const r=this.r;
     this.moves={};
     r.status='playing';r.startAt=Date.now()+3000;r.final=r.round===2;
-    const fighters=r.players.map(p=>({id:p.sid,points:p.points,skin:p.skin,bot:p.bot||(!p.connected&&p.awayAt&&Date.now()-p.awayAt>TOWER_RECONNECT)}));
+    const fighters=r.players.map(p=>({id:p.sid,points:p.points,skin:p.skin,bot:p.bot||(!p.connected&&!!r.cup)||(!p.connected&&p.awayAt&&Date.now()-p.awayAt>TOWER_RECONNECT)}));
+    if(r.cup){
+      r.ring=newLeague(fighters,r.seed,r.round,r.cup.first,r.cup.size,r.cup.split,r.round?r.ring:null);
+      r.players.forEach((p,i)=>{p.team=r.ring.roster[i].team;});
+      return;
+    }
     r.ring=r.brawl?(r.tide?newTide:r.jelly?newJelly:newFight)(fighters,r.seed,r.round,r.opening,r.playlist):newRing(fighters,r.seed,r.round,r.classicRing??true);
   }
   async ringTick(now){
@@ -291,12 +307,13 @@ export class TowerRoom {
     const goal=(now-r.startAt)/1000;
     if(goal-s.t>.25)r.startAt=now-(s.t+.1)*1000;
     for(let n=0;n<12&&!s.done&&s.t<(now-r.startAt)/1000;n++){
-      stepRing(s,controls);
+      if(s.league)stepLeague(s,controls);else stepRing(s,controls);
       for(const c of Object.values(controls))c.action='';
     }
     if(s.done){
-      const rows=standings(s,r.final);
-      rows.forEach((v,i)=>{const p=r.players.find(p=>p.sid===v.id);p.points=v.points;p.place=i+1;});
+      const rows=s.league?leagueRows(s,r.final):standings(s,r.final);
+      if(s.league&&r.final)r.winnerTeam=s.wins[0]===s.wins[1]?null:Number(s.wins[1]>s.wins[0]);
+      rows.forEach((v,i)=>{const p=r.players.find(p=>p.sid===v.id);if(!p)return;p.points=v.points;p.place=i+1;});
       r.nextAt=now+2600;
       if(r.final){r.status='finished';r.ended='done';}
       await this.save();this.broadcast();return;
@@ -435,7 +452,7 @@ export class TowerRoom {
     const r = this.r; p.connected = false; p.awayAt = Date.now() - (explicit ? TOWER_RECONNECT + 1 : 0);
     if(r.mode==='ring'&&r.status==='playing'){
       delete this.moves?.[p.sid];
-      if(explicit){
+      if(explicit||r.cup){
         const fighter=r.ring.roster.find(v=>v.id===p.sid);
         if(fighter)fighter.bot=true;
       }
