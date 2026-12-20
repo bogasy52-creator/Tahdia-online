@@ -5,8 +5,11 @@ export const OBJECTIVES=[0,1,2,1,0,2];
 export const GOALS=['آخر صامد','سيطر على الدائرة','اجمع الجواهر'];
 export const SLIMES=['لزقة','شَطّة','فُقّاعة','مشمش','كابوس','صَبّار','قرصان','ثلجة','علكة','فحمة'];
 export const COLORS=['#99ec0b','#ff482c','#12e7df','#ffb40a','#aa58fb','#0cdb79','#3173ff','#eaf8ff','#ff55ae','#626580'];
-export const GEL_MODES=['خطف الطاقة','صيد الإسقاطات','آخر صامد'];
-export const GEL_TIPS=['خذ كرة الطاقة واسرقها بضربة • الأطول احتفاظًا يفوز','ارمِ خصومك خارج الحلبة • عودة بلا حدود','لك فرصتان • تعلّق بالحافة واقفز للرجوع'];
+export const GEL_MODES=['خطف الطاقة','صيد الإسقاطات','آخر صامد','غزو الألوان','سباق البوابات','حصاد البلورات'];
+export const GEL_TIPS=['خذ كرة الطاقة واسرقها بضربة • الأطول احتفاظًا يفوز','ارمِ خصومك خارج الحلبة • عودة بلا حدود','لك فرصتان • تعلّق بالحافة واقفز للرجوع',
+ 'مرّ فوق البقع لتلوينها • كل بقعة تكسبك نقطة في الثانية',
+ 'اعبر بوابتك المضيئة ثم اتبع السهم للبوابة التالية',
+ 'اجمع البلورات قبل منافسيك • الذهبية بثلاث نقاط'];
 export const ARENAS=[...VENUES,'الناقلة الجوية','قطار الشحن'];
 export const STEP=1/60;
 export const vents=[[-2,0],[2,0],[0,-2],[0,2],[0,0]];
@@ -44,12 +47,87 @@ export function newJelly(seats,seed,round=0,opening=-1){
  }
  return s;
 }
+// New rooms agree on one rule set. Earlier clients keep their original coordinates.
+export const gameType=s=>s.event??s.round;
+export const fieldScale=s=>s.tide?1.6:1;
+export function newTide(seats,seed,round=0,opening=-1,playlist=-1){
+ const s=newJelly(seats,seed,round,opening);
+ s.tide=true;
+ s.playlist=Number.isInteger(playlist)&&playlist>=0&&playlist<GEL_MODES.length?playlist:-1;
+ // A mixed cup includes a territory/route game, a combat game and a different finale.
+ const mix=[3+(seed%3),(seed>>>4)%2,(seed>>>9)%2?2:3+(seed+1)%3];
+ s.event=s.playlist===-1?mix[round]:s.playlist;
+ const used=new Set();
+ for(const [i,p] of s.roster.entries()){
+  p.x*=fieldScale(s);p.z*=fieldScale(s);
+  p.spawn=[p.x,p.z];
+  p.gate=(i+1+(seed%6))%8;p.guard=0;
+  // Duplicate costumes are allowed. Paint colours still have to be distinguishable.
+  p.ink=used.has(p.skin)?COLORS.findIndex((_,k)=>!used.has(k)):p.skin;
+  used.add(p.ink);
+ }
+ if(s.event>=3){
+  s.pads=Array(8).fill(-1);s.tick=0;
+  for(const p of s.roster)p.gate=nextGate(s,p.gate,0);
+ }
+ return s;
+}
+const railPads=[[-5.5,-3.95],[-1.85,-3.95],[1.85,-3.95],[5.5,-3.95],[5.5,3.95],[1.85,3.95],[-1.85,3.95],[-5.5,3.95]];
+const pads=Array.from({length:8},(_,i)=>[5.26*Math.sin(i*pi/4),5.26*Math.cos(i*pi/4)]);
+export const padAt=(s,i)=>(s.map===7?railPads:pads)[i];
+export const available=(s,i)=>s.map!==3||onDeck(s,...padAt(s,i));
+export const golden=(s,i)=>s.event===5&&i===(Math.floor(s.tick/270)+s.seed)%8;
+function nextGate(s,from,step){
+ for(let j=0;j<8;j++){
+  const k=(from+step+j)%8;
+  if(available(s,k)&&(!step||k!==from))return k;
+ }
+ return from;
+}
+function tickPads(s){
+ s.tick++;
+ for(let k=0;k<8;k++){
+  if(!available(s,k))continue;
+  if(s.event===5&&s.pads[k]>s.tick)continue;
+  const [x,z]=padAt(s,k);
+  let winner=-1,best=s.event===4?1.29:1.12;
+  for(let i=0;i<s.roster.length;i++){
+   const p=s.roster[i];
+   if(p.hang||p.stun||p.y>(s.event===3?.22:1.38))continue;
+   if(s.event===4&&p.gate!==k)continue;
+   const d=dist(p.x-x,p.z-z);
+   if(d<best){best=d;winner=i;}
+  }
+  if(winner>=0){
+   const p=s.roster[winner];
+   if(s.event===3)s.pads[k]=winner;
+   else if(s.event===4){
+    p.score++;p.gate=nextGate(s,k,p.score%3===0?3:2);
+   }else{
+    p.score+=golden(s,k)?3:1;s.pads[k]=s.tick+168;
+   }
+  }
+  if(s.event===3&&s.tick%60===0&&s.pads[k]>=0)s.roster[s.pads[k]].score++;
+ }
+ if(s.event===4)for(const p of s.roster)if(!available(s,p.gate))p.gate=nextGate(s,p.gate,1);
+}
+function respawn(s,p){
+ // Choose a solid landing far from the current fight, including on moving floors.
+ let best=-1,choice=p.spawn;
+ for(const [x,z] of [p.spawn,...(s.map===7?railPads:pads),[0,0]]){
+  if(!onDeck(s,x,z)||s.map===3&&!onDeck({...s,t:s.t+.72},x,z))continue;
+  let d=20;
+  for(const q of s.roster)if(q!==p&&!q.out)d=Math.min(d,dist(q.x-x,q.z-z));
+  if(d>best){best=d;choice=[x,z];}
+ }
+ [p.x,p.z]=choice;p.guard=1.21;p.combo=0;p.charge=0;p.cool=0;
+}
 export function coreAt(s){
  const owner=s.roster.find(p=>p.id===s.carrier);
- return owner?[owner.x,owner.z]:s.map===7?[bridgeX(s.t),0]:[0,0];
+ return owner?[owner.x,owner.z]:s.map===7?[bridgeX(s.t)*fieldScale(s),0]:[0,0];
 }
 function steal(s,from,to){
- if(!s.jelly||s.round!==0||s.carrier!==from.id||s.lock>0||to.hang||to.out)return;
+ if(!s.jelly||gameType(s)!==0||s.carrier!==from.id||s.lock>0||to.hang||to.out)return;
  s.carrier=to.id;s.lock=.48;
 }
 function tickCore(s){
@@ -67,7 +145,7 @@ function tickCore(s){
 function splash(s,p,live){
  p.diving=false;p.wave=.46;p.cool=.72;
  for(const q of live){
-  if(q===p||q.hang||q.y>.67)continue;
+  if(q===p||q.guard||q.hang||q.y>.67)continue;
   const dx=q.x-p.x,dz=q.z-p.z,d=dist(dx,dz);
   if(d>2.55)continue;
   for(const v of live)if(v.hold===q.id)v.hold=null;
@@ -80,7 +158,7 @@ function fallOrCatch(s,p,live){
  const r=ringRadius(s),d=dist(p.x,p.z);
  let x,z;
  if(s.map===6||s.map===4||s.map===7||s.map===3){
-  const w=s.map===7?5:4.8,h=s.map===7?4.32:s.map===6?3.95:4.8;
+  const w=(s.map===7?5:4.8)*fieldScale(s),h=(s.map===7?4.32:s.map===6?3.95:4.8)*fieldScale(s);
   if(Math.abs(p.x)<=w&&Math.abs(p.z)<=h)return false;
   x=Math.max(-w,Math.min(w,p.x));z=Math.max(-h,Math.min(h,p.z));
  }else{
@@ -88,9 +166,9 @@ function fallOrCatch(s,p,live){
  }
  if(p.grace>0||p.y>.06||dist(p.x-x,p.z-z)>.72||p.vy< -8.3)return false;
  const length=dist(x,z)||1;
- const nx=s.map===7&&Math.abs(x)<5?0:x/length;
- const nz=s.map===7&&Math.abs(z)<4.32?0:z/length;
- Object.assign(p,{hang:1.06,x,z,y:-1.03,vx:0,vz:0,vy:0,stun:0,hit:0,hold:null,dash:0,angle:Math.atan2(-nx,-nz)});
+ const nx=s.map===7&&Math.abs(x)<5*fieldScale(s)?0:x/length;
+ const nz=s.map===7&&Math.abs(z)<4.32*fieldScale(s)?0:z/length;
+ Object.assign(p,{hang:1.06,x,z,y:-1.03,vx:0,vz:0,vy:0,stun:0,hit:0,hold:null,dash:0,angle:Math.atan2(-nx,-nz)||0});
  for(const v of live)if(v.hold===p.id)v.hold=null;
  return true;
 }
@@ -101,6 +179,7 @@ function impact(s,p,by){
  if(p.combo>=2){p.stun=.72;p.hit=.48;p.combo=0;}
 }
 export function ringRadius(s){
+ if(s.tide)return 5.2*fieldScale(s)-(s.event===2&&s.map<3?Math.max(0,s.t-20)*.29:0);
  if(s.map>=3||s.goal)return 5.2;
  return Math.max(1.6,5.2-Math.max(0,s.t-(s.map===1?6:17))*(s.map===1?.14:.23));
 }
@@ -124,6 +203,7 @@ export function slab(t,i){
 }
 export const belt=(t,z)=>Math.abs(z)<.96?0:Math.sign(z)*(Math.floor(t/4)%2?-1:1);
 export function onDeck(s,x,z){
+ if(s.tide&&[3,4,6,7].includes(s.map)){x/=fieldScale(s);z/=fieldScale(s);}
  if(s.map===6)return Math.abs(x)<=4.8&&Math.abs(z)<=3.95;
  if(s.map===7)return Math.abs(x)<=5&&Math.abs(z)<=4.32&&(Math.abs(z)>=.75||Math.abs(x-bridgeX(s.t))<=.98);
  if(s.map===3||s.map===4){
@@ -156,12 +236,71 @@ export function newRing(seats,seed=0,round=0,legacy=false){
    charge:0,dash:0,score:0,falls:0};
  })};
 }
+function tideBot(s,p,i,others){
+ const q=others[0],d=dist(p.x-q.x,p.z-q.z),k=fieldScale(s);
+ const edge=!onDeck(s,p.x*1.18,p.z*1.18);
+ let x=q.x,z=q.z;
+ if(s.event===4)[x,z]=padAt(s,p.gate);
+ if(s.event===3||s.event===5){
+  let best=Infinity;
+  for(let j=0;j<8;j++){
+   if(!available(s,j))continue;
+   const [u,v]=padAt(s,j);
+   let cost=dist(u-p.x,v-p.z)+((j+i*3)%8)*.27;
+   if(s.event===3&&s.pads[j]===i)cost+=20;
+   if(s.event===5)cost+=Math.max(0,s.pads[j]-s.tick)*.055-(golden(s,j)?3.6:0);
+   if(cost<best){best=cost;x=u;z=v;}
+  }
+ }
+ if(s.event===0){
+  const [cx,cz]=coreAt(s);
+  const chase=dist(p.x-cx,p.z-cz);
+  const ahead=others.filter(o=>o.id!==s.carrier&&dist(o.x-cx,o.z-cz)<chase).length;
+  if(p.id===s.carrier){
+   x=4.8*Math.sin(.92*s.t);z=s.map===7?Math.sign(p.z)*4:4.8*Math.cos(.92*s.t);
+  }else if(ahead<2){x=cx;z=cz;}
+  else {
+   const a=i*2.4+s.t*.53;
+   x=cx*.59+3.85*Math.sin(a);z=cz*.59+3.85*Math.cos(a);
+  }
+ }
+ if(s.event===1||s.event===2){
+  // Alternate circling and attacking instead of constantly walking through the target.
+  const angle=Math.atan2(p.x-q.x,p.z-q.z)+.64*Math.sin(i*3.9+s.t*1.74);
+  const spacing=1.74+1.03*Math.max(0,Math.sin(s.t*2.4+i));
+  x+=Math.sin(angle)*spacing;z+=Math.cos(angle)*spacing;
+ }
+ if(edge){x*=.36;z*=.36;}
+ if(p.hold){x=p.x*2;z=p.z*2;}
+ const cross=s.map===7&&Math.sign(z)!==Math.sign(p.z);
+ if(s.map===7&&edge&&!cross){x=0;z=Math.sign(p.z)*4;}
+ if(s.map===7&&cross&&Math.abs(p.z)>2.25)x=p.x*.28+bridgeX(s.t+.4)*k*.72;
+ let dx=x-p.x,dz=z-p.z;
+ const len=Math.max(.9,dist(dx,dz));dx/=len;dz/=len;
+ if(!p.hold)for(const other of others){
+  const u=p.x-other.x,v=p.z-other.z,gap=dist(u,v);
+  if(gap<2.52&&gap>.001){const avoid=(2.52-gap)*.86/gap;dx+=u*avoid;dz+=v*avoid;}
+ }
+ const nearVoid=s.map===3&&!onDeck({...s,t:s.t+.36},p.x+dx*1.5,p.z+dz*1.5);
+ const evade=nearVoid||cross&&Math.abs(p.z)<1.98||s.map===0&&Math.abs(Math.sin(beamAngle(s.t+.2)-Math.atan2(p.x,p.z)))<.19;
+ const attack=(s.t+i*.39)%(1.51+i*.065)<.26;
+ let action='';
+ if(p.hold)action=p.windup>.7?'push':'';
+ else if(p.y>.28&&p.vy<1&&d<2.43)action='push';
+ else if(evade&&!p.y)action='jump';
+ else if(attack&&d<3.65&&!p.cool){
+  dx=q.x-p.x;dz=q.z-p.z;
+  action=d>2.06||i%3===1?'grab':i%3===0?'jump':'push';
+ }else if(!p.charge&&len>4.8&&!edge&&!cross&&(s.t+i*.56)%3.5<.1)action='dash';
+ return {x:dx,z:dz,action};
+}
 function steer(s,p,i,others){
+ if(s.tide)return tideBot(s,p,i,others);
  const q=others[0],d=dist(q.x-p.x,q.z-p.z);
  const home=!onDeck(s,p.x*1.19,p.z*1.19);
  let [x,z]=s.goal===1?zoneAt(s):s.goal===2?gemAt(s):home?[0,0]:[q.x,q.z];
  if(s.brawl&&p.hold){x=p.x*2;z=p.z*2;}
- if(s.jelly&&s.round===0&&!home&&!p.hold){
+ if(s.jelly&&gameType(s)===0&&!home&&!p.hold){
   if(s.carrier!==p.id)[x,z]=coreAt(s);
   else {x=Math.sin(s.t*1.6)*2.9;z=s.map===7?Math.sign(p.z)*2.6:Math.cos(s.t*1.6)*2.9;}
  }
@@ -185,6 +324,7 @@ function knock(p,x,z,speed,up=3){
 export function stepRing(s,controls={}){
  if(s.done)return;
  s.t+=STEP;
+ const kField=fieldScale(s);
  const live=s.roster.filter(p=>!p.out),vent=ventAt(s);
  // A jump while held consumes the dash charge. Resolve before either player acts.
  for(const holder of live){
@@ -200,6 +340,7 @@ export function stepRing(s,controls={}){
  }
  for(const [i,p] of s.roster.entries()){
   if(p.out)continue;
+  if(s.tide)p.guard=Math.max(0,p.guard-STEP);
   if(s.jelly){
    p.wave=Math.max(0,p.wave-STEP);p.reach=Math.max(0,p.reach-STEP);
    if(!p.hold)p.windup=0;
@@ -216,21 +357,22 @@ export function stepRing(s,controls={}){
     }
     continue;
    }
-   if(s.map===7&&Math.abs(p.z)<.75&&p.y<.06&&Math.abs(p.x-bridgeX(s.t-STEP))<1.03)
-    p.x+=bridgeX(s.t)-bridgeX(s.t-STEP);
+   if(s.map===7&&Math.abs(p.z)<.75*kField&&p.y<.06&&Math.abs(p.x/kField-bridgeX(s.t-STEP))<1.03)
+    p.x+=kField*(bridgeX(s.t)-bridgeX(s.t-STEP));
   }
   for(const k of ['cool','stun','hit','punch'])p[k]=Math.max(0,p[k]-STEP);
   p.charge=Math.max(0,(p.charge||0)-STEP);
   p.dash=Math.max(0,(p.dash||0)-STEP);
   const distance=q=>dist(p.x-q.x,p.z-q.z);
-  const others=live.filter(q=>q!==p&&!q.hang&&q.y>=0).sort((a,b)=>distance(a)-distance(b));
+  const others=live.filter(q=>q!==p&&!q.hang&&!q.guard&&q.y>=0).sort((a,b)=>distance(a)-distance(b));
   const c=(p.bot&&others.length?steer(s,p,i,others):controls[p.id])||{};
   const x=Number.isFinite(c.x)?c.x:0,z=Number.isFinite(c.z)?c.z:0,len=Math.max(1,dist(x,z));
+  if(s.tide&&c.action)p.guard=0;
   if(s.jelly&&c.action==='push'&&p.y>.21&&p.vy<6&&!p.stun&&!p.hold&&!p.dash&&!p.diving&&!p.wave&&p.cool<=.33){
    p.diving=true;p.vy=-13;p.vx*=.42;p.vz*=.42;
   }
   if(!p.stun&&!p.dash&&!p.diving){
-   const speed=p.hold?2.5:s.brawl?4.65:4.25,grip=p.y>.03?1.8:s.map===1?3.6:11;
+   const speed=p.hold?2.5:s.tide?5.75:s.brawl?4.65:4.25,grip=p.y>.03?1.8:s.map===1?3.6:11;
    p.vx+=(x/len*speed-p.vx)*STEP*grip;p.vz+=(z/len*speed-p.vz)*STEP*grip;
    if(dist(x,z)>.08)p.angle=Math.atan2(x,z);
    let q=others[0];
@@ -242,10 +384,10 @@ export function stepRing(s,controls={}){
     const victim=others.find(o=>o.id===p.hold);
     p.grip-=STEP;
     if(s.jelly)p.windup=Math.min(1,p.windup+STEP*1.42);
-    if(!victim||distance(victim)>(s.jelly?4.6:2.3))p.hold=null;
+    if(!victim||distance(victim)>(s.tide?5.65:s.jelly?4.6:2.3))p.hold=null;
     else if(p.grip<=0||c.action==='push'||c.action==='grab'){
      const lifted=s.brawl&&p.grip<.83;
-     knock(victim,Math.sin(p.angle),Math.cos(p.angle),s.jelly?8.9+p.windup*5.9:lifted?12.2:11.8,lifted?5.75:5);impact(s,victim,p);p.hold=null;p.cool=.95;p.punch=.3;
+     knock(victim,Math.sin(p.angle),Math.cos(p.angle),s.tide?9.5+p.windup*7.3:s.jelly?8.9+p.windup*5.9:lifted?12.2:11.8,lifted?5.75:5);impact(s,victim,p);p.hold=null;p.cool=.95;p.punch=.3;
     }else{
      victim.vx=p.vx+12*(p.x+Math.sin(p.angle)*.99-victim.x);
      victim.vz=p.vz+12*(p.z+Math.cos(p.angle)*.99-victim.z);
@@ -263,7 +405,7 @@ export function stepRing(s,controls={}){
     p.punch=.24;p.cool=grab?.92:s.brawl?.47:.65;
     if(kick)p.kick=.34;
     if(s.jelly&&grab)p.reach=.34;
-    if(q&&distance(q)<(grab?(s.jelly?3.7:1.46):1.92)&&Math.abs(q.y-p.y)<(s.jelly&&grab?1.25:.9)){
+    if(q&&distance(q)<(grab?(s.tide?4.85:s.jelly?3.7:1.46):s.tide?2.26:1.92)&&Math.abs(q.y-p.y)<(s.jelly&&grab?1.25:.9)){
      p.angle=Math.atan2(q.x-p.x,q.z-p.z);
      if(grab&&!live.some(v=>v.hold===q.id)){p.hold=q.id;p.grip=s.brawl?1.24:.85;q.stun=.12;q.hold=null;if(s.jelly){steal(s,q,p);q.diving=false;q.dash=0;}if(s.brawl){q.lastBy=p.id;q.lastAt=s.t;}}
      else{for(const v of live)if(v.hold===q.id)v.hold=null;knock(q,Math.sin(p.angle),Math.cos(p.angle),kick?10.8:s.brawl?6.55:8.5,kick?4:3);impact(s,q,p);p.vx-=Math.sin(p.angle);p.vz-=Math.cos(p.angle);}
@@ -271,10 +413,10 @@ export function stepRing(s,controls={}){
    }
   }
   if(s.map===6&&p.y<.1)p.x+=STEP*3.55*gale(s.t);
-  if(s.map===4&&p.y<.08)p.x+=STEP*2.35*belt(s.t,p.z);
-  if(s.t>1&&p.y<.46&&!p.hit){
+  if(s.map===4&&p.y<.08)p.x+=STEP*2.35*belt(s.t,p.z/kField);
+  if(s.t>1&&p.y<.46&&!p.hit&&!p.guard){
    if(s.map===5)for(const [u,v] of caps){
-    const dx=p.x-u,dz=p.z-v,l=dist(dx,dz);
+    const dx=p.x-u*kField,dz=p.z-v*kField,l=dist(dx,dz);
     if(l<.89){knock(p,l?dx/l:1,l?dz/l:0,8.8,4.3);break;}
    }
    if(s.map===0){
@@ -282,7 +424,7 @@ export function stepRing(s,controls={}){
     if(along>.12&&Math.abs(p.x*dz-p.z*dx)<.41)knock(p,dz,-dx,6.4,4);
    }
    if(s.map===2&&vent.phase>.82){
-    const [u,v]=vents[vent.index],dx=p.x-u,dz=p.z-v,l=dist(dx,dz);
+    const [u,v]=vents[vent.index],dx=p.x-u*kField,dz=p.z-v*kField,l=dist(dx,dz);
     if(l<1.18)knock(p,dx/(l||1),dz/(l||1),7,7);
    }
   }
@@ -291,12 +433,13 @@ export function stepRing(s,controls={}){
  }
  for(let i=0;i<live.length;i++)for(const b of live.slice(i+1)){
   const a=live[i],dx=b.x-a.x,dz=b.z-a.z,d=dist(dx,dz);
-  if(a.hang||b.hang||d>=.96||Math.abs(a.y-b.y)>1.05)continue;
-  const nx=d?dx/d:1,nz=d?dz/d:0,sep=(.96-d)/2;
+  const gap=s.tide&&a.hold!==b.id&&b.hold!==a.id?1.78:.96;
+  if(a.hang||b.hang||d>=gap||Math.abs(a.y-b.y)>1.05)continue;
+  const nx=d?dx/d:1,nz=d?dz/d:0,sep=(gap-d)/2;
   const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vz-b.vz)*nz)*.6;
   a.x-=nx*sep;a.z-=nz*sep;b.x+=nx*sep;b.z+=nz*sep;
-  if(a.dash&&!b.dash){knock(b,nx,nz,9,4);impact(s,b,a);a.dash=0;a.vx*=.22;a.vz*=.22;continue;}
-  if(b.dash&&!a.dash){knock(a,-nx,-nz,9,4);impact(s,a,b);b.dash=0;b.vx*=.22;b.vz*=.22;continue;}
+  if(a.dash&&!b.dash&&!b.guard){knock(b,nx,nz,9,4);impact(s,b,a);a.dash=0;a.vx*=.22;a.vz*=.22;continue;}
+  if(b.dash&&!a.dash&&!a.guard){knock(a,-nx,-nz,9,4);impact(s,a,b);b.dash=0;b.vx*=.22;b.vz*=.22;continue;}
   a.vx-=impulse*nx;a.vz-=impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
  }
  for(const p of live)if(!p.hang&&(p.y<0||(!onDeck(s,p.x,p.z)&&p.y<.18&&p.vy<=0))){
@@ -309,10 +452,12 @@ export function stepRing(s,controls={}){
   }
   for(const v of live)if(v.hold===p.id)v.hold=null;
   p.falls=(p.falls||0)+1;p.dash=0;
-  if(!s.goal&&(!s.jelly||s.round===2)&&--p.lives<=0)p.out=s.t;
+  if(!s.goal&&(!s.jelly||gameType(s)===2)&&--p.lives<=0)p.out=s.t;
   else Object.assign(p,{x:p.x*.18,z:s.map===7?(p.z<0?-2.4:2.4):p.z*.18,y:4,vy:0,vx:0,vz:0,stun:.26,hold:null});
+  if(s.tide&&!p.out)respawn(s,p);
  }
- if(s.jelly&&s.round===0)tickCore(s);
+ if(s.pads)tickPads(s);
+ if(s.jelly&&gameType(s)===0)tickCore(s);
  if(s.goal===1){
   const [x,z]=zoneAt(s);
   for(const p of live)if(p.y<.18&&dist(p.x-x,p.z-z)<1.43)p.score++;
@@ -329,7 +474,7 @@ export function stepRing(s,controls={}){
  }
 }
 export function standings(s,final=false){
- const objective=(a,b)=>!s.jelly||s.round===2?0:
-  (s.round===0?b.score-a.score:0)||b.kos-a.kos||a.falls-b.falls;
+ const objective=(a,b)=>!s.jelly||gameType(s)===2?0:
+  (gameType(s)!==1?b.score-a.score:0)||b.kos-a.kos||a.falls-b.falls;
  return [...s.roster].sort((a,b)=>(final?b.points-a.points:0)||objective(a,b)||(s.goal?b.score-a.score||a.falls-b.falls:0)||((b.out||99)-(a.out||99))||(b.lives-a.lives)||(s.brawl?b.kos-a.kos:0)||dist(a.x,a.z)-dist(b.x,b.z));
 }

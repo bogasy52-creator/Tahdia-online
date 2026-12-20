@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.53.0-ops3"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>برج التحديات — لعبة العباقرة</title><meta name="description" content="برج التحديات: سباق عقبات ثلاثي الأبعاد. 100 مرحلة في 6 عوالم وزعيم في قمة كل عالم، ومرحلة اليوم وموسم كل شهر، وسباقات أونلاين من 2 إلى 8 لاعبين: سباق، إقصاء وفرق."><meta name="theme-color" content="#160c2b"><meta name="color-scheme" content="only light"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
-<link rel="stylesheet" href="assets/css/app-tower.css?v=33.53.0-b224822d95"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<link rel="stylesheet" href="assets/css/app-tower.css?v=33.53.0-01c47d9fd2"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 tower-page" data-world="forest">
 <canvas id="twCanvas" class="tw-canvas" aria-hidden="true"></canvas>
 <main class="tw-app">
@@ -13,10 +13,11 @@
       <div id="slimeList" aria-label="اختر شخصيتك"></div>
       <div class="slime-title"><b>ساحة البداية</b><button id="slimeRandom" type="button">عشوائي</button></div>
       <div id="slimeMaps"></div>
-      <div class="slime-title"><label for="slimeBots">الخصوم</label>
-      <select id="slimeBots"><option value="1">خصم واحد</option><option value="4" selected>٤ خصوم</option><option value="7">٧ خصوم</option></select></div>
+      <div class="tide-options">
+       <select id="gelMode" aria-label="طور اللعب"><option value="-1">كأس منوّع</option></select>
+      <select id="slimeBots" aria-label="عدد الخصوم"><option value="1">خصم واحد</option><option value="4" selected>٤ خصوم</option><option value="7">٧ خصوم</option></select></div>
       <div class="slime-actions"><button type="button" id="slimeStart">العب الآن</button><button type="button" id="slimeNet">أونلاين</button></div>
-      <small>اسحب من بعيد ثم ارمِ • اقفز واضرب لتفجير موجة</small>
+      <small id="eventNote">ثلاث جولات بأطوار مختلفة • المضيف يختار في الغرفة الخاصة</small>
     </div>
   </section>
   <section id="twRing" hidden aria-label="صراع السلايم">
@@ -42,7 +43,7 @@
     </header>
     <div class="tw-lobby-cover"><img src="/assets/brand/home-v34/tower.webp" width="588" height="240" alt="برج التحديات" decoding="async"></div>
     <div class="tw-lobby-foot">
-      <div class="ring-banner"><button id="ringSolo" type="button"><b>صراع السلايم</b><small>١٠ سلايم · ٨ ساحات</small></button><button id="ringOnline" type="button">أونلاين</button></div>
+      <div class="ring-banner"><button id="ringSolo" type="button"><b>صراع السلايم</b><small>٦ أطوار · ٨ ساحات</small></button><button id="ringOnline" type="button">أونلاين</button></div>
       <button id="twFriendsBtn" class="tw-friends-banner" type="button"><span><b>غرفة الأصدقاء</b><small>أنشئ غرفة أو ادخل بالكود</small></span><i aria-hidden="true">‹</i></button>
       <button id="twContinue" class="tw-cta" type="button"><b>المرحلة 1</b><small>الغابة</small></button>
       <div class="tw-tiles">
@@ -179,5 +180,5 @@
 </div>
 
 <script src="assets/js/party-link-v32.js?v=33.53.0-room1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script>
-<script type="module" src="assets/js/tower/main.js?v=33.53.0-summit2-ring4"></script>
+<script type="module" src="assets/js/tower/main.js?v=33.53.0-summit2-ring5"></script>
 <script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

@@ -1,5 +1,5 @@
-import {newRing,newJelly,GEL_MODES,GEL_TIPS,stepRing,STEP,standings,ARENAS,HINTS,GOALS,COLORS,SLIMES} from './ring.js?v=4';
-import {ringView} from './ring-view.js?v=4';
+import {newRing,newTide,gameType,GEL_MODES,GEL_TIPS,stepRing,STEP,standings,ARENAS,HINTS,GOALS,COLORS,SLIMES} from './ring.js?v=5';
+import {ringView} from './ring-view.js?v=5';
 const $=id=>document.getElementById(id);
 export function playRing(renderer,audio,quit,autoQuality){
  let view,state,host,match,me,names,clock,buffer,lastSend,announced,active=false,stick=null;
@@ -25,6 +25,10 @@ export function playRing(renderer,audio,quit,autoQuality){
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);
   b.style.setProperty('--skin',COLORS[i]);b.title=name;b.onclick=()=>choose(i);$('slimeList').append(b);
  });
+ const eventPick=$('gelMode');
+ GEL_MODES.forEach((name,i)=>eventPick.add(new Option(name,String(i))));
+ const mixHint=$('eventNote').textContent;
+ eventPick.onchange=()=>{$('eventNote').textContent=GEL_TIPS[Number(eventPick.value)]||mixHint;};
  function map(i){
   chosen=i;
   for(const [n,b] of [...$('slimeMaps').children].entries())b.setAttribute('aria-pressed',String(n===chosen));
@@ -111,10 +115,10 @@ export function playRing(renderer,audio,quit,autoQuality){
   document.body.classList.add('ring-active');
   $('twRing').hidden=false;$('ringEnd').hidden=true;
   $('ringStage').textContent=ARENAS[s.map]+' · الجولة '+(s.round+1);
-  $('ringHint').textContent=s.jelly?GEL_TIPS[s.round]:HINTS[s.map];
+  $('ringHint').textContent=s.jelly?GEL_TIPS[gameType(s)]:HINTS[s.map];
   $('ringGoal').textContent=GOALS[s.goal||0];
   $('twRing').classList.toggle('fight',!!s.brawl);
-  draw.core=null;draw.wave=0;draw.lastKos=0;draw.stamp=0;draw.leader=null;draw.heavy=false;
+  $('ringGoal').classList.remove('ownColor');draw.pulling=false;draw.core=null;draw.wave=0;draw.lastKos=0;draw.stamp=0;draw.leader=null;draw.heavy=false;
   Object.assign(draw,{score:0,falls:0,rush:false,hit:false,swing:false,air:false});
   view?.dispose();view=ringView(renderer,s,me,matchMedia('(prefers-reduced-motion: reduce)').matches);
   clock=host?Math.max(0,-host.raceTime()):3;
@@ -125,7 +129,7 @@ export function playRing(renderer,audio,quit,autoQuality){
   names=new Map(seats.map(p=>[p.id,SLIMES[p.skin]]));
   const options=ARENAS.map((_,i)=>i).filter(i=>i!==lastMap);
   lastMap=chosen<0?options[Math.floor(Math.random()*options.length)]:chosen;
-  show(newJelly(seats,Math.floor(Math.random()*4294967296),0,lastMap));
+  show(newTide(seats,Math.floor(Math.random()*4294967296),0,lastMap,Number(eventPick.value)));
  }
  function sync(client,s){
   if(!s.ring)return;
@@ -142,7 +146,7 @@ export function playRing(renderer,audio,quit,autoQuality){
   $('ringWinner').textContent=final?(rows[0].id===me?'أنت بطل القمة!':'البطل · '+label(rows[0].id)):'فاز بالجولة · '+label(rows[0].id);
   $('ringScores').replaceChildren(...rows.map(p=>{
    const li=document.createElement('li');
-   const stat=state.jelly&&state.round===0?(p.score/60).toFixed(1)+' ث':state.brawl?'إسقاطات '+p.kos:state.goal===1?(p.score/60).toFixed(1)+' ث':state.goal===2?p.score+' جوهرة':'';
+   const stat=state.pads?p.score+(state.event===4?' بوابة':' نقطة لعب'):state.jelly&&gameType(state)===0?(p.score/60).toFixed(1)+' ث':state.brawl?'إسقاطات '+p.kos:state.goal===1?(p.score/60).toFixed(1)+' ث':state.goal===2?p.score+' جوهرة':'';
    li.style.setProperty('--tint',COLORS[p.skin]||'#fff');
    li.textContent=[label(p.id),!final&&stat,p.points+' نقطة'].filter(Boolean).join(' · ');li.classList.toggle('mine',p.id===me);return li;
   }));
@@ -153,7 +157,7 @@ export function playRing(renderer,audio,quit,autoQuality){
  }
  $('ringAgain').onclick=()=>{
   if(host){if(host.state.quick){stop();quit(true,true);}else host.send({type:'start'});return;}
-  if(state.round===2)solo();else show(newJelly(state.roster,state.seed,state.round+1,state.opening));
+  if(state.round===2)solo();else show(newTide(state.roster,state.seed,state.round+1,state.opening,state.playlist));
  };
  $('ringExit').onclick=()=>{const net=!!host;stop();quit(net,false);};
  function draw(dt){
@@ -175,7 +179,10 @@ export function playRing(renderer,audio,quit,autoQuality){
   if(!p)return;
   if(state.jelly){
    if(state.carrier!==draw.core&&state.carrier===me)audio.fx('cp');
-   if(p.wave>draw.wave)audio.fx('impact');
+   if(p.wave>draw.wave)audio.fx('splat');
+   if(p.reach&&!draw.pulling)audio.fx('stretch');
+   draw.pulling=!!p.reach;
+   if(state.pads&&p.score>draw.score)audio.fx(state.event===3?'tick':'cp');
    draw.core=state.carrier;draw.wave=p.wave;
   }
   if(p.hit>.24&&!draw.hit)audio.fx('impact');
@@ -200,24 +207,27 @@ export function playRing(renderer,audio,quit,autoQuality){
   const life=state.goal?'أنت '+stat(p.score)+'  ·  الأعلى '+stat(best):p.out?'خارج الحلبة':(p.lives===2?'♥ ♥':'♥')+' · '+state.roster.filter(v=>!v.out).length+' في الحلبة';
   const held=!state.classic&&state.roster.some(v=>v.hold===me);
   const ranking=standings(state),first=ranking[0];
-  const mode=state.jelly?state.round:-1;
+  const mode=state.jelly?gameType(state):-1;
   const lives=(p.out?'خارج الحلبة':p.lives+' / 2  ·  إسقاطات '+p.kos)+'   ·   '+ranking.filter(v=>!v.out).length+' باقين';
-  const progress=mode===0?'وقتك '+(p.score/60).toFixed(1)+' ث  ·  الأفضل '+(best/60).toFixed(1)+' ث':
+  const progress=mode>=3?(mode===4?'بواباتك ':'نقاطك ')+p.score+'  ·  الأفضل '+best:mode===0?'وقتك '+(p.score/60).toFixed(1)+' ث  ·  الأفضل '+(best/60).toFixed(1)+' ث':
    mode===1?'إسقاطاتك '+p.kos+'  ·  الأفضل '+first.kos:state.brawl?lives:life;
   set('ringLife',progress);
   if(state.brawl){
    const wind=state.map===6&&state.t%6>3.15;
    const lead=first.lives>ranking[1]?.lives||first.kos>ranking[1]?.kos;
    const goal=mode===0&&state.carrier?(state.carrier===me?'الطاقة معك!':'الطاقة مع '+label(state.carrier)):
-    state.jelly?GEL_MODES[mode]:lead?'المتصدّر  '+label(first.id):'آخر صامد';
+    mode===3?GEL_MODES[mode]+'  ·  '+state.pads.filter(x=>x===state.roster.indexOf(p)).length+' / 8':state.jelly?GEL_MODES[mode]:lead?'المتصدّر  '+label(first.id):'آخر صامد';
+   $('ringGoal').classList.toggle('ownColor',mode===3&&!wind);
+   if(mode===3)$('ringGoal').style.setProperty('--ink',COLORS[p.ink]);
    set('ringGoal',wind?(Math.floor(state.t/6)%2?'رياح  ←':'رياح  →'):goal);
    if(state.jelly&&state.t>=1.2)set('ringHint',HINTS[state.map]);
+   if(state.jelly&&state.t>=3.5)set('ringHint','اسحب ثم وجّه وارمِ • اقفز واضرب للسحق');
   }
   const action=p.hang?'اقفز وارجع!':held&&!p.charge?'اقفز للإفلات!':p.hold?(p.windup>=1?'رمية قصوى!':'وجّه وارمِ!'):p.stun>.35?'فقدت التوازن':draw.stamp>state.t?'إسقاط!':'';
   set('ringJump',p.hang?'ارجع':held&&!p.charge?'افلت':'اقفز');
   set('ringDash',p.charge>0?Math.max(.1,p.charge).toFixed(1):'اندفع');
   $('ringDash').classList.toggle('spent',p.charge>0);
-  $('ringHint').hidden=state.t>3;
+  $('ringHint').hidden=state.t>(state.jelly?6:3);
   $('ringTime').classList.toggle('urgent',state.t>30);
   $('ringGoal').classList.toggle('leading',state.jelly?state.carrier===me:!!state.goal&&p.score>0&&best===p.score);
   set('ringCue',clock?String(Math.ceil(clock)):p.out?'تابع الباقين':action|| (state.t<1?'انطلق!':''));
@@ -230,6 +240,6 @@ export function playRing(renderer,audio,quit,autoQuality){
   if(state.done&&!announced)finish();
   view.draw(state,dt);
  }
- return {get opening(){return chosen;},title:i=>ARENAS[i]||'',get skin(){return skin;},pick,model,get active(){return active;},solo,stop,draw,sync,lobby,invalidate,releasePreview,
+ return {get event(){return Number(eventPick.value);},mode:i=>GEL_MODES[i]||'كأس منوّع',get opening(){return chosen;},title:i=>ARENAS[i]||'',get skin(){return skin;},pick,model,get active(){return active;},solo,stop,draw,sync,lobby,invalidate,releasePreview,
   packet(m){if(active&&host&&m.match===match&&m.ring.round===state.round&&!state.done)state=m.ring;}};
 }

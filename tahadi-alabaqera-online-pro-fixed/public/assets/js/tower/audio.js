@@ -102,6 +102,12 @@ export class TowerAudio {
       case 'bell':
         for(const f of [710,1131,1703])this.osc('sine',f,t,.6,.072,b,{verb:.27});
         this.hiss(t,.033,.14,b,{f:4000});break;
+      case 'stretch':
+        this.osc('sine', 158, t, .21, .26, b, {slide:3.75});
+        this.osc('triangle', 520, t+.14, .12, .14, b, {slide:.45});break;
+      case 'splat':
+        this.hiss(t,.135,.24,b,{type:'lowpass',f:1230});
+        for(let i=0;i<4;i++)this.osc('sine', 124+i*75, t+i*.028, .096, .19, b, {slide:1.92});break;
       case 'impact':
         this.osc('sine',165,t,.19,.5,b,{slide:.28});
         this.hiss(t,.09,.34,b,{type:'lowpass',f:3400,f2:380});break;

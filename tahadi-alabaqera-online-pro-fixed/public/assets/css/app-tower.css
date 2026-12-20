@@ -669,6 +669,25 @@ body.tower-page #twLobby .ring-banner{
  #twRing #ringHint{margin:6px auto;width:45%;font-size:11px}
 }
 
+#twPick .tide-options{display:grid;grid-template-columns:1.28fr 1fr;gap:7px}
+#twPick .tide-options select{width:100%;min-width:0;font-size:14px;padding:7px 5px}
+#twPick #gelMode{color:#dbffa1;background:#203136;border-color:#96cb5a}
+#twPick #eventNote{line-height:1.4;min-height:1.4em}
+#twRing #ringHint{background:#0a1620b5;border-radius:8px;width:fit-content;max-width:94%;padding:3px 6px;line-height:1.35}
+@media(max-height:680px),(max-width:350px){
+ #twPick .tide-options select{font-size:12px;padding:4px}
+ #twPick #eventNote{font-size:10px}
+ #twRing #ringCue{top:29%}
+}
+@media(orientation:landscape) and (max-height:620px){
+ #twRing #ringHint{position:static;max-width:43%;font-size:10px;margin-top:2px}
+ #twRing #ringLife{top:46px;font-size:11px;max-width:22vw}
+ #twRing #ringCue{top:27%;font-size:15px}
+}
+
+#twRing #ringGoal.ownColor{color:#fff}
+#twRing #ringGoal.ownColor:before{content:"";display:inline-block;vertical-align:middle;margin-inline-end:7px;border-radius:60% 45% 51% 42%;background:var(--ink);width:13px;height:13px;border:1px solid white}
+
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.
    The lettering is the same Tajawal that is on the home cards, and the screens that still wore

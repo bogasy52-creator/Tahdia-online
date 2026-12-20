@@ -5,7 +5,7 @@
 // allows) and decides the places. Modes: سباق (race), إقصاء (rounds until one is left) and فرق (two
 // teams add up their places). Public races fill their empty seats with runners the room moves itself.
 // The same class answers the queue (tower:queue:<mode>) and the leaderboard (tower:board).
-import { newRing, newFight, newJelly, stepRing, standings, STEP } from '../../public/assets/js/tower/ring.js';
+import { newRing, newFight, newJelly, newTide, stepRing, standings, STEP } from '../../public/assets/js/tower/ring.js';
 import { roundCourse, spineAt, dailyCourse, dayKey, WORLDS } from '../../public/assets/js/tower/course.js';
 import { cleanPartyLink, settlePartyLink, standings as partyStandings } from '../party/party-link.js';
 
@@ -82,7 +82,7 @@ export class TowerRoom {
   alive() { return this.r.players.filter((p) => !p.out); }
   view() {
     const r = this.r;
-    return { ...(r.ring ? {ring:r.ring}:{}), ...(r.mode==='ring'?{opening:r.players.every(p=>p.brawl)?r.opening:-1}:{}), code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
+    return { ...(r.ring ? {ring:r.ring}:{}), ...(r.mode==='ring'?{opening:r.players.every(p=>p.bot||p.brawl)?r.opening:-1,playlist:r.players.every(p=>p.bot||p.tide)?r.playlist:null}:{}), code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
       players: r.players.map((p) => ({ id: p.sid, name: p.name, user: p.bot ? null : p.username || null, look: p.look, host: Boolean(p.host), ready: Boolean(p.ready), team: p.team ?? null, fin: p.fin ?? null, place: p.place ?? null, out: Boolean(p.out), points: p.points || 0, gems: p.gems || 0, connected: p.bot ? true : Boolean(p.connected) })) };
   }
   send(ws, m) { try { ws.send(JSON.stringify(m)); } catch { /* gone */ } }
@@ -144,12 +144,15 @@ export class TowerRoom {
       if(r.mode==='ring'){
         const brawl=u.searchParams.get('brawl')==='1';
         const jelly=brawl&&u.searchParams.get('gel')==='1';
-        if((r.jelly&&!jelly||r.brawl&&!brawl)&&r.status==='playing')return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
+        const tide=jelly&&u.searchParams.get('tide')==='1';
+        if((r.tide&&!tide||r.jelly&&!jelly||r.brawl&&!brawl)&&r.status==='playing')return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
         if(r.status!=='playing'){
-          p.brawl=brawl;p.jelly=jelly;
+          p.brawl=brawl;p.jelly=jelly;p.tide=tide;
           const chosen=u.searchParams.get('slime');
           if(jelly&&/^[0-9]$/.test(chosen))p.skin=Number(chosen);
           if(p.host&&brawl&&!r.quick&&!r.partyLink){
+            const event=u.searchParams.get('event');
+            r.playlist=tide&&/^[0-5]$/.test(event)?Number(event):-1;
             const picked=u.searchParams.get('arena');
             r.opening=/^[0-7]$/.test(picked)?Number(picked):-1;
           }
@@ -257,6 +260,7 @@ export class TowerRoom {
       r.players.forEach(p=>{p.fin=null;});
       r.brawl=racers.every(p=>p.brawl);
       r.jelly=r.brawl&&racers.every(p=>p.jelly);
+      r.tide=r.jelly&&racers.every(p=>p.tide);
       r.classicRing=racers.some(p=>!Number.isInteger(p.skin));
       this.startRing();return;
     }
@@ -267,7 +271,7 @@ export class TowerRoom {
     this.moves={};
     r.status='playing';r.startAt=Date.now()+3000;r.final=r.round===2;
     const fighters=r.players.map(p=>({id:p.sid,points:p.points,skin:p.skin,bot:p.bot||(!p.connected&&p.awayAt&&Date.now()-p.awayAt>TOWER_RECONNECT)}));
-    r.ring=r.brawl?(r.jelly?newJelly:newFight)(fighters,r.seed,r.round,r.opening):newRing(fighters,r.seed,r.round,r.classicRing??true);
+    r.ring=r.brawl?(r.tide?newTide:r.jelly?newJelly:newFight)(fighters,r.seed,r.round,r.opening,r.playlist):newRing(fighters,r.seed,r.round,r.classicRing??true);
   }
   async ringTick(now){
     const r=this.r,s=r.ring;

@@ -1,6 +1,6 @@
-import {fighterKit} from './fighters.js?v=2';
+import {fighterKit} from './fighters.js?v=3';
 import * as T from '../../vendor/three-r187-pegs.js';
-import {coreAt,ringRadius,beamAngle,ventAt,vents,zoneAt,gemAt,slab,caps,belt,COLORS,gale,bridgeX} from './ring.js?v=4';
+import {onDeck,gameType,fieldScale,padAt,available,golden,coreAt,ringRadius,beamAngle,ventAt,vents,zoneAt,gemAt,slab,caps,belt,COLORS,gale,bridgeX} from './ring.js?v=5';
 const TAU=2*Math.PI;
 const palettes=[
  ['#101c2d','#dc8054','#263f50','#f0a64b','#74cad0'],
@@ -13,6 +13,7 @@ const palettes=[
  ['#131d29','#5e686e','#3c494d','#dea755','#86b8c8']
 ];
 export function ringView(renderer,s,me,reduced,preview=false){
+ const size=fieldScale(s);
  const world=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.1,140);
  const [sky,haze,floor,edge,accent]=palettes[s.map];
  const textures=[],materials=new Map(),geos=new Map();
@@ -222,7 +223,7 @@ export function ringView(renderer,s,me,reduced,preview=false){
   for(const d of [-1,1])box(ray,edge,d*.36,.04,2.6,.08,.02,1.1,true).rotation.y=d*.72;
  }
  const ports=s.map===2?vents.map(([x,z])=>{
-  const port=group(world,x,.04,z);
+  const port=group(world,x*size,.04,z*size);
   disc(port,.86,0,'#1d1124');halo(port,.89,.06,edge,.12);
   for(let i=-2;i<=2;i++)box(port,floor,i*.29,.066,0,.13,.07,i===0?1.5:1.17);
   const warning=halo(port,1.18,.11,'#fff199',.14);
@@ -230,7 +231,7 @@ export function ringView(renderer,s,me,reduced,preview=false){
   return {port,warning,flare};
  }):[];
  if(s.map===5)for(const [x,z] of caps){
-  const cap=group(world,x,0,z);
+  const cap=group(world,x*size,0,z*size);
   disc(cap,.43,.24,ink,.45);
   disc(cap,.6,.52,brass,.36);disc(cap,.49,.71,metal,.05);
   halo(cap,.67,.1,edge,.12);
@@ -251,7 +252,7 @@ export function ringView(renderer,s,me,reduced,preview=false){
   mesh(jewel,geometry('table',()=>new T.CylinderGeometry(.185,.45,.24,6)),'#60ffee',0,.53,0,true);
   for(const d of [-1,1])box(jewel,'#fffec9',d*.51,.28*d,.03,.13,.19,.13,true).rotation.z=.67;
  }
- const energy=s.jelly&&s.round===0?group(world):null;
+ const energy=s.jelly&&gameType(s)===0?group(world):null;
  if(energy){
   ball(energy,'#ff9412',0,0,0,.311,.311,.311,true);
   ball(energy,'#fff486',0,.072,.063,.26,.26,.26,true);
@@ -260,22 +261,70 @@ export function ringView(renderer,s,me,reduced,preview=false){
    halo(arc,.436,0,'#ffdd62',.046);
   }
  }
+ // Round-specific targets. All floor markers use the same coordinates as the server.
+ const routes=[],guide=s.event===4?group(world):null;
+ if(guide){
+  for(const d of [-1,1])box(guide,'#fff698',d*.133,0,1.52,.139,.086,.51,true).rotation.y=-d*.67;
+  box(guide,'#ffe876',0,0,1.07,.139,.078,.51,true);
+ }
+ // Changing marker colours can't be batched into constant-colour meshes.
+ function tintMesh(m){
+  m.material=m.material.clone();materials.set(m.uuid,m.material);return m;
+ }
+ if(s.pads)for(let i=0;i<s.pads.length;i++){
+  const [x,z]=padAt(s,i),base=group(world,x,.132,z);
+  const line=tintMesh(halo(base,1.075,0,'#d4effc',.077));
+  halo(base,1.159,-.018,'#1a2338',.18);
+  const centre=group(base);
+  if(s.event===3){
+   const stain=tintMesh(disc(centre,.978,0,'#4a5767',.026,true));
+   const splats=[];
+   for(let j=0;j<7;j++){
+    const a=j*TAU/7;
+    const m=mesh(centre,geometry('blot',()=>new T.SphereGeometry(1,7,4)),'#566478',Math.sin(a)*.78,.015,Math.cos(a)*.78,true);
+    m.material=stain.material;m.scale.set(.19+.096*(j%3),.05,.28);
+    splats.push(m);
+   }
+   routes.push({base,line,stain,splats});
+  }else if(s.event===4){
+   const ring=halo(centre,1.08,1.12,'#a5fff0',.126);
+   ring.rotation.x=-.63;ring.material.side=T.DoubleSide;
+   const rim=halo(centre,1.21,1.12,'#fff9b0',.053);
+   rim.rotation.x=-.63;rim.material.side=T.DoubleSide;
+   for(const d of [-1,1])box(centre,'#4cefc9',d*1.07,.45,0,.108,.89,.11,true);
+   routes.push({base,line,centre});
+  }else{
+   const crystal=tintMesh(mesh(centre,geometry('prism',()=>new T.CylinderGeometry(.4,.01,.73,5)),'#7bf7ff',0,0,0));
+   const facet=tintMesh(mesh(centre,geometry('facet',()=>new T.CylinderGeometry(.168,.399,.255,5)),'#93feff',0,.49,0,true));
+   box(centre,'#fffbee',.14,.172,.329,.068,.246,.055,true).rotation.z=-.21;
+   routes.push({base,line,centre,crystal,facet});
+  }
+ }
  buildingDeck=false;
  const kit=fighterKit({T,group,box,ball,mesh,geometry,colors:COLORS});
  const fighters=s.roster.map((p,i)=>{
   const skin=p.skin??i,mine=p.id===me;
   const root=group(world,p.x,0,p.z),parts=kit.suit(root,skin,preview||mine);
   const shadow=disc(root,.54,.081,'#101820',.01,true);
-  if(mine){halo(root,.727,.098,'#ffcc67',.102);halo(root,.609,.103,'#fff3cf',.027);}
+  if(mine){halo(root,1.182,.159,'#ffbb21',.121);halo(root,1.216,.163,'#fff3cf',.036);}
   const aim=mine?group(root):null;
   if(aim){
    for(const d of [-1,1])box(aim,'#fffeb9',d*.135,.16,1.62,.115,.048,.46,true).rotation.y=-d*.66;
    for(let j=0;j<3;j++)box(aim,'#ffb237',0,.16,.94+.16*j,.09,.048,.105,true);
   }
-  const arrow=mine?mesh(root,geometry('arrow',()=>new T.CylinderGeometry(.17,0,.29,4)),'#fff88e',0,1.99,0,true):null;
+  const arrow=mine?mesh(root,geometry('arrow',()=>new T.CylinderGeometry(.264,0,.41,4)),'#ffed55',0,1.99,-.65,true):null;
   const pulse=s.jelly?halo(root,1,.112,COLORS[skin],.081):null;
   if(pulse)pulse.visible=false;
-  return {root,aim,pulse,...parts,shadow,arrow,lastY:0,lastHit:0,lastFalls:0,lastScore:0,land:0};
+  const guard=s.tide?halo(root,.94,.116,'#b5faff',.055):null;
+  const flecks=preview||reduced?[]:Array.from({length:6},(_,j)=>{
+   const m=mesh(world,geometry('splatter',()=>new T.SphereGeometry(1,7,5)),COLORS[skin],0,0,0,true);
+   m.visible=false;return {m,life:0,index:j};
+  });
+  const trail=preview||reduced?[]:Array.from({length:5},()=>{
+   const m=mesh(world,geometry('smear',()=>new T.CircleGeometry(1,12)),COLORS[skin],0,0,0,true);
+   m.rotation.x=-Math.PI/2;m.visible=false;return {m,life:0};
+  });
+  return {root,aim,pulse,flecks,trail,guard,stamp:-2,phase:0,...parts,shadow,arrow,lastY:0,lastHit:0,lastFalls:0,lastScore:0,land:0};
  });
  // Reusable splashes. No object creation or GPU uploads of new shapes per impact.
  const drops=Array.from({length:preview?0:36},(_,i)=>{
@@ -331,20 +380,31 @@ export function ringView(renderer,s,me,reduced,preview=false){
     const left=Math.min(...xs),right=Math.max(...xs),near=Math.max(...zs),far=Math.min(...zs);
     const x=(right+left)/2,z=(far+near)/2;
     const width=Math.max(3.45,(right-left)*.63+1.55,((near-far)*.43+2.45)*aspect);
+    const span=state.pads?Math.max(8.67,aspect*7.14):Math.max(4.16,aspect*4.5);
+    const fit=state.tide?Math.max(span,(right-left)*.615+1.85,((near-far)*.48+2.33)*aspect):width;
+    const tx=state.pads?Math.max(-.62,Math.min(.62,x)):x;
+    const tz=state.pads?Math.max(-1,Math.min(1,z)):z;
     const alpha=!camReady||reduced?1:1-Math.exp(-dt*4.6);
-    focusX+=(x-focusX)*alpha;focusZ+=(z-focusZ)*alpha;
-    half+=(Math.min(Math.max(width,aspect*4.1),Math.max(6.7,aspect*6.1))-half)*alpha;
+    focusX+=(tx-focusX)*alpha;focusZ+=(tz-focusZ)*alpha;
+    const wanted=state.tide?Math.min(fit,Math.max(11,aspect*9.9)):Math.min(Math.max(width,aspect*4.1),Math.max(6.7,aspect*6.1));
+    half+=(wanted-half)*(wanted>half?Math.min(1,alpha*2):alpha);
     camReady=true;
    }
    const wide=aspect>1.25;
-   cam.fov=2*Math.atan(half/aspect/19.9)*180/Math.PI;
+   if(state.tide){
+    // Pull back to limit perspective distortion on the expanded deck.
+    cam.fov=2*Math.atan(half/aspect/30)*180/Math.PI;
+    cam.position.set(focusX,wide?23.4:24.7,focusZ+(wide?19.6:18.1));
+   }else{
+    cam.fov=2*Math.atan(half/aspect/19.9)*180/Math.PI;
    cam.position.set(focusX,wide?12.4:13.2,focusZ+(wide?15.6:14.95));
+   }
    cam.lookAt(focusX,wide?1.17:.68,focusZ);
    cam.updateProjectionMatrix();
   }
   if(preview==='pick'){
    const slot=document.getElementById('slimeWindow').getBoundingClientRect();
-   const pixels=Math.max(24,Math.min(slot.height/2.93,slot.width/2.92));
+   const pixels=Math.max(24,Math.min(slot.height/2.93,slot.width/3.05));
    cam.fov=2*Math.atan(innerHeight/(2*6.6*pixels))*180/Math.PI;
    cam.position.set(0,2.37,6.42);cam.lookAt(0,1.27,0);
    cam.setViewOffset(innerWidth,innerHeight,innerWidth/2-slot.x-slot.width/2,innerHeight/2-slot.y-slot.height/2,innerWidth,innerHeight);
@@ -394,13 +454,68 @@ export function ringView(renderer,s,me,reduced,preview=false){
    target.position.set(x,0,z);target.rotation.y=t*2.8;
    if(s.goal===2)target.children[2].position.y=.76+Math.sin(t*5)*.14;
   }
+  if(routes.length){
+   const player=state.roster.find(p=>p.id===me)||state.roster[0];
+   if(guide){
+    const [x,z]=padAt(state,player.gate);
+    guide.position.set(player.x,.19,player.z);
+    guide.rotation.y=Math.atan2(x-player.x,z-player.z);
+   }
+   routes.forEach((r,j)=>{
+    const pad=state.pads[j];
+    r.base.visible=available(state,j);
+    if(state.event===3){
+     const color=pad<0?'#425364':COLORS[state.roster[pad].ink];
+     r.line.material.color.set(pad<0?'#bed3db':'#fff4bd');
+     r.stain.material.color.set(color);
+     for(const m of r.splats)m.visible=pad>=0;
+    }else if(state.event===4){
+     const next=player.gate===j;
+     r.centre.visible=next;r.line.material.color.set(next?'#aaffde':'#758594');
+     r.line.scale.setScalar(next?1:.6);
+     r.centre.scale.setScalar(reduced?1:1+Math.sin(t*6)*.065);
+    }else{
+     r.base.visible&&=pad<=state.tick;
+     const hot=golden(state,j);
+     r.centre.position.y=.79+(reduced?0:.13*Math.sin(t*4+j));
+     r.centre.rotation.y=reduced?0:t*2.2;
+     r.centre.scale.setScalar(hot?1.39:1);
+     r.crystal.material.color.set(hot?'#ff9900':'#00abec');
+     r.facet.material.color.set(hot?'#ffdd48':'#83faff');
+     r.line.material.color.set(hot?'#ffde6b':'#6afbf9');
+    }
+   });
+  }
   fighters.forEach((f,i)=>{
    const {root,shadow,arrow}=f;
    const p=state.roster[i],fall=p.out?t-p.out:0;
    const respawn=(p.falls||0)>f.lastFalls;
    if(respawn)pop(root.position.x,.36,root.position.z,11);
    if(p.hit>f.lastHit||p.score>f.lastScore&&s.goal===2)pop(p.x,p.y+.6,p.z,9);
-   if(p.dash&&!reduced)pop(p.x,.2+p.y,p.z,2);
+   if(f.guard)f.guard.visible=p.guard>0;
+   if(f.trail.length){
+    const burst=p.hit>f.lastHit||p.wave>f.prevWave||p.dash&&!f.wasDash||f.lastY>.02&&!p.y;
+    f.wasDash=!!p.dash;f.prevWave=p.wave||0;
+    if(burst)for(const drop of f.flecks){
+     const a=drop.index*TAU/6+t;
+     drop.life=.43;drop.m.position.set(p.x,.46+p.y,p.z);
+     drop.vx=Math.sin(a)*3.15;drop.vz=Math.cos(a)*3.15;drop.vy=2+drop.index*.57;
+    }
+    for(const drop of f.flecks)if(drop.life>0){
+     drop.life-=dt;const m=drop.m;
+     drop.vy-=16*dt;m.position.x+=dt*drop.vx;m.position.z+=dt*drop.vz;m.position.y+=dt*drop.vy;
+     m.visible=drop.life>0&&m.position.y>.065;
+     m.scale.set(.245,.41,.245).multiplyScalar(Math.max(.001,drop.life));
+    }
+    if(!p.out&&p.y<.13&&p.y>=0&&t-f.stamp>.086&&Math.hypot(p.vx,p.vz)>2.22){
+     const patch=f.trail[f.phase++%f.trail.length];patch.life=.45;f.stamp=t;
+     patch.m.position.set(p.x,.088+i*.001,p.z);
+    }
+    for(const patch of f.trail)if(patch.life>0){
+     patch.life-=dt;patch.m.visible=patch.life>0&&onDeck(state,patch.m.position.x,patch.m.position.z);
+     patch.m.scale.setScalar(Math.max(.001,patch.life*1.29));
+    }
+   }
    if(f.lastY>.02&&!p.y&&!p.out){f.land=.23;pop(p.x,.15,p.z,5);}
    f.lastY=p.y;f.lastFalls=p.falls||0;f.lastHit=p.hit;f.lastScore=p.score;
    f.land=Math.max(0,f.land-dt);
@@ -415,7 +530,7 @@ export function ringView(renderer,s,me,reduced,preview=false){
    }
    shadow.visible=!p.out&&!p.hang;shadow.scale.x=shadow.scale.z=Math.max(.16,.56-p.y*.14);
    if(f.aim){f.aim.rotation.y=p.angle;f.aim.visible=!!p.hold&&!p.out;}
-   if(arrow){arrow.visible=!p.out;arrow.position.y=(state.carrier===p.id?3.45:2.69)+p.y+(reduced?0:Math.sin(5*t)*.07);}
+   if(arrow){arrow.visible=!p.out;arrow.position.y=(state.carrier===p.id?3.55:2.99)+p.y+(reduced?0:Math.sin(5*t)*.07);}
   });
   if(energy){
    const [x,z]=coreAt(state),owner=state.roster.find(p=>p.id===state.carrier);
