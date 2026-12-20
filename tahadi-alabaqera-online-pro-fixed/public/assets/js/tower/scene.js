@@ -208,10 +208,7 @@ export class TowerScene {
     r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.98;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     this.scene = new T.Scene(); this.scene.environmentIntensity = 0.5;
-    const pm = new T.PMREMGenerator(r), studio = new T.RoomEnvironment();
-    this.reflections = pm.fromScene(studio,.04);
-    this.envMap = this.scene.environment = this.reflections.texture;
-    studio.dispose();pm.dispose();
+    this.envMap = this.reflections = null;
     this.camera = new T.PerspectiveCamera(60, 1, 0.1, 900);
     this.hemi = new T.HemisphereLight('#ffffff', '#445', 1.1); this.scene.add(this.hemi);
     const sun = this.sun = new T.DirectionalLight('#fff4dd', 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
@@ -526,11 +523,19 @@ export class TowerScene {
   }
   snapCamera(x, y, z) { this.camPos.set(x * 0.6, y + 11, z - 19); this.look.set(x, y + 1.3, z + 5); }
   render() {
+    // Only the course and wardrobe need reflections. The arena has its own lighting.
+    if (!this.low && !this.reflections) {
+      const pm = new T.PMREMGenerator(this.renderer), studio = new T.RoomEnvironment();
+      try {
+        this.reflections = pm.fromScene(studio,.04);
+        this.envMap = this.scene.environment = this.reflections.texture;
+      } finally { studio.dispose();pm.dispose(); }
+    }
     const z=this.camera.position.z;
     this.visibilityBlocks?.forEach((block,i)=>{
       block.visible=(i+1)*22>=z-16&&i*22<=z+(this.low?65:110);
     });
     this.renderer.render(this.scene, this.camera);
   }
-  dispose() { this.clear(); this.reflections.dispose(); this.renderer.dispose(); }
+  dispose() { this.clear(); this.reflections?.dispose(); this.renderer.dispose(); }
 }

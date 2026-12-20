@@ -3,13 +3,14 @@
    سباق (first to the top), إقصاء (rounds until one is left) and فرق (two teams add up their places).
    Stars and gems unlock characters and outfits; progress is kept on this device. */
 import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0&summit=2';
+import { playRing } from './ring-play.js?v=1';
 import { TowerAudio } from './audio.js?v=33.21.3&summit=2';
 import { normalizeRoomCode } from '../online/connection-utils.js';
 import { SEASONS } from './course.js?v=33.34.0&summit=2';
 const SEASON_NAMES = Object.freeze(Object.fromEntries(SEASONS.map((x) => [x.id, x.name])));
 import { Runner } from './physics.js?v=33.21.3&summit=2';
 import {portrait} from './runner-kit.js?v=33.53.0';
-import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.53.0';
+import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.53.0-ring1';
 
 const doc = document, $ = (id) => doc.getElementById(id), body = doc.body;
 const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -39,20 +40,35 @@ const buzz = (ms) => { try { navigator.vibrate?.(ms); } catch { /* not allowed *
 /* ------------------------------------------------------------------ screens */
 const screens = ['twLobby', 'twMap', 'twWardrobe', 'twOnline', 'twBoard', 'twHud', 'twDaily', 'twSeason'];
 let current = null;
-function show(id) { if (current === id && (id === 'twHud') === (game !== null)) return; current = id; for (const s of screens) $(s).hidden = s !== id; body.classList.toggle('tw-playing', id === 'twHud'); if (id !== 'twHud') stage(); }
+function show(id) { if (current === id && (id === 'twHud') === (game !== null)) return; current = id; for (const s of screens) $(s).hidden = s !== id; body.classList.toggle('tw-playing', id === 'twHud'); if(id==='twLobby'){showcase=null;game=null;scene?.resize();ring?.invalidate();}
+  else if(id==='twWardrobe')stage();
+  else if(id==='twHud')ring?.releasePreview(); }
 function toast(text, ms = 1800) { const t = $('twToast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ------------------------------------------------------------------ the 3D view */
 let scene = null, game = null, last = performance.now(), showcase = null;
 try { scene = new TowerScene($('twCanvas')); } catch { body.classList.add('tw-no3d'); }
+const ring=scene?playRing(scene.renderer,audio,(net,again)=>{
+  if(net){leaveOnline();if(again)enterRoom(client=>client.quick('ring'));}
+  else{show('twLobby');lobby();}
+},()=>save.gfx==='auto'):null;
+function openRing(){
+  if(!ring){toast('الحلبة تحتاج تشغيل الرسومات ثلاثية الأبعاد',3500);return false;}
+  show('twRing');body.classList.add('tw-playing');scene.resize();
+  window.dispatchEvent(new CustomEvent('bs-game-playing'));return true;
+}
+$('ringSolo').onclick=()=>{if(openRing())ring.solo();};
+$('ringOnline').onclick=()=>{save.mode='ring';persist();show('twOnline');onlineView();};
 queueMicrotask(() => applyQuality());
+document.fonts?.ready.then(()=>ring?.invalidate());
+document.addEventListener('visibilitychange',()=>ring?.invalidate());
 function fitPreview(){
   if(!scene)return;
   const c=scene.camera,w=innerWidth,h=innerHeight;
   if(current==='twWardrobe'&&w>h&&h<=560)c.setViewOffset(w,h,-w*.25,-h*.06,w,h);
   else c.clearViewOffset();
 }
-addEventListener('resize', () => {scene?.resize();fitPreview();});
+addEventListener('resize', () => {scene?.resize();fitPreview();ring?.invalidate();});
 let wardrobeTurn=0;
 function stage(look=save.look) {
   if (!scene) return;
@@ -70,6 +86,11 @@ function stage(look=save.look) {
 function frame(now) {
   const elapsed=Math.max(0,(now-last)/1000);
   const dt=Math.min(.1,elapsed);last=now;
+  if(!game&&current==='twLobby'&&ring){
+    if(!doc.hidden)ring.lobby();
+    requestAnimationFrame(frame);return;
+  }
+  if(ring?.active){if(!doc.hidden)ring.draw(Math.min(.25,elapsed));requestAnimationFrame(frame);return;}
   if (doc.hidden || (game?.paused&&game.solo) || (!game&&current!=='twLobby'&&current!=='twWardrobe')) {
     requestAnimationFrame(frame);return;
   }
@@ -403,7 +424,7 @@ function face(user, look, name = '') {
 
 /* ------------------------------------------------------------------ online */
 const guestName = () => { try { return localStorage.getItem('bs-player-name-v33') || ''; } catch { return ''; } };
-const MODES = { race: 'سباق', sprint: 'اندفاع القمة', elim: 'إقصاء', teams: 'فرق' };
+const MODES = { ring:'صراع القمة', race: 'سباق', sprint: 'اندفاع القمة', elim: 'إقصاء', teams: 'فرق' };
 class TowerOnline {
   constructor() { this.ws = null; this.state = null; this.offset = 0; this.code = ''; this.hostKey = ''; this.token = ''; this.run = null; this.snaps = new Map(); }
   // 33.18.1: every failure says what failed and its code, and the room's socket is tried twice
@@ -472,6 +493,7 @@ class TowerOnline {
   emote(kind) { const now = performance.now(); if (now - (this.lastEmote || 0) < 1200) return; this.lastEmote = now; this.send({ type: 'gesture', e: kind }); scene?.emote('me', kind); audio.fx(kind); }
   leader() { let best = null; for (const [id, p] of this.snaps) if (id !== this.me && (!best || p.z > best.z)) best = p; return best; }
   message(m) {
+    if(m.type==='ring'){ring?.packet(m);return;}
     if (m.type === 'state') { const prev = this.state; this.state = m.state; this.paint(prev); }
     if (m.type === 'snap' && this.run) {
       for (const row of m.p) {
@@ -488,6 +510,11 @@ class TowerOnline {
   }
   paint(prev) {
     const s = this.state; if (!s) return;
+    if(s.mode==='ring'&&s.ring&&s.status!=='lobby'){
+      if(s.ended==='abandoned'){leaveOnline();return;}
+      if(ring?.active||openRing())ring.sync(this,s);
+      return;
+    }
     const restored = this.resumeData?.match === s.match && this.resumeData.round === s.round && !this.run?.finishPending;
     const started = s.status === 'playing' && (!prev || prev.status !== 'playing' || prev.match !== s.match || prev.round !== s.round || restored);
     if (started) this.begin();
@@ -544,6 +571,7 @@ class TowerOnline {
 let online = null;
 function leaveOnline(explicit = true) {
   clearTimeout(lobbyView.timer);
+  if(ring?.active){ring.stop();scene?.resize();}
   if (online?.code) $('twCode').value = online.code;
   if (explicit !== false) online?.send({ type: 'leave' });
   if (!LINK?.embedded) { const url = new URL(location.href); url.searchParams.delete('room'); history.replaceState(null,'',url); } online?.close(); online = null; game?.end?.(); body.classList.remove('tw-online'); $('twRound').hidden = true; show('twOnline'); onlineView(); }
@@ -554,6 +582,7 @@ function onlineView() {
     b.classList.toggle('on', active);
     b.setAttribute('aria-pressed', String(active));
   });
+  $('twWorldChoice').closest('label').hidden=save.mode==='ring';
   const seats = $('twCapacity');
   for (const option of seats.options) {
     option.disabled = option.hidden = save.mode === 'teams' && Number(option.value) % 2 !== 0;
@@ -565,7 +594,7 @@ function onlineView() {
 function lobbyView(s, o) {
   if (online !== o || o?.closed) { clearTimeout(lobbyView.timer); return; }
   show('twOnline'); $('twOnlineHome').hidden = true; $('twRoomBox').hidden = false;
-  $('twRoomCode').textContent = s.party ? 'غرفة الأصدقاء' : s.quick ? 'سباق عام' : s.code; $('twRoomMode').textContent = MODES[s.mode] + ' · ' + s.players.length + '/' + s.capacity + (s.world ? ' · ' + worldById(s.world).name : '');
+  $('twRoomCode').textContent = s.party ? 'غرفة الأصدقاء' : s.quick ? (s.mode==='ring'?'حلبة عامة':'سباق عام') : s.code; $('twRoomMode').textContent = MODES[s.mode] + ' · ' + s.players.length + '/' + s.capacity + (s.world ? ' · ' + worldById(s.world).name : '');
   const list = $('twRoomPlayers'); list.replaceChildren();
   for (const p of s.players) { const li = el('li', p.id === o.me ? 'me' : ''); li.append(face(p.user, p.look, p.name), el('b', '', p.name), el('small', '', !p.connected ? 'يعيد الاتصال' : p.host ? 'صاحب الغرفة' : p.ready ? 'جاهز' : 'يستعد')); if (s.mode === 'teams') li.dataset.team = p.team; list.append(li); }
   const me = s.players.find((p) => p.id === o.me);
@@ -689,7 +718,7 @@ doc.querySelectorAll('#twWardrobe [data-ward-tab]').forEach((b) => { b.onclick =
 doc.querySelectorAll('#twBoard [data-tw-board]').forEach((b) => { b.onclick = () => openBoard(b.dataset.twBoard); });
 doc.querySelectorAll('#twOnline [data-tw-mode]').forEach((b) => { b.onclick = () => { save.mode = b.dataset.twMode; persist(); onlineView(); }; });
 $('twQuick').onclick = goQuick;
-$('twCreate').onclick = async () => { const b = $('twCreate'); if (b.disabled) return; b.textContent = 'نفتح الغرفة…'; try {await enterRoom(client=>client.create(save.mode, Number($('twCapacity').value) || 8, $('twWorldChoice').value));} finally {b.textContent='افتح غرفة';} };
+$('twCreate').onclick = async () => { const b = $('twCreate'); if (b.disabled) return; b.textContent = 'نفتح الغرفة…'; try {await enterRoom(client=>client.create(save.mode, Number($('twCapacity').value) || 8, save.mode==='ring'?null:$('twWorldChoice').value));} finally {b.textContent='افتح غرفة';} };
 $('twJoin').onclick = async () => { const code = normalizeRoomCode($('twCode').value); if (code.length !== 6) { toast('الكود ستة أرقام'); return; } await enterRoom(client=>client.join(code)); };
 $('twRoomStart').onclick = () => online?.send({ type: 'start' });
 $('twRoomReady').onclick = () => {

@@ -15,7 +15,7 @@ for(const name of await readdir(root)){
  next=next.replace(/(assets\/js\/)([a-z0-9/-]+)(\.js\?v=)v?[\d.]+/g,(_all,prefix,file,suffix)=>prefix+file+suffix+release);
  if(/instant-play-v33-12\.js|client-health\.js/.test(next)||['index.html','tournament.html','party.html','tower.html','social.html','characters.html','shop.html','journey.html'].includes(name)){
   next=next.replace(/<script\b[^>]*src=["']\/?assets\/js\/client-health\.js[^"']*["'][^>]*><\/script>/g,'');
-  next=next.replace(/<head\b[^>]*>(?:\s*<meta charset=[^>]*>)?/i,head=>head+'<script defer src="/assets/js/client-health.js?v='+release+'-ops2"></script>');
+  next=next.replace(/<head\b[^>]*>(?:\s*<meta charset=[^>]*>)?/i,head=>head+'<script defer src="/assets/js/client-health.js?v='+release+'-ops3"></script>');
  }
  next=next.replace(/(admin-workspace\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-signatures1-visits1');
  // Keep the shop's worker-capable dice renderer on its own numeric cache revision.

@@ -64,3 +64,21 @@
 .ops .sale-card .ops-who,.ops .sale-card .ops-game{overflow-wrap:anywhere}
 .ops .sale-card small[dir=ltr]{text-align:right}
 @media(max-width:430px){.ops .daily-strip{gap:3px}.ops .daily-strip button{font-size:11px}.ops .ops-metrics b{font-size:20px}.ops .daily-game{font-size:13px}.ops .ops-bar small{font-size:11px}}
+
+/* On phones the document owns vertical scrolling, including over the cards. */
+html:has(body.admin-page){height:auto!important;overflow-x:clip!important;overflow-y:auto!important;touch-action:auto!important;scroll-behavior:auto!important}
+html body.admin-page{height:auto!important;overflow:visible!important;touch-action:auto!important}
+#adminWorkspace .admin-navigation{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important;touch-action:pan-y}
+#adminWorkspace .admin-navigation button{flex:1 1 96px;min-height:42px;padding:6px 7px!important;font-size:13px}
+#adminWorkspace .admin-navigation button[aria-pressed=true]{background:#e3c995;color:#101928}
+#adminWorkspace [data-admin-section][hidden]{display:none!important}
+#adminWorkspace .visit-time{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#adminWorkspace .visit-time select{width:100%;min-width:0;height:44px;padding:4px 9px;border:1px solid #58717c;color:#eaf4ff;background:#162c40;border-radius:10px;font:inherit}
+@media(max-width:700px){
+ #adminWorkspace .admin-heading{padding:6px 0!important;margin:0!important;gap:4px}
+ #adminWorkspace .admin-heading h1{font-size:21px;margin:4px 0}
+ #adminWorkspace .admin-heading :is(p,.eyebrow),#adminWorkspace .admin-capabilities{display:none!important}
+ #adminWorkspace .admin-navigation{padding:8px 0!important;margin:0!important}
+ #adminWorkspace .admin-navigation button{flex:1 1 28%;white-space:normal;line-height:1.35}
+ #adminWorkspace [data-admin-section]{margin-top:10px!important}
+}

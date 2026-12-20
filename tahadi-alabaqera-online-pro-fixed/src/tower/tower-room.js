@@ -5,13 +5,14 @@
 // allows) and decides the places. Modes: سباق (race), إقصاء (rounds until one is left) and فرق (two
 // teams add up their places). Public races fill their empty seats with runners the room moves itself.
 // The same class answers the queue (tower:queue:<mode>) and the leaderboard (tower:board).
+import { newRing, stepRing, standings, STEP } from '../../public/assets/js/tower/ring.js';
 import { roundCourse, spineAt, dailyCourse, dayKey, WORLDS } from '../../public/assets/js/tower/course.js';
 import { cleanPartyLink, settlePartyLink, standings as partyStandings } from '../party/party-link.js';
 
 const json = (v, status = 200) => Response.json(v, { status, headers: { 'cache-control': 'no-store' } });
 const clean = (v) => String(v || 'لاعب').normalize('NFKC').replace(/[<>\u0000-\u001f‪-‮⁦-⁩]/g, '').trim().slice(0, 20) || 'لاعب';
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0];
-export const TOWER_MODES = Object.freeze(['race', 'sprint', 'elim', 'teams']);
+export const TOWER_MODES = Object.freeze(['race', 'sprint', 'elim', 'teams','ring']);
 export function towerCapacity(mode, requested) {
   const seats=Math.max(2,Math.min(8,Math.floor(Number(requested))||8));
   return mode==='teams'&&seats%2?seats+1:seats;
@@ -81,7 +82,7 @@ export class TowerRoom {
   alive() { return this.r.players.filter((p) => !p.out); }
   view() {
     const r = this.r;
-    return { code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
+    return { ...(r.ring ? {ring:r.ring}:{}), code: r.code, match: r.match, quick: r.quick, party: Boolean(r.partyLink), mode: r.mode, world: r.world ?? null, capacity: r.capacity, status: r.status, round: r.round, seed: r.seed, courseVersion:r.courseVersion||1, seats: r.seats || r.players.length, startAt: r.startAt, startsIn: r.status === 'lobby' && (r.quick || r.partyLink) ? r.lobbyUntil : null, qualify: r.qualify, final: Boolean(r.final), winnerTeam: r.winnerTeam ?? null, ended: r.status === 'finished' ? r.ended || 'done' : null,
       players: r.players.map((p) => ({ id: p.sid, name: p.name, user: p.bot ? null : p.username || null, look: p.look, host: Boolean(p.host), ready: Boolean(p.ready), team: p.team ?? null, fin: p.fin ?? null, place: p.place ?? null, out: Boolean(p.out), points: p.points || 0, gems: p.gems || 0, connected: p.bot ? true : Boolean(p.connected) })) };
   }
   send(ws, m) { try { ws.send(JSON.stringify(m)); } catch { /* gone */ } }
@@ -208,7 +209,7 @@ export class TowerRoom {
   /** 33.21.2: a race still takes a newcomer in its first seconds (not an elimination, where rounds count). */
   lateSeat(now = Date.now()) {
     const r = this.r;
-    return Boolean(r && r.status === 'playing' && r.mode !== 'elim' && r.round === 0 && now < r.startAt + TOWER_LATE_JOIN);
+    return Boolean(r && r.status === 'playing' && r.mode !== 'ring' && r.mode !== 'elim' && r.round === 0 && now < r.startAt + TOWER_LATE_JOIN);
   }
   seatLate(p) {
     const r = this.r;
@@ -237,7 +238,48 @@ export class TowerRoom {
     r.courseVersion=racers.length&&racers.every(p=>p.courseVersion===2)?2:1;
     r.seats=r.players.length;
     r.seed = rand(); r.round = 0; r.match++; r.winnerTeam = null; r.reported = false; r.ended = null;
+    if(r.mode==='ring'){
+      r.players.forEach(p=>{p.fin=null;});
+      this.startRing();return;
+    }
     this.startRound();
+  }
+  startRing(){
+    const r=this.r;
+    this.moves={};
+    r.status='playing';r.startAt=Date.now()+3000;r.final=r.round===2;
+    r.ring=newRing(r.players.map(p=>({id:p.sid,points:p.points,bot:p.bot})),r.seed,r.round);
+  }
+  async ringTick(now){
+    const r=this.r,s=r.ring;
+    if(!r.players.some(p=>!p.bot&&p.connected)){
+      if(this.resumeUntil()>now)return;
+      r.status='finished';r.ended='abandoned';await this.save();this.broadcast();return;
+    }
+    if(s.done){
+      if(now>=r.nextAt){r.round++;this.startRing();await this.save();this.broadcast();}
+      return;
+    }
+    if(now<r.startAt)return;
+    const controls=this.moves||{};
+    for(const [id,c] of Object.entries(controls))if(now-c.at>360)delete controls[id];
+    const before=s.t;
+    // Limit catch-up after a sleeping worker, never simulate a long burst in one tick.
+    const goal=(now-r.startAt)/1000;
+    if(goal-s.t>.25)r.startAt=now-(s.t+.1)*1000;
+    for(let n=0;n<12&&!s.done&&s.t<(now-r.startAt)/1000;n++){
+      stepRing(s,controls);
+      for(const c of Object.values(controls))c.action='';
+    }
+    if(s.done){
+      const rows=standings(s,r.final);
+      rows.forEach((v,i)=>{const p=r.players.find(p=>p.sid===v.id);p.points=v.points;p.place=i+1;});
+      r.nextAt=now+2600;
+      if(r.final){r.status='finished';r.ended='done';}
+      await this.save();this.broadcast();return;
+    }
+    if(Math.floor(before/3)!==Math.floor(s.t/3))await this.save();
+    this.broadcast({type:'ring',match:r.match,ring:s});
   }
   startRound() {
     const r = this.r, alive = this.alive(), course = this.courseOf();
@@ -250,6 +292,7 @@ export class TowerRoom {
   limit() { return Math.max(90, Math.min(240, this.courseOf().par * 2.6)); }
   async tick() {
     const r = this.r; if (r?.status !== 'playing') return;
+    if(r.mode==='ring')return this.ringTick(Date.now());
     const now = Date.now(), until = this.resumeUntil();
     if (until > now) return;
     const elapsed = (now - r.startAt) / 1000, rows = [];
@@ -320,6 +363,16 @@ export class TowerRoom {
       const a = ws.deserializeAttachment(), r = this.r, p = r?.players.find((x) => x.sid === a?.id && x.connection === a.connection && x.connected);
       if (!p || typeof raw !== 'string' || raw.length > 600) return;
       let b; try { b = JSON.parse(raw); } catch { return; }
+      if(r.mode==='ring'){
+        if(['pos','push','fin','finish'].includes(b?.type))return;
+        if(b?.type==='ring'){
+          if(r.status!=='playing'||r.ring.done||b.match!==r.match||b.round!==r.round||!Number.isFinite(b.x)||!Number.isFinite(b.z))return;
+          const moves=this.moves||={},prev=moves[p.sid];
+          const action=['push','jump','grab'].includes(b.action)?b.action:'';
+          moves[p.sid]={x:Math.max(-1,Math.min(1,b.x)),z:Math.max(-1,Math.min(1,b.z)),action:action||prev?.action||'',at:Date.now()};
+          return;
+        }
+      }
       if (b?.type === 'pos') {
         if (r.status !== 'playing' || p.out || p.fin != null) return;
         const now = Date.now(); if (now - (p.last || 0) < 60) return;
@@ -357,6 +410,13 @@ export class TowerRoom {
   }
   async depart(p, explicit = false) {
     const r = this.r; p.connected = false; p.awayAt = Date.now() - (explicit ? TOWER_RECONNECT + 1 : 0);
+    if(r.mode==='ring'&&r.status==='playing'){
+      delete this.moves?.[p.sid];
+      if(explicit){
+        const fighter=r.ring.roster.find(v=>v.id===p.sid);
+        if(fighter)fighter.bot=true;
+      }
+    }
     this.releaseSeats();
     await this.save(); this.broadcast();
   }
@@ -375,7 +435,7 @@ export class TowerRoom {
   }
   run() {
     if (this.timer || !this.r || !['playing', 'lobby', 'between'].includes(this.r.status) || !this.r.players.some((p) => !p.bot && p.connected)) return;
-    this.timer = setTimeout(() => { this.timer = null; this.enqueue(() => this.step()).catch(console.error).finally(() => this.run()); }, this.r.status === 'playing' ? TOWER_TICK : 500);
+    this.timer = setTimeout(() => { this.timer = null; this.enqueue(() => this.step()).catch(console.error).finally(() => this.run()); }, this.r.status === 'playing' ? (this.r.mode==='ring'?50:TOWER_TICK) : 500);
   }
   async step() {
     const r = this.r; if (!r) return;

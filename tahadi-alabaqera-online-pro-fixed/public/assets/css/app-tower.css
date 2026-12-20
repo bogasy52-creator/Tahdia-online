@@ -445,6 +445,72 @@ body.tower-page #twWardrobe .tw-note{flex:none;font-size:11px;line-height:1.4;ma
 body.tower-page .tw-swatch .tw-portrait{width:100%;height:100%;object-fit:contain}
 body.tower-page .tw-swatch.has-photo .tw-portrait{display:none}
 
+/* Summit rumble */
+body.tower-page #twLobby .ring-banner{width:100%;display:flex;align-items:center;border-radius:19px;padding:5px 9px;gap:8px;background:radial-gradient(ellipse at 90% 0,#3756a7,transparent 63%),linear-gradient(115deg,#1e214d,#136685);border:1px solid #63edee;box-shadow:inset 0 0 20px #4dfaff1c;pointer-events:auto}
+#ringSolo,#ringOnline{color:white;border:none;background:transparent;font:inherit}
+#ringSolo{text-align:right;flex:1;padding:3px 6px}
+#ringSolo b{font-size:20px;display:block;color:#fff6d9}
+#ringSolo small{color:#b6f4f7;font-weight:700}
+#ringOnline{border-radius:13px;background:#77f0de;color:#162451;padding:10px 14px;font-weight:900}
+#twOnlineHome .tw-modes [data-tw-mode=ring]{grid-column:1/-1}
+body.tower-page.ring-active #twCanvas{display:block!important;visibility:visible!important;opacity:1!important;filter:none!important}
+body.tower-page.ring-active .tw-app{background:none!important}
+#twRing{position:fixed;inset:0;z-index:10;touch-action:none;user-select:none;color:#fff;font-weight:800;text-align:center;padding:max(10px,env(safe-area-inset-top)) 12px 0;direction:rtl}
+#twRing button{touch-action:none;font:inherit;color:inherit;border:1px solid #b5dcff77;background:#182441dd;border-radius:16px;box-shadow:inset 0 2px #ffffff20,0 3px 0 #050c23;cursor:pointer;padding:8px 12px}
+#twRing header{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#091629de;padding:6px 9px;border:1px solid #a5b4fe55;border-radius:21px;margin:auto;max-width:520px;position:relative;z-index:4}
+#ringTime{color:#ffe79e;font-size:18px}
+#ringLife,#ringHint{margin:7px auto 0;text-shadow:0 2px 4px #160b2c,0 1px 8px #130b24;font-size:14px}
+#ringLife{color:#ffe299;font-size:18px}
+#ringCue{position:absolute;inset:23% 0 auto;margin:auto;color:#fff6da;font-size:clamp(19px,4.5vh,40px);text-shadow:0 4px 0 #1d102c,0 0 20px #ffab67;pointer-events:none}
+#ringControls{position:absolute;inset:auto max(12px,env(safe-area-inset-right)) max(23px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));height:clamp(108px,19dvh,155px);--pad:clamp(104px,32vw,145px);--key:clamp(58px,18vw,82px)}
+#ringPad{position:absolute;bottom:0;left:0;width:var(--pad);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid #77e6ff99;background:radial-gradient(#87e9fa5e 0%,#0615278f 60%);box-shadow:inset 0 0 0 9px #8be6ff12;touch-action:none}
+#ringKnob{width:43%;aspect-ratio:1;background:radial-gradient(at 42% 20%,#f0ffff,#57dcfe 33%,#136fc5 72%);border-radius:50%;box-shadow:0 3px 7px #050c2a}
+#twRing #ringControls button{position:absolute;width:var(--key);height:var(--key);border-radius:50%;bottom:0;right:0;font-size:16px;padding:0;box-shadow:inset 0 -5px #27113845,inset 0 2px #fff7,0 4px 8px #06062899;text-shadow:0 2px 1px #341648}
+#twRing #ringControls [data-fight=push]{background:linear-gradient(#ff9361,#da3358);width:calc(var(--key)*1.15);height:calc(var(--key)*1.15)}
+#twRing #ringControls [data-fight=grab]{right:calc(var(--key)*1.28);background:linear-gradient(#b68aff,#6031c1)}
+#twRing #ringControls [data-fight=jump]{right:calc(var(--key)*.55);bottom:calc(var(--key)*1.04);background:linear-gradient(#5bdfe6,#127ca4)}
+#twRing #ringControls button:active{transform:scale(.92)}
+#ringControls.rest{visibility:hidden}
+#ringControls.cool button{filter:brightness(.65)}
+#ringControls small{display:none}
+#ringEnd{position:absolute;top:50%;left:50%;transform:translate(-50%,-45%);width:min(340px,90vw);background:linear-gradient(145deg,#102344fb,#1e123bfb);border:1px solid #56d6edaa;box-shadow:0 10px 40px #04192caa;border-radius:24px;padding:16px;max-height:70dvh;overflow-y:auto;touch-action:pan-y}
+#ringWinner{color:#ffdf92;font-size:22px}
+#ringScores{padding:0;list-style-position:inside}
+#ringScores li{padding:4px;border-bottom:1px solid #afc9ec1f}
+#ringScores .mine{color:#6af6e6}
+#twRing #ringAgain{background:linear-gradient(#ffe891,#feb452);color:#1c1835;width:100%}
+@media(orientation:landscape) and (max-height:620px){
+ #twRing header{max-width:55vw;font-size:13px;padding:2px 5px}
+ #twRing header button{padding:4px 8px}
+ #ringLife,#ringHint{position:absolute;top:12px;max-width:19vw;font-size:12px}
+ #ringLife{left:12px}#ringHint{right:12px}
+ #ringControls{--pad:min(32vh,120px);--key:min(14vh,68px);bottom:max(12px,env(safe-area-inset-bottom))}
+ #twRing #ringControls button{font-size:13px}
+ #twLobby .tw-lobby-foot{overflow:auto;max-height:calc(100dvh - 64px)}
+}
+@media(max-height:710px){
+ #ringSolo b{font-size:16px}#ringSolo small{font-size:11px}
+ #ringOnline{padding:6px}
+}
+@media(pointer:fine) and (min-width:850px){#ringControls small{display:block;position:absolute;bottom:0;left:25%;right:25%;color:#e6f0ff;text-shadow:1px 1px #000}}
+@media (orientation:portrait) and (max-height:740px){
+ body.tower-page #twLobby .tw-tile{min-height:48px;align-content:center;gap:2px;font-size:12px;line-height:1.35}
+ body.tower-page #twLobby .tw-tile i{font-size:19px}
+ body.tower-page #twLobby .tw-tile small{display:none}
+ body.tower-page #twLobby .tw-cta{min-height:52px;padding:5px 8px;gap:2px;line-height:1.3}
+ body.tower-page #twLobby .tw-cta b{font-size:17px}
+ body.tower-page #twLobby .tw-cta small{font-size:11px}
+ body.tower-page #twLobby .tw-friends-banner{min-height:45px;padding:4px 10px;line-height:1.25}
+ body.tower-page #twLobby .tw-friends-banner span{gap:1px}
+ body.tower-page #twLobby .tw-friends-banner b{font-size:15px}
+ body.tower-page #twLobby .ring-banner{padding-block:3px;line-height:1.35}
+}
+@media(max-width:355px){
+ body.tower-page #twLobby .tw-brand b{font-size:15px}
+ body.tower-page #twLobby .tw-wallet span{padding:5px;font-size:12px}
+ body.tower-page #twLobby .tw-bar{gap:5px}
+}
+
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.
    The lettering is the same Tajawal that is on the home cards, and the screens that still wore

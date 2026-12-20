@@ -118,8 +118,12 @@ export class PresenceRegistry {
       if(!r.cid||this.entries.has(r.cid)||now-r.last>=PRESENCE_TTL_MS)continue;
       this.entries.set(r.cid,r);this.pending.set('pv:a:'+r.cid,r);
     }
-    if(!storage.list)this.days=new Map(previous?.days||[]);
-    if(!storage.list)for(const [key,row] of previous?.closed||[])this.closed.set(key,row);
+    for(const [day,row] of previous?.days||[])if(!this.days.has(day)){
+      this.days.set(day,row);if(storage.list)this.pending.set('pv:d:'+day,row);
+    }
+    for(const [key,row] of previous?.closed||[])if(!this.closed.has(key)&&key.startsWith('pv:c:')){
+      this.closed.set(key,row);if(storage.list)this.pending.set(key,row);
+    }
     this.prune(now);
   }
   visit(row,end,reason){
@@ -228,9 +232,18 @@ export class PresenceRegistry {
   visits(params,now=Date.now()){
     this.prune(now);
     const filter=params.get('filter'),q=(params.get('q')||'').trim().toLowerCase().slice(0,48);
+    // Filter the entire retained history before paging. Times use Riyadh (UTC+3).
+    const day=params.get('day'),period=params.get('period');
+    const chosen=/^[0-6]$/.test(day)?localDay(now)-Number(day):null;
+    const until={'0':6,'6':12,'12':15,'15':18,'18':24};
     const recent=[...this.closed.values()];
     for(const row of this.entries.values())recent.push(this.visit(row,null,row.vis==='hidden'?'background':'active'));
     const rows=recent.filter(v=>{
+      if(chosen!==null&&localDay(v.entered)!==chosen)return false;
+      if(Object.hasOwn(until,period)){
+        const hour=new Date(v.entered+10800000).getUTCHours();
+        if(hour<Number(period)||hour>=until[period])return false;
+      }
       if(filter==='signed'&&!v.signed||filter==='guest'&&v.signed||filter==='online'&&v.end||filter==='left'&&!v.end)return false;
       return !q||[v.user,v.name,v.guest,v.label].some(t=>t.toLowerCase().includes(q));
     }).sort((a,b)=>b.entered-a.entered);

@@ -604,6 +604,31 @@ html body.domino-page #dmGame #dmBoard span.dm-magnet{
  box-shadow:0 0 0 5px #71f5d544,0 0 24px #51ffbe;transform:translate(-50%,-50%) scale(1.12)
 }
 
+/* Changing the legal actions never borrows height from the playing surface. */
+html body.domino-page.dm-running #dmGame #dmStatus{flex:none;height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
+html body.domino-page.dm-running #dmGame #dmChoose:not([hidden]){display:flex;position:absolute;inset:0;align-items:stretch;background:#0c2635;z-index:5;padding:3px;border-radius:inherit;gap:6px}
+html body.domino-page.dm-running #dmGame #dmChoose .dm-side{flex:1;min-width:0;min-height:0;padding:0 2px;font-size:13px}
+#dmGame #dmBoard .dm-thread{position:absolute;inset:0;pointer-events:none;z-index:0}
+#dmGame #dmBoard .dm-stone{z-index:1;transition:none;filter:drop-shadow(0 2px 1px #00151490)}
+#dmGame #dmBoard .dm-stone.dm-open{outline:2px solid #76eed4;outline-offset:-1px}
+#dmGame #dmBoard .dm-stone.is-last{outline:2px solid #ffd274;box-shadow:0 0 13px #ffbf484f;outline-offset:-1px}
+#dmGame #dmBoard .dm-end-target{z-index:6}
+#dmGame #dmBoard .dm-stone.is-new{animation:dmPlace .22s cubic-bezier(.22,.8,.44,1.2) both}
+@keyframes dmPlace{from{transform:translateY(-5px) scale(1.12);filter:brightness(1.2)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){#dmGame #dmBoard .dm-stone.is-new{animation:none}}
+/* Reserve two compact rows for a draw-heavy round, even when only one is used. */
+html body.domino-page.dm-running #dmGame .dm-tray #dmHand{
+ --rack:min(100px,17dvh);
+ box-sizing:border-box;height:calc(var(--rack) + 14px);align-content:center;align-items:center;
+ padding:9px 2px 5px;gap:4px;
+}
+html body.domino-page.dm-running #dmGame #dmHand[data-rows="1"] .dm-stone{--s:min(calc(var(--rack)/2),calc((100cqi - 29px)/7))}
+html body.domino-page.dm-running #dmGame #dmHand[data-rows="2"] .dm-stone{--s:min(calc((var(--rack) - 8px)/4),calc((100cqi - 29px)/7))}
+html body.domino-page.dm-running #dmGame #dmHand[data-rows="3"] .dm-stone{--s:min(calc((var(--rack) - 8px)/4),calc((100cqi - 46px)/11))}
+@media(orientation:landscape) and (max-height:800px){
+ html body.domino-page.dm-running #dmGame .dm-tray #dmHand{--rack:min(87px,17dvh);gap:3px;padding:6px 1px 2px;height:calc(var(--rack) + 8px)}
+}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}

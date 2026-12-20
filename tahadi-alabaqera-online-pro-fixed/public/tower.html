@@ -1,8 +1,21 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.53.0-ops2"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>برج التحديات — لعبة العباقرة</title><meta name="description" content="برج التحديات: سباق عقبات ثلاثي الأبعاد. 100 مرحلة في 6 عوالم وزعيم في قمة كل عالم، ومرحلة اليوم وموسم كل شهر، وسباقات أونلاين من 2 إلى 8 لاعبين: سباق، إقصاء وفرق."><meta name="theme-color" content="#160c2b"><meta name="color-scheme" content="only light"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
-<link rel="stylesheet" href="assets/css/app-tower.css?v=33.53.0-43094d390e"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.53.0-ops3"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>برج التحديات — لعبة العباقرة</title><meta name="description" content="برج التحديات: سباق عقبات ثلاثي الأبعاد. 100 مرحلة في 6 عوالم وزعيم في قمة كل عالم، ومرحلة اليوم وموسم كل شهر، وسباقات أونلاين من 2 إلى 8 لاعبين: سباق، إقصاء وفرق."><meta name="theme-color" content="#160c2b"><meta name="color-scheme" content="only light"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
+<link rel="stylesheet" href="assets/css/app-tower.css?v=33.53.0-bbca314e9d"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 tower-page" data-world="forest">
 <canvas id="twCanvas" class="tw-canvas" aria-hidden="true"></canvas>
 <main class="tw-app">
+  <section id="twRing" hidden aria-label="صراع القمة">
+    <header><button id="ringExit" type="button">خروج</button><b id="ringStage"></b><b id="ringTime"></b></header>
+    <div id="ringLife"></div><p id="ringHint"></p>
+    <strong id="ringCue"></strong>
+    <div id="ringControls">
+      <div id="ringPad" aria-label="اسحب للتحرك"><i id="ringKnob"></i></div>
+      <button type="button" data-fight="jump">اقفز</button>
+      <button type="button" id="ringGrab" data-fight="grab">امسك</button>
+      <button type="button" data-fight="push">ادفع</button>
+      <small>الأسهم للحركة · J دفع · K مسك ورمي · مسافة للقفز</small>
+    </div>
+    <section id="ringEnd" hidden><b id="ringWinner"></b><ol id="ringScores"></ol><span id="ringWaiting"></span><button id="ringAgain" type="button"></button></section>
+  </section>
 
   <section id="twLobby" class="tw-screen tw-lobby" aria-labelledby="twLobbyTitle">
     <header class="tw-bar">
@@ -12,6 +25,7 @@
     </header>
     <div class="tw-lobby-cover"><img src="/assets/brand/home-v34/tower.webp" width="588" height="240" alt="برج التحديات" decoding="async"></div>
     <div class="tw-lobby-foot">
+      <div class="ring-banner"><button id="ringSolo" type="button"><b>صراع القمة</b><small>ادفع، امسك وارمِ · ٣ حلبات</small></button><button id="ringOnline" type="button">أونلاين</button></div>
       <button id="twFriendsBtn" class="tw-friends-banner" type="button"><span><b>غرفة الأصدقاء</b><small>أنشئ غرفة أو ادخل بالكود</small></span><i aria-hidden="true">‹</i></button>
       <button id="twContinue" class="tw-cta" type="button"><b>المرحلة 1</b><small>الغابة</small></button>
       <div class="tw-tiles">
@@ -64,6 +78,7 @@
     <header class="tw-bar"><button class="tw-back" data-back type="button" aria-label="رجوع">→</button><div class="tw-brand"><b id="twOnlineTitle">غرف برج التحديات</b><small>من 2 إلى 8 لاعبين</small></div></header>
     <div id="twOnlineHome" class="tw-online">
       <div class="tw-modes" role="group" aria-label="الطور">
+        <button type="button" data-tw-mode="ring"><b>صراع القمة</b><small>آخر لاعب على الحلبة</small></button>
         <button type="button" data-tw-mode="race"><b>سباق</b><small>أول واحد يوصل القمة</small></button>
         <button type="button" data-tw-mode="sprint"><b>اندفاع القمة</b><small>عقبتان في سباق خاطف</small></button>
         <button type="button" data-tw-mode="elim"><b>إقصاء</b><small>جولات لين يبقى واحد</small></button>
@@ -147,5 +162,5 @@
 </div>
 
 <script src="assets/js/party-link-v32.js?v=33.53.0-room1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script>
-<script type="module" src="assets/js/tower/main.js?v=33.53.0-summit2"></script>
+<script type="module" src="assets/js/tower/main.js?v=33.53.0-summit2-ring1"></script>
 <script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

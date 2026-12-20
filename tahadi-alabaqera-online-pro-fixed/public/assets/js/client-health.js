@@ -38,6 +38,8 @@
  let playing=false,cid=rand(),seq=0,closed=false,proved='',proofAt=0;
  const did=id(area('localStorage'),'bs_presence_device');
  const device=(()=>{try{const short=Math.min(screen.width||0,screen.height||0);return matchMedia('(pointer:coarse)').matches?(short>=700?'t':'m'):'d';}catch{return '';}})();
+ let failures=0;
+ const retry=()=>Math.min(60000,3000*2**Math.min(5,failures++));
  let timer=0,last=0,sent=false,next=120000,lastRoom='',lastPath='';
  function account(){const token=read(area('localStorage'),'bs_social_session'),user=token.split('.')[0]||'';return /^[a-z0-9_]{3,20}$/.test(user)?{token,user}:{token:'',user:''};}
  function room(){
@@ -63,14 +65,19 @@
   lastRoom=code;lastPath=location.pathname;last=Date.now();sent=vis!=='leave';
   // Prefer a beacon where no authorization header is needed.
   if(vis!=='visible'&&!ask&&typeof navigator.sendBeacon==='function'){try{if(navigator.sendBeacon('/api/presence',new Blob([JSON.stringify(body)],{type:'application/json'})))return;}catch{}}
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
   try{
-   const response=await fetch('/api/presence',{method:'POST',headers,body:JSON.stringify(body),keepalive:true,cache:'no-store',credentials:'same-origin'});
+   const response=await fetch('/api/presence',{method:'POST',headers,signal:controller.signal,body:JSON.stringify(body),keepalive:true,cache:'no-store',credentials:'same-origin'});
    if(vis==='leave')return;const data=await response.json().catch(()=>({}));
    if(closed||cid!==body.cid||body.seq!==seq)return;
    if(ask&&data.auth==='ok'&&account().token===token){proved=token;proofAt=Date.now();}
    if(!response.ok||data.user===''||data.auth==='failed')proved='';
-   next=response.status===429||response.status>=500?300000:Math.min(900000,Math.max(60000,Number(data.next)||120000));
-  }catch{next=Math.max(next,180000);}
+   if(response.status===429)next=60000;
+   else if(!response.ok||!data.ok)next=retry();
+   else{failures=0;next=Math.min(180000,Math.max(60000,Number(data.next)||120000));}
+  }catch{if(cid===body.cid&&body.seq===seq)next=retry();}
+  finally{clearTimeout(timeout);}
   if(!closed&&vis==='visible'&&cid===body.cid&&seq===body.seq&&document.visibilityState!=='hidden')schedule(next);
  }
  const arrive=()=>{if(!closed&&document.visibilityState!=='hidden'){clearTimeout(timer);beat();}};

@@ -32,7 +32,7 @@
   offset=data.offset;limit=data.limit;
   $('visitCount').textContent='الزيارات · '+data.total;
   $('visitRows').replaceChildren(...data.rows.map(v=>visitRow(v,data.now)));
-  $('visitsStatus').textContent=data.total?'آخر تحديث '+at(data.now):'ما فيه زيارات مطابقة.';
+  $('visitsStatus').textContent=data.total?'آخر تحديث '+at(data.now):'ما فيه زيارات مطابقة. جرّب كل الأيام والأوقات.';
   $('visitsPager').hidden=data.total<=limit;
   $('visitPrev').disabled=offset===0;$('visitNext').disabled=offset+limit>=data.total;
   $('visitPage').textContent=(Math.floor(offset/limit)+1)+' / '+Math.ceil(data.total/limit);
@@ -105,7 +105,7 @@
   selectedDay=0;$('saleQuery').value='';$('saleFilter').selectedIndex=0;
   for(const id of ['dailyDates','dailyGames','dailySplit','saleRows','rearmCount','salesStatus','dailyStatus'])$(id).replaceChildren();
   $('salesPager').hidden=true;
-  $('visitQuery').value='';$('visitFilter').selectedIndex=0;
+  $('visitDay').value='';$('visitPeriod').value='';$('visitQuery').value='';$('visitFilter').selectedIndex=0;
   $('visitRows').replaceChildren();$('issueRows').replaceChildren();$('visitsPager').hidden=true;
   for(const id of ['dailyDevices','dailyVisits','dailyPlays','saleCount','visitCount','issueCount','entryCount','dropCount'])$(id).textContent='—';
   $('visitsStatus').textContent=$('stabilityStatus').textContent='';
@@ -117,6 +117,10 @@
   if(!key){clear();return;}
   const mode=tab==='sales'?'sale':'visit';
   const query=new URLSearchParams({offset,filter:$(mode+'Filter').value,q:$(mode+'Query').value.trim()});
+  if(tab==='visits'){
+   query.set('day',$('visitDay').value);
+   query.set('period',$('visitPeriod').value);
+  }
   const request=new AbortController();controller=request;
   const deadline=setTimeout(()=>request.abort(),12000);
   refresh.disabled=true;status.textContent='جارٍ التحديث…';
@@ -138,8 +142,12 @@
   }
  }
  window.addEventListener('bs-admin-panel',e=>{stop();panel=tabs.includes(e.detail)?e.detail:'';offset=0;if(panel)load();});
- window.addEventListener('bs-social-session',clear);
- window.addEventListener('storage',e=>{if(e.key==='bs_social_session'||!e.key)clear();});
+ const reloadSession=()=>{clear();if(session())load();};
+ window.addEventListener('bs-social-session',reloadSession);
+ window.addEventListener('pageshow',event=>{if(event.persisted)load();});
+ window.addEventListener('online',load);
+ for(const id of ['visitDay','visitPeriod'])$(id).onchange=()=>{offset=0;load();};
+ window.addEventListener('storage',e=>{if(e.key==='bs_social_session'||!e.key)reloadSession();});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():load());
  window.addEventListener('pagehide',clear);
  for(const tab of tabs)$(tab+'Refresh').onclick=load;

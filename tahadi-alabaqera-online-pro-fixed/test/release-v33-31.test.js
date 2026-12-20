@@ -20,7 +20,7 @@ test('tower: every world paints its own ground, drawing only', () => {
   assert.match(scene, /M\.side = std\(\{map:canvasTex\(256,\(ctx,size\)=>paintSide\(ctx,size,W\)\)/);
   assert.match(scene, /M\.start = std\(\{ map: canvasTex\(256, \(g, s\) => \{ paintTop\(g, s, W\);/);
   assert.match(scene, /from '\.\/art\.js\?v=33\.31\.0'/);
-  assert.match(read('public/assets/js/tower/main.js'), /from '\.\/scene\.js\?v=33\.(?:3[1-9]|[4-9]\d)\.0'/);
+  assert.match(read('public/assets/js/tower/main.js'), /from '\.\/scene\.js\?v=33\.(?:3[1-9]|[4-9]\d)\.0-ring1'/);
 });
 
 test('tower: jumps and landings have dust, squash, a ring and a jolt; the particle field keeps its name', () => {

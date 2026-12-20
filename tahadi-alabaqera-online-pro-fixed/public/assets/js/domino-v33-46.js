@@ -331,41 +331,46 @@
     }
     return tile;
   }
-  // Draw the complete chain as one continuous, wrapping row of real tiles.
-  // Horizontal runs show doubles crosswise; a bend uses a vertical tile.
-  // Keep the logical left/right ends even when a row changes direction.
-  function layout(W, H) {
-    const chain = [
-      ...game.left.map((t, i) => ({ a: t.far, b: t.near, d: t.d, key: 'l' + i })).reverse(),
-      { ...game.center, key: 'c' },
-      ...game.right.map((t, i) => ({ a: t.near, b: t.far, d: t.d, key: 'r' + i }))
-    ];
-    const margin = 6;
-    for (let S = Math.min(chain.length<5?48:chain.length<10?42:36, Math.floor((W - 2 * margin) / 3)); S >= 5; S--) {
-      const out = []; let dir = 1, x = margin, y = margin + S;
-      for (const t of chain) {
-        const w = t.d ? S : 2 * S, h = t.d ? 2 * S : S;
-        if (dir === 1 ? x + w <= W - margin : x - w >= margin) {
-          out.push({ ...t, a: dir === 1 ? t.a : t.b, b: dir === 1 ? t.b : t.a, x: dir === 1 ? x : x - w, y: y - h / 2, w, h, v: t.d });
-          x += dir * w;
-        } else {
-          const prev = out[out.length - 1]; if (!prev) break;
-          const vx = dir === 1 ? prev.x + prev.w - S : prev.x;
-          const vy = prev.y + prev.h;
-          out.push({ ...t, x: vx, y: vy, w: S, h: 2 * S, v: true });
-          dir *= -1; x = dir === 1 ? vx + S : vx; y = vy + 1.5 * S;
-        }
-      }
-      if (out.length !== chain.length) continue;
-      const left = Math.min(...out.map(o => o.x)), right = Math.max(...out.map(o => o.x + o.w));
-      const top = Math.min(...out.map(o => o.y)), bottom = Math.max(...out.map(o => o.y + o.h));
-      if (right - left > W - 2 * margin || bottom - top > H - 2 * margin) continue;
-      // Centre the whole chain, not individual tiles, preserving its joins.
-      const dx = (W - (right - left)) / 2 - left, dy = (H - (bottom - top)) / 2 - top;
-      out.forEach(o => { o.x += dx; o.y += dy; });
-      return { S, out };
+  // Reserve a continuous route for the whole double-six set before the first move.
+  // A slot is addressed relative to the opening stone, even after a reconnect.
+  function layout(W,H) {
+    const rowsFit=[[6,3],[4,5],[8,2],[10,1],[2,12]];
+    let best=0,rows,cols;
+    for(const [r,c] of rowsFit){
+      const size=Math.min((W-8)/(2*c+4.18),(H-8)/(2*r-.94));
+      if(size>best){best=size;rows=r;cols=c;}
     }
-    return { S: 5, out: [] };
+    if(!rows)return {S:0,out:[]};
+    const S=Math.min(53,Math.floor(best*4)/4||best),slots=[];
+    const put=(x,y,v,reverse=false,cross=false)=>slots.push({x,y,v,reverse,cross});
+    for(let row=0;row<rows;row++){
+      const back=row%2===1,y=2*row;
+      for(let j=0;j<cols;j++){
+        const col=back?cols-1-j:j;
+        put(2*col+1,y,false,back,row>0&&row<rows-1&&col>0&&col<cols-1);
+      }
+      if(row<rows-1)put(back?-.5:2*cols+.5,y+1,true);
+    }
+    // Return lane outside the turns. Leave a seam to distinguish neighbouring runs.
+    put(-1,2*rows-2,false,true);
+    for(let row=rows-1;row>0;row--)put(-2.62,2*row-1,true,true);
+    put(-1,0,false);
+    const cx=cols-1.06,cy=rows-1;
+    const distance=p=>Math.hypot(p.x-cx,p.y-cy);
+    let start=0;
+    slots.forEach((p,i)=>{if(distance(p)<distance(slots[start]))start=i;});
+    const chain=[
+      ...game.left.map((t,i)=>({a:t.far,b:t.near,d:t.d,key:'l'+i})).reverse(),
+      {...game.center,key:'c'},
+      ...game.right.map((t,i)=>({a:t.near,b:t.far,d:t.d,key:'r'+i}))
+    ];
+    const out=chain.map((t,i)=>{
+      const slot=slots[(slots.length+start+i-game.left.length)%slots.length];
+      const v=slot.v||(t.d&&slot.cross),w=(v?1:2)*S,h=(v?2:1)*S;
+      return {...t,a:slot.reverse?t.b:t.a,b:slot.reverse?t.a:t.b,v,w,h,
+        x:(W-w)/2+(slot.x-cx)*S,y:(H-h)/2+(slot.y-cy)*S};
+    });
+    return {S,out};
   }
   function paintBoard() {
     const board = $('dmBoard');
@@ -378,24 +383,25 @@
     // Keep stationary stones in the DOM, including their SVG paint servers.
     const old=new Map(Array.from(board.children,el=>[el.dataset.stone,el]));
     for(const node of Array.from(board.children))if(!node.dataset.stone)node.remove();
+    // Small brass joints keep the path legible around crosswise doubles.
+    const thread=svg('svg',{class:'dm-thread',width:W,height:H,'aria-hidden':'true'},board);
+    svg('polyline',{points:out.map(o=>[o.x+o.w/2,o.y+o.h/2].join(',')).join(' '),fill:'none',stroke:'#e7c780','stroke-width':Math.max(2,S*.095),'stroke-linejoin':'round'},thread);
     for (const o of out) {
       const prev=old.get(o.key);old.delete(o.key);
       const shape=[o.a,o.b,o.v].join('/');
       const reuse=prev?.dataset.shape===shape;
       const node = reuse?prev:tileNode(o.a, o.b, { vertical: Boolean(o.v), double: o.d, size: S });
-      const x=prev?parseFloat(prev.style.left):o.x, y=prev?parseFloat(prev.style.top):o.y;
+
       if(prev&&!reuse)prev.remove();
       node.dataset.shape=shape;node.style.setProperty('--s',S+'px');
-      node.classList.remove('is-last','is-target');
+      node.classList.remove('is-last','is-target','dm-open');
+      if(o.key===endKeys.L||o.key===endKeys.R)node.classList.add('dm-open');
       if(fresh)node.classList.remove('is-new');
       node.style.left = o.x + 'px'; node.style.top = o.y + 'px'; node.style.width = o.w + 'px'; node.style.height = o.h + 'px';
       node.dataset.stone = o.key;
       if (o.key === lastKey) { node.classList.add('is-last'); if (fresh) node.classList.add('is-new'); }
       if (picked?.sides.length > 1 && picked.sides.some(side => o.key === endKeys[side])) node.classList.add('is-target');
       if(!reuse)board.append(node);
-      if(fresh&&!reduced&&prev&&Math.hypot(x-o.x,y-o.y)>1&&Math.hypot(x-o.x,y-o.y)<2.5*S){
-        node.animate?.([{transform:'translate('+(x-o.x)+'px,'+(y-o.y)+'px)'},{transform:'none'}],{duration:165,easing:'ease-out'});
-      }
     }
     for(const key of old.keys())if(key)old.get(key).remove();
     if (picked?.sides.length > 1) dropTargets(board,out,endKeys,picked.sides,false);
@@ -465,7 +471,7 @@
         suppress=true;
         const board=$('dmBoard');
         if(picked){
-          // Closing the chooser moves the table. Keep its space until release.
+          // Keep both endpoints in place until release.
           picked=null;
           board.querySelectorAll('.dm-end-target').forEach(n=>n.remove());
           d.status='دورك — اسحب الحجر أو اضغط عليه';
@@ -620,7 +626,11 @@
   }
   const redraw = () => {
     if(!game||game.over||$('dmGame').hidden)return;
-    if(drag?.ghost){releaseDrag();paintHand();}
+    if(drag?.ghost){
+      const rect=$('dmBoard').getBoundingClientRect();
+      if(['left','top','width','height'].every(k=>Math.abs(drag.rect[k]-rect[k])<1))return;
+      releaseDrag();paintHand();
+    }
     paintBoard();
   };
   root.addEventListener('resize', redraw);
@@ -631,6 +641,10 @@
     status(message){if(game&&!game.over){busy=false;paint();say(message);}},
     apply(room){const s=room.state,me=room.me?.index;if(!s||me==null||!s.players[me])return;
       $('dmResult').hidden=room.status!=='finished';const prior=game?.round, prevCount=game?.left.length+game?.right.length+(game?.center?1:0);const keep=picked&&prior===s.round&&s.turn===me&&game?.turn===me&&prevCount===s.left.length+s.right.length+(s.center?1:0)?picked.tile:null;
+      // A presence/clock update is not a move. Replacing the hand would lose pointer capture.
+      if(drag&&game&&s.turn===me&&game.turn===me&&room.status==='playing'&&prior===s.round&&
+         s.moveCount===game.moveCount&&JSON.stringify([s.center,s.left,s.right,s.players[me].hand])===
+         JSON.stringify([game.center,game.left,game.right,current().hand]))return;
       opts.mode=s.mode;opts.target=s.target;busy=false;picked=null;suggestion=null;
       game={...s,players:s.players.map((p,i)=>({...p,me:i===me,name:room.players.find(x=>x.index===i)?.name||p.name,identity:room.players.find(x=>x.index===i)})),roundOver:false,over:room.status==='finished'};
       $('dmIntro').hidden=true;$('dmGame').hidden=false;doc.body.classList.add('dm-running');$('dmLevel').textContent='أونلاين · '+room.code+' · الهدف '+s.target;
