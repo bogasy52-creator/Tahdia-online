@@ -3,7 +3,7 @@
    سباق (first to the top), إقصاء (rounds until one is left) and فرق (two teams add up their places).
    Stars and gems unlock characters and outfits; progress is kept on this device. */
 import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0&summit=2';
-import { playRing } from './ring-play.js?v=3';
+import { playRing } from './ring-play.js?v=4';
 import { TowerAudio } from './audio.js?v=33.21.3&summit=2&fight=1';
 import { normalizeRoomCode } from '../online/connection-utils.js';
 import { SEASONS } from './course.js?v=33.34.0&summit=2';
@@ -434,7 +434,7 @@ function face(user, look, name = '') {
 
 /* ------------------------------------------------------------------ online */
 const guestName = () => { try { return localStorage.getItem('bs-player-name-v33') || ''; } catch { return ''; } };
-const MODES = { ring:'صراع القمة', race: 'سباق', sprint: 'اندفاع القمة', elim: 'إقصاء', teams: 'فرق' };
+const MODES = { ring:'صراع السلايم', race: 'سباق', sprint: 'اندفاع القمة', elim: 'إقصاء', teams: 'فرق' };
 class TowerOnline {
   constructor() { this.ws = null; this.state = null; this.offset = 0; this.code = ''; this.hostKey = ''; this.token = ''; this.run = null; this.snaps = new Map(); }
   // 33.18.1: every failure says what failed and its code, and the room's socket is tried twice
@@ -463,7 +463,7 @@ class TowerOnline {
     const name = ($('twName').value || guestName() || 'لاعب').trim().slice(0, 20);
     return new Promise((resolve, reject) => {
       let ok = false, ws;
-      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0) + '&brawl=1&arena=' + (ring?.opening??-1), protocols); }
+      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0) + '&brawl=1&gel=1&arena=' + (ring?.opening??-1), protocols); }
       catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة (ws)')); return; }
       const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
       ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume;

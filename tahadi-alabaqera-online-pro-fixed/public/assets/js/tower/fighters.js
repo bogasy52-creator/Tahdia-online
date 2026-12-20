@@ -1,137 +1,180 @@
-// Original masked competitors. Limb rotations are local to their shoulder/hip;
-// the torso follows impacts and movement through damped angular springs.
-export function fighterKit({T,group,box,ball,mesh,geometry,materials,colors}){
- const black='#10141c',rubber='#202830',steel='#657784',ivory='#d3c9af',visor='#060e18';
- const jacket=geometry('jacket',()=>new T.LatheGeometry([
-  [0,-.42],[.26,-.42],[.32,-.38],[.33,-.24],[.34,-.18],[.39,.1],[.435,.21],[.41,.31],[.31,.4],[.2,.44],[0,.44]
- ].map(p=>new T.Vector2(...p)),18));
- function suit(root,skin,detail){
-  const c=colors[skin],trim=[ivory,'#ffb891','#b2e7ef',black,'#dad2ef',ivory,'#e6eaf5','#f5492a'][skin];
-  const hood=[0,4,5].includes(skin),helmet=[2,3,6].includes(skin);
-  const rig=group(root),waist=group(rig,0,.97,0),body=group(waist,0,.38),head=group(body,0,.69,.04);
-  const arms=[],legs=[];
-  const coat=mesh(body,jacket,c);coat.scale.z=.73;
-  // Reinforced collar, waist webbing, chest harness and raised back panel.
-  ball(body,black,0,.36,0,.325,.153,.28);
-  box(body,black,0,-.345,0,.665,.147,.495);
-  box(body,steel,0,-.341,.252,.172,.096,.042);
-  box(body,black,0,.015,-.26,.497,.534,.07);
-  for(let i=0;i<3;i++)box(body,trim,-.13+i*.13,.045,-.304,.064,.24,.018,true).rotation.z=-.35;
-  const padding=[1,2,5,6].includes(skin);
-  if(padding){
-   box(body,rubber,0,.088,.239,.562,.39,.143);
-   box(body,c,0,.134,.306,.336,.066,.024);
-  }else{
-   box(body,black,0,-.005,.26,.041,.628,.045);
-   box(body,trim,-.158,.168,.282,.18,.054,.029);
+// One opaque pass for coloured jelly. A backlight, internal bubbles and two
+// reflected softboxes avoid transmission buffers and depth sorting on mobile.
+function jellyShader(shader){
+ const vary='varying vec3 gelN; varying vec3 gelPoint;\n';
+ shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',`
+  #include <begin_vertex>
+  gelPoint=position;
+  vec3 gn=normal;
+  #ifdef USE_INSTANCING
+   mat3 basis=mat3(instanceMatrix);
+   gn=basis*(gn/vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2])));
+  #endif
+  gelN=normalMatrix*gn;
+ `);
+ shader.fragmentShader=vary+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  vec3 gn=normalize(gelN);
+  float rim=pow(1.-clamp(gn.z,0.,1.),2.);
+  float key=max(0.,dot(gn,vec3(-.51,.7,.49)));
+  float light=.055+key*.68+.42*rim+.15*max(-gn.y,0.);
+  vec3 glow=pow(diffuseColor.rgb,vec3(1.22))*light;
+  glow+=sqrt(diffuseColor.rgb)*(.055*key*key+.33*rim);
+  glow+=vec3(.51,.92,1.)*rim*max(gn.x,0.)*.89;
+  float gleam=max(dot(gn,vec3(-.43,.63,.646)),0.);
+  glow+=vec3(1.,.99,.86)*(pow(gleam,90.)*2.3+pow(gleam,14.)*.18);
+  glow+=vec3(.81,.98,1.)*1.7*pow(max(0.,dot(gn,vec3(.74,.36,.569))),130.);
+  vec2 pt=gelPoint.xy*6.+gelPoint.z*1.4;
+  vec2 cell=floor(pt);
+  float seed=fract(52.982*fract(dot(cell,vec2(.06711,.005837))));
+  vec2 uv=fract(pt)-.28-.42*vec2(seed,fract(seed*47.));
+  float radius=.009+.154*seed*seed;
+  float bubble=1.-smoothstep(.012,.046,abs(length(uv)-radius));
+  glow+=diffuseColor.rgb*bubble*(uv.y>0.?-.045:.33);
+  glow+=vec3(.68)*step(length(uv-vec2(-.39,.49)*radius),radius*.37);
+  outgoingLight=glow;
+  #include <opaque_fragment>
+ `);
+}
+export function fighterKit({T,group,box,ball,mesh,geometry,colors}){
+ const pear=geometry('pear',()=>{
+  const g=new T.SphereGeometry(1,28,20),pos=g.attributes.position;
+  for(let k=0;k<pos.count;k++){
+   const y=pos.getY(k),w=(1-y*.23)*(1-.082*Math.exp(-((y+.02)**2)*15));
+   pos.setXYZ(k,pos.getX(k)*w,y,pos.getZ(k)*w);
   }
-  for(const d of [-1,1]){
-   const strap=box(body,black,d*.239,.143,.208,.089,.588,.089);
-   strap.rotation.z=-d*.115;
-   box(body,steel,d*.238,.21,.259,.097,.046,.041);
-   if(detail)box(body,black,d*.292,-.281,.176,.145,.197,.115);
+  g.computeVertexNormals();return g;
+ });
+ const band=geometry('sash',()=>new T.CylinderGeometry(.405,.534,.149,30,1,true));
+ const dark='#230f23',cream='#fff0cc';
+ function suit(root,i,detail){
+  const c=i===0?'#8ee703':colors[i],rig=group(root),body=group(rig),face=group(body,0,1.48,.466);
+  const gel=(parent,x,y,z,w,h=w,d=w)=>{
+   const m=ball(parent,c,x,y,z,w,h,d,true);
+   m.material.onBeforeCompile=jellyShader;return m;
+  };
+  const belly=mesh(body,pear,c,0,1.08,0,true);
+  belly.material.onBeforeCompile=jellyShader;
+  const width=[1,.88,1.04,1.07,.97,1.04,.98,.95,.92,1.08][i];
+  belly.scale.set(.825,1,.717);
+  // The bend at the tip trails the turn of the body.
+  const tuft=group(body,0,2,0);
+  if(i===0||i===2||i===6||i===8){
+   gel(tuft,.05,.069,0,.21,.176,.19).rotation.z=-.46;
+   gel(tuft,.186,.174,0,.202,.102,.113).rotation.z=.21;
+   gel(tuft,.362,.165,0,.087,.066,.082);
+   gel(tuft,.482,.072,.01,.052,.072,.049).rotation.z=.74;
   }
-  // A fitted mask and reflective brow. Each kit changes the head silhouette.
-  if(hood){
-   ball(head,c,0,.03,-.074,.369,.409,.346);
-   ball(head,black,0,.014,.064,.323,.352,.293);
-  }else{
-   ball(head,rubber,0,.01,0,.309,.356,.3);
-   if(helmet){
-    ball(head,c,0,.129,-.025,.344,.29,.353);
-    box(head,black,0,.101,.238,.644,.077,.326);
-    box(head,trim,0,.297,.137,.089,.15,.157);
-    for(const d of [-1,1])box(head,black,d*.305,.003,-.042,.094,.232,.196);
-   }else{
-    ball(head,c,0,.196,-.046,.317,.221,.307);
-    box(head,c,0,.164,.219,.602,.083,.255).rotation.x=.09;
+  const accent=['#c41022','#2a1933','#096393','#5e411f','#eb5333','#147142','#921223','#b82029','#fa3586','#392f47'][i];
+  const scarf=group(body,0,1.822,0);
+  scarf.rotation.z=-.073;scarf.scale.set(1.055,1,.92);
+  if(i===0||i===6||i===9){
+   mesh(scarf,band,accent);
+   ball(scarf,accent,-.465,.026,.02,.132,.113,.15);
+   for(const d of [-1,1]){
+    const tab=box(scarf,accent,-.757,d*.11,0,.56,.11,.059);
+    tab.rotation.z=-d*.36;
+    box(scarf,accent,-1.076,d*.15,0,.18,.091,.055).rotation.z=d*.38;
    }
   }
-  box(head,visor,0,.039,.258,.514,.172,.16);
-  const glass=box(head,skin===3?'#efba66':'#52788e',0,.057,.335,.455,.089,.036);
-  glass.rotation.x=.15;
-  box(head,'#cdefff',-.104,.083,.356,.17,.014,.015,true);
-  box(head,black,0,-.124,.264,.383,.219,.133).rotation.x=-.18;
+  if(i===1||i===4){
+   for(const d of [-1,1]){
+    const h=mesh(body,geometry('horn',()=>new T.CylinderGeometry(.01,.153,.49,10)),i===1?cream:dark,d*.38,2,0);
+    h.rotation.z=-d*.42;
+   }
+  }
+  if(i===3||i===7){
+   const cap=group(body,0,1.958,0);cap.rotation.z=i===3?.18:-.16;
+   ball(cap,i===3?'#222137':'#e92939',0,0,0,.49,.275,.453);
+   ball(cap,i===3?'#343048':cream,0,-.104,i===3?.32:0,.55,i===3?.043:.1,.49);
+   if(i===7)ball(cap,cream,.11,.27,0,.115);
+  }
+  if(i===5||i===9){
+   for(let j=-2;j<=2;j++){
+    const tuft=gel(body,.18*j,2.07-.047*j*j,0,.106,.3-.04*Math.abs(j),.146);
+    tuft.rotation.z=-j*.34;
+   }
+  }
+  if(i===8){
+   for(const d of [-1,1])ball(body,'#981543',-.36+d*.15,2.01,.17,.19,.119,.103).rotation.z=d*.45;
+   ball(body,'#fff2be',-.36,2.01,.253,.092);
+  }
+  const eyes=[],arms=[],feet=[];
   for(const d of [-1,1]){
-   box(head,c,d*.156,-.119,.331,.13,.049,.034).rotation.z=d*.43;
-   if(detail)for(let n=0;n<3;n++)box(head,steel,d*(.043+.024*n),-.142,.332,.012,.076,.019);
+   const eye=group(face,d*.254,d*(i===0?.041:.01),.035);
+   eye.rotation.y=.29*d;eye.rotation.x=-.26;
+   const eyepatch=i===6&&d<0;
+   if(i===2||i===9)ball(eye,dark,0,0,.024,.277,.238,.192);
+   ball(eye,eyepatch?dark:cream,0,0,.051,.229,.193,.168);
+   if(!eyepatch){
+    const pupil=group(eye,-d*.052,.01,.204);
+    ball(pupil,dark,0,0,0,.065,.077,.041);
+    if(detail)ball(pupil,'#ffffff',-.018,.03,.037,.017,.019,.008,true);
+   }else box(eye,dark,0,.078,0,.52,.055,.039).rotation.z=.9;
+   const brow=gel(eye,0,.124,.157,.29,.074,.078);
+   brow.rotation.z=d*(i===8?-.27:i===7?.09:.44);
+   eyes.push(eye);
+   const hand=group(rig),arm=gel(rig,0,0,0,.16,.51,.16);
+   gel(hand,0,0,0,.23,.205,.213);gel(hand,-d*.134,.054,.128,.112,.108,.117);
+   if(detail)for(let k=-1;k<2;k++)gel(hand,k*.112,-.063,.12,.096,.116,.088);
+   arms.push({d,arm,hand});
+   const foot=gel(rig,d*.407,.124,.094,.295,.174,.363);
+   feet.push({foot,d});
   }
-  if(skin===1||skin===4){
-   ball(body,c,0,.411,.014,.36,.14,.318);
-   box(body,c,.27,.28,-.326,.166,.493,.048).rotation.z=-.35;
+  const mouth=group(face,.038,-.323,.197);
+  mouth.rotation.z=i===5?-.15:.127;
+  ball(mouth,dark,0,0,0,.327,.142,.073);
+  ball(mouth,'#e64654',-.046,-.083,.037,.14,.047,.03);
+  gel(mouth,0,.133,-.013,.323,.069,.048);
+  for(let k=0;k<(i===4?2:1);k++){
+   box(mouth,cream,k?-.16:.1,.007,.074,.091,.103,.043).rotation.z=.035;
   }
-  if(skin===6||skin===7)for(const d of [-1,1]){
-   ball(head,c,d*.319,.02,-.035,.081,.157,.142);
-   ball(head,black,d*.359,.017,-.035,.066,.126,.114);
-  }
-  // Sleeves, articulated elbows, taped cuffs, padded knuckles and rubber soles.
-  for(const d of [-1,1]){
-   const shoulder=group(body,d*.443,.225,0),elbow=group(shoulder,0,-.434,0),fist=group(elbow,0,-.434,.028);
-   ball(shoulder,c,0,-.128,0,.185,.281,.185);
-   ball(shoulder,padding?black:c,0,.001,0,.194,.171,.189);
-   box(shoulder,trim,d*.167,-.14,0,.035,.078,.198);
-   ball(elbow,black,0,-.023,0,.145,.157,.152);
-   ball(elbow,c,0,-.162,0,.155,.211,.157);
-   box(elbow,skin%2?ivory:rubber,0,-.298,.013,.277,.121,.274);
-   box(fist,black,0,-.071,.005,.331,.332,.359);
-   box(fist,c,0,-.154,.063,.323,.202,.247);
-   ball(fist,rubber,-d*.119,-.013,.132,.093,.123,.112);
-   const hip=group(waist,d*.191,-.025,0),knee=group(hip,0,-.428,0),ankle=group(knee,0,-.413,0);
-   ball(hip,black,0,-.175,0,.205,.331,.203);
-   box(hip,rubber,d*.111,-.162,0,.191,.229,.263);
-   ball(knee,rubber,0,-.133,0,.162,.259,.165);
-   box(knee,c,0,-.007,.132,.238,.191,.125);
-   box(knee,black,0,-.277,0,.291,.251,.297);
-   box(ankle,black,0,.005,.073,.336,.212,.488);
-   box(ankle,rubber,0,-.091,.09,.351,.075,.509);
-   if(detail)box(ankle,trim,0,.082,.211,.233,.052,.058);
-   arms.push({d,shoulder,elbow,fist});legs.push({d,hip,knee,ankle});
-  }
-  return {rig,waist,body,head,arms,legs,lean:0,leanV:0,roll:0,rollV:0,heading:0,init:false};
+  return {rig,body,tuft,face,eyes,mouth,arms,feet,width,heading:0,land:0,axis:new T.Vector3(0,1,0),delta:new T.Vector3()};
  }
- function pose(f,p,t,dt,i,carried,preview,reduced,fall){
-  const {rig,waist,body,head,arms,legs}=f;
-  const speed=Math.min(1,Math.hypot(p.vx,p.vz)/4.6);
-  const sway=reduced?0:Math.sin(3.3*t+i)*.03;
-  const beat=t*12+i*2,walking=p.y<.04&&!p.stun&&!p.hang?speed:0;
-  const swing=Math.sin(beat)*walking,raising=p.hold?Math.min(1,Math.max(0,(1.24-p.grip)*2.8)):0;
-  const punch=Math.sin(Math.min(1,p.punch/.24)*Math.PI);
-  const air=p.y>.15&&!carried,ko=p.stun>.35;
-  const turn=preview?p.angle:p.angle;
-  if(!f.init){f.heading=turn;f.init=true;}
-  const diff=turn-f.heading;
-  f.heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-22*dt));
-  const pitch=carried?-1.24:p.hang?-.12:ko?-1.38:p.stun?-.68:p.dash?.93:p.kick?-.43:.12+.22*speed+.15*punch-.34*raising;
-  const roll=carried?.39:ko?-.53:p.hit?.35*Math.sin(i+4):-.09*swing;
-  // Substeps keep the spring bounded after a background tab resumes.
-  for(let left=Math.min(.12,dt);left>0;left-=1/90){
-   const h=Math.min(1/90,left);
-   f.leanV+=((pitch-f.lean)*238-f.leanV*20)*h;
-   f.rollV+=((roll-f.roll)*206-f.rollV*17)*h;
-   f.lean+=f.leanV*h;f.roll+=f.rollV*h;
+ function pose(f,p,t,dt,i,carried,preview,reduced,fall,held){
+  const {rig,body,eyes,face,arms,feet,tuft,mouth}=f;
+  const rate=reduced?0:1,run=Math.min(1,Math.hypot(p.vx,p.vz)/4.7);
+  const idle=Math.sin(t*3.6+i)*rate,step=Math.sin(t*14+i)*run*rate;
+  const angle=p.angle||0;
+  const turn=Math.atan2(Math.sin(angle-f.heading),Math.cos(angle-f.heading));
+  f.heading+=turn*(preview||!f.posed||held||reduced?1:1-Math.exp(-21*dt));f.posed=true;
+  // Rotate the entire skeleton about the centre of the belly during a throw.
+  // Both shoulders, the feet and the face share the same transform.
+  const pitch=carried?-.97:p.dash?.53:p.hit?-.32:p.hang?-.12:.07*run;
+  const pivot=carried?.93:.38,off=-Math.sin(pitch)*pivot;
+  rig.rotation.set(pitch,f.heading,fall*6+(carried?.33:0),'YXZ');
+  rig.position.set(off*Math.sin(f.heading),.078+p.y-19*fall*fall+pivot*(1-Math.cos(pitch)),off*Math.cos(f.heading));
+  const flatten=Math.max(0,f.land*1.36,p.hit*.48,(p.wave||0)*.84);
+  const scale=1+.026*idle+Math.abs(step)*.066-flatten+Math.min(.22,Math.abs(p.vy)*.023);
+  body.scale.set(f.width/Math.sqrt(scale),scale,1/Math.sqrt(scale));
+  body.rotation.z=step*.081+.034*idle;
+  face.rotation.x=preview?-.084:-.33;
+  mouth.scale.y=p.hit||p.diving||carried?1.56:1+idle*.074;
+  const blink=!reduced&&(t+1.7+i*.64)%3.53<.092;
+  eyes.forEach((eye,j)=>{eye.scale.y=blink?.13:p.hit?.39:j===0?.87:1;});
+  tuft.rotation.z=.19*idle-.41*step;
+  for(const {d,foot} of feet){
+   foot.position.z=.117+step*d*.32;
+   foot.position.y=.137+Math.max(0,-step*d)*.24;
+   foot.rotation.x=step*d*.46;
   }
-  rig.position.y=p.y+.071-fall*fall*21;
-  rig.rotation.y=f.heading;
-  waist.position.y=.975+Math.abs(swing)*.072+sway*.5-f.land*.66-(ko?.46:0);
-  waist.rotation.z=f.roll+fall*5;
-  waist.rotation.x=carried?f.lean:ko?-.78:0;
-  body.rotation.x=carried?0:f.lean-waist.rotation.x;
-  body.rotation.y=preview?-.23+.08*Math.sin(t*1.52):.19*swing+.41*punch;
-  head.rotation.x=-.09-f.lean*.42+sway;head.rotation.y=-body.rotation.y*.63;
-  for(const {d,shoulder,elbow,fist} of arms){
-   const strike=d<0?punch:0;
-   shoulder.rotation.x=p.hang?-2.69:carried||p.stun?-1.9+d*.58:p.hold?-1.38-raising*.68:
-    preview?-.69+d*.29+sway:-.68+.67*d*swing-.95*strike;
-   shoulder.rotation.z=d*(p.hang?.32:carried||p.stun?1.15:air?.89:p.hold?-.14:.19);
-   elbow.rotation.x=p.hang?-.18:carried||p.stun?-.44:p.hold?-.29:preview?-1.65+sway:-1.58+1.46*strike+.48*walking;
-   elbow.rotation.z=d*(strike?-.12:-.24);
-   fist.rotation.x=-.1;
-  }
-  for(const {d,hip,knee,ankle} of legs){
-   hip.rotation.x=carried||ko?-.39+d*.41:p.hang?.31+d*.12:p.kick&&d>0?-1.86:air?-.8+d*.52:-.25-.64*d*swing+d*.17;
-   hip.rotation.z=d*(preview?.185:.137);
-   knee.rotation.x=p.kick&&d>0?.06:air?.88:carried?.55:.35+Math.max(0,swing*d)*.8+f.land;
-   ankle.rotation.x=-(knee.rotation.x+hip.rotation.x)*.73;
+  for(const {d,hand,arm} of arms){
+   const a=run*.7,raised=d<0,reach=p.reach?Math.sin(Math.PI*p.reach/.34):0;
+   const punch=raised?Math.sin(Math.PI*Math.min(1,p.punch/.3)):0;
+   let x=d*(.819+.046*idle),y=(raised?1.257:.355)+.09*idle+step*d*.26,z=(raised?.63:.295)+a*.17;
+   if(held){
+    const dx=held.x-p.x,dz=held.z-p.z;
+    x=d*.38+dx*Math.cos(f.heading)-dz*Math.sin(f.heading);
+    z=dx*Math.sin(f.heading)+dz*Math.cos(f.heading);y=held.y-p.y+.68;
+   }else if(p.hang){y=1.78;x=d*.61;z=.63;}
+   else if(p.diving||carried){y=1.91;z=.1;x=d*.976;}
+   else if(reach||punch){z+=reach*2.53+punch*1.05;y=1.02;x=d*.43;}
+   hand.position.set(x,y,z);
+   const sx=d*.606*f.width,sy=1.076*scale;
+   f.delta.set(x-sx,y-sy,z);
+   arm.position.set((sx+x)/2,(sy+y)/2,z/2);
+   arm.scale.y=f.delta.length()/2+.11;
+   arm.scale.x=arm.scale.z=.141/Math.max(1,Math.sqrt(arm.scale.y));
+   arm.quaternion.setFromUnitVectors(f.axis,f.delta.normalize());
   }
  }
  return {suit,pose};

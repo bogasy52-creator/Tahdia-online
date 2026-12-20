@@ -640,6 +640,35 @@ body.tower-page #twLobby .ring-banner{
  #twPick .slime-sheet{gap:5px}
 }
 
+/* Slime portrait and playable palette */
+#slimeWindow{position:relative;isolation:isolate}
+#twPick.lime{background:#081019}
+#twPick #slimeWindow #gelArt{
+ position:absolute;inset:0;width:100%;height:100%;border:none;background:#081019;cursor:pointer
+}
+#gelArt[hidden]{display:none}
+#gelArt img{width:100%;height:100%;display:block;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,#000 7% 90%,transparent)}
+#twPick #gelArt span{position:absolute;inset:auto 50% 4px auto;transform:translateX(50%);white-space:nowrap;background:#0d171fcb;color:#e3ffa9;border:1px solid #ddffa257;border-radius:18px;font-size:12px;font-weight:700;line-height:1.5;padding:3px 12px}
+#twPick #slimeNext,#twPick #slimePrev{position:relative;z-index:1}
+#twPick #slimeList button{
+ border:1px solid #fff5;width:9%;border-radius:58% 58% 45% 45%;aspect-ratio:.96;
+ background:radial-gradient(ellipse at 31% 23%,#fff 0 4%,#fff0 13%),radial-gradient(ellipse at 48% 28%,color-mix(in srgb,var(--skin),white 26%),var(--skin) 45%,color-mix(in srgb,var(--skin),black 61%));
+ box-shadow:inset 0 -2px 2px #fff6,0 3px 4px #0009
+}
+#twPick #slimeList button:before{display:block;background:white;box-shadow:none;left:24%;top:39%;width:21%;height:26%;transform:rotate(-18deg)}
+#twPick #slimeList button:after{content:"";position:absolute;background:white;right:24%;top:39%;width:21%;height:26%;border-radius:100%;transform:rotate(18deg)}
+#twPick #slimeList button[aria-pressed=true]{outline:2px solid #e2ff9c;outline-offset:1px}
+#twPick #slimeName,#twRing #ringGoal.leading{color:#c2f952}
+#twPick header{border-top-color:#b0df50}
+#twPick #slimeStart,#twRing #ringAgain{background:linear-gradient(110deg,#dbff90,#97df34);border-color:#ecffc9}
+#twRing #ringGrab.charged{background:#b8fc36;color:#112610;text-shadow:none;box-shadow:0 0 22px #baff77}
+#twRing #ringCue{top:26%;font-size:clamp(18px,4vh,34px)}
+@media(orientation:landscape) and (max-height:620px){
+ #twPick:not(.lime){background:linear-gradient(#08121e33,transparent)}
+ #twRing #ringCue{top:34%;font-size:18px}
+ #twRing #ringHint{margin:6px auto;width:45%;font-size:11px}
+}
+
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.
    The lettering is the same Tajawal that is on the home cards, and the screens that still wore

@@ -3,8 +3,10 @@ export const VENUES=['رصيف الميناء','المستودع البارد','
 export const HINTS=['اقفز فوق الذراع الدوّارة','انتبه للانزلاق','تجنّب فتحات اللهب','ابتعد عن اللوح الأحمر','السيور تعكس اتجاهها','احذر المكابس','قاوم الريح أو اقفز','اعبر الجسر أو اقفز بين العربتين'];
 export const OBJECTIVES=[0,1,2,1,0,2];
 export const GOALS=['آخر صامد','سيطر على الدائرة','اجمع الجواهر'];
-export const SLIMES=['الشبح','العقرب','الفولاذ','الصقر','الظل','الذئب','العاصفة','القطبي'];
-export const COLORS=['#13bec2','#ec492e','#748b9f','#ffac26','#a473f4','#89ae55','#3d81e5','#dad7c6'];
+export const SLIMES=['لزقة','شَطّة','فُقّاعة','مشمش','كابوس','صَبّار','قرصان','ثلجة','علكة','فحمة'];
+export const COLORS=['#99ec0b','#ff482c','#12e7df','#ffb40a','#aa58fb','#0cdb79','#3173ff','#eaf8ff','#ff55ae','#626580'];
+export const GEL_MODES=['خطف الطاقة','صيد الإسقاطات','آخر صامد'];
+export const GEL_TIPS=['خذ كرة الطاقة واسرقها بضربة • الأطول احتفاظًا يفوز','ارمِ خصومك خارج الحلبة • عودة بلا حدود','لك فرصتان • تعلّق بالحافة واقفز للرجوع'];
 export const ARENAS=[...VENUES,'الناقلة الجوية','قطار الشحن'];
 export const STEP=1/60;
 export const vents=[[-2,0],[2,0],[0,-2],[0,2],[0,0]];
@@ -28,6 +30,50 @@ export function newFight(seats,seed,round=0,opening=-1){
  }
  return s;
 }
+// Opt in only when all human clients support the three gel rounds.
+// Keep the old fight format intact for rooms started on a previous release.
+export function newJelly(seats,seed,round=0,opening=-1){
+ const s=newFight(seats,seed,round,opening);
+ s.jelly=true;s.carrier=null;s.lock=0;
+ const reserved=new Set(seats.map(p=>p.skin).filter(Number.isInteger));
+ const free=SLIMES.map((_,i)=>i).filter(i=>!reserved.has(i));
+ for(const [i,p] of s.roster.entries()){
+  const v=seats[i].skin;
+  p.skin=Number.isInteger(v)&&v>=0&&v<SLIMES.length?v:free.shift()??i;
+  Object.assign(p,{wave:0,reach:0,windup:0,diving:false});
+ }
+ return s;
+}
+export function coreAt(s){
+ const owner=s.roster.find(p=>p.id===s.carrier);
+ return owner?[owner.x,owner.z]:s.map===7?[bridgeX(s.t),0]:[0,0];
+}
+function steal(s,from,to){
+ if(!s.jelly||s.round!==0||s.carrier!==from.id||s.lock>0||to.hang||to.out)return;
+ s.carrier=to.id;s.lock=.48;
+}
+function tickCore(s){
+ s.lock=Math.max(0,s.lock-STEP);
+ if(s.carrier==null&&!s.lock){
+  const [x,z]=coreAt(s);
+  const near=p=>dist(p.x-x,p.z-z);
+  const next=s.roster.filter(p=>!p.hang&&!p.stun&&p.y<1.35&&near(p)<1.07)
+    .sort((a,b)=>near(a)-near(b))[0];
+  if(next){s.carrier=next.id;s.lock=.4;}
+ }
+ const owner=s.roster.find(p=>p.id===s.carrier);
+ if(owner&&!owner.hang)owner.score++;
+}
+function splash(s,p,live){
+ p.diving=false;p.wave=.46;p.cool=.72;
+ for(const q of live){
+  if(q===p||q.hang||q.y>.67)continue;
+  const dx=q.x-p.x,dz=q.z-p.z,d=dist(dx,dz);
+  if(d>2.55)continue;
+  for(const v of live)if(v.hold===q.id)v.hold=null;
+  knock(q,dx/(d||1),dz/(d||1),11-d*1.65,4.8);impact(s,q,p);
+ }
+}
 export const bridgeX=t=>Math.sin(t*.92)*3.1;
 export const gale=t=>t%6<4?0:(Math.floor(t/6)%2?-1:1)*Math.sin((t%6-4)*Math.PI/2);
 function fallOrCatch(s,p,live){
@@ -50,7 +96,7 @@ function fallOrCatch(s,p,live){
 }
 function impact(s,p,by){
  if(!s.brawl)return;
- p.lastBy=by.id;p.lastAt=s.t;
+ steal(s,p,by);p.lastBy=by.id;p.lastAt=s.t;
  p.combo=s.t<(p.breakTime||0)?p.combo+1:1;p.breakTime=s.t+1.55;
  if(p.combo>=2){p.stun=.72;p.hit=.48;p.combo=0;}
 }
@@ -115,6 +161,10 @@ function steer(s,p,i,others){
  const home=!onDeck(s,p.x*1.19,p.z*1.19);
  let [x,z]=s.goal===1?zoneAt(s):s.goal===2?gemAt(s):home?[0,0]:[q.x,q.z];
  if(s.brawl&&p.hold){x=p.x*2;z=p.z*2;}
+ if(s.jelly&&s.round===0&&!home&&!p.hold){
+  if(s.carrier!==p.id)[x,z]=coreAt(s);
+  else {x=Math.sin(s.t*1.6)*2.9;z=s.map===7?Math.sign(p.z)*2.6:Math.cos(s.t*1.6)*2.9;}
+ }
  if(s.map===7&&home){x=0;z=Math.sign(p.z)*2.45;}
  const a=Math.atan2(x-p.x,z-p.z)+Math.sin(s.t*2+i*4)*(s.goal?.12:.32);
  const attack=(s.t+i*.37)%(1.18+i*.06)<.24;
@@ -124,9 +174,12 @@ function steer(s,p,i,others){
  const rush=!p.charge&&d>2.45&&dist(p.x,p.z)<3.2&&(s.t+i*.56)%3.5<.1;
  const speed=s.goal===1&&dist(p.x-x,p.z-z)<.72?.22:.85;
  return {x:Math.sin(a)*speed,z:Math.cos(a)*speed,
-  action:jump&&(s.map===7||i%3!==1)?'jump':attack&&d<1.68?(i%3===1&&d<1.3?'grab':'push'):rush?'dash':''};
+  action:s.jelly&&p.y>.28&&p.vy<1&&d<2.4?'push':
+   s.jelly&&attack&&d>1.6&&d<3.25&&i%2?'grab':
+   s.jelly&&!p.cool&&attack&&i%2===0&&d<2.1&&!p.hold?'jump':jump&&(s.map===7||i%3!==1)?'jump':attack&&d<1.68?(i%3===1&&d<1.3?'grab':'push'):rush?'dash':''};
 }
 function knock(p,x,z,speed,up=3){
+ if(p.diving)p.diving=false;
  p.vx=x*speed;p.vz=z*speed;p.vy=up;p.stun=.31;p.hit=.33;p.hold=null;p.dash=0;
 }
 export function stepRing(s,controls={}){
@@ -147,6 +200,10 @@ export function stepRing(s,controls={}){
  }
  for(const [i,p] of s.roster.entries()){
   if(p.out)continue;
+  if(s.jelly){
+   p.wave=Math.max(0,p.wave-STEP);p.reach=Math.max(0,p.reach-STEP);
+   if(!p.hold)p.windup=0;
+  }
   if(s.brawl){
    for(const k of ['grace','kick'])p[k]=Math.max(0,p[k]-STEP);
    if(p.hang>0){
@@ -169,18 +226,26 @@ export function stepRing(s,controls={}){
   const others=live.filter(q=>q!==p&&!q.hang&&q.y>=0).sort((a,b)=>distance(a)-distance(b));
   const c=(p.bot&&others.length?steer(s,p,i,others):controls[p.id])||{};
   const x=Number.isFinite(c.x)?c.x:0,z=Number.isFinite(c.z)?c.z:0,len=Math.max(1,dist(x,z));
-  if(!p.stun&&!p.dash){
+  if(s.jelly&&c.action==='push'&&p.y>.21&&p.vy<6&&!p.stun&&!p.hold&&!p.dash&&!p.diving&&!p.wave&&p.cool<=.33){
+   p.diving=true;p.vy=-13;p.vx*=.42;p.vz*=.42;
+  }
+  if(!p.stun&&!p.dash&&!p.diving){
    const speed=p.hold?2.5:s.brawl?4.65:4.25,grip=p.y>.03?1.8:s.map===1?3.6:11;
    p.vx+=(x/len*speed-p.vx)*STEP*grip;p.vz+=(z/len*speed-p.vz)*STEP*grip;
    if(dist(x,z)>.08)p.angle=Math.atan2(x,z);
-   const q=others[0];
+   let q=others[0];
+   // A directed stretch can reach past a closer opponent behind the player.
+   if(s.jelly&&c.action==='grab'&&dist(x,z)>.15){
+    q=others.find(v=>Math.abs(v.y-p.y)<1.25&&((v.x-p.x)*Math.sin(p.angle)+(v.z-p.z)*Math.cos(p.angle))>distance(v)*.53);
+   }
    if(p.hold){
     const victim=others.find(o=>o.id===p.hold);
     p.grip-=STEP;
-    if(!victim||distance(victim)>2.3)p.hold=null;
+    if(s.jelly)p.windup=Math.min(1,p.windup+STEP*1.42);
+    if(!victim||distance(victim)>(s.jelly?4.6:2.3))p.hold=null;
     else if(p.grip<=0||c.action==='push'||c.action==='grab'){
      const lifted=s.brawl&&p.grip<.83;
-     knock(victim,Math.sin(p.angle),Math.cos(p.angle),lifted?12.2:11.8,lifted?5.75:5);impact(s,victim,p);p.hold=null;p.cool=.95;p.punch=.3;
+     knock(victim,Math.sin(p.angle),Math.cos(p.angle),s.jelly?8.9+p.windup*5.9:lifted?12.2:11.8,lifted?5.75:5);impact(s,victim,p);p.hold=null;p.cool=.95;p.punch=.3;
     }else{
      victim.vx=p.vx+12*(p.x+Math.sin(p.angle)*.99-victim.x);
      victim.vz=p.vz+12*(p.z+Math.cos(p.angle)*.99-victim.z);
@@ -197,9 +262,10 @@ export function stepRing(s,controls={}){
     const grab=c.action==='grab',kick=s.brawl&&!grab&&p.y>.15;
     p.punch=.24;p.cool=grab?.92:s.brawl?.47:.65;
     if(kick)p.kick=.34;
-    if(q&&distance(q)<(grab?1.46:1.92)&&Math.abs(q.y-p.y)<.9){
+    if(s.jelly&&grab)p.reach=.34;
+    if(q&&distance(q)<(grab?(s.jelly?3.7:1.46):1.92)&&Math.abs(q.y-p.y)<(s.jelly&&grab?1.25:.9)){
      p.angle=Math.atan2(q.x-p.x,q.z-p.z);
-     if(grab&&!live.some(v=>v.hold===q.id)){p.hold=q.id;p.grip=s.brawl?1.24:.85;q.stun=.12;q.hold=null;if(s.brawl){q.lastBy=p.id;q.lastAt=s.t;}}
+     if(grab&&!live.some(v=>v.hold===q.id)){p.hold=q.id;p.grip=s.brawl?1.24:.85;q.stun=.12;q.hold=null;if(s.jelly){steal(s,q,p);q.diving=false;q.dash=0;}if(s.brawl){q.lastBy=p.id;q.lastAt=s.t;}}
      else{for(const v of live)if(v.hold===q.id)v.hold=null;knock(q,Math.sin(p.angle),Math.cos(p.angle),kick?10.8:s.brawl?6.55:8.5,kick?4:3);impact(s,q,p);p.vx-=Math.sin(p.angle);p.vz-=Math.cos(p.angle);}
     }else{p.vx+=Math.sin(p.angle)*1.3;p.vz+=Math.cos(p.angle)*1.3;}
    }
@@ -220,7 +286,7 @@ export function stepRing(s,controls={}){
     if(l<1.18)knock(p,dx/(l||1),dz/(l||1),7,7);
    }
   }
-  p.vy-=17*STEP;p.y=Math.max(0,p.y+p.vy*STEP);if(!p.y)p.vy=0;
+  p.vy-=17*STEP;p.y=Math.max(0,p.y+p.vy*STEP);if(!p.y){p.vy=0;if(p.diving&&onDeck(s,p.x,p.z))splash(s,p,live);}
   p.x+=p.vx*STEP;p.z+=p.vz*STEP;
  }
  for(let i=0;i<live.length;i++)for(const b of live.slice(i+1)){
@@ -234,6 +300,7 @@ export function stepRing(s,controls={}){
   a.vx-=impulse*nx;a.vz-=impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
  }
  for(const p of live)if(!p.hang&&(p.y<0||(!onDeck(s,p.x,p.z)&&p.y<.18&&p.vy<=0))){
+  if(s.jelly){p.diving=false;if(p.id===s.carrier){s.carrier=null;s.lock=.48;}}
   if(s.brawl&&p.y>=0&&fallOrCatch(s,p,live))continue;
   if(s.brawl){
    const attacker=s.roster.find(v=>v.id===p.lastBy);
@@ -242,9 +309,10 @@ export function stepRing(s,controls={}){
   }
   for(const v of live)if(v.hold===p.id)v.hold=null;
   p.falls=(p.falls||0)+1;p.dash=0;
-  if(!s.goal&&--p.lives<=0)p.out=s.t;
+  if(!s.goal&&(!s.jelly||s.round===2)&&--p.lives<=0)p.out=s.t;
   else Object.assign(p,{x:p.x*.18,z:s.map===7?(p.z<0?-2.4:2.4):p.z*.18,y:4,vy:0,vx:0,vz:0,stun:.26,hold:null});
  }
+ if(s.jelly&&s.round===0)tickCore(s);
  if(s.goal===1){
   const [x,z]=zoneAt(s);
   for(const p of live)if(p.y<.18&&dist(p.x-x,p.z-z)<1.43)p.score++;
@@ -261,5 +329,7 @@ export function stepRing(s,controls={}){
  }
 }
 export function standings(s,final=false){
- return [...s.roster].sort((a,b)=>(final?b.points-a.points:0)||(s.goal?b.score-a.score||a.falls-b.falls:0)||((b.out||99)-(a.out||99))||(b.lives-a.lives)||(s.brawl?b.kos-a.kos:0)||dist(a.x,a.z)-dist(b.x,b.z));
+ const objective=(a,b)=>!s.jelly||s.round===2?0:
+  (s.round===0?b.score-a.score:0)||b.kos-a.kos||a.falls-b.falls;
+ return [...s.roster].sort((a,b)=>(final?b.points-a.points:0)||objective(a,b)||(s.goal?b.score-a.score||a.falls-b.falls:0)||((b.out||99)-(a.out||99))||(b.lives-a.lives)||(s.brawl?b.kos-a.kos:0)||dist(a.x,a.z)-dist(b.x,b.z));
 }

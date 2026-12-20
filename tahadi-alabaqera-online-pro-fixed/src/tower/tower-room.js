@@ -5,7 +5,7 @@
 // allows) and decides the places. Modes: سباق (race), إقصاء (rounds until one is left) and فرق (two
 // teams add up their places). Public races fill their empty seats with runners the room moves itself.
 // The same class answers the queue (tower:queue:<mode>) and the leaderboard (tower:board).
-import { newRing, newFight, stepRing, standings, STEP } from '../../public/assets/js/tower/ring.js';
+import { newRing, newFight, newJelly, stepRing, standings, STEP } from '../../public/assets/js/tower/ring.js';
 import { roundCourse, spineAt, dailyCourse, dayKey, WORLDS } from '../../public/assets/js/tower/course.js';
 import { cleanPartyLink, settlePartyLink, standings as partyStandings } from '../party/party-link.js';
 
@@ -143,9 +143,12 @@ export class TowerRoom {
       }
       if(r.mode==='ring'){
         const brawl=u.searchParams.get('brawl')==='1';
-        if(r.brawl&&r.status==='playing'&&!brawl)return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
+        const jelly=brawl&&u.searchParams.get('gel')==='1';
+        if((r.jelly&&!jelly||r.brawl&&!brawl)&&r.status==='playing')return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
         if(r.status!=='playing'){
-          p.brawl=brawl;
+          p.brawl=brawl;p.jelly=jelly;
+          const chosen=u.searchParams.get('slime');
+          if(jelly&&/^[0-9]$/.test(chosen))p.skin=Number(chosen);
           if(p.host&&brawl&&!r.quick&&!r.partyLink){
             const picked=u.searchParams.get('arena');
             r.opening=/^[0-7]$/.test(picked)?Number(picked):-1;
@@ -253,6 +256,7 @@ export class TowerRoom {
     if(r.mode==='ring'){
       r.players.forEach(p=>{p.fin=null;});
       r.brawl=racers.every(p=>p.brawl);
+      r.jelly=r.brawl&&racers.every(p=>p.jelly);
       r.classicRing=racers.some(p=>!Number.isInteger(p.skin));
       this.startRing();return;
     }
@@ -263,7 +267,7 @@ export class TowerRoom {
     this.moves={};
     r.status='playing';r.startAt=Date.now()+3000;r.final=r.round===2;
     const fighters=r.players.map(p=>({id:p.sid,points:p.points,skin:p.skin,bot:p.bot||(!p.connected&&p.awayAt&&Date.now()-p.awayAt>TOWER_RECONNECT)}));
-    r.ring=r.brawl?newFight(fighters,r.seed,r.round,r.opening):newRing(fighters,r.seed,r.round,r.classicRing??true);
+    r.ring=r.brawl?(r.jelly?newJelly:newFight)(fighters,r.seed,r.round,r.opening):newRing(fighters,r.seed,r.round,r.classicRing??true);
   }
   async ringTick(now){
     const r=this.r,s=r.ring;

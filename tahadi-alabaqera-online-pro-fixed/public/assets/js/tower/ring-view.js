@@ -1,6 +1,6 @@
-import {fighterKit} from './fighters.js?v=1';
+import {fighterKit} from './fighters.js?v=2';
 import * as T from '../../vendor/three-r187-pegs.js';
-import {ringRadius,beamAngle,ventAt,vents,zoneAt,gemAt,slab,caps,belt,COLORS,gale,bridgeX} from './ring.js?v=3';
+import {coreAt,ringRadius,beamAngle,ventAt,vents,zoneAt,gemAt,slab,caps,belt,COLORS,gale,bridgeX} from './ring.js?v=4';
 const TAU=2*Math.PI;
 const palettes=[
  ['#101c2d','#dc8054','#263f50','#f0a64b','#74cad0'],
@@ -22,8 +22,23 @@ export function ringView(renderer,s,me,reduced,preview=false){
   if(!materials.has(k))materials.set(k,lit?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.35,metalness:.06}));
   const m=new T.Mesh(g,materials.get(k));m.position.set(x,y,z);parent.add(m);return m;
  }
+ // Straight edges on the deck need only 12 triangles. Keep rounded props on the fighters.
+ function panel(){
+  const g=new T.BufferGeometry(),points=[],index=[];
+  for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+   const k=points.length/3;
+   for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    const pos=[0,0,0];pos[axis]=sign*.5;pos[(axis+1)%3]=a*sign*.5;pos[(axis+2)%3]=b*.5;
+    points.push(...pos);
+   }
+   index.push(k,k+1,k+2,k,k+2,k+3);
+  }
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array(points),3));
+  g.setIndex(index);g.computeVertexNormals();return g;
+ }
+ let buildingDeck=true;
  const box=(p,c,x,y,z,w,h,d,l=false)=>{
-  const m=mesh(p,geometry('cube',()=>new T.RoundedBoxGeometry(1,1,1,1,.19)),c,x,y,z,l);m.scale.set(w,h,d);return m;
+  const m=mesh(p,buildingDeck?geometry('panel',panel):geometry('cube',()=>new T.RoundedBoxGeometry(1,1,1,1,.19)),c,x,y,z,l);m.scale.set(w,h,d);return m;
  };
  const ball=(p,c,x,y,z,w,h=w,d=w,l=false)=>{
   const m=mesh(p,geometry('ball',()=>new T.SphereGeometry(1,12,9)),c,x,y,z,l);m.scale.set(w,h,d);return m;
@@ -236,6 +251,16 @@ export function ringView(renderer,s,me,reduced,preview=false){
   mesh(jewel,geometry('table',()=>new T.CylinderGeometry(.185,.45,.24,6)),'#60ffee',0,.53,0,true);
   for(const d of [-1,1])box(jewel,'#fffec9',d*.51,.28*d,.03,.13,.19,.13,true).rotation.z=.67;
  }
+ const energy=s.jelly&&s.round===0?group(world):null;
+ if(energy){
+  ball(energy,'#ff9412',0,0,0,.311,.311,.311,true);
+  ball(energy,'#fff486',0,.072,.063,.26,.26,.26,true);
+  for(const d of [-1,1]){
+   const arc=group(energy);arc.rotation.x=d*.77;
+   halo(arc,.436,0,'#ffdd62',.046);
+  }
+ }
+ buildingDeck=false;
  const kit=fighterKit({T,group,box,ball,mesh,geometry,colors:COLORS});
  const fighters=s.roster.map((p,i)=>{
   const skin=p.skin??i,mine=p.id===me;
@@ -248,7 +273,9 @@ export function ringView(renderer,s,me,reduced,preview=false){
    for(let j=0;j<3;j++)box(aim,'#ffb237',0,.16,.94+.16*j,.09,.048,.105,true);
   }
   const arrow=mine?mesh(root,geometry('arrow',()=>new T.CylinderGeometry(.17,0,.29,4)),'#fff88e',0,1.99,0,true):null;
-  return {root,aim,...parts,shadow,arrow,lastY:0,lastHit:0,lastFalls:0,lastScore:0,land:0};
+  const pulse=s.jelly?halo(root,1,.112,COLORS[skin],.081):null;
+  if(pulse)pulse.visible=false;
+  return {root,aim,pulse,...parts,shadow,arrow,lastY:0,lastHit:0,lastFalls:0,lastScore:0,land:0};
  });
  // Reusable splashes. No object creation or GPU uploads of new shapes per impact.
  const drops=Array.from({length:preview?0:36},(_,i)=>{
@@ -317,7 +344,7 @@ export function ringView(renderer,s,me,reduced,preview=false){
   }
   if(preview==='pick'){
    const slot=document.getElementById('slimeWindow').getBoundingClientRect();
-   const pixels=Math.max(24,Math.min(slot.height/2.93,slot.width/2.53));
+   const pixels=Math.max(24,Math.min(slot.height/2.93,slot.width/2.92));
    cam.fov=2*Math.atan(innerHeight/(2*6.6*pixels))*180/Math.PI;
    cam.position.set(0,2.37,6.42);cam.lookAt(0,1.27,0);
    cam.setViewOffset(innerWidth,innerHeight,innerWidth/2-slot.x-slot.width/2,innerHeight/2-slot.y-slot.height/2,innerWidth,innerHeight);
@@ -381,11 +408,23 @@ export function ringView(renderer,s,me,reduced,preview=false){
    const lerp=respawn?1:1-Math.exp(-31*dt);
    root.position.x+=(p.x-root.position.x)*lerp;root.position.z+=(p.z-root.position.z)*lerp;
    const carried=p.stun>0&&state.roster.some(v=>v.hold===p.id);
-   kit.pose(f,p,t,dt,i,carried,preview,reduced,fall);
+   kit.pose(f,p,t,dt,i,carried,preview,reduced,fall,p.hold&&state.roster.find(q=>q.id===p.hold));
+   if(f.pulse){
+    f.pulse.visible=!!p.wave;
+    if(p.wave)f.pulse.scale.setScalar(reduced?2.55:2.55-4.6*p.wave);
+   }
    shadow.visible=!p.out&&!p.hang;shadow.scale.x=shadow.scale.z=Math.max(.16,.56-p.y*.14);
    if(f.aim){f.aim.rotation.y=p.angle;f.aim.visible=!!p.hold&&!p.out;}
-   if(arrow){arrow.visible=!p.out;arrow.position.y=2.89+p.y+(reduced?0:Math.sin(5*t)*.07);}
+   if(arrow){arrow.visible=!p.out;arrow.position.y=(state.carrier===p.id?3.45:2.69)+p.y+(reduced?0:Math.sin(5*t)*.07);}
   });
+  if(energy){
+   const [x,z]=coreAt(state),owner=state.roster.find(p=>p.id===state.carrier);
+   energy.scale.setScalar(owner?1:Math.max(.08,1-state.lock*2));
+   energy.position.set(x,(owner?owner.y+2.72:1)+Math.sin(t*5)*.102,z);
+   energy.rotation.y=t*2.6;
+   if(energy.userData.owner!==state.carrier)pop(x,energy.position.y,z,12);
+   energy.userData.owner=state.carrier;
+  }
   if(state.done&&!celebrated){
    celebrated=true;
    for(const x of [-3.3,3.3])pop(x,1.5,-1.35,16);
