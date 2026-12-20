@@ -416,7 +416,7 @@ dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/asset
 5dfa8f17d657c5eb566516376e98075ffcce749fe0cc5e5551d14a96b0b77f0b  ./public/assets/css/app-ten.css
 dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/assets/css/app-territory.css
 19f9586455b0f01878b5249cf0a99f18541c18ba27e6cb153706d3ea0bff5168  ./public/assets/css/app-tournament.css
-bbca314e9dea4ecb92e2b3f8336b60c98d7bcb446d4f5920146444a8852aa5cd  ./public/assets/css/app-tower.css
+550f4354053049437d2805fcfb94e165ce05de7563a82203ba3de46adf8b8b69  ./public/assets/css/app-tower.css
 0430412b33600ee9bd37a77e6ae470397ebe7c65874751019060fce6932408a7  ./public/assets/css/app-v5.css
 beadb3e2bf43db45f8b7f45a75f5ceeba19fd234cdb2912a40e9a528b79a7fbf  ./public/assets/css/app-wordbomb.css
 41311d0fc7602f2cce44e0ed96f6913f04e87fb3e00973fd31451c47fefa8061  ./public/assets/css/app-zahra.css
@@ -608,7 +608,7 @@ fbd4ed73d5cc1f2e936d686222cc7d7657649f1389e935590c17a30c1dfb84e5  ./public/asset
 aa1cb378eccb29ad8391d979de1ce7b70dbbbd0a1cc2bb89fe0fc1748930306c  ./public/assets/css/tanks-v33-34.css
 bcafc9ad2f88fa6c1b5e4f64bbd71d1677aa46b023edcadb720d0988b81714d0  ./public/assets/css/theme-v34.css
 7b7b4d09cab084ea888d4d89453ce39cd02ab3a685ae617ff892882ccd0feb11  ./public/assets/css/tournament.css
-c9082d1abdf819e8f45d1a68bb67ac96d787492ffbbb0396ee1bd2f5261172c2  ./public/assets/css/tower-v33-18.css
+45a349910c0c52a7f39bed7a16bb1d29abc6776a0bf8688dd2afece745c27e3e  ./public/assets/css/tower-v33-18.css
 4685becbe54614f9fc53902866c768f7b0a3d67e1a3907808a0293531545dc75  ./public/assets/css/trio-premium-v33-10.css
 910fe60bbe9da698d5c63b60e171b11f04f17d715bd4ecf0acb1e1b252ea1eb3  ./public/assets/css/uno-pro-v33-9-12.css
 c6efe94adf0eb70a6c2d7ee9e7f885b6dfdaba577cef4b18fc96519393ec0347  ./public/assets/css/uno-v33-7.css
@@ -913,11 +913,11 @@ bd64f3c915a2f4ebf0702d34ace470638f9b4d345ecf3edb0440f540e5e5514a  ./public/asset
 219e17ee44be2f250d37a0526ac7cf65f8210c231385f1f8c8fb0da0fb761ca9  ./public/assets/js/tower/art.js
 43a2e742669616ceaf3332aab2c6eed0124be942aff1d342345f6b437841f235  ./public/assets/js/tower/audio.js
 04ed671a5f377987bdb0e2887e2a22eef7ba48095aec905e827324faaa6deb7b  ./public/assets/js/tower/course.js
-8e81bdced67904fbd625ff0b711dbf4d46cdbb8b236288ba9ef475ee600f8d92  ./public/assets/js/tower/main.js
+f26c13d51eaca713801012e1db5aa7e8f443bd5348fbd3d06f81a0bd78140328  ./public/assets/js/tower/main.js
 6a72ba0f9c3a66daa4d402ac52479a1097af1cdc13b76b049df65945a33b684c  ./public/assets/js/tower/physics.js
-2215fa2c039ac2749d350ba65eecc86ba60f8e2b0a1c5dba03f976aa0f45f6a9  ./public/assets/js/tower/ring-play.js
-5ecc382452ded837fdba47d88492b0b1460353581581c12f99e7babf51bfd25b  ./public/assets/js/tower/ring-view.js
-3dc0c8294bd0b6cafc46946712b1a5302336446c7776aaece47f2d59c16b8122  ./public/assets/js/tower/ring.js
+ec33ab790a475c085bfe70aacb8badf38ddcb2fe3ecda824acb66d552e3f00d6  ./public/assets/js/tower/ring-play.js
+ddc62d927223ad84e9dc697976fa5251c0287a1ec0bed70f3d5d67930e9df6eb  ./public/assets/js/tower/ring-view.js
+4d74bb92c595425f17526cbafd5dcc0323444db1c66cdb7e34baed0ed47c39a7  ./public/assets/js/tower/ring.js
 8627c3b7a117a353da8e839d6f316b902adb68af29b036397e4cad1f2a45f960  ./public/assets/js/tower/runner-kit.js
 fd06d1fe9d6bd49ba9ac4509dad02b7abdbebf2eea9bbcd5a593199144559599  ./public/assets/js/tower/scene.js
 7ccf5114660863ed718b0bf72769920710bd71aa5a8a73dfcdc0746829d7c8a1  ./public/assets/js/tower/summit.js
@@ -1896,7 +1896,7 @@ d9cd24958d55b263c24d4a21853c4c1efa878537b9fe211f23bcf2a06fbbd125  ./public/priva
 530a219e0bf642c6b598428c58e029e54e3b9d8ce646280d92bedcbaec5c6848  ./public/reaction-classic.html
 6616d47e4472a7d3d7935b4630eef963a4736e2c96bb6ee752059781518863b2  ./public/reaction.html
 5ee456b4e60cb088bca86fecc2c07dafdee4fee61893caf6a115046a947ae87a  ./public/serpent.html
-c2cc4d99abae2912dc602d94e83939ff8407809ae1a75b7c86e00d6b1c29f8ab  ./public/service-worker.js
+ae18583ac1dd3888eb81d3f50cff6beefec35bf42ea32c0f8479e3bcef7a88e6  ./public/service-worker.js
 b5dab61c61252d1971bdf06492113a44a747ff6029e4c2962c0f5d907ceda5a1  ./public/shop.html
 c55b22df951d0f11bd9c625a8cdfd5d72482bddeb271eda030d46b6b4954a49a  ./public/snakes.html
 55f7eec981b8b3d6f4dc4150851eb52a90e53269efd295eba7bfb2a3a47472d8  ./public/social.html
@@ -1906,7 +1906,7 @@ c55b22df951d0f11bd9c625a8cdfd5d72482bddeb271eda030d46b6b4954a49a  ./public/snake
 6e563a4891edcccfc02b4de21e9b2fd4f9fd848bd109d5df3bdd76169c42aa42  ./public/ten.html
 738bb1ea81d597c4a23a9a0e12728725f59ca5af2048baeabf75b10c8f74ad3c  ./public/territory.html
 2a1735712f61c3ddfd74db7cb6f5027ade11049ae31534126d41b9bca3e0af8f  ./public/tournament.html
-3d06857c856922e178d643de77846bb3d8e06473b7d2d5cc003dac2c8f884a36  ./public/tower.html
+7602b95728f66890cd876e20a9123b6b6ad538ad6392518efcf204c131220976  ./public/tower.html
 13c785cdd86b98604bdabe8381164eacb29f24908b41bc4e40d366a962718c65  ./public/v5.html
 634771efe25fb460ed96b9442b9f3fa2fc49833eff6b59af107b8bf8d75dd3cb  ./public/wordbomb.html
 a59fc6d7338fd8aa16f797f7e21b31565cb7b79d9ddb0c6d1061b7b583d9b348  ./public/zahra.html
@@ -2206,7 +2206,7 @@ ea7a1daabf05e59cf11a6e7837166ed828689b6db71100df230fbe7a47f08e68  ./src/social/g
 ddc10ae956b9909bec4b40bc1eb9478419bab98d95983b5a5349d37ba420312d  ./src/tanks/tank-results.js
 6ca5cee4516ae7321c3d1a4476cb11503b7a8154385e5c3713266a27d50e1491  ./src/tanks/tanks-room.js
 2be943d6d1afc906cf71679b9fb4cbcdbb4f43f010a51cd7baaddfdab506d80f  ./src/ten/ten-room.js
-6a381949f145fac003416a6609a07d7cd657c89154c1bdadf32c44586729a9e6  ./src/tower/tower-room.js
+d4767bfa29b0239d2e941415249296c763574908361c0eb4c5a85858e9e736e7  ./src/tower/tower-room.js
 4e0d18560ae67bc281dab395a55d9a8e77af183d1aa2790c5b34752e3956c05a  ./START-HERE-AR.txt
 b79964fcd7c59f280b0991a20d0e1001b74d6bd09a148646be41c52d7ae5459e  ./START-LOCAL.cmd
 457acf2a6e4a481a772819c3c12d9d3d0a0e5de352455c449a9bbef85044126d  ./test/account-names-v32-0-1.test.js
@@ -2485,6 +2485,7 @@ a79893b54b5350064a27b5eb6e1597bcb2223b7711e29f4f45fd74e85416e8ce  ./test/serpent
 77bcef0ef1ce0861609440fc8527d93912cef6485b033060e85cf89e35cf3b61  ./test/shop-checkout-stability-3350.test.js
 bdd39039c990693ed5a76a587d2bc442733f94362cea5980891dfec4974c7124  ./test/shop-v31.test.js
 942386e1b1109244dba23b735923161d387261d20f3d70e7864278454551e1a6  ./test/six-tables-v33-11-3.test.js
+a907eebf9548dc212fcde2530eb136cea723a8853548970d7b6f19eb8ef9dc3f  ./test/slime-cup.test.js
 7f6e2bda3e2ffbe760a9e0b72e4836ed6b709413ff4a84ec8e62eb7923b13526  ./test/snake-reference-skin.test.js
 0b528bdd2e4e9fee946536d0390dec20495c96c708c4df58cff2293146b205dd  ./test/snakes-engine.test.js
 b10ba0be54a65ad794c0eaee5ea796da4ae8a2c6744bf0de7d6440f8b1051188  ./test/snakes-online-enhanced.test.js

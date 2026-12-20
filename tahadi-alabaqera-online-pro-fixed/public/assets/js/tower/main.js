@@ -3,7 +3,7 @@
    سباق (first to the top), إقصاء (rounds until one is left) and فرق (two teams add up their places).
    Stars and gems unlock characters and outfits; progress is kept on this device. */
 import { LEVELS, WORLDS, CHALLENGES, levelInfo, levelCourse, roundCourse, buildCourse, worldOf, worldById, starsFor, STAR_MAX, dailyLevel, dailyCourse, dayKey, nextDayAt, seasonOf, seasonLevel, seasonCourse, sectionName, sectionTip } from './course.js?v=33.34.0&summit=2';
-import { playRing } from './ring-play.js?v=1';
+import { playRing } from './ring-play.js?v=2';
 import { TowerAudio } from './audio.js?v=33.21.3&summit=2';
 import { normalizeRoomCode } from '../online/connection-utils.js';
 import { SEASONS } from './course.js?v=33.34.0&summit=2';
@@ -38,7 +38,7 @@ doc.addEventListener('visibilitychange', () => { if (doc.hidden) audio.stop(); e
 const buzz = (ms) => { try { navigator.vibrate?.(ms); } catch { /* not allowed */ } };
 
 /* ------------------------------------------------------------------ screens */
-const screens = ['twLobby', 'twMap', 'twWardrobe', 'twOnline', 'twBoard', 'twHud', 'twDaily', 'twSeason'];
+const screens = ['twLobby', 'twPick', 'twMap', 'twWardrobe', 'twOnline', 'twBoard', 'twHud', 'twDaily', 'twSeason'];
 let current = null;
 function show(id) { if (current === id && (id === 'twHud') === (game !== null)) return; current = id; for (const s of screens) $(s).hidden = s !== id; body.classList.toggle('tw-playing', id === 'twHud'); if(id==='twLobby'){showcase=null;game=null;scene?.resize();ring?.invalidate();}
   else if(id==='twWardrobe')stage();
@@ -57,7 +57,13 @@ function openRing(){
   show('twRing');body.classList.add('tw-playing');scene.resize();
   window.dispatchEvent(new CustomEvent('bs-game-playing'));return true;
 }
-$('ringSolo').onclick=()=>{if(openRing())ring.solo();};
+$('ringSolo').onclick=()=>{
+ if(!ring){openRing();return;}
+ show('twPick');ring.pick();
+};
+$('slimeStart').onclick=()=>{if(openRing())ring.solo();};
+$('slimeNet').onclick=()=>{ring.releasePreview();$('ringOnline').click();};
+$('slimeBack').onclick=()=>{ring.releasePreview();show('twLobby');};
 $('ringOnline').onclick=()=>{save.mode='ring';persist();show('twOnline');onlineView();};
 queueMicrotask(() => applyQuality());
 document.fonts?.ready.then(()=>ring?.invalidate());
@@ -86,6 +92,10 @@ function stage(look=save.look) {
 function frame(now) {
   const elapsed=Math.max(0,(now-last)/1000);
   const dt=Math.min(.1,elapsed);last=now;
+  if(current==='twPick'&&ring){
+    if(!doc.hidden)ring.model(dt);
+    requestAnimationFrame(frame);return;
+  }
   if(!game&&current==='twLobby'&&ring){
     if(!doc.hidden)ring.lobby();
     requestAnimationFrame(frame);return;
@@ -453,7 +463,7 @@ class TowerOnline {
     const name = ($('twName').value || guestName() || 'لاعب').trim().slice(0, 20);
     return new Promise((resolve, reject) => {
       let ok = false, ws;
-      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)), protocols); }
+      try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0), protocols); }
       catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة (ws)')); return; }
       const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
       ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume;

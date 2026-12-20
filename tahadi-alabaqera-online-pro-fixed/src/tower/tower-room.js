@@ -129,6 +129,7 @@ export class TowerRoom {
         const host = !r.quick && !r.partyLink && !humans.length;
         if (host && read('hk.') !== r.hostKey) return json({ ok: false, error: 'بانتظار صاحب الغرفة' }, 403);
         p = { sid: 'a' + r.nextSid++, token: crypto.randomUUID() + crypto.randomUUID(), name: clean(req.headers.get('x-bs-name') || u.searchParams.get('name')), username, look: cleanLook(u.searchParams.get('look')), host, ready: r.quick || Boolean(r.partyLink), connected: false, bot: false, pos: [0, 0, 0, 0, 0], cp: 0, fin: null, out: false, points: 0 };
+        if(r.mode==='ring'&&/^[0-7]$/.test(u.searchParams.get('slime')))p.skin=Number(u.searchParams.get('slime'));
         // two players with one name are told apart
         if (r.players.some((x) => x.name === p.name)) p.name = (p.name + ' ' + (r.players.length + 1)).slice(0, 20);
         if (late) this.seatLate(p);
@@ -240,6 +241,7 @@ export class TowerRoom {
     r.seed = rand(); r.round = 0; r.match++; r.winnerTeam = null; r.reported = false; r.ended = null;
     if(r.mode==='ring'){
       r.players.forEach(p=>{p.fin=null;});
+      r.classicRing=racers.some(p=>!Number.isInteger(p.skin));
       this.startRing();return;
     }
     this.startRound();
@@ -248,7 +250,7 @@ export class TowerRoom {
     const r=this.r;
     this.moves={};
     r.status='playing';r.startAt=Date.now()+3000;r.final=r.round===2;
-    r.ring=newRing(r.players.map(p=>({id:p.sid,points:p.points,bot:p.bot})),r.seed,r.round);
+    r.ring=newRing(r.players.map(p=>({id:p.sid,points:p.points,skin:p.skin,bot:p.bot||(!p.connected&&p.awayAt&&Date.now()-p.awayAt>TOWER_RECONNECT)})),r.seed,r.round,r.classicRing??true);
   }
   async ringTick(now){
     const r=this.r,s=r.ring;
@@ -368,7 +370,7 @@ export class TowerRoom {
         if(b?.type==='ring'){
           if(r.status!=='playing'||r.ring.done||b.match!==r.match||b.round!==r.round||!Number.isFinite(b.x)||!Number.isFinite(b.z))return;
           const moves=this.moves||={},prev=moves[p.sid];
-          const action=['push','jump','grab'].includes(b.action)?b.action:'';
+          const action=['push','jump','grab','dash'].includes(b.action)?b.action:'';
           moves[p.sid]={x:Math.max(-1,Math.min(1,b.x)),z:Math.max(-1,Math.min(1,b.z)),action:action||prev?.action||'',at:Date.now()};
           return;
         }

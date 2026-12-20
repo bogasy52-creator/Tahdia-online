@@ -1,13 +1,55 @@
-import {newRing,stepRing,STEP,standings,VENUES,HINTS} from './ring.js?v=1';
-import {ringView} from './ring-view.js?v=1';
+import {newRing,stepRing,STEP,standings,VENUES,HINTS,GOALS,OBJECTIVES,COLORS,SLIMES} from './ring.js?v=2';
+import {ringView} from './ring-view.js?v=2';
 const $=id=>document.getElementById(id);
 export function playRing(renderer,audio,quit,autoQuality){
  let view,state,host,match,me,names,clock,buffer,lastSend,announced,active=false,stick=null;
  let preview=null,dirty=true,slow=0;
- const faces=newRing([{id:'a'},{id:'b'}],0);
+ let skin=0,chosen=-1,lastMap=-1,modelState,spin=0;
+ try{skin=Number(localStorage.getItem('bs-slime'));}catch{}
+ if(!Number.isInteger(skin)||skin<0||skin>=8)skin=0;
+ const faces=newRing([{id:'a'},{id:'b'}],3);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function choose(i){
+  skin=(i+8)%8;
+  try{localStorage.setItem('bs-slime',String(skin));}catch{}
+  $('slimeName').textContent=SLIMES[skin];
+  $('slimeCount').textContent=(skin+1)+' / 8';
+  for(const [n,b] of [...$('slimeList').children].entries())b.setAttribute('aria-pressed',String(n===skin));
+  modelState=newRing([{id:'pick',skin}],3);
+  Object.assign(modelState.roster[0],{x:0,z:0,angle:0});
+  releasePreview();spin=0;
+ }
+ SLIMES.forEach((name,i)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);
+  b.style.setProperty('--skin',COLORS[i]);b.onclick=()=>choose(i);$('slimeList').append(b);
+ });
+ function map(i){
+  chosen=i;
+  for(const [n,b] of [...$('slimeMaps').children].entries())b.setAttribute('aria-pressed',String(n===chosen));
+  $('slimeRandom').setAttribute('aria-pressed',String(i===-1));
+ }
+ VENUES.forEach((name,i)=>{
+  const b=document.createElement('button');b.type='button';b.onclick=()=>map(i);
+  const title=document.createElement('b'),note=document.createElement('small');
+  title.textContent=name;note.textContent=GOALS[OBJECTIVES[i]];
+  b.append(title,note);$('slimeMaps').append(b);
+ });
+ $('slimePrev').onclick=()=>choose(skin-1);
+ $('slimeNext').onclick=()=>choose(skin+1);
+ $('slimeRandom').onclick=()=>map(-1);
+ function pick(){choose(skin);map(chosen);}
+ function model(dt){
+  spin+=dt;
+  if(!dirty&&(reduced||spin<.05))return;
+  preview??=ringView(renderer,modelState,null,reduced,'pick');
+  modelState.t+=spin;
+  modelState.roster[0].angle=reduced?0:Math.sin(modelState.t*1.6)*.62;
+  preview.draw(modelState,spin);dirty=false;spin=0;
+ }
  faces.roster.forEach((p,i)=>Object.assign(p,{x:i?1.08:-1.08,z:3.2,angle:i?-.82:.82,punch:i?0:.24}));
  function lobby(){
   if(!dirty)return;
+  faces.roster[0].skin=skin;faces.roster[1].skin=(skin+4)%8;
   preview??=ringView(renderer,faces,null,true,true);
   preview.draw(faces,1);dirty=false;
  }
@@ -50,7 +92,7 @@ export function playRing(renderer,audio,quit,autoQuality){
  };
  function keyboard(e){
   if(!active)return;
-  const action={Space:'jump',KeyJ:'push',KeyK:'grab'}[e.code];
+  const action={Space:'jump',KeyJ:'push',KeyK:'grab',KeyL:'dash'}[e.code];
   if(action){e.preventDefault();if(!e.repeat&&e.type==='keydown')act(action);return;}
   if(!/^(Arrow(Up|Down|Left|Right)|Key[ASDW])$/.test(e.code))return;
   e.preventDefault();if(e.type==='keydown')keys.add(e.code);else keys.delete(e.code);
@@ -64,15 +106,21 @@ export function playRing(renderer,audio,quit,autoQuality){
   releasePreview();slow=0;active=true;state=s;clear();announced=false;lastSend=buffer=0;
   document.body.classList.add('ring-active');
   $('twRing').hidden=false;$('ringEnd').hidden=true;
-  $('ringStage').textContent=VENUES[s.map]+' · '+(s.round+1)+' / 3';
+  $('ringStage').textContent=VENUES[s.map]+' · الجولة '+(s.round+1);
   $('ringHint').textContent=HINTS[s.map];
+  $('ringGoal').textContent=GOALS[s.goal||0];
+  Object.assign(draw,{score:0,falls:0,rush:false,hit:false,swing:false,air:false});
   view?.dispose();view=ringView(renderer,s,me,matchMedia('(prefers-reduced-motion: reduce)').matches);
   clock=host?Math.max(0,-host.raceTime()):3;
  }
  function solo(){
   host=null;me='p0';
-  names=new Map(['أنت','برق','شاهين','شرارة','موج'].map((n,i)=>['p'+i,n]));
-  show(newRing([...names.keys()].map(id=>({id,bot:id!==me})),Math.floor(Math.random()*3)));
+  const seats=Array.from({length:1+Number($('slimeBots').value)},(_,i)=>({id:'p'+i,bot:i>0,skin:(skin+i)%8}));
+  names=new Map(seats.map(p=>[p.id,SLIMES[p.skin]]));
+  const options=VENUES.map((_,i)=>i).filter(i=>i!==lastMap);
+  lastMap=chosen<0?options[Math.floor(Math.random()*options.length)]:chosen;
+  const seed=Math.floor(Math.random()*100000)*6+(lastMap+3)%6;
+  show(newRing(seats,seed));
  }
  function sync(client,s){
   if(!s.ring)return;
@@ -88,12 +136,14 @@ export function playRing(renderer,audio,quit,autoQuality){
   $('ringWinner').textContent=final?(rows[0].id===me?'أنت بطل القمة!':'البطل · '+label(rows[0].id)):'فاز بالجولة · '+label(rows[0].id);
   $('ringScores').replaceChildren(...rows.map(p=>{
    const li=document.createElement('li');
-   li.textContent=label(p.id)+' · '+p.points+' نقطة';li.classList.toggle('mine',p.id===me);return li;
+   const stat=state.goal===1?(p.score/60).toFixed(1)+' ث':state.goal===2?p.score+' جوهرة':'';
+   li.style.setProperty('--tint',COLORS[p.skin]||'#fff');
+   li.textContent=[label(p.id),!final&&stat,p.points+' نقطة'].filter(Boolean).join(' · ');li.classList.toggle('mine',p.id===me);return li;
   }));
   $('ringAgain').hidden=!!host&&(!final||(!host.state.quick&&!host.state.players.find(p=>p.id===me)?.host));
   $('ringAgain').textContent=final?'مباراة جديدة':'الساحة التالية';
   $('ringWaiting').textContent=host&&!final?'ننتقل للساحة التالية…':host&&$('ringAgain').hidden?'بانتظار المضيف':'';
-  audio.fx(rows[0].id===me?'cp':'bounce');
+  audio.fx(rows[0].id===me?'win':'bounce');
  }
  $('ringAgain').onclick=()=>{
   if(host){if(host.state.quick){stop();quit(true,true);}else host.send({type:'start'});return;}
@@ -118,20 +168,34 @@ export function playRing(renderer,audio,quit,autoQuality){
   const p=state.roster.find(p=>p.id===me);
   if(!p)return;
   if(p.hit>.24&&!draw.hit)audio.fx('hit');
-  if(p.lives<draw.lives)audio.fx('fall');
+  if(p.falls>draw.falls)audio.fx('fall');
+  if(p.dash&&!draw.rush)audio.fx('dash');
+  if(p.score>draw.score&&state.goal===2)audio.fx('cp');
+  if(state.goal===1&&Math.floor(p.score/120)>Math.floor(draw.score/120))audio.fx('tick');
+  draw.rush=!!p.dash;draw.falls=p.falls;draw.score=p.score;
   if(p.punch>.12&&!draw.swing)audio.fx('dash');
   if(p.y>.04&&!draw.air&&!p.stun)audio.fx('jump');
   draw.hit=p.hit>0;draw.swing=p.punch>0;draw.air=p.y>.04;draw.lives=p.lives;
   const set=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t;};
   set('ringTime',Math.ceil(Math.max(0,36-state.t))+' ث');
-  set('ringLife',p.out?'خارج الحلبة':(p.lives===2?'♥ ♥':'♥')+' · '+p.points+' نقطة');
-  set('ringCue',clock?String(Math.ceil(clock)):p.out?'تابع الباقين':p.hold?'وجّه وارمِ!':state.t<1?'انطلق!':'');
+  const best=Math.max(...state.roster.map(v=>v.score||0));
+  const stat=v=>state.goal===1?(v/60).toFixed(1)+' ث':String(v);
+  const life=state.goal?'أنت '+stat(p.score)+'  ·  الأعلى '+stat(best):p.out?'خارج الحلبة':(p.lives===2?'♥ ♥':'♥')+' · '+state.roster.filter(v=>!v.out).length+' في الحلبة';
+  const held=!state.classic&&state.roster.some(v=>v.hold===me);
+  set('ringLife',life);
+  set('ringJump',held&&!p.charge?'افلت':'اقفز');
+  set('ringDash',p.charge>0?Math.max(.1,p.charge).toFixed(1):'اندفع');
+  $('ringDash').classList.toggle('spent',p.charge>0);
+  $('ringHint').hidden=state.t>3;
+  $('ringTime').classList.toggle('urgent',state.t>30);
+  $('ringGoal').classList.toggle('leading',!!state.goal&&p.score>0&&best===p.score);
+  set('ringCue',clock?String(Math.ceil(clock)):p.out?'تابع الباقين':held&&!p.charge?'اقفز للإفلات!':p.hold?'وجّه وارمِ!':state.t<1?'انطلق!':'');
   set('ringGrab',p.hold?'ارمِ':'امسك');
   $('ringControls').classList.toggle('rest',!!p.out||state.done);
   $('ringControls').classList.toggle('cool',p.cool>.02&&!p.hold);
   if(state.done&&!announced)finish();
   view.draw(state,dt);
  }
- return {get active(){return active;},solo,stop,draw,sync,lobby,invalidate,releasePreview,
+ return {get skin(){return skin;},pick,model,get active(){return active;},solo,stop,draw,sync,lobby,invalidate,releasePreview,
   packet(m){if(active&&host&&m.match===match&&m.ring.round===state.round&&!state.done)state=m.ring;}};
 }
