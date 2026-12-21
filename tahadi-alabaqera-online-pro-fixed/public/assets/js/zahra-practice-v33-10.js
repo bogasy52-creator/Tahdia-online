@@ -1,6 +1,6 @@
-import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry,ludoStacks,ludoDice,usableLudoDice,ludoHandFresh,throwLudoDie,moveLudoDie,passLudoDice,rethrowLudoDie} from './engines/ludo-engine.js?v=33.39.0';
+import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry,ludoStacks,ludoDice,usableLudoDice,ludoHandFresh,throwLudoDie,moveLudoDie,passLudoDice,rethrowLudoDie} from './engines/ludo-engine.js?v=33.53.0-chaos1';
 import {boardGeometry} from './engines/board-geometry-v29.js?v=33.9.10';
-import {chooseLudoMove,chooseLudoDie} from './engines/bot-strategy.js?v=33.39.0';
+import {chooseLudoMove,chooseLudoDie} from './engines/bot-strategy.js?v=33.53.0-chaos1';
 import * as People from './bot-people-v33-35.js?v=33.35.0';
 // 33.35.0: the computer players come from the platform's one list of people: a different table each game, the picture a
 // new account gets, their own stone and dice, sometimes a frame, and a person's time to think
@@ -32,7 +32,7 @@ export function botThinkMs(state,roll,rng=Math.random){
 // Practice owns no network connection or account rewards. Every frame uses the same rules as online.
 export function createZahraPractice({onFrame=async()=>{},onError=()=>{},rng=random,delay=pause}={}){
  let session=null,game=null,pendingRoll=null,processing=false,lastTask=Promise.resolve(),generation=0,sequence=0,rerolledAt='';
- function view(){if(!session||!game)return null;return{local:true,localMode:session.mode,variant:session.layout==='classic'?(session.quick?'ludo-quick':'ludo'):session.quick?'quick':'classic',code:'تدريب',status:game.winner===null?'playing':'finished',state:structuredClone(game),pendingRoll,startedAt:session.startedAt,version:sequence,order:session.players.map(p=>p.id),players:session.players,me:{id:session.players[session.mode==='pass'?game.turn:0].id,index:session.mode==='pass'?game.turn:0,role:'host'}};}
+ function view(){if(!session||!game)return null;return{local:true,localMode:session.mode,variant:session.layout==='classic'?(session.variant||'ludo'):session.quick?'quick':'classic',code:'تدريب',status:game.winner===null?'playing':'finished',state:structuredClone(game),pendingRoll,startedAt:session.startedAt,version:sequence,order:session.players.map(p=>p.id),players:session.players,me:{id:session.players[session.mode==='pass'?game.turn:0].id,index:session.mode==='pass'?game.turn:0,role:'host'}};}
  const alive=token=>Boolean(session&&generation===token&&!session.controller.signal.aborted);
  async function frame(token,animate){if(!alive(token))return false;sequence++;await onFrame(view(),{animate,signal:session.controller.signal});return alive(token);}
  async function throwDie(token,keep=false){if(!alive(token))return;const roll=Math.max(1,Math.min(6,1+Math.floor(rng()*6)));
@@ -56,20 +56,20 @@ export function createZahraPractice({onFrame=async()=>{},onError=()=>{},rng=rand
  function leave(){generation++;session?.controller.abort();session=null;game=null;pendingRoll=null;processing=false;}
  const api={
   get active(){return Boolean(session);},get busy(){return processing;},get snapshot(){return view();},get settled(){return lastTask;},
-  start({count=2,mode='ai',name='أنت',look={},quick=false,layout}={}){
-   if(!Number.isInteger(count)||count<2||count>6||layout==='classic'&&count===5)throw Error('ludo_requires_2_to_6_players');if(!['ai','pass'].includes(mode))throw Error('invalid_practice_mode');
+  start({count=2,mode='ai',name='أنت',look={},quick=false,layout,chaos=false,teams=false}={}){
+   if(!Number.isInteger(count)||count<2||count>6||layout==='classic'&&count===5)throw Error('ludo_requires_2_to_6_players');if(!['ai','pass'].includes(mode))throw Error('invalid_practice_mode');if(teams&&![4,6].includes(count))throw Error('ludo_team_requires_4_or_6_players');
    leave();const people=mode==='ai'?People.people(count-1,{exclude:[name],rng}):[],names=Array.from({length:count},(_,i)=>i===0?String(name||'أنت').slice(0,20):mode==='ai'?people[i-1]:'لاعب '+(i+1));
-   session={mode,quick:quick===true,layout:layout==='classic'?'classic':undefined,controller:new AbortController(),startedAt:Date.now(),players:names.map((name,index)=>({id:'local-'+index,index,name,bot:mode==='ai'&&index>0,look:index===0?{pawn:look.pawn||'pawn-classic',dice:look.dice||'dice-ivory',...(look.frame?{frame:look.frame}:{}),character:look.character||'character-fox'}:{character:'character-fox',...(mode==='ai'?People.look(rng):{pawn:'pawn-classic',dice:'dice-ivory'})},...(mode==='ai'&&index>0?{level:rng()<.35?'easy':rng()<.62?'medium':'hard'}:{})}))};game=createLudoGame(names,{quick:quick===true,...(layout==='classic'?{layout:'classic'}:{})});pendingRoll=null;sequence=0;
+   session={mode,variant:(chaos?'ludo-chaos':quick?'ludo-quick':'ludo')+(teams?'-team':''),quick:quick===true,layout:layout==='classic'?'classic':undefined,controller:new AbortController(),startedAt:Date.now(),players:names.map((name,index)=>({id:'local-'+index,index,name,bot:mode==='ai'&&index>0,look:index===0?{pawn:look.pawn||'pawn-classic',dice:look.dice||'dice-ivory',...(look.frame?{frame:look.frame}:{}),character:look.character||'character-fox'}:{character:'character-fox',...(mode==='ai'?People.look(rng):{pawn:'pawn-classic',dice:'dice-ivory'})},...(mode==='ai'&&index>0?{level:rng()<.35?'easy':rng()<.62?'medium':'hard'}:{})}))};game=createLudoGame(names,{quick:quick===true,chaos:chaos===true,teams:teams===true,...(layout==='classic'?{layout:'classic'}:{})});pendingRoll=null;sequence=0;
    return enqueue(async token=>{await frame(token,false);});
   },
   // 33.22.0: «أعد الرمية» (a gem, taken by the page before it asks): once a turn, after the roll
   get rerollKey(){return session&&game?session.startedAt+':'+(stacks()?'h'+(game.chain||0):game.rollCount||0)+':'+game.turn:'';},
   // 33.39.0: on the classic board, before any die of the hand is played, and never a 6
-  canReroll(){return Boolean(session&&game&&game.winner===null&&pendingRoll!==null&&!(session.mode==='ai'&&game.turn!==0)&&rerolledAt!==api.rerollKey&&(!stacks()||ludoHandFresh(game)&&ludoDice(game).at(-1)!==6));},
+  canReroll(){return Boolean(session&&game&&game.winner===null&&!game.chaos&&!game.teams&&pendingRoll!==null&&!(session.mode==='ai'&&game.turn!==0)&&rerolledAt!==api.rerollKey&&(!stacks()||ludoHandFresh(game)&&ludoDice(game).at(-1)!==6));},
   send(type,payload={}){
    if(!session||processing||game.winner!==null||(session.mode==='ai'&&game.turn!==0))return false;
    if(type==='ludo_reroll'){if(!api.canReroll())return false;rerolledAt=api.rerollKey;if(stacks()){const from=ludoDice(game).at(-1);game={...rethrowLudoDie(game),rerolls:(game.rerolls||0)+1,lastReroll:{player:game.turn,from}};}else game={...game,rerolls:(game.rerolls||0)+1,lastReroll:{player:game.turn,from:pendingRoll}};pendingRoll=null;enqueue(throwDie);return true;}
-   if(type==='roll'&&pendingRoll===null){const keep=payload.keep===true;enqueue(token=>throwDie(token,keep));return true;}
+   if(type==='roll'&&pendingRoll===null){const keep=payload.keep===true&&!game.chaos&&!game.teams;enqueue(token=>throwDie(token,keep));return true;}
    if(type==='ludo_pass'&&held()){enqueue(async token=>{pass();await frame(token,true);});return true;}
    if(type==='ludo_move'&&held())return false;
    if(type==='ludo_move'&&stacks()&&pendingRoll!==null){const dice=ludoDice(game),value=Number.isInteger(payload.value)?payload.value:dice.find(v=>getLegalLudoMoves(game,v).includes(payload.token));if(!dice.includes(value)||!getLegalLudoMoves(game,value).includes(payload.token))return false;enqueue(token=>move(token,payload.token,value));return true;}

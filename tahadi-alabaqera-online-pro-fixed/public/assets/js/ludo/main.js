@@ -3,14 +3,17 @@
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
 import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.39.1';
-import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.39.0';
-import { getLegalLudoMoves, ludoGeometry, globalLudoPosition, applyLudoMove, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, moveLudoDie } from '../engines/ludo-engine.js?v=33.39.0';
-import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.22.0';
+import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.53.0-chaos1';
+import { getLegalLudoMoves, ludoGeometry, globalLudoPosition, applyLudoMove, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, moveLudoDie, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats } from '../engines/ludo-engine.js?v=33.53.0-chaos1';
+import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.53.0-chaos1';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const isLudo = (variant) => variant === 'ludo' || variant === 'ludo-quick';
+const isLudo = variant => LUDO_VARIANTS.includes(variant);
+const CHAOS_LABELS={shield:'🛡 حماية · لا أكل',surge:'⚡ اندفاع · +1 على المسار',gate:'✨ بوابة · 5 أو 6 للدخول'};
+const teamName=i=>i%2===0?'الفريق أ':'الفريق ب';
+const won=s=>ludoWinnerSeats(s).includes(me());
 const CORNERS = ['tl', 'tm', 'tr', 'bl', 'bm', 'br'];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -49,16 +52,17 @@ function renderPlates() {
     plate.style.setProperty('--seat', colourOf(seat));
     plate.classList.toggle('is-turn', on);
     plate.classList.toggle('is-me', mine);
-    plate.classList.toggle('is-winner', state.winner === seat);
+    plate.classList.toggle('is-winner', ludoWinnerSeats(state).includes(seat));
+    if(state.teams)plate.dataset.team=String(seat%2);else delete plate.dataset.team;
     plate.dataset.seat = String(seat);
     const card = plate.querySelector('.lp-card');
-    const key = [seat, p.name, done, mine, seatLook(room, seat).character,seatLook(room,seat).frame,seatFace(room,seat,{mine}).src].join('|');
+    const key = [seat, p.name, done, mine, state.teams, seatLook(room, seat).character,seatLook(room,seat).frame,seatFace(room,seat,{mine}).src].join('|');
     if (card.dataset.key !== key) {
       card.dataset.key = key;
       card.dataset.playerTag = String(seat);
       card.setAttribute('role', 'button'); card.tabIndex = 0;
       card.setAttribute('aria-label', `${p.name}، ${colourName(seat)}، ${done} من 4 في الوسط`);
-      card.innerHTML = `<span class="lp-face">${face(seat)}</span><span class="lp-meta"><b>${mine && state.players.length === 6 ? 'أنت' : esc(p.name)}</b><small>${mine ? 'أنت · ' : ''}${colourName(seat)}</small><span class="lp-home" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k < done ? 'in' : ''}"></i>`).join('')}</span></span>`;
+      card.innerHTML = `<span class="lp-face">${face(seat)}</span><span class="lp-meta"><b>${mine && state.players.length === 6 ? 'أنت' : esc(p.name)}</b><small>${mine ? 'أنت · ' : ''}${state.teams?teamName(seat):colourName(seat)}</small><span class="lp-home" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k < done ? 'in' : ''}"></i>`).join('')}</span></span>`;
     }
     const image=plate.querySelector('.lp-face'),frame=seatLook(room,seat).frame;
     if(image){image.className='lp-face bs-avatar'+(frame&&frame!=='frame-none'?' bs-frame bs-frame-'+frame.replace(/^frame-/,''):'');}
@@ -159,9 +163,15 @@ function render(move = null) {
   autoMove();
   document.body.classList.toggle('ludo-quick', state.quick === true);
   document.body.classList.toggle('ludo-my-turn', canAct());
-  $('#ludoQuickTag').hidden = state.quick !== true;
+  const tag=$('#ludoQuickTag'),phase=ludoChaosPhase(state);
+  tag.hidden = !state.quick&&!phase&&!state.teams;
+  tag.classList.toggle('is-chaos',Boolean(phase));
+  tag.classList.toggle('is-team',Boolean(state.teams));
+  if(phase){tag.textContent=CHAOS_LABELS[phase];tag.title='تتغير الفعالية كل دورتين كاملتين للطاولة';tag.dataset.phase=phase;tag.classList.remove('locked');}
+  else if(state.teams&&!state.quick){tag.textContent='👥 '+teamName(me()>=0?me():state.turn);tag.title='كل أعضاء الفريق يوصلون أحجارهم';delete tag.dataset.phase;tag.classList.remove('locked');}
+  else {delete tag.dataset.phase;tag.title='أكل خصم يفتح بيتك';}
   // 33.26.1: quick Ludo: your home stays shut until you take a rival stone
-  if (state.quick === true) { const seat = me() >= 0 ? me() : state.turn, locked = homeLocked(state, seat); $('#ludoQuickTag').textContent = locked ? '⚡ سريع · 🔒 أكل خصم يفتح بيتك' : '⚡ سريع · 🔓 بيتك مفتوح'; $('#ludoQuickTag').classList.toggle('locked', locked); }
+  if (state.quick === true&&!phase) { const seat = me() >= 0 ? me() : state.turn, locked = homeLocked(state, seat); $('#ludoQuickTag').textContent = locked ? '⚡ سريع · 🔒 أكل خصم يفتح بيتك' : '⚡ سريع · 🔓 بيتك مفتوح'; $('#ludoQuickTag').classList.toggle('locked', locked); }
   if (state.winner !== null) { showWinner(); return drawn; }
   $('#winnerOverlay').classList.remove('show');
   $('#status').textContent = statusText();
@@ -209,26 +219,27 @@ function paintTray() {
     hand.map((v) => { const can = mine && u.includes(v), on = can && v === chosen && !marked; if (on) marked = true; return `<button type="button" class="ldt-die${on ? ' is-on' : ''}${can ? '' : ' is-dead'}" data-value="${v}" ${can ? '' : 'disabled'} aria-pressed="${on}" aria-label="العب ${v}">${dieFace(v)}</button>`; }).join('');
 }
 function showWinner() {
-  const s = state, w = s.winner, mine = w === me() && room?.localMode !== 'pass';
-  $('#winnerName').textContent = mine ? 'فزت! 🎉' : s.players[w].name + ' فاز';
-  $('#winnerWhy').textContent = s.quick ? 'أول حجر وصل الوسط في الطور السريع.' : 'دخّل الأحجار الأربعة للوسط.';
+  const s = state, w = s.winner, winners=ludoWinnerSeats(s), mine = winners.includes(me()) && room?.localMode !== 'pass';
+  $('#winnerName').textContent = s.teams?(mine?'فاز فريقك! 🎉':teamName(w)+' فاز'):mine?'فزت! 🎉':s.players[w].name+' فاز';
+  $('#winnerWhy').textContent = s.teams?(s.quick?'كل عضو بالفريق أوصل حجرًا للوسط.':'جميع أحجار الفريق وصلت الوسط.'):s.quick?'أول حجر وصل الوسط في الطور السريع.':'دخّل الأحجار الأربعة للوسط.';
   const order = s.players.map((p, i) => ({ i, p, done: home(p), far: p.tokens.reduce((n, t) => n + Math.max(0, t + 1), 0) }))
-    .sort((a, b) => (a.i === w ? -1 : b.i === w ? 1 : b.done - a.done || b.far - a.far));
+    .sort((a, b) => (Number(winners.includes(b.i))-Number(winners.includes(a.i))||b.done-a.done||b.far-a.far||a.i-b.i));
   $('#winnerBoard').innerHTML = order.map((r) => `<li style="--seat:${colourOf(r.i)}"><i></i><b>${esc(r.p.name)}</b><span>${r.done}/4</span></li>`).join('');
-  window.BS_PORTRAITS?.winners(room,[w]);
+  window.BS_PORTRAITS?.winners(room,winners);
   $('#winnerBoard').querySelectorAll('li i').forEach((dot,index)=>{
    if(order[index])window.BS_PORTRAITS?.rowPhoto(dot,window.BS_PORTRAITS.fromSeat(room,order[index].i));
   });
   $('#winnerOverlay').classList.add('show');
  // 33.43.0: «مبلغ اللعب» — the prize goes by the finishing order
- if (room?.localMode !== 'pass') window.BS_STAKE?.settle?.({ win: w === me(), place: order.findIndex((r) => r.i === me()) + 1, ranking: order.map((r) => ({ name: r.p.name, me: r.i === me() })) });
+ if (room?.localMode !== 'pass'&&!room?.tournament&&!s.teams&&!s.chaos) window.BS_STAKE?.settle?.({ win: w === me(), place: order.findIndex((r) => r.i === me()) + 1, ranking: order.map((r) => ({ name: r.p.name, me: r.i === me() })) });
   const again = $('#again');
   again.textContent = room?.local ? 'جولة تدريب جديدة' : room?.publicMatch ? 'مباراة جديدة' : room?.me?.role === 'host' ? 'جولة جديدة' : 'بانتظار المضيف';
-  again.disabled = !room?.local && !room?.publicMatch && room?.me?.role !== 'host';
+  if(room?.tournament){again.textContent='العودة للدوري';again.disabled=false;}
+  else again.disabled = !room?.local && !room?.publicMatch && room?.me?.role !== 'host';
   if (!rewarded && !room?.local) {
     rewarded = true;
-    if (window.BS_SOCIAL?.isLoggedIn()) (window.BS_PRO?.onlineResult ? window.BS_PRO.onlineResult(w === me()) : window.BS_CAREER?.refresh?.())?.catch?.(() => {});
-    else (window.BS_PRO?.record || window.BS_CAREER?.record)?.({ id: receipt, game: 'zahra', win: w === me() });
+    if (window.BS_SOCIAL?.isLoggedIn()) (window.BS_PRO?.onlineResult ? window.BS_PRO.onlineResult(winners.includes(me())) : window.BS_CAREER?.refresh?.())?.catch?.(() => {});
+    else (window.BS_PRO?.record || window.BS_CAREER?.record)?.({ id: receipt, game: 'zahra', win: winners.includes(me()) });
   }
 }
 
@@ -308,7 +319,7 @@ function roll() {
   busy = true; render();
   // 33.39.0: with a gem a throw that cannot move is kept for three seconds, for «أعد الرمية»; without one it passes at once
   // (online the gem is taken from the account, so a guest keeps nothing)
-  const keep = gems() >= 1 && room?.localMode !== 'pass' && (practice?.active || Boolean(window.BS_SOCIAL?.isLoggedIn?.()));
+  const keep = gems() >= 1 && room?.localMode !== 'pass' && !room?.tournament && !state.chaos && !state.teams && (practice?.active || Boolean(window.BS_SOCIAL?.isLoggedIn?.()));
   if (!(practice?.active ? practice.send('roll', { keep }) : table.send('roll', { keep }))) { busy = false; render(); return; }
   if (practice?.active) return;
   clearTimeout(remoteTimer);
@@ -335,7 +346,7 @@ const rerollBtn = (() => {
   $('#roll')?.after(b); return b;
 })();
 function rerollAvailable() {
-  if (!state || !canAct() || busy || currentRoll === null || handOf().at(-1) === 6 || state.winner !== null || room?.localMode === 'pass') return false;
+  if (!state || room?.tournament||state.chaos||state.teams||!canAct() || busy || currentRoll === null || handOf().at(-1) === 6 || state.winner !== null || room?.localMode === 'pass') return false;
   if (stackOn() && !ludoHandFresh(state)) return false; // only before any die of the hand is played
   if (rerollSent === rerollKey()) return false;
   return practice?.active ? practice.canReroll() : !room?.local && Boolean(window.BS_SOCIAL?.isLoggedIn?.());
@@ -516,7 +527,8 @@ async function apply(next, { animate, signal } = {}) {
   busy = false;
   visualTurn = null;
   render();
-  if (state.winner !== null && prev?.winner === null) (state.winner === me() || room?.localMode === 'pass' ? ludoSound.win : ludoSound.lose)();
+  if(prev?.chaos&&state.winner===null&&ludoChaosPhase(prev)!==ludoChaosPhase(state)){burst(CHAOS_LABELS[ludoChaosPhase(state)],'home');window.BS_AUDIO?.play?.('select',{volume:.5});}
+  if (state.winner !== null && prev?.winner === null) (won(state) || room?.localMode === 'pass' ? ludoSound.win : ludoSound.lose)();
   // 33.13.0: a soft call when it becomes your turn (once for each turn)
   else if (state.winner === null && canAct() && currentRoll === null) { const key = state.turn + ':' + (stackOn() ? 'h' + (state.chain || 0) : state.rollCount || 0); if (key !== lastCalled) { lastCalled = key; ludoSound.turn(); } }
 }
@@ -527,10 +539,14 @@ const table = createTable({
   modes: [
     { id: 'ludo', label: 'الكلاسيك', hint: 'اللي يدخّل أحجاره الأربعة للوسط يفوز' },
     { id: 'ludo-quick', label: 'سريع ⚡', hint: 'أكل خصم يفتح بيتك، وأول حجر يوصل الوسط يفوز' },
+    { id: 'ludo-chaos', label: '🌪 الفوضى', hint: 'حماية واندفاع وبوابة تتغير كل دورتين' },
+    { id: 'ludo-team', label: 'كلاسيكي فرق', hint: 'فريقان · 4 أو 6 لاعبين', seats:[4,6] },
+    { id: 'ludo-quick-team', label: 'سريع فرق', hint: 'كل عضو يوصل حجرًا', seats:[4,6] },
+    { id: 'ludo-chaos-team', label: 'فوضى فرق', hint: 'فعاليات مشتركة · فريقان', seats:[4,6] },
   ],
   modesLabel: 'طريقة اللعب',
   seats: [2, 3, 4, 6], seatsDefault: 6,
-  lobbyNote: (r, quick) => (r?.variant === 'ludo-quick' ? '⚡ سريع: لازم تاكل خصم قبل ما يفتح بيتك، وأول حجر يوصل الوسط يفوز. ' : '') + (quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
+  lobbyNote: (r, quick) => (r?.variant?.includes('chaos') ? '🌪 الفوضى: تتغير القاعدة كل دورتين. ' : '') + (r?.variant?.endsWith('-team') ? 'فريقان، 4 أو 6 مقاعد. ' : '') + (r?.variant === 'ludo-quick' ? '⚡ سريع: لازم تاكل خصم قبل ما يفتح بيتك، وأول حجر يوصل الوسط يفوز. ' : '') + (quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
   apply,
   onLobby: (next) => { if (!elsewhere(next)) showMenu(); },
   onMenu: showMenu,
@@ -545,14 +561,15 @@ $('#leaveGame').onclick = () => {
 };
 function leaveCurrent() { practice?.leave(); table.leave(); room = null; }
 function startPractice() {
+  if($('#practiceTeams').value==='teams'&&![4,6].includes(Number($('#practiceCount').value)))$('#practiceCount').value='4';
   leaveCurrent();
   practice ||= createZahraPractice({ onFrame: apply, onError: (message) => { busy = false; render(); window.BS_PLATFORM?.toast(message); } });
   const profile = window.BS_CAREER?.get?.() || {};
-  return practice.start({ mode: $('#practiceMode').value, count: Number($('#practiceCount').value), quick: $('#practiceSpeed').value === 'quick', layout: 'classic', name: profile.name || table.menu.name() || 'أنت', look: profile.equipped || {} });
+  return practice.start({ mode: $('#practiceMode').value, count: Number($('#practiceCount').value), quick: $('#practiceSpeed').value === 'quick', layout: 'classic', chaos:$('#practiceSpeed').value==='chaos', teams:$('#practiceTeams').value==='teams', name: profile.name || table.menu.name() || 'أنت', look: profile.equipped || {} });
 }
 $('#practiceStart').onclick = startPractice;
-$('#again').onclick = () => (practice?.active ? startPractice() : table.again());
-$('#toMenu').onclick = leaveCurrent;
+$('#again').onclick = () => {if(room?.tournament){location.href='/tournament?league=ludo&room='+encodeURIComponent(room.tournament);return;}return practice?.active?startPractice():table.again();};
+$('#toMenu').onclick = () => {if(room?.tournament){location.href='/tournament?league=ludo&room='+encodeURIComponent(room.tournament);return;}leaveCurrent();};
 window.addEventListener('pagehide', () => practice?.leave());
 window.addEventListener('bs-career-change', () => { if (state && !busy) render(); });
 window.addEventListener('bs-photo-change', () => { if (state && !busy) render(); });

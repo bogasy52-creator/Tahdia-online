@@ -60,7 +60,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   // 33.46.0: «مبلغ اللعب» from the lobby is paid from the table's own result (once: the stake keeps a receipt)
   function stakeResult(next){
     try{
-      if(next.status!=='finished'||!window.BS_STAKE?.current?.())return;
+      if(next.status!=='finished'||!window.BS_STAKE?.current?.()||game==='zahra'&&(next.tournament||next.state?.teams||next.state?.chaos))return;
       const s=next.state||{},me=next.me?.index,players=next.players||[];if(me==null||me<0)return;
       const win=game==='jackaroo'?(s.winnerTeam!=null&&me%2===s.winnerTeam):s.winner===me;
       const progress=i=>{const p=s.players?.[i]||{};const n=Number(p.position??p.score??p.points);return Number.isFinite(n)?n:(p.tokens||p.marbles||[]).reduce((t,v)=>t+Math.max(0,Number(v)+1),0);};
@@ -75,6 +75,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     const say=(key,mine,text)=>window.BS_CLOCK.alert(tag+key,text,{tone:mine?'mine':'rival'});
     if(game==='snakes')s.players.forEach((p,i)=>{const at=Number(p.position)||0;if(at>=94&&at<100)say(i,i===me,i===me?'قربت! أنت على '+at+' وباقي لك رمية وتوصل 100':name(i)+' على '+at+' — قريب من 100!');});
     // 33.10.4 «سريع»: the first one home wins, so the alarm rings when a stone is near home
+    if(game==='zahra'&&s.teams)return;
     if(game==='zahra'&&s.quick){const finish=(s.players.length>4?6:4)*(s.arm||13)+(s.home==='fill'?3:4);s.players.forEach((p,i)=>{if((p.tokens||[]).some(t=>t>=0&&t<finish&&finish-t<=6))say('q'+i,i===me,i===me?'حجرك على بعد رمية من النهاية!':name(i)+' قريب من النهاية — ويفوز!');});return;}
     if(game==='jackaroo'&&s.quick){const seats=s.players.length>4?6:4,track=seats*(s.arm||13);for(const team of [0,1]){const near=s.players.some((p,i)=>i%2===team&&(p.marbles||[]).some(m=>m>=0&&m<track&&track-m<=13));if(near){const ours=me!=null&&me%2===team;say('q'+team,ours,ours?'حجر فريقكم قريب من البيت — دخّلوه وتفوزون!':'الفريق الثاني قريب من البيت!');}}return;}
     if(game==='zahra'){const finish=(s.players.length>4?6:4)*(s.arm||13)+(s.home==='fill'?3:4);s.players.forEach((p,i)=>{const done=(p.tokens||[]).filter(t=>t===finish).length;if(done===(p.tokens||[]).length-1&&done>0)say(i,i===me,i===me?'قربت تفوز! باقي لك حجر واحد':name(i)+' باقي له حجر واحد ويفوز!');});}

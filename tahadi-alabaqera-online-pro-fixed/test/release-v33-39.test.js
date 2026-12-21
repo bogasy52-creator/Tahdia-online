@@ -130,8 +130,8 @@ test('practice on the classic board keeps a 6 and lets you choose the die', asyn
 
 test('the Ludo page: a dice tray, «ارمِ مرة ثانية», the die you chose goes with the move, a gem offer before a dead roll passes', () => {
   const main = read('public/assets/js/ludo/main.js'), css = read('public/assets/css/ludo-v33-38.css');
-  assert.match(main, /from '\.\.\/engines\/ludo-engine\.js\?v=33\.39\.0'/);
-  assert.match(main, /from '\.\.\/zahra-practice-v33-10\.js\?v=33\.39\.0'/);
+  assert.match(main, /from '\.\.\/engines\/ludo-engine\.js\?v=33\.53\.0-chaos1'/);
+  assert.match(main, /from '\.\.\/zahra-practice-v33-10\.js\?v=33\.53\.0-chaos1'/);
   assert.match(main, /ارمِ مرة ثانية/);
   assert.match(main, /send\('ludo_move', \{ token, value: die \}\)/);
   assert.match(main, /const HELD_OFFER_MS = 3000;/);
@@ -139,5 +139,5 @@ test('the Ludo page: a dice tray, «ارمِ مرة ثانية», the die you ch
   assert.match(css, /\.ludo-dice-tray\{grid-area:(?:tray|roll)/);
   assert.match(css, /\.ludo-reroll\.is-offer::after\{content:attr\(data-left\)/);
   const practice = read('public/assets/js/zahra-practice-v33-10.js');
-  assert.match(practice, /engines\/ludo-engine\.js\?v=33\.39\.0/); assert.match(practice, /engines\/bot-strategy\.js\?v=33\.39\.0/);
+  assert.match(practice, /engines\/ludo-engine\.js\?v=33\.53\.0-chaos1/); assert.match(practice, /engines\/bot-strategy\.js\?v=33\.53\.0-chaos1/);
 });

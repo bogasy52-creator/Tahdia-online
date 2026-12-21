@@ -1,5 +1,5 @@
 import {getJackarooActions,previewJackarooAction,teamWinner,globalJackarooPosition} from './jackaroo-engine.js?v=33.10.7-why1';
-import {getLegalLudoMoves,applyLudoMove,globalLudoPosition,ludoGeometry} from './ludo-engine.js?v=33.28.0';
+import {getLegalLudoMoves,applyLudoMove,globalLudoPosition,ludoGeometry,ludoAllied,ludoChaosPhase} from './ludo-engine.js?v=33.53.0-chaos1';
 import {boardGeometry} from './board-geometry-v29.js';
 
 function pick(scored,difficulty,rng){
@@ -79,8 +79,8 @@ function scoreLudoMoves(state,roll,difficulty){
   score+=(event.captured?.length||0)*110;
   if(difficulty==='hard'&&event.to<geometry.lane){
    const global=globalLudoPosition(actor,event.to,state);
-   if(geometry.safe.has(global))score+=35;
-   else for(let op=0;op<state.players.length;op++)if(op!==actor)for(const m of next.players[op].tokens){
+   if(geometry.safe.has(global)||ludoChaosPhase(state)==='shield')score+=35;
+   else for(let op=0;op<state.players.length;op++)if(!ludoAllied(state,op,actor))for(const m of next.players[op].tokens){
     if(m>=0&&m<geometry.lane){const gap=(global-globalLudoPosition(op,m,state)+geometry.track)%geometry.track;if(gap>0&&gap<=6)score-=18}
    }
   }

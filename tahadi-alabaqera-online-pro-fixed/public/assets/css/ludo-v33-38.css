@@ -198,3 +198,12 @@ html body#ludoPage #game .lp-die.lp-six-glow{animation:lp-six-rim .78s ease-out!
   html body#ludoPage #game .lp-die.lp-six-glow,#ludoPage #game #status[data-cue]::after,#ludoPage .lp-home-glow i.in,#ludoPage #board.ludo-shake::after{animation:none!important}
   #ludoPage #board.ludo-shake::after{display:none}
 }
+
+/* Chaos/teams: keep the original board geometry; accents decorate only the existing controls. */
+html body#ludoPage #game .ludo-quick-tag.is-chaos{background:#162d37!important;border:1px solid #75e6ec!important;color:#d7fbff!important;-webkit-text-fill-color:#d7fbff!important;font-weight:850;box-shadow:0 0 10px #5bd9de38}
+html body#ludoPage #game .ludo-quick-tag[data-phase="surge"]{background:#3a2659!important;border-color:#d4b3ff!important;color:#f3e3ff!important;-webkit-text-fill-color:#f3e3ff!important}
+html body#ludoPage #game .ludo-quick-tag[data-phase="gate"]{background:#46341e!important;border-color:#ffd273!important;color:#ffeaba!important;-webkit-text-fill-color:#ffeaba!important}
+html body#ludoPage #game .ludo-plate[data-team="0"] .lp-card{box-shadow:inset 3px 0 #62e6c4,inset 0 0 0 1px #62e6c444!important}
+html body#ludoPage #game .ludo-plate[data-team="1"] .lp-card{box-shadow:inset 3px 0 #e2a5fa,inset 0 0 0 1px #e2a5fa44!important}
+html body .lb-v34[data-game="ludo"] .lb-league-open{border-color:#efc46b;color:#ffe5a8}
+html body .lb-v34[data-game="ludo"] .lb-more-row>*{padding-inline:5px;gap:4px}

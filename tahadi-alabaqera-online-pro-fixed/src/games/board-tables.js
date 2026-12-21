@@ -13,7 +13,7 @@ import {chooseChoiceTurn,bestChoice} from '../../public/assets/js/engines/snakes
 import {canSpendIslandPower} from '../../public/assets/js/engines/snakes-adventure.js';
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from './snakes-server.js';
 import { snakesTurnDisplayMs, botThinkMs } from '../../public/assets/js/snakes-v4-fx.js';
-import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn, ludoStacks, ludoDice, usableLudoDice, ludoHandFresh, throwLudoDie, moveLudoDie, passLudoDice, rethrowLudoDie } from '../../public/assets/js/engines/ludo-engine.js';
+import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn, ludoStacks, ludoDice, usableLudoDice, ludoHandFresh, throwLudoDie, moveLudoDie, passLudoDice, rethrowLudoDie, LUDO_VARIANTS, ludoTeamVariant, ludoChaosVariant, ludoQuickVariant, ludoWinnerSeats } from '../../public/assets/js/engines/ludo-engine.js';
 import { createJackarooGame, getJackarooActions, playJackarooAction, jackarooArm, burnJackarooHand } from '../../public/assets/js/engines/jackaroo-engine.js';
 import { createRaceDiceGame, rollRaceDice, bankRaceDice } from '../../public/assets/js/engines/dice-engine.js';
 import { createPoolGame, playPoolShot, poolTimeout, choosePoolShot, poolProgress } from '../../public/assets/js/engines/pool-engine.js';
@@ -85,12 +85,14 @@ export const TABLE_SIZES = Object.freeze({ snakes: [2, 3, 4], dice:[2,3,4,5,6,7,
 export function chosenSeats(game, value, variant = null) {
   const n = Number(value);
   if(game==='pegs'&&variant==='teams')return [4,6].includes(n)?n:6;
+  if(game==='zahra'&&ludoTeamVariant(variant))return [4,6].includes(n)?n:4;
   // 33.10.5: «لودو» (a zahra table on the cross board) also lets you pick 2, 3 or 4
   return TABLE_SIZES[game === 'zahra' && isLudoVariant(variant) ? 'ludo' : game]?.includes(n) ? n : null;
 }
 /** How many seats the table gets for this many players (and the size picked, if any). */
 export function seatsFor(game, humans, quick = false, chosen = null, variant = null) {
   if(game==='pegs'&&variant==='teams')return Math.max(4,humans>4||Number(chosen)>4?6:4);
+  if(game==='zahra'&&ludoTeamVariant(variant))return humans>4||Number(chosen)===6?6:4;
   if (game === 'jackaroo') return humans>4||Number(chosen)===6||quick&&Number(chosen)!==4?6:4;
   if (game === 'billiards' || game === 'jewels' || game === 'carrom') return 2;
   const picked = chosenSeats(game, chosen, variant);
@@ -131,10 +133,10 @@ export function tableVariant(game, variant) {
   if (game === 'monopoly') return variant === 'classic' ? 'classic' : 'quick';
   if ((game === 'jackaroo' || game === 'zahra') && variant === 'quick') return 'quick';
   // 33.10.5: «لودو» is a zahra table on the classic cross board (2–4 players), with its own «سريع»
-  if (game === 'zahra' && (variant === 'ludo' || variant === 'ludo-quick')) return variant;
+  if (game === 'zahra' && LUDO_VARIANTS.includes(variant)) return variant;
   return 'classic';
 }
-export const isLudoVariant = (variant) => variant === 'ludo' || variant === 'ludo-quick';
+export const isLudoVariant = (variant) => LUDO_VARIANTS.includes(variant);
 export function seatLimit(game, variant, limit) {
   return limit;
 }
@@ -142,7 +144,7 @@ export function seatLimit(game, variant, limit) {
 function createState(game, names, variant, rng, now=Date.now()) {
   if(game==='domino')return createDomino(names,variant,rng);
   if (game === 'snakes') return createSnakesServerGame(names, { variant: variant || 'classic',rng });
-  if (game === 'zahra') return createLudoGame(names, { quick: variant === 'quick' || variant === 'ludo-quick', ...(isLudoVariant(variant) ? { layout: 'classic' } : {}) });
+  if (game === 'zahra') return createLudoGame(names, { quick: variant === 'quick' || ludoQuickVariant(variant), chaos:ludoChaosVariant(variant), teams:ludoTeamVariant(variant), ...(isLudoVariant(variant) ? { layout: 'classic' } : {}) });
   // 33.7.0: four seats play on the board of the picture: 19 places a seat, the home lane filled
   if (game === 'jackaroo') return createJackarooGame(names, { rng, arm: jackarooArm(names.length), home: 'fill', quick: variant === 'quick' });
   if (game === 'billiards') return createPoolGame(names, { rng, first: rng() < 0.5 ? 0 : 1 });
@@ -187,7 +189,7 @@ export const stepsTime = (room, steps) => isColorState(room.state)?(steps?.list|
 export function startTable(room, { quick = false, rng = Math.random, roll = rollWith(rng), now = Date.now() } = {}) {
   const humans = room.order.filter((id) => room.players[id] && !room.players[id].bot);
   const seats = seatsFor(room.game, humans.length, quick, room.tableSeats, room.variant);
-  const plan = seatPlan(room.game, humans, seats);
+  const plan = seatPlan(room.game==='zahra'&&ludoTeamVariant(room.variant)&&!room.publicMatch?'jackaroo':room.game, humans, seats);
   const taken = new Set(humans.map((id) => room.players[id].name));
   for (let seat = 0; seat < seats; seat++) {
     if (plan[seat]) continue;
@@ -298,6 +300,7 @@ export function rerollKey(room) { return room?.state ? (room.startedAt || 0) + '
 export function canReroll(room, seat) {
   if (room?.game !== 'zahra' || room.status !== 'playing' || !room.state || tableOver(room)) return 'match_not_playing';
   if (seat !== room.state.turn) return 'wrong_turn';
+  if(room.tournament||room.state.chaos||room.state.teams)return 'reroll_unavailable';
   if (room.pendingRoll === null || room.pendingRoll === undefined) return 'roll_first';
   if (room.rerolledAt === rerollKey(room)) return 'reroll_used';
   // a hand already partly played, or one that ends in a 6, is not thrown again
@@ -535,7 +538,7 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
     playSnakes(room, seat, roll, power);
   } else if (room.game === 'zahra') {
     syncDice(room);
-    if (msg.type === 'roll') { if (room.pendingRoll !== null) throw new Error('move_first'); rollZahra(room, roll, msg.keep === true); }
+    if (msg.type === 'roll') { if (room.pendingRoll !== null) throw new Error('move_first'); rollZahra(room, roll, msg.keep === true&&!room.tournament&&!room.state.chaos&&!room.state.teams); }
     else if (msg.type === 'ludo_pass') { if (!isHeldRoll(room)) throw new Error('invalid_action'); passHeldRoll(room); }
     else if (msg.type === 'ludo_move') { if (room.pendingRoll === null) throw new Error('roll_first'); if (isHeldRoll(room)) throw new Error('invalid_action'); moveZahra(room, Number(msg.token), msg.value === undefined || msg.value === null ? undefined : Number(msg.value)); }
     else throw new Error('invalid_action');
@@ -650,6 +653,7 @@ export function winnerSeats(room) {
   if(isJewelsRaceTable(room)&&s.winner===-1)return[];
   if(room.game==='pegs'&&s.teams)return s.winnerTeam===-1?[]:room.order.map((_,i)=>i).filter(i=>i%(s.players.length/2)===s.winnerTeam);
   if(room.game==='pegs'&&s.ties?.length>1)return [];
+  if(room.game==='zahra'&&s.teams)return ludoWinnerSeats(s);
   if (room.game === 'jackaroo') return s.winnerTeam === null || s.winnerTeam === undefined ? [] : room.order.map((_, i) => i).filter((i) => i % 2 === s.winnerTeam);
   return s.winner === null || s.winner === undefined ? [] : [s.winner];
 }

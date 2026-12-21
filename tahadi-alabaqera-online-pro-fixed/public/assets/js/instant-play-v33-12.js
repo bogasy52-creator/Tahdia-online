@@ -30,7 +30,7 @@
     tanks: { prep: ['#tkPracticeTab'], groups: [['الطور', [['كل دبابة لنفسها', '=#tkPracticeMode=ffa'], ['فريقان', '=#tkPracticeMode=teams']]], ['الدبابات', [['2', '=#tkPracticeCount=2'], ['4', '=#tkPracticeCount=4']]], ['المستوى', [['سهل', '=#tkPracticeLevel=0'], ['متوسط', '=#tkPracticeLevel=1'], ['صعب', '=#tkPracticeLevel=2']]]], start: '#tkPractice', stages: '?mode=campaign', running: 'body.game-running' },
     jewels: { groups: [OPPONENT('[data-mode="ai"]', '[data-mode="two"]', ['#jwStartAi', '#jwStartTwo']), LEVEL('', ['هادئ', 'منافس', 'محترف'])], running: 'body.game-running' },
     'paths-online': { prep: ['#pathModeSolo'], groups: [['الصعوبة', [['سهل', '=#pathDifficulty=1'], ['متوسط', '=#pathDifficulty=2'], ['صعب', '=#pathDifficulty=3'], ['خبير', '=#pathDifficulty=4'], ['ماستر', '=#pathDifficulty=5']]]], start: '#pathSoloStart', focus: '#pathMatch' },
-    ludo: { groups: [['الخصم', [['ضد منافسين', '=#practiceMode=ai'], ['مع أصحابك على جوال واحد', '=#practiceMode=pass']]], ['اللاعبين', [['2', '=#practiceCount=2'], ['3', '=#practiceCount=3'], ['4', '=#practiceCount=4'], ['6', '=#practiceCount=6']]], ['الطور', [['الكلاسيك', '=#practiceSpeed=classic'], ['سريع ⚡', '=#practiceSpeed=quick']]]], start: '#practiceStart', running: 'body.game-running', online: true },
+    ludo: { groups: [['الخصم', [['ضد منافسين', '=#practiceMode=ai'], ['مع أصحابك على جوال واحد', '=#practiceMode=pass']]], ['اللاعبين', [['2', '=#practiceCount=2'], ['3', '=#practiceCount=3'], ['4', '=#practiceCount=4'], ['6', '=#practiceCount=6']]], ['الطور', [['الكلاسيك', '=#practiceSpeed=classic'], ['سريع ⚡', '=#practiceSpeed=quick'], ['الفوضى', '=#practiceSpeed=chaos']]], ['المنافسة', [['فردي', '=#practiceTeams=solo'], ['فريقان', '=#practiceTeams=teams']]]], start: '#practiceStart', running: 'body.game-running', online: true },
     picture: { groups: [['الصورة', [['9 قطع', '=#practiceSize=3'], ['16 قطعة', '=#practiceSize=4'], ['25 قطعة', '=#practiceSize=5']]]], start: '#practice', running: 'body.picture-playing' },
     memory: { groups: [['الصور', [['من ديرتنا', '=#memoryTheme=heritage'], ['الحياة البرية', '=#memoryTheme=wildlife'], ['الفضاء', '=#memoryTheme=space'], ['المركبات', '=#memoryTheme=vehicles'], ['البحر', '=#memoryTheme=ocean'], ['المقتنيات', '=#memoryTheme=classic']]], ['الطريقة', [['سباق الأزواج', '=#memoryMode=pairs'], ['بدون مؤقت', '=#memoryMode=calm'], ['تذكّر الترتيب', '=#memoryMode=sequence']]], ['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', running: 'body.memory-playing' },
     logic: { groups: [['المستوى', [['مريح', '=#arcadeLevel=casual'], ['متوازن', '=#arcadeLevel=standard'], ['محترف', '=#arcadeLevel=expert']]]], start: '#start', focus: '#arena' },
@@ -84,7 +84,7 @@
   // 33.42.0: «شرح اللعبة» — a few lines on how to play, shown in a pop-up from the first screen
   const HOW = Object.freeze({
     monopoly: ['ارمِ النردين وامشِ. توقف على مدينة ما لها مالك؟ اشترها أو تدخل المزاد.', 'كمّل مدن اللون كلها: إيجارها يتضاعف وتقدر تبني بيوت ثم فندق.', 'كروت «حظ» و«صندوق الخير»، المطارات والشركات، السجن، والرهن وقت الضيق.', 'اللي يفلس يطلع. يفوز آخر واحد يبقى، أو الأغنى إذا خلصت الجولات.'],
-    ludo: ['ارمِ النرد وحرّك أحجارك على المسار.', 'الستة تطلّع الحجر من البيت وتعطيك رمية زيادة.', 'إذا وقفت على مربع خصمك تاكل حجره وترجّعه لبيته، والمربعات بالنجمة ومربعات البداية آمنة.', 'الكلاسيك: دخّل أحجارك الأربعة للوسط. السريع ⚡: أول حجر يوصل يفوز.'],
+    ludo: ['ارمِ النرد وحرّك أحجارك على المسار.', 'الستة تطلّع الحجر من البيت وتعطيك رمية زيادة.', 'إذا وقفت على مربع خصمك تاكل حجره وترجّعه لبيته، والمربعات بالنجمة ومربعات البداية آمنة.', 'الكلاسيك: دخّل أحجارك الأربعة للوسط. السريع: أول حجر يوصل بعد أكل خصم.','الفوضى: كل دورتين تتغير الفعالية: حماية من الأكل، خطوة إضافية على المسار، أو خروج بالخمسة والستة.','الفرق: لا أكل بين الشركاء، ويفوز الفريق لما يكمل كل أعضائه هدف الطور.'],
     baloot: ['أربعة لاعبين فريقين، وكل لاعب تجيه خمس أوراق وفيه ورقة مكشوفة للشراء.', 'الشراء «حكم» على شكل الورقة المكشوفة، أو «صن» بلا حكم، والصن يغلب الحكم.', 'التزم بالشكل اللي نزل، وأعلى ورقة تاخذ الأكلة.', 'اجمع النقاط والمشاريع مع شريكك، والفريق الأعلى يفوز.'],
     jackaroo: ['كل لاعب عنده أربعة أحجار، والهدف توصّلها كلها لخانات الأمان.', 'اختر ورقة واضغط حجرك يتحرك بقيمتها؛ الإكة 1 أو 11، والسبعة تتقسم على حجرين.', 'الحجر الواقف في بيته يقفل الطريق: ما أحد يمر عليه ولا يوقف مكانه.', 'ما تحرق ورقة إذا عندك ورقة تنلعب.'],
     pegs: ['أول الجولة القطع تنقلب وتوريك ألوانها ثواني.. احفظها.', 'ارمِ النرد يحدد لك اللون اللي تدوّر عليه، واختر قطعة.', 'صح؟ تاخذها وتكمل. غلط؟ القطعة ترجع مكانها والدور يروح.', 'اللي يجمع قطع أكثر يفوز.'],
@@ -350,6 +350,13 @@
         fillNames();
         const rule = params.get('rule');
         if (key === 'baloot' && ['open', 'strict'].includes(rule)) await press(['.gm33-mode[data-mode="' + rule + '"]'], 12);
+        if(key==='ludo'&&rule){
+          const valid=['ludo','ludo-quick','ludo-chaos','ludo-team','ludo-quick-team','ludo-chaos-team'];
+          const wanted=valid.includes(rule)?rule:'ludo',count=params.get('seats');
+          if(!await press(['.gm33-mode[data-mode="'+wanted+'"]'],25)){card.fail('تعذّر اختيار طور لودو. ارجع للوبي وحاول.');return;}
+          if(['2','3','4','6'].includes(count)&&(!wanted.endsWith('-team')||['4','6'].includes(count)))await press(['.gm33-seat[data-seats="'+count+'"]'],12);
+          if(kind==='online'&&(wanted.includes('chaos')||wanted.endsWith('-team'))){const choice=doc.querySelector('.gm33-match-choice select');if(choice){choice.value='human';choice.dispatchEvent(new Event('change',{bubbles:true}));}}
+        }
         const tables = [...doc.querySelectorAll('[data-amount]')].filter((b) => !b.disabled);
         if (kind === 'online' && tables.length) {
           let stake = 0; try { stake = Number(localStorage.getItem('bs-lb-stake')) || 0; } catch { /* private mode */ }
@@ -360,7 +367,7 @@
         // عشر ثواني opens its own online and rooms from the address; the others are pressed here
         const pressed = key === 'ten' ? true : await press(kind === 'online' ? ['.gm33-quick', '#chQuick', '#tkQuick', '#hkQuick', '#startBtn'] : ['.gm33-create', '#chCreate', '#tkCreate', '#hkCreate'], 14);
         // «?play=…» leaves the address, so a reload never opens a second room
-        if (key !== 'ten') try { const u = new URL(loc.href); if (u.searchParams.get('play') === kind) { u.searchParams.delete('play'); u.searchParams.delete('rule'); u.searchParams.delete('invite'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch { /* old browsers */ }
+        if (key !== 'ten') try { const u = new URL(loc.href); if (u.searchParams.get('play') === kind) { u.searchParams.delete('play'); u.searchParams.delete('rule'); if(key==='ludo')u.searchParams.delete('seats');u.searchParams.delete('invite'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch { /* old browsers */ }
         if (!pressed) { card.fail(kind === 'online' ? 'الأونلاين لهاللعبة مو متاح الحين.' : 'الغرف لهاللعبة مو متاحة الحين.'); return; }
         await waitArrival(card, kind);
       } catch { card.fail('صار خلل بسيط، حاول مرة ثانية.'); }
@@ -509,6 +516,7 @@
   let iconSerial = 0;
   function iconFor(label, name, i, count) {
     const id = 'lbi' + (++iconSerial), t = String(name);
+    if(key==='ludo'&&t==='الفوضى')return `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#8cf0ee"/><stop offset=".55" stop-color="#7a85ff"/><stop offset="1" stop-color="#c38bf6"/></linearGradient></defs><ellipse cx="40" cy="70" rx="23" ry="4" fill="#8a6bff" opacity=".35"/><path d="M9 18c14-9 48-9 62 2C55 39 41 42 18 37c8 11 23 15 36 9-4 13-12 22-19 24l4-17C15 48 6 34 9 18Z" fill="url(#${id})" stroke="#d9f9ff" stroke-width="2"/><path d="M15 22c15 8 36 9 53-1M25 37c14 5 26 3 36-4M30 49c7 3 14 3 22 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg>`;
     if (/سريع|⚡|سرعة/.test(t)) return ICON.bolt(id);
     if (/مع خوي|جوال واحد|أصحاب|فريق|الفرق|فريقان/.test(t)) return ICON.people(id);
     if (/ضد منافس|منافس/.test(t)) return ICON.robot(id);
@@ -711,26 +719,31 @@
       const seats=groups[1]?.[1]?.[chosen[1]]?.[0]||'2';
       return loc.pathname+'?'+new URLSearchParams({play,auto:'1',variant,seats});
     };
+    const ludoRoomUrl=play=>{
+      const variant=['ludo','ludo-quick','ludo-chaos'][chosen[2]]+(chosen[3]===1?'-team':'');
+      return loc.pathname+'?'+new URLSearchParams({play,rule:variant,seats:String(seatsNow())});
+    };
     const inviteNow = () => {
       if (!ROOMS) return inviteSheet('');
       try { sessionStorage.setItem(INVITE_KEY, JSON.stringify({ path: loc.pathname, at: Date.now() })); } catch { /* private mode */ }
-      loc.href = key==='domino'?dominoRoomUrl('room'):loc.pathname + '?play=room';
+      loc.href = key==='domino'?dominoRoomUrl('room'):key==='ludo'?ludoRoomUrl('room'):loc.pathname + '?play=room';
     };
     const ICON_FRIENDS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6" fill="url(#lbGold)"/><path fill="url(#lbGold)" d="M1.8 20.2c0-4 3-6.6 6.7-6.6s6.7 2.6 6.7 6.6c0 .5-.4.8-.9.8H2.7c-.5 0-.9-.3-.9-.8Z"/><path d="M18 6.5v7M14.5 10h7" stroke="url(#lbGold)" stroke-width="2.2" stroke-linecap="round"/></svg>';
     const ICON_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#lbGold)" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3Z" fill="none" stroke="url(#lbGold)" stroke-width="1.8"/></svg>';
     const friendsRow = el('div', 'lb-more-row');
     const invite = el('button', 'lb-invite-open'); invite.type = 'button'; invite.innerHTML = ICON_FRIENDS + '<span>ادعُ صديق</span>';
     invite.addEventListener('click', inviteNow);
-    if (hasOnline && !game.quick) { const online = el('a', 'lb-online-open'); online.href = root.BS_INSTANT.onlineUrl; if(key==='domino')online.addEventListener('click',e=>{e.preventDefault();loc.href=dominoRoomUrl('online');}); online.innerHTML = ICON_GLOBE + (key==='domino'?'<span>أونلاين · مجاني</span>':'<span>أونلاين</span>'); friendsRow.append(online); }
+    if (hasOnline && !game.quick) { const online = el('a', 'lb-online-open'); online.href = root.BS_INSTANT.onlineUrl; if(key==='domino'||key==='ludo')online.addEventListener('click',e=>{e.preventDefault();loc.href=key==='ludo'?ludoRoomUrl('online'):dominoRoomUrl('online');}); online.innerHTML = ICON_GLOBE + (key==='domino'?'<span>أونلاين · مجاني</span>':'<span>أونلاين</span>'); friendsRow.append(online); }
     friendsRow.append(invite);
+    if(key==='ludo'){const league=el('a','lb-league-open','🏆 الدوري');league.href='/tournament?league=ludo';friendsRow.append(league);}
     playPane.append(mainPanel, go, friendsRow);
 
     /* 4b — «الأوضاع والأونلاين»: in the same lobby and the same look; the page's full menu only as the last small line */
     const modesPane = el('section', 'lb-pane lb-modes'); modesPane.setAttribute('role', 'tabpanel'); modesPane.hidden = true;
     const way = (href, icon, name, line) => { const a = el('a', 'lb-way'); a.href = href; a.innerHTML = '<span class="lb-way-ico" aria-hidden="true">' + icon + '</span><span class="lb-way-words"><b>' + name + '</b><small>' + line + '</small></span><span class="lb-way-go" aria-hidden="true">‹</span>'; return a; };
-    if (hasOnline) {const onlineWay=way(root.BS_INSTANT.onlineUrl, '🌐', 'أونلاين مع الناس', key==='domino'?'طاولة مجانية تبدأ عند اكتمال اللاعبين':'العب مع لاعبين حقيقيين بنفس مستواك');if(key==='domino')onlineWay.addEventListener('click',e=>{e.preventDefault();loc.href=dominoRoomUrl('online');});modesPane.append(onlineWay);}
-    const roomWay=way(ROOMS ? loc.pathname + '?play=room' : partyUrl, '🏠', 'غرفة مع أصحابك', 'افتح غرفة خاصة، وأصحابك يدخلون برمزها');if(key==='domino')roomWay.addEventListener('click',e=>{e.preventDefault();loc.href=dominoRoomUrl('room');});modesPane.append(roomWay);
-    const inviteWay = way('#', '👥', 'ادعُ صديق', 'من أصدقائك، أو في الساحة، أو برابط'); inviteWay.addEventListener('click', (e) => { e.preventDefault(); inviteNow(); }); modesPane.append(inviteWay);
+    if (hasOnline) {const onlineWay=way(root.BS_INSTANT.onlineUrl, '🌐', 'أونلاين مع الناس', key==='domino'?'طاولة مجانية تبدأ عند اكتمال اللاعبين':'العب مع لاعبين حقيقيين بنفس مستواك');if(key==='domino'||key==='ludo')onlineWay.addEventListener('click',e=>{e.preventDefault();loc.href=key==='ludo'?ludoRoomUrl('online'):dominoRoomUrl('online');});modesPane.append(onlineWay);}
+    const roomWay=way(ROOMS ? loc.pathname + '?play=room' : partyUrl, '🏠', 'غرفة مع أصحابك', 'افتح غرفة خاصة، وأصحابك يدخلون برمزها');if(key==='domino'||key==='ludo')roomWay.addEventListener('click',e=>{e.preventDefault();loc.href=key==='ludo'?ludoRoomUrl('room'):dominoRoomUrl('room');});modesPane.append(roomWay);
+    const inviteWay = way('#', '👥', 'ادعُ صديق', 'من أصدقائك، أو في الساحة، أو برابط'); inviteWay.addEventListener('click', (e) => { e.preventDefault(); inviteNow(); }); modesPane.append(inviteWay);if(key==='ludo')modesPane.append(way('/tournament?league=ludo','🏆','دوري لودو','بطولات أسبوعية ونتائج موثّقة'));
     // «ادخل برمز» right here: the code says which game it belongs to
     const join = el('form', 'lb-join'); join.setAttribute('aria-label', 'ادخل برمز غرفة');
     const joinIco = el('span', 'lb-way-ico', '🔑'); joinIco.setAttribute('aria-hidden', 'true');
@@ -833,8 +846,14 @@
       coins.querySelector('b').textContent = Number(w.coins || 0).toLocaleString('en-US');
       if (stakeApi && faceBox.dataset.src !== w.face + '|' + w.frame) { faceBox.dataset.src = w.face + '|' + w.frame; stakeApi.avatar(faceBox, w); }
     }
+    function specialLudo(){return key==='ludo'&&(chosen[2]===2||chosen[3]===1);}
     function paintStake() {
-      const pass = hotseat(), w = stakeApi?.me?.() || who, n = seatsNow();
+      if(key==='ludo'){
+        const team=chosen[3]===1,row=card.querySelector('.ip-group[data-group="1"]');
+        if(team&&chosen[1]<2)chosen[1]=2;
+        row?.querySelectorAll('.ip-options button').forEach((b,i)=>{b.disabled=team&&i<2;b.classList.toggle('is-on',i===chosen[1]);b.setAttribute('aria-checked',String(i===chosen[1]));});
+      }
+      const pass = hotseat()||specialLudo(), w = stakeApi?.me?.() || who, n = seatsNow();
       if (staked) {
         stakeRow.hidden = pass;
         if (stake > w.coins) stake = 0;
@@ -851,7 +870,7 @@
         const text = choices[chosen[i]][0];
         return PLAYER_LABELS.test(label) ? label + ' ' + text : text;
       });
-      if (staked && !pass) labels.push(amount ? String(amount) + ' عملة' : 'مجاني');
+      if (staked && !pass||specialLudo()) labels.push(amount ? String(amount) + ' عملة' : 'مجاني');
       if (!labels.length && collection) labels.push('مجموعة النرد');
       summary.textContent = labels.join(' · ');
       if (!starting) go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (game.quick ? 'العب الحين' : 'العب') + '</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
@@ -863,10 +882,10 @@
     async function begin() {
       if (go.disabled || starting) return;
       const memory = {}; groups.forEach(([label, list], g) => { memory[label] = list[chosen[g]][0]; }); save(memory);
-      const amount = staked && !hotseat() ? stake : 0;
+      const amount = staked && !hotseat()&&!specialLudo() ? stake : 0;
       starting = true; go.disabled = true; box.classList.add('is-busy');
       go.querySelector('span').textContent = amount ? 'نحجز مبلغك…' : 'نجهّز اللعبة…';
-      try { await stakeApi?.open?.({ key, title, stake: amount, seats: seatsNow() }); }
+      try { if(!specialLudo())await stakeApi?.open?.({ key, title, stake: amount, seats: seatsNow() }); }
       catch (error) { starting = false; go.disabled = false; box.classList.remove('is-busy'); paintMe(); paintStake(); root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نحجز المبلغ'); return; }
       paintMe(); go.querySelector('span').textContent = game.quick ? 'ندوّر لك منافسين…' : 'نجهّز اللعبة…';
       await loaded;

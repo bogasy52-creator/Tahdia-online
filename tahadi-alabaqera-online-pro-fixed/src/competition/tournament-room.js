@@ -1,4 +1,5 @@
 import {roomCodeFor} from '../rooms/room-codes.js';
+import {LUDO_LEAGUE_OBJECT} from './ludo-league.js';
 const json=(v,status=200)=>Response.json(v,{status,headers:{'cache-control':'no-store'}}),valid=v=>typeof v==='string'&&/^[a-z0-9_]{3,20}$/.test(v);
 const secret=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
 const clean=v=>String(v||'لاعب').normalize('NFKC').replace(/[<>\u0000-\u001f\u202a-\u202e]/g,'').trim().slice(0,24);
@@ -11,8 +12,11 @@ export const cupRoomGame=(game)=>game==='ludo'?'zahra':game;
 export class TournamentRoom{
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.r=null;this.chain=Promise.resolve();this.ready=ctx.blockConcurrencyWhile(async()=>{this.r=await ctx.storage.get('tournament')||null;});}
  enqueue(fn){const task=this.chain.then(fn);this.chain=task.catch(()=>{});return task;}
- async save(){await this.ctx.storage.put('tournament',this.r);const pending=this.r.rounds.flat().filter(m=>m.status==='opening');await this.ctx.storage.setAlarm(pending.length?Math.min(...pending.map(m=>Math.max(Date.now()+1000,m.retryAt||0))):this.r.expiresAt);}
- view(){const r=this.r;return {ok:true,game:'tournament',code:r.code,sport:r.game,status:r.status,capacity:r.capacity,owner:r.owner,players:r.players.map(p=>({...p})),winner:r.winner||null,expiresAt:r.expiresAt,rounds:r.rounds.map(round=>round.map(({id,players,status,roomCode,winner,draws})=>({id,players,status,roomCode:status==='ready'?roomCode:null,winner:winner||null,draws:draws||0})))};}
+ async save(){await this.ctx.storage.put('tournament',this.r);const pending=this.r.rounds.flat().filter(m=>m.status==='opening'),retry=this.r.leaguePending?Math.max(Date.now()+1000,this.r.leagueRetryAt||0):Infinity;await this.ctx.storage.setAlarm(Math.min(retry,pending.length?Math.min(...pending.map(m=>Math.max(Date.now()+1000,m.retryAt||0))):this.r.leaguePending&&this.r.expiresAt<=Date.now()?Infinity:this.r.expiresAt));}
+ async recordLeague(){const r=this.r;if(!r?.leaguePending||Date.now()<(r.leagueRetryAt||0))return;
+  try{const final=r.rounds.at(-1)[0],ns=this.env.BOARD_ROOMS,res=await ns.get(ns.idFromName(LUDO_LEAGUE_OBJECT)).fetch('https://leaderboard.internal/ludo/record',{method:'POST',body:JSON.stringify({code:r.code,capacity:r.capacity,receipt:final.id,completedAt:r.completedAt,players:r.players,rounds:r.rounds.map(round=>round.map(m=>({players:m.players,winner:m.winner}))),winner:r.winner})});if(!res.ok)throw Error('league_unavailable');r.leaguePending=false;r.leagueRecorded=true;r.leagueRetryAt=null;}catch{r.leagueRetryAt=Date.now()+30000;}await this.save();}
+
+ view(){const r=this.r;return {ok:true,game:'tournament',code:r.code,sport:r.game,status:r.status,capacity:r.capacity,owner:r.owner,players:r.players.map(p=>({...p})),winner:r.winner||null,expiresAt:r.expiresAt,leaguePending:Boolean(r.leaguePending),leagueRecorded:Boolean(r.leagueRecorded),rounds:r.rounds.map(round=>round.map(({id,players,status,roomCode,winner,draws})=>({id,players,status,roomCode:status==='ready'?roomCode:null,winner:winner||null,draws:draws||0})))};}
  nextRound(players){const matches=[];for(let i=0;i<players.length;i+=2)matches.push({id:crypto.randomUUID(),players:players.slice(i,i+2),status:'opening',roomCode:null,token:secret(),winner:null,draws:0});this.r.rounds.push(matches);}
  async openMatches(){const r=this.r;if(r.status!=='playing')return;for(const m of r.rounds.at(-1)){
   if(m.status!=='opening'||m.retryAt>Date.now())continue;if(!m.roomCode){m.roomCode=roomCodeFor(cupRoomGame(r.game));await this.save();}
@@ -23,7 +27,7 @@ export class TournamentRoom{
  async fetch(request){await this.ready;return this.enqueue(async()=>{
   const u=new URL(request.url),b=request.method==='POST'?await request.json().catch(()=>({})):{};
   if(u.pathname==='/init'){
-   if(this.r&&this.r.expiresAt>Date.now())return json({ok:false},409);
+   if(this.r&&(this.r.expiresAt>Date.now()||this.r.leaguePending))return json({ok:false},409);
    if(!/^06\d{4}$/.test(b.code)||!CUP_GAMES.includes(b.game)||![2,4,8].includes(b.capacity)||!valid(b.username))return json({ok:false},400);
    this.r={code:b.code,game:b.game,capacity:b.capacity,owner:b.username,players:[{username:b.username,name:clean(b.name)}],status:'lobby',rounds:[],createdAt:Date.now(),expiresAt:Date.now()+86400000};await this.save();return json(this.view(),201);
   }
@@ -34,8 +38,8 @@ export class TournamentRoom{
    const m=r.rounds.flat().find(m=>m.id===b.match);if(!m||b.game!==cupRoomGame(r.game)||m.token!==b.token)return json({ok:false},409);if(m.status==='finished')return json({ok:true,duplicate:true});
    if(m.status!=='ready'||b.winner!==null&&!m.players.includes(b.winner))return json({ok:false},400);
    if(b.winner===null){const round=r.rounds.at(-1);round[round.indexOf(m)]={...m,id:crypto.randomUUID(),token:secret(),status:'opening',roomCode:null,retryAt:0,attempts:0,draws:(m.draws||0)+1};}
-   else{m.winner=b.winner;m.status='finished';const last=r.rounds.at(-1);if(last.every(m=>m.status==='finished')){const winners=last.map(m=>m.winner);if(winners.length===1){r.status='finished';r.winner=winners[0];}else this.nextRound(winners);}}
-   await this.save();return json({ok:true});
+   else{m.winner=b.winner;m.status='finished';const last=r.rounds.at(-1);if(last.every(m=>m.status==='finished')){const winners=last.map(m=>m.winner);if(winners.length===1){r.status='finished';r.winner=winners[0];if(r.game==='ludo'&&r.capacity>=4){r.completedAt=Date.now();r.leaguePending=true;}}else this.nextRound(winners);}}
+   await this.save();await this.recordLeague();return json({ok:true});
   }
   if(!valid(b.username))return json({ok:false,error:'سجّل الدخول أولًا.'},401);
   if(u.pathname==='/join'){
@@ -48,5 +52,5 @@ export class TournamentRoom{
   }
   return json({ok:false},404);
  });}
- async alarm(){await this.ready;return this.enqueue(async()=>{if(!this.r)return;if(this.r.expiresAt<=Date.now()){await this.ctx.storage.delete('tournament');this.r=null;return;}await this.openMatches();await this.save();});}
+ async alarm(){await this.ready;return this.enqueue(async()=>{if(!this.r)return;if(this.r.leaguePending&&Date.now()-(this.r.completedAt||0)<14*86400000){await this.recordLeague();if(this.r.leaguePending){await this.save();return;}}if(this.r.expiresAt<=Date.now()){await this.ctx.storage.delete('tournament');this.r=null;return;}await this.openMatches();await this.save();});}
 }

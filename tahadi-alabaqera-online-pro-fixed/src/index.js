@@ -5,6 +5,7 @@ import {isColorState,publicColorTable} from '../public/assets/js/engines/color-t
 import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
 import {TournamentRoom,cleanTournamentLink,reportTournament} from './competition/tournament-room.js';
+import {LudoLeagueStore,LUDO_LEAGUE_OBJECT} from './competition/ludo-league.js';
 import {relayGameReaction} from './social/game-reactions.js';
 import {HockeyRoom} from './hockey/hockey-room.js';
 import {TanksRoom} from './tanks/tanks-room.js';
@@ -654,10 +655,11 @@ export default {
 
     if(url.pathname.startsWith('/api/tournament/')){
       if(!env.ROOMS||!env.BOARD_ROOMS)return json({ok:false,error:'خدمة البطولات غير متاحة'},503);const limited=await rateLimit(request,env,'tournament-api',120,60000);if(limited)return limited;
+      if(url.pathname==='/api/tournament/ludo-league'&&request.method==='GET'){const player=String(url.searchParams.get('player')||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);return await env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(LUDO_LEAGUE_OBJECT)).fetch('https://leaderboard.internal/ludo/top?player='+encodeURIComponent(player));}
       const m=url.pathname.match(/^\/api\/tournament\/rooms(?:\/(06\d{4})(?:\/(join|start))?)?$/);if(!m)return json({ok:false},404);
       if(m[1]&&!m[2]&&request.method==='GET')return await env.ROOMS.get(env.ROOMS.idFromName('tournament:'+m[1])).fetch('https://tournament.internal/view');
       if(request.method!=='POST')return json({ok:false},405);const auth=await authenticate(request,env);if(!auth)return json({ok:false,error:'سجّل الدخول للبطولة.'},401);
-      if(!m[1]){const limit=await rateLimit(request,env,'tournament-create',12,60000);if(limit)return limit;const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let body;try{body=JSON.parse(raw);}catch{return json({ok:false},400);}if(!['tanks','billiards'].includes(body.game)||![2,4,8].includes(body.capacity))return json({ok:false,error:'اختر اللعبة وعدد 2 أو 4 أو 8 لاعبين.'},400);
+      if(!m[1]){const limit=await rateLimit(request,env,'tournament-create',12,60000);if(limit)return limit;const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let body;try{body=JSON.parse(raw);}catch{return json({ok:false},400);}if(!['tanks','billiards','ludo'].includes(body?.game)||![2,4,8].includes(body?.capacity))return json({ok:false,error:'اختر اللعبة وعدد 2 أو 4 أو 8 لاعبين.'},400);
         for(let i=0;i<6;i++){const code=roomCodeFor('tournament'),res=await env.ROOMS.get(env.ROOMS.idFromName('tournament:'+code)).fetch('https://tournament.internal/init',{method:'POST',body:JSON.stringify({code,game:body.game,capacity:body.capacity,username:auth.username,name:accountRoomName(auth)})});if(res.status===201)return res;}return json({ok:false,error:'تعذّر فتح البطولة.'},503);}
       if(!m[2])return json({ok:false},405);return await env.ROOMS.get(env.ROOMS.idFromName('tournament:'+m[1])).fetch('https://tournament.internal/'+m[2],{method:'POST',body:JSON.stringify({username:auth.username,name:accountRoomName(auth)})});
     }
@@ -937,7 +939,7 @@ export default {
         }
         // 33.0.0: a room takes whoever comes, up to the game's table; nobody picks a count
         const seats=chosenSeats(game, body.seats, variant)||(game==="domino"?2:null);
-        const playerLimit = game === "baloot" ? 4 : game === "domino" ? seats : seatLimit(game, variant, MAX_SEATS[game]);
+        const playerLimit = game === "baloot" ? 4 : (game === "domino"||game==="zahra"&&variant.endsWith("-team")) ? seats : seatLimit(game, variant, MAX_SEATS[game]);
         const name = cleanName(body.name);
         for (let attempt = 0; attempt < 12; attempt++) {
           const code = roomCodeFor(game);
@@ -2036,7 +2038,7 @@ export class BoardRoom extends DurableObject {
     // 33.0.0: a room takes as many as come (up to the game's table); a group room
     // still opens a table sized for exactly its players.
     const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
-    const playerLimit=game==='baloot'?4:game==='domino'&&tableSeats?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
+    const playerLimit=game==='baloot'?4:((game==='domino'||game==='zahra'&&variant.endsWith('-team'))&&tableSeats)?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
     const now=Date.now(),room={code:body.code,hostKey:body.hostKey,game,variant,playerLimit:seatLimit(game,variant,playerLimit),createdAt:now,updatedAt:now,expiresAt:now+24*60*60*1000,status:'lobby',players:{},order:[],state:null,pendingRoll:null,turnDeadline:null,version:0};
     // A public table (Baloot quick, or «العب الحين») starts by itself after the lobby countdown.
     room.poolStake=poolStake;room.humansOnly=(game==='domino'&&body.publicMatch===true)||poolStake>0||body.humansOnly===true;
@@ -2092,7 +2094,7 @@ export class BoardRoom extends DurableObject {
       if(!player?.username)return [];
       const body={username:player.username,id:'board:'+r.code+':'+r.startedAt+':'+player.id,game:r.game,
         ...(isJewelsRaceTable(r)&&r.state.winner===-1?{draw:true}:{}),
-        win:r.game==='baloot'?balootWinFor(r,player):r.game==='jackaroo'?r.state.winnerTeam===index%2:r.game==='pegs'&&r.state.teams?r.state.winnerTeam>=0&&index%(r.state.players.length/2)===r.state.winnerTeam:r.state.winner===index&&!(r.game==='pegs'&&r.state.ties?.length>1)};
+        win:r.game==='baloot'?balootWinFor(r,player):r.game==='jackaroo'?r.state.winnerTeam===index%2:r.game==='pegs'&&r.state.teams?r.state.winnerTeam>=0&&index%(r.state.players.length/2)===r.state.winnerTeam:r.game==='zahra'&&r.state.teams?winnerSeats(r).includes(index):r.state.winner===index&&!(r.game==='pegs'&&r.state.ties?.length>1)};
       const duel=duelResult(r,index);if(duel)body.duel=duel;
       return [{body}];
     });
@@ -2230,6 +2232,7 @@ export class BoardRoom extends DurableObject {
       code: this.room.code,
       game: this.room.game,poolStake:this.room.poolStake||0,poolPrize:(this.room.poolStake||0)*2,poolSettlement:this.room.poolEntry?.phase||null,
       variant: this.room.variant || 'classic',
+      ...(this.room.tournament?{tournament:this.room.tournament.code}:{}),
       serverNow: Date.now(),
       playerLimit: this.room.playerLimit,
       tableSeats: this.room.tableSeats || null,
@@ -2364,6 +2367,7 @@ export class BoardRoom extends DurableObject {
     if (url.hostname === "billing.internal") {this.billing ??= new BillingRegistry(this.ctx,this.env);return this.ctx.blockConcurrencyWhile(()=>this.billing.fetch(request));}
     if (url.hostname === "social.internal") return (await this.socialDelegate()).fetch(request);
     if (url.hostname === "lounge.internal") { this.lounge ??= new Lounge(this.ctx, this.env); return this.lounge.fetch(request); }
+    if (url.hostname === "leaderboard.internal" && url.pathname.startsWith("/ludo/")) { this.ludoLeague ??= new LudoLeagueStore(this.ctx); return this.ludoLeague.fetch(request); }
     if (url.hostname === "leaderboard.internal") { this.leaderboard ??= new LeaderboardStore(this.ctx); return this.leaderboard.fetch(request); }
     if (url.hostname === "health.internal") { this.healthReport ??= new StabilityReport(this.ctx); return this.healthReport.fetch(request); }
     if (url.hostname === "presence.internal") { this.presence ??= new PresenceRegistry(this.ctx); return this.presence.fetch(request); }

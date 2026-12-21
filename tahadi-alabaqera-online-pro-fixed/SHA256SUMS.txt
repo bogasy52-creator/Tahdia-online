@@ -399,7 +399,7 @@ dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/asset
 93ac22fa28021e60dc1592981eda3223af276ba6af30d93dd352e9a78503454a  ./public/assets/css/app-leaderboard.css
 3a3c281ee2e19ed4f9e805b32ea7d18e5de08d3480cc9e8ed893023f723ad904  ./public/assets/css/app-local.css
 f34d445d0d8c63eeb039f7f2217c9bea7c49bb96070789d0b0c1e1588f38f463  ./public/assets/css/app-logic.css
-af7c6f45265e462dccc318ee1251b3071cafe0bc79cd2da7fa42db168e3621ac  ./public/assets/css/app-ludo.css
+4eb298bb232b3b3c7a74e1643e7f1ecf46222d13f3eed702c8f0f2cc8845e3c6  ./public/assets/css/app-ludo.css
 69697c2fc270da601e9d54975101a674fbb73a9357a7a78a6cccc10c9de664d0  ./public/assets/css/app-memory.css
 40b478bc08d69b9278b2969020d656ee8304495bf6f1b69baf4b6c15ee0c5753  ./public/assets/css/app-monopoly.css
 0f01cb1a1d796c91b5e0cc91631fd83e314d5e7254ab8f3a9d292d729d24ed90  ./public/assets/css/app-online.css
@@ -423,7 +423,7 @@ dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/asset
 22621144f0e35049c92136b074630a0137fd2c23b9e4f48ec2b1de9feb543bf7  ./public/assets/css/app-tanks.css
 5dfa8f17d657c5eb566516376e98075ffcce749fe0cc5e5551d14a96b0b77f0b  ./public/assets/css/app-ten.css
 dec44f8553fb5cd1287bca5fe9d7992b01d67dfa91de82f1205a2aeac0aa934b  ./public/assets/css/app-territory.css
-19f9586455b0f01878b5249cf0a99f18541c18ba27e6cb153706d3ea0bff5168  ./public/assets/css/app-tournament.css
+cfc419982dcc030842e2aea09aff9021dd66d20f4b47ffbbcb89bfad4ef2e52e  ./public/assets/css/app-tournament.css
 7fb250b62fa89267836dd94bb3c575dcb6eb23b37e4dff09571dd7d2d82d9a9e  ./public/assets/css/app-tower.css
 0430412b33600ee9bd37a77e6ae470397ebe7c65874751019060fce6932408a7  ./public/assets/css/app-v5.css
 beadb3e2bf43db45f8b7f45a75f5ceeba19fd234cdb2912a40e9a528b79a7fbf  ./public/assets/css/app-wordbomb.css
@@ -512,10 +512,11 @@ d184284494efca663d3dd88db2065e406e50ab421614a770c1e6410c99bc59ca  ./public/asset
 5cd1dd5d805368a915e92891770bed0e23b8949905b7b1e68b9019d2b7e34378  ./public/assets/css/leaderboard-v30-1.css
 9d9782df46bba979f8f72cd5e52178deb109bf420c4ea1ffa8f293a27f6dde3c  ./public/assets/css/legend-frames-v33-11-5.css
 67c7c01852d4f876a6dad46ca699c44569f6cb4e316b9e3fd86f860c97de9023  ./public/assets/css/lobby-v34.css
+e9275bb08393cde4b8a74bf6d52cc966696cf5309f18df1e6dc1c90c411f1f34  ./public/assets/css/ludo-league.css
 ed74ce60e591c501cf1c3226d22e5fbcd62c26db225a9ea392a0327df98ea9b6  ./public/assets/css/ludo-polish-v33-11-6.css
 54ddbd9a45beb1473a037aa720c70ad116dccdc291e8df92c13d16984db103d8  ./public/assets/css/ludo-v33-10-5.css
 dd1789f8737d88495a5bdf854a9fb03743456e6d11405dc504c87304a0cddaa6  ./public/assets/css/ludo-v33-22.css
-36339e465080be8a428dc170dae22ca8d83fe016269b9640a17c7ce5afe3a4dc  ./public/assets/css/ludo-v33-38.css
+28ffa6f2525f05df976c316b6cac403f75b7fb9149ad9e4190014373cc8f1f33  ./public/assets/css/ludo-v33-38.css
 bc85908a3b1c8efcf1460cb39218e7901492a1653337dead86bd7254bbf47621  ./public/assets/css/ludo-viewport-v33-11-8.css
 cc1576fd14d68200e382cefdc218f6215b89e06f51bc69c4dc04077399092109  ./public/assets/css/ludo-world-v33-13.css
 f824ea55bb1ee600797b0e208a00b6b5a355a7d349da0ecd3ad7235037331206  ./public/assets/css/luxury-game-ui.css
@@ -710,7 +711,7 @@ cb319d09ad3ac3be4b8e66d59f670c72c4cf861bfcbc099dade32eb2264f32a7  ./public/asset
 caac19f1681211086d8a1c4a459fc929530702a7b436318db94e52a3047f1e80  ./public/assets/js/board-piece-motion.js
 43b6d0afa6d77519068508de4248450d253ff19073315ea264a96f7fdca76028  ./public/assets/js/board-preview-v34.js
 7f03a5c6f98e09743742ba60af113e25a3f715306f683b62a1bc57b4ddef79fa  ./public/assets/js/board-reactions-v30-1.js
-bb1ced5490bf587dbf2273ed001fa73d1010308371d7f183f581adee69375f7f  ./public/assets/js/board-table-v33.js
+1252663daf5645e679824ffba3dc5d6381388978e2b553bf2d1edce57c361992  ./public/assets/js/board-table-v33.js
 cfd48f462c8108782d0d89312314e96b313af51c6692f4b4912c9f4d5a42dd8a  ./public/assets/js/bot-people-v33-35.js
 914471852171d5187124a8f0022d20fdea8c290e2fa84155bc55150b0ca49a93  ./public/assets/js/bridge-v33-12.js
 16c8b31181bb14269adef4ae19a92f37e023077194e0ff2ecbdf7e6d5088b348  ./public/assets/js/card-courts.js
@@ -754,7 +755,7 @@ d9fe228a42466b44a17bcc0eeb8fe510e76b1a11bfabdc7e03ccdf8c171f9dae  ./public/asset
 8cc5c625f9f50f9264d03e19a309365d50162596e6ad5e65cdd615bf3e32de09  ./public/assets/js/engines/baloot-engine.js
 385774d2d5b3c85e045cb716f401528e18a483213d10e48f796bcef95fcfc18e  ./public/assets/js/engines/baloot-talk.js
 e8fd23f21a838514c44a10b37f740a01781cf6ea5fd56b0c9281389dabb290ce  ./public/assets/js/engines/board-geometry-v29.js
-8cfaaed46f1e196ab14e7a2e79a3d6ddb904b92cfb225f3dc1ce7058940aae41  ./public/assets/js/engines/bot-strategy.js
+a994f19befadf53989d2ca6f55c1458f331ac9ffb9e25e2558073092dd4f76e4  ./public/assets/js/engines/bot-strategy.js
 486c60830fbf0575bd0d1631478770a859bbe2b66d70682edf91abd8875badf6  ./public/assets/js/engines/challenge-core.js
 0d14a500c0a0dac2a09586c91b5a6212d3fb8f2439cd8368f7758c47e14acc88  ./public/assets/js/engines/chaos-core.js
 198f9d5be331151c828f8c71362883240f01a423f0fbca2d1527dd8ea6c4687d  ./public/assets/js/engines/cognitive-v34.js
@@ -766,7 +767,7 @@ e8fd23f21a838514c44a10b37f740a01781cf6ea5fd56b0c9281389dabb290ce  ./public/asset
 76ec644b491992ef6647862af63e0c1426a7d2b01d557efca2c1892f8d86d7e9  ./public/assets/js/engines/jewels-duel-engine.js
 f2a4ef08e6a0835eed064e50bb6f27719578cf92a6b121650880988a47a7cba6  ./public/assets/js/engines/jewels-race-engine.js
 05b88885ccf25b83cb4669b1f949a3ab2479fd4bc803b7b06cae08f94b93a914  ./public/assets/js/engines/journey-engine.js
-fbabc0b0113e9616cd9ca9fd53285ffd22370f2dbb95cccfc019b41b06c65870  ./public/assets/js/engines/ludo-engine.js
+1b7c3388a7d66789b87177fdb460e4e01529d2dedda204a77ad6346007c061cc  ./public/assets/js/engines/ludo-engine.js
 5e15d7731a99ebcd87dae325efecd7ef92fbf235edc26051cbbb5b5e7c250768  ./public/assets/js/engines/market-outlook.js
 ecf00af79c0d7cf6654d0428a5eaaa539e20c3658dc188f85670a0540f6c93d2  ./public/assets/js/engines/match3-engine.js
 1fc60a2250a69f9bd01f3dc42f9dbd9badfd5b1a9d6b8a3da2b9bbae2071e881  ./public/assets/js/engines/monopoly-engine.js
@@ -815,7 +816,7 @@ b403a0fac8e0d015ff703d4dc821752516cd22f6cdcc8c4db4fd5cf77446eeef  ./public/asset
 eb7224b1d3c44c2ac75243944ebc20912465ae3329811ae4659df2d9c6344e64  ./public/assets/js/home-v33-10-3.js
 52cea484ac007f80b2cd5d2f550d2a0929d500c7e12d3a516b86f0edb0163831  ./public/assets/js/home-v33-23.js
 ca83e526bffffb1a8cd7fef42ee92b87be090740dbe9de6f4b47735f30fa27a1  ./public/assets/js/home-v34.js
-3ddeecea5b4e9be21a1480bdec24716e685c6e33dea447f0d0d052873c61de72  ./public/assets/js/instant-play-v33-12.js
+81aebe2806ae2e9b27c5846db62af0f6b0a204b2f0044885906f49736acf01ee  ./public/assets/js/instant-play-v33-12.js
 808e03eabfd56e4cd82fe3044404d911533353b1d1acab86aaf579829612e6b6  ./public/assets/js/invite-v34.js
 bc14453fe5bf69dd16898e57184d8ccd91c39df423f06a032809f4eb59b340ec  ./public/assets/js/jackaroo-cards.js
 f4ee3b2dd6a4dfe5bac82440b72c08640a6cc9491907257bb5bbed579a608a5f  ./public/assets/js/jackaroo-play-v33-8.js
@@ -834,7 +835,7 @@ fe7f2570047a3bd83717e95945064e1bbe0107beb6aebf4a636264267727606b  ./public/asset
 cee460bdbca5908180d4b7e56134b29f84f88353f4aecf7dc2ec6aeb61c8c256  ./public/assets/js/ludo-viewport-v33-11-8.js
 f0242be76953017f2495b17cd089a264b8856ac374a197e816b7ca84525d2cd7  ./public/assets/js/ludo/board.js
 d3a7866bd68a01a4deb93051102b297597675c78abdee0be028e64f2fd571ea2  ./public/assets/js/ludo/classic-six-layout-v33-11-7.js
-11a598f945ea0eaa619c4285e17c472b1174acefbba24c83be619708392f5b37  ./public/assets/js/ludo/main.js
+765567fbfb083866774412be426c3d30d653530af657e3d87f71e4a371a5fcde  ./public/assets/js/ludo/main.js
 0af4cc72bfcb46301ea2887f80b10a4d05e38465a8db6c09c5bbfbf261db90cf  ./public/assets/js/ludo/six-layout.js
 45ea1dac74f5812e1d39ed1f37837e6934303ab1309f362c6a4a1d437045f01b  ./public/assets/js/ludo/sound-v33-13.js
 59d60b858491c880f96b19f33f194787e750764b4a20babdfdb72660f4b677f0  ./public/assets/js/luxury-game-ui.js
@@ -921,7 +922,7 @@ dae6465374783df1654de16e7b4fb741b0a811479db5678ae4f37bc8bc69e836  ./public/asset
 4e425a26b72ec16ec54cf1cea6eb24391f637bcd4c0431801c3d5624e488bd5a  ./public/assets/js/tanks/scene.js
 577ce5aee540114cbf2bf485b98430887da5dd8d0bd29254e4d95eee8d76a8f2  ./public/assets/js/ten-v33-12.js
 bd64f3c915a2f4ebf0702d34ace470638f9b4d345ecf3edb0440f540e5e5514a  ./public/assets/js/tournament-return.js
-58cecd7d5fb24294c20ef0f9cb3847641b69f5ac8eb07fbd882b2602dbd722c2  ./public/assets/js/tournament.js
+0d59b09a444b7187a3719c13e3c4ba77b374b9770b700b7f1a2683878378a341  ./public/assets/js/tournament.js
 219e17ee44be2f250d37a0526ac7cf65f8210c231385f1f8c8fb0da0fb761ca9  ./public/assets/js/tower/art.js
 b17f8d1320a52edcc26c4ead8727de71d1b14234ed07ab7e70c6cf93747a00ce  ./public/assets/js/tower/audio.js
 04ed671a5f377987bdb0e2887e2a22eef7ba48095aec905e827324faaa6deb7b  ./public/assets/js/tower/course.js
@@ -942,7 +943,7 @@ d93f9b3b124a7b8454688422881f891bf82bdd8a6e9b8ccc5a18b7086ba6c9fb  ./public/asset
 8c47ca36e26b848f65fd40ca90171693900fb7d9c37b74f93eff323048aac57f  ./public/assets/js/v5-ultimate-expansion.js
 babcbdbf2fb45a8f323f531d025b6d94a7a3d338c013df4150cd3f23ef3e98f4  ./public/assets/js/wordbomb-ui.js
 2d24c37be76f3df34dd356f9a2a140c660294a4b54428b507ed1a4aedcf7ce2d  ./public/assets/js/zahra-moved.js
-c0c6d6c6fb725f242afc2b5b1459cc73857eb4e22c206f633dc37bc9b6b14ee1  ./public/assets/js/zahra-practice-v33-10.js
+efede6cb74ff2c424d03d09df62d809613ab7803da084673fcb6ae52f4f133b8  ./public/assets/js/zahra-practice-v33-10.js
 8bed6433e9c31f6c248b38c1ac728a3f1dcba10f149065cbdec0d5019b4cae33  ./public/assets/js/zahra-studio-v33-10.js
 a536de0682afb3b1a205471f573b49f28467a7e906ba239600d6f6d89448bc09  ./public/assets/legend-frames-v33-11-5/frame-arabesque.svg
 fcf0472bb873ca6703443a0893503a850091bb2dcf6c21a44f8849ae46276bd4  ./public/assets/legend-frames-v33-11-5/frame-astral.svg
@@ -1898,7 +1899,7 @@ e7d4985ee0c1f94a7866bb3c95697cf03768283f7914d0e31000a13a37089009  ./public/icon-
 33d73018b7a60e6f4c8b6e42fd8a389dea21947e7dedf7e716f3a83480b4465d  ./public/leaderboard.html
 10ed8c9fcf15d486145f5e3e51348087cf5078d5580a5b5ca3fabaa0fa531c56  ./public/local.html
 b748a61e2304325f2c48b409ab7defca2c23003d814b44babb1a533f8216b8be  ./public/logic.html
-50d16d12c7895a92984afde6e8770437955fadf8d72620691bd392ea21711aea  ./public/ludo.html
+ebe057d267e530c53ee9d20f705d62739d1cda242224bebd7e7684ae8292e169  ./public/ludo.html
 2fd36aa52c0ef1b9a99b9084f75649106e664b11b03ceae3151e1d21e325deca  ./public/manifest.webmanifest
 8da2cfa3a5235083d99853b268991917707b96cfd987a198589ec1c8441b0b69  ./public/memory.html
 14ee1f77a3389d3291a38be234f83c5c50fe489af2cc521ca2bc389951d7af34  ./public/monopoly.html
@@ -1916,7 +1917,7 @@ d9cd24958d55b263c24d4a21853c4c1efa878537b9fe211f23bcf2a06fbbd125  ./public/priva
 530a219e0bf642c6b598428c58e029e54e3b9d8ce646280d92bedcbaec5c6848  ./public/reaction-classic.html
 6616d47e4472a7d3d7935b4630eef963a4736e2c96bb6ee752059781518863b2  ./public/reaction.html
 5ee456b4e60cb088bca86fecc2c07dafdee4fee61893caf6a115046a947ae87a  ./public/serpent.html
-44aa4d2ebc2ec5bc61f61144be48c4aa1835e00a54c0e12a023e415ce57b9aba  ./public/service-worker.js
+844179a50bb1189a4f8b37aa095cf69f6ea11f29d01dcc88d37b21d647048122  ./public/service-worker.js
 6b05e60a8d8908b9c6e5dbd4d36c9c4967ec8e20e29d780192cc1ca0813dba3e  ./public/shop.html
 c55b22df951d0f11bd9c625a8cdfd5d72482bddeb271eda030d46b6b4954a49a  ./public/snakes.html
 55f7eec981b8b3d6f4dc4150851eb52a90e53269efd295eba7bfb2a3a47472d8  ./public/social.html
@@ -1925,13 +1926,14 @@ c55b22df951d0f11bd9c625a8cdfd5d72482bddeb271eda030d46b6b4954a49a  ./public/snake
 47fe7d90152788b76f67be15cd508ea66d2e6ce0d0742eb68604dcea5ecd1c8b  ./public/tanks.html
 6e563a4891edcccfc02b4de21e9b2fd4f9fd848bd109d5df3bdd76169c42aa42  ./public/ten.html
 738bb1ea81d597c4a23a9a0e12728725f59ca5af2048baeabf75b10c8f74ad3c  ./public/territory.html
-2a1735712f61c3ddfd74db7cb6f5027ade11049ae31534126d41b9bca3e0af8f  ./public/tournament.html
+b30406fb0ce64dc1b44b13bd885131659f794f6b2efdc6592e61a3c4f2938e51  ./public/tournament.html
 c552e33923a7838f61558fb6e67e1c43d56f6aa239e815aafd60c0e24a352e72  ./public/tower.html
 13c785cdd86b98604bdabe8381164eacb29f24908b41bc4e40d366a962718c65  ./public/v5.html
 634771efe25fb460ed96b9442b9f3fa2fc49833eff6b59af107b8bf8d75dd3cb  ./public/wordbomb.html
 a59fc6d7338fd8aa16f797f7e21b31565cb7b79d9ddb0c6d1061b7b583d9b348  ./public/zahra.html
 8bd7a4966d9f214b6266249b2d219ab3caa8d691d381e8859f7483d7dab5c686  ./README-AR.md
 cb2756dfc5f7609e64441594a69f0dfa231bd4c5b1e9e72a920800e39d9cf1a9  ./RELEASE_CROWD_JEWELS_NOV14_AR.md
+8d9df31e14f13f6d11582bc166908e9d507c290b73cc6c792d805ed7e6ec2bf2  ./RELEASE_LUDO_CHAOS_LEAGUE_AR.md
 63eed8159a5053eba90cc14afead12db8ab2bc64ec54836b290c8a209f8838c6  ./RELEASE_V17_AR.md
 52a0173043492eced7737b6db0783dfc0220475c1fe1344c463b77a3d1067e1e  ./RELEASE_V18_AR.md
 fc8f713a39d500ba094596546beb2a7278ce4cf293166751db993c98a5b39cfa  ./RELEASE_V19_AR.md
@@ -2098,7 +2100,7 @@ dd6e8db4ddecfc1eb1a0f69196d2887b3eec69b342afc85a5c0532d3658fe56b  ./scripts/rend
 c8a18e8df0eebf9814231b5fe834d73d47f246154188f00fcc565644a26de14b  ./scripts/render-tables-v33-11-6.mjs
 3617a8702c559fdc75b61c161aba2c45f1126ec97a35217c018d76dabb4351cb  ./scripts/render-zahra-v33-10.mjs
 44b59333cb3620ef431d08e5ebed10309ccd87d9bca76f773ebcdb433568a8a5  ./scripts/service-worker-runtime.txt
-f7504c070a0fcf574d00bb2e25c75419400e35ddbc8e60d3a7e1e58751a1fa44  ./scripts/style-bundles.json
+3e0fac979d0f58e976ee5fc0a93085affeaaa61ce8ed41bd581070071bfea6b4  ./scripts/style-bundles.json
 b425444cea982b8042b5865f0bf5553f99ba3ff7297f6c235aada1cf6255bf08  ./scripts/sync-quiz-data.mjs
 99f7d7b07c29af80e16940acad7fbcac0ddf049ac5788f3f771fbdfdc83c482b  ./scripts/test-baloot-voice-browser.mjs
 bb6e45c07114279681f4720dcf1c5097a9ff70d617c01d640db85d1bdc5f5db6  ./scripts/test-browser-v26.mjs
@@ -2121,6 +2123,9 @@ edade920939fe82abbb99b87e844346d17197e9950d86835f2127adb89291754  ./scripts/veri
 e4114ef1fc4c13a5c94c78cdfcd481685721a66c7fb0b9d6e5a4f1ac234a6eca  ./scripts/verify-current-lobbies.mjs
 da27e39c8c639732a21c87d257bd23b56a4837529e8f9d057c915b02124e63c1  ./scripts/verify-dice-native-v33-11-4.py
 9fbb41791fd84673adbe099473548ece30d7b54517ceaf93e112b5f40fb2a5ac  ./scripts/verify-gameplay-v33-runtime.mjs
+237a7a07f3737795d10f305e5398b3b3be7ddccef2d361ec83e8ce49ee6df032  ./scripts/verify-ludo-chaos-ui.mjs
+e3461e69ffb577dfc4ab796439c8a877b69e5ca66e21542ae5d55e931c910596  ./scripts/verify-ludo-chaos-worker.mjs
+97f43dd174b0141c8a84a5b74eb34e8d76169b55b777a6f445593720c67e5b30  ./scripts/verify-ludo-league-ui.mjs
 f21d8e7a312a0968146fd7235f8dd646e258ad36a5b268f10b9c50de0d5ab1e0  ./scripts/verify-ludo-luxe-v33-11-4.mjs
 fec72dd2710793da87d78fec336014822894c8e7d848deb11e3497d5c11d23f7  ./scripts/verify-mobile-club-v33-7.mjs
 1e930f1d0c447aa1647996fadd41f23bc043c6c2bc7f6ecc63289d24ec137050  ./scripts/verify-mobile-invite-touch.mjs
@@ -2170,7 +2175,8 @@ ee92367496480880f85d21b7cb2f1dc35873cafc136607d161b818aab4f62d72  ./src/billing/
 f5489535549f45f41d15f1b260a2ef5575865b2ed769e48c400ee25db578d07e  ./src/career/core.js
 06abe0546a536ac01e5adab2633ea63570cbee2d571ef9b1158cb434c8525c85  ./src/challenges/challenge-room.js
 31fe698c699c49ae36fd2b5e89fb23521fcf76297cd4d517c9b7e5cb4f12d10e  ./src/challenges/challenge-storage.js
-04d02de8f7d49b0d4df57fcffe291e0f85a4ae89609a8af6a43e5b9f66b33915  ./src/competition/tournament-room.js
+17863718512022b0ec25c93621cbc79d748b053d73399f3a46edb1488a843c7b  ./src/competition/ludo-league.js
+a9bcb4587a635e81ad5134966a93fcd7a4abb20102db245cea1ce7923eb79229  ./src/competition/tournament-room.js
 09b4467dc189c321d064849c8feccac87fec81691d12000019904a62b0033d11  ./src/diagnostics/client-errors.js
 dcd7693dfc957845dbeaab145f9fe964613aba6b6863e7a0434f55d7e9ef51a0  ./src/diagnostics/room-recovery.js
 8c31e594f9c208987118c4f071c66e1c394c27d31bca715fc695b86326144daf  ./src/diagnostics/stability.js
@@ -2179,14 +2185,14 @@ dcd7693dfc957845dbeaab145f9fe964613aba6b6863e7a0434f55d7e9ef51a0  ./src/diagnost
 e2ae34de8529f7d3bbe9232b29e759f6c8973b06376c246d094dd742cabaa39b  ./src/festival/service.js
 661675e4e13be94c1c1ed45563110d0376818cc498682ada430957e713b4759e  ./src/games/baloot-server.js
 c122c24648c485ad2b99fbce235acc22a8fd2e97e2d64c094b2f2c88318ba827  ./src/games/baloot-voice-bank.js
-08573e04d4db3ff8eb6f759d4643b35ff4c5a3dde1e5d51158d1adec95cc4d95  ./src/games/board-tables.js
+b07ee8fbf486109b987f2c3994031f9ee910afa3103a67d0dd53ac8a338cbbef  ./src/games/board-tables.js
 e93b93f9e43cb6cef0aab83b39a88a8a651318d0febe5bdf20fb33fbd015c318  ./src/games/domino-server.js
 09d0c36594f63674629c7a67258739cc5e2bb3a6cf0d8517ad306f4350c51b9c  ./src/games/jackaroo-server.js
 18c47f129017ceba16125817943afa91150e07c932ffe0ce4b86bb75180d52ce  ./src/games/snakes-server.js
 cedc0e4cfb86a6a2b0a962c544f0508f401a323c2b4d897116cb102f2869f742  ./src/hockey/hockey-room.js
 90ba6d8495c7b31586b4e84504d817a81111db34ab5e1125f1f4ff6c243d9d0d  ./src/images/generate.js
 1b4e772597f279bc028bc3cbb2c5682f3c1789b29b1e102d80f70fc85d432aa3  ./src/images/image-room.js
-e0a326fefc404eb6d0154c26052014a3f211496aad8e63b668dbf727a9af6360  ./src/index.js
+d75dfe36d1eb079e36be55f0d24d50c09a8566d3b01a4150b6483af1f9068de7  ./src/index.js
 c7890c373647b8e1f82ff62c1bbb67c89ba5cc0ff81cc8cb56ec32d4cc9c84c2  ./src/leaderboard/leaderboard.js
 887166aeb1ffe23a7a7ea512d0a240b35a8597c8c16e7af955329de45223f7be  ./src/leaderboard/skill-ratings.js
 3312e9ddd1ee0915c5cc0495f432649e46769bfa06c0b063dfe95fbc729cd3cf  ./src/party/party-engine.js
@@ -2360,9 +2366,11 @@ b1cc146c3ae58926a1b00ab8fd4a9a257f1f35444a57590203c35ef3907c4990  ./test/lacquer
 eb22e11b7ff89b59dc5eba92575ed8131ec09716e1c56a9ee907f8a622fe9fae  ./test/legend-frames-v33-11-5.test.js
 a5cb661b65bd5cc4b0daab6e1963134c856ec992556b532fc194e3b22fb9d836  ./test/lobby-continuity-33-44.test.js
 ba3f1c52ff5dfae574dde4a973b99ed5bb3696d23a23ecdc4d948b0646711c31  ./test/lobby-wide-33-44.test.js
+804532e62ac1a674a3782223a539eb481d53d54f37290d1e121740ee39a06c1e  ./test/ludo-chaos-teams.test.js
 59ff3a71b42c916b29913e2a10faf14b4ec5c1e93f869be03990911f13b90d53  ./test/ludo-classic-six-v33-11-7.test.js
 ebb46a9114b3d08746f946a73bd9c0123d18718014741abed666d879aeb0fd43  ./test/ludo-engine.test.js
 139fd03c4d82d79addbcecbf462875579fbe5c4fcf7d8c55dfe75fc257e268da  ./test/ludo-jewels-v33-10-5.test.js
+c533d69a4817bc74098df18bfec0fb8e4b5511476666ecc6e614c47ed4d1408d  ./test/ludo-league.test.js
 3d8a0167c020070f3db94755743653a53e422b86cad162ea38aa50729bc9e907  ./test/ludo-luxe-v33-11-4.test.js
 7193b4985428f14a3edd422dbaf80c108a22508c79ce94f35121ab4065543ca3  ./test/luxury-game-ui.test.js
 c32d26d167fb0f5b2dbe0dbb4d7dcdb8b815467ff3e99954eb369f0f37460611  ./test/majlis.test.js
@@ -2460,7 +2468,7 @@ f0c681739aab654fe7217090c90c9f6e80096fbfa926ebbce2fc2b2e4b44ac04  ./test/release
 11aef77688ef7cedc39670f4950d2ea948a4867b64a50d049654b87d3e368a0b  ./test/release-v33-37.test.js
 8186b21253eefcf5675616df032a73b6c7d819c8fde5e0873b01fb8977984bba  ./test/release-v33-38.test.js
 d05cdd5a7536e4355f464f4b862d2d77ddaf1bc21d24983f34269349f666fc0c  ./test/release-v33-39-1.test.js
-b411b99b6a00de77018f95cd5462a292d345c9a73158022b949e49e44ff91ece  ./test/release-v33-39.test.js
+9825bb361d5b599711002c2cc5ce4046c188ba905365aa47645bac1643ccdc29  ./test/release-v33-39.test.js
 b0b316063cdcb15a7c3e7fb3a777f52a4a325b86cc5226eaf55e2fe29fff43a7  ./test/release-v33-4.test.js
 66f70176457e0ab50a334849c85e2a779a8b7e16b39e7853b920ee9d9165498b  ./test/release-v33-40-1.test.js
 479199f95b3b53f4413ba98ceb676eb47800f911848fa4051d8a442681c1df94  ./test/release-v33-40.test.js

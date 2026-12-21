@@ -700,6 +700,7 @@
     "assets/css/platform.css",
     "assets/css/game-interaction-v34.css",
     "assets/css/tournament.css",
+    "assets/css/ludo-league.css",
     "assets/css/nav-v34.css"
   ],
   "pegs.html": [
