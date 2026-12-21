@@ -21,7 +21,9 @@ try{
  const widths=await a.evaluate(()=>[window.innerWidth,document.documentElement.scrollWidth]);assert.equal(widths[0],widths[1]);
  await a.goto(base+'domino',{waitUntil:'domcontentloaded'});
  await a.locator('.lb-v34').first().waitFor();
+ await a.locator('.lb-adjust').click();
  await a.getByRole('radio',{name:'51',exact:true}).click();
+ await a.locator('.lb-prefs-done').click();
  await a.locator('.lb-invite-open').click();
  await a.locator(".lb-invite-done").click();
  await a.locator('.gm33-lobby:not([hidden])').waitFor();
@@ -53,6 +55,19 @@ try{
  await b.reload({waitUntil:'domcontentloaded'});await b.waitForFunction(()=>window.BS_DOMINO?.state?.center);
  assert.equal((await read(b)).players.findIndex(p=>p.me),seat);assert.deepEqual((await read(b)).center,opened);
  console.log('PRIVATE: actual mobile UI invite, distinct accounts, selected 51 point mode, authoritative opening, hidden opponent, same-seat reload.');
+ const replyId=await b.evaluate(()=>window.BS_BOARD_ROOM.state.me.id);
+ const beforeReaction=await read(a);
+ await a.locator('[data-reactions-open]').tap();
+ await a.locator('.rx-tab[data-tab=move]').tap();
+ await a.locator('[data-reaction=move-pour-coffee]').tap();
+ await b.locator('.rx-toss[data-actor=qahwa]').waitFor();
+ assert.equal(await b.locator('.rx-toss').getAttribute('data-destination'),replyId);
+ await b.locator('[data-reactions-open]').tap();
+ await b.locator('.rx-reply-line').tap();
+ await a.locator('[data-reactions-open].rx-has-reply').waitFor();
+ const afterReaction=await read(a);
+ for(const key of ['turn','players','center','left','right','ends','pool'])assert.deepEqual(afterReaction[key],beforeReaction[key]);
+ console.log('REACTIONS: addressed coffee and reply after reconnect, unchanged hands, score and turn.');
  let turns=1;
  for(;turns<280;turns++){
   const state=await read(a);if(state.over)break;

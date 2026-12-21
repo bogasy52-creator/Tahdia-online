@@ -33,3 +33,45 @@ test('blocked round adds only the opponents’ remaining pips; a tie scores zero
  assert.deepEqual(s.lastRound,{round:1,winner:null,gain:0,blocked:true,points:[1,1]});
  assert.deepEqual(s.players.map(p=>p.score),[0,0]);
 });
+
+test('a double stands on every bend, singles lie flat, and every earlier stone holds its place',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=readFileSync(new URL('../public/assets/js/domino-v33-46.js',import.meta.url),'utf8');
+ const layout=new Function('game','W','H',source.slice(source.indexOf('  function layout(W,H)'),source.indexOf('  function paintBoard()'))+';return layout(W,H);');
+ // Follow legal plays on both arms, including the return column and blank tiles.
+ const sizes=[[292,254],[358,481],[397,568],[395,312],[486,304],[550,192],[790,640],[230,600]];
+ for(const [w,h] of sizes)for(let shift=0;shift<7;shift++){
+   const set=Array.from({length:7},(_,i)=>Array.from({length:7-i},(_,j)=>[i,i+j])).flat();
+   const trail=[],stack=[shift];
+   while(stack.length){
+     const n=stack.at(-1),i=set.findIndex(t=>t.includes(n));
+     if(i<0)trail.push(stack.pop());
+     else{const [a,b]=set.splice(i,1)[0];stack.push(a===n?b:a);}
+   }
+   assert.equal(trail.length,29);
+   const start=shift%2===0?0:13,chain=trail.slice(start,28).concat(trail.slice(0,start+1));
+   const game={center:{a:chain[0],b:chain[1],d:chain[0]===chain[1]},left:[],right:[]};
+   const before=new Map();
+   for(let i=0;i<28;i++){
+     if(i){
+       const left=shift===1||shift!==0&&i%2===1;
+       const index=left?28-game.left.length:game.right.length+1;
+       const near=chain[index],far=chain[index+(left?-1:1)];
+       game[left?'left':'right'].push({near,far,d:near===far});
+     }
+     const {out}=layout(game,w,h);
+     assert.equal(out.length,i+1);
+     for(const [index,t] of out.entries()){
+       assert.equal(t.h>t.w,t.a===t.b);
+       assert.equal(t.v,t.a===t.b);
+       assert.ok(t.x>=0&&t.y>=0&&t.x+t.w<=w&&t.y+t.h<=h);
+       if(before.has(t.key))assert.deepEqual(before.get(t.key),t);
+       before.set(t.key,t);
+       for(const other of out.slice(index+1)){
+         assert.ok(t.x+t.w<=other.x+.01||other.x+other.w<=t.x+.01||t.y+t.h<=other.y+.01||other.y+other.h<=t.y+.01);
+       }
+     }
+   }
+   assert.equal([...before.values()].filter(t=>t.v).length,7);
+ }
+});

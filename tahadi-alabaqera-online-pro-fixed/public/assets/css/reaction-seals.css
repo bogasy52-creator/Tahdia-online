@@ -88,3 +88,46 @@
 .rx-layer .rx-seal .seal-art{--size:var(--rx-icon,94px)}
 .rx-layer .rx-emote .rx-emote-glyph{font-size:min(66px,var(--rx-icon,66px))}
 body .rx-sent:has(.rx-face){background:linear-gradient(135deg,#49258a,#2e155e);border:1px solid #f0c471;color:#ffe299}
+
+/* Shared artwork for quick replies, shop cards, previews and table events. */
+.rx-majlis-icon{display:inline-block;position:relative;width:var(--piece,54px);height:var(--piece,54px);flex:none;background:url('/assets/reactions/majlis.webp') no-repeat 0 0/200% 200%;filter:drop-shadow(0 4px 3px #10071777);vertical-align:middle;pointer-events:none}
+.rx-item .rx-majlis-icon{--piece:clamp(43px,12vmin,56px)}
+.sx-art .rx-majlis-icon{--piece:clamp(55px,16vmin,88px)}
+.sx-preview-stage .rx-majlis-icon{--piece:clamp(74px,28vmin,128px)}
+.rx-toss{position:absolute;display:grid;justify-items:center;gap:3px;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .2s}
+.rx-toss.is-done{opacity:0}
+.rx-parcel{width:var(--piece);height:var(--piece)}
+.rx-toss-label{display:flex;align-items:center;gap:5px;direction:rtl;color:#fff8e5;background:#1b0e34f2;border:1px solid #fecb77aa;border-radius:20px;padding:4px 9px;max-width:146px;box-shadow:0 3px 8px #0d051e70;font:700 12px/1.35 Tajawal,system-ui;animation:rxDeliver .18s .45s both}
+.rx-toss-label i{font-style:normal;color:#ffda71}
+.rx-toss-label b,.rx-reply-line span:last-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.rx-sheet .rx-reply-line{--piece:32px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:14px;border:1px solid #f5bf69;background:linear-gradient(155deg,#634298,#2b1953);color:#fff7df;font:800 13px/1.4 Tajawal,system-ui;width:100%;padding:6px 12px;margin:0 auto 7px}
+.rx-has-reply{box-shadow:0 0 0 2px #ffdf91,0 0 12px #ffc959a1!important}
+.rx-item.is-move:has(.rx-majlis-icon){background:radial-gradient(ellipse at 50% 10%,#59398077,transparent 78%),#23123c;border-color:#cfa97075}
+.rx-majlis-icon.is-acting i{position:absolute;inset:0;pointer-events:none;transform:rotate(var(--spin))}
+.rx-majlis-icon.is-acting i:before{content:"";position:absolute;top:5%;left:47%;width:6%;height:12%;border-radius:80%;background:#ffe599;box-shadow:0 0 7px #ffce68;opacity:0;animation:rxRays .6s calc(.48s + var(--delay)) both}
+.rx-majlis-icon.is-acting[data-move=slipper]{animation:rxKnock .58s .5s both}
+.rx-majlis-icon.is-acting[data-move=qahwa]{animation:rxPour 1.2s .44s both}
+.rx-majlis-icon.is-acting[data-move=qahwa] i{transform:none}
+.rx-majlis-icon.is-acting[data-move=qahwa] i:before{top:18%;height:38%;width:10%;background:none;border-left:3px solid #fff7d6;box-shadow:none;filter:blur(1.2px);animation:rxSteam .8s calc(.46s + var(--delay)) 2 both}
+.rx-majlis-icon[data-move=qahwa] i:first-child:before{left:31%}
+.rx-majlis-icon[data-move=qahwa] i:last-child:before{left:61%}
+.rx-majlis-icon.is-acting[data-move=applause]{animation:rxSlowClap .46s ease-out .49s 3 both}
+.rx-majlis-icon.is-acting[data-move=applause] i:before{animation:rxRays .46s .5s 3 both}
+.rx-majlis-icon.is-acting[data-move=coronation]{animation:rxCoronation 1.25s .42s both}
+.rx-majlis-icon.is-acting[data-move=coronation] i:before{animation-iteration-count:2;clip-path:polygon(50% 0,65% 33%,100% 50%,66% 60%,50% 100%,35% 60%,0 50%,35% 33%);width:11%;height:17%}
+@keyframes rxDeliver{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes rxRays{0%{opacity:0;transform:translateY(90%) scale(.3)}22%{opacity:1;transform:translateY(-65%) scale(1)}100%{opacity:0;transform:translateY(-220%) scale(.45)}}
+@keyframes rxSteam{0%{opacity:0;transform:translate(0,-25%) scale(.3)}40%{opacity:.92;transform:translate(-40%,-65%) skew(-17deg)}100%{opacity:0;transform:translate(45%,-130%) scale(1.25)}}
+@keyframes rxKnock{0%{transform:rotate(13deg)}15%{transform:translateY(9%) rotate(-17deg) scale(1.18,.85)}55%{transform:translateY(-23%) rotate(20deg)}85%{transform:translateY(2%) rotate(-8deg)}100%{transform:none}}
+@keyframes rxPour{0%{transform:translateY(-9%) rotate(9deg)}20%{transform:translateY(3%) scale(1.06,.96)}50%{transform:translateY(-8%)}100%{transform:none}}
+@keyframes rxSlowClap{0%{transform:rotate(-6deg) scale(1)}20%{transform:rotate(8deg) scale(1.13,.94)}55%{transform:rotate(-9deg) scale(.93)}100%{transform:rotate(-6deg) scale(1)}}
+@keyframes rxCoronation{0%{transform:translateY(-26%) scale(.76)}25%{transform:translateY(4%) scale(1.15)}45%{transform:translateY(-6%) scale(1.06)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.rx-toss,.rx-toss *,.rx-majlis-icon,.rx-majlis-icon i:before{animation:none!important;transition:none!important}}
+#rxSheet .rx-aim{background:linear-gradient(145deg,#3a225e,#201337);border-color:#cb9c65a3}
+#rxSheet .rx-aim-title{--piece:34px;display:flex;gap:8px;align-items:center;color:#ffe2a7}
+#rxSheet .rx-aim-player{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rxSheet .rx-grid-move .rx-item{background-color:#21163d}
+#rxSheet .rx-grid-move .rx-item-name{white-space:normal;overflow-wrap:break-word;max-width:100%;line-height:1.25}
+#rxSheet .rx-reply-line:disabled{opacity:.6}
+.rx-sent-mark{position:absolute;inset:-3px -3px auto auto;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font:900 12px system-ui;color:#101527;background:#99f4cf;box-shadow:0 0 0 1px #190f36;pointer-events:none}
+.dm-talk,.mm-chat[data-reactions-open]:has(.rx-sent-mark){position:relative}

@@ -238,3 +238,24 @@ test('simultaneous faces use different positions, avoid generic board effects an
  rx.previewFace('emote-cool',node);
  assert.equal(node.querySelector('.rx-accent'),null);assert.equal(played,0);
 });
+
+test('table moves preserve prior purchases, free coffee is independent of the gift, and replies address the sender',async()=>{
+ const {h,q}=await page(),rx=h.context.BS_REACTIONS;
+ const moves=Career.REACTIONS.filter(it=>it.majlis);
+ assert.equal(moves.length,4);
+ for(const [id,price] of [['move-pour-coffee',0],['move-hit-slipper',0],['move-crown',600],['move-slow-clap',300]]){
+  const it=Career.reactionOf(id);
+  assert.ok(it.target&&it.majlis&&Career.STOREFRONT.includes(id));
+  assert.equal(it.price,price);
+  assert.equal(rx.moveArt(it).dataset.move,it.majlis);
+ }
+ assert.ok(Career.reactionOf('move-tribute-coffee').price>0);
+ const normalized=Career.normalize({owned:['move-slow-clap','move-crown']});
+ assert.ok(moves.every(it=>normalized.owned.includes(it.id)));
+ const sent=[];
+ h.context.BS_BOARD_ROOM={client:{react:(id,to)=>{sent.push([id,to]);return true}},state:{me:{id:'host'},players:[{id:'host',name:'أنت'},{id:'guest',name:'بدر'}]}};
+ rx.open();
+ rx.show({from:'guest',name:'بدر',to:'host',emote:'move-pour-coffee'});
+ q('.rx-reply-line').click();
+ assert.deepEqual(sent,[['move-pour-coffee','guest']]);
+});

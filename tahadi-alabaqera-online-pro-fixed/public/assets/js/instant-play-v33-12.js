@@ -283,11 +283,15 @@
   }
   root.BS_LB_INVITE = (code) => inviteSheet(/^\d{6}$/.test(String(code || '')) ? String(code) : roomCodeNow());
   // «ادعُ صديق» from the lobby: a room game opens its room first, then the invite comes up in it
+  // The ready event and the arrival check can both observe the same intent.
+  // Give that intent one poller so dismissing the sheet is final.
+  let invitePoll;
   function inviteWhenRoomReady() {
     let wanted = null; try { wanted = JSON.parse(sessionStorage.getItem(INVITE_KEY) || 'null'); } catch { /* private mode */ }
     if (!wanted || wanted.path !== loc.pathname || Date.now() - Number(wanted.at || 0) > 90000) return;
     let tries = 0;
-    const look = setInterval(() => {
+    clearInterval(invitePoll);
+    const look = invitePoll = setInterval(() => {
       if(key==='domino'&&playing()){clearInterval(look);try{sessionStorage.removeItem(INVITE_KEY);}catch{}return;}
       const code = roomCodeNow();
       if (code && (roomView() || /[?&]room=/.test(loc.search)) && !doc.querySelector('.lb-connect')) { clearInterval(look); try { sessionStorage.removeItem(INVITE_KEY); } catch { /* private mode */ } inviteSheet(code); }

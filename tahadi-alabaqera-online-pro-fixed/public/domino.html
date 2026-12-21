@@ -12,20 +12,30 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.19.0">
 
 <script src="assets/js/party-link-v32.js?v=33.53.0-room1"></script>
-<script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4-current4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.53.0-dcb5528af7"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4-current4"></script><link rel="stylesheet" href="assets/css/app-domino.css?v=33.53.0-82d3cfbc9b"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
 <body class="release-v26 ng-page domino-page">
 <main class="ng-app dm-app">
   <header class="ng-top">
-    <a class="ng-icon" href="/" aria-label="رجوع للرئيسية">→</a>
+    <a class="ng-icon dm-home" href="/" aria-label="رجوع للرئيسية">→</a>
+    <button type="button" id="dmQuit" aria-label="خروج من المباراة">خروج</button>
     <div class="ng-title"><b>دومينو</b><small id="dmLevel">ركّب وخلّص قطعك</small></div>
-    <span class="ng-icon dm-round-no" id="dmRoundNo" aria-live="polite"></span>
+    <div class="dm-round-group">
+      <span class="dm-round-no" id="dmRoundNo" aria-live="polite"></span>
+      <details id="dmLastRound" hidden>
+        <summary id="dmRoundMenu" aria-label="حسبة الجولة السابقة"></summary>
+        <div><b id="dmLastRoundTitle"></b><p id="dmLastRoundPoints"></p></div>
+      </details>
+    </div>
+    <button type="button" class="dm-talk" aria-label="تفاعل مع اللاعبين" data-reactions-open hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 16A9.5 9.5 0 1 1 8 20L3 21z"/><path d="M8 14Q12 18 16 14M8.5 10v-1m7 1v-1"/></svg>
+    </button>
   </header>
 
   <section id="dmIntro" class="ng-intro" aria-labelledby="dmIntroTitle">
     <img class="ng-cover" src="/assets/brand/home-v34/domino.webp" width="588" height="240" alt="قطع دومينو بيضاء على طاولة بنفسجية">
     <h1 id="dmIntroTitle">ركّب… وخلّص قطعك</h1>
     <ul class="ng-rules">
-      <li><b>1</b><span>كل لاعب 7 قطع. ركّب قطعة رقمها يطابق أحد طرفين الطاولة.</span></li>
+      <li><b>1</b><span>كل لاعب 7 قطع. طابق أحد الطرفين. الدبل واقف وباقي الأحجار أفقية.</span></li>
       <li><b>2</b><span>في «سحب» إذا ما عندك قطعة تركب تسحب من الكوم، وفي «بلوك» تمرّر.</span></li>
       <li><b>3</b><span>اللي يخلّص قطعه ياخذ نقاط قطع الباقين، وأول واحد يوصل الهدف يفوز.</span></li>
     </ul>
@@ -53,27 +63,21 @@
 
   <section id="dmGame" class="dm-game" hidden aria-label="طاولة الدومينو">
     <div id="dmSeats" class="dm-seats" aria-label="المنافسين"></div>
-    <div class="dm-info">
-      <span class="dm-chip">الأطراف <b id="dmEnds">—</b></span>
-      <span class="dm-chip" id="dmPool"></span>
-      <button id="dmQuit" class="ng-quit" type="button">خروج</button>
-    </div>
-    <div class="dm-table"><div class="dm-seal" aria-hidden="true"></div><div id="dmBoard" class="dm-board" aria-label="سلسلة أحجار الدومينو"></div></div>
+    <div class="dm-table"><div class="dm-seal" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="dmBoard" class="dm-board" aria-label="سلسلة أحجار الدومينو"></div></div>
     <p id="dmStatus" class="dm-status" role="status" aria-live="polite"></p>
     <div id="dmMeBox" class="dm-me">
       <span class="dm-me-words"><b id="dmMe">أنت</b><small id="dmMyScore">0 نقطة</small></span>
+      <span class="dm-chip dm-ends">الأطراف <b id="dmEnds">—</b></span>
+      <span class="dm-chip" id="dmPool"></span>
       <button id="dmPass" class="dm-draw" type="button" hidden>تمرير الدور</button>
       <button id="dmDraw" class="dm-draw" type="button" hidden>اسحب من الكوم</button>
     <div id="dmChoose" class="dm-choose" hidden>
       <button id="dmSideL" type="button" class="dm-side"></button>
+      <button id="dmCancel" class="dm-cancel" type="button" aria-label="إلغاء الاختيار">×</button>
       <button id="dmSideR" type="button" class="dm-side"></button>
     </div>
     </div>
     <div class="dm-tray"><header class="dm-tray-head"><b id="dmHandCount"></b><button id="dmSort" class="dm-finish-picker" type="button" aria-label="ترتيب الأحجار" aria-pressed="false">رتّب</button><button id="dmHint" class="dm-finish-picker" type="button">تلميح</button><button type="button" id="dmFinishPicker" class="dm-finish-picker" aria-pressed="false" aria-label="تبديل خامة الأحجار">عاجي</button></header><div id="dmHand" class="dm-hand" aria-label="قطعك"></div></div>
-    <details id="dmLastRound" class="dm-receipt" hidden>
-      <summary id="dmLastRoundTitle">حسبة الجولة السابقة</summary>
-      <p id="dmLastRoundPoints"></p>
-    </details>
   </section>
 
   <section id="dmRound" class="ng-result dm-round" hidden role="dialog" aria-modal="true" aria-labelledby="dmRoundTitle">
@@ -106,14 +110,16 @@
   </section>
 </main>
 <script src="assets/js/compact/audio-manager.js?v=33.53.0"></script>
-<script src="assets/js/domino-v33-46.js?v=33.53.0-domino1-majlis2-drag2"></script>
+<script src="assets/js/domino-v33-46.js?v=33.53.0-majlis3"></script>
 <script src="assets/js/game-menu-v33.js?v=33.53.0-lobby4"></script>
 <script type="module" src="assets/js/domino-live.js?v=33.53.0-domino1"></script>
 <script src="assets/js/compact/social-client.js?v=33.53.0"></script>
-<script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script>
+<script src="assets/js/compact/profile-core.js?v=33.53.0-majlis3"></script>
 <script src="assets/js/compact/career-client.js?v=33.53.0"></script>
 
 
+<script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script>
+<script src="assets/js/reactions-v31.js?v=33.53.0-majlis3"></script>
 <script src="/assets/js/stake-v34.js?v=33.53.0" defer></script>
 <script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body>
 </html>

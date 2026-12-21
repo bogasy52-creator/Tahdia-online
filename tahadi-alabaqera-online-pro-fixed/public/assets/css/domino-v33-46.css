@@ -1,73 +1,3 @@
-/* لعبة العباقرة 33.46.0 — دومينو: the table, the tiles and the hand, in the purple and gold of the platform */
-body.domino-page{--dm-gold:#e9c36f;--dm-line:#5f4697}
-body.domino-page .dm-game{display:flex;flex-direction:column;gap:8px;min-height:calc(100svh - 72px);padding:0 2px 10px}
-body.domino-page .dm-game[hidden]{display:none}
-body.domino-page .dm-round-no{width:auto;min-width:44px;padding:0 8px;font:800 12px/1 Tajawal,system-ui,sans-serif;color:#ffd76a}
-
-/* the rivals */
-body.domino-page .dm-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
-body.domino-page .dm-seat{position:relative;display:flex;align-items:center;gap:7px;min-width:0;padding:7px 8px;border-radius:15px;border:1px solid var(--dm-line);background:linear-gradient(155deg,#2e195b,#1a1037);box-shadow:inset 0 1px #ffffff12}
-body.domino-page .dm-seat.is-turn{border-color:var(--dm-gold);box-shadow:0 0 12px #ffcf5a40,inset 0 1px #ffffff1c}
-body.domino-page .dm-face{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--dm-gold);background:radial-gradient(circle at 35% 30%,#6a3fd0,#2a1468);font:900 15px/1 Tajawal,system-ui,sans-serif;color:#fff}
-body.domino-page .dm-seat-words{flex:1;min-width:0;display:grid;gap:1px}
-body.domino-page .dm-seat-words b{font:800 13px/1.2 Tajawal,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-body.domino-page .dm-seat-words small{font:700 11px/1.2 Tajawal,system-ui,sans-serif;color:#ffd76a}
-body.domino-page .dm-backs{flex:none;display:flex;align-items:center;gap:3px}
-body.domino-page .dm-backs i{width:11px;height:20px;border-radius:3px;background:linear-gradient(#4b2a9a,#2a1468);border:1px solid #9b7be0;box-shadow:2px 0 0 -1px #2a1468,2px 0 0 0 #9b7be0}
-body.domino-page .dm-backs em{font:800 12px/1 system-ui,sans-serif;font-style:normal;color:#e9e2ff}
-body.domino-page .dm-reveal{position:absolute;inset:auto 6px -16px 6px;display:flex;justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}
-body.domino-page .dm-game.is-reveal .dm-seats{margin-bottom:14px}
-
-/* the bar above the table */
-body.domino-page .dm-info{display:flex;align-items:center;gap:6px}
-body.domino-page .dm-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--dm-line);background:#180d36;font:700 12.5px/1 Tajawal,system-ui,sans-serif;color:#d9cff2}
-body.domino-page .dm-chip b{font:900 14px/1 system-ui,sans-serif;color:#ffd76a;direction:ltr}
-body.domino-page .dm-info .ng-quit{margin-inline-start:auto}
-
-/* the table */
-body.domino-page .dm-table{flex:1 1 auto;min-height:250px;padding:6px;border-radius:22px;border:1.5px solid #3f8a5c;background:radial-gradient(120% 90% at 50% 40%,#1f7a4a 0,#145a36 55%,#0c3d25 100%);box-shadow:inset 0 0 0 4px #0b2c1c,inset 0 8px 30px #0006,0 8px 20px #0007}
-body.domino-page .dm-board{position:relative;width:100%;height:100%;min-height:236px}
-body.domino-page .dm-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:800 15px/1.4 Tajawal,system-ui,sans-serif;color:#d6f3e2;opacity:.85}
-body.domino-page .dm-board .dm-tile{position:absolute}
-body.domino-page .dm-board .dm-tile.is-new{animation:dm-pop .28s ease-out}
-body.domino-page .dm-board .dm-tile.is-target{cursor:pointer;outline:3px solid #ffd24f;outline-offset:2px;animation:dm-pulse 1s ease-in-out infinite}
-@keyframes dm-pop{from{transform:scale(1.25);filter:brightness(1.3)}to{transform:none;filter:none}}
-@keyframes dm-pulse{50%{outline-color:#fff3b0;box-shadow:0 0 14px #ffd24f}}
-
-/* a tile: two halves of a 3×3 pip grid and a gold bar between them */
-body.domino-page .dm-tile{--s:30px;box-sizing:border-box;display:flex;border-radius:calc(var(--s) * .18);background:linear-gradient(145deg,#fffdf6,#efe6d2 62%,#dccfb4);box-shadow:0 0 0 1px #2a1b4f,1px 2px 3px #0007,inset -1px -2px 3px #0000002a,inset 1px 1px 2px #fff;overflow:hidden}
-body.domino-page .dm-tile.is-h{flex-direction:row;width:calc(var(--s) * 2);height:var(--s)}
-body.domino-page .dm-tile.is-v{flex-direction:column;width:var(--s);height:calc(var(--s) * 2)}
-body.domino-page .dm-tile.is-double{box-shadow:0 0 0 1.5px #b98a2a,1px 2px 3px #0007,inset -1px -2px 3px #0000002a,inset 1px 1px 2px #fff}
-body.domino-page .dm-half{flex:1 1 0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s) * .12);min-width:0;min-height:0}
-body.domino-page .dm-half>i{display:block;place-self:center;width:0;height:0}
-body.domino-page .dm-half>i.dm-pip{width:calc(var(--s) * .2);height:calc(var(--s) * .2);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b3a7a,#120a2b)}
-body.domino-page .dm-tile .dm-bar{flex:none;background:linear-gradient(90deg,#8a6a2a,#e9c36f,#8a6a2a)}
-body.domino-page .dm-tile.is-h .dm-bar{width:2px;margin:18% 0}
-body.domino-page .dm-tile.is-v .dm-bar{height:2px;margin:0 18%}
-
-/* the player's own row and hand */
-body.domino-page .dm-status{margin:0;min-height:22px;text-align:center;font:800 14px/1.5 Tajawal,system-ui,sans-serif;color:#ffe7a6}
-body.domino-page .dm-choose{display:flex;gap:8px}
-body.domino-page .dm-choose[hidden]{display:none}
-body.domino-page .dm-side{flex:1;min-height:44px;border-radius:14px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font:900 15px/1 Tajawal,system-ui,sans-serif;cursor:pointer}
-body.domino-page .dm-me{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:15px;border:1px solid var(--dm-line);background:linear-gradient(155deg,#2e195b,#1a1037)}
-body.domino-page .dm-me.is-turn{border-color:var(--dm-gold);box-shadow:0 0 12px #ffcf5a40}
-body.domino-page .dm-me-words{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}
-body.domino-page .dm-me-words b{font:800 14px/1.2 Tajawal,system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.domino-page .dm-me-words small{font:800 12px/1 Tajawal,system-ui,sans-serif;color:#ffd76a}
-body.domino-page .dm-draw{min-height:36px;padding:0 14px;border-radius:12px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font:900 13.5px/1 Tajawal,system-ui,sans-serif;cursor:pointer}
-body.domino-page .dm-draw[hidden]{display:none}
-body.domino-page .dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 2px 2px}
-body.domino-page .dm-hand-tile{padding:0;border:0;background:none;cursor:pointer;transition:transform .15s ease,opacity .15s}
-body.domino-page .dm-hand-tile .dm-tile{--s:clamp(30px,8.4vw,38px)}
-body.domino-page .dm-hand-tile:disabled{cursor:default;opacity:.55}
-body.domino-page .dm-hand-tile.can{transform:translateY(-6px)}
-body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #ffd24f,0 6px 12px #0008,0 0 14px #ffd24f66}
-body.domino-page .dm-hand-tile.is-picked{transform:translateY(-12px) scale(1.06)}
-body.domino-page .dm-hand-tile:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
-
-/* the round's scores */
 body.domino-page .dm-scores{display:grid;gap:6px;margin:10px 0 14px;padding:0;list-style:none}
 body.domino-page .dm-scores li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;border-radius:13px;background:#ffffff10;border:1px solid #ffffff1c}
 body.domino-page .dm-scores li.is-me{border-color:var(--dm-gold)}
@@ -75,56 +5,8 @@ body.domino-page .dm-scores b{font-weight:800}
 body.domino-page .dm-scores span{font:900 18px/1 system-ui,sans-serif;color:#ffd76a}
 body.domino-page .dm-scores small{grid-column:1/-1;font-size:11.5px;color:#cbbbef}
 body.domino-page .dm-players button{min-width:0}
-@media(max-height:700px){body.domino-page .dm-table{min-height:210px}body.domino-page .dm-board{min-height:196px}body.domino-page .dm-seat{padding:5px 7px}}
-@media(prefers-reduced-motion:reduce){body.domino-page .dm-board .dm-tile{animation:none!important}body.domino-page .dm-hand-tile{transition:none}}
 body.domino-page{overflow-x:hidden}
 body.domino-page .ng-intro .ng-cover{display:block;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:588/240;object-fit:cover;transform:none!important;animation:none!important;margin:0 0 6px!important;border-radius:16px;border:1px solid #9671d788}
-
-/* Stable traditional domino table: no bouncing hand, readable ivory tiles and gold turn indicator. */
-html body.domino-page.dm-running .dm-app{width:100%;max-width:720px;min-width:0;margin-inline:auto;box-sizing:border-box;overflow-x:hidden}
-html body.domino-page .dm-game{min-width:0;width:100%;box-sizing:border-box;gap:10px;padding:0 2px max(12px,env(safe-area-inset-bottom))}
-html body.domino-page .dm-seats{grid-template-columns:repeat(auto-fit,minmax(0,1fr));min-width:0;gap:5px}
-html body.domino-page .dm-seat{min-width:0;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 5px;background:linear-gradient(165deg,#382168,#1b103a);border-radius:14px}
-html body.domino-page .dm-seat-words{flex:1 1 36px;text-align:center}
-html body.domino-page .dm-face{width:34px;height:34px;position:relative;flex:none;overflow:visible}
-html body.domino-page .dm-own-face{width:40px;height:40px}
-html body.domino-page .dm-seat.is-turn,html body.domino-page .dm-me.is-turn{border-color:#ffd67b;box-shadow:inset 0 0 0 1px #ffd67b55,0 0 12px #ffd67b33}
-html body.domino-page .dm-info{min-width:0;flex-wrap:wrap}
-html body.domino-page .dm-chip{min-width:0;padding-inline:8px}
-html body.domino-page .dm-table{position:relative;display:flex;flex:1 1 auto;min-width:0;min-height:clamp(220px,41svh,410px);padding:9px;border:2px solid #b18b49;border-radius:24px;background:radial-gradient(ellipse at 50% 38%,#206b50,#0c3e2e 70%,#092a24);box-shadow:inset 0 0 0 5px #071e1b,inset 0 0 32px #0007,0 8px 18px #08041499;overflow:hidden}
-html body.domino-page .dm-board{flex:1 1 auto;align-self:stretch;min-width:0;height:auto;min-height:clamp(200px,39svh,385px);direction:ltr;isolation:isolate}
-html body.domino-page .dm-tile{direction:ltr;border-radius:calc(var(--s) * .13);background:linear-gradient(150deg,#fffdf7,#f1e8d6 80%,#cbbf9e);box-shadow:0 0 0 .7px #342c2388,1px 2px 2px #0009,inset 0 1px 2px #fff}
-html body.domino-page .dm-tile.is-double{box-shadow:0 0 0 .8px #342c2388,1px 2px 2px #0009,inset 0 1px 2px #fff}
-html body.domino-page .dm-half>i.dm-pip{background:radial-gradient(circle at 35% 25%,#333,#0b1010 72%);width:calc(var(--s)*.21);height:calc(var(--s)*.21)}
-html body.domino-page .dm-tile .dm-bar{background:#6c6254}
-html body.domino-page .dm-board .dm-tile.is-new{animation:dm-soft-appear .18s ease-out}
-@keyframes dm-soft-appear{from{opacity:.65}to{opacity:1}}
-html body.domino-page .dm-board .dm-tile.is-target{animation:none;outline:2px solid #ffd67b;outline-offset:1px}
-html body.domino-page .dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:10px 4px;border:1px solid #655096;border-radius:16px;background:linear-gradient(180deg,#231746,#160e30);min-width:0;box-sizing:border-box}
-html body.domino-page .dm-hand-tile .dm-tile{--s:clamp(29px,8.2vw,41px)}
-html body.domino-page .dm-hand-tile.can{transform:none}
-html body.domino-page .dm-hand-tile:disabled{opacity:.87}
-html body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #d9b35f,0 3px 7px #0008}
-html body.domino-page .dm-hand-tile.is-picked{transform:translateY(-5px)}
-html body.domino-page .dm-hand-tile.is-picked .dm-tile{box-shadow:0 0 0 2px #fff0a8,0 0 10px #f8c65c77}
-html body.domino-page .dm-status{min-height:24px;color:#ffe4a0}
-html body.domino-page .dm-me{min-width:0;padding:8px 10px}
-@media(max-width:360px){html body.domino-page .dm-seat{padding:6px 3px}html body.domino-page .dm-face{width:29px;height:29px}html body.domino-page .dm-own-face{width:35px;height:35px}html body.domino-page .dm-backs{font-size:10px}html body.domino-page .dm-hand{gap:4px}}
-@media(prefers-reduced-motion:reduce){html body.domino-page .dm-board .dm-tile.is-new{animation:none}}
-
-/* Approved royal domino: shared purple shell, gold-rim green felt, fixed mobile layout. */
-html body.domino-page{background:radial-gradient(ellipse at 50% 5%,#38206b 0,#190b3b 44%,#10081e 100%)!important}
-html body.domino-page .dm-app{width:100%;max-width:720px;box-sizing:border-box;margin-inline:auto;min-width:0}
-html body.domino-page .dm-game{max-width:100%;gap:10px}
-html body.domino-page .dm-table{border:3px solid #c39442;outline:1px solid #fce3a0;outline-offset:-5px;background:radial-gradient(ellipse at 48% 37%,#1d6948,#0d432d 65%,#092c22);box-shadow:inset 0 0 0 7px #2b170b,inset 0 0 0 9px #d7b369,inset 0 0 36px #0007,0 8px 24px #03020c9e;padding:13px}
-html body.domino-page .dm-table:before{content:'';position:absolute;inset:15px;border:1px solid #d8b5724d;border-radius:12px;pointer-events:none}
-html body.domino-page .dm-tile{border:1px solid #be9755;background:linear-gradient(145deg,#fffaf0,#f7e7c9 80%,#e6c68a);box-shadow:0 2px 0 #a4722d,0 3px 4px #0008,inset 0 1px 1px #fff}
-html body.domino-page .dm-tile.is-double{box-shadow:0 2px 0 #a4722d,0 3px 4px #0008,inset 0 1px 1px #fff}
-html body.domino-page .dm-hand{background:linear-gradient(145deg,#34205e,#1d103b);border:1px solid #8c65bf;box-shadow:inset 0 1px #ffffff1c,0 6px 20px #08041299;padding:10px 5px 12px}
-html body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 2px #ffce70,0 2px 0 2px #ac792b,0 4px 10px #f3bd3b33}
-html body.domino-page .dm-seat{background:linear-gradient(150deg,#3b246d,#21103e);border-color:#815ab7}
-html body.domino-page .dm-me{background:linear-gradient(145deg,#492676,#201036);border-color:#b99a59}
-html body.domino-page .dm-status{background:linear-gradient(90deg,#22113e,#38215d,#22113e);border:1px solid #684593;border-radius:14px;padding:7px 4px;font-weight:900}
 html body.domino-page .dm-face-photo{width:100%;height:100%;object-fit:cover;border-radius:50%}
 html body.domino-page.dm-online #dmIntro{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0;padding:12px;width:100%;box-sizing:border-box;background:linear-gradient(145deg,#2e1957,#1a1034)!important;border:1px solid #7952a9;border-radius:20px}
 html body.domino-page.dm-online #dmIntro[hidden]{display:none!important}
@@ -147,7 +29,6 @@ html body.domino-page.dm-online .gm33-lobby-actions{justify-content:center}
 html body.domino-page.dm-online .gm33-menu{width:100%;min-width:0}
 html body.domino-page.dm-online .gm33-menu[hidden]{display:none!important}
 html body.domino-page.dm-online .gm33-mode.is-on{border-color:#eecb81!important}
-@media(max-width:375px){html body.domino-page .dm-table{padding:10px}html body.domino-page .dm-hand{gap:4px}html body.domino-page.dm-online .gm33-player{padding:7px 4px}}
 html body .dm-board .dm-end-target{
   position:absolute;z-index:4;transform:translate(-50%,-50%);
   display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;
@@ -156,40 +37,6 @@ html body .dm-board .dm-end-target{
   cursor:pointer;touch-action:manipulation
 }
 html body .dm-board .dm-end-target:focus-visible{outline:3px solid #fff;outline-offset:2px}
-
-/* Table hierarchy: playing surface, clear turn status and a separate tile tray. */
-html body.domino-page .dm-table{
-  background:radial-gradient(ellipse at 50% 34%,#23654a,#154934 62%,#102b22),repeating-linear-gradient(135deg,#fff2 0 1px,#0000 1px 4px);
-  background-blend-mode:normal,soft-light
-}
-html body.domino-page .dm-table::after{
-  content:'';position:absolute;inset:16px;border-radius:12px;pointer-events:none;opacity:.15;
-  background:repeating-linear-gradient(125deg,transparent 0 3px,#e5ffdf30 3px 4px);
-}
-html body.domino-page .dm-felt-mark{
-  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
-  font-size:clamp(76px,26vw,160px);line-height:1;color:#f3d99619;
-}
-html body.domino-page .dm-board{z-index:1}
-html body.domino-page .dm-tray{
-  min-width:0;box-sizing:border-box;overflow:hidden;border:1px solid #664c88;
-  border-radius:16px;background:linear-gradient(160deg,#2d2245,#171025);
-}
-html body.domino-page .dm-tray-head{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;
-  min-height:28px;font-size:13px;color:#f4dbac
-}
-html body.domino-page .dm-tray-head span{color:#d1bddf;font-size:12px}
-html body.domino-page .dm-tray .dm-hand{border:0;border-radius:0;background:none;box-shadow:none;padding:5px 5px 11px}
-html body.domino-page .dm-receipt{
-  min-width:0;overflow-wrap:anywhere;border:1px solid #60497a;border-radius:13px;
-  padding:7px 10px;background:#231831;color:#f2dfc0;font-size:13px
-}
-html body.domino-page .dm-receipt[hidden]{display:none!important}
-html body.domino-page .dm-receipt p{margin:6px 0 0;color:#e6d0f3}
-html body.domino-page #dmRanks li:has(.dm-face){grid-template-columns:auto auto minmax(0,1fr) auto}
-html body.domino-page #dmRanks li b{min-width:0;overflow-wrap:anywhere}
-
 /* The portrait helper returns a wrapper and an image. Bound both to the
    seat medal without clipping any cosmetic frame attached outside it. */
 html body.domino-page .dm-face > .dm-face-photo{
@@ -204,42 +51,6 @@ html body.domino-page .dm-face .dm-face-photo > img.bs-account-picture{
 html body.domino-page #dmRanks .dm-face{
   display:grid;place-items:center;box-sizing:border-box;width:34px;height:34px;padding:0
 }
-
-/* Majlis: oxidized brass, ink-blue velvet, framed in dark walnut. */
-body.domino-page .dm-game{--dm-gold:#dcc18b;--dm-line:#ffffff20;gap:9px}
-body.domino-page .dm-table{isolation:isolate;position:relative;display:flex;align-items:stretch;padding:11px;border:1px solid #ae8952;border-radius:26px;background:linear-gradient(138deg,#504139,#211c25 30%,#32202a 70%,#69513b);box-shadow:inset 0 1px 1px #e8bf7866,inset 0 -2px 2px #0008,0 8px 20px #08051588;flex:1 0 auto}
-body.domino-page .dm-table::before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #bea06b78;border-radius:19px;background:repeating-linear-gradient(122deg,#ffffff07 0 1px,transparent 1px 4px),repeating-linear-gradient(35deg,#020b1522 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 28%,#29495e,#142e43 64%,#102033);box-shadow:inset 0 0 19px #04080eb3}
-body.domino-page .dm-table::after{content:"";position:absolute;inset:14px;z-index:-1;border:1px dashed #dcb77945;border-radius:13px;pointer-events:none}
-body.domino-page .dm-board{direction:ltr;height:auto;min-height:clamp(194px,38svh,392px);z-index:1}
-body.domino-page .dm-felt-mark{position:absolute;z-index:0;top:50%;left:50%;display:grid;gap:7px;justify-items:center;transform:translate(-50%,-50%);font:900 clamp(31px,8vw,49px)/1 Tajawal,system-ui,sans-serif;color:#a9c9d026;letter-spacing:.04em;pointer-events:none}
-body.domino-page .dm-felt-mark i{display:block;width:36px;height:1px;background:#dbbc7a50}
-body.domino-page .dm-empty{direction:rtl;top:58%;bottom:auto;background:none;color:#d9e5ef;font-size:13px;text-align:center;text-shadow:0 1px 5px #061827}
-body.domino-page .dm-status{color:#efddb8}
-body.domino-page :is(.dm-me,.dm-seat,.dm-tray){border:1px solid #66557485;background:linear-gradient(150deg,#2b233a,#1a1528);box-shadow:inset 0 1px #ffffff0c}
-body.domino-page :is(.dm-me,.dm-seat).is-turn{border-color:#cca86b;box-shadow:inset 3px 0 #d6b473,0 3px 12px #07041160}
-body.domino-page .dm-seat-words small,body.domino-page .dm-me-words small{color:#e4c892}
-body.domino-page .dm-chip{background:#231c33;color:#e0d4eb}
-body.domino-page .dm-tile{direction:ltr;--stone-top:#fff9eb;--stone-mid:#e9ddc1;--stone-edge:#b5a58c;--pip-center:#453d39;--pip-edge:#131014;--pit-highlight:#ffffff73;
-  border:1px solid #1c15228c;border-radius:calc(var(--s) * .17);background:linear-gradient(150deg,var(--stone-top),var(--stone-mid) 65%,var(--stone-edge));
-  box-shadow:0 1px 0 var(--stone-edge),0 3px 4px #0009,inset 0 1px 0 #ffffff9e,inset 0 -2px 2px #0003}
-body.domino-page [data-finish="onyx"] .dm-tile{--stone-top:#555063;--stone-mid:#252335;--stone-edge:#14121c;--pip-center:#ffeed0;--pip-edge:#c49d61;--pit-highlight:#0009}
-body.domino-page .dm-tile .dm-bar{background:#765e47a3;box-shadow:0 1px #ffffff35}
-body.domino-page .dm-tile.is-double .dm-bar{background:#c69f5a}
-body.domino-page .dm-half>i.dm-pip{width:calc(var(--s) * .19);height:calc(var(--s) * .19);background:radial-gradient(circle at 60% 64%,var(--pip-center),var(--pip-edge) 70%);box-shadow:inset 0 .7px 1px #06040a8e,0 .65px 0 var(--pit-highlight)}
-body.domino-page .dm-board .dm-tile.is-last{outline:1px solid #e9c57f;outline-offset:0}
-body.domino-page .dm-board .dm-tile.is-new{animation:dm-stone-set .19s ease-out both}
-@keyframes dm-stone-set{from{transform:translateY(-5px) scale(1.04);opacity:.55}to{transform:none;opacity:1}}
-body.domino-page .dm-hand{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
-body.domino-page .dm-hand-tile{flex:none}
-body.domino-page .dm-hand-tile .dm-tile{--s:clamp(28px,8.6vw,42px)}
-body.domino-page .dm-hand-tile:disabled{opacity:.74}
-body.domino-page .dm-hand-tile.can .dm-tile{box-shadow:0 0 0 1.5px #d9ad64,0 5px 8px #0008,inset 0 1px #fffa}
-body.domino-page .dm-hand-tile.is-picked .dm-tile{box-shadow:0 0 0 2px #f5d392,0 6px 14px #000b}
-body.domino-page .dm-finish-picker{min-height:32px;padding:3px 12px;border:1px solid #8d765c;border-radius:9px;background:#372c40;color:#f4dfb8;font:800 13px Tajawal,system-ui,sans-serif;cursor:pointer}
-body.domino-page .dm-tray-head b{display:flex;gap:6px;align-items:center}
-body.domino-page .dm-tray-head b span{color:#d8c3a0;font-size:11px;font-weight:700}
-@media(max-width:365px){body.domino-page .dm-seat{gap:4px;padding-inline:5px}body.domino-page .dm-seat .dm-face{width:26px;height:26px}}
-
 /* Atelier stones: an engraved face and visible thickness, with one geometry in the hand and on the table. */
 body.domino-page .dm-stone {
   --stone-contour:#15181e;--stone-lit:#fff3da;--stone-rim:#bfa586;--stone-side:#69524d;
@@ -255,188 +66,164 @@ body.domino-page [data-finish="onyx"] .dm-stone {
   --stone-line:#e0bf82;--stone-line-shadow:#0d121b;--stone-pip-deep:#b18a59;--stone-pip:#ead4ad;
   --stone-pip-shine:#ffefd0;--stone-pip-lip:#111923;--stone-pip-edge:#171f2a;
 }
-body.domino-page .dm-stone.is-double{--stone-line:#aa7950;box-shadow:none}
-body.domino-page [data-finish="onyx"] .dm-stone.is-double{--stone-line:#f3d297}
-body.domino-page .dm-stone-art{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px #0009)}
-body.domino-page .dm-board .dm-stone.is-last{outline-color:#ead197}
-body.domino-page .dm-hand-tile:disabled{opacity:.83}
-body.domino-page .dm-hand-tile.can .dm-stone{box-shadow:0 0 0 1.5px #e7c38e,0 7px 13px #0c0718b3}
-body.domino-page .dm-hand-tile.is-picked .dm-stone{box-shadow:0 0 0 2px #fff0bd,0 9px 16px #070411cc}
-body.domino-page .dm-backs i{
-  border-radius:4px;border:1px solid #89785780;background:
-    radial-gradient(circle at center,#d2bc8a 0 1px,transparent 1.8px),
-    repeating-linear-gradient(127deg,#647d981f 0 1px,transparent 1px 3px),linear-gradient(#28394c,#151e2e);
-  box-shadow:inset 0 0 0 2px #0d1322,2px 0 0 #111827;
-}
 
-/* A phone round keeps the table and the entire hand above the safe area. */
-@media (max-width:1024px) and (orientation:portrait), (max-width:1100px) and (max-height:800px) and (orientation:landscape){
-  html body.domino-page.dm-running .dm-app{height:100dvh;min-height:0;box-sizing:border-box;padding:max(4px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:4px}
-  html body.domino-page.dm-running .dm-app>.ng-top{flex:none}
-  html body.domino-page.dm-running #dmGame:not([hidden]){flex:1 1 0;min-height:0;gap:4px;padding:0}
-  html body.domino-page.dm-running #dmGame>:not(.dm-table){flex:none}
-  html body.domino-page.dm-running #dmGame .dm-table{flex:1 1 0;min-height:0;padding:6px}
-  html body.domino-page.dm-running #dmBoard{min-height:0}
-  html body.domino-page.dm-running #dmStatus{margin:0;padding:2px 5px;min-height:18px;line-height:1.3;font-size:12px}
-  html body.domino-page.dm-running #dmMeBox{padding:3px 6px}
-  html body.domino-page.dm-running .dm-tray-head{min-height:32px;padding:2px 5px}
-  html body.domino-page.dm-running .dm-tray .dm-hand{padding:4px 4px 6px}
+/* Majlis. All playing controls have reserved space, including the action
+   row, so a draw, a sideselector or a clock update cannot move the table. */
+body.domino-page{--dm-gold:#ffd978;--dm-line:#624b95}
+body.domino-page #dmGame[hidden],body.domino-page .dm-app [hidden],body.domino-page:not(.dm-running) :is(#dmQuit,.dm-talk,.dm-round-group),.dm-running .dm-home{display:none!important}
+html body.domino-page.dm-running{background:var(--v34-sky) fixed!important;color:var(--v34-ink);overflow:hidden;font-family:Tajawal,NGText,system-ui}
+.domino-page button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+.domino-page button:disabled{cursor:default}
+.domino-page button:focus-visible{outline:2px solid #fff1bd;outline-offset:2px}
+html body.domino-page.dm-running .dm-app{
+  width:100%;max-width:1250px;min-height:0;height:100svh;height:100dvh;
+  padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;gap:5px;overflow:visible
 }
-@media (max-width:1100px) and (max-height:800px) and (orientation:landscape){
-  html body.domino-page.dm-running #dmGame:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.9fr);grid-template-rows:auto auto minmax(20px,1fr) auto auto auto;column-gap:8px}
-  html body.domino-page.dm-running #dmSeats{grid-area:1/1/2/3}
-  html body.domino-page.dm-running #dmGame .dm-info{grid-area:2/1/3/3}
-  html body.domino-page.dm-running #dmGame .dm-table{grid-area:3/1/7/2}
-  html body.domino-page.dm-running #dmStatus{grid-area:3/2/4/3;align-self:center}
-  html body.domino-page.dm-running #dmChoose{grid-area:4/2/5/3}
-  html body.domino-page.dm-running #dmMeBox{grid-area:5/2/6/3}
-  html body.domino-page.dm-running #dmGame .dm-tray{grid-area:6/2/7/3}
-  html body.domino-page.dm-running #dmLastRound{grid-column:1/-1}
+.dm-running .dm-app>.ng-top{display:grid;position:relative;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:0 2px;flex:none}
+.dm-running .ng-title{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.dm-running .ng-title b{color:#ffe299;font:800 18px/1.2 NGText,Tajawal}
+.dm-running #dmLevel{font-size:12px;line-height:1.3;color:var(--v34-muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#dmQuit,.dm-talk,.dm-round-group{background:linear-gradient(#33215a,#1c1138);border:1px solid #ad8df04d;border-radius:12px;color:#ffdf94;
+  min-width:39px;height:39px;font:700 13px/1.2 Tajawal,NGText;display:grid;place-items:center;padding:0 9px;white-space:nowrap}
+#dmQuit{color:#f1eafc}
+.dm-talk{padding:0;color:#ffda77;background:radial-gradient(circle at 45% 30%,#6336ac,#2b155b)}
+.dm-round-group{color:#ffe8b8}
+#dmLastRound summary{cursor:pointer;line-height:34px}
+#dmLastRound>div{position:absolute;top:calc(100% + 5px);left:5px;z-index:15;width:min(300px,96%);padding:12px;background:#20123af7;box-shadow:0 6px 24px #04020c98;border:1px solid #c79049;border-radius:15px;white-space:normal}
+#dmLastRound p{margin:6px 0 0;color:#f3e5ff}
+#dmGame{min-height:0;display:flex;flex:1 1 0;flex-direction:column;gap:5px;min-width:0}
+#dmGame>:not(.dm-table){flex:none}
+#dmSeats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px}
+.dm-seat,#dmMeBox,.dm-tray{
+  min-width:0;position:relative;border-radius:14px;border:1px solid #a484d345;
+  background:linear-gradient(160deg,#2c1c53 0%,#19102f 95%);box-shadow:inset 0 1px #fff1,0 3px 6px #06001355
 }
-
+.dm-seat,#dmMeBox{display:flex;align-items:center;gap:7px;height:49px;padding:4px 9px 6px}
+.dm-seat.is-turn,#dmMeBox.is-turn{background:linear-gradient(110deg,#321d55,#4e306e);border-color:#f6cf79;box-shadow:inset 0 0 9px #ffc66c24}
+.dm-seat:after,#dmMeBox:after{content:"";position:absolute;bottom:3px;right:10px;left:10px;height:2px;background:linear-gradient(to left,#ffd879 var(--won),#cda7ff20 var(--won));border-radius:3px}
+.dm-face{width:32px;height:32px;flex:none;display:grid;place-items:center;position:relative;isolation:isolate;border-radius:50%;border:1px solid #d8b477;background:linear-gradient(140deg,#6946a6,#261544);box-shadow:0 0 0 2px #100824;color:#ffedc5;font-weight:800}
+.dm-seat:nth-child(2) .dm-face{background:linear-gradient(140deg,#943766,#501939)}
+.dm-seat:nth-child(3) .dm-face{background:linear-gradient(140deg,#255790,#152348)}
+#dmMeBox .dm-own-face{--lb-face:32px;width:var(--lb-face);height:var(--lb-face)}
+#dmMeBox .dm-own-face>img{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;border-radius:50%}
+.dm-face .bs-account-picture{max-width:100%;height:100%;object-fit:cover;border-radius:50%}
+.is-turn .dm-face{box-shadow:0 0 0 2px #fff0b1,0 0 13px #edb95764}
+.dm-seat-words,.dm-me-words{display:grid;flex:1;gap:1px;min-width:0;text-align:right}
+:is(.dm-seat-words,.dm-me-words) b{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:white}
+:is(.dm-seat-words,.dm-me-words) small{font-size:11px;line-height:1.25;color:#ffdf96;white-space:nowrap}
+.dm-backs{display:flex;align-items:center;gap:4px;flex:none}
+.dm-backs i{width:12px;height:21px;box-shadow:-2px 1px 0 #342646,-3px 1px #6e5a72,inset 0 0 0 1px #120d22;border:1px solid #deb977;border-radius:3px;
+ background:radial-gradient(circle,#f7d690 0 1px,transparent 1.6px),repeating-linear-gradient(49deg,#fff2 0 1px,transparent 1px 3px),#35224d}
+.dm-backs em{font:800 12px system-ui;color:#fff6df;direction:ltr}
+.dm-table{position:relative;display:flex;flex:1 1 0;isolation:isolate;min-width:0;min-height:0;padding:clamp(7px,2.25vmin,15px);
+ border-radius:clamp(14px,5vmin,28px);border:1px solid #efd28f;
+ background:linear-gradient(115deg,#4a2e28 0%,#c28247 12%,#68402e 28%,#321d27 45%,#623028 74%,#b37939 88%,#3b2225 100%);
+ box-shadow:inset 0 0 0 1px #452733,inset 0 0 0 3px #ffd89035,inset 0 0 5px #190a15,0 3px 10px #04000d85}
+.dm-table:before,.dm-table:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.dm-table:before{inset:4px;border:1px solid #deb77d;border-radius:calc(clamp(14px,5vmin,28px) - 4px);background:linear-gradient(#4829a12e,#1f184d26),#251441 url('/assets/court/majlis.webp') center/cover;
+ box-shadow:inset 0 0 0 2px #0b071dba,inset 0 0 24px #0008}
+.dm-table:after{inset:9px;border:1px solid #e6cc9666;border-radius:calc(clamp(14px,5vmin,28px) - 9px)}
+.dm-seal{position:absolute;inset:3px;z-index:-1;pointer-events:none}
+.dm-seal i{position:absolute;display:block;top:50%;left:0;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #ffe4a7;background:linear-gradient(125deg,#f1d7ff,#854dca 50%,#290e57 52%,#6e46b6);box-shadow:0 0 0 1px #502834}
+.dm-seal i:nth-child(2){left:100%}.dm-seal i:nth-child(3){top:0;left:50%}.dm-seal i:nth-child(4){top:100%;left:50%}
+#dmBoard{width:100%;position:relative;min-height:0;min-width:0;direction:ltr;isolation:isolate}
+#dmBoard .dm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff2cd;font-weight:700;font-size:14px;text-align:center;direction:rtl;margin:0}
+#dmBoard .dm-empty:before{content:"";display:block;width:34px;height:64px;border:1px dashed #ffebafaa;border-radius:7px;background:linear-gradient(transparent 48%,#e5cc9459 50%,transparent 52%),#180e2966}
+.dm-thread{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 2px 1px #0b071e)}
+#dmStatus{font-weight:700;line-height:22px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px;height:22px;text-align:center;color:#dac9ec;margin:0}
+#dmGame[data-turn=me] #dmStatus{color:#ffe198}
+.dm-chip{font-weight:700;font-size:12px;display:flex;align-items:center;gap:5px;background:#140b2a;border:1px solid #9971cb40;height:32px;border-radius:10px;padding:0 9px;color:#d8cce9;white-space:nowrap}
+#dmEnds{display:flex;direction:ltr;gap:4px}
+#dmEnds i{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#ffefcc;box-shadow:inset 0 -2px #c8995e;color:#20132f;font:800 14px system-ui}
+#dmChoose{position:absolute;inset:0;display:flex;align-items:stretch;gap:6px;direction:ltr;padding:4px;background:#241640;border-radius:inherit;z-index:2}
+#dmGame :is(.dm-draw,.dm-side,.dm-cancel){padding:0 12px;border-radius:10px;color:#291530;font-size:13px;font-weight:800;background:linear-gradient(#fff2c5,#f3bb51);border:1px solid #ffe3a5;box-shadow:inset 0 -2px #93531f96;min-height:33px;direction:rtl}
+#dmGame .dm-side{flex:1}
+#dmGame .dm-cancel{width:40px;font-size:21px;background:#3d2663;color:#fff;border-color:#8669a6;box-shadow:none}
+.dm-tray{padding:3px 6px 0;container-type:inline-size}
+.dm-tray-head{display:flex;align-items:center;gap:5px;min-height:32px}
+#dmHandCount{flex:1;white-space:nowrap;text-align:right;color:#eee6ff;font-size:12px}
+.dm-finish-picker{height:31px;background:#3d2860;border:1px solid #8865b580;color:#fff0c3;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700}
+.dm-finish-picker:disabled{opacity:.5}
+#dmSort[aria-pressed=true]{border-color:#ffde87;color:#fff}
+#dmHand{
+  --rack:clamp(75px,12dvh,100px);--space:5px;
+  --u:min(calc((100cqi + var(--space))/var(--units) - var(--space)),calc((var(--rack) + var(--space))/var(--rows) - var(--space)));
+  display:grid;grid-template-columns:repeat(var(--units),var(--u));grid-template-rows:repeat(var(--rows),var(--u));
+  width:100%;height:calc(var(--rack) + 13px);justify-content:center;align-content:center;gap:var(--space);direction:rtl
+}
+#dmHand .dm-hand-tile{display:grid;place-items:center;background:none;border:0;min-height:0;min-width:0;padding:0;position:relative;color:inherit;line-height:0}
+#dmHand .dm-hand-tile.can{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#dmHand .dm-hand-tile.is-lifted{opacity:.24}
+#dmHand .dm-stone{--s:var(--u)}
+#dmGame .dm-stone.is-h{width:calc(var(--s) * 2);height:var(--s)}
+#dmGame .dm-stone.is-v{width:var(--s);height:calc(var(--s) * 2)}
+#dmGame .dm-stone{border-radius:calc(var(--s)*.13);color:inherit;pointer-events:none;background:none;position:relative;direction:ltr}
+#dmGame .dm-stone-art{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px #0a041799)}
+#dmGame .dm-stone{--stone-pip:#191832;--stone-pip-deep:#070514;--stone-pip-shine:#383450;--stone-line:#977140;--stone-face-high:#fff;--stone-face:#fffaf0;--stone-face-low:#eaddc8}
+#dmGame[data-finish=onyx] .dm-stone{--stone-pip:#f7daa0;--stone-pip-deep:#d4a360;--stone-pip-shine:#fff8e8;--stone-face-high:#4a4759;--stone-face:#262436;--stone-face-low:#100f1f;--stone-line:#ffdc93}
+#dmGame[data-finish=lapis] .dm-stone{--stone-face-high:#345f9c;--stone-face:#112e65;--stone-face-low:#041231;--stone-side:#020917;--stone-inset:#6188b9;--stone-lit:#ffedbd;--stone-rim:#dbab53;--stone-line:#ffcd69;--stone-line-shadow:#564229;--stone-pip-deep:#dca84f;--stone-pip:#ffdc87;--stone-pip-shine:#fff9ea;--stone-pip-edge:#996f39;--stone-pip-lip:#0007}
+#dmGame[data-turn=me] .dm-hand-tile:disabled .dm-stone{filter:brightness(.73) saturate(.48)}
+#dmHand .can .dm-stone{box-shadow:0 0 0 1.5px #ffce70,0 0 9px #fcbe3f59}
+#dmHand .can:is(.suggested,.is-picked) .dm-stone{box-shadow:0 0 0 2px #86f3e4,0 0 13px #52e9df73}
+#dmGame .dm-stone.dm-float{position:fixed;inset:0 auto auto 0;z-index:500;pointer-events:none;filter:drop-shadow(0 8px 6px #130922aa);will-change:transform}
+#dmBoard .dm-stone{position:absolute;z-index:1}
+#dmBoard .dm-open{outline:2px solid #88e6d8;outline-offset:-1px;box-shadow:0 0 10px #7bf9e24a}
+#dmBoard .dm-open.is-last{outline:2px solid #ffcf6b;box-shadow:0 0 12px #ffbf485e}
+#dmBoard .dm-stone.dm-landing{opacity:.54;outline:1px dashed #fffbc3;outline-offset:1px}
+#dmBoard .dm-stone.is-new{animation:dmPlace .22s cubic-bezier(.22,.8,.44,1.2) both}
+#dmBoard span.dm-end-target{pointer-events:none;color:#fff3cf;background:#412270;border:2px dashed #ffde85;box-shadow:0 0 0 3px #18092f88,0 0 14px #ffbd5257}
+#dmBoard span.dm-magnet{background:#a2f5e7;color:#0a353f;border:2px solid white;box-shadow:0 0 15px #75fbd5a1;transform:translate(-50%,-50%) scale(1.09)}
+@keyframes dmPlace{from{filter:brightness(1.28) drop-shadow(0 0 5px #ffd379)}to{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#dmBoard .dm-stone.is-new{animation:none}}
+@media(max-width:480px),(orientation:landscape) and (max-height:800px){
+ .dm-running .ng-title{display:grid;gap:1px;text-align:center}
+ .dm-running .ng-title b{font-size:16px}
+ .dm-running #dmLevel{font-size:11px}
+ #dmSeats:has(.dm-seat:nth-child(3)) .dm-seat{padding-inline:5px;gap:5px}
+ #dmSeats:has(.dm-seat:nth-child(3)) .dm-face{width:25px;height:25px;font-size:12px}
+ #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs{position:absolute;bottom:8px;left:6px}
+ #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs em{font-size:10px}
+ #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs i{display:none}
+}
+@media(max-width:359px),(max-height:700px){
+ #dmGame,.dm-running .dm-app{gap:3px}
+ #dmSeats{gap:3px}
+ .dm-seat,#dmMeBox{height:43px;gap:5px;padding:3px 5px 5px}
+ .dm-face{width:27px;height:27px}
+ #dmMeBox .dm-own-face{--lb-face:27px}
+ .dm-chip{padding:0 5px;font-size:11px}
+ .dm-finish-picker{height:29px;font-size:11px;padding-inline:7px}
+ #dmStatus{height:18px;line-height:18px;font-size:12px}
+ #dmGame :is(.dm-draw,.dm-side){padding-inline:7px;font-size:12px}
+ #dmHand{--space:4px;--rack:clamp(84px,14dvh,92px)}
+ #dmQuit,.dm-talk,.dm-round-group{height:35px;padding:0 6px}
+ .dm-running #dmLevel{font-size:10px}
+}
 @media(orientation:landscape) and (max-height:800px){
- html body.domino-page.dm-running #dmGame .dm-tray .dm-hand{gap:3px;container-type:inline-size}
- html body.domino-page.dm-running #dmGame .dm-hand-tile .dm-tile{--s:min(39px,calc((100cqi - 24px)/7),10dvh)}
- html body.domino-page.dm-running #dmGame .dm-hand:has(:nth-child(8)) .dm-hand-tile .dm-tile{--s:min(30px,calc((100cqi - 30px)/9),6.5dvh)}
- html body.domino-page.dm-running #dmGame .dm-tray{min-height:0}
+ html body.domino-page.dm-running .dm-app{padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom));gap:3px}
+ .dm-running .ng-title{display:flex;gap:10px}
+ #dmGame{display:grid;grid-template-columns:minmax(0,1fr) clamp(224px,36%,400px);grid-template-rows:auto minmax(20px,1fr) auto auto;gap:5px}
+ #dmSeats{grid-area:1/2}
+ #dmGame .dm-table{grid-area:1/1/5/2}
+ #dmStatus{grid-area:2/2;align-self:center;white-space:normal;height:auto;max-height:42px}
+ #dmMeBox{grid-area:3/2}
+ .dm-tray{grid-area:4/2}
+ #dmHand{--rack:clamp(79px,calc(100dvh - 257px),125px);--space:3px;height:calc(var(--rack) + 10px)}
+ #dmSeats:has(.dm-seat:nth-child(2)) .dm-face,#dmMeBox .dm-face{display:none}
+ #dmSeats:has(.dm-seat:nth-child(2)) .dm-backs{position:absolute;bottom:8px;left:5px}
+ #dmSeats:has(.dm-seat:nth-child(2)) .dm-backs i{display:none}
+ #dmGame .dm-chip{padding:0 5px;gap:3px}
+ #dmGame .dm-ends{font-size:0;gap:0}
+ #dmGame .dm-finish-picker{font-size:11px;min-height:25px;padding:0 6px}
+ #dmHandCount{font-size:11px}
+ .dm-tray-head{gap:3px;min-height:26px}
 }
-
-/* Pearl court. The table, scores and rack share the visible play area. */
-html body.domino-page.dm-running:has(#dmGame){background:radial-gradient(ellipse at 45% 8%,#123b46 0,#0b1c2b 42%,#050f1b 99%)!important;color:#f6f1e2}
-html body.domino-page.dm-running .dm-app{box-sizing:border-box;display:flex;flex-direction:column;max-width:1060px;margin:auto;gap:5px;height:100dvh;min-height:0;padding:max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
-html body.domino-page.dm-running .ng-top{margin:0;min-height:0;padding:1px 0;flex:none}
-html body.domino-page.dm-running .ng-top .ng-icon{background:linear-gradient(160deg,#244354,#0d1c2a);border-color:#84c4c23b;border-radius:14px;box-shadow:inset 0 1px #ffffff17;color:#ffda93}
-html body.domino-page.dm-running .ng-title b{font-weight:900;color:#ffdea8}
-html body.domino-page.dm-running #dmLevel{color:#c2dfdf}
-html body.domino-page.dm-running #dmGame:not([hidden]){min-height:0;flex:1 1 0;gap:5px;padding:0}
-html body.domino-page.dm-running #dmGame .dm-table{border:0;outline:none;min-height:0;flex:1 1 0;background:#074e42 url('/assets/court/felt.webp') center/100% 100% no-repeat;border-radius:clamp(14px,5vmin,32px);padding:clamp(10px,3.5vmin,25px);box-shadow:0 6px 16px #0006,0 0 0 1px #e8bd7444}
-html body.domino-page.dm-running #dmGame .dm-table:before,html body.domino-page.dm-running #dmGame .dm-table:after{display:none}
-html body.domino-page.dm-running #dmBoard{height:auto;min-height:0;background:none;border:none;box-shadow:none;overflow:visible}
-html body.domino-page.dm-running #dmBoard .dm-empty{top:50%;bottom:auto;display:flex;flex-direction:column;align-items:center;gap:15px;transform:translateY(-50%);color:#fef0cb;opacity:1;letter-spacing:0}
-html body.domino-page.dm-running #dmBoard .dm-empty:before{content:"";display:block;width:34px;height:66px;border:1.5px dashed #f1ddabb0;background:linear-gradient(transparent 49%,#ffedc76b 50%,transparent 52%),#03282066;border-radius:8px;box-shadow:inset 0 0 15px #eee8c615,0 0 20px #c7fff72a}
-html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me,.dm-tray){position:relative;min-width:0;border:1px solid #a6ddde35;border-radius:16px;background:linear-gradient(150deg,#173348,#0b1927 79%);box-shadow:inset 0 1px #d9fffc10,0 4px 9px #0003}
-html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me){flex-wrap:nowrap;gap:6px;justify-content:flex-start;padding:6px 10px 8px}
-html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me)::after{content:"";position:absolute;inset:auto 12px 3px;height:2px;border-radius:4px;background:linear-gradient(to left,#ffd291 var(--won),#85a1af29 var(--won))}
-html body.domino-page.dm-running #dmGame :is(.dm-seat,.dm-me).is-turn{background:linear-gradient(100deg,#102a36,#12494d);border-color:#54d4b9;box-shadow:inset 0 0 13px #4af7d11c}
-html body.domino-page.dm-running #dmGame .dm-face{background:linear-gradient(140deg,#265379,#091832);border:1px solid #dbbb80;color:#fff1cd;box-shadow:0 0 0 2px #081928;flex:none}
-html body.domino-page.dm-running #dmGame .is-turn .dm-face{background:linear-gradient(160deg,#28b296,#076869);border-color:#d1ffe8}
-html body.domino-page.dm-running #dmGame .dm-seat-words{min-width:0;flex:1;text-align:right}
-html body.domino-page.dm-running #dmGame .dm-seat-words b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-html body.domino-page.dm-running #dmGame .dm-backs{margin-inline-start:auto;font-variant-numeric:tabular-nums}
-html body.domino-page.dm-running #dmGame .dm-info{gap:7px;align-items:center;padding:0 2px}
-html body.domino-page.dm-running #dmGame :is(.dm-chip,.ng-quit){display:inline-flex;align-items:center;gap:6px;border:0;padding:3px 8px;background:#102837;color:#d4e4ed;font-size:12px;min-height:30px;border-radius:10px}
-html body.domino-page.dm-running #dmGame .ng-quit{background:#45232c;color:#ffced0}
-#dmEnds{display:inline-flex;direction:ltr;gap:4px}
-#dmEnds i{display:grid;place-items:center;background:#fee8b6;width:22px;height:22px;border-radius:6px;color:#173337;font:900 14px system-ui;box-shadow:inset 0 -2px #ae8953}
-html body.domino-page.dm-running #dmStatus{background:none;color:#d4efec;border:none;box-shadow:none;font-size:13px;margin:0;line-height:1.35;padding:3px;min-height:0}
-html body.domino-page.dm-running #dmGame[data-turn=me] #dmStatus{color:#ffde99}
-html body.domino-page.dm-running #dmGame .dm-draw,html body.domino-page.dm-running #dmGame .dm-side{border-radius:11px;border:1px solid #ffdf95;background:linear-gradient(#ffedbc,#edb758);box-shadow:inset 0 -2px #b5772c;color:#241c18;min-height:36px;font-size:13px;padding:4px 13px}
-html body.domino-page.dm-running #dmGame .dm-tray{padding:1px 3px 3px}
-html body.domino-page.dm-running #dmGame .dm-tray-head{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-height:32px;padding:3px 4px 1px}
-#dmHandCount{font:700 12px/1.45 Tajawal,system-ui;flex:1;color:#d1e5e9;white-space:nowrap}
-html body.domino-page.dm-running #dmGame .dm-finish-picker{background:#1c3a4b;border:1px solid #98bec042;color:#ffe7b5;min-height:31px;padding:3px 10px;line-height:1.2;font-size:12px}
-#dmGame #dmHint:disabled{opacity:.46}
-html body.domino-page.dm-running #dmGame #dmSort[aria-pressed=true]{background:#116558;border-color:#37ae94;color:#fff}
-html body.domino-page.dm-running #dmGame .dm-tray #dmHand{padding:10px 3px 6px;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;overflow:visible;border:none;background:none;box-shadow:none;container-type:inline-size}
-html body.domino-page.dm-running #dmGame #dmHand .dm-hand-tile{padding:0;border:none;min-height:0;line-height:0;flex:none}
-html body.domino-page.dm-running #dmGame #dmHand .dm-tile{--s:min(49px,calc((100cqi - 32px)/7),10dvh)}
-html body.domino-page.dm-running #dmGame #dmHand[data-rows="2"] .dm-tile{--s:min(32px,calc((100cqi - 32px)/7),5.6dvh)}
-html body.domino-page.dm-running #dmGame #dmHand[data-rows="3"] .dm-tile{--s:min(25px,calc((100cqi - 47px)/10),4.1dvh)}
-html body.domino-page.dm-running #dmGame #dmHand .can .dm-stone{box-shadow:0 0 0 1px #fff1b5,0 4px 9px #e79c3655}
-html body.domino-page.dm-running #dmGame #dmHand .can{transform:translateY(-3px)}
-html body.domino-page.dm-running #dmGame #dmHand .can:is(.suggested,.is-picked) .dm-stone{box-shadow:0 0 0 2px #6dffdf,0 0 15px #38fcc2ad}
-html body.domino-page.dm-running #dmGame #dmHand .can:is(.suggested,.is-picked){transform:translateY(-7px)}
-html body.domino-page.dm-running #dmGame[data-turn=me] .dm-hand-tile:disabled{opacity:.69}
-html body.domino-page.dm-running #dmGame .dm-stone.is-last{box-shadow:0 0 13px #ffc9719e;outline:1px solid #fed18a}
-html body.domino-page.dm-running #dmGame .dm-stone{--stone-face:#fff8eb;--stone-face-low:#d9c5ae;--stone-side:#845c3e}
-html body.domino-page.dm-running #dmGame[data-finish=onyx] .dm-stone{--stone-face:#293749;--stone-face-low:#111722;--stone-side:#080b0f}
-html body.domino-page.dm-running #dmGame[data-finish=lapis] .dm-stone{--stone-face-high:#2663a6;--stone-face:#132f63;--stone-face-low:#051634;--stone-side:#030b1d;--stone-inset:#5e8cc5;--stone-lit:#ffeec1;--stone-rim:#ddac51;--stone-line:#ffcd69;--stone-line-shadow:#594227;--stone-pip-deep:#edb348;--stone-pip:#ffda8b;--stone-pip-shine:#fff7e2;--stone-pip-edge:#94662d;--stone-pip-lip:#0007}
-@media(max-height:700px),(max-width:370px){
- html body.domino-page.dm-running #dmGame .dm-finish-picker{padding:2px 7px}
- html body.domino-page.dm-running #dmGame :is(.dm-me,.dm-seat){padding:3px 6px 6px;gap:4px}
- html body.domino-page.dm-running #dmGame #dmHand{padding-block:7px 3px}
- html body.domino-page.dm-running #dmStatus{font-size:11px;padding:1px}
-}
-@media(max-width:480px){
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-seat{display:grid;grid-template-columns:auto 1fr;padding-inline:4px;gap:4px}
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-face{width:25px;height:25px}
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs{position:absolute;left:6px;bottom:6px;font-size:10px}
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-backs i{display:none}
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(3)) .dm-seat-words small{font-size:10px}
-}
-@media(orientation:landscape) and (max-height:800px){
- html body.domino-page.dm-running #dmGame:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(242px,39%);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:4px}
- html body.domino-page.dm-running #dmSeats{grid-area:1/2/2/3}
- html body.domino-page.dm-running #dmGame .dm-info{grid-area:2/2/3/3}
- html body.domino-page.dm-running #dmGame .dm-table{grid-area:1/1/7/2}
- html body.domino-page.dm-running #dmGame .dm-seat{padding:2px 5px 5px;gap:4px}
- html body.domino-page.dm-running #dmGame .dm-finish-picker{padding:2px 6px;min-height:26px;font-size:11px}
- html body.domino-page.dm-running #dmGame .dm-chip{font-size:11px;padding-inline:4px;min-height:24px}
- html body.domino-page.dm-running #dmGame .dm-tray-head{padding:0 2px;min-height:26px}
- html body.domino-page.dm-running #dmGame .dm-tray #dmHand{padding:6px 1px 1px;gap:3px}
- html body.domino-page.dm-running #dmGame #dmHand .dm-tile{--s:min(38px,calc((100cqi - 20px)/7),8.5dvh)}
- html body.domino-page.dm-running #dmGame #dmHand[data-rows="2"] .dm-tile{--s:min(30px,calc((100cqi - 29px)/10),4.5dvh)}
- html body.domino-page.dm-running #dmGame #dmHand[data-rows="3"] .dm-tile{--s:min(22px,calc((100cqi - 32px)/11),4dvh)}
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(2)) :is(.dm-face,.dm-backs i){display:none}
- html body.domino-page.dm-running #dmSeats:has(.dm-seat:nth-child(2)) .dm-backs{font-size:10px}
- html body.domino-page.dm-running:has(#dmLastRound:not([hidden])) .ng-title{padding-left:min(29vw,200px);min-width:0}
- html body.domino-page.dm-running #dmGame #dmLastRound{position:fixed;inset:calc(4px + env(safe-area-inset-top)) auto auto calc(66px + env(safe-area-inset-left));width:min(28vw,190px);z-index:6;color:#ffe1aa;background:#102632;border-color:#d7ac615e}
- html body.domino-page.dm-running #dmGame #dmLastRound summary{font-size:11px;line-height:26px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- html body.domino-page.dm-running #dmGame #dmLastRound[open]{width:min(62vw,340px);box-shadow:0 6px 22px #000a}
-}
-@media(orientation:landscape) and (max-height:400px){
- html body.domino-page.dm-running .dm-app{padding-block:3px;gap:2px}
- html body.domino-page.dm-running .ng-top{height:33px}
- html body.domino-page.dm-running .ng-top .ng-icon{height:32px;min-height:0;width:48px;font-size:12px}
- html body.domino-page.dm-running .ng-title b{font-size:13px}
- html body.domino-page.dm-running #dmGame:not([hidden]){gap:2px}
- html body.domino-page.dm-running #dmGame :is(.dm-draw,.dm-side,.ng-quit){min-height:26px;padding:2px 6px}
- html body.domino-page.dm-running #dmGame :is(.dm-me,.dm-seat) .dm-face{width:26px;height:26px}
-}
-
-
-@media(orientation:landscape) and (max-height:800px){
- html body.domino-page.dm-running #dmGame #dmLastRound{padding:0 3px;box-sizing:border-box}
- html body.domino-page.dm-running #dmGame #dmLastRound[open] p{padding:4px 8px 8px}
-}
-
-/* Direct placement, with tap and keyboard controls retained. */
-html body.domino-page #dmGame #dmHand button.can{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
-#dmHand button.is-lifted{opacity:.32}
-html body.domino-page #dmGame .dm-stone.dm-float{
- position:fixed;inset:0 auto auto 0;width:38px;height:76px;z-index:500;
- pointer-events:none;filter:drop-shadow(0 8px 6px #001d24aa);will-change:transform
-}
-html body.domino-page #dmGame #dmBoard span.dm-end-target{
- pointer-events:none;background:#113c45;color:#fff4cb;border:2px dashed #ffe191;
- box-shadow:0 0 0 3px #06283199,0 0 14px #f6bc5c7a
-}
-html body.domino-page #dmGame #dmBoard span.dm-magnet{
- background:#96ffe0;color:#063a36;border:2px solid #e4fff3;
- box-shadow:0 0 0 5px #71f5d544,0 0 24px #51ffbe;transform:translate(-50%,-50%) scale(1.12)
-}
-
-/* Changing the legal actions never borrows height from the playing surface. */
-html body.domino-page.dm-running #dmGame #dmStatus{flex:none;height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
-html body.domino-page.dm-running #dmGame #dmChoose:not([hidden]){display:flex;position:absolute;inset:0;align-items:stretch;background:#0c2635;z-index:5;padding:3px;border-radius:inherit;gap:6px}
-html body.domino-page.dm-running #dmGame #dmChoose .dm-side{flex:1;min-width:0;min-height:0;padding:0 2px;font-size:13px}
-#dmGame #dmBoard .dm-thread{position:absolute;inset:0;pointer-events:none;z-index:0}
-#dmGame #dmBoard .dm-stone{z-index:1;transition:none;filter:drop-shadow(0 2px 1px #00151490)}
-#dmGame #dmBoard .dm-stone.dm-open{outline:2px solid #76eed4;outline-offset:-1px}
-#dmGame #dmBoard .dm-stone.is-last{outline:2px solid #ffd274;box-shadow:0 0 13px #ffbf484f;outline-offset:-1px}
-#dmGame #dmBoard .dm-end-target{z-index:6}
-#dmGame #dmBoard .dm-stone.is-new{animation:dmPlace .22s cubic-bezier(.22,.8,.44,1.2) both}
-@keyframes dmPlace{from{transform:translateY(-5px) scale(1.12);filter:brightness(1.2)}to{transform:none}}
-@media(prefers-reduced-motion:reduce){#dmGame #dmBoard .dm-stone.is-new{animation:none}}
-/* Reserve two compact rows for a draw-heavy round, even when only one is used. */
-html body.domino-page.dm-running #dmGame .dm-tray #dmHand{
- --rack:min(100px,17dvh);
- box-sizing:border-box;height:calc(var(--rack) + 14px);align-content:center;align-items:center;
- padding:9px 2px 5px;gap:4px;
-}
-html body.domino-page.dm-running #dmGame #dmHand[data-rows="1"] .dm-stone{--s:min(calc(var(--rack)/2),calc((100cqi - 29px)/7))}
-html body.domino-page.dm-running #dmGame #dmHand[data-rows="2"] .dm-stone{--s:min(calc((var(--rack) - 8px)/4),calc((100cqi - 29px)/7))}
-html body.domino-page.dm-running #dmGame #dmHand[data-rows="3"] .dm-stone{--s:min(calc((var(--rack) - 8px)/4),calc((100cqi - 46px)/11))}
-@media(orientation:landscape) and (max-height:800px){
- html body.domino-page.dm-running #dmGame .dm-tray #dmHand{--rack:min(87px,17dvh);gap:3px;padding:6px 1px 2px;height:calc(var(--rack) + 8px)}
+@media(orientation:landscape) and (max-height:360px){
+ #dmQuit,.dm-talk,.dm-round-group{height:31px}
+ #dmGame{gap:2px}
+ .dm-seat,#dmMeBox{height:40px}
+ #dmGame .dm-finish-picker{height:26px}
+ #dmGame .dm-chip{height:28px}
+ #dmHand{--rack:clamp(59px,calc(100dvh - 219px),92px)}
 }

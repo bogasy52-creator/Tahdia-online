@@ -21,7 +21,7 @@ const CATS=[
  ['snake','الثعابين','🐍','إطلالتك في حلبة الثعبان أمام بقية اللاعبين.'],
  ['emote','إيموجي','😎','إيموجي متحرك تطلقه داخل الغرف، ويظهر لكل اللاعبين.'],
  ['phrase','عبارات','💬','عبارات جاهزة تظهر باسمك في فقاعة داخل الغرفة.'],
- ['move','حركات','🎆','مؤثرات وأصوات تملأ اللوحة: ألعاب نارية، مطر ذهبي، صاعقة…'],
+ ['move','حركات','🎆','اختر لاعبًا وقدّم له القهوة أو توّجه أو ردّ عليه بنعلة طايرة.'],
  ['trail','آثار الحركة','✨','أثر يرافق حجرك وهو يمشي على اللوحة.'],
  ['striker','دوافع الكيرم','🎯','الدافع اللي تضرب فيه على طاولة الكيرم.'],
  ['cue','عصي البلياردو','🎱','عصاك على طاولة البلياردو.'],
@@ -216,6 +216,10 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
  }else if(item.type==='phrase'){const b=make('div','sx-bubble tier-'+tier(item));b.append(make('span',null,item.text||item.name));stage.append(b);
  }else if((item.type==='entry'||item.fx?.startsWith('tribute-'))&&window.BS_MAJLIS){
   stage.append(window.BS_MAJLIS.art(item.id,live));
+ }else if(item.majlis&&window.BS_REACTIONS?.moveArt){
+  const icon=window.BS_REACTIONS.moveArt(item);
+  stage.append(icon);
+  if(live)window.BS_REACTIONS.playTableMove(item,icon,false);
  }else if(item.type==='move'&&item.fx?.startsWith('desk-')&&window.BS_REACTIONS?.deskIcon){
   stage.append(window.BS_REACTIONS.deskIcon(item));
  }else if(item.type==='move'){stage.dataset.fx=item.fx;const scene=make('div','sx-scene');for(let i=0;i<9;i++){const d=make('i');d.style.setProperty('--i',String(i));scene.append(d);}const performer=window.BS_REACTION_ART?.make?.(item);if(performer)stage.append(performer);else stage.append(scene,make('span','sx-glyph',item.glyph));
@@ -391,6 +395,10 @@ function visibleItems(p){
   if(budgetOnly&&(owned.has(item.id)||locked(item)||cost(item)>p.coins))return false;
   return matches(item);
  });
+ if(filter==='move'&&sort==='featured'){
+  const rank=it=>it.majlis?(it.price?1:0):2;
+  rows.sort((a,b)=>rank(a)-rank(b));
+ }
  if(filter==='faces'&&sort==='featured'){
   const rank=it=>owned.has(it.id)?0:1;
   rows.sort((a,b)=>rank(a)-rank(b)||a.face-b.face);
@@ -1031,6 +1039,10 @@ function openPreview(item,source){
  $('previewDialog').classList.toggle('seal-preview',isSpecial(item));
  $('previewDialog').classList.toggle('reply-preview',item.type==='emote');
  const t=tier(item);$('previewType').textContent=(isFace(item)?'فيسات التحدّي':TYPE_LABEL[item.type])+' · '+TIER[t];$('previewType').className='sx-chip tier-'+t;$('previewName').textContent=item.name;$('previewMaterial').textContent=item.type==='emote'?item.glyph+' إيموجي متحرك':item.type==='phrase'?'عبارة جاهزة':item.type==='move'?item.glyph+' حركة على اللوحة':subtitle(item);$('previewDescription').textContent=item.description;
+ if(item.majlis){
+  $('previewMaterial').textContent='تفاعل مع لاعب';
+  $('previewDescription').textContent=item.description;
+ }
  if(isSpecial(item)){
   $('previewMaterial').textContent=isFace(item)?'فيسات التحدّي':'ردود الحسم';
   $('previewDescription').textContent='';

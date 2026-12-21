@@ -241,7 +241,7 @@
     }
     const gained = winner < 0 ? 0 : game.players.reduce((n, p, i) => n + (i === winner ? 0 : handPips(p)), 0);
     if (winner >= 0) { game.players[winner].score += gained; game.starter = winner; } else game.starter = (game.turn + 1) % game.players.length;
-    paint(true);
+    paint();
     const champ = game.players.find((p) => p.score >= opts.target) ? [...game.players].sort((a, b) => b.score - a.score)[0] : null;
     showRound(winner, gained, blocked, Boolean(champ));
     if (winner >= 0 && game.players[winner].me) sound('win');
@@ -294,13 +294,14 @@
     if (parent) parent.append(node);
     return node;
   }
-  function tileNode(a, b, { vertical = true, double = false, size } = {}) {
+  function tileNode(a, b, { size } = {}) {
+    const double = a === b, vertical = double;
     const tile = el('span', 'dm-tile dm-stone' + (vertical ? ' is-v' : ' is-h') + (double ? ' is-double' : ''));
     if (size) tile.style.setProperty('--s', size + 'px');
     tile.dataset.a = String(a);
     tile.dataset.b = String(b);
     tile.setAttribute('role', 'img');
-    tile.setAttribute('aria-label', a + ' و ' + b);
+    tile.setAttribute('aria-label', double ? 'دبل ' + a : a + ' و ' + b);
     const art = svg('svg', { class: 'dm-stone-art', viewBox: vertical ? '0 0 50 100' : '0 0 100 50', 'aria-hidden': 'true', focusable: 'false' }, tile);
     const key = 'dmt' + (++artCount).toString(36);
     const defs = svg('defs', {}, art);
@@ -314,83 +315,137 @@
     const light = grad('l', [['0%', '#fff', .47], ['39%', '#fff', .09], ['63%', '#fff', 0], ['100%', '#fff', .13]]);
     const pip = grad('p', [['0%', 'var(--stone-pip-deep)'], ['62%', 'var(--stone-pip)'], ['100%', 'var(--stone-pip-shine)']]);
     const form = svg('g', { class: 'dm-engraving', transform: vertical ? '' : 'translate(0,50) rotate(-90)' }, art);
-    svg('rect', { x: 1.3, y: 1.3, width: 47.4, height: 97.4, rx: 8.2, fill: edge, stroke: 'var(--stone-contour)', 'stroke-width': 1.4 }, form);
-    svg('rect', { x: 3.4, y: 3.2, width: 43.2, height: 91, rx: 6.9, fill: face, stroke: 'var(--stone-inset)', 'stroke-width': 1.2 }, form);
-    svg('rect', { x: 5.2, y: 5.1, width: 39.6, height: 87.3, rx: 5.5, fill: 'none', stroke: light, 'stroke-width': .95 }, form);
+    svg('rect', { x: 1.3, y: 1.3, width: 47.4, height: 97.4, rx: 6.3, fill: edge, stroke: 'var(--stone-contour)', 'stroke-width': 1.4 }, form);
+    svg('rect', { x: 2.2, y: 2, width: 45.6, height: 93.9, rx: 5.8, fill: face, stroke: 'var(--stone-inset)', 'stroke-width': 1.2 }, form);
+    svg('rect', { x: 3.7, y: 3.5, width: 42.6, height: 90.4, rx: 4.6, fill: 'none', stroke: light, 'stroke-width': .95 }, form);
     svg('path', { d: 'M6 33V12Q6 6 12 6H31', stroke: light, 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round' }, form);
     svg('path', { d: 'M7 49.7H43', stroke: 'var(--stone-line-shadow)', 'stroke-width': 3.4, 'stroke-linecap': 'round' }, form);
     svg('path', { d: 'M7 49.1H43', stroke: 'var(--stone-line)', 'stroke-width': 1.35, 'stroke-linecap': 'round' }, form);
-    svg('path', { d: 'M25 46.7l2.45 2.45L25 51.6l-2.45-2.45z', fill: 'var(--stone-line)', stroke: 'var(--stone-line-shadow)', 'stroke-width': .65 }, form);
+    const pin = grad('s', [['0%','#7b411d'],['27%','#ffdf8b'],['46%','#fffad6'],['76%','#df9d49'],['100%','#613b1f']]);
+    svg('circle', { cx:25,cy:49.25,r:3.8,fill:pin,stroke:'#794423','stroke-width':.64 },form);
     for (const [i, n] of [[0, a], [1, b]]) {
       const half = svg('g', { class: 'dm-face-pips', 'data-n': n, 'data-half': i }, form);
       for (const j of PIPS[n]) {
-        const cx = 13.2 + (j % 3) * 11.8, cy = 13.2 + Math.floor(j / 3) * 11.15 + i * 48.15;
-        svg('circle', { cx, cy: cy + .45, r: 4.65, fill: 'var(--stone-pip-lip)' }, half);
-        svg('circle', { class: 'dm-carved-pip', cx, cy, r: 3.95, fill: pip, stroke: 'var(--stone-pip-edge)', 'stroke-width': .63 }, half);
+        const cx = 12.2 + (j % 3) * 12.8, cy = 12.65 + Math.floor(j / 3) * 12.1 + i * 48.15;
+        svg('circle', { cx, cy: cy + .72, r: 5.28, fill: 'var(--stone-pip-lip)' }, half);
+        svg('circle', { class: 'dm-carved-pip', cx, cy, r: 4.72, fill: pip, stroke: 'var(--stone-pip-edge)', 'stroke-width': .63 }, half);
       }
     }
     return tile;
   }
-  // Reserve a continuous route for the whole double-six set before the first move.
-  // A slot is addressed relative to the opening stone, even after a reconnect.
+  // The route depends on the table alone. Both arms can grow to 27 stones,
+  // including after a reconnect. Turning the path never turns the stone.
   function layout(W,H) {
-    const rowsFit=[[6,3],[4,5],[8,2],[10,1],[2,12]];
-    let best=0,rows,cols;
-    for(const [r,c] of rowsFit){
-      const size=Math.min((W-8)/(2*c+4.18),(H-8)/(2*r-.94));
-      if(size>best){best=size;rows=r;cols=c;}
+    return route(game,W,H);
+  }
+  function route(state,W,H) {
+    if (!state.center || W<=6 || H<=6) return {S:0,out:[]};
+    let rows=0,cols=0,S=0;
+    for(let r=2;r<=14;r++){
+      let c=Math.ceil(28/r);
+      if(r%2 && c%2)c++;
+      const fit=Math.min((W-6)/(2*c+.055*(c-1)),(H-6)/(2*r+.13*(r-1)));
+      if(fit>S){S=fit;cols=c;rows=r;}
     }
     if(!rows)return {S:0,out:[]};
-    const S=Math.min(53,Math.floor(best*4)/4||best),slots=[];
-    const put=(x,y,v,reverse=false,cross=false)=>slots.push({x,y,v,reverse,cross});
-    for(let row=0;row<rows;row++){
-      const back=row%2===1,y=2*row;
-      for(let j=0;j<cols;j++){
-        const col=back?cols-1-j:j;
-        put(2*col+1,y,false,back,row>0&&row<rows-1&&col>0&&col<cols-1);
-      }
-      if(row<rows-1)put(back?-.5:2*cols+.5,y+1,true);
+    S=Math.min(64,Math.floor(S*4)/4);
+    const slots=[],put=(x,y)=>slots.push({x,y});
+    // Reserve column zero for the return, so adding at either end never
+    // forces an existing row to be reflowed, even in a one-sided round.
+    put(0,0);
+    for(let y=0;y<rows-rows%2*2;y++){
+      for(let i=1;i<cols;i++)put(y%2?cols-i:i,y);
     }
-    // Return lane outside the turns. Leave a seam to distinguish neighbouring runs.
-    put(-1,2*rows-2,false,true);
-    for(let row=rows-1;row>0;row--)put(-2.62,2*row-1,true,true);
-    put(-1,0,false);
-    const cx=cols-1.06,cy=rows-1;
-    const distance=p=>Math.hypot(p.x-cx,p.y-cy);
-    let start=0;
-    slots.forEach((p,i)=>{if(distance(p)<distance(slots[start]))start=i;});
-    const chain=[
-      ...game.left.map((t,i)=>({a:t.far,b:t.near,d:t.d,key:'l'+i})).reverse(),
-      {...game.center,key:'c'},
-      ...game.right.map((t,i)=>({a:t.near,b:t.far,d:t.d,key:'r'+i}))
-    ];
-    const out=chain.map((t,i)=>{
-      const slot=slots[(slots.length+start+i-game.left.length)%slots.length];
-      const v=slot.v||(t.d&&slot.cross),w=(v?1:2)*S,h=(v?2:1)*S;
-      return {...t,a:slot.reverse?t.b:t.a,b:slot.reverse?t.a:t.b,v,w,h,
-        x:(W-w)/2+(slot.x-cx)*S,y:(H-h)/2+(slot.y-cy)*S};
-    });
-    return {S,out};
+    if(rows%2){
+      for(let x=cols-1;x>0;x--){
+        put(x,rows-1-x%2);
+        put(x,rows-2+x%2);
+      }
+    }
+    for(let y=rows-1;y>0;y--)put(0,y);
+    const N=slots.length,midX=(cols-1)/2,midY=(rows-1)/2;
+    let start=0,best=Infinity;
+    for(let i=0;i<N;i++){
+      const here=slots[i],prev=slots[(i-1+N)%N],next=slots[(i+1)%N];
+      here.reverse=next.x!==here.x?next.x<here.x:prev.x!==here.x?prev.x>here.x:!prev.reverse;
+      const score=Math.hypot(here.x-midX,here.y-midY)+(prev.y!==next.y ? .55 : 0)+(here.reverse ? .04 : 0);
+      if(score<best){best=score;start=i;}
+    }
+    const dx=2.055*S,dy=2.13*S;
+    const shift=(mid,origin,step,span)=>Math.sign(mid-origin)*Math.min(Math.abs(mid-origin)*step,Math.max(0,span/2-mid*step-S-3));
+    const left=W/2+shift(midX,slots[start].x,dx,W),top=H/2+shift(midY,slots[start].y,dy,H);
+    // The opening stone always reads from left to right. Read the opposite
+    // way around the reserved circuit if its middle row runs backwards.
+    const dir=slots[start].reverse?-1:1;
+    function stone(a,b,key,offset,prior){
+      const slot=slots[(start+dir*offset+N)%N],rev=dir===1?slot.reverse:!slot.reverse;
+      const v=a===b,w=S*(v?1:2),h=S*(v?2:1);
+      const y=top+(slot.y-midY)*dy-h/2;
+      let x=left+(slot.x-midX)*dx-w/2;
+      // Close the half-tile gap beside a double, without pulling a whole
+      // run away from the next turn. Each arm only consults its predecessor.
+      if(prior && Math.abs(y+h/2-prior.y-prior.h/2)<.01){
+        const sign=x+w/2>prior.x+prior.w/2?1:-1;
+        const space=sign>0?x-prior.x-prior.w:prior.x-x-w;
+        x-=sign*Math.min(S*.7,Math.max(0,space-S*.055));
+      }
+      return {a:rev?b:a,b:rev?a:b,d:v,key,v,w,h,x,y};
+    }
+    const center=stone(state.center.a,state.center.b,'c',0);
+    const arm=(items,sign)=>{
+      let last=center;
+      return items.map(({near,far},i)=>last=stone(sign<0?far:near,sign<0?near:far,(sign<0?'l':'r')+i,sign*(i+1),last));
+    };
+    return {S,out:[...arm(state.left,-1).reverse(),center,...arm(state.right,1)]};
+  }
+  function joints(board, W, H, S, out) {
+    const rail=svg('svg',{class:'dm-thread',width:W,height:H,'aria-hidden':'true'},board);
+    const anchor=(stone,n)=>[stone.x+stone.w*(stone.v ? .5 : stone.a===n ? .25 : .75),stone.y+stone.h/2];
+    let path='';
+    for(let i=1;i<out.length;i++){
+      const a=out[i-1],b=out[i],n=a.a===b.a||a.a===b.b?a.a:a.b;
+      const [x,y]=anchor(a,n),[u,v]=anchor(b,n);
+      path+='M'+x+' '+y+' C'+x+' '+((y+v)/2)+' '+u+' '+((y+v)/2)+' '+u+' '+v;
+    }
+    if(path){
+      svg('path',{d:path,fill:'none',stroke:'#211026','stroke-width':S*.15},rail);
+      svg('path',{d:path,fill:'none',stroke:'#dcba7c','stroke-width':S*.074},rail);
+    }
+  }
+  function nextStone(tile,side,board) {
+    const arm=side==='L'?'left':'right', near=game.ends[side==='L'?0:1],far=tile[0]===near?tile[1]:tile[0];
+    const trial={...game,[arm]:[...game[arm],{near,far}]};
+    const {out}=route(trial,board.clientWidth,board.clientHeight);
+    return side==='L'?out[0]:out.at(-1);
+  }
+  function previewDrop(board,tile,side){
+    board.querySelector('.dm-landing')?.remove();
+    if(!side||!game.center)return;
+    const pos=nextStone(tile,side,board);
+    if(!pos)return;
+    const preview=tileNode(pos.a,pos.b,{size:Math.min(pos.w,pos.h)});
+    preview.classList.add('dm-landing');
+    preview.setAttribute('aria-hidden','true');
+    Object.assign(preview.style,{position:'absolute',left:pos.x+'px',top:pos.y+'px'});
+    board.append(preview);
   }
   function paintBoard() {
     const board = $('dmBoard');
     const stamp = game.round + ':' + game.left.length + ':' + game.right.length + ':' + Boolean(game.center);
     const fresh = board.dataset.stamp !== stamp; board.dataset.stamp = stamp;
-    if (!game.center) { board.replaceChildren();board.append(el('p', 'dm-empty', game.players[game.turn]?.me ? (game.openingTile ? 'ابدأ بأعلى قطعة محددة' : 'ابدأ بأي قطعة') : 'ننتظر أول قطعة…')); return; }
+    if (!game.center) { board.replaceChildren();board.append(el('p', 'dm-empty', game.players[game.turn]?.me ? (game.openingTile ? (isDouble(game.openingTile)?'ابدأ بالدبل '+game.openingTile[0]:'ابدأ بأعلى حجر') : 'ابدأ بأي حجر') : 'ننتظر أول قطعة…')); return; }
     const W = board.clientWidth || 340, H = board.clientHeight || 300, { S, out } = layout(W, H);
     const lastKey = game.lastPlaced?.side === 'L' ? 'l' + (game.left.length - 1) : game.lastPlaced?.side === 'R' ? 'r' + (game.right.length - 1) : 'c';
     const endKeys = { L: game.left.length ? 'l' + (game.left.length - 1) : 'c', R: game.right.length ? 'r' + (game.right.length - 1) : 'c' };
     // Keep stationary stones in the DOM, including their SVG paint servers.
     const old=new Map(Array.from(board.children,el=>[el.dataset.stone,el]));
     for(const node of Array.from(board.children))if(!node.dataset.stone)node.remove();
-    // Small brass joints keep the path legible around crosswise doubles.
-    const thread=svg('svg',{class:'dm-thread',width:W,height:H,'aria-hidden':'true'},board);
-    svg('polyline',{points:out.map(o=>[o.x+o.w/2,o.y+o.h/2].join(',')).join(' '),fill:'none',stroke:'#e7c780','stroke-width':Math.max(2,S*.095),'stroke-linejoin':'round'},thread);
+    joints(board,W,H,S,out);
     for (const o of out) {
       const prev=old.get(o.key);old.delete(o.key);
       const shape=[o.a,o.b,o.v].join('/');
       const reuse=prev?.dataset.shape===shape;
-      const node = reuse?prev:tileNode(o.a, o.b, { vertical: Boolean(o.v), double: o.d, size: S });
+      const node = reuse?prev:tileNode(o.a, o.b, { size: S });
 
       if(prev&&!reuse)prev.remove();
       node.dataset.shape=shape;node.style.setProperty('--s',S+'px');
@@ -405,6 +460,7 @@
     }
     for(const key of old.keys())if(key)old.get(key).remove();
     if (picked?.sides.length > 1) dropTargets(board,out,endKeys,picked.sides,false);
+    else if (suggestion && current()?.me && !busy) previewDrop(board,suggestion.tile,suggestion.side);
   }
   // The same numbered endpoints work for touch, mouse and the two choice buttons.
   let drag = null;
@@ -424,7 +480,7 @@
       }
       // A row can run in either direction. Anchor over the exposed half.
       const sign=tile.a===n?-1:1;
-      const dx=tile.v?0:sign*tile.w/4,dy=tile.v?sign*tile.h/4:0;
+      const dx=tile.v?0:sign*tile.w/4,dy=0;
       const x=Math.max(23,Math.min(W-23,tile.x+tile.w/2+dx));
       const y=Math.max(23,Math.min(H-23,tile.y+tile.h/2+dy));
       targets.push({target,x,y,side});
@@ -448,6 +504,7 @@
     drag=null;
     button.classList.remove('is-lifted');
     ghost?.remove();
+    $('dmBoard').querySelector('.dm-landing')?.remove();
     for(const row of targets)row.target.remove();
     if(ghost)say(status);
   }
@@ -470,6 +527,8 @@
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;
         suppress=true;
         const board=$('dmBoard');
+        suggestion=null;
+        board.querySelector('.dm-landing')?.remove();
         if(picked){
           // Keep both endpoints in place until release.
           picked=null;
@@ -488,7 +547,8 @@
         gameBox.append(d.ghost);
         button.classList.add('is-lifted');
       }
-      d.ghost.style.transform='translate3d('+(e.clientX-19)+'px,'+(e.clientY-90)+'px,0)';
+      const lift=isDouble(tile)?90:54,half=isDouble(tile)?19:38;
+      d.ghost.style.transform='translate3d('+(e.clientX-half)+'px,'+(e.clientY-lift)+'px,0)';
       const x=e.clientX-d.rect.left,y=e.clientY-d.rect.top;
       let best=Infinity,chosen=null;
       if(x>=0&&y>=0&&x<=d.rect.width&&y<=d.rect.height){
@@ -502,6 +562,7 @@
       }
       if(d.side===chosen)return;
       d.side=chosen;
+      previewDrop($('dmBoard'),tile,chosen);
       for(const mark of d.targets)mark.target.classList.toggle('dm-magnet',mark.side===chosen);
       say(chosen?(game.ends?'أفلت على '+game.ends[chosen==='L'?0:1]:'أفلت لبدء الجولة'):
         (game.ends?'قرّب الحجر من الرقم المضيء':'اسحب الحجر إلى الطاولة'));
@@ -529,42 +590,83 @@
       const words = el('span', 'dm-seat-words'); words.append(el('b', '', p.name), el('small', '', p.score + ' نقطة'));
       const backs = el('span', 'dm-backs'); backs.append(el('i'), el('em', '', '×' + p.hand.length));
       seat.style.setProperty('--won',Math.min(100,100*p.score/opts.target)+'%');
+      seat.dataset.seat=String(i);
+      seat.dataset.id=p.identity?.id||'seat-'+i;
       seat.append(face, words, backs);
-      if (game.roundOver && !online) { const open = el('span', 'dm-reveal'); p.hand.forEach((t) => open.append(tileNode(t[0], t[1], { size: 9 }))); seat.append(open); }
       seats.append(seat);
     });
+  }
+  // A standing double occupies a full column. Pair flat stones in the
+  // other columns. Long hands get a second band without moving the felt.
+  function rackPlan(tiles){
+    const cols=[];
+    let open=null;
+    for(const tile of tiles){
+      if(isDouble(tile))cols.push({width:1,tiles:[tile]});
+      else if(open){open.tiles.push(tile);open=null;}
+      else {open={width:2,tiles:[tile]};cols.push(open);}
+    }
+    const count=list=>list.reduce((n,col)=>n+col.width,0);
+    const total=count(cols);
+    let split=cols.length,units=total;
+    if(total>10){
+      for(let i=1;i<cols.length;i++){
+        const n=count(cols.slice(0,i)),span=Math.max(n,total-n);
+        if(span<units){split=i;units=span;}
+      }
+    }
+    const bands=split===cols.length?[cols]:[cols.slice(0,split),cols.slice(split)];
+    const cells=new Map();
+    bands.forEach((list,i)=>{
+      let x=1+Math.floor((units-count(list))/2);
+      for(const col of list){
+        col.tiles.forEach((tile,j)=>cells.set(tile,{
+          gridColumn:x+' / span '+col.width,
+          gridRow:(1+i*2+j)+' / span '+(col.tiles.length===1?2:1)
+        }));
+        x+=col.width;
+      }
+    });
+    return {cells,units:Math.max(1,units),rows:bands.length*2};
   }
   function paintHand() {
     releaseDrag();
     const hand = $('dmHand'), mine = game.players.find((p) => p.me), turn = current()?.me && !game.over && !game.roundOver && !busy;
     const moves = turn ? movesFor(mine) : [];
-    $('dmHandCount').textContent = mine.hand.length+' قطع · '+handPips(mine)+' نقطة';
+    const count=mine.hand.length;
+    const label=count===1?'حجر واحد':count===2?'حجرين':count+' '+(count>10?'حجر':'أحجار');
+    $('dmHandCount').textContent=label+' · '+handPips(mine)+' نقطة';
     $('dmSort').setAttribute('aria-pressed',String(sorted));
     $('dmSort').textContent=sorted?'الأصلي':'رتّب';
     $('dmHint').hidden=Boolean(online);$('dmHint').disabled=!moves.length;
-    hand.dataset.rows=mine.hand.length>14?'3':mine.hand.length>7?'2':'1';
     const rack=mine.hand.slice();
     const legal=new Set(moves.map(m=>m.tile));
     if(sorted)rack.sort((a,b)=>Number(legal.has(b))-Number(legal.has(a))||Number(isDouble(b))-Number(isDouble(a))||pips(b)-pips(a));
     gameBox.dataset.turn=turn?'me':'other';
     gameBox.dataset.picking=String(Boolean(picked));
-    const scroll = hand.scrollLeft; hand.replaceChildren();
+    const plan=rackPlan(rack);
+    hand.style.setProperty('--units',plan.units);
+    hand.style.setProperty('--rows',plan.rows);
+    hand.replaceChildren();
     for (const t of rack) {
       const sides = moves.filter((m) => m.tile === t).map((m) => m.side);
       const b = el('button', 'dm-hand-tile' + (sides.length ? ' can' : '') + (picked?.tile === t ? ' is-picked' : ''));
       if(turn&&suggestion?.tile===t)b.classList.add('suggested');
-      b.type = 'button'; b.disabled = !sides.length; b.setAttribute('aria-pressed', String(picked?.tile === t)); b.append(tileNode(t[0], t[1], { double: isDouble(t) }));
-      b.setAttribute('aria-label', 'قطعة ' + t[0] + ' و ' + t[1]);
+      b.type = 'button'; b.disabled = !sides.length; b.setAttribute('aria-pressed', String(picked?.tile === t)); b.append(tileNode(t[0], t[1]));
+      Object.assign(b.style,plan.cells.get(t));
+      b.setAttribute('aria-label', (isDouble(t)?'دبل '+t[0]:'قطعة '+t[0]+' و '+t[1])+(sides.length?'، متاح':''));
+      if(sides.length&&game.ends)b.setAttribute('aria-description','يركب على '+sides.map(side=>game.ends[side==='L'?0:1]).join(' أو '));
       if(sides.length)bindDrag(b,t,sides);
       hand.append(b);
     }
-    hand.scrollLeft = scroll;
+
     if (!$('dmMeBox').querySelector('.dm-own-face')) {
       const face = el('span', 'dm-face dm-own-face', mine.name.trim()[0] || '؟');
       $('dmMeBox').prepend(face);
       try { const who = root.BS_STAKE?.me?.(); if (who) root.BS_STAKE?.avatar?.(face, who); } catch { /* fallback initial */ }
     }
     $('dmMeBox').style.setProperty('--won',Math.min(100,100*mine.score/opts.target)+'%');
+    $('dmMeBox').dataset.id=mine.identity?.id||'seat-0';
     $('dmMe').textContent = mine.name; $('dmMyScore').textContent = mine.score + ' نقطة';
     $('dmMeBox').classList.toggle('is-turn', Boolean(turn));
     const canDraw = turn && !moves.length && opts.mode === 'draw' && game.pool.length > 0;
@@ -572,7 +674,9 @@
     $('dmPass').disabled = $('dmPass').hidden;
     $('dmDraw').hidden = !canDraw;
     $('dmDraw').disabled = !canDraw;
-    $('dmPool').textContent = opts.mode === 'draw' ? 'الكوم: ' + game.pool.length : 'بلوك';
+    $('dmPool').textContent = opts.mode === 'draw' ? 'الكوم  ' + game.pool.length : 'بلوك';
+    $('dmPool').hidden=!!canDraw||!$('dmPass').hidden;
+    $('dmDraw').textContent='اسحب · '+game.pool.length;
     $('dmEnds').replaceChildren(...(game.ends?game.ends.map(n=>el('i','dm-end-number',String(n))):[el('span','','—')]));
     const chooser = $('dmChoose');
     chooser.hidden = !(picked && picked.sides.length > 1);
@@ -583,6 +687,9 @@
   function paintRoundReceipt() {
     const receipt = $('dmLastRound'), last = online ? game.lastRound : null;
     receipt.hidden = !last;
+    $('dmRoundNo').hidden=!!last;
+    $('dmRoundMenu').textContent='الجولة '+game.round;
+    if(receipt.dataset.round!==String(game.round)){receipt.open=false;receipt.dataset.round=String(game.round);}
     if (!last) { receipt.open = false; return; }
     const winner = last.winner == null ? null : game.players[last.winner];
     $('dmLastRoundTitle').textContent = 'الجولة ' + last.round + (winner ? ' · ' + winner.name + ' +' + last.gain : ' · تعادل');
@@ -590,7 +697,7 @@
       ? (last.blocked ? 'تسكّرت الطاولة · ' : 'خلّص قطعه · ') + last.points.filter((_, i) => i !== last.winner).join(' + ') + ' = ' + last.gain + ' نقطة من قطع المنافسين'
       : winner ? 'نقاط الجولة: ' + last.gain : 'ما انحسبت نقاط في هالجولة.';
   }
-  function paint(reveal) { if (!game) return; paintRoundReceipt(); paintSeats(); paintHand(); paintBoard(); $('dmRoundNo').textContent = 'الجولة ' + game.round; if (reveal) $('dmGame').classList.add('is-reveal'); else $('dmGame').classList.remove('is-reveal'); }
+  function paint() { if (!game) return; paintRoundReceipt(); paintSeats(); paintHand(); paintBoard(); $('dmRoundNo').textContent = 'الجولة ' + game.round; }
   function say(text) { $('dmStatus').textContent = text; }
 
   /* ---------------------------------------------------------------- the player's hand */
@@ -602,6 +709,10 @@
     picked = { tile, sides }; say('القطعة تركب بالجهتين — اختر الطرف'); paint();
   }
   function choose(side) { if (!picked || !game || game.over || game.roundOver || busy || !current().me || !picked.sides.includes(side)) return; const { tile } = picked; picked = null; play(current(), tile, side); }
+  $('dmCancel').addEventListener('click',()=>{
+    if(!picked)return;
+    picked=null;paint();say('دورك — اختر حجرًا');
+  });
   $('dmSideL').addEventListener('click', () => choose('L'));
   $('dmSideR').addEventListener('click', () => choose('R'));
   $('dmDraw').addEventListener('click', () => {
@@ -658,6 +769,12 @@
       if(prior&&prior!==s.round&&s.lastRound)say('الجولة '+s.round+' · '+(s.lastRound.winner==null?'تعادل':game.players[s.lastRound.winner].name+' +'+s.lastRound.gain));
       if(game.over){const again=$('dmAgain');again.disabled=!room.publicMatch&&room.me.role!=='host';again.textContent=room.publicMatch?'ابحث عن طاولة جديدة':again.disabled?'بانتظار المضيف':'مباراة جديدة بنفس الطاولة';$('dmResultTitle').textContent=s.winner===me?'فزت بالمباراة!':'انتهت المباراة';$('dmResultNote').textContent='الهدف '+s.target+' · '+s.round+' جولات';const list=$('dmRanks');list.replaceChildren();[...game.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{const li=el('li',p.me?'is-me':'');const face=el('span','dm-face',p.name.trim()[0]||'؟'); if(p.me){const who=root.BS_STAKE?.me?.();if(who)root.BS_STAKE?.avatar?.(face,who);}else if(p.identity&&root.BS_PORTRAITS?.identity(p.identity)?.src){face.replaceChildren(root.BS_PORTRAITS.portrait(p.identity,'dm-face-photo'));} li.append(el('i','',String(i+1)),face,el('b','',p.name),el('span','',String(p.score)));list.append(li);});$('dmResult').hidden=false;}
     }
+  });
+  // Provide only seat labels to local reactions. Never expose hands to the reaction layer.
+  root.BS_LOCAL_REACTIONS=Object.freeze({
+    get active(){return Boolean(!online && game && !game.over && !game.roundOver && !gameBox.hidden);},
+    get players(){return this.active?game.players.map((p,index)=>({index,name:p.name})):[];},
+    get bots(){return this.players.slice(1).map(p=>p.index);},me:0
   });
   root.BS_DOMINO = Object.freeze({ get state() { return game; }, movesFor: (i) => movesFor(game.players[i]), layout: (W, H) => layout(W, H) });
 })(window);

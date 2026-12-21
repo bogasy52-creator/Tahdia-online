@@ -1414,8 +1414,8 @@ body.shop31 .sx-die-name{font:700 10px/1.2 system-ui;overflow-wrap:anywhere}
 @keyframes polishIn{from{opacity:.45;scale:.95}to{opacity:1;scale:1}}
 
 /* assets/css/club-palette.css */
-/* One palette for the lobby and shop. */
-body:is(.home-v34,.shop31[data-club]){
+/* One palette for the lobby, shop and domino. */
+body:is(.home-v34,.shop31[data-club],.domino-page){
  --v34-bg:#0b0a22;--v34-panel:#1d1442;--v34-panel2:#120d2d;--v34-line:#8a63d2;--v34-line-soft:#8a63d266;
  --v34-gold:#ffd45e;--v34-gold2:#f2a930;--v34-ink:#fff7e6;--v34-muted:#cfc3ea;
  --v34-sky:radial-gradient(ellipse 80% 340px at 50% 120px,#3b1a73cc,transparent 72%),radial-gradient(ellipse 120% 60% at 50% 100%,#1a0f3a,transparent 70%),var(--v34-bg);
