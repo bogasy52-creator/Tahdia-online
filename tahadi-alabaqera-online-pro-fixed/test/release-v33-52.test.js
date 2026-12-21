@@ -18,5 +18,5 @@ test('33.52.0: a game in the 20 room takes the whole screen like its own page, w
 test('33.52.0: تحدي العباقرة with twenty: small score chips, so the board and the question stay on one screen', () => {
   assert.match(read('public/online.html'), /top\.classList\.toggle\('is-crowd',!isTeams&&state\.players\.length>6\);/);
   assert.match(read('public/assets/css/quiz-v28.css'), /\.quiz-v19 \.matchTop\.is-free\.is-crowd\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
-  assert.ok(['33.52.0', '33.53.0', '33.54.0'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.52.0', '33.53.0', '33.54.0', '33.54.1'].includes(JSON.parse(read('package.json')).version));
 });

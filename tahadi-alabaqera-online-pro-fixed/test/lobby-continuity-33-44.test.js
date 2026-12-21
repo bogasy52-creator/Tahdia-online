@@ -14,7 +14,7 @@ test('native lobby, quick matching and cache revision share the approved release
  assert.ok(js.includes("if (match && key !== 'dice'"));
  assert.ok(css.includes('.lb-native-cover>img[data-v34-cover]'));
  assert.ok(css.includes('.gm33 .gm33-player.is-open{border-style:solid!important'));
- assert.ok(read('public/dice.html').includes('instant-play-v33-12.js?v=33.54.0-lobby4'));
+ assert.ok(read('public/dice.html').includes('instant-play-v33-12.js?v='+JSON.parse(read('package.json')).version+'-lobby4'));
  assert.ok(read('scripts/service-worker-runtime.txt').includes("cache:'no-cache'"));
- assert.ok(['33.53.0', '33.54.0'].includes(JSON.parse(read('package.json')).version));
+ assert.ok(['33.53.0', '33.54.0', '33.54.1'].includes(JSON.parse(read('package.json')).version));
 });
