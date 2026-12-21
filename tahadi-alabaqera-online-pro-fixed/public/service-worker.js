@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-53-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-41bf8af6d189';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-62437705f0f7';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.53.0",
@@ -139,6 +139,7 @@ const ON_DEMAND = [
   "/assets/avatars-v33-9-4/princess-pink.webp",
   "/assets/avatars-v33-9-4/princess.webp",
   "/assets/brand/app-identity-v29.json",
+  "/assets/brand/atelier/club-violet.webp",
   "/assets/brand/atelier/club.webp",
   "/assets/brand/busraj-app-master-v29.webp",
   "/assets/brand/busraj-maskable-master-v29.webp",
@@ -343,6 +344,7 @@ const ON_DEMAND = [
   "/assets/css/chat-v33-33.css",
   "/assets/css/cipher-v33-9-1.css",
   "/assets/css/club-complete-v33-10.css",
+  "/assets/css/club-palette.css",
   "/assets/css/club-pro-v33-7.css",
   "/assets/css/club-shared.css",
   "/assets/css/color-tables-v33-14.css",
@@ -1276,6 +1278,8 @@ const ON_DEMAND = [
   "/assets/quiz_render_v32/tennis.webp",
   "/assets/quiz_render_v32/trophy.webp",
   "/assets/quiz_render_v32/watermelon.webp",
+  "/assets/reactions/faces-0.webp",
+  "/assets/reactions/faces-1.webp",
   "/assets/reactions/premium-club-v33-7.png",
   "/assets/reactions/seals.webp",
   "/assets/reactions/studio-3d-atlas-v33-7.png",

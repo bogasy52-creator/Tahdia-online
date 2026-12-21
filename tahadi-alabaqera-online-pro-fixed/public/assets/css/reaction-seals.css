@@ -23,24 +23,68 @@
 @keyframes seal-sweep{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes seal-scan{0%{opacity:0;transform:translateY(-30%)}40%{opacity:.93}100%{transform:translateY(30%);opacity:0}}
 .rx-layer .rx-seal .seal-art{--size:clamp(73px,24vmin,112px)}
-.rx-layer .rx-seal .rx-emote-name{font-weight:800;color:#fff4da;background:#071614ef;border:1px solid #caae77a3;padding:5px 12px;max-width:min(168px,55vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rxSheet{background:linear-gradient(170deg,#13292b,#081619 70%);border-color:#658c8366;color:#f4f6ed;font-family:Tajawal,system-ui,sans-serif}
-#rxSheet .rx-sheet-head,#rxSheet .rx-sheet-foot{background:#0c1c20;border-color:#577a743d}
-#rxSheet .rx-tabs{background:#061316}
-#rxSheet .rx-tab{color:#c1d4d0}
-#rxSheet .rx-tab.is-active{background:#ebd19e;color:#1f1b12;box-shadow:none}
-#rxSheet .rx-pin-tools{display:flex;gap:4px;align-items:center;justify-content:space-between;margin:0 0 8px;position:sticky;top:0;z-index:3;background:#102427;border-radius:10px;padding:4px 8px;color:#cfdddc;text-align:right}
+.rx-layer .rx-seal .rx-emote-name{font-weight:800;color:#fff4da;background:#160e30ef;border:1px solid #caae77a3;padding:5px 12px;max-width:min(168px,55vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rxSheet{background:linear-gradient(170deg,#2b1a54,#160e30 70%);border-color:#d9b2ff66;color:#fff6e6;font-family:Tajawal,system-ui,sans-serif}
+#rxSheet .rx-sheet-head,#rxSheet .rx-sheet-foot{background:#160e30;border-color:#d9b2ff3d}
+#rxSheet .rx-tabs{background:#160e30}
+#rxSheet .rx-tab{color:#d7c3ff}
+#rxSheet .rx-tab.is-active{background:#ffda70;color:#321800;box-shadow:none}
+#rxSheet .rx-pin-tools{display:flex;gap:4px;align-items:center;justify-content:space-between;margin:0 0 8px;position:sticky;top:0;z-index:3;background:#2b1a54;border-radius:10px;padding:4px 8px;color:#d7c3ff;text-align:right}
 #rxSheet .rx-pin-tools small{font:700 12px/1.4 Tajawal,system-ui,sans-serif}
-#rxSheet .rx-pin-edit{min-width:56px;min-height:34px;padding:3px 10px;color:#91e4d3;background:#24423f;border:1px solid #6ddac855;border-radius:9px;font:700 13px Tajawal,system-ui,sans-serif;cursor:pointer}
+#rxSheet .rx-pin-edit{min-width:56px;min-height:34px;padding:3px 10px;color:#ffda70;background:#2b1a54;border:1px solid #d9b2ff55;border-radius:9px;font:700 13px Tajawal,system-ui,sans-serif;cursor:pointer}
 #rxSheet .rx-grid-emote{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#rxSheet .rx-grid-emote .rx-item{border:1px solid #a8cfbd29;background:#19292c;border-radius:13px;padding:6px 1px;gap:4px}
-#rxSheet .rx-grid-emote .rx-collectible{background:radial-gradient(ellipse at 50% 10%,#3e392f,#141919 80%);border-color:#caac7359}
+#rxSheet .rx-grid-emote .rx-item{border:1px solid #d9b2ff29;background:#160e30;border-radius:13px;padding:6px 1px;gap:4px}
+#rxSheet .rx-grid-emote .rx-collectible{background:radial-gradient(ellipse at 50% 10%,#2b1a54,#160e30 80%);border-color:#caac7359}
 #rxSheet .rx-grid-emote .seal-art{--size:clamp(37px,13vw,58px)}
-#rxSheet .rx-item-name{color:#f0f4f2;font-size:11px;line-height:1.25}
-#rxSheet .rx-item.rx-pinned,#rxSheet .rx-grid-emote.is-editing .rx-item[aria-pressed=true]{border-color:#79d2c1;box-shadow:inset 0 0 0 1px #79d2c147;background:#183533}
-#rxSheet .rx-pinned:before,#rxSheet .is-editing .rx-item:not(:disabled):before{content:'✓';position:absolute;left:3px;top:3px;z-index:2;font-size:12px;font-weight:bold;color:#133831;background:#8ee5cf;border-radius:50%;height:17px;width:17px;text-align:center;line-height:17px}
-#rxSheet .is-editing .rx-item[aria-pressed=false]:not(:disabled):before{content:'+';color:#fff;background:#537068}
-#rxSheet .rx-shop-link{color:#baffea;background:#123d38;border-color:#468578}
+#rxSheet .rx-item-name{color:#fff6e6;font-size:11px;line-height:1.25}
+#rxSheet .rx-item.rx-pinned,#rxSheet .rx-grid-emote.is-editing .rx-item[aria-pressed=true]{border-color:#ffda70;box-shadow:inset 0 0 0 1px #ffda7047;background:#2b1a54}
+#rxSheet .rx-pinned:before,#rxSheet .is-editing .rx-item:not(:disabled):before{content:'✓';position:absolute;left:3px;top:3px;z-index:2;font-size:12px;font-weight:bold;color:#321800;background:#ffda70;border-radius:50%;height:17px;width:17px;text-align:center;line-height:17px}
+#rxSheet .is-editing .rx-item[aria-pressed=false]:not(:disabled):before{content:'+';color:#fff;background:#582f92}
+#rxSheet .rx-shop-link{color:#ffda70;background:#2b1a54;border-color:#d9b2ff}
 @media(min-width:560px){#rxSheet .rx-grid-emote{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.seal-art.seal-play *,.seal-art.seal-play *:after{animation:none!important}}
 .rx-sent .seal-art{--size:25px}
+/* The sprites share two textures. Keep the native glyph until the correct one is decoded. */
+.rx-face{display:grid;place-items:center;position:relative;isolation:isolate;aspect-ratio:1;pointer-events:none;width:var(--bsf-size,92px);line-height:1;flex:none}
+.rx-face .rx-crop{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center;direction:ltr}
+.rx-face .rx-crop>img.rx-source{position:absolute!important;display:block;width:400%!important;height:300%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;transform:none;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none}
+.rx-face .rx-crop>[hidden]{display:none!important}
+.rx-face .rx-fallback{font-size:clamp(24px,7vw,44px)}
+.rx-fab-face .rx-face{--bsf-size:29px}
+.rx-fab-face .rx-fallback,.rx-sent .rx-fallback{font-size:19px}
+.rx-sent .rx-face{--bsf-size:25px}
+#rxSheet .rx-face{--bsf-size:clamp(38px,13vw,57px)}
+#rxSheet .rx-picks{display:flex;flex:1;gap:3px}
+#rxSheet .rx-pick{display:block;min-width:36px;min-height:36px;padding:4px 9px;color:#e2d7fa;background:transparent;border-radius:8px;border:0;font:700 13px Tajawal,system-ui,sans-serif;cursor:pointer}
+#rxSheet .rx-pick[aria-pressed=true]{background:#54308b;color:#fff5d8;box-shadow:inset 0 0 0 1px #b795ef80}
+#rxSheet .rx-pin-tools{padding:4px;top:-1px;box-shadow:0 4px 10px #0b042939}
+#rxSheet .rx-pin-edit{padding-inline:8px;white-space:nowrap;min-height:36px}
+@media(max-width:355px){
+ #rxSheet .rx-pick,#rxSheet .rx-pin-edit{padding-inline:5px;font-size:12px}
+}
+.rx-layer .rx-emote .rx-face{--bsf-size:clamp(78px,24vmin,110px);filter:drop-shadow(0 5px 8px #0d062866)}
+.rx-layer .rx-seal .rx-emote-name{color:#fff3cb;background:#190e35eb;max-width:min(189px,60vw)}
+.rx-face .rx-accent{position:absolute;inset:0;direction:ltr;pointer-events:none;isolation:isolate}
+.rx-face .rx-accent i{position:absolute;display:block;left:calc(50% + var(--side)*39%);top:calc(20% + var(--step)*13%);width:12%;height:12%;color:#fff6c9;line-height:1;text-shadow:0 2px 4px #2d062f,0 0 3px #341755;font:900 clamp(15px,4.6vw,24px)/1 Tajawal,sans-serif;text-align:center;background:none;border:none;opacity:0;animation:face-float 1.2s ease-out calc(.1s + var(--index)*.14s) both}
+.rx-face[data-mood=glint] .rx-accent i{top:calc(24% + var(--index)*23%);left:calc(47% + var(--side)*30%);width:24%;height:24%;background:radial-gradient(circle,#fff 18%,#fffbb1 40%,#ffbe2d 75%);clip-path:polygon(50% 0,60% 38%,100% 50%,61% 61%,50% 100%,40% 62%,0 50%,40% 38%);animation:face-glint .82s ease-in-out calc(.15s + var(--index)*.32s) 2}
+.rx-face:is([data-mood=splash],[data-mood=snow]) .rx-accent i{top:45%;animation:face-fall .95s ease-in calc(.1s + var(--index)*.16s) both}
+.rx-face[data-mood=splash] .rx-accent i{width:10%;height:14%;border-radius:55% 15% 55% 55%;background:radial-gradient(ellipse at 38% 68%,#fff 3%,#76d7ff 19%,#0794ea 45%,#154bcb);border:1px solid #a3e7ff}
+.rx-face[data-mood=snow] .rx-accent i{top:7%;color:#bcfaff}
+.rx-face[data-mood=doubt] .rx-accent i{color:#ffdc72;font-size:25px}
+.rx-face[data-mood=sleep] .rx-accent i{left:calc(72% + var(--index)*9%);top:18%;color:#e5d7ff;animation-delay:calc(.15s + var(--index)*.28s)}
+.rx-face[data-mood=pause] .rx-accent i{top:-6%;left:calc(31% + var(--index)*13%);animation:face-pause 1.3s ease-in-out calc(.1s + var(--index)*.17s) both}
+.rx-face[data-mood=steam] .rx-accent i{top:52%;height:22%;width:21%;background:radial-gradient(closest-side,#fff,#dddde6c9 50%,#e2dafa00);animation:face-float 1.23s ease-out calc(.12s + var(--index)*.12s) both}
+.rx-face[data-mood=heat] .rx-accent i{background:linear-gradient(#ff722a,#ffe57b);width:5%;height:11%;border-radius:90% 0 90% 50%;box-shadow:0 0 6px #ff572a;animation-duration:.8s;animation-iteration-count:2}
+.rx-face[data-mood=wish] .rx-accent i{width:6%;height:6%;background:white;box-shadow:0 0 6px 4px #ffc63d9a;border-radius:50%}
+.rx-face[data-mood=rays] .rx-accent i{width:6%;height:19%;border-radius:100%;background:linear-gradient(white,#ffcd39);left:calc(47% + var(--side)*(21% + var(--step)*12%));top:calc(-3% + var(--step)*16%);animation:face-ray 1.4s ease-out calc(.06s + var(--index)*.06s) both}
+@keyframes face-float{0%{opacity:0;transform:translate(-50%,0)}25%,55%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--side)*155%),-180%) rotate(calc(var(--side)*21deg))}}
+@keyframes face-pause{0%,100%{opacity:0;transform:translateY(60%)}23%,80%{opacity:1;transform:translateY(0)}}
+@keyframes face-glint{0%,100%{opacity:0;transform:scale(.2)}45%{opacity:1;transform:rotate(90deg)}}
+@keyframes face-ray{0%{opacity:0;transform:translateY(70%)}30%,58%{opacity:1;transform:rotate(calc(var(--side)*45deg))}100%{opacity:0;transform:translate(calc(var(--side)*230%),-85%) rotate(calc(var(--side)*45deg))}}
+@keyframes face-fall{0%{opacity:0;transform:translate(-50%,0)}34%{opacity:1;transform:translate(calc(-50% + var(--side)*165%),-75%) rotate(15deg)}64%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--side)*280%),275%) rotate(50deg)}}
+@media(prefers-reduced-motion:reduce){.rx-face .rx-accent{display:none}}
+.rx-layer .rx-emote .rx-emote-name{box-sizing:border-box;max-width:min(188px,var(--rx-column,55vw));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rx-layer .rx-emote .rx-face,.rx-layer .rx-emote .bsf-wrap{--bsf-size:var(--rx-icon,94px)}
+.rx-layer .rx-seal .seal-art{--size:var(--rx-icon,94px)}
+.rx-layer .rx-emote .rx-emote-glyph{font-size:min(66px,var(--rx-icon,66px))}
+body .rx-sent:has(.rx-face){background:linear-gradient(135deg,#49258a,#2e155e);border:1px solid #f0c471;color:#ffe299}

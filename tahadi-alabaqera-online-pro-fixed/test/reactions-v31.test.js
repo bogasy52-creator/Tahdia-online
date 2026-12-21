@@ -181,3 +181,60 @@ test('rooms relay free club emotes and reject a paid one until it is owned',asyn
  await send('emote-mate');
  assert.equal(r.inbox[r.host.id].at(-1).emote,'emote-mate');
 });
+
+test('face artwork is unique, old faces keep their visibility and the free wink works without a purchase',async()=>{
+ const {h,q,all}=await page();
+ const faces=Career.REACTIONS.filter(it=>it.face),rx=h.context.BS_REACTIONS;
+ assert.equal(faces.length,24);
+ assert.equal(new Set(faces.map(it=>it.face)).size,faces.length);
+ const sprites=new Set();
+ for(const it of faces){
+  assert.ok(it.face>=1&&it.face<=24);
+  const icon=rx.faceArt(it),image=icon.querySelector('img');
+  assert.ok(icon.dataset.mood);
+  assert.match(image.src,/\/faces-[01]\.webp$/);
+  sprites.add([image.src,image.style.left,image.style.top].join('/'));
+  assert.equal(icon.querySelector('.rx-fallback').textContent,it.glyph);
+ }
+ assert.equal(sprites.size,faces.length);
+ assert.ok(Career.normalize({}).owned.includes('emote-wink'));
+ local(h);rx.open();q('[data-scope="faces"]').click();
+ assert.equal(all('.rx-item').length,faces.filter(it=>Career.STOREFRONT.includes(it.id)).length);
+ assert.ok(!q('[data-reaction="emote-devil"]'));
+ assert.ok(q('[data-reaction="emote-wink"]'));
+ q('[data-scope="ready"]').click();
+ assert.ok(all('.rx-item').every(button=>rx.access(button.dataset.reaction).ok));
+ assert.ok(!q('[data-reaction="emote-cool"]'));
+});
+
+test('replacing a full shortcut list is explicit and cannot grant an unowned face',async()=>{
+ const {h}=await page(),rx=h.context.BS_REACTIONS,store=new Map();
+ h.context.localStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};
+ for(const key of ['wow','laugh','wink','angry'])assert.equal(rx.pin('emote-'+key),'added');
+ const before=[...rx.pinned()];
+ assert.equal(rx.pin('emote-cool','emote-wink'),'locked');
+ assert.equal(rx.pin('emote-cackle','emote-grumpy'),'changed');
+ assert.equal(rx.pin('emote-cackle'),'full');
+ assert.deepEqual([...rx.pinned()],before);
+ assert.equal(rx.pin('emote-cackle','emote-wink'),'replaced');
+ assert.deepEqual([...rx.pinned()],['emote-angry','emote-cackle','emote-laugh','emote-wow']);
+});
+
+test('simultaneous faces use different positions, avoid generic board effects and replace only the same sender',async()=>{
+ const {h,q,all}=await page(),rx=h.context.BS_REACTIONS;local(h);
+ h.context.matchMedia=()=>({matches:false});
+ const send=(from,face)=>rx.show({emote:'emote-'+face,from,name:from});
+ send('a','laugh');send('b','rage');send('c','wow');
+ assert.equal(all('.rx-emote').length,3);
+ assert.equal(new Set(all('.rx-emote').map(n=>n.style.left)).size,3);
+ assert.equal(all('.fx-pop').length,0,'board reward animation would hide the wow face');
+ assert.ok(q('.rx-accent'));
+ send('a','wink');
+ assert.equal(all('.rx-emote').length,3);
+ assert.equal(all('.rx-emote').filter(n=>n.dataset.author==='id-a').length,1);
+ const node=rx.faceArt(Career.reactionOf('emote-cool'));
+ let played=0;h.context.BS_AUDIO={getSettings:()=>({muted:true}),tone:()=>{played++}};
+ h.context.matchMedia=()=>({matches:true});
+ rx.previewFace('emote-cool',node);
+ assert.equal(node.querySelector('.rx-accent'),null);assert.equal(played,0);
+});

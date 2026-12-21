@@ -24,6 +24,7 @@ for(const page of pages.filter(page=>!selection||selection.includes(page))){
  finalStyles.add('assets/css/play-fit-v33-40.css'); // 33.40.0: a game in progress fits one phone screen
 finalStyles.add('assets/css/smooth-v33-40.css'); // 33.40.0: shelves away from the screen are not drawn
  finalStyles.add('assets/css/home-v34.css'); // 33.41.0: the approved home screen loads after every older home layer
+ finalStyles.add('assets/css/club-palette.css');
  finalStyles.add('assets/css/shop-club.css');
  finalStyles.add('assets/css/nav-v34.css'); // 33.41.0: the same bottom bar on every main page
  finalStyles.add('assets/css/theme-v34.css'); // 33.42.0: one font and one purple-and-gold look on every page, loaded after everything
