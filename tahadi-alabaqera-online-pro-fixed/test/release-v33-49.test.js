@@ -111,5 +111,5 @@ test('33.49.0: الثعبان with twenty: every body travels packed, and a lost
   assert.equal(back.game.snakes[1].segments.length, 6);
   assert.ok(Math.abs(back.game.snakes[0].segments[5].x - next.game.snakes[0].segments[5].x) <= 0.25);
   assert.match(read('src/serpent/serpent-room.js'), /if\(this\.room\.status==='playing'&&this\.lastFrame\?\.game\)\{try\{ws\.send\(JSON\.stringify\(\{type:'state',state:this\.lastFrame\}\)\);\}catch\{\}\}else this\.broadcast\(true\);/);
-  assert.ok(['33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0', '33.54.0'].includes(JSON.parse(read('package.json')).version));
 });

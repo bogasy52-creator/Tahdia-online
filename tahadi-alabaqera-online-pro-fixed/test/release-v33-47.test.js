@@ -31,7 +31,7 @@ test('33.47.0: a slow real search still lands at the table, after the card says 
   const js = read('public/assets/js/instant-play-v33-12.js');
   assert.match(js, /if \(i > 100 && doc\.querySelector\('\.gm33'\) && !doc\.querySelector\('\.gm33\.is-pending'\)\) break;/);
   assert.match(js, /const late = setInterval\(\(\) => \{ if \(!card\.box\.isConnected\) return clearInterval\(late\); if \(arrivedNow\(\)\)/);
-  assert.ok(['33.47.0', '33.48.0', '33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.47.0', '33.48.0', '33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0', '33.54.0'].includes(JSON.parse(read('package.json')).version));
 });
 
 test('33.47.0 دومينو: one turn at a time, so a tile is never played twice', () => {

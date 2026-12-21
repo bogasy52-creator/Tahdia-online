@@ -52,6 +52,7 @@ import { BalootVoiceBank, BALOOT_VOICE_OBJECT, MAX_CLIP_BYTES, voiceId } from '.
 import { aiCategory } from './quiz/ai-subjects.js';
 import { makeQuizBots, planBotAnswers, dueBotAnswers, nextBotAnswer, hurryBotAnswers } from './quiz/quiz-bots.js';
 import { isOwner } from './social/account-policy.js';
+import { assetLinksResponse } from './android-app.js';
 
 class SocialDelegateBase {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
@@ -59,7 +60,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.53.0';
+const RELEASE='33.54.0';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -332,6 +333,7 @@ const MOVED_PAGES=Object.freeze({'/bridge':'/domino','/blocks':'/monopoly','/col
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if(url.pathname==='/.well-known/assetlinks.json')return assetLinksResponse(env);
     if(['/carrom','/carrom.html'].includes(url.pathname)){url.pathname='/race.html';return await env.ASSETS.fetch(new Request(url,request));}
     if(['/uno','/uno.html'].includes(url.pathname)){url.pathname='/chaos.html';return await env.ASSETS.fetch(new Request(url,request));}
     if(/^\/(labyrinth|territory|survival|patterns)(?:\.html)?\/?$/.test(url.pathname))return Response.redirect(new URL('/#games',url).href,302);

@@ -25,5 +25,5 @@ test('33.53.0 الاحتكار: the sparks and the event pop never widen the pag
   const css = read('public/assets/css/monopoly-v33-35.css');
   assert.match(css, /\.mp-fx\{overflow:hidden\}/);
   assert.match(css, /#mpGame\{overflow-x:clip\}/);
-  assert.equal(JSON.parse(read('package.json')).version, '33.53.0');
+  assert.ok(['33.53.0', '33.54.0'].includes(JSON.parse(read('package.json')).version));
 });
