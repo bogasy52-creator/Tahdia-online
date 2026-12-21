@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-53-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-2de33b492b12';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-41bf8af6d189';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.53.0",
@@ -139,6 +139,7 @@ const ON_DEMAND = [
   "/assets/avatars-v33-9-4/princess-pink.webp",
   "/assets/avatars-v33-9-4/princess.webp",
   "/assets/brand/app-identity-v29.json",
+  "/assets/brand/atelier/club.webp",
   "/assets/brand/busraj-app-master-v29.webp",
   "/assets/brand/busraj-maskable-master-v29.webp",
   "/assets/brand/color-bluff-v33-14.svg",
@@ -450,6 +451,7 @@ const ON_DEMAND = [
   "/assets/css/quiz-v28.css",
   "/assets/css/race-v33-7.css",
   "/assets/css/reaction-challenge.css",
+  "/assets/css/reaction-seals.css",
   "/assets/css/reactions-live-v33-7.css",
   "/assets/css/reactions-premium-v33-7.css",
   "/assets/css/reactions-v31.css",
@@ -465,6 +467,7 @@ const ON_DEMAND = [
   "/assets/css/serpent-v32.css",
   "/assets/css/serpent-v33.css",
   "/assets/css/serpent.css",
+  "/assets/css/shop-club.css",
   "/assets/css/shop-royal-v33-17.css",
   "/assets/css/shop-v31-1.css",
   "/assets/css/shop-v31.css",
@@ -1274,6 +1277,7 @@ const ON_DEMAND = [
   "/assets/quiz_render_v32/trophy.webp",
   "/assets/quiz_render_v32/watermelon.webp",
   "/assets/reactions/premium-club-v33-7.png",
+  "/assets/reactions/seals.webp",
   "/assets/reactions/studio-3d-atlas-v33-7.png",
   "/assets/realms/compass.svg",
   "/assets/realms/panel-0.webp",

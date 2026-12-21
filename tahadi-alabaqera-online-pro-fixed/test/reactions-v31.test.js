@@ -116,3 +116,68 @@ test('a signed-in owner of a paid reaction can send it online',async()=>{
  h.context.dispatchEvent({type:'bs-board-room',detail:{client:{react:id=>{sent.push(id);return true}},state:{me:{id:'p1'}}}});
  h.context.BS_REACTIONS.open();q('[data-reaction="emote-crown"]').click();assert.deepEqual(sent,['emote-crown']);
 });
+
+test('the nine club emotes include three free seals, and buying a seal twice charges once',()=>{
+ const seals=Career.REACTIONS.filter(it=>it.seal);
+ assert.deepEqual(seals.map(it=>it.seal).sort(),[1,2,3,4,5,6,7,8,9]);
+ const p=Career.normalize({coins:7000,owned:['emote-crown']});
+ assert.equal(seals.filter(i=>!i.price).length,3);
+ for(const it of seals){
+  assert.equal(it.type,'emote');
+  assert.equal(p.owned.includes(it.id),!it.price);
+  const acquired=Career.purchase(p,it.id,{expectedPrice:it.price});
+  const repeated=Career.purchase(acquired,it.id);
+  assert.equal(repeated.coins,p.coins-it.price);
+  assert.ok(repeated.owned.includes(it.id)&&repeated.owned.includes('emote-crown'));
+  assert.deepEqual(repeated.equipped,p.equipped);
+ }
+ assert.throws(()=>Career.purchase(Career.normalize({coins:100}),'emote-mate'),/insufficient_coins/);
+});
+
+test('quick emotes are local to the account, capped at four and rechecked against ownership',async()=>{
+ const {h,q,all}=await page({signed:true,owned:['emote-mate']});
+ const c=h.context,rx=c.BS_REACTIONS,store=new Map();
+ c.localStorage={getItem:key=>store.get(key),setItem:(key,v)=>store.set(key,v)};
+ local(h);rx.open();
+ assert.equal(rx.pin('phrase-gg'),'locked');
+ assert.equal(rx.pin('emote-throne'),'locked');
+ assert.equal(rx.pin('emote-mate'),'added');
+ assert.equal(rx.pin('emote-read'),'added');
+ q('.rx-pin-edit').click();
+ q('[data-reaction="emote-lastreply"]').click();
+ assert.equal(all('.rx-emote').length,0,'editing must not send any reaction');
+ assert.equal(q('[data-reaction="emote-throne"]').disabled,true);
+ assert.equal(rx.pin('emote-crack'),'added');
+ assert.equal(rx.pin('emote-clap'),'full');
+ assert.deepEqual([...rx.pinned()],['emote-crack','emote-lastreply','emote-read','emote-mate']);
+ assert.equal(q('.rx-item').dataset.reaction,'emote-crack');
+ assert.equal(rx.pin('emote-crack'),'removed');
+ c.BS_CAREER.account=()=>null;
+ assert.deepEqual([...rx.pinned()],[]);
+ assert.equal(rx.pin('emote-clap'),'added');
+ c.BS_CAREER.account=()=>'reem22';
+ c.BS_CAREER.get=()=>Career.normalize({});
+ assert.deepEqual([...rx.pinned()],['emote-lastreply','emote-read']);
+ assert.equal(rx.send('emote-mate'),false);
+ assert.equal(all('.rx-emote').length,0);
+ rx.close();rx.open();
+ q('[data-reaction="emote-lastreply"]').click();
+ assert.ok(q('.rx-emote').classList.contains('rx-seal'));
+ assert.match(q('.rx-emote').textContent,/الضحكة لي/);
+ c.localStorage={getItem:()=>'{',setItem:()=>{throw Error('unavailable')}};
+ assert.deepEqual([...rx.pinned()],[]);
+ assert.equal(rx.pin('emote-read'),'storage');
+});
+
+test('rooms relay free club emotes and reject a paid one until it is owned',async t=>{
+ const r=await boardRoom();let now=8_000_000;t.mock.method(Date,'now',()=>now);
+ const send=async emote=>{now+=5000;await r.send(r.guest,{type:'emote',emote});};
+ await send('emote-mate');
+ assert.equal(r.inbox[r.host.id].length,0);
+ assert.equal(r.inbox[r.guest.id].at(-1).type,'emote-locked');
+ await send('emote-read');
+ assert.equal(r.inbox[r.host.id].at(-1).emote,'emote-read');
+ r.guest.reactions=['emote-mate'];
+ await send('emote-mate');
+ assert.equal(r.inbox[r.host.id].at(-1).emote,'emote-mate');
+});

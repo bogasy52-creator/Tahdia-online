@@ -1,0 +1,46 @@
+/* One atlas for the shelf, the room picker, and the live table. Only play on use. */
+.seal-art{--size:96px;display:grid;place-items:center;isolation:isolate;position:relative;width:var(--size);aspect-ratio:1;flex:none;pointer-events:none;line-height:0}
+.seal-art>i{position:absolute;inset:0;display:block;margin:0;height:auto;width:auto;background:none;border:0;box-shadow:none;pointer-events:none}
+.seal-art .seal-piece{background:url(/assets/reactions/seals.webp) var(--sx) var(--sy)/300% 300% no-repeat;filter:drop-shadow(0 5px 6px #0006)}
+.seal-art :is(.seal-light,.seal-dust){opacity:0;color:var(--light)}
+.seal-art .seal-light{inset:-16%;border-radius:50%;box-shadow:0 0 13px currentColor,inset 0 0 12px currentColor;border:1px solid;background:radial-gradient(closest-side,currentColor,transparent)}
+.seal-art .seal-dust{inset:-17%;background:radial-gradient(ellipse at 7% 50%,white 0 1%,transparent 2%),radial-gradient(ellipse at 15% 19%,currentColor 0 1%,transparent 2.5%),radial-gradient(ellipse at 84% 27%,#fff 0 1%,transparent 2.5%),radial-gradient(ellipse at 90% 59%,currentColor 0 1.2%,transparent 2.6%),radial-gradient(ellipse at 78% 86%,white 0 1.1%,transparent 2.4%),radial-gradient(ellipse at 21% 90%,currentColor 0 1%,transparent 2%)}
+.seal-play .seal-piece{animation:seal-appear .54s cubic-bezier(.19,.92,.22,1) both}
+.seal-play .seal-light{animation:seal-aura 1.42s ease-out both}
+.seal-play .seal-dust{animation:seal-orbit 1.85s ease-out .12s both}
+.seal-play .seal-piece:after{content:"";position:absolute;inset:0;mask:url(/assets/reactions/seals.webp) var(--sx) var(--sy)/300% 300%;-webkit-mask:url(/assets/reactions/seals.webp) var(--sx) var(--sy)/300% 300%;background:linear-gradient(115deg,transparent 38%,#fff5 46%,#fffa 50%,#fff5 53%,transparent 61%) 100% 0/320% 100%;animation:seal-sweep 1s ease-out .25s both}
+.seal-play.seal-2 .seal-dust{background:linear-gradient(transparent 48%,#9bffeb 50%,transparent 52%);animation:seal-scan 1.3s .28s both}
+.seal-play.seal-3 .seal-light{background:repeating-conic-gradient(currentColor 0deg 1deg,transparent 2deg 15deg);mask:radial-gradient(closest-side,transparent 84%,#000 85%);animation:seal-tick 1.9s steps(8) both}
+.seal-play.seal-4 .seal-light,.seal-play.seal-7 .seal-light{animation:seal-aura .82s ease-out 2}
+.seal-play.seal-5 .seal-light{animation:seal-aura 1.9s ease-in reverse both}
+.seal-play.seal-6 .seal-dust,.seal-play.seal-9 .seal-dust{animation:seal-embers .85s ease-in 2}
+.seal-play.seal-8 .seal-light,.seal-play.seal-1 .seal-light{background:repeating-conic-gradient(currentColor 0deg 5deg,transparent 8deg 24deg);mask:radial-gradient(closest-side,#000 25%,transparent);animation:seal-orbit 2.1s ease-out}
+@keyframes seal-appear{from{opacity:0;transform:translateY(18%)}60%{transform:translateY(-4%)}to{opacity:1;transform:none}}
+@keyframes seal-aura{0%{opacity:0;transform:scale(.6)}23%{opacity:.75}100%{opacity:0;transform:scale(1.14)}}
+@keyframes seal-orbit{from{opacity:0;transform:rotate(-60deg)}19%,68%{opacity:1}to{opacity:0;transform:rotate(62deg)}}
+@keyframes seal-tick{0%{opacity:0}20%,70%{opacity:.95}100%{transform:rotate(80deg);opacity:0}}
+@keyframes seal-embers{0%{opacity:0;transform:translateY(40%)}38%{opacity:1}100%{opacity:0;transform:translateY(-35%)}}
+@keyframes seal-sweep{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes seal-scan{0%{opacity:0;transform:translateY(-30%)}40%{opacity:.93}100%{transform:translateY(30%);opacity:0}}
+.rx-layer .rx-seal .seal-art{--size:clamp(73px,24vmin,112px)}
+.rx-layer .rx-seal .rx-emote-name{font-weight:800;color:#fff4da;background:#071614ef;border:1px solid #caae77a3;padding:5px 12px;max-width:min(168px,55vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rxSheet{background:linear-gradient(170deg,#13292b,#081619 70%);border-color:#658c8366;color:#f4f6ed;font-family:Tajawal,system-ui,sans-serif}
+#rxSheet .rx-sheet-head,#rxSheet .rx-sheet-foot{background:#0c1c20;border-color:#577a743d}
+#rxSheet .rx-tabs{background:#061316}
+#rxSheet .rx-tab{color:#c1d4d0}
+#rxSheet .rx-tab.is-active{background:#ebd19e;color:#1f1b12;box-shadow:none}
+#rxSheet .rx-pin-tools{display:flex;gap:4px;align-items:center;justify-content:space-between;margin:0 0 8px;position:sticky;top:0;z-index:3;background:#102427;border-radius:10px;padding:4px 8px;color:#cfdddc;text-align:right}
+#rxSheet .rx-pin-tools small{font:700 12px/1.4 Tajawal,system-ui,sans-serif}
+#rxSheet .rx-pin-edit{min-width:56px;min-height:34px;padding:3px 10px;color:#91e4d3;background:#24423f;border:1px solid #6ddac855;border-radius:9px;font:700 13px Tajawal,system-ui,sans-serif;cursor:pointer}
+#rxSheet .rx-grid-emote{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#rxSheet .rx-grid-emote .rx-item{border:1px solid #a8cfbd29;background:#19292c;border-radius:13px;padding:6px 1px;gap:4px}
+#rxSheet .rx-grid-emote .rx-collectible{background:radial-gradient(ellipse at 50% 10%,#3e392f,#141919 80%);border-color:#caac7359}
+#rxSheet .rx-grid-emote .seal-art{--size:clamp(37px,13vw,58px)}
+#rxSheet .rx-item-name{color:#f0f4f2;font-size:11px;line-height:1.25}
+#rxSheet .rx-item.rx-pinned,#rxSheet .rx-grid-emote.is-editing .rx-item[aria-pressed=true]{border-color:#79d2c1;box-shadow:inset 0 0 0 1px #79d2c147;background:#183533}
+#rxSheet .rx-pinned:before,#rxSheet .is-editing .rx-item:not(:disabled):before{content:'✓';position:absolute;left:3px;top:3px;z-index:2;font-size:12px;font-weight:bold;color:#133831;background:#8ee5cf;border-radius:50%;height:17px;width:17px;text-align:center;line-height:17px}
+#rxSheet .is-editing .rx-item[aria-pressed=false]:not(:disabled):before{content:'+';color:#fff;background:#537068}
+#rxSheet .rx-shop-link{color:#baffea;background:#123d38;border-color:#468578}
+@media(min-width:560px){#rxSheet .rx-grid-emote{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.seal-art.seal-play *,.seal-art.seal-play *:after{animation:none!important}}
+.rx-sent .seal-art{--size:25px}

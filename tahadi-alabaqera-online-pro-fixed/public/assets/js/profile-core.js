@@ -204,6 +204,16 @@
     {"id": "phrase-club-5", "type": "phrase", "name": "سجّلها", "text": "سجّل هاللقطة عندك", "glyph": "✦", "price": 130, "color": "#b6d6cb"},
     {"id": "phrase-club-6", "type": "phrase", "name": "مفاجأة", "text": "قدّامك مفاجأة صغيرة", "glyph": "✦", "price": 140, "color": "#b6d6cb"},
 
+    // Collectible replies are ordinary emotes. Entitlement is checked by the room.
+    {id:'emote-mate',type:'emote',name:'كش ملك',glyph:'♚',seal:1,fx:'royal',price:3600,tier:'legendary',color:'#ffcd82'},
+    {id:'emote-read',type:'emote',name:'قرأت لعبك',glyph:'👁',seal:2,fx:'shine',price:0,color:'#64ecca'},
+    {id:'emote-clock',type:'emote',name:'وقتك يخلص',glyph:'⏳',seal:3,fx:'spin',price:240,color:'#ffc484'},
+    {id:'emote-lastreply',type:'emote',name:'الضحكة لي',glyph:'🎭',seal:4,fx:'clap',price:0,color:'#ffd07e'},
+    {id:'emote-silence',type:'emote',name:'الصمت أبلغ',glyph:'🤫',seal:5,fx:'hush',price:420,color:'#d2e3ee'},
+    {id:'emote-wrath',type:'emote',name:'جاء دورك',glyph:'👹',seal:6,fx:'flame',price:950,tier:'epic',color:'#ff734f'},
+    {id:'emote-crack',type:'emote',name:'آخ يا قلبي',glyph:'💔',seal:7,fx:'tears',price:0,color:'#ff7695'},
+    {id:'emote-throne',type:'emote',name:'سيّد الطاولة',glyph:'👑',seal:8,fx:'sparkle',price:6500,tier:'legendary',color:'#8bafff'},
+    {id:'emote-hotroll',type:'emote',name:'حظّك نار',glyph:'🎲',seal:9,fx:'blast',price:360,color:'#ffac56'},
     {id:'emote-wheeze',type:'emote',name:'ميت ضحك',glyph:'🤣',fx:'face-laugh',price:180,color:'#ffd166'},
     {id:'emote-smirk',type:'emote',name:'قلتها لك',glyph:'😏',fx:'face-smirk',price:220,color:'#ffd166'},
     {id:'emote-troll',type:'emote',name:'طقطقة',glyph:'😜',fx:'face-tongue',price:260,color:'#f8b35a'},
@@ -625,7 +635,7 @@
   function riyadhDay(now=Date.now()){return new Date(now+10800000).toISOString().slice(0,10)}
   function riyadhWeek(now=Date.now()){const date=new Date(riyadhDay(now)+'T00:00:00Z');date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);return date.toISOString().slice(0,10)}
   // Keep the 33.39.1 offer calendar stable for open clients and saved price quotes.
-  const dailyPool=CATALOG.filter(i=>i.jewel==null&&STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired
+  const dailyPool=CATALOG.filter(i=>!i.seal&&i.jewel==null&&STOREFRONT.includes(i.id)&&i.price>=300&&!i.source&&!i.retired
     &&!ENTRIES.includes(i)&&!i.id.startsWith('move-tribute-')&&!STUDIO_DICE.includes(i)&&!STUDIO_FRAMES.includes(i)&&!i.id.startsWith('move-desk-'));
   function dailyOffer(now=Date.now()){
     const items=dailyPool,day=riyadhDay(now),index=Math.floor(Date.parse(day)/86400000)%items.length,item=items[index];

@@ -200,7 +200,7 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
   else if(c&&L)L.drawCue(c,18,302,60,26,item.id);
  }else if(item.type==='board'){miniBoard(stage,item);
  }else if(item.type==='stage'){stage.style.background='radial-gradient(ellipse at top,'+item.color+'44,transparent 70%),#0d1b26';stage.append(make('span','sx-stage-symbol','✦'),make('b','sx-stage-label',item.name));
- }else if(item.type==='emote'){const g=make('span','sx-glyph fx-'+(item.fx||'pop'),item.glyph);stage.append(window.BS_REACTION_ART?.make?.(item)||g);
+ }else if(item.type==='emote'){const g=make('span','sx-glyph fx-'+(item.fx||'pop'),item.glyph);stage.append(window.BS_REACTIONS?.sealArt?.(item)||window.BS_REACTION_ART?.make?.(item)||g);
  }else if(item.type==='phrase'){const b=make('div','sx-bubble tier-'+tier(item));b.append(make('span',null,item.text||item.name));stage.append(b);
  }else if((item.type==='entry'||item.fx?.startsWith('tribute-'))&&window.BS_MAJLIS){
   stage.append(window.BS_MAJLIS.art(item.id,live));
@@ -309,16 +309,18 @@ function unbox(item){
  document.querySelector('.sx-unbox')?.remove();
  const t=tier(item),veil=make('dialog','sx-unbox tier-'+t);veil.setAttribute('role','dialog');veil.setAttribute('aria-label','صار لك '+item.name);
  const card=make('div','sx-unbox-card'),rays=make('i','sx-unbox-rays'),slot=make('div','sx-unbox-art');rays.setAttribute('aria-hidden','true');
- try{mountCollectible(slot,item);}catch{}
- const ok=make('button','sx-unbox-ok','يا سلام! 🎉');ok.type='button';
- card.append(rays,make('span','sx-unbox-kicker','صار لك'),slot,make('b','sx-unbox-name',item.name),make('span','sx-unbox-tier',TIER[t]+' · '+(TYPE_LABEL[item.type]||'')),ok);
+ let mounted;try{mounted=mountCollectible(slot,item);}catch{}
+ veil.addEventListener('close',()=>mounted?.dispose?.(),{once:true});
+ const ok=make('button','sx-unbox-ok','متابعة');ok.type='button';
+ card.append(rays,make('span','sx-unbox-kicker','انضمّت إلى خزانتك'),slot,make('b','sx-unbox-name',item.name),make('span','sx-unbox-tier',TIER[t]+' · '+(TYPE_LABEL[item.type]||'')),ok);
  veil.style.cssText='border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;box-sizing:border-box;color:white;';
  veil.append(card);document.body.append(veil);veil.showModal?.();
  const close=()=>{veil.classList.add('is-out');setTimeout(()=>{veil.close?.();veil.remove();},260);};
  veil.addEventListener('cancel',e=>{e.preventDefault();close();});
  ok.onclick=close;veil.onclick=e=>{if(e.target===veil)close();};setTimeout(()=>ok.focus(),50);
- try{window.BS_CELEBRATE?.fireworks?.(veil,{count:t==='legendary'||t==='exclusive'?5:3});}catch{}
- try{window.BS_AUDIO?.play?.(t==='legendary'||t==='exclusive'?'win':'reward',{volume:.55});window.BS_AUDIO?.vibrate?.([18,40,18]);}catch{}
+ if(item.seal)window.BS_REACTIONS?.previewSeal?.(item.id,slot.querySelector('.seal-art'));
+ else if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)try{window.BS_CELEBRATE?.fireworks?.(veil,{count:t==='legendary'||t==='exclusive'?5:3});}catch{}
+ try{if(!item.seal)window.BS_AUDIO?.play?.(t==='legendary'||t==='exclusive'?'win':'reward',{volume:.55});window.BS_AUDIO?.vibrate?.([18,40,18]);}catch{}
 }
 function addToBag(item){if(pending||locked(item))return;if(bag.includes(item.id))return openBag();if(bag.length>=12)return message('السلة تستوعب 12 قطعة في العملية الواحدة.',true);bag.push(item.id);checkout=null;saveLists();message('أضفنا '+item.name+' إلى السلة.');render();}
 function heart(){const svg=svgNode('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});svg.append(svgNode('path',{d:'M20 5c-2-3-6-2-8 1C10 3 6 2 4 5c-4 5 2 10 8 14 6-4 12-9 8-14Z'}));return svg;}
@@ -327,6 +329,7 @@ function heart(){const svg=svgNode('svg',{viewBox:'0 0 24 24','aria-hidden':'tru
 function state(item,p){const owned=p.owned.includes(item.id),equipped=!REACTION.has(item.type)&&p.equipped[item.type]===item.id;return {owned,equipped,price:cost(item),offer:core.dailyOffer(now()).id===item.id&&!owned};}
 function card(item,p){
  const s=state(item,p),t=tier(item),article=make('article','atelier-product sx-card tier-'+t+(s.owned?' is-owned':'')+(s.equipped?' is-equipped':''));article.dataset.item=item.id;article.dataset.type=item.type;
+ if(item.seal)article.classList.add('is-seal');
  const art=make('div','sx-card-art'),inspect=make('button','sx-inspect');inspect.type='button';inspect.dataset.control='inspect';inspect.setAttribute('aria-label','معاينة '+item.name);inspect.setAttribute('aria-haspopup','dialog');
  const slot=make('div','sx-slot');inspect.append(slot);lazyArt(slot,item);inspect.onclick=()=>openPreview(item);art.append(inspect);
  art.append(make('span','sx-tier',TIER[t]));
@@ -339,7 +342,7 @@ function card(item,p){
  if(s.owned)art.append(make('span','atelier-owned-tag sx-owned',s.equipped?'مجهّز':REACTION.has(item.type)?'في حسابك':'في خزانتك'));
  if(s.offer)art.append(make('span','sx-deal','عرض اليوم'));
  article.append(art);
- const body=make('div','sx-card-body');body.append(make('h3',null,item.name),make('p',null,REACTION.has(item.type)?TYPE_LABEL[item.type]+' · '+TIER[t]:TYPE_LABEL[item.type]+' · '+subtitle(item)));
+ const body=make('div','sx-card-body');body.append(make('h3',null,item.name),make('p',null,item.seal?'ردود الحسم':REACTION.has(item.type)?TYPE_LABEL[item.type]+' · '+TIER[t]:TYPE_LABEL[item.type]+' · '+subtitle(item)));
  const actions=make('div','atelier-product-actions sx-actions'),button=make('button','atelier-button sx-price');button.type='button';button.dataset.control='buy';
  if(locked(item)&&!s.owned){button.textContent=lockText(item);button.disabled=true;button.classList.add('is-locked');}
  else if(s.owned){button.textContent=s.equipped?'مجهّز ✓':REACTION.has(item.type)?'مملوك':'تجهيز';button.disabled=pending||s.equipped||REACTION.has(item.type);button.classList.add('is-owned');}
@@ -380,6 +383,7 @@ function clearArt(node){
  node.replaceChildren();
 }
 function syncTools(){
+ for(const tab of document.querySelectorAll('[data-shelf]'))tab.setAttribute('aria-pressed',String(tab.dataset.shelf===filter));
  $('shopJump').hidden=view!=='shop';
  $('quickShop').hidden=view!=='shop';
  const active=filter!=='all'||!!rarity||likedOnly||unownedOnly||budgetOnly||sort!=='featured';
@@ -439,7 +443,12 @@ function renderCollection(p){
  const combined=filter==='all'&&(sort!=='featured'||!!query.trim()||budgetOnly||likedOnly||unownedOnly||!!rarity);
  const groups=combined?[{id:'results',label:'نتائجك',about:'',items}]:filter==='all'?CATS.map(([id,label,icon,about])=>({id,label,icon,about,items:items.filter(i=>i.type===id)})).filter(g=>g.items.length):[{id:filter,label:filter==='favorites'?'المفضلة':TYPE_LABEL[filter],icon:'',about:filter==='favorites'?'القطع التي حفظتها بالقلب.':(CATS.find(c=>c[0]===filter)?.[3]||''),items}];
  const rows=filter==='all'&&!combined;
- for(const g of groups){if(!g.items.length)continue;const section=make('section','sx-section');section.dataset.section=g.id;const head=make('header','sx-section-head'),title=make('div');title.append(make('h3',null,(g.icon?g.icon+' ':'')+g.label),make('p',null,g.about));head.append(title);
+ if(rows&&view==='inventory'){
+  const priority=['emote','frame','dice','entry','victory'];
+  const rank=group=>priority.includes(group.id)?priority.indexOf(group.id):priority.length;
+  groups.sort((a,b)=>rank(a)-rank(b));
+ }
+ for(const g of groups){if(!g.items.length)continue;const section=make('section','sx-section');section.dataset.section=g.id;const head=make('header','sx-section-head'),title=make('div');title.append(make('h3',null,g.label),make('p',null,g.about));head.append(title);
   if(rows){const more=make('button','sx-see-all');more.type='button';more.append(make('span',null,'عرض الكل'),make('small',null,String(g.items.length)));more.setAttribute('aria-label','عرض كل '+g.label);more.onclick=()=>{filter=g.id;updateFilterUrl();render();$('collection').scrollIntoView?.({block:'start'});};head.append(more);}else head.append(make('span','sx-count',g.items.length+' قطعة'));
   // 33.22.0: the frames shelf is split by tier, from عادي up to أسطوري
   if(!rows&&g.id==='frame'&&sort==='featured'){section.append(head);for(const t of ['common','rare','epic','legendary','exclusive']){const tierItems=g.items.filter(i=>tier(i)===t);if(!tierItems.length)continue;const band=make('div','sx-tier-band tier-'+t);band.append(make('b',null,TIER[t]),make('small',null,t==='legendary'?'تاج متحرك ودخول وفوز خاص':t==='epic'?'حركة وبريق حول صورتك':t==='rare'?'ألوان لامعة':'صورتك كما هي'));const list=make('div','sx-grid');for(const item of tierItems)list.append(card(item,p));section.append(band,list);}grid.append(section);continue;}
@@ -646,13 +655,68 @@ function renderLoadout(p){
 
 /* ---------- render ---------- */
 // The boutique shares the canonical catalogue, basket and server clock.
-let boutiqueTab='dice';
+// Direct access to collections keeps the same filters, cart and purchase flow.
+const seals=core.REACTIONS.filter(it=>it.seal).sort((a,b)=>a.seal-b.seal);
+function selectShelf(next){
+ if(pending)return;
+ resetTools();query='';$('collectionSearch').value='';
+ filter=next;updateFilterUrl();render();jump('collection');
+}
+for(const button of document.querySelectorAll('[data-shelf]')){
+ button.onclick=()=>selectShelf(button.dataset.shelf);
+}
+function selectSeal(it,button){
+ openPreview(it,button);
+ $('previewDialog').scrollTop=0;
+}
+function sealPreview(it,options,art){
+ const rx=window.BS_REACTIONS;
+ const button=deskButton('أعد التأثير',()=>rx?.previewSeal?.(it.id,art.querySelector('.seal-art')),'sx-try-button seal-replay');
+ const pin=deskButton('',()=>{
+   const result=rx.pin(it.id);
+   $('previewMessage').textContent=rx.pinMessages[result];
+   updatePreviewControls();
+ },'sx-try-button seal-pin');
+ pin.id='sealPin';pin.hidden=true;
+ const tools=make('div','seal-controls');tools.append(button,pin);
+ options.append(tools);
+ if(!it.seal){
+   button.onclick=()=>rx?.preview?.(it.id,$('previewDialog'));
+   button.textContent='جرّب على الشاشة';return;
+ }
+ const rail=make('div','seal-rail');rail.setAttribute('aria-label','ردود الحسم');
+ for(const other of seals){
+   const active=other.id===it.id;
+   const pick=deskButton('',()=>{
+     if(active){button.click();return;}
+     selectSeal(other);
+     $('previewDialog').querySelector('.seal-rail [aria-pressed="true"]')?.focus?.({preventScroll:true});
+   },'seal-sample');
+   pick.setAttribute('aria-label',other.name);pick.setAttribute('aria-pressed',String(active));
+   pick.dataset.seal=other.id;
+   pick.append(rx?.sealArt?.(other)||make('span',null,other.glyph));
+   pick.append(make('small',null,!other.price?'مجاني':fmt(cost(other))));
+   rail.append(pick);
+ }
+ options.prepend(rail);
+ const caption=make('span','seal-label','أنت · '+it.name);
+ caption.setAttribute('aria-hidden','true');
+ art.append(caption);
+ window.requestAnimationFrame?.(()=>{
+  if(!rail.isConnected||previewId!==it.id||!$('previewDialog').open)return;
+  const active=rail.querySelector('[aria-pressed="true"]');
+  if(active)rail.scrollLeft=active.offsetLeft+active.offsetWidth/2-rail.clientWidth/2;
+  rx?.previewSeal?.(it.id,art.querySelector('.seal-art'));
+ });
+}
+
+let boutiqueTab=seals.length?'emote':'dice',sealPage=0;
 const availableNow=item=>core.forSale(item.id,now());
 function showcase(p){
  const area=$('treasury');if(!area)return;
  area.hidden=view!=='shop';if(area.hidden)return;
  const edition=core.edition(now()),season=boutiqueTab==='month';
- const signature=[boutiqueTab,edition.key,p.owned.join(','),p.coins,pending].join('|');
+ const signature=[boutiqueTab,sealPage,edition.key,p.owned.join(','),p.coins,pending].join('|');
  if(area.dataset.content===signature)return;
  area.dataset.content=signature;area.dataset.month=edition.key;
  for(const tab of area.querySelectorAll('[data-chamber]')){
@@ -662,20 +726,38 @@ function showcase(p){
  const grid=$('jewelsGrid'),label=$('treasuryLabel'),foot=$('treasuryFoot');
  grid.replaceChildren();foot.replaceChildren();grid.dataset.category=boutiqueTab;
  const all=core.CATALOG.filter(i=>i.jewel!=null).sort((a,b)=>a.jewel-b.jewel);
- const items=season?edition.items.map(id=>indexed.get(id)):all.filter(i=>i.type===boutiqueTab);
- label.textContent=season?edition.name:boutiqueTab==='dice'?'النرود الأسطورية':'هدايا النخبة';
+ const special=boutiqueTab==='emote';
+ const items=special?[1,0,4,3,5,8,6,2,7].slice(sealPage*3,sealPage*3+3).map(i=>seals[i]):season?edition.items.map(id=>indexed.get(id)):all.filter(i=>i.type===boutiqueTab);
+ label.textContent=special?'ردود الحسم':season?edition.name:boutiqueTab==='dice'?'النرد الأسطوري':'هدايا النخبة';
+ const explore=$('vaultExplore');
+ if(explore){
+   $('vaultKicker').textContent=special?'٩ إيموجيات  ·  ٣ مجانية':season?'مجموعة الشهر':boutiqueTab==='dice'?'مختارات المتجر':'لأصدقائك';
+   explore.textContent=special?'جرّب المجموعة  ‹':season?'شاهد القطع  ‹':boutiqueTab==='dice'?'كل النرد  ‹':'أرسل هدية  ‹';
+   explore.onclick=()=>special?selectSeal(items[0],explore):season?jump('jewelsGrid'):boutiqueTab==='dice'?selectShelf('dice'):openGifts();
+ }
  for(const it of items){
   const button=make('button','vault-item');button.type='button';button.dataset.luxe=it.id;
   const owned=p.owned.includes(it.id),closed=!availableNow(it);
-  const art=make('span','vault-art');art.dataset.jewel=it.jewel;
+  const art=make('span','vault-art');
+  if(special)art.append(window.BS_REACTIONS?.sealArt?.(it)||make('span',null,it.glyph));
+  else art.dataset.jewel=it.jewel;
   button.style.setProperty('--accent',it.color);
   const price=make('span','vault-price');
   if(!owned&&!closed)price.append(coin(),make('b',null,fmt(cost(it))));
-  else price.textContent=owned?'في خزانتك':'الشهر القادم';
+  else price.textContent=special&&!it.price?'مجاني':owned?'في خزانتك':'الشهر القادم';
   button.append(art,make('strong',null,it.name),price);button.onclick=()=>openPreview(it,button);
   grid.append(button);
  }
- if(season){
+ if(special){
+   const pages=make('div','seal-pages');
+   for(let i=0;i<3;i++){
+    const page=deskButton('',()=>{sealPage=i;showcase(profile());});
+    page.setAttribute('aria-label','مجموعة '+(i+1)+' من 3');
+    page.setAttribute('aria-pressed',String(i===sealPage));
+    pages.append(page);
+   }
+   foot.append(deskButton('كل الإيموجيات  ‹',()=>selectShelf('emote'),'vault-action'),pages);
+ }else if(season){
    const q=core.bundleQuote(p,edition.id,{now:now()});
    const date=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Riyadh'}).format(edition.endsAt-1);
    foot.append(make('small',null,'حتى نهاية '+date+' بتوقيت الرياض · خصم ١٢٪ على الناقص'));
@@ -731,16 +813,30 @@ function render(){
 /* ---------- preview ---------- */
 function updatePreviewControls(){
  const item=core.CATALOG.find(item=>item.id===previewId);if(!item)return;
- if($('previewGift'))$('previewGift').hidden=!canGift(item);
+ if($('previewGift')){
+  $('previewGift').hidden=!canGift(item);
+  $('previewGift').textContent=item.seal?'إهداء':'أهدِ هذه القطعة';
+ }
  const p=profile(),s=state(item,p),isReaction=REACTION.has(item.type);
- $('previewOwnership').textContent=locked(item)&&!s.owned?lockText(item):s.equipped?'مجهّزة الآن':s.owned?(isReaction?'في حسابك — تجده في زر التفاعل داخل الغرف':'ضمن خزانتك'):fmt(s.price)+' عملة · رصيدك '+fmt(p.coins)+(p.coins>=s.price?' · يتبقى '+fmt(p.coins-s.price):'');
+ $('previewOwnership').textContent=locked(item)&&!s.owned?lockText(item):s.equipped?'مجهّزة الآن':s.owned?(isReaction?'متاح لك في قائمة التفاعل داخل اللعب':'ضمن خزانتك'):fmt(s.price)+' عملة · رصيدك '+fmt(p.coins)+(p.coins>=s.price?' · يتبقى '+fmt(p.coins-s.price):'');
  if($('previewFunds')){
   $('previewFunds').hidden=s.owned||locked(item)||p.coins>=s.price;
   $('previewFunds').onclick=()=>openWallet(s.price,item.name);
  }
+ const pin=$('sealPin');
+ if(pin){
+   const rx=window.BS_REACTIONS,active=rx?.pinned?.().includes(item.id);
+   pin.hidden=!s.owned||!rx?.pin;
+   pin.setAttribute('aria-pressed',String(!!active));
+   pin.textContent=active?'إزالة التثبيت':'ثبّت في اللعب';
+   for(const entry of $('previewOptions').querySelectorAll('.seal-sample')){
+     const other=indexed.get(entry.dataset.seal);
+     if(other?.price)entry.querySelector('small').textContent=p.owned.includes(other.id)?'مملوك':fmt(cost(other));
+   }
+ }
  const action=$('previewAction');action.textContent=locked(item)&&!s.owned?lockText(item):s.equipped?'مجهّزة داخل اللعب':s.owned?(isReaction?'مملوك':'جهّز القطعة'):p.coins<s.price?'تحتاج '+fmt(s.price-p.coins)+' عملة إضافية':'شراء'+(isReaction?'':' وتجهيز')+' · '+fmt(s.price)+' 🪙';
- action.disabled=pending||s.equipped||isReaction&&s.owned||locked(item)&&!s.owned||!s.owned&&p.coins<s.price;action.onclick=()=>buy(item,s.price,tier(item)!=='legendary');
- $('previewBag').hidden=s.owned||locked(item);$('previewBag').disabled=pending;$('previewBag').textContent=bag.includes(item.id)?'فتح السلة':'أضف إلى السلة';$('previewBag').onclick=()=>{addToBag(item);};
+ action.disabled=pending||s.equipped||isReaction&&s.owned||locked(item)&&!s.owned||!s.owned&&p.coins<s.price;action.onclick=()=>buy(item,s.price,!item.seal&&tier(item)!=='legendary');
+ $('previewBag').hidden=s.owned||locked(item);$('previewBag').disabled=pending;$('previewBag').textContent=bag.includes(item.id)?'فتح السلة':item.seal?'أضف للسلة':'أضف إلى السلة';$('previewBag').onclick=()=>{addToBag(item);};
 }
 function characterShowcase(item){
  if(item.type!=='character'||!window.BS_HERO_FX)return;
@@ -869,7 +965,13 @@ function openPreview(item,source){
  if(!$('previewDialog').open)previewOrigin=source||document.activeElement?.closest?.('button')||null;
  if($('previewGift'))$('previewGift').hidden=!canGift(item);
  if($('bagDialog').open)$('bagDialog').close();previewCleanup();previewId=item.id;$('previewMessage').textContent='';
+ $('previewDialog').classList.toggle('seal-preview',!!item.seal);
+ $('previewDialog').classList.toggle('reply-preview',item.type==='emote');
  const t=tier(item);$('previewType').textContent=TYPE_LABEL[item.type]+' · '+TIER[t];$('previewType').className='sx-chip tier-'+t;$('previewName').textContent=item.name;$('previewMaterial').textContent=item.type==='emote'?item.glyph+' إيموجي متحرك':item.type==='phrase'?'عبارة جاهزة':item.type==='move'?item.glyph+' حركة على اللوحة':subtitle(item);$('previewDescription').textContent=item.description;
+ if(item.seal){
+  $('previewMaterial').textContent='ردود الحسم';
+  $('previewDescription').textContent='';
+ }
  const art=$('previewArt'),options=$('previewOptions');art.replaceChildren();art.className='sx-preview-stage tier-'+t;options.replaceChildren();let mounted=mountCollectible(art,item,{live:true}),boardGame=item.type==='table'&&window.BS_BALOOT_TABLES?'baloot':'jackaroo',seats=4;
  const replace=extra=>{mounted.dispose();art.replaceChildren();mounted=mountCollectible(art,item,{live:true,...extra});};
  if(item.type==='pawn'&&item.id!=='pawn-character')(window.BS_PIECES?.COLORS||[]).forEach((color,i)=>{const button=make('button','sx-swatch');button.type='button';button.style.setProperty('--swatch',color);button.setAttribute('aria-label','معاينة بلون اللاعب '+(i+1));button.onclick=()=>{options.querySelectorAll('.sx-swatch').forEach(b=>b.classList.toggle('active',b===button));replace({playerColor:color});};options.append(button);});
@@ -880,7 +982,8 @@ function openPreview(item,source){
  }
  browseLooks(item,art);
  if(item.type==='frame')tryFrame(mounted,options);
- if(REACTION.has(item.type)){const play=make('button','sx-try-button',item.type==='move'?'شغّل الحركة':'جرّب على الشاشة');play.type='button';play.onclick=()=>window.BS_REACTIONS?.preview?.(item.id,$('previewDialog'));options.append(play);if(!window.BS_REACTIONS?.preview)play.hidden=true;}
+ if(item.type==='emote')sealPreview(item,options,art);
+ else if(REACTION.has(item.type)){const play=make('button','sx-try-button',item.type==='move'?'شغّل الحركة':'جرّب على الشاشة');play.type='button';play.onclick=()=>window.BS_REACTIONS?.preview?.(item.id,$('previewDialog'));options.append(play);if(!window.BS_REACTIONS?.preview)play.hidden=true;}
  if(item.type==='entry'&&item.price>0){
   window.BS_MAJLIS?.warm?.(item.id);
   const tryIt=dual=>window.BS_MAJLIS?.previewEntry?.(item.id,profile().name,dual);

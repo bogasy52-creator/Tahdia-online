@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
  <meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.53.0-ops3"></script><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
- <meta name="theme-color" content="#160c2b"><title>المتجر — تحدّي العباقرة</title>
+ <meta name="theme-color" content="#0b1c1e"><title>المتجر — تحدّي العباقرة</title>
  <link rel="manifest" href="/manifest.webmanifest?v=33.19.0"><link rel="icon" href="/favicon-32.png?v=33.19.0">
  <link rel="preload" href="/assets/fonts/tajawal-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="assets/css/app-shop.css?v=33.53.0-da22c9d18f"></head>
-<body class="shop31">
+<link rel="preload" as="image" href="/assets/brand/atelier/club.webp"><link rel="stylesheet" href="assets/css/app-shop.css?v=33.53.0-c7692ad0cd"></head>
+<body class="shop31" data-club>
  <a class="atelier-skip" href="#collection">انتقل إلى المتجر</a>
  <header class="sx-top atelier-header">
   <div class="sx-top-row">
@@ -20,8 +20,18 @@
  </header>
  <main class="sx-main">
   <section id="treasury" aria-labelledby="treasuryLabel">
-   <div class="vault-top"><div><small>✦ &nbsp; خزائن العباقرة</small><h2 id="treasuryLabel">النرود الأسطورية</h2></div><span class="vault-gem" aria-hidden="true"><svg viewBox="0 0 64 52" width="50" height="42" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17 17 3H47L60 17 32 49Z M4 17H60 M17 3 22 17 32 49 42 17 47 3 M22 17 32 3 42 17"/></svg></span></div>
-   <div class="vault-tabs" aria-label="المجموعات"><button type="button" data-chamber="dice" aria-pressed="true">النرود</button><button type="button" data-chamber="move">الهدايا</button><button type="button" data-chamber="month">مجموعة الشهر</button></div>
+   <div class="vault-top">
+    <div><small id="vaultKicker">إصدار جديد</small>
+      <h2 id="treasuryLabel">ردود الحسم</h2>
+      <button id="vaultExplore" type="button">جرّب المجموعة ‹</button>
+    </div>
+   </div>
+   <div class="vault-tabs" aria-label="المجموعات">
+    <button type="button" data-chamber="emote" aria-pressed="true">الإيموجيات</button>
+    <button type="button" data-chamber="dice">النرد</button>
+    <button type="button" data-chamber="move">الهدايا</button>
+    <button type="button" data-chamber="month">هذا الشهر</button>
+   </div>
    <div id="jewelsGrid"></div><div id="treasuryFoot"></div>
   </section>
   <nav id="quickShop" aria-label="خدمات المتجر">
@@ -34,6 +44,17 @@
   <section id="collection" class="sx-collection" aria-labelledby="collectionTitle">
    <div class="sx-heading"><div><span class="sx-eyebrow" id="collectionEyebrow">كل ما يظهر داخل اللعب</span><h2 id="collectionTitle">المجموعة</h2></div><p id="collectionCount" aria-live="polite"></p></div>
    <div class="sx-tools"><label class="sx-search"><span class="sr-only">ابحث في المتجر</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="collectionSearch" type="search" placeholder="ابحث عن نرد، إطار، عبارة…" enterkeyhint="search" autocomplete="off"></label><button type="button" id="browseCatalog" aria-haspopup="dialog" aria-controls="catalogMenu"><span id="browseLabel">الأقسام</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18M9 3v6m6 0v6m-7 0v6"/></svg></button></div>
+   <nav id="shelfStrip" aria-label="تصفّح سريع">
+    <button type="button" data-shelf="all">الكل</button>
+    <button type="button" data-shelf="emote">الإيموجيات</button>
+    <button type="button" data-shelf="dice">النرد</button>
+    <button type="button" data-shelf="frame">الإطارات</button>
+    <button type="button" data-shelf="character">الشخصيات</button>
+    <button type="button" data-shelf="move">الحركات</button>
+    <button type="button" data-shelf="phrase">العبارات</button>
+    <button type="button" data-shelf="entry">الدخول</button>
+    <button type="button" data-shelf="victory">الفوز</button>
+   </nav>
    <div id="quickPicks" role="group" aria-label="تصفية سريعة">
     <button type="button" data-pick="shopBudget" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l14-3v4M19 7H3v13h16v-4M19 7v4m2 0h-6a2 2 0 0 0 0 5h6z"/></svg>ضمن رصيدي</button>
     <button type="button" data-pick="shopLikes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 4 13C-3 5 7 0 12 7c5-7 15-2 8 6Z"/></svg>المفضلة</button>
@@ -82,5 +103,5 @@
   <div class="price-controls"><button id="confirmPrice" class="sx-button primary" type="button"></button><button id="backPrice" class="sx-button ghost" type="button" autofocus>تراجع</button></div>
  </dialog>
  <dialog id="bagDialog" class="sx-dialog sx-bag-dialog" aria-labelledby="bagTitle"><div class="sx-dialog-header"><div><span class="sx-eyebrow">اختياراتك</span><h2 id="bagTitle">السلة</h2></div><button id="bagClose" class="sx-icon" aria-label="إغلاق السلة">×</button></div><div id="bagItems"></div><div class="sx-bag-summary"><span>الإجمالي <b id="bagTotal">0</b> <i class="sx-coin" aria-hidden="true"></i></span><strong id="bagAfter"></strong><small>آخر قطعة من كل نوع تتجهّز بعد الشراء.</small><p id="bagMessage" class="sx-inline-message" role="status" aria-live="polite"></p><button id="bagCheckout" class="sx-button primary">تأكيد الشراء والتجهيز</button></div></dialog>
- <script src="assets/js/compact/audio-manager.js?v=33.53.0-lacquer1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1-lacquer1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.53.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.53.0.3"></script><script src="assets/js/pro-dice.js?v=33.53.0-lacquer1-studio3"></script><script src="assets/js/pieces-v31.js?v=33.53.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.53.0"></script><script src="assets/js/reactions-v31.js?v=33.53.0-studio1"></script><script src="assets/js/card-courts.js?v=33.53.0"></script><script src="assets/js/baloot-cards.js?v=33.53.0"></script><script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.53.0-club1"></script><script src="assets/js/baloot-tables.js?v=33.53.0"></script><script type="module" src="assets/js/shop-v31.js?v=33.53.0-full1-royal-lacquer1-checkout1-catalog2-court3"></script>
+ <script src="assets/js/compact/audio-manager.js?v=33.53.0-lacquer1"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1-lacquer1-seals1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script src="/assets/js/looks-v33-9-10.js?v=33.53.0"></script><script src="assets/js/dice-3d-v31-1.js?v=33.53.0.3"></script><script src="assets/js/pro-dice.js?v=33.53.0-lacquer1-studio3"></script><script src="assets/js/pieces-v31.js?v=33.53.0"></script><script src="assets/js/play-feedback-v24-1.js?v=33.53.0"></script><script src="assets/js/reactions-v31.js?v=33.53.0-studio1-seals1"></script><script src="assets/js/card-courts.js?v=33.53.0"></script><script src="assets/js/baloot-cards.js?v=33.53.0"></script><script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.53.0-club1"></script><script src="assets/js/baloot-tables.js?v=33.53.0"></script><script type="module" src="assets/js/shop-v31.js?v=33.53.0-full1-royal-lacquer1-checkout1-catalog2-court3"></script>
 <script src="/assets/js/character-player.js?v=33.53.0-smooth1"></script><script src="/assets/js/hero-effects.js?v=33.53.0-full1"></script><script src="/assets/js/character-commerce.js?v=33.53.0-signatures1-refund"></script><script src="/assets/js/majlis.js?v=33.53.0-lacquer1"></script><script src="/assets/js/nav-v34.js?v=33.53.0" defer></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body></html>

@@ -1413,6 +1413,200 @@ body.shop31 .sx-die-name{font:700 10px/1.2 system-ui;overflow-wrap:anywhere}
 }
 @keyframes polishIn{from{opacity:.45;scale:.95}to{opacity:1;scale:1}}
 
+/* assets/css/shop-club.css */
+/* The club shop. Keep the table clear while the player browses. */
+html body.shop31[data-club]:has(#treasury){
+ --club-base:#071315;--club-card:#102124;--club-line:#294043;--club-warm:#e7c995;--club-mint:#83d9c5;
+ --club-sub:#a3b8b7;--club-text:#f3f4ee;--sx-ink:var(--club-text);
+ background:radial-gradient(ellipse 100% 480px at 68% -2%,#173e38,transparent),var(--club-base)!important;
+ color:var(--club-text);font-family:Tajawal,system-ui,sans-serif
+}
+html body.shop31[data-club]:before,html body.shop31[data-club]:after{display:none!important}
+html body.shop31[data-club]:has(#treasury) header.sx-top{background:#0b1c1e!important;border-bottom:1px solid #294241!important;box-shadow:0 5px 20px #0001!important}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-title b{color:#fff8ec;font-size:22px}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-title small{color:var(--club-sub);font-size:10.5px;max-width:160px;line-height:1.2}
+html body.shop31[data-club]:has(#treasury) header.sx-top :is(.sx-home,.sx-bag){border-radius:13px;border:1px solid #304c4c!important;background:#132c2d!important;box-shadow:none!important;color:#daf3ec!important}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-wallet{border:1px solid #a383534a;background:#27271f;color:#f8dca1;box-shadow:none}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-plus{background:var(--club-warm);color:#142523}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-views{background:transparent!important;gap:0}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-views button{border:0!important;background:transparent!important;box-shadow:none!important;color:#adc2bf!important;font-size:15px;border-radius:0!important}
+html body.shop31[data-club]:has(#treasury) header.sx-top .sx-views button[aria-pressed=true]{color:var(--club-warm)!important;box-shadow:inset 0 -2px var(--club-warm)!important}
+html body.shop31[data-club] .sx-main{padding-top:13px}
+html body.shop31[data-club] #treasury{padding:0;margin:0 auto 6px;background:none;border:0;border-radius:0;box-shadow:none}
+html body.shop31[data-club] #treasury:before,html body.shop31[data-club] #treasury:after,html body.shop31[data-club] #treasury .vault-top:before,html body.shop31[data-club] #treasury .vault-top:after{display:none}
+html body.shop31[data-club] #treasury .vault-top{
+ display:flex;align-items:center;box-sizing:border-box;text-align:right;padding:8px 6%;margin:0;
+ background:#051916 url(/assets/brand/atelier/club.webp) 15% center/cover no-repeat;
+ border-radius:18px;border:1px solid #bda67066;box-shadow:inset 0 0 24px #0003;min-height:132px;aspect-ratio:2.58;overflow:hidden
+}
+html body.shop31[data-club] #treasury .vault-top>div{display:grid;justify-items:start;gap:5px}
+html body.shop31[data-club] #treasury .vault-top small{font-size:clamp(11px,3.25vw,15px);color:#bad6cc}
+html body.shop31[data-club] #treasury .vault-top h2{font-size:clamp(21px,6.65vw,46px);line-height:1.3;margin:0;letter-spacing:0;color:#fff6e4;text-shadow:0 2px 6px #0008}
+html body.shop31[data-club] #treasury #vaultExplore{min-height:38px;display:flex;align-items:center;justify-content:center;background:linear-gradient(108deg,#f3ddb4,#ddbc87);border-radius:10px;color:#202014;padding:4px 16px 2px;font-size:14px;white-space:nowrap;border:1px solid #eacf99}
+html body.shop31[data-club] #treasury .vault-tabs{grid-template-columns:1.17fr .83fr 1fr 1.08fr;border:0;background:none;gap:4px;padding:0;margin:10px 0}
+html body.shop31[data-club] #treasury .vault-tabs button{border-radius:10px;color:#b3c9c9;font-size:14px;border:1px solid #243b3f;background:#102124;min-height:40px}
+html body.shop31[data-club] #treasury .vault-tabs [aria-pressed=true]{color:#bdffed;border:1px solid #499383;background:#123d37;box-shadow:none}
+html body.shop31[data-club] #jewelsGrid{gap:9px;align-items:stretch}
+html body.shop31[data-club] #treasury .vault-item{border-radius:14px;box-shadow:none;border:1px solid #354342;background:linear-gradient(165deg,#182927,#0c181c 82%);padding:0 0 7px;overflow:hidden}
+html body.shop31[data-club] #treasury .vault-item strong{font-size:clamp(12px,3.6vw,17px);color:#fbf5e9;line-height:1.45}
+html body.shop31[data-club] #treasury .vault-price{color:var(--club-warm);font-size:14px}
+html body.shop31[data-club] #jewelsGrid[data-category=emote] .vault-item{background:radial-gradient(ellipse 85% 58% at 50% 17%,color-mix(in srgb,var(--accent) 17%,#132125),transparent 90%),linear-gradient(130deg,#182627,#0b191a);border-color:color-mix(in srgb,var(--accent) 20%,#1b3538)}
+html body.shop31[data-club] #jewelsGrid[data-category=emote] .vault-art{display:grid;place-items:center;position:relative;background:none!important;mask:none;width:100%;height:auto;aspect-ratio:1.25;margin:0}
+html body.shop31[data-club] #jewelsGrid[data-category=emote] .seal-art{--size:70%}
+html body.shop31[data-club] #jewelsGrid[data-category=emote] .vault-price:not(:has(i)){color:var(--club-mint);font-weight:700}
+html body.shop31[data-club] #treasuryFoot{display:flex;justify-content:space-between;align-items:center;min-height:39px;gap:8px;margin:0;color:#afc7c6}
+html body.shop31[data-club] #treasuryFoot .vault-action{margin:0;color:#a1e2d3;font-size:14px;min-height:39px;padding-inline:2px}
+html body.shop31[data-club] #treasuryFoot .seal-pages{display:flex;align-items:center;gap:0}
+html body.shop31[data-club] #treasuryFoot .seal-pages button{width:34px;min-height:39px;display:grid;place-items:center}
+.seal-pages button:after{content:"";width:13px;height:4px;border-radius:3px;background:#3a5554}
+.seal-pages [aria-pressed=true]:after{width:25px;background:#d4b887}
+html body.shop31[data-club] #quickShop:not([hidden]){display:grid;gap:6px;padding:0;margin:0 auto 14px}
+html body.shop31[data-club] #quickShop button:not(#giftOpen){background:#0e2124!important;border-color:var(--club-line)!important;box-shadow:none;color:#e2efea;min-height:55px;border-radius:13px;font-size:12px}
+html body.shop31[data-club] #quickShop button svg{color:var(--club-warm);width:20px;height:20px}
+html body.shop31[data-club] #quickShop #giftOpen{background:#182e2b!important;border-color:#447369!important}
+html body.shop31[data-club] #quickShop #giftOpen svg{color:var(--club-mint)}
+html body.shop31[data-club] #collection{scroll-margin-top:calc(var(--sx-head,106px) + 9px)}
+html body.shop31[data-club] #collection .sx-heading{margin:12px 0 9px}
+html body.shop31[data-club] #collectionTitle{color:var(--club-text)}
+html body.shop31[data-club] #collectionCount{color:#a5c1bc}
+html body.shop31[data-club] #collection :is(.sx-search,#browseCatalog){background:#0d2023!important;border-color:#30484a!important;border-radius:12px;color:#f5f5f1}
+html body.shop31[data-club] #collection :is(.sx-search,#browseCatalog) svg{color:#b5d4cc}
+html body.shop31[data-club] #collection .sx-search:focus-within{outline:2px solid #76c4b5}
+html body.shop31[data-club] #collectionSearch{color:#fff}
+html body.shop31[data-club] #collectionSearch::placeholder{color:#96aaa9}
+#shelfStrip{max-width:100%;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;padding:2px 0 6px;scroll-snap-type:x proximity}
+#shelfStrip::-webkit-scrollbar,.seal-rail::-webkit-scrollbar{display:none}
+#shelfStrip button{flex:none;display:block;min-height:39px;padding:3px 15px;border-radius:22px;border:1px solid var(--club-line);color:#cfe0de;background:#102124;font:700 14px Tajawal,system-ui,sans-serif;cursor:pointer;scroll-snap-align:start}
+#shelfStrip button[aria-pressed=true]{color:#061817;background:#8ad7c3;border-color:#8ad7c3}
+html body.shop31[data-club] #quickPicks{gap:6px}
+html body.shop31[data-club] #quickPicks button,html body.shop31[data-club] #removePicks{background:transparent;border:1px solid #2c4145;color:#c4d7d7;min-height:38px;border-radius:11px}
+html body.shop31[data-club] #quickPicks button[aria-pressed=true],html body.shop31[data-club] #removePicks{background:#143d37;color:#a9feec;border-color:#347669}
+html body.shop31[data-club] .sx-section-head{border-color:var(--club-line)}
+html body.shop31[data-club] .sx-section-head :is(small,p){color:var(--club-sub)}
+html body.shop31[data-club] #collectionGrid .sx-see-all{background:#102827!important;color:#9ae2d2!important;border:1px solid #335b55!important;box-shadow:none!important}
+html body.shop31[data-club] #collectionGrid .sx-card{
+ background:linear-gradient(160deg,#14272a,#0e1d21)!important;border:1px solid #2f4647;box-shadow:none;border-radius:17px
+}
+html body.shop31[data-club] #collectionGrid .sx-card.tier-legendary{border:1px solid #9c7c4c}
+html body.shop31[data-club] #collectionGrid .sx-card-art{background:radial-gradient(ellipse at 50% 85%,#224641,#0a181e 95%);border-bottom:1px solid #233639}
+html body.shop31[data-club] #collectionGrid .tier-legendary .sx-card-art{background:radial-gradient(ellipse at 50% 67%,#4b402e,#141917 90%)}
+html body.shop31[data-club] #collectionGrid .sx-card-body{background:transparent}
+html body.shop31[data-club] #collectionGrid .sx-card-body p{color:#a0b9b9}
+html body.shop31[data-club] #collectionGrid :is(.sx-price,.sx-add){background:#193936!important;color:#ecf8f5!important;border:1px solid #30534e!important;border-radius:10px!important;box-shadow:none!important}
+html body.shop31[data-club] #collectionGrid .sx-add{background:#254343!important}
+html body.shop31[data-club] #collectionGrid .sx-price.is-owned{background:#12272a!important;border-color:#284646!important;color:#94dcca!important}
+html body.shop31[data-club] #collectionGrid .sx-card .sx-fav{background:#0a181eb8;border-color:#71908e66;box-shadow:none}
+html body.shop31[data-club] #collectionGrid .sx-card .sx-fav[aria-pressed=true]{color:#ffc5ab;background:#583637}
+html body.shop31[data-club] #collectionGrid .sx-card .sx-owned{color:#b5ffed!important;background:#0f3733d9!important;border:1px solid #68b7aa55!important}
+html body.shop31[data-club] .sx-card.is-seal .seal-art{--size:clamp(70px,23vw,108px);margin:6px auto 0}
+html body.shop31[data-club] :is(.sx-dialog,.shop-menu,.desk-dialog,#giftRoom,#fitRoom,#storeServices,#catalogMenu,#priceDialog,#bagDialog){background:linear-gradient(155deg,#142d2e,#09191d 70%)!important;color:#eaf3ee;border:1px solid #45615e!important;box-shadow:0 16px 60px #0008}
+html body.shop31[data-club] dialog::backdrop{background:#041012bf;backdrop-filter:blur(4px)}
+html body.shop31[data-club] dialog :is(.sx-dialog-header,.shop-menu-head,footer){background:#102528;border-color:#35504c}
+html body.shop31[data-club] dialog :is(.sx-icon,.sx-try-button,.sx-button.ghost,.sx-filter,select,#collectionFilters button,.sx-sort,.shop-menu-close){background:#172f31!important;color:#e7f0ea;border:1px solid #34514e;box-shadow:none}
+html body.shop31[data-club] dialog :is(.sx-button.primary,#catalogDone,#collectionFilters button.active){background:linear-gradient(120deg,#f4ddb2,#d6b37b)!important;color:#1e1c13!important;border:1px solid #efd5a0;box-shadow:none}
+html body.shop31[data-club] #collectionFilters .sx-filter-icon{display:none}
+html body.shop31[data-club] #collectionFilters{background:none}
+html body.shop31[data-club] dialog :is(.sx-note,.sx-ownership,.sx-preview-copy p){color:#b7cac8}
+html body.shop31[data-club] #previewDialog #previewArt{background:radial-gradient(ellipse at 50% 90%,#28554a,#09191f 95%);border-color:#41605d}
+html body.shop31[data-club] #previewDialog.seal-preview{max-width:min(460px,calc(100vw - 20px));padding:12px}
+html body.shop31[data-club] #previewDialog.seal-preview .sx-dialog-content{display:flex;flex-direction:column;gap:7px}
+html body.shop31[data-club] #previewDialog.seal-preview #previewArt{position:relative;overflow:hidden;min-height:0;height:clamp(116px,24dvh,217px);width:100%;border-radius:14px;flex:none;background:radial-gradient(ellipse at 50% 75%,#31564b,transparent 70%),repeating-radial-gradient(circle at 50% 54%,#324b4152 0 1px,transparent 1px 36px),#08191a}
+#previewDialog.seal-preview #previewArt .sx-art{display:grid;place-items:center;padding:0 0 18px;background:none}
+#previewDialog.seal-preview .seal-art{--size:clamp(80px,16dvh,155px)}
+#previewDialog.seal-preview .seal-label{position:absolute;inset:auto auto 8px 50%;transform:translateX(-50%);background:#091916e0;border:1px solid #beaa7788;border-radius:18px;padding:3px 10px;font:700 13px Tajawal,sans-serif;color:#f9e6c4;white-space:nowrap}
+#previewDialog.seal-preview :is(#previewMaterial,#previewDescription,#previewTry,.sx-note){display:none}
+#previewDialog.seal-preview .sx-preview-copy,#previewDialog.seal-preview .sx-preview-options{width:100%;min-width:0;display:grid;grid-template-columns:100%;gap:7px;padding:0;margin:0}
+html body.shop31[data-club] #previewDialog.seal-preview .sx-preview-copy{display:grid;align-items:center;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#previewDialog.seal-preview .sx-preview-copy>*{grid-column:1/-1}
+#previewDialog.seal-preview .sx-preview-copy :is(#previewFunds,#previewGift,#previewBag){grid-column:span 3}
+#previewDialog.seal-preview .sx-preview-copy:has(#previewFunds:not([hidden])):has(#previewGift:not([hidden])) :is(#previewFunds,#previewGift,#previewBag){grid-column:span 2}
+#previewDialog.seal-preview .sx-preview-copy :is(#previewBag,#previewFunds,#previewGift,#sealPin,.seal-replay){padding:4px;font-size:13px;line-height:1.35;min-height:43px;min-width:0;white-space:normal}
+#previewDialog.seal-preview #previewBag[hidden] + #previewFunds[hidden] + #previewGift{grid-column:1/-1}
+#previewDialog.seal-preview .seal-controls{width:100%}
+#previewDialog.seal-preview .seal-label{font-size:16px}
+html body.shop31[data-club] #previewDialog.seal-preview .seal-pin[aria-pressed=false]{background:#8bdbca!important;color:#081a1b;border-color:#8bdbca}
+html body.shop31[data-club] #previewDialog.seal-preview #previewAction:disabled{background:transparent!important;color:#e5cfaa!important;opacity:1;min-height:22px;font-size:13px;padding:0;border:0}
+#previewDialog.seal-preview #previewName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#previewDialog.seal-preview .seal-rail{display:flex;position:relative;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;gap:6px;padding-block:2px;scroll-snap-type:x proximity}
+#previewDialog .seal-sample{flex:0 0 65px;display:grid;justify-items:center;gap:2px;background:#0d1f21;border:1px solid #314746;padding:5px 3px;border-radius:11px;color:#e5c995;cursor:pointer;scroll-snap-align:center}
+#previewDialog .seal-sample[aria-pressed=true]{background:#20433f;border:1px solid #83d7c3}
+#previewDialog .seal-sample .seal-art{--size:42px}
+#previewDialog .seal-sample small{font:700 12px/1.2 Tajawal,sans-serif;color:#dfd8c5}
+#previewDialog .seal-controls{display:flex;gap:7px;justify-content:center}
+#previewDialog .seal-controls button{min-height:42px;flex:1;border-radius:10px}
+html body.shop31[data-club] #previewDialog .seal-controls .seal-pin[aria-pressed=true]{background:#124940!important;color:#b5f6e6}
+#previewDialog.reply-preview #previewAction:disabled.is-owned,#previewDialog.reply-preview #previewAction:disabled:has(+ #previewBag[hidden]){display:none}
+#previewDialog.seal-preview #previewOwnership{font-size:13px;text-align:center;line-height:1.4;margin:2px 0;padding:0}
+#previewDialog.seal-preview #previewMessage:empty{display:none}
+html body.shop31[data-club].v34-nav .v34-dock{background:#102224!important;box-shadow:0 0 22px #0411129e!important;border-color:#45615a!important;border-radius:19px!important}
+html body.shop31[data-club].v34-nav .v34-dock>[data-v34-tab=home]{box-shadow:0 3px 14px #0003!important;border-color:#ad956d!important;background:linear-gradient(#224540,#142f2f)!important}
+html body.shop31[data-club].v34-nav .v34-dock .v34-ico{filter:saturate(.45)!important}
+html body.shop31[data-club].v34-nav .v34-dock>[aria-current=page] span{color:var(--club-warm)!important}
+html body.shop31[data-club].v34-nav .v34-dock>[aria-current=page]:after{background:var(--club-warm)!important}
+@media(max-width:360px){
+ html body.shop31[data-club] #treasury .vault-top{min-height:112px;padding-inline:4%}
+ html body.shop31[data-club] #treasury .vault-tabs button{font-size:12.5px}
+ html body.shop31[data-club] #treasury #vaultExplore{font-size:13px;min-height:36px;padding:4px 10px}
+ html body.shop31[data-club] #jewelsGrid{gap:6px}
+ html body.shop31[data-club] #quickShop button:not(#giftOpen){font-size:11px}
+ html body.shop31[data-club]:has(#treasury) header.sx-top .sx-title b{font-size:19px}
+}
+@media(min-width:640px){
+ html body.shop31[data-club] #treasury:not([hidden]){display:grid;grid-template-columns:1fr 1.12fr;grid-template-rows:auto 1fr auto;column-gap:16px;max-width:none;align-items:center}
+ html body.shop31[data-club] #treasury .vault-top{grid-area:1/1/4/2;min-height:100%;width:100%;aspect-ratio:2;background-position:17% center}
+ html body.shop31[data-club] #treasury .vault-top h2{font-size:clamp(22px,3.1vw,38px)}
+ html body.shop31[data-club] #treasury .vault-top>div{max-width:50%}
+ html body.shop31[data-club] #treasury .vault-tabs{margin:0 0 10px}
+ html body.shop31[data-club] #jewelsGrid{width:100%}
+ html body.shop31[data-club] #treasury .vault-art{max-height:126px}
+}
+@media(min-width:640px) and (max-width:780px){
+ html body.shop31[data-club] #treasury #vaultExplore{font-size:13px;padding-inline:8px}
+ html body.shop31[data-club] #treasury .vault-top>div{max-width:56%}
+ html body.shop31[data-club] #treasury .vault-top h2{font-size:20px}
+}
+@media(max-height:640px){
+ html body.shop31[data-club] #previewDialog.seal-preview{padding:8px}
+ html body.shop31[data-club] #previewDialog.seal-preview .sx-dialog-header{padding:0 3px 4px;min-height:40px;margin:0}
+ html body.shop31[data-club] #previewDialog.seal-preview .sx-preview-copy{gap:4px}
+ #previewDialog.seal-preview .seal-sample .seal-art{--size:34px}
+ #previewDialog.seal-preview .seal-sample{flex-basis:55px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #previewDialog.seal-preview .sx-dialog-content{display:grid!important;grid-template-columns:37% 1fr!important;align-items:start}
+ #previewDialog.seal-preview #previewArt{height:178px!important;position:sticky!important;top:5px}
+ html body.shop31[data-club] #previewDialog.seal-preview{max-width:94vw}
+ #previewDialog.seal-preview #previewArt .seal-art{--size:100px}
+}
+html body.shop31[data-club] #quickShop button{border-radius:12px}
+html body.shop31[data-club] #collection .sx-search input{background-color:#0d2023!important;border-color:#30484a!important;box-shadow:none!important}
+html body.shop31[data-club] #treasury .vault-tabs button[aria-pressed=true]{color:#b9ffec;border-color:#499383;background:#173d38;box-shadow:none}
+html body.shop31[data-club] #treasury .vault-top small{display:block}
+html body.shop31[data-club] #treasury .vault-top:before,html body.shop31[data-club] #treasury .vault-top:after{display:none!important}
+html body.shop31[data-club] #collectionGrid .sx-card-art{background:radial-gradient(ellipse at 50% 85%,#224641,#0a181e 95%)!important}
+html body.shop31[data-club] #collectionGrid .tier-legendary .sx-card-art{background:radial-gradient(ellipse at 50% 67%,#4b402e,#141917 90%)!important}
+/* Carry the same palette through the desk, filters, wallet and purchase reveal. */
+html body.shop31[data-club] :is(.desk-room,.sx-set,#shopHero,#metalShelf,.sx-loadout,.sx-rewards,.sx-bag-row){background:linear-gradient(135deg,#12292b,#0a1c1f)!important;color:#ecf3ee;border-color:#37504d!important;box-shadow:none!important}
+html body.shop31[data-club] :is(.shop-menu,.desk-room)>header,html body.shop31[data-club] #catalogMenu footer{background:#102427!important;border-color:#3b544f}
+html body.shop31[data-club] :is(.shop-menu,.desk-room) :is(header button,.studio-filters button,.desk-tabs button,.desk-list button,#shopJump>button:not(#navyOpen,#wineOpen),#metalShelf button){background:#173235!important;border:1px solid #355653!important;color:#ebf3ee!important;box-shadow:none!important}
+html body.shop31[data-club] :is(.shop-menu,.desk-room) :is(.studio-filters button,.desk-tabs button)[aria-pressed=true]{background:#8bd9c6!important;color:#0d2422!important}
+html body.shop31[data-club] #catalogMenu .sx-filter small{background:#051616b0;color:#d2e5df}
+html body.shop31[data-club] #catalogMenu .sx-filter.active small{background:#3b342228;color:#372709}
+html body.shop31[data-club] #previewDialog:not(.seal-preview) #previewAction:disabled{background:#14292b!important;opacity:1;color:#dbc49f!important;border-color:#5d5744}
+html body.shop31[data-club] #treasuryFoot .vault-buy{background:#353327;color:#f6d595;border-color:#87744f}
+html body.shop31[data-club] .sx-bag-row .seal-art{--size:45px}
+html body.shop31[data-club] .sx-unbox{background:radial-gradient(ellipse at 50% 45%,#15433def,#051418f2 70%)}
+html body.shop31[data-club] .sx-unbox .sx-unbox-card{background:radial-gradient(ellipse at 50% 33%,#265449,#0c2021 65%);border:1px solid #617b6e;box-shadow:0 16px 65px #0007;gap:6px;border-radius:20px;max-width:100%}
+html body.shop31[data-club] .sx-unbox.tier-legendary .sx-unbox-card{border-color:#c7af7e}
+html body.shop31[data-club] .sx-unbox .sx-unbox-rays{inset:0;background:repeating-radial-gradient(circle at 50% 35%,#e2cd9d26 0 1px,transparent 1px 35px);animation:none;mask:none}
+html body.shop31[data-club] .sx-unbox .sx-unbox-art{height:clamp(86px,25dvh,175px);animation:none}
+html body.shop31[data-club] .sx-unbox .seal-art{--size:clamp(84px,24dvh,164px)}
+html body.shop31[data-club] .sx-unbox :is(.sx-unbox-kicker,.sx-unbox-tier){color:#e7d9be;letter-spacing:0;font-size:14px}
+html body.shop31[data-club] .sx-unbox .sx-unbox-ok{border-radius:12px;background:linear-gradient(120deg,#f4ddb2,#d6b37b);color:#1c2018;box-shadow:none;font:800 16px Tajawal,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){
+ html body.shop31[data-club] :is(.sx-unbox,.sx-unbox-card,.vault-item){animation:none!important}
+}
+
 /* assets/css/smooth-v33-40.css */
 /* تحدي العباقرة 33.40.0 — a lighter page for phones.
    The shop drew all 283 cards and their shine on every frame, even the shelves far below the screen:
