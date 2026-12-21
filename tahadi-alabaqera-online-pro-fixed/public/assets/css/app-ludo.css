@@ -3087,6 +3087,35 @@ html body#ludoPage.game-running #game .ludo-roll:not(:disabled){
 html body#ludoPage.game-running #board .ludo-target-ring{stroke:#06275b;stroke-width:3px}
 html body#ludoPage.game-running #board .ludo-target-dot{fill:#057b92;stroke:white;stroke-width:1.4px}
 
+/* Impacts share the exact board coordinate system and never move a player card. */
+#ludoPage #board .ludo-svg{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#ludoPage #board .ludo-svg.inspecting .ludo-target,
+#ludoPage #board .ludo-svg.inspecting .can-pick:not(.inspecting) .ludo-pick-ring{opacity:0;animation:none}
+#ludoPage #board .can-pick.inspecting .ludo-pick-ring{stroke:#fff6b1;stroke-width:5;animation:none;filter:drop-shadow(0 0 6px #ffbd36)}
+#ludoPage #board .can-pick.inspecting .ludo-bob{animation:none}
+#ludoPage #ludoBurst{overflow:clip;isolation:isolate;pointer-events:none}
+#ludoPage #ludoBurst .lp-impact{position:absolute;width:25%;height:25%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+#ludoPage #ludoBurst :is(.lp-impact.capture,.lp-impact.home){width:32%;height:32%;filter:drop-shadow(0 0 3px #ffb458aa)}
+#ludoPage #ludoBurst .lp-impact.land{width:15%;height:15%}
+#ludoPage #ludoBurst .lp-wave{animation:lp-impact-ring .52s ease-out both}
+#ludoPage #ludoBurst .lp-splinter{animation:lp-splinter .58s cubic-bezier(.13,.5,.27,1) both}
+#ludoPage .lp-home-glow i.in{animation:lp-trophy .75s ease-out}
+html body#ludoPage #game .lp-die.lp-six-glow{animation:lp-six-rim .78s ease-out!important}
+#ludoPage #game #status[data-cue]{position:relative;--cue:#ffe09a}
+#ludoPage #game #status[data-tone="capture"]{--cue:#ffbc9c}
+#ludoPage #game #status:is([data-tone="safe"],[data-tone="home"]){--cue:#88f5d5}
+#ludoPage #game #status[data-cue]::after{content:attr(data-cue);position:absolute;inset:0;pointer-events:none;text-align:center;color:var(--cue);font-weight:900;background:linear-gradient(90deg,#10274a,#152f53 48%,#10274a);box-shadow:inset 0 1px #ffffff12;border-radius:12px;line-height:30px;font-size:clamp(11px,3.3vw,14px);text-shadow:0 1px 4px #08132c;animation:lp-caption .16s ease-out}
+#ludoPage #game #status[data-cue]>.bs-clock{position:relative;z-index:1}
+@keyframes lp-impact-ring{0%{transform:scale(.38);opacity:0}20%{opacity:1}100%{transform:scale(1.66);opacity:0}}
+@keyframes lp-splinter{0%{transform:translateY(-14px) scale(.3);opacity:0}23%{opacity:1}70%{opacity:.95}100%{transform:translateY(var(--reach)) scale(.55);opacity:0}}
+@keyframes lp-six-rim{0%,100%{box-shadow:0 0 0 transparent}30%{box-shadow:0 0 0 3px #fff6be,0 0 0 6px #ffc85796,0 0 25px 7px #ffb42dac}}
+@keyframes lp-trophy{30%{background:#fff8ba;box-shadow:0 0 0 2px #ffcd46,0 0 15px 4px #ffce53}}
+@keyframes lp-caption{from{opacity:.6}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  html body#ludoPage #game .lp-die.lp-six-glow,#ludoPage #game #status[data-cue]::after,#ludoPage .lp-home-glow i.in,#ludoPage #board.ludo-shake::after{animation:none!important}
+  #ludoPage #board.ludo-shake::after{display:none}
+}
+
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.
    The lettering is the same Tajawal that is on the home cards, and the screens that still wore

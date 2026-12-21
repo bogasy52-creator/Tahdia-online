@@ -291,18 +291,105 @@ const PIECE_SETS = { 'ludo-crystal': 'crystal', 'ludo-gold': 'gold', 'ludo-onyx'
 const myPieces = () => { try { return PIECE_SETS[globalThis.BS_CAREER?.get?.()?.equipped?.ludoset] || 'royal'; } catch { return 'royal'; } };
 
 /** Sparks where something happened: a capture (in the taker's colour) or a stone home (gold). */
-function burst(layer, x, y, colour, big = false) {
-  const g = el('g', { class: 'lw-burst', transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, 'pointer-events': 'none' });
-  g.append(el('circle', { r: big ? 30 : 22, fill: 'none', stroke: colour, 'stroke-width': 4, class: 'lw-burst-ring' }));
-  for (let i = 0; i < (big ? 14 : 10); i++) {
-    const a = (i / (big ? 14 : 10)) * 360, spark = el('g', { transform: `rotate(${a})` });
-    spark.append(el('circle', { cx: 0, cy: 0, r: big ? 4 : 3.4, fill: i % 2 ? '#ffffff' : colour, class: 'lw-spark', style: `--d:${big ? 46 : 34}px` }));
-    g.append(spark);
+// The FX surface survives the board redraw at the end of a move. Map the
+// actual, rotated SVG point into it, including the six-seat letterbox.
+function impact(svg, surface, at, kind, colour) {
+  if (!surface || !svg.getScreenCTM || !svg.createSVGPoint || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const matrix = svg.getScreenCTM(), box = surface.getBoundingClientRect();
+  if (!matrix || !box.width || !box.height) return;
+  const p = svg.createSVGPoint(); p.x = at.x; p.y = at.y;
+  const point = p.matrixTransform(matrix), n = kind === 'capture' ? 12 : kind === 'home' ? 10 : 6;
+  const effect = el('svg', { class:'lp-impact ' + kind, viewBox:'-72 -72 144 144', 'aria-hidden':'true' });
+  effect.style.left = ((point.x-box.left)/box.width*100)+'%';
+  effect.style.top = ((point.y-box.top)/box.height*100)+'%';
+  const tint = kind === 'capture' ? '#ff9266' : kind === 'safe' ? '#53efda' : '#ffda80';
+  const halo = el('g',{class:'lp-wave',fill:'none'});
+  halo.append(el('circle',{r:26,stroke:colour,'stroke-width':6,opacity:.8}),
+    el('circle',{r:29,stroke:'#fff9db','stroke-width':2}),
+    el('circle',{r:35,stroke:tint,'stroke-dasharray':'12 6.33','stroke-width':3}));
+  effect.append(halo);
+  for (let i=0;i<n;i++) {
+    const ray = el('g',{transform:'rotate('+(360*i/n+15)+')'});
+    ray.append(el('path',{class:'lp-splinter',d:i%2?'M0 -9 2 0 0 7 -2 0Z':'M0 -11 2 -2 7 0 2 2 0 11 -2 2 -7 0 -2 -2Z',
+      fill:i%2?tint:'#fffbe3',stroke:tint,'stroke-width':1,style:'--reach:'+(i%2?-43:-58)+'px'}));
+    effect.append(ray);
   }
-  layer.append(g);
-  setTimeout(() => g.remove(), 900);
+  surface.replaceChildren(effect);
+  setTimeout(()=>effect.remove(),720);
 }
 
+function aimMark(at, target, six) {
+  const mark=el('g',{class:'lp-sight',transform:'translate('+at.x+' '+at.y+') scale('+(six?.82:1)+')','pointer-events':'none'});
+  const ink=target.capture?'#ffac89':target.safe?'#79ffdf':'#ffe194';
+  mark.append(el('circle',{r:24,fill:'none',stroke:'#061630','stroke-width':6}),
+    el('circle',{r:24,fill:'none',stroke:ink,'stroke-width':3}));
+  for (let i=0;i<4;i++) mark.append(el('path',{d:'M-6 -37 0 -28 6 -37Z',fill:ink,stroke:'#061630','stroke-width':2,transform:'rotate('+i*90+')'}));
+  return mark;
+}
+
+// A tap still plays immediately. A hold inspects the effective die for this
+// piece, including a fallback die when the selected one cannot move it.
+function bindChoices(svg, layer, nodes, legal, options, six, project) {
+  let hold, timer, mark, blocked=false;
+  function nearest(event) {
+    const pawn = event.target?.closest?.('.ludo-pawn-at.can-pick');
+    if (pawn && !six) return nodes.find(n=>n.node===pawn);
+    if (event.target?.closest?.('.ludo-target')) return null;
+    const pt = svg.createSVGPoint?.(), matrix=svg.getScreenCTM?.();
+    if (!pt || !matrix) return null;
+    pt.x=event.clientX; pt.y=event.clientY;
+    const here=pt.matrixTransform(matrix.inverse());
+    let best=null, distance=six?23:34;
+    for (const n of nodes) if (n.seat===options.active && legal.has(n.token)) {
+      const d=Math.hypot(n.at.x-here.x,n.at.y-here.y);
+      if (d<distance) { distance=d; best=n; }
+    }
+    return best;
+  }
+  function clear() {
+    clearTimeout(timer);
+    if (mark) {
+      mark.remove(); mark=null;
+      hold?.piece.node.classList.remove('inspecting');
+      svg.classList.remove('inspecting');
+      options.onPreview?.(null);
+    }
+    hold=null;
+  }
+  svg.addEventListener('pointerdown',e=>{
+    if (e.button!==0 || e.isPrimary===false || hold) return;
+    blocked=false;
+    const piece=nearest(e);
+    if (!piece || !options.inspect) return;
+    hold={piece,id:e.pointerId,x:e.clientX,y:e.clientY};
+    timer=setTimeout(()=>{
+      if (!hold || !svg.isConnected || document.hidden) return;
+      const t=options.inspect(piece.token);
+      if (!t) return;
+      blocked=true;
+      piece.node.classList.add('inspecting'); svg.classList.add('inspecting');
+      mark=aimMark(project(t),t,six); layer.append(mark);
+      options.onPreview?.(t);
+    },260);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if (hold?.id===e.pointerId && Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>15) { blocked=true; clear(); }
+  });
+  for (const type of ['pointercancel','lostpointercapture','pointerup','pointerleave']) {
+    svg.addEventListener(type,e=>{if (hold?.id===e.pointerId) clear();});
+  }
+  svg.addEventListener('contextmenu',e=>{if (hold || blocked) e.preventDefault();});
+  svg.addEventListener('click',e=>{
+    if (blocked && e.detail!==0) { e.preventDefault(); e.stopImmediatePropagation(); }
+  },true);
+  svg.addEventListener('click',e=>{
+    if (e.detail===0) return;
+    const piece=nearest(e); if (piece) options.onPick(piece.token);
+  });
+  const blur=()=>{if(hold){blocked=true;clear();}};
+  globalThis.addEventListener?.('blur',blur);
+  return () => { globalThis.removeEventListener?.('blur',blur); clear(); };
+}
 /**
  * Draws the board into `host`.
  * options: { viewer (seat at the bottom left), active (seat whose turn it is), legal (tokens of the
@@ -340,7 +427,7 @@ export function renderLudoBoard(host, state, options = {}) {
     node.append(el('g', { class: 'ludo-bob' }, [disc(g0.corners[s.seat] ?? s.seat, s.token + 1, s.where === 'yard' ? (six ? 1.05 : 1.7) : s.small || s.squeeze || six ? .8 : 1.12, s.seat === viewer ? mine : 'royal')]));
     if (canPick) {
       const hit = el('circle', { r: six?18:s.where==='yard'?32:26, fill: 'transparent', class: 'ludo-hit', tabindex: 0, role: 'button', 'aria-label': `حرّك الحجر ${s.token + 1}` });
-      hit.addEventListener('click', (e) => {if(six&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))return; e.stopPropagation(); options.onPick?.(s.token); });
+      hit.addEventListener('click', (e) => { if (six && e.detail!==0 && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) return; e.stopPropagation(); options.onPick?.(s.token); });
       hit.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); options.onPick?.(s.token); } });
       node.append(hit);
     }
@@ -384,14 +471,10 @@ export function renderLudoBoard(host, state, options = {}) {
     badge.append(el('text', { y: r * .38, 'text-anchor': 'middle', 'font-size': (r * 1.15).toFixed(1), 'font-weight': 900, fill: '#3a1d00', 'font-family': 'system-ui,sans-serif' }, [document.createTextNode(String(list.length))]));
     layer.append(badge);
   }
-  // a tap on a square with a movable pawn moves it too (a fingertip misses a small pawn)
-  if (legal.size && options.onPick) svg.addEventListener('click', (e) => {
-    const pt = svg.createSVGPoint?.(); if (!pt) return; pt.x = e.clientX; pt.y = e.clientY;
-    const local = pt.matrixTransform(svg.getScreenCTM().inverse());
-    let best = null, bestD = six?23:34;
-    for (const n of nodes) if (n.seat === options.active && legal.has(n.token)) { const d = Math.hypot(n.at.x - local.x, n.at.y - local.y); if (d < bestD) { bestD = d; best = n; } }
-    if (best) options.onPick(best.token);
-  });
+  const unbind = legal.size && options.onPick ? bindChoices(svg, layer, nodes, legal, options, six,
+    t => P(ludoSpot(state, options.active, t.token, t.progress))) : null;
+  let disposed = false;
+  const live = () => !disposed && !options.signal?.aborted && svg.isConnected;
   // the move: the pawn hops from where it was, square by square
   let motion = Promise.resolve();
   const m = options.move;
@@ -414,9 +497,10 @@ export function renderLudoBoard(host, state, options = {}) {
       motion = new Promise((resolve) => {
         let i = 0;
         const hop = () => {
-          if (i >= pts.length - 1 || !mover.node.isConnected) { if (shadow) shadow.remove(); mover.node.setAttribute('transform', `translate(${mover.at.x} ${mover.at.y})`); resolve(); return; }
+          if (i >= pts.length - 1 || !live()) { if (shadow) shadow.remove(); mover.node.setAttribute('transform', `translate(${mover.at.x} ${mover.at.y})`); resolve(); return; }
           const a = pts[i], b = pts[i + 1], t0 = performance.now(), dur = from < 0 ? 300 : 230; // 33.35.0: a calm hop, never rushed
           const frame = (now) => {
+            if (!live()) { if (shadow) shadow.remove(); resolve(); return; }
             const t = Math.max(0, Math.min(1, (now - t0) / dur));
             const lift = 4 * t * (1 - t), x = a.x + (b.x - a.x) * t, ground = a.y + (b.y - a.y) * t;
             const y = ground - lift * (light ? from < 0 ? 27 : 14 : 0);
@@ -425,12 +509,21 @@ export function renderLudoBoard(host, state, options = {}) {
               shadow.setAttribute('opacity', .42 - .24 * lift);
             }
             mover.node.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-            if (t < 1) requestAnimationFrame(frame); else { i++; options.onStep?.(i); hop(); }
+            if (t < 1) requestAnimationFrame(frame); else { i++; if (i < pts.length - 1) options.onStep?.(i); hop(); }
           };
           requestAnimationFrame(frame);
         };
         mover.node.setAttribute('transform', `translate(${pts[0].x} ${pts[0].y})`);
         hop();
+      });
+      motion = motion.then(() => {
+        // The following capture hook requires a connected layer. Retire a
+        // discarded frame before it can play a hit over the replacement.
+        if (!live()) { layer.remove(); return; }
+        const safe = g0.safe.has(globalLudoPosition(m.seat,m.to,state));
+        const kind = m.captured?.length ? 'capture' : m.to >= g0.finish ? 'home' : safe && m.from >= 0 ? 'safe' : 'land';
+        impact(svg, options.surface, mover.at, kind, LUDO_COLORS[g0.corners[m.seat] ?? m.seat]);
+        if (kind==='safe') options.onSafe?.();
       });
       // a pawn that was taken: it stood where the mover landed, and now flies home
       // 33.39.1: the hit sounds the moment the mover lands on it, as the taken stone takes off (not after its flight)
@@ -441,8 +534,10 @@ export function renderLudoBoard(host, state, options = {}) {
         const land = P(ludoSpot(state, m.seat, m.token, m.to));
         back.node.setAttribute('transform', `translate(${land.x} ${land.y})`);
         motion = motion.then(() => new Promise((resolve) => {
-          const t0 = performance.now(), dur = 520;
+          if (!live()) { resolve(); return; }
+          const t0 = performance.now(), dur = light ? 520 : 1;
           const frame = (now) => {
+            if (!live()) { if (shadow) shadow.remove(); resolve(); return; }
             const t = Math.min(1, (now - t0) / dur), e = 1 - (1 - t) ** 3, x = land.x + (back.at.x - land.x) * e, y = land.y + (back.at.y - land.y) * e - Math.sin(t * Math.PI) * 60;
             back.node.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
             if (t < 1 && back.node.isConnected) requestAnimationFrame(frame); else resolve();
@@ -452,9 +547,7 @@ export function renderLudoBoard(host, state, options = {}) {
       }
     }
   }
-  if(m&&!matchMedia?.('(prefers-reduced-motion: reduce)').matches){const p=P(ludoSpot(state,m.seat,m.token,m.to)),home=m.to>=g0.finish,colour=LUDO_COLORS[g0.corners[m.seat]??m.seat];motion=motion.then(()=>{if(!layer.isConnected)return;if(m.captured?.length)burst(layer,p.x,p.y,colour);if(home)burst(layer,300,300,'#ffcc3e',true);});}
-  if(m){const p=P(ludoSpot(state,m.seat,m.token,m.to)),fx=el('g',{'pointer-events':'none',class:'ludo-landing-fx'});fx.append(el('circle',{cx:p.x,cy:p.y,r:six?14:23,fill:'none',stroke:LIGHT[g0.corners[m.seat]??m.seat],'stroke-width':3}));layer.append(fx);motion=motion.then(()=>{if(fx.isConnected){fx.classList.add('arrived');setTimeout(()=>fx.remove(),650);}});}
-  host.ludoCleanup = () => { host.ludoCleanup = null; };
+  host.ludoCleanup = () => { disposed = true; unbind?.(); host.ludoCleanup = null; };
   return motion;
 }
 

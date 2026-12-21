@@ -1750,6 +1750,34 @@ body.jw-studio.mm5.game-running{background:radial-gradient(120% 70% at 50% -5%,#
  html body.jw-studio.mm5 #game .jw-boost-art{max-width:49px}
 }
 
+/* Keep the action visible, even under a long chain. */
+body.jw-studio.mm5 #game #jwBanner.jw-banner{
+  top:8%;width:max-content;max-width:92%;border:1px solid #f7de995c;border-radius:20px;
+  font-size:clamp(12px,3.6vw,16px);line-height:1.6;padding:5px 16px;font-weight:800;
+  background:linear-gradient(115deg,#1b112ef5,#32244bf2);box-shadow:0 4px 14px #0e062c57;
+  color:#ffe6ab;-webkit-text-stroke:0;transform:translate(50%,-6px);text-shadow:none;
+}
+body.jw-studio.mm5 #game #jwBanner.show{transform:translate(50%,0)}
+body.jw-studio.mm5 #game .jw-runline>div:first-child{min-width:0;overflow:hidden;white-space:nowrap}
+body.jw-studio.mm5 #game #jwBoardTitle{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+body.jw-studio.mm5 #game #jwBoardTitle.jw-chain{color:#ffe5a4;text-shadow:0 0 10px #ffb53441;font-variant-numeric:tabular-nums}
+body.jw-studio.mm5 #game #jwMovesText{flex-shrink:0}
+body.jw-studio.mm5 #game #jwMoves{flex-shrink:1;min-width:26px}
+body.jw-studio.mm5 #game .jw-charge-track i{transition:width .32s ease-out}
+body.jw-studio.mm5 #game .jw-boost.ready .jw-charge-track i{box-shadow:0 0 8px var(--boost-light)}
+.jw-crystal-flight{position:fixed;width:10px;height:10px;pointer-events:none;z-index:12;border-radius:2px;
+  background:linear-gradient(135deg,#fff 10%,currentColor 65%);box-shadow:0 0 4px #fff,0 0 13px 3px currentColor}
+@media(max-width:359px),(max-height:480px){
+  body.jw-studio.mm5 #game #jwBoardTitle.jw-chain,body.jw-studio.mm5 #game #jwMovesText{font-size:11px}
+  body.jw-studio.mm5 #game #jwMoves{width:49px}
+}
+body.jw-light-effects .jw-crystal-flight{display:none}
+@media(prefers-reduced-motion:reduce){
+  .jw-crystal-flight{display:none}
+  body.jw-studio.mm5 #game :is(.jw-charge-track i,#jwBanner,.jw-boost-art,.mm-starbar em,.jw-score){transition:none!important;animation:none!important}
+  body.jw-studio.mm5 #game #jwBanner.jw-banner{transform:translate(50%,0)}
+}
+
 /* assets/css/table-studio-v33-16.css */
 /* Material finishes and the same responsive picker across the game screens. */
 :root{--ts-surface:#24133e;--ts-well:#100b21;--ts-tile:#302344;--ts-alternate:#3a2a53;--ts-edge:#bd995c;--ts-light:#f7e0a0;--ts-accent:#c7a1f5;--ts-room:#160e28}
