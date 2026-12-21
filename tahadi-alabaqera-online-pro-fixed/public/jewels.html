@@ -15,8 +15,8 @@
 
 
 
-<script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4-current4"></script><script defer src="/assets/js/table-studio-v33-16.js?v=33.53.0"></script><link rel="stylesheet" href="assets/css/app-jewels.css?v=33.53.0-7d2a2ded7e"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
-<body class="release-v26 jewels-page jw-studio mm5">
+<script src="/assets/js/instant-play-v33-12.js?v=33.53.0-lobby4-current4"></script><script defer src="/assets/js/table-studio-v33-16.js?v=33.53.0"></script><link rel="stylesheet" href="assets/css/app-jewels.css?v=33.53.0-d8de4c9f4d"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.53.0"></head>
+<body class="release-v26 jewels-page jw-studio mm5 jewels-vault">
 <main id="app" class="jw-app">
 <section id="menu" class="jw-menu" aria-labelledby="jwTitle">
 <header class="jw-top"><a class="jw-icon" href="/" aria-label="الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg></a><a href="/" class="jw-brand">لعبة العباقرة <small>للألعاب</small></a><button id="jwMute" class="jw-icon" type="button" aria-pressed="false" aria-label="كتم الصوت"></button></header>
@@ -25,7 +25,7 @@
 <div class="jw-kicker"><i></i> سباق المطابقة</div>
 <h1 id="jwTitle">ماستر<br><span>الجواهر</span></h1>
 <p class="jw-tagline">وجهاً لوجه. خمس مساعدات. ثلاث نجوم.</p>
-<div class="jw-hero"><img id="jwCover" src="/assets/brand/home-v34/jewels.webp" width="588" height="240" data-v34-cover alt="لوحة جواهر بلورية مقصوصة بإطار ذهبي" decoding="async" fetchpriority="high"><canvas id="jwHero" width="840" height="570" aria-hidden="true"></canvas><span class="jw-hero-label">كل تطابق بداية سلسلة</span></div>
+<div class="jw-hero"><img id="jwCover" src="/assets/brand/home-v34/jewels.webp" width="588" height="240" data-v34-cover alt="أحجار ملونة في حلبة الأبطال" decoding="async" fetchpriority="high"><canvas id="jwHero" width="840" height="570" aria-hidden="true"></canvas><span class="jw-hero-label">كل تطابق بداية سلسلة</span></div>
 <div class="jw-promise"><span><b>نفس البداية</b><small>فرصة متساوية</small></span><i>✦</i><span><b>25 حركة</b><small>لكل لاعب</small></span><i>✦</i><span><b>أعلى نتيجة</b><small>تحسم الفوز</small></span></div>
 </div>
 <div class="jw-play-card">
@@ -61,9 +61,9 @@
 
 <section id="game" class="jw-game" hidden aria-label="ماستر الجواهر">
 <div class="jw-arena-decor" aria-hidden="true"><i></i><i></i><i></i></div>
-<header class="jw-bar"><button id="jwExit" class="jw-icon" type="button" aria-label="الخروج من المباراة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><div class="jw-round"><b id="jwRound">ماستر الجواهر</b><small id="jwRoundNote">نفس البداية · 25 حركة</small></div><span id="jwModeLabel" class="mm-mode">تحدٍ مباشر</span></header>
-<div class="jw-hud"><div id="plateBottom" class="jw-plate me"></div><div class="mm-vs"><svg class="mm-crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 38 3 10l15 11L32 3l14 18 15-11-3 28Z"/><path class="mm-crown-band" d="M7 33h50v8H7Z"/><circle cx="32" cy="24" r="4"/></svg><span class="mm-vs-word" aria-hidden="true">VS</span><span id="jwMatchClock" class="jw-clock" role="timer" aria-label="الوقت المتبقي">3:00</span></div><div id="plateTop" class="jw-plate foe"></div></div>
-<div class="jw-runline"><div><span class="jw-live-dot" aria-hidden="true"></span><strong id="jwBoardTitle">لوحتك</strong><span id="jwMovesText">25 حركة متبقية</span></div><div id="jwMoves" class="jw-move-track" aria-hidden="true"><i></i></div></div>
+<header class="jw-bar"><button id="jwExit" class="jw-icon" type="button" aria-label="الخروج من المباراة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><div class="jw-round"><b id="jwRound">ماستر الجواهر</b><small id="jwRoundNote">حلبة الأبطال · 25 حركة</small></div><span id="jwModeLabel" class="mm-mode">تحدٍ مباشر</span></header>
+<div class="jw-hud"><div id="plateBottom" class="jw-plate me"></div><div class="mm-vs"><svg class="mm-crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M12 7h40l9 13-29 22L3 20Z"/><path class="mm-crown-band" d="M12 7 22 20 32 42 42 20 52 7M3 20h58M22 20l10-13 10 13"/><circle cx="32" cy="20" r="3"/></svg><span class="mm-vs-word" aria-hidden="true">VS</span><span id="jwMatchClock" class="jw-clock" role="timer" aria-label="الوقت المتبقي">3:00</span></div><div id="plateTop" class="jw-plate foe"></div></div>
+<div class="jw-runline"><div><span class="jw-live-dot" aria-hidden="true"></span><strong id="jwBoardTitle">لوحتك</strong><span id="jwMovesText">25 حركة متبقية</span></div><div id="jwMoves" class="jw-move-track" aria-hidden="true"><i></i></div><span class="jw-vault-best" aria-label="أفضل ضربة"><small>أفضل ضربة</small><b id="jwBestHit">0</b></span></div>
 <div class="jw-stage"><div id="jwWrap" class="jw-wrap" role="grid" tabindex="0" aria-label="لوحة الجواهر الخاصة بك" aria-describedby="jwBoardHelp" aria-rowcount="8" aria-colcount="8"><canvas id="jwBoard" aria-hidden="true"></canvas><div id="jwCells" class="jw-sr-only"></div><div id="jwFloat" class="jw-float" aria-hidden="true"></div><div id="jwBanner" class="jw-banner" aria-hidden="true"></div></div></div>
 <div class="jw-board-tools"><p id="jwBoardHelp">اسحب وطابق <span class="jw-keyboard-help">· الأسهم وEnter للعب</span></p><div><button id="jwCancel" type="button" class="jw-tool" hidden>إلغاء الاختيار</button><button id="jwHint" type="button" class="jw-tool" aria-label="إظهار تبديل مقترح بناءً على اللوحة الحالية"><span aria-hidden="true">✧</span> تلميح</button></div></div>
 <div id="jwBoostBar" class="jw-boostbar" aria-label="مساعداتك — كل مساعدة تستخدم حركة، والمنقار ببلاش"></div>
@@ -77,7 +77,7 @@
 </main>
 <div class="bs-toast"></div>
 <script src="assets/js/compact/audio-manager.js?v=33.53.0"></script><script src="assets/js/room-clock-v33-7.js?v=33.53.0"></script><script src="assets/js/player-card-v33-7.js?v=33.53.0"></script><script src="assets/js/compact/platform.js?v=33.53.0"></script><script src="assets/js/compact/social-client.js?v=33.53.0"></script><script src="assets/js/compact/profile-core.js?v=33.53.0-pro1"></script><script src="assets/js/compact/career-client.js?v=33.53.0"></script><script src="assets/js/game-menu-v33.js?v=33.53.0-lobby4"></script><script src="/assets/js/reaction-performers.js?v=33.53.0-studio1"></script><script src="/assets/js/club-ui.js?v=33.53.0-club1"></script><script src="assets/js/reactions-v31.js?v=33.53.0-studio1"></script>
-<script type="module" src="assets/js/jewels/main.js?v=33.53.0-premium3"></script>
+<script type="module" src="assets/js/jewels/main.js?v=33.53.0-arena2"></script>
 
 <script src="/assets/js/stake-v34.js?v=33.53.0" defer></script>
 <script src="/assets/js/tahdia-premium-v25.js?v=33.53.0"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.53.0"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.53.0"></script></body>

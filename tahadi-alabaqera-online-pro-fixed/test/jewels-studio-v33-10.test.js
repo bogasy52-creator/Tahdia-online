@@ -253,3 +253,28 @@ for (const scenario of ['waiting lobby', 'pending quick request']) test(`startin
   assert.equal(h.doc.getElementById('game').hidden, false);
   if (scenario === 'pending quick request') assert.equal(h.sockets.length, 0);
 });
+
+
+test('Crystal Vault targets and best hit derive from accepted scores, not predicted moves',async()=>{
+ const h=await setup();
+ const state=h.engine.createJewelsRace(['أنت','خصم'],{seed:321});
+ const room={state,startedAt:state.startedAt,me:{index:0,role:'host'},players:[{index:0,name:'أنت'},{index:1,name:'خصم'}]};
+ await h.table.options.apply(room,{animate:false});
+ assert.equal(h.doc.getElementById('jwBestHit').textContent,'0');
+ assert.match(h.doc.getElementById('jwBoardTitle').textContent,/0\/3 خاصة/);
+ const pair=h.api.legal()[0];await h.api.swap(...pair);
+ assert.equal(h.doc.getElementById('jwBestHit').textContent,'0');
+ await h.table.options.onError('رفضت الحركة');await flush();
+ const next=structuredClone(state);next.players[0].specials=3;next.players[0].best=18;next.players[0].score=105;
+ await h.table.options.apply({...room,state:next},{animate:false});
+ assert.equal(h.doc.getElementById('jwBestHit').textContent,'18');
+ assert.match(h.doc.getElementById('jwBoardTitle').textContent,/الأهداف/);
+});
+
+test('the online seat-two winner reports their actual outcome to the existing stake interface',async()=>{
+ const h=await setup(),settled=[];h.context.BS_STAKE={settle:value=>settled.push(value)};
+ const state=h.engine.createJewelsRace(['خصم','أنت'],{seed:987}),room={state,startedAt:state.startedAt,me:{index:1,role:'guest'},players:[{index:0,name:'خصم'},{index:1,name:'أنت'}]};
+ await h.table.options.apply(room,{animate:false});const final=structuredClone(state);final.players[1].score=200;final.players[0].score=15;final.finished=true;final.winner=1;
+ await h.table.options.apply({...room,state:final},{animate:false});await flush();
+ assert.equal(settled.length,1);assert.equal(settled[0].win,true);assert.equal(settled[0].draw,false);
+});

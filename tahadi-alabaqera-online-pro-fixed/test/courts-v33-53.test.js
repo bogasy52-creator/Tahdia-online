@@ -11,15 +11,8 @@ const textures = (host, file) => [...host.querySelectorAll('image')].filter(node
   node.getAttribute('href') === '/assets/courts/' + file + '.webp').length;
 
 for (const size of [4,6]) {
-  test('Sapphire inlay keeps all Ludo pieces and target keys, ' + size + ' seats', async () => {
+  test('Sapphire inlay keeps all Ludo pieces and stone keyboard controls, ' + size + ' seats', async () => {
     const h = await createDOM('ludo.html', {...Ludo,...Six});
-    // MiniElement implements before() but not the SVG insertBefore method.
-    const create = h.doc.createElementNS.bind(h.doc);
-    h.doc.createElementNS = (...args) => {
-      const node = create(...args);
-      node.insertBefore = (child, reference) => reference ? reference.before(child) : node.appendChild(child);
-      return node;
-    };
     h.doc.createTextNode = text => Object.assign(new MiniElement('#text'), {textContent:text});
     await h.runFile('assets/js/ludo/board.js');
     const host = h.doc.getElementById('board'), state = Ludo.createLudoGame(names.slice(0,size));
@@ -29,7 +22,8 @@ for (const size of [4,6]) {
     await vm.runInContext('renderLudoBoard(args.host,args.state,args.options)', h.context);
     assert.equal(textures(host,'table-0'),1);
     assert.equal(host.querySelectorAll('[data-token]').length,size*4);
-    host.querySelector('[data-target] .ludo-hit').dispatchEvent({type:'keydown',key:'Enter',preventDefault(){}});
+    assert.equal(host.querySelector('[data-target]'),null);
+    host.querySelector('.can-pick[data-token="1"] .ludo-hit').dispatchEvent({type:'keydown',key:'Enter',preventDefault(){}});
     assert.deepEqual(picked,[1]);
   });
 

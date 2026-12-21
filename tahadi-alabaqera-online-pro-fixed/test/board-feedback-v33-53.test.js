@@ -49,7 +49,7 @@ test('board instruments share a clock, cache PCM, respect volume, cap and stop s
   }
 });
 
-test('a Ludo hold previews without playing, a new tap plays, a redraw retires the preview',async()=>{
+test('Ludo does not reveal destinations on roll or hold, and one stone tap still plays',async()=>{
   for (const seats of [2,4,6]) {
     const h=await createDOM('ludo.html',{...Ludo,...Six});
     h.doc.createTextNode=text=>{const n=new MiniElement('#text');n.textContent=text;return n;};
@@ -58,7 +58,7 @@ test('a Ludo hold previews without playing, a new tap plays, a redraw retires th
     state.players[0].tokens=[2,5,-1,-1];
     const host=h.doc.getElementById('board'),picks=[],previews=[];
     const options={viewer:0,active:0,legal:[0,1],onPick:t=>picks.push(t),onPreview:t=>previews.push(t),
-      inspect:token=>({token,progress:state.players[0].tokens[token]+3})};
+      targets:[{token:0,progress:5}],inspect:token=>({token,progress:state.players[0].tokens[token]+3})};
     await h.context.renderLudoBoard(host,state,options);
     const svg=host.querySelector('svg');
     svg.createSVGPoint=()=>({matrixTransform(){return this;}});
@@ -66,19 +66,15 @@ test('a Ludo hold previews without playing, a new tap plays, a redraw retires th
     const pawn=host.querySelector('.can-pick[data-token="0"]');
     const [clientX,clientY]=pawn.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
     const event={pointerId:3,button:0,isPrimary:true,detail:1,clientX,clientY,target:pawn,preventDefault(){},stopImmediatePropagation(){this.stopped=true;}};
+    assert.equal(host.querySelector('.ludo-target'),null);
     svg.dispatchEvent({...event,type:'pointerdown'});
-    const timer=[...h.timers.values()].find(t=>t.ms===260);assert.ok(timer);timer.fn();
-    assert.ok(host.querySelector('.lp-sight'));assert.equal(previews[0].progress,5);
+    assert.equal([...h.timers.values()].filter(t=>t.ms===260).length,0);
+    assert.equal(host.querySelector('.lp-sight'),null);
+    assert.deepEqual(previews,[]);
     svg.dispatchEvent({...event,type:'pointerup'});
-    assert.equal(previews.at(-1),null);assert.equal(host.querySelector('.lp-sight'),null);
     assert.deepEqual(picks,[]);
-    svg.dispatchEvent({...event,type:'pointerdown'});
-    svg.dispatchEvent({...event,type:'pointerup'});
     svg.dispatchEvent({...event,type:'click'});
     assert.deepEqual(picks,[0]);
-    svg.dispatchEvent({...event,type:'pointerdown'});
-    await h.context.renderLudoBoard(host,state,{});
-    assert.equal([...h.timers.values()].filter(t=>t.ms===260).length,0);
   }
 });
 

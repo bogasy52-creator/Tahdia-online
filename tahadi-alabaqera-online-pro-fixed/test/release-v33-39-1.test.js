@@ -31,7 +31,7 @@ test('لودو: the capture sounds the moment the stone is hit, not after it has
   assert.match(board, /if \(m\.captured\?\.length\) motion = motion\.then\(\(\) => \{ if \(layer\.isConnected\) options\.onHit\?\.\(m\.captured\); \}\);\n      for \(const c of m\.captured \|\| \[\]\) \{/);
   assert.match(main, /onHit: \(captured\) => \{ hitHeard = true; ludoSound\.land\(\); ludoSound\.capture\(\);/);
   assert.equal((main.match(/if \(!hitHeard\) \{ ludoSound\.capture\(\);/g) || []).length, 2, 'the late call stays only as a fallback (reduced motion)');
-  assert.match(main, /from '\.\/board\.js\?v=33\.39\.1'/);
+  assert.match(main, /from '\.\/board\.js\?v=33\.53\.1'/);
 });
 
 test('the game pictures are the ones from before the Studio update (home, the play sheet and the party list)', () => {

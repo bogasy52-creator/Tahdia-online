@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-53-0';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-553127356a0b';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-62efcef21ed7';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.53.0",
@@ -178,6 +178,7 @@ const ON_DEMAND = [
   "/assets/brand/home-v34/tower.webp",
   "/assets/brand/home-v34/uno.webp",
   "/assets/brand/home-v34/wordbomb.webp",
+  "/assets/brand/jewels-arena-v1.svg",
   "/assets/brand/journey-world.svg",
   "/assets/brand/ludo-palace-v33-11-6.webp",
   "/assets/brand/ludo-palace-v33-15.webp",

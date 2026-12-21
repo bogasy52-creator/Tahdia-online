@@ -1778,6 +1778,301 @@ body.jw-light-effects .jw-crystal-flight{display:none}
   body.jw-studio.mm5 #game #jwBanner.jw-banner{transform:translate(50%,0)}
 }
 
+/* CRYSTAL VAULT — the new Jewels game only. The existing 8x8 input geometry,
+   reward flow, modal IDs, and all other games stay unchanged. */
+html body.jewels-vault.jw-studio.mm5.game-running{
+  --vault-ink:#f3f9ff;--vault-muted:#a8bed7;--vault-line:#254b69;
+  --vault-panel:#102940;--mm-me:#73ecd2;--mm-foe:#ff9baf;--mm-gold:#f6db9e;
+  background:radial-gradient(ellipse at 85% 10%,#21496a70,transparent 50%),radial-gradient(ellipse at 7% 76%,#244a8a44,transparent 43%),linear-gradient(165deg,#071525,#101f35 43%,#080f1e)!important;
+  color:var(--vault-ink)!important;
+}
+html[data-table-studio]:not([data-table-studio="royal"]) body.jewels-vault.jw-studio.mm5.game-running{
+  background:radial-gradient(ellipse at 50% 0%,var(--ts-surface),var(--ts-room) 60%,#08101d)!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game.jw-game:not([hidden]){width:min(560px,100%);height:100dvh;min-height:0!important;max-height:100dvh;justify-content:space-evenly;gap:6px;padding:calc(env(safe-area-inset-top) + 5px) 10px max(6px,env(safe-area-inset-bottom));overflow:hidden;box-sizing:border-box}
+html body.jewels-vault.jw-studio.mm5 #game .jw-arena-decor{opacity:.14;pointer-events:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-bar{min-height:36px;gap:7px;flex-shrink:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-round{display:grid;gap:1px;min-width:0;overflow:hidden}
+html body.jewels-vault.jw-studio.mm5 #game .jw-round b{font-size:16px!important;color:#f4faff!important;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.jewels-vault.jw-studio.mm5 #game .jw-round small{display:block;color:#8ec9db;font-size:10px;line-height:1.15;white-space:nowrap}
+html body.jewels-vault.jw-studio.mm5 #game :is(.jw-icon,.ts-trigger,.mm-round){border-radius:12px;background:linear-gradient(145deg,#203c59,#0b1d30)!important;border:1px solid #6686a861!important;color:#e9f7ff!important;box-shadow:inset 0 1px #ffffff12,0 3px 9px #0003!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-mode{border:1px solid #6694a448;background:#0b2236!important;color:#a7e6ec!important;font-size:10.5px;font-weight:700;padding:4px 8px;max-width:37%;overflow:hidden;text-overflow:ellipsis}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hud{width:100%;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);gap:7px;align-items:center;flex-shrink:0;min-height:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate{position:relative;overflow:hidden;border-radius:15px;border:1px solid #517ca955!important;border-top:2px solid var(--side)!important;background:linear-gradient(150deg,#23466194,#102940 42%,#0c1b2d)!important;box-shadow:0 5px 12px #0004,inset 0 1px #ffffff0f!important;gap:2px 6px;padding:7px 8px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.me{--side:#73ecd2}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe{--side:#ff9baf}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.leading{border-color:var(--side)!important;box-shadow:0 0 16px color-mix(in srgb,var(--side) 17%,transparent)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face{width:40px;height:40px;border-radius:50%;padding:2px;background:conic-gradient(from 225deg,var(--side),#d8faff,var(--side));box-shadow:0 0 0 1px #081523}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face>*{background:#122c44!important;color:#fff!important;font-size:18px;object-fit:cover}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who b{color:#f0f9ff!important;font-size:13px;line-height:1.2}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{color:#b9cbde!important;font-size:10px;line-height:1.25}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-size:29px!important;line-height:1.05;font-weight:900;color:#f4e4b5!important;text-shadow:0 2px 8px #0004!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:#f4e4b5!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe .jw-score{color:#e8f2ff!important;-webkit-text-fill-color:#e8f2ff!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar{margin:5px 7px 3px;height:7px;border:1px solid #36536b;background:#071524!important;box-shadow:inset 0 1px 3px #0005}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar>i{background:linear-gradient(90deg,#53b8d8,#80f4d8)!important;box-shadow:0 0 7px #73ecd288}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe .mm-starbar>i{background:linear-gradient(90deg,#dc6b91,#ff9baf)!important;box-shadow:none}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar em{color:#365674;font-size:14px;-webkit-text-stroke:.8px #0c1e31;text-shadow:none}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar em.on{color:#f6dd98;text-shadow:0 0 8px #eedda080;-webkit-text-stroke:.6px #554121}
+html body.jewels-vault.jw-studio.mm5 #game .mm-vs{gap:0;padding:0;align-content:center}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown{width:47px;height:33px;filter:drop-shadow(0 3px 7px #6ae4ff38)}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown path:first-child{fill:#6ba5ca;stroke:#d9fcff;stroke-width:1.8}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown .mm-crown-band{fill:none;stroke:#d9fcff;stroke-width:1.4}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown circle{fill:#fff5c7;stroke:#fcf9df}
+html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{font-size:14px;line-height:1.2;margin-top:-1px;letter-spacing:1.4px;font-style:normal;color:#a9dce8;-webkit-text-stroke:0;text-shadow:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-clock{margin-top:3px;min-width:0;width:100%;padding:3px 4px;border:1px solid #5f86a25e;border-radius:9px;background:#09192b!important;color:#e2f4ff!important;font-size:16px;line-height:1.3;box-shadow:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-clock.urgent{border-color:#ef7f94!important;color:#ffbac6!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline{position:relative;gap:6px;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:32px;padding:4px 8px;border:1px solid #31516e;border-radius:10px;background:#091a2b!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline>div:first-child{flex:1;gap:5px;justify-content:space-between;min-width:0;overflow:hidden}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline #jwBoardTitle{display:block;color:#c5f3f1!important;font-size:11px;font-weight:900;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline #jwBoardTitle.jw-chain{max-width:56%;color:#ffe5a4!important;text-shadow:0 0 8px #ffbf4d55}
+html body.jewels-vault.jw-studio.mm5 #game #jwMovesText{color:#b3c9dc!important;font-size:11px;white-space:nowrap;flex-shrink:0;margin:0}
+html body.jewels-vault.jw-studio.mm5 #game #jwMoves{width:46px;min-width:20px;height:4px;background:#304759!important;flex:0 1 46px}
+html body.jewels-vault.jw-studio.mm5 #game #jwMoves i{background:linear-gradient(90deg,#4793be,#7cf2d8)!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwMoves.low i{background:#ff9baf!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best{flex:none;display:flex;align-items:center;gap:4px;color:#ebd9a3;border-inline-start:1px solid #31516e;padding-inline-start:6px;white-space:nowrap}
+html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best small{font-size:9px;color:#9db5c8}
+html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best b{color:#f8e2ac;font-size:13px;font-variant-numeric:tabular-nums}
+html body.jewels-vault.jw-studio.mm5 #game .jw-stage{min-height:0;flex-shrink:1;width:100%}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap{border-radius:16px;background:#0a1e32;box-shadow:0 0 0 1px #b6e0ff38,0 10px 25px #0007,0 0 25px #5bc8ff18!important;transition:box-shadow .22s ease;isolation:isolate}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-shadow:0 0 0 1px #91eaff,0 0 24px #7cdfff66,0 8px 24px #0007!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="high"]{box-shadow:0 0 0 1px #fce8ad,0 0 30px #ffd06888,0 8px 24px #0007!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner{pointer-events:none;background:linear-gradient(145deg,#0a1d2bf0,#234b5ef0)!important;color:#e4fbff!important;border:1px solid #73d0de77!important;font-size:12px;text-shadow:none;-webkit-text-stroke:0!important;border-radius:10px;padding:4px 11px;box-shadow:0 5px 14px #0005}
+html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools{display:flex!important;min-height:32px;gap:5px;justify-content:space-between;width:100%;flex-shrink:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools #jwBoardHelp{color:#a1bdd1!important;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools>div{display:flex;gap:5px;flex-shrink:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-tool{min-height:32px;padding:4px 10px;border-radius:9px;background:#102c43!important;border:1px solid #48739375!important;color:#d6f5ff!important;font-size:12px;font-weight:800}
+html body.jewels-vault.jw-studio.mm5 #game .jw-tool:disabled{opacity:.45}
+html body.jewels-vault.jw-studio.mm5 #game .jw-tool[hidden]{display:none!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boostbar{min-height:0;max-width:520px;gap:6px;flex-shrink:0;align-items:start}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost{display:grid;gap:4px;min-width:0;max-width:95px;flex:1 1 0;padding:0;background:none;box-shadow:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art{border-radius:13px;aspect-ratio:1.36!important;border:1px solid color-mix(in srgb,var(--boost) 58%,#47708b)!important;background:radial-gradient(ellipse at 35% 15%,color-mix(in srgb,var(--boost) 24%,#1a3148),#0a1b2d 70%)!important;box-shadow:inset 0 1px #ffffff20,0 3px 6px #0003!important;overflow:hidden}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art canvas{width:74%;height:88%;filter:drop-shadow(0 2px 3px #0008)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost:disabled .jw-boost-art canvas{filter:brightness(.86) saturate(.92) drop-shadow(0 2px 3px #0007)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art>i{opacity:.27;background:linear-gradient(0deg,var(--boost),transparent)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy{gap:2px;width:100%}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>b{display:block!important;font-size:11px;font-weight:800;line-height:1.2;color:#eaf7ff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>small{font-size:10px;line-height:1.3;color:#a6c4d9!important;font-variant-numeric:tabular-nums}
+html body.jewels-vault.jw-studio.mm5 #game .jw-charge-track{display:block;width:86%;height:3px;background:#2d475d;border-radius:99px;margin:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-charge-track i{background:var(--boost)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost.ready .jw-boost-art{border-color:var(--boost-light)!important;box-shadow:0 0 12px color-mix(in srgb,var(--boost) 55%,transparent),inset 0 0 15px color-mix(in srgb,var(--boost) 24%,transparent)!important;animation:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost.ready .jw-boost-copy small{color:#8cf8c7!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost.aim .jw-boost-art{border-color:#f5e5b4!important;box-shadow:0 0 0 2px #f5e5b45c,0 0 12px #f5e5b455!important;transform:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost[data-id="pick"] .jw-boost-art:after{top:2px;inset-inline-start:2px;background:#c6eddc;color:#0c352b;font-size:8px;line-height:12px}
+html body.jewels-vault.jw-studio.mm5 #game .mm-foot{grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;margin:0;flex-shrink:0}
+html body.jewels-vault.jw-studio.mm5 #game .mm-round{width:40px;height:40px;border-radius:12px!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-foot .jw-status{color:#b3d1e3!important;font-size:11px;line-height:1.35;min-height:20px;height:auto;overflow-wrap:anywhere}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card,html body.jewels-vault.jw-studio.mm5 #game .jw-wait{background:linear-gradient(145deg,#1a344c,#0a1b2b)!important;border:1px solid #86bdcf80!important;color:#eaf7ff!important;box-shadow:0 15px 50px #0009!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card :is(h2,p,b,span,small),html body.jewels-vault.jw-studio.mm5 #game .jw-wait :is(h2,p,b,small){color:inherit}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card h2{color:#f0faff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .mm-set-row{background:#17334a!important;color:#dbf8ff!important;border-color:#557d98!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .mm-set-help{color:#c0d9ea!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .jw-ghost{color:#c4e1f1!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .jw-cta{background:linear-gradient(#cdece8,#66c9c6)!important;color:#0b2438!important;border:1px solid #b3f2eb;box-shadow:0 3px 0 #2b7a83}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .jw-cta span{color:inherit!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-result-crown{filter:drop-shadow(0 0 15px #74d6f253)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player>b{color:#e5faff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats :is(b,small){color:#cae0ed!important}
+@media(max-height:650px) and (orientation:portrait){
+  html body.jewels-vault.jw-studio.mm5 #game.jw-game:not([hidden]){gap:4px;padding-block:4px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-round small{display:none}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-bar{min-height:31px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-hud{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate{padding:5px!important;gap:1px 4px;min-height:0;grid-template-columns:29px minmax(0,1fr) auto;grid-template-areas:"face who score" "bar bar bar"}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face{width:29px;height:29px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-size:22px!important}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who b{font-size:11px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{font-size:9px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-crown{width:28px;height:20px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{font-size:10px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-clock{font-size:13px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-runline{min-height:25px;padding-block:2px;gap:4px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-runline #jwBoardTitle,html body.jewels-vault.jw-studio.mm5 #game #jwMovesText{font-size:10px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best small{font-size:8px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools,html body.jewels-vault.jw-studio.mm5 #game .jw-tool{min-height:28px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art{aspect-ratio:1.73!important}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>b{font-size:9.5px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>small{font-size:9px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-foot{grid-template-columns:34px minmax(0,1fr) 34px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-round{width:34px;height:34px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  html body.jewels-vault.jw-studio.mm5 #game.jw-game:not([hidden]){width:min(100%,1040px);max-width:none;padding:4px 9px;display:grid!important;grid-template-columns:minmax(0,1fr) min(46%,95dvh);grid-template-rows:auto 1fr auto auto 1fr auto;gap:4px 10px;align-items:center}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-stage{grid-area:1/2/7/3;align-self:stretch}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-bar{grid-area:1/1;min-height:26px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-hud{grid-area:2/1;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-runline{grid-area:3/1}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools{grid-area:4/1;min-height:29px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-boostbar{grid-area:5/1}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-foot{grid-area:6/1}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate{padding:5px!important}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face{width:28px;height:28px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-size:21px!important}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{font-size:9px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art{aspect-ratio:1.6!important}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>b{font-size:9px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-crown{width:33px;height:23px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{font-size:11px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-clock{font-size:13px}
+  html body.jewels-vault.jw-studio.mm5 #game .jw-round small{display:none}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-round{width:34px;height:34px}
+  html body.jewels-vault.jw-studio.mm5 #game .mm-foot{grid-template-columns:34px minmax(0,1fr) 34px}
+}
+@media(prefers-reduced-motion:reduce){html body.jewels-vault.jw-studio.mm5 #game .jw-wrap{transition:none!important}html body.jewels-vault.jw-studio.mm5 #game .jw-clock.urgent{animation:none!important}}
+html body.jewels-vault.jw-studio.mm5.jw-light-effects #game .jw-wrap{transition:none!important}
+
+@media(orientation:landscape) and (max-height:560px){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-bar .ts-trigger-label{display:none!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-bar .ts-trigger{width:36px;min-width:36px;padding:4px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools{position:relative!important;grid-area:4/1!important;inset:auto!important;margin:0!important;z-index:2}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-boostbar{position:relative!important;grid-area:5/1!important;inset:auto!important;margin:0!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-hud{min-height:0!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate{min-height:0!important}
+}
+
+/* The result and handover use the same vault palette, including the cards
+   that older light-theme sheets previously left pale. */
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet{background:#071324e0!important;backdrop-filter:blur(7px)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card.jw-result{padding:22px 21px!important;max-height:calc(100dvh - 18px);overflow:auto;border-radius:22px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-result .jw-result-crown{height:58px;width:76px;margin:0 auto 8px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-result .jw-result-crown svg{height:100%;width:100%}
+html body.jewels-vault.jw-studio.mm5 #game .jw-result h2{margin:5px 0 12px;color:#f0faff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-scores{margin:8px 0 9px;gap:8px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player{min-height:0!important;padding:12px 8px!important;border-radius:14px;border:1px solid #416b86!important;background:linear-gradient(145deg,#26465e,#12283d)!important;color:#e5f2ff!important;box-shadow:inset 0 1px #ffffff10}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player.winner{background:linear-gradient(145deg,#28594e,#142d3d)!important;border-color:#82dfc3!important;box-shadow:0 0 12px #72f1c529}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player small,html body.jewels-vault.jw-studio.mm5 #game .jw-end-player span{color:#adc8d8!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player>b{font-size:29px!important;color:#f8e3a9!important;-webkit-text-fill-color:#f8e3a9!important;text-shadow:none!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player>*:first-child{max-width:48px;max-height:48px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px;margin:10px 0 13px;padding:9px 0;border-color:#40617a!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats>span{gap:3px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats b{color:#e9f6ff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats .mm-end-stars b{color:#f7d98a!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats .mm-end-stars b i{color:#51718a!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card #jwEndText{color:#b9d7e7!important;margin:8px 0;font-size:12px}
+@media(max-height:650px){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card.jw-result{padding:12px 14px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-result .jw-result-crown{height:39px;width:52px;margin-bottom:2px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-result h2{font-size:22px!important;margin:4px 0 7px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-end-player{padding:8px!important;gap:3px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-end-player>b{font-size:25px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats{gap:4px 6px;margin:6px 0 9px;padding:6px 0}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-result .jw-cta{min-height:37px}
+}
+
+/* Arena of Champions: lively original casual-game style. Original character
+   companions, solid rounded tokens, a blue/coral battle HUD, and playful
+   arcade architecture replace the previous monochrome Crystal Vault. */
+html body.jewels-vault.jw-studio.mm5.game-running{
+ --arcade-ink:#fff;--arcade-muted:#e1ddff;--mm-me:#3cc7ff;--mm-foe:#ff81aa;--mm-gold:#ffe36d;
+ background:#241963 url('/assets/brand/jewels-arena-v1.svg') center top/cover no-repeat fixed!important;
+ color:white!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game.jw-game:not([hidden]){isolation:isolate;background:transparent!important;gap:6px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-arena-decor{display:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-bar{min-height:38px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-round b{font-size:18px!important;color:#fff!important;text-shadow:0 2px 0 #31227b,0 4px 8px #21155299}
+html body.jewels-vault.jw-studio.mm5 #game .jw-round small{color:#e6dbff!important;font-size:10px;font-weight:800}
+html body.jewels-vault.jw-studio.mm5 #game :is(.jw-icon,.ts-trigger,.mm-round){background:linear-gradient(#7356da,#3d2ba8)!important;border:1.5px solid #b9a9ff99!important;border-radius:11px!important;box-shadow:0 3px 0 #231960,inset 0 1px #ffffff55!important;color:#fff!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-mode{background:linear-gradient(#6351c5,#3a2b88)!important;color:#f9edff!important;border:1px solid #b4a4ed!important;text-shadow:0 1px 0 #282064}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hud{width:100%;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:6px;align-items:center}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate{
+ --side:#28aaff;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"mascot who" "mascot score" "bar bar";gap:2px 6px;min-height:99px;align-items:center;padding:6px 7px!important;position:relative;overflow:visible!important;
+ background:linear-gradient(160deg,#62d6ff,#178be8 36%,#2651d1)!important;border:2px solid #a9e8ff!important;border-radius:17px!important;box-shadow:0 4px 0 #201d8a,0 6px 12px #120e4b80,inset 0 2px 0 #ffffff70!important
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.me{--side:#3cc7ff}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe{--side:#ff7da6;background:linear-gradient(160deg,#ff9ecb,#f74b93 36%,#c72c8e)!important;border-color:#ffd0e9!important;box-shadow:0 4px 0 #73236f,0 6px 12px #120e4b80,inset 0 2px 0 #ffffff70!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.leading{border-color:#fff1a0!important;box-shadow:0 4px 0 #524187,0 0 14px #ffd96488!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-arena-mascot{grid-area:mascot;position:relative;display:grid;place-items:center;width:56px;height:72px;flex:none;pointer-events:none;z-index:1}
+html body.jewels-vault.jw-studio.mm5 #game .jw-arena-mascot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #271c5c70);transform-origin:center bottom}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face{position:absolute;grid-area:auto;z-index:2;width:23px;height:23px;inset-inline-start:4px;top:4px;padding:1px;background:#fff3d0!important;border:1px solid #fff;box-shadow:0 2px 4px #2a21684d!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face>*{font-size:9px!important;line-height:1.1;background:#312b8c!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who{grid-area:who;gap:2px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who b{font-size:13px!important;color:#fff!important;line-height:1.15;text-shadow:0 1px 0 #2d3082}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{font-size:9px!important;line-height:1.1;color:#f5f1ff!important;text-shadow:0 1px 1px #24326b60}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-scorebox{grid-area:score;justify-self:start;min-width:0}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-size:34px!important;line-height:1;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;-webkit-text-stroke:1.6px #2352aa!important;paint-order:stroke fill;text-shadow:0 2px 0 #2541a3,0 4px 5px #32256888!important;letter-spacing:-1px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe .jw-score{-webkit-text-stroke:1.5px #a92670!important;text-shadow:0 2px 0 #9a2374,0 4px 5px #89236f66!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar{height:8px;margin:2px 6px 2px;border-color:#ffffff67;background:#2a2280!important;box-shadow:inset 0 2px 0 #17144b55}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar>i,html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe .mm-starbar>i{background:linear-gradient(#fff297,#ffd334)!important;box-shadow:0 0 5px #ffe67188}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar em{color:#9d8ad7;-webkit-text-stroke:1px #302368;font-size:15px}
+html body.jewels-vault.jw-studio.mm5 #game .mm-starbar em.on{color:#ffef73;text-shadow:0 1px 2px #7a4f12;-webkit-text-stroke:.7px #9b6813}
+html body.jewels-vault.jw-studio.mm5 #game .mm-vs{gap:1px}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown{width:39px;height:30px;filter:drop-shadow(0 3px 2px #3d237a94)}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown path:first-child{fill:#ffcc4f;stroke:#fff4ae;stroke-width:2}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown .mm-crown-band{stroke:#bd7a21;stroke-width:1.5}
+html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{font-size:25px;line-height:1.1;font-style:italic;letter-spacing:-1px;color:#ffec9a;-webkit-text-stroke:1.4px #442c90;paint-order:stroke fill;text-shadow:0 2px 0 #352275}
+html body.jewels-vault.jw-studio.mm5 #game .jw-clock{color:#fff!important;border:1.5px solid #baa8ff!important;background:linear-gradient(#372a94,#21185e)!important;border-radius:13px;font-size:15px;font-weight:900;box-shadow:0 3px 0 #25165a}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline{min-height:33px;border:1.5px solid #ffe184!important;border-radius:10px!important;background:linear-gradient(#7163d3,#4430a8)!important;box-shadow:0 3px 0 #392480,inset 0 1px #d9c7ff65;flex-shrink:0}
+html body.jewels-vault.jw-studio.mm5 #game #jwBoardTitle{color:#fff3a9!important;font-size:12px!important;text-shadow:0 1px 1px #352168}
+html body.jewels-vault.jw-studio.mm5 #game #jwBoardTitle.jw-chain{color:#fff2a3!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwMovesText{color:#fff!important;font-weight:900}
+html body.jewels-vault.jw-studio.mm5 #game #jwMoves{background:#2c1c73!important;height:7px;box-shadow:inset 0 1px #0f0c36}
+html body.jewels-vault.jw-studio.mm5 #game #jwMoves i{background:linear-gradient(#9eefff,#3db6ff)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best{border-color:#bca8ff66}
+html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best small{color:#f5eaff}
+html body.jewels-vault.jw-studio.mm5 #game .jw-vault-best b{color:#fff0a6}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap{border-radius:14px;background:#312071!important;box-shadow:0 5px 0 #1c1256,0 9px 18px #140b4888,0 0 12px #9991ff50!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-shadow:0 0 0 2px #74eaff,0 0 22px #66d9ff88,0 5px 0 #1c1256!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="high"]{box-shadow:0 0 0 2px #ffe36d,0 0 28px #ffe36daa,0 5px 0 #1c1256!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner{background:linear-gradient(#f8de6d,#efa531)!important;color:#4e2765!important;border:1.5px solid #fff3aa!important;text-shadow:0 1px #ffebbe!important;font-size:14px;font-weight:900;box-shadow:0 4px 0 #71417999,0 6px 11px #1e155f70}
+html body.jewels-vault.jw-studio.mm5 #game .jw-board-tools #jwBoardHelp{color:#fff!important;text-shadow:0 1px 1px #2a1f76;font-weight:700}
+html body.jewels-vault.jw-studio.mm5 #game .jw-tool{background:linear-gradient(#8a74ff,#4832b8)!important;border:1.4px solid #c8b7ff!important;color:#fff!important;font-weight:900;box-shadow:0 2px #302475}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boostbar{padding:3px 4px 4px;border-radius:13px;border:1.5px solid #9e85e8;background:linear-gradient(#6447bfdd,#35237ae6)!important;box-shadow:0 4px #241560,inset 0 1px #d3bfff66;gap:5px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost{gap:3px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art{
+ aspect-ratio:1.24!important;border-radius:12px;background:linear-gradient(155deg,color-mix(in srgb,var(--boost) 45%,#f4e1ff),color-mix(in srgb,var(--boost) 35%,#3820a0) 43%,#342177)!important;
+ border:2px solid color-mix(in srgb,var(--boost-light) 83%,#fff)!important;box-shadow:0 3px 0 #251665,inset 0 2px 0 #ffffff65!important
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art canvas{width:76%;height:89%;filter:drop-shadow(0 3px 2px #351c7188)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost:disabled .jw-boost-art canvas{filter:saturate(.9) brightness(.92) drop-shadow(0 3px 2px #351c7188)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>b{font-size:11px;color:#fff!important;text-shadow:0 1px 0 #30206f}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>small{color:#fff1be!important;font-weight:800}
+html body.jewels-vault.jw-studio.mm5 #game .jw-charge-track{height:4px;background:#2b1d66!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-charge-track i{background:linear-gradient(#fff6b3,var(--boost))!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost.ready .jw-boost-art{background:linear-gradient(#ffefa0,var(--boost) 70%)!important;border-color:#fff69c!important;box-shadow:0 3px #573275,0 0 15px #ffe97d88!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-boost.ready .jw-boost-copy>small{color:#d1ffad!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-foot .jw-status{color:#fff!important;font-weight:800;text-shadow:0 2px 0 #2b1b6c}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet{background:#210d5cd9!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card,html body.jewels-vault.jw-studio.mm5 #game .jw-wait{background:linear-gradient(145deg,#7260d5,#3c279a 54%,#291b74)!important;border:2px solid #bfaaff!important;color:#fff!important;box-shadow:0 5px #251353,0 14px 32px #1a0d4b88!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player{background:linear-gradient(#399ee9,#3148c5)!important;border-color:#9bdbff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player.foe{background:linear-gradient(#f78cbd,#b93698)!important;border-color:#ffcadb!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player.winner{border-color:#fff1a5!important;box-shadow:0 0 18px #ffdc6488!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player :is(small,span){color:#fff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-player>b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px #442480!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .jw-cta{background:linear-gradient(#fff0a1,#ffc83f)!important;color:#462466!important;border-color:#fff5b4!important;box-shadow:0 3px #ae6921!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .mm-set-row{background:#4836a5!important;border-color:#b39dea!important;color:#fff8ff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-end-stats :is(b,small),html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card .mm-set-help,html body.jewels-vault.jw-studio.mm5 #game .jw-sheet-card #jwEndText{color:#ffeefa!important}
+@media(max-height:650px) and (orientation:portrait){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-bar{min-height:30px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-round b{font-size:15px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-hud{grid-template-columns:minmax(0,1fr) 45px minmax(0,1fr);gap:4px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate{min-height:62px!important;padding:4px!important;grid-template-columns:39px minmax(0,1fr) auto;grid-template-areas:"mascot who score" "bar bar bar";gap:2px 3px;border-radius:12px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-arena-mascot{width:37px;height:44px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face{width:17px;height:17px;top:1px;inset-inline-start:1px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who b{font-size:10px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{font-size:8px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-size:23px!important;-webkit-text-stroke:1px #2352aa!important}
+ html body.jewels-vault.jw-studio.mm5 #game .mm-crown{width:25px;height:19px}
+ html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{font-size:17px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-clock{font-size:12px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-runline{min-height:25px}
+ html body.jewels-vault.jw-studio.mm5 #game #jwBoardTitle{font-size:10px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-boostbar{padding:2px 3px;gap:4px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art{aspect-ratio:1.7!important;border-radius:8px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-boost-copy>b{font-size:9px!important}
+}
+@media(orientation:landscape) and (max-height:560px){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-hud{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:4px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate{min-height:58px!important;grid-template-columns:37px minmax(0,1fr) auto;grid-template-areas:"mascot who score" "bar bar bar";padding:4px!important;gap:1px 3px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-arena-mascot{width:35px;height:42px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-face{width:16px;height:16px;top:1px;inset-inline-start:1px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who b{font-size:10px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-size:23px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{font-size:15px}
+ html body.jewels-vault.jw-studio.mm5 #game .mm-crown{width:25px;height:19px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-boostbar{padding:2px 3px}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-boost-art{aspect-ratio:1.7!important}
+}
+
 /* assets/css/table-studio-v33-16.css */
 /* Material finishes and the same responsive picker across the game screens. */
 :root{--ts-surface:#24133e;--ts-well:#100b21;--ts-tile:#302344;--ts-alternate:#3a2a53;--ts-edge:#bd995c;--ts-light:#f7e0a0;--ts-accent:#c7a1f5;--ts-room:#160e28}

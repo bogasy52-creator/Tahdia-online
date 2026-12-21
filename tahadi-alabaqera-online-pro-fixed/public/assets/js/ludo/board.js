@@ -318,23 +318,11 @@ function impact(svg, surface, at, kind, colour) {
   setTimeout(()=>effect.remove(),720);
 }
 
-function aimMark(at, target, six) {
-  const mark=el('g',{class:'lp-sight',transform:'translate('+at.x+' '+at.y+') scale('+(six?.82:1)+')','pointer-events':'none'});
-  const ink=target.capture?'#ffac89':target.safe?'#79ffdf':'#ffe194';
-  mark.append(el('circle',{r:24,fill:'none',stroke:'#061630','stroke-width':6}),
-    el('circle',{r:24,fill:'none',stroke:ink,'stroke-width':3}));
-  for (let i=0;i<4;i++) mark.append(el('path',{d:'M-6 -37 0 -28 6 -37Z',fill:ink,stroke:'#061630','stroke-width':2,transform:'rotate('+i*90+')'}));
-  return mark;
-}
-
-// A tap still plays immediately. A hold inspects the effective die for this
-// piece, including a fallback die when the selected one cannot move it.
-function bindChoices(svg, layer, nodes, legal, options, six, project) {
-  let hold, timer, mark, blocked=false;
+// Keep enlarged touch hit areas on the stones, without showing their destinations.
+function bindChoices(svg, nodes, legal, options, six) {
   function nearest(event) {
     const pawn = event.target?.closest?.('.ludo-pawn-at.can-pick');
     if (pawn && !six) return nodes.find(n=>n.node===pawn);
-    if (event.target?.closest?.('.ludo-target')) return null;
     const pt = svg.createSVGPoint?.(), matrix=svg.getScreenCTM?.();
     if (!pt || !matrix) return null;
     pt.x=event.clientX; pt.y=event.clientY;
@@ -346,49 +334,13 @@ function bindChoices(svg, layer, nodes, legal, options, six, project) {
     }
     return best;
   }
-  function clear() {
-    clearTimeout(timer);
-    if (mark) {
-      mark.remove(); mark=null;
-      hold?.piece.node.classList.remove('inspecting');
-      svg.classList.remove('inspecting');
-      options.onPreview?.(null);
-    }
-    hold=null;
-  }
-  svg.addEventListener('pointerdown',e=>{
-    if (e.button!==0 || e.isPrimary===false || hold) return;
-    blocked=false;
-    const piece=nearest(e);
-    if (!piece || !options.inspect) return;
-    hold={piece,id:e.pointerId,x:e.clientX,y:e.clientY};
-    timer=setTimeout(()=>{
-      if (!hold || !svg.isConnected || document.hidden) return;
-      const t=options.inspect(piece.token);
-      if (!t) return;
-      blocked=true;
-      piece.node.classList.add('inspecting'); svg.classList.add('inspecting');
-      mark=aimMark(project(t),t,six); layer.append(mark);
-      options.onPreview?.(t);
-    },260);
-  });
-  svg.addEventListener('pointermove',e=>{
-    if (hold?.id===e.pointerId && Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>15) { blocked=true; clear(); }
-  });
-  for (const type of ['pointercancel','lostpointercapture','pointerup','pointerleave']) {
-    svg.addEventListener(type,e=>{if (hold?.id===e.pointerId) clear();});
-  }
-  svg.addEventListener('contextmenu',e=>{if (hold || blocked) e.preventDefault();});
-  svg.addEventListener('click',e=>{
-    if (blocked && e.detail!==0) { e.preventDefault(); e.stopImmediatePropagation(); }
-  },true);
-  svg.addEventListener('click',e=>{
+  const click=e=>{
     if (e.detail===0) return;
     const piece=nearest(e); if (piece) options.onPick(piece.token);
-  });
-  const blur=()=>{if(hold){blocked=true;clear();}};
-  globalThis.addEventListener?.('blur',blur);
-  return () => { globalThis.removeEventListener?.('blur',blur); clear(); };
+  };
+  svg.addEventListener('click',click);
+  return () => svg.removeEventListener('click',click);
+
 }
 /**
  * Draws the board into `host`.
@@ -446,22 +398,6 @@ export function renderLudoBoard(host, state, options = {}) {
       layer.append(lock);
     });
   }
-  // 33.23.0: where each movable pawn would land — a glowing ring on the square (tap it to move that pawn)
-  for (const t of options.targets || []) {
-    if (!legal.has(t.token) || !Number.isFinite(t.progress)) continue;
-    const spot = ludoSpot(state, options.active, t.token, t.progress), at = P(spot), r = six ? 11 : 17;
-    const mark = el('g', { class: 'ludo-target', 'data-target': t.token, transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})` });
-    mark.append(el('circle', { r, class: 'ludo-target-ring', fill: 'none', stroke: '#fff', 'stroke-width': 2.5, 'stroke-dasharray': six ? '4 3' : '6 4' }));
-    mark.append(el('circle', { r: r * .38, class: 'ludo-target-dot', fill: '#fff', 'fill-opacity': .85 }));
-    if (t.capture) mark.append(el('text', { y: -r - 3, 'text-anchor': 'middle', 'font-size': six ? 11 : 16, 'pointer-events': 'none' }, [document.createTextNode('⚔️')]));
-    const hit = el('circle', { r: r + 6, fill: 'transparent', class: 'ludo-hit', role: 'button', tabindex: 0, 'aria-label': `حرّك الحجر ${t.token + 1} لهنا` });
-    hit.addEventListener('click', (e) => { e.stopPropagation(); options.onPick?.(t.token); });
-    hit.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); options.onPick?.(t.token); }
-    });
-    mark.append(hit);
-    layer.insertBefore(mark, layer.firstChild);
-  }
   // a gold count on each colour's pile in the middle (×2, ×3, ×4)
   const home = new Map();
   for (const s of placed) if (s.where === 'home') home.set(s.seat, [...(home.get(s.seat) || []), s]);
@@ -471,8 +407,7 @@ export function renderLudoBoard(host, state, options = {}) {
     badge.append(el('text', { y: r * .38, 'text-anchor': 'middle', 'font-size': (r * 1.15).toFixed(1), 'font-weight': 900, fill: '#3a1d00', 'font-family': 'system-ui,sans-serif' }, [document.createTextNode(String(list.length))]));
     layer.append(badge);
   }
-  const unbind = legal.size && options.onPick ? bindChoices(svg, layer, nodes, legal, options, six,
-    t => P(ludoSpot(state, options.active, t.token, t.progress))) : null;
+  const unbind = legal.size && options.onPick ? bindChoices(svg, nodes, legal, options, six) : null;
   let disposed = false;
   const live = () => !disposed && !options.signal?.aborted && svg.isConnected;
   // the move: the pawn hops from where it was, square by square

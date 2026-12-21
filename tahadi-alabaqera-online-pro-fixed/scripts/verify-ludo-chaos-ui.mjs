@@ -33,8 +33,20 @@ try {
   assert.equal(await page.locator('#ludoQuickTag').getAttribute('data-phase'),'shield');
   assert.equal(await page.locator('.ludo-plate[data-team="0"]:visible').count(),2);
   assert.equal(await page.locator('.ludo-plate[data-team="1"]:visible').count(),2);
-  const roll=page.locator('#roll');await roll.waitFor({state:'visible'});await roll.tap();
-  await page.waitForTimeout(900);
+  const roll=page.locator('#roll');await roll.waitFor({state:'visible'});
+  // Deterministic practice roll (6 then 3); all other Web Crypto calls remain native.
+  await page.evaluate(()=>{
+    const native=crypto.getRandomValues.bind(crypto), dice=[0xf0000000,0x60000000];
+    crypto.getRandomValues=view=>{if(view instanceof Uint32Array&&view.length===1&&dice.length){view[0]=dice.shift();return view;}return native(view);};
+  });
+  await roll.tap();await roll.filter({hasText:'ارمِ مرة ثانية'}).tap();
+  const stone=page.locator('#board .can-pick[data-seat="0"][data-token="1"]');
+  await stone.waitFor({state:'visible'});
+  const before=await stone.getAttribute('transform');
+  assert.equal(await page.locator('#board .ludo-target, #board .lp-sight').count(),0);
+  await stone.locator('.ludo-hit').tap({force:true});
+  await page.waitForFunction(before=>document.querySelector('#board [data-seat="0"][data-token="1"]')?.getAttribute('transform')!==before,before);
+  assert.equal(await page.locator('#board .ludo-target, #board .lp-sight').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const rect=await roll.boundingBox();assert.ok(rect&&rect.y>=0&&rect.y+rect.height<=height+2,JSON.stringify(rect));
   if(process.env.LUDO_SCREENSHOTS)await page.screenshot({path:process.env.LUDO_SCREENSHOTS+'/game-'+width+'.png'});

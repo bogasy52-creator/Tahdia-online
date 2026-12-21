@@ -2,9 +2,9 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.39.1';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.53.1';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.53.0-chaos1';
-import { getLegalLudoMoves, ludoGeometry, globalLudoPosition, applyLudoMove, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, moveLudoDie, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats } from '../engines/ludo-engine.js?v=33.53.0-chaos1';
+import { getLegalLudoMoves, ludoGeometry, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats } from '../engines/ludo-engine.js?v=33.53.0-chaos1';
 import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.53.0-chaos1';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
@@ -87,18 +87,7 @@ const movable = () => [...new Set(usable().flatMap((v) => getLegalLudoMoves(stat
 /** A move with no real choice in it (one die that can move, and every stone it can move makes the same move). */
 function autoPlan() { const u = usable(); if (u.length !== 1) return null; const legal = getLegalLudoMoves(state, u[0]); return onlyMove(legal) ? { value: u[0], token: legal[0] } : null; }
 
-/* ---------- 33.23.0: landing preview and the single-move shortcut ---------- */
-function landing(token, value = valueFor(token)) {
-  try {
-    if (value === null) return null;
-    const seat = state.turn, next = stackOn() ? moveLudoDie(state, token, value) : applyLudoMove(state, token, value);
-    const before = state.players.reduce((n, p, i) => n + (i === seat ? 0 : p.tokens.filter((t) => t >= 0).length), 0);
-    const after = next.players.reduce((n, p, i) => n + (i === seat ? 0 : p.tokens.filter((t) => t >= 0).length), 0);
-    const progress = next.players[seat].tokens[token], g = ludoGeometry(state);
-    return { token, value, progress, capture: after < before, home: progress===g.finish,
-      safe: g.safe.has(globalLudoPosition(seat,progress,state)), lane: progress>=g.lane, unlocked: next.lastEvent?.unlocked };
-  } catch { return null; }
-}
+/* ---------- the single-move shortcut ---------- */
 let autoTimer = 0;
 // 33.38.0: stones that stand on the same spot make the same move, so a choice between them is no choice:
 // a 6 with every stone at home brings one out by itself, and the extra throw is yours straight away
@@ -117,20 +106,10 @@ function autoMove() {
 let hitHeard = false; // the board already sounded this capture (reduced motion skips the animation, so the old call stays as a fallback)
 function renderBoard(move = null) {
   const legal = canAct() && !busy && currentRoll !== null ? movable() : [];
-  // 33.23.0: show where each movable pawn lands (and whether it takes someone there); 33.39.0: for the die you chose
-  const chosen = legal.length ? pickValue() : null, targets = move || chosen === null ? [] : getLegalLudoMoves(state, chosen).map((token) => landing(token, chosen)).filter(Boolean);
   motion = renderLudoBoard($('#board'), state, {
     sapphire: true, surface: $('#ludoBurst'), signal: move?.signal,
-    inspect: legal.length && !autoPlan() ? token => landing(token) : null,
-    onPreview: t => {
-      if (!t) { clearCue(); return; }
-      const label = t.home ? 'وصول للوسط' : t.unlocked ? 'أسر وفتح البيت' : t.capture ? 'أسر حجر' :
-        t.safe ? 'خانة أمان' : t.lane ? 'داخل البيت' : 'تقدّم';
-      burst('حجر ' + (t.token+1) + '  ·  نرد ' + t.value + '  ·  ' + label, 'preview');
-      ludoSound.preview(); window.BS_AUDIO?.vibrate?.(12);
-    },
     onSafe: () => { burst('خانة أمان', 'safe'); ludoSound.safe(); },
-    viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move, targets,
+    viewer: viewer(), active: state.winner === null ? (visualTurn ?? state.turn) : -1, legal, move,
     onPick: (token) => moveToken(token),
     onStep: (n) => ludoSound.step(n),
     // 33.39.1: «أكل!» is heard and felt as the stone is hit, while it flies home
@@ -255,7 +234,7 @@ function burst(text, tone) {
   clearCue();
   const status=$('#status');
   status.dataset.cue=text; status.dataset.tone=tone; status.setAttribute('aria-label',text);
-  if (tone!=='preview') cueTimer=setTimeout(clearCue, tone==='capture'?1040:900);
+  cueTimer=setTimeout(clearCue, tone==='capture'?1040:900);
 }
 function accent(node, name) {
   if (!node) return;

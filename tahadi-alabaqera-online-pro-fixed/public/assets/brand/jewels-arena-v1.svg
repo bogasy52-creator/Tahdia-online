@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1440" viewBox="0 0 720 1440">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3024a0"/><stop offset=".45" stop-color="#5b3ad3"/><stop offset="1" stop-color="#1d145c"/></linearGradient>
+ <radialGradient id="glow" cx=".5" cy=".18" r=".65"><stop stop-color="#80caff" stop-opacity=".72"/><stop offset=".65" stop-color="#9a64ff" stop-opacity=".16"/><stop offset="1" stop-color="#27195e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="tower" x1="0" x2="1" y1="0" y2=".4"><stop stop-color="#674bd0"/><stop offset=".45" stop-color="#323090"/><stop offset="1" stop-color="#272065"/></linearGradient>
+ <linearGradient id="coral" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e37bb6"/><stop offset=".45" stop-color="#934ac5"/><stop offset="1" stop-color="#5e348d"/></linearGradient>
+ <linearGradient id="floor" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#5145bf"/><stop offset="1" stop-color="#21165e"/></linearGradient>
+ <pattern id="windows" width="40" height="47" patternUnits="userSpaceOnUse"><rect x="6" y="7" width="13" height="23" rx="5" fill="#c8c6ff" fill-opacity=".28"/><rect x="23" y="7" width="10" height="23" rx="4" fill="#ffbc98" fill-opacity=".38"/></pattern>
+</defs>
+<rect width="720" height="1440" fill="url(#sky)"/><rect width="720" height="1440" fill="url(#glow)"/>
+<!-- Original stylized night arcade plaza. Details stay at the outside edges. -->
+<g opacity=".55">
+ <circle cx="361" cy="118" r="61" fill="#b8ecff" opacity=".44"/><circle cx="361" cy="118" r="91" fill="none" stroke="#c5eaff" stroke-width="5" opacity=".12"/>
+ <path d="M-38 177 92 87 190 167 196 660H-38Z" fill="url(#tower)"/><path d="M92 87 190 167 196 660 92 628Z" fill="#24226b"/><path d="M5 192 81 148V574H5Z" fill="url(#windows)" opacity=".7"/>
+ <path d="m549 157 101-93 105 66v503l-205-10Z" fill="url(#tower)"/><path d="m650 64 105 66v503l-98 16Z" fill="#1d216a"/><path d="m559 195 81-65 6 446-86 7Z" fill="url(#windows)"/>
+ <path d="m-35 454 111-119 136 95-5 558H-35Z" fill="url(#coral)" opacity=".74"/><path d="M34 433 76 384l102 75v432H31Z" fill="url(#windows)" opacity=".66"/>
+ <path d="m521 456 129-107 116 60v589H507Z" fill="url(#coral)" opacity=".8"/><path d="m542 490 105-87 72 49v440H530Z" fill="url(#windows)" opacity=".52"/>
+</g>
+<g fill="none" opacity=".25" stroke="#cabdff" stroke-width="2"><ellipse cx="360" cy="1207" rx="416" ry="130"/><ellipse cx="360" cy="1229" rx="494" ry="157"/><path d="M-100 1100Q360 924 820 1100M-80 1154Q360 982 800 1154"/></g>
+<path d="M0 1260Q360 1150 720 1260v180H0Z" fill="url(#floor)" opacity=".86"/>
+<path d="M0 1330Q360 1235 720 1330" fill="none" stroke="#b6a5ff" stroke-width="5" opacity=".26"/>
+<g fill="#def8ff" opacity=".64"><path d="m51 106 6-12 5 12 13 5-13 5-5 12-6-12-12-5Z"/><path d="m669 192 5-11 4 11 12 4-12 4-4 12-5-12-11-4Z"/><path d="m27 334 4-9 4 9 10 4-10 4-4 10-4-10-10-4Z"/></g>
+</svg>

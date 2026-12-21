@@ -56,9 +56,9 @@ test('احتكار page: drawn pieces and squares, deeds, flying coins, trades a
   assert.match(css, /prefers-reduced-motion/);
 });
 
-test('لودو: no laurels on the yards, landing marks for movable pawns, and the single move plays itself', async () => {
+test('لودو: no laurels on the yards, no landing marks for movable pawns, and the single move plays itself', async () => {
   const board = await read('public/assets/js/ludo/board.js'), main = await read('public/assets/js/ludo/main.js');
   assert.doesNotMatch(board.replace(/function laurel[\s\S]*?\n}\n/, ''), /laurel\(/);
-  assert.match(board, /ludo-target/);
-  assert.match(main, /function landing\(token(?:, value = valueFor\(token\))?\)/); assert.match(main, /function autoMove\(\)/);
+  assert.doesNotMatch(board, /ludo-target|lp-sight/);
+  assert.doesNotMatch(main, /function landing|onPreview|inspect:/); assert.match(main, /function autoMove\(\)/);
 });

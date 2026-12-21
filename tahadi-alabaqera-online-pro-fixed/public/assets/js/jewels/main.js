@@ -3,7 +3,7 @@ import { playBoardCue, crystalNotes, stopBoardCues } from '../board-instruments.
    the local Canvas replay owns animation. Opponent progress never redraws this board. */
 import { JR, BOOSTERS, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf } from '../engines/jewels-race-engine.js?v=33.10.7-mm5';
 import { createTable } from '../board-table-v33.js?v=33.19.0';
-import { createJewelsRenderer, drawStudioHero, drawBoosterIcon, GEM_COLORS } from './studio-renderer.js?v=33.53.0';
+import { createJewelsRenderer, drawStudioHero, drawBoosterIcon, GEM_COLORS } from './studio-renderer.js?v=33.53.0-arena2';
 
 import { suggestJewelsSwap } from './advisor.js?v=33.10.7-nov14';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
@@ -28,18 +28,33 @@ function sound(name,volume=.5){try{window.BS_AUDIO?.play?.(name,{volume});}catch
 function unlock(){try{window.BS_AUDIO?.unlock?.();}catch{}}
 function gemSound(kind,cascade=0,effect=''){
   if (document.hidden) return;
-  if (window.BS_AUDIO?.context && playBoardCue(crystalNotes(kind,cascade,effect))) return;
+  if (window.BS_AUDIO?.context) {
+    const notes=crystalNotes(kind,cascade,effect);
+    if(!lightEffects&&(kind==='match'||kind==='special')&&cascade>=2)notes.push(['glass',Math.min(23,12+cascade*2),160,.075]);
+    if(playBoardCue(notes))return;
+  }
   const sample={match:'pop',special:'combo',swap:'whoosh',back:'error',made:'coin',select:'select',ready:'levelUp'}[kind];
   if (sample) sound(sample,kind==='select'?.12:.27);
 }
 const effectName={rh:'صاروخ أفقي',rv:'صاروخ عمودي',bomb:'قنبلة',bomb2:'انفجار مزدوج',cross:'الصاروخان',storm:'العاصفة',hammer:'المطرقة',pick:'المنقار',ball:'جوهرة النور',bombline:'موجة صاروخية',all:'مسح كامل'};
 const flights=new Set();
-let replayCharge=null,charged=false,runPoints=0,chainTimer=0;
-const boardTitle=()=>ctl.mode==='two'?'لوحة '+ctl.names[mySeat()]:'لوحتك';
+let replayCharge=null,charged=false,runPoints=0,chainTimer=0,previousBest=0;
+// Three optional skill targets, derived from the actual score / special
+// counters on the current player's board. Never modify points or rewards.
+function vaultMission(p={}){
+ const targets=[{key:'specials',target:3,label:'جواهر خاصة'},{key:'best',target:15,label:'ضربة قوية'},{key:'score',target:100,label:'نجمة'}];
+ const i=targets.findIndex(t=>(Number(p[t.key])||0)<t.target);
+ if(i<0)return{index:3,short:'الأهداف ✓',full:'أنجزت تحديات الجولة الثلاثة'};
+ const t=targets[i],have=Math.max(0,Number(p[t.key])||0);return{index:i,short:t.key==='specials'?have+'/3 خاصة':t.key==='best'?'ضربة 15':'نجمة 100',full:t.label+' · '+have+' من '+t.target};
+}
+const boardTitle=()=>vaultMission(player()||{}).short;
+const MASCOTS=['astronaut','cat','fairy','fox','princess','robot'];
+function mascotFor(seat){const selected=String(ctl.users[seat]?.character||'').replace(/^character-/,'');return MASCOTS.includes(selected)?selected:ctl.bots[seat]?'robot':seat===0?'fox':'cat';}
 function clearChain() {
   clearTimeout(chainTimer);
   const title=$('#jwBoardTitle');
   title.classList.remove('jw-chain');
+  delete wrap.dataset.chain;
   title.textContent=boardTitle();
 }
 function clearFeedback() {
@@ -51,7 +66,7 @@ function clearFeedback() {
   replayCharge=null;
 }
 function beginReplay(previous,last) {
-  clearChain(); runPoints=0; charged=false;
+  clearChain(); runPoints=0; charged=false;previousBest=Number(previous?.best)||0;
   replayCharge=BOOSTERS.map((bo,i)=>bo.id===last.booster?0:previous?.charge?.[i]||0);
 }
 function sendCrystal(tile,button,delay) {
@@ -78,10 +93,17 @@ function phaseFeedback({seat,gone,phase,depth,effect}) {
   if (seat!==mySeat() || !replayCharge) return;
   const made=phase.made?.[0]?.[1];
   runPoints+=phase.pts||0;
-  const label=depth?'سلسلة '+(depth+1):effectName[effect]||(made?'صنعت '+effectName[made]:'تطابق');
+  const label=depth?'سلسلة ×'+(depth+1):effectName[effect]||(made?'صنعت '+effectName[made]:'تطابق');
   const title=$('#jwBoardTitle');
   title.textContent=label+'  ·  \u2066+'+runPoints+'\u2069';
   title.classList.add('jw-chain');
+  const best=$('#jwBestHit');if(best)best.textContent=String(Math.max(previousBest,runPoints));
+  if((effect||made||depth>0)&&!reduced()&&!lightEffects){const mascot=document.querySelector('.jw-plate[data-seat="'+seat+'"] .jw-arena-mascot img');mascot?.animate?.([{transform:'translateY(0) scale(1)'},{transform:'translateY(-5px) scale(1.06)'},{transform:'translateY(0) scale(1)'}],{duration:400,easing:'ease-out'});}
+  wrap.dataset.chain=depth>=2?'high':effect||made?'special':'match';
+  // A short halo celebrates confirmed phase events without covering the hit grid.
+  if(!reduced()&&!lightEffects&&!document.hidden&&wrap.animate&&(effect||made||depth>0)){
+    wrap.animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:360,easing:'ease-out'});
+  }
   clearTimeout(chainTimer);chainTimer=setTimeout(clearChain,1580);
   let delay=0;
   for (const [i,bo] of BOOSTERS.entries()) {
@@ -117,6 +139,7 @@ function paintCharge(button,index,amount) {
   button.querySelector('.jw-charge-track i').style.width=have/bo.need*100+'%';
   button.style.setProperty('--fill',have/bo.need*100+'%');
   button.classList.toggle('ready',ready);button.classList.toggle('aim',ctl.aim===index);
+  button.setAttribute('aria-label',bo.name+' · '+(ready?'جاهزة':have+' من '+bo.need)+' · '+bo.text);
   button.disabled=!(ready&&canAct());
   if (fresh && replayCharge && !reduced() && !lightEffects) {
     const art=button.querySelector('.jw-boost-art');
@@ -169,7 +192,7 @@ function faceOf(seat){
   if(profile?.avatar&&(user?.username||user?.photo||user?.fallback||self))return profile.avatar({username:user?.username||'',photo:user?.photo||null,name:ctl.names[seat],fallback:user?.fallback||'',self});
   const face=document.createElement('span');face.className='jw-letter'+(self&&profile?.frameClass?.()?' bs-avatar '+profile.frameClass():'');face.textContent=ctl.bots[seat]?'✦':String(ctl.names[seat]||'؟').trim().slice(0,1);return face;
 }
-function plateHTML(seat){return `<span class="jw-face" data-player-tag="${seat}" role="button" tabindex="0" aria-label="ملف ${escapeText(ctl.names[seat])}"><span class="jw-pic"></span></span><span class="jw-who"><b></b><small></small></span><span class="jw-scorebox"><b class="jw-score">0</b><small>نقطة</small></span><span class="mm-starbar" aria-hidden="true"><i></i>${JR.STARS.map((n,k)=>`<em style="--at:${(k+1)/JR.STARS.length*100}%">★</em>`).join('')}</span><span class="jw-player-track" aria-hidden="true"><i></i></span>`;}
+function plateHTML(seat){return `<span class="jw-arena-mascot" aria-hidden="true"><img src="/assets/characters/${mascotFor(seat)}.webp" alt="" draggable="false"></span><span class="jw-face" data-player-tag="${seat}" role="button" tabindex="0" aria-label="ملف ${escapeText(ctl.names[seat])}"><span class="jw-pic"></span></span><span class="jw-who"><b></b><small></small></span><span class="jw-scorebox"><b class="jw-score">0</b><small>نقطة</small></span><span class="mm-starbar" aria-hidden="true"><i></i>${JR.STARS.map((n,k)=>`<em style="--at:${(k+1)/JR.STARS.length*100}%">★</em>`).join('')}</span><span class="jw-player-track" aria-hidden="true"><i></i></span>`;}
 function buildHud(){
   const own=mySeat();for(const[id,seat]of[['#plateBottom',own],['#plateTop',1-own]]){const plate=$(id);plate.dataset.seat=seat;plate.innerHTML=plateHTML(seat);plate.querySelector('.jw-pic').replaceWith(faceOf(seat));}
   const bar=$('#jwBoostBar');bar.innerHTML=BOOSTERS.map((booster,index)=>`<button type="button" class="jw-boost" data-k="${index}" data-id="${booster.id}" style="order:${booster.order??index};--boost:${GEM_COLORS[booster.color].base};--boost-light:${GEM_COLORS[booster.color].glow}" aria-label="${escapeText(booster.name)}: ${escapeText(booster.text)}. ${booster.id==='pick'?'ببلاش بدون حركة':'تستخدم حركة واحدة'}"><span class="jw-boost-art"><i></i><canvas aria-hidden="true"></canvas><span class="jw-boost-ready" aria-hidden="true">✓</span></span><span class="jw-boost-copy"><b>${booster.name}</b><small></small><span class="jw-charge-track" aria-hidden="true"><i></i></span></span></button>`).join('');
@@ -179,16 +202,17 @@ function buildHud(){
 }
 function renderHud(){
   const state=ctl.state;if(!state)return;const own=mySeat(),p=state.players[own];
+  const best=$('#jwBestHit');if(best&&!ctl.busy)best.textContent=String(p.best||0);
   for(const plate of document.querySelectorAll('.jw-plate')){
     const seat=Number(plate.dataset.seat),summary=state.players[seat],hidden=ctl.mode==='two'&&seat!==own&&!state.finished;
     plate.querySelector('.jw-who b').textContent=ctl.names[seat]||summary.name;
-    plate.querySelector('.jw-who small').textContent=hidden?'النتيجة عند النهاية':summary.done?'اكتملت الجولة':seat===own?'أنت تلعب':`${summary.used||0} / ${state.moves} حركة`;
+    plate.querySelector('.jw-who small').textContent=hidden?'النتيجة عند النهاية':summary.done?'اكتملت الجولة':seat===own?(JR.STARS.find(n=>n>summary.score)?'النجمة بعد '+(JR.STARS.find(n=>n>summary.score)-summary.score):'ثلاث نجوم ✓'):`${summary.used||0} / ${state.moves} حركة`;
     if(!ctl.busy||seat!==own){ctl.scores[seat]=summary.score;plate.querySelector('.jw-score').textContent=hidden?'•••':summary.score;paintStars(seat,summary.score,seat!==own);}
     plate.querySelector('.jw-player-track i').style.width=(hidden?0:Math.min(100,(summary.used||0)/state.moves*100))+'%';
     plate.classList.toggle('complete',summary.done);plate.classList.toggle('leading',!hidden&&summary.score>state.players[1-seat].score);
   }
-  $('#jwMovesText').textContent=p.done?'اكتملت جولتك':p.remaining+' حركة متبقية';$('#jwMoves i').style.width=Math.max(0,p.remaining/state.moves*100)+'%';$('#jwMoves').classList.toggle('low',p.remaining<=5);if (!$('#jwBoardTitle').classList.contains('jw-chain')) $('#jwBoardTitle').textContent=boardTitle();
-  $('#jwRoundNote').textContent='نفس البداية · '+state.moves+' حركة';$('#jwModeLabel').textContent=ctl.mode==='online'?'تحدٍ مباشر':ctl.mode==='two'?'جهاز واحد':'تدريب · '+({easy:'هادئ',medium:'منافس',hard:'محترف'}[ctl.level]);
+  $('#jwMovesText').textContent=p.done?'اكتملت جولتك':p.remaining+' حركة متبقية';$('#jwMoves i').style.width=Math.max(0,p.remaining/state.moves*100)+'%';$('#jwMoves').classList.toggle('low',p.remaining<=5);if (!ctl.busy&&!$('#jwBoardTitle').classList.contains('jw-chain')) {const mission=vaultMission(p);$('#jwBoardTitle').textContent=mission.short;$('#jwBoardTitle').title=mission.full;}
+  $('#jwRoundNote').textContent='حلبة الأبطال · '+state.moves+' حركة';$('#jwModeLabel').textContent=ctl.mode==='online'?'تحدٍ مباشر':ctl.mode==='two'?'جهاز واحد':'تدريب · '+({easy:'هادئ',medium:'منافس',hard:'محترف'}[ctl.level]);
   for(const button of $('#jwBoostBar').querySelectorAll('.jw-boost')){
     const index=Number(button.dataset.k);
     paintCharge(button,index,replayCharge?.[index]??p.charge?.[index]??0);
@@ -305,12 +329,12 @@ function showGame(){
   $('#menu').hidden=true;$('#game').hidden=false;document.body.classList.add('game-running');buildHud();fitBoard();requestAnimationFrame(fitBoard);paintSelection();renderHud();renderStatus();renderClock();clearInterval(ctl.clockTimer);ctl.clockTimer=setInterval(tickClock,250);
 }
 function showMenu(){$('#jwSettings')&&($('#jwSettings').hidden=true);resetActivity();ctl.state=null;$('#game').hidden=true;$('#menu').hidden=false;document.body.classList.remove('game-running');renderer.setBoard([]);$('#jwTitle').focus?.({preventScroll:true});paintHero();}
-function myUser(){const user=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;return user?{username:user.username,photo:user.photo||null}:null;}
+function myUser(){const user=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;const character=window.BS_CAREER?.get?.()?.equipped?.character||'';return user?{username:user.username,photo:user.photo||null,character}:{character};}
 function startLocal(mode){
   table?.leave();
   resetActivity();ctl.mode=mode;ctl.me=0;ctl.seat=0;ctl.rewarded=false;ctl.receipt='jewels:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);ctl.clockOffset=0;
   const name=window.BS_GAME_MENU?.playerName?.()||'أنت';ctl.names=mode==='ai'?[name,newRival(name)]:[$('#jwName1').value.trim()||'اللاعب الأول',$('#jwName2').value.trim()||'اللاعب الثاني'];ctl.bots=mode==='ai'?[false,true]:[false,false];ctl.users=mode==='ai'?[myUser(),{photo:{kind:'preset',id:'h-robot'}}]:[myUser(),null];
-  ctl.state=createJewelsRace(ctl.names,{durationMs:mode==='two'?0:JR.DURATION_MS});ctl.deadline=mode==='two'?Date.now()+JR.DURATION_MS:null;ctl.shownSeq=0;renderer.setBoard(player().board);showGame();scheduleHint();banner(mode==='two'?'جولتك يا '+ctl.names[0]:'25 حركة… اصنع نتيجتك!');sound('go',.38);if(mode==='ai')prepareBot();
+  ctl.state=createJewelsRace(ctl.names,{durationMs:mode==='two'?0:JR.DURATION_MS});ctl.deadline=mode==='two'?Date.now()+JR.DURATION_MS:null;ctl.shownSeq=0;renderer.setBoard(player().board);showGame();scheduleHint();sound('go',.38);if(mode==='ai')prepareBot();
 }
 function showHandover(){
   if(ctl.handover)return;ctl.handover=true;ctl.deadline=null;ctl.selected=-1;ctl.aim=-1;ctl.hint=null;clearFeedback();renderer.cancel();$('#jwHandoverTitle').textContent='سلّم الجهاز إلى '+ctl.names[1];$('#jwHandover').hidden=false;$('#jwWait').hidden=true;renderHud();paintSelection();$('#jwHandoverStart').focus({preventScroll:true});
@@ -319,10 +343,10 @@ $('#jwHandoverStart').addEventListener('click',()=>{if(!ctl.state||ctl.mode!=='t
 function showEnd(){
   if(ctl.endShown||!ctl.state?.finished)return;ctl.endShown=true;clearInterval(ctl.clockTimer);clearTimeout(ctl.idleTimer);$('#jwWait').hidden=true;$('#jwHandover').hidden=true;const state=ctl.state,winner=state.winner,draw=winner===-1,own=mySeat(),won=winner===own,epoch=ctl.epoch;$('#jwEndTitle').textContent=draw?'تعادل جميل!':ctl.mode==='two'?ctl.names[winner]+' فاز!':won?'هذه لحظة فوزك!':'التحدّي القادم لك';$('#jwEndEyebrow').textContent=draw?'نفس النتيجة. نفس المهارة.':won||ctl.mode==='two'?'يا سلام على اللعب!':'كل سباق يعلّمك حركة';
   const result=(seat,side)=>{const element=document.createElement('div');element.className='jw-end-player '+side+(seat===winner?' winner':'');element.append(faceOf(seat));element.insertAdjacentHTML('beforeend',`<small>${escapeText(ctl.names[seat])}</small><b>${state.players[seat].score}</b><span>نقطة</span>`);return element;};
-  const versus=document.createElement('i');versus.textContent='VS';$('#jwEndScores').replaceChildren(result(own,'me'),versus,result(1-own,'foe'));const diff=Math.abs(state.players[0].score-state.players[1].score);$('#jwEndText').textContent=draw?'تساوت النقاط؛ الفوز القادم ينتظر خطتك.':'حُسم السباق بفارق '+diff+' نقطة';const p=state.players[own];const earned=starsOf(p.score);$('#jwEndStats').innerHTML=`<span class="mm-end-stars"><b>${'★'.repeat(earned)}<i>${'★'.repeat(JR.STARS.length-earned)}</i></b><small>${earned?earned+' من 3 نجوم':'النجمة الأولى عند 100'}</small></span><span><b>${p.best||0}</b><small>أكبر ضربة</small></span><span><b>${p.specials||0}</b><small>جواهر خاصة</small></span><span><b>${p.used||0}/${state.moves}</b><small>حركة مستخدمة</small></span>`;
+  const versus=document.createElement('i');versus.textContent='VS';$('#jwEndScores').replaceChildren(result(own,'me'),versus,result(1-own,'foe'));const diff=Math.abs(state.players[0].score-state.players[1].score);$('#jwEndText').textContent=draw?'تساوت النقاط؛ الفوز القادم ينتظر خطتك.':'حُسم السباق بفارق '+diff+' نقطة';const p=state.players[own];const earned=starsOf(p.score);$('#jwEndStats').innerHTML=`<span class="mm-end-stars"><b>${'★'.repeat(earned)}<i>${'★'.repeat(JR.STARS.length-earned)}</i></b><small>${earned?earned+' من 3 نجوم':'النجمة الأولى عند 100'}</small></span><span><b>${p.best||0}</b><small>أفضل ضربة</small></span><span><b>${p.specials||0}</b><small>جواهر خاصة</small></span><span><b>${p.used||0}/${state.moves}</b><small>حركة مستخدمة</small></span>`;
   $('#jwEnd .jw-sheet-card').classList.toggle('won',won||ctl.mode==='two');$('#jwAgain').textContent=ctl.mode==='online'&&!room?.publicMatch?(room?.me?.role==='host'?'تحدٍ جديد':'بانتظار المضيف'):'تحدٍ جديد';$('#jwAgain').disabled=ctl.mode==='online'&&!room?.publicMatch&&room?.me?.role!=='host';
   const reveal=()=>{if(!currentMatch(epoch)||!ctl.endShown)return;$('#jwEnd').hidden=false;wrap.inert=true;$('#jwAgain').disabled?$('#jwToMenu').focus():$('#jwAgain').focus();};if(reduced())reveal();else endTimer=setTimeout(reveal,650);sound(draw?'levelUp':won||ctl.mode==='two'?'victory':'defeat',.55);
-  if(!ctl.rewarded){ctl.rewarded=true;if(ctl.mode==='online')window.BS_CAREER?.refresh?.()?.catch?.(()=>{});else if(ctl.mode==='ai')window.BS_CAREER?.record?.({id:ctl.receipt,game:'jewels',win:winner===0,draw:winner===-1})?.catch?.(()=>{});window.BS_STAKE?.settle?.({win:winner===0,draw:winner===-1});}
+  if(!ctl.rewarded){ctl.rewarded=true;if(ctl.mode==='online')window.BS_CAREER?.refresh?.()?.catch?.(()=>{});else if(ctl.mode==='ai')window.BS_CAREER?.record?.({id:ctl.receipt,game:'jewels',win:winner===0,draw:winner===-1})?.catch?.(()=>{});window.BS_STAKE?.settle?.({win:won,draw:draw});}
 }
 $('#jwAgain').addEventListener('click',()=>{if(ctl.mode==='online')table?.again();else startLocal(ctl.mode);});
 function leaveMatch(){if(ctl.mode==='online')table?.leave();showMenu();}
@@ -338,7 +362,7 @@ async function apply(next,{animate=false,signal}={}){
   if(incoming.v!==2||incoming.mode!=='race'){if(fresh){resetActivity();ctl.mode='online';ctl.state=incoming;ctl.match=match;$('#menu').hidden=true;$('#game').hidden=false;ctl.legacy=true;$('#jwLegacy').hidden=false;wrap.inert=true;$('#jwLegacyBack').focus();}return;}
   const seat=next.me?.index??0;if(!Array.isArray(incoming.players?.[seat]?.board))return;
   if(fresh){resetActivity();ctl.mode='online';ctl.me=seat;ctl.seat=seat;ctl.match=match;ctl.rewarded=false;ctl.state=null;}
-  ctl.me=seat;ctl.clockOffset=(Number(next.serverNow)||Date.now())-(Number(next.clientReceivedAt)||Date.now());ctl.names=[0,1].map(i=>next.players?.find(p=>p.index===i)?.name||incoming.players[i]?.name||'لاعب');ctl.bots=[0,1].map(i=>Boolean(next.players?.find(p=>p.index===i)?.bot));ctl.users=[0,1].map(i=>{const p=next.players?.find(p=>p.index===i),face=window.BS_CAREER_CORE?.heroFace?.(p?.look?.character)||'';return p?.username?{username:p.username,photo:p.photo,fallback:face}:face?{fallback:face}:null;});
+  ctl.me=seat;ctl.clockOffset=(Number(next.serverNow)||Date.now())-(Number(next.clientReceivedAt)||Date.now());ctl.names=[0,1].map(i=>next.players?.find(p=>p.index===i)?.name||incoming.players[i]?.name||'لاعب');ctl.bots=[0,1].map(i=>Boolean(next.players?.find(p=>p.index===i)?.bot));ctl.users=[0,1].map(i=>{const p=next.players?.find(p=>p.index===i),face=window.BS_CAREER_CORE?.heroFace?.(p?.look?.character)||'';return p?.username?{username:p.username,photo:p.photo,fallback:face,character:p.look?.character}: {fallback:face,character:p?.look?.character};});
   const previous=ctl.state,state=incomingState(incoming),own=state.players[seat],oldSeq=previous?.players[seat]?.seq??-1;ctl.state=state;
   if(fresh){ctl.shownSeq=own.seq||0;renderer.setBoard(own.board);showGame();afterRun();return;}
   if(ctl.pending&&(own.seq>ctl.pending.seq||state.finished)){clearTimeout(ctl.pending.timer);ctl.pending=null;}

@@ -99,9 +99,9 @@ test('ماستر الجواهر: five boosters; the beak breaks one gem for free
   assert.deepEqual(J.JR.STARS, [100, 200, 300]); assert.equal(J.starsOf(199), 1); assert.equal(J.starsOf(300), 3);
 });
 
-test('ماستر الجواهر looks like a duel: VS under a crown, star bars, crystals, five boosters, settings and chat', async () => {
+test('ماستر الجواهر looks like a duel: VS under the crystal emblem, star bars, crystals, five boosters, settings and chat', async () => {
   const page = await read('public/jewels.html'), main = await read('public/assets/js/jewels/main.js'), art = await read('public/assets/js/jewels/studio-renderer.js');
-  assert.match(page, /class="release-v26 jewels-page jw-studio mm5"/);
+  assert.match(page, /class="release-v26 jewels-page jw-studio mm5 jewels-vault"/);
   assert.match(page, /<svg class="mm-crown"/); assert.match(page, /id="jwSettingsOpen"/); assert.match(page, /class="mm-round mm-chat" type="button" data-reactions-open/);
   assert.match(main, /class=\\"mm-starbar\\"|class="mm-starbar"/); assert.match(main, /'⭐ أول نجمة!'/);
   assert.match(main, /window\.BS_TABLE=Object\.freeze/);
