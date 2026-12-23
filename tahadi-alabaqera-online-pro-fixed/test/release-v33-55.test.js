@@ -40,5 +40,5 @@ test('33.55.0 البلوت: on a short phone nobody covers the card on sale',()=
  assert.match(css,/@media \(orientation:portrait\) and \(max-height:600px\)\{[^@]*\.bl-seat\.me \.bl-avatar\{display:none\}/);
  const bundles=JSON.parse(read('scripts/style-bundles.json'));
  assert.ok(bundles['baloot.html'].includes('assets/css/baloot-v33-9.css'));
- assert.ok(['33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
+ assert.ok(['33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2'].includes(JSON.parse(read('package.json')).version));
 });

@@ -43,5 +43,5 @@ test('33.59.0 هدفي: a player can save up for one piece and watch the bar fil
   assert.ok(shop.includes("goal.textContent=aimed?'هدفك 🎯 · إلغاء':'حطه هدفي 🎯'"));
   assert.ok(shop.includes("if(goalId()&&(!item||p.owned.includes(item.id)||locked(item)))setGoal('');"), 'a bought goal clears itself');
   assert.ok(read('public/assets/css/shop-v33-55.css').includes('.sx-goal.ready'));
-  assert.equal(JSON.parse(read('package.json')).version, '33.59.1');
+  assert.equal(JSON.parse(read('package.json')).version, '33.59.2');
 });

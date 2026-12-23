@@ -55,5 +55,5 @@ test('33.57.0 الأجهزة الضعيفة: billiards drops its resolution only
 });
 
 test('33.57.0 الإصدار', () => {
-  assert.ok(['33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.57.0', '33.58.0', '33.59.0', '33.59.2'].includes(JSON.parse(read('package.json')).version));
 });

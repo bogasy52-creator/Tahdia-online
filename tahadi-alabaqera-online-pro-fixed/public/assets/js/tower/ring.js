@@ -1,3 +1,4 @@
+import {GEL_ENGINE,gelStart,gelUpdate,gelDrive,gelTarget,gelImpact,gelSpecial} from './gel-physics.js';
 // Fixed 60 Hz simulation shared by offline matches and the room. Clients only send controls.
 export const VENUES=['رصيف الميناء','المستودع البارد','المصفاة','سطح منهار','خط الإنتاج','المكابس'];
 export const HINTS=['اقفز فوق الذراع الدوّارة','انتبه للانزلاق','تجنّب فتحات اللهب','ابتعد عن اللوح الأحمر','السيور تعكس اتجاهها','احذر المكابس','قاوم الريح أو اقفز','اعبر الجسر أو اقفز بين العربتين'];
@@ -5,11 +6,13 @@ export const OBJECTIVES=[0,1,2,1,0,2];
 export const GOALS=['آخر صامد','سيطر على الدائرة','اجمع الجواهر'];
 export const SLIMES=['لزقة','شَطّة','فُقّاعة','مشمش','كابوس','صَبّار','قرصان','ثلجة','علكة','فحمة'];
 export const COLORS=['#99ec0b','#ff482c','#12e7df','#ffb40a','#aa58fb','#0cdb79','#3173ff','#eaf8ff','#ff55ae','#626580'];
-export const GEL_MODES=['خطف الطاقة','صيد الإسقاطات','آخر صامد','غزو الألوان','سباق البوابات','حصاد البلورات'];
+export const GEL_MODES=['خطف الطاقة','صيد الإسقاطات','آخر صامد','غزو الألوان','سباق البوابات','حصاد البلورات','توصيل الشحنة','نبضات النجاة'];
 export const GEL_TIPS=['خذ كرة الطاقة واسرقها بضربة • الأطول احتفاظًا يفوز','ارمِ خصومك خارج الحلبة • عودة بلا حدود','لك فرصتان • تعلّق بالحافة واقفز للرجوع',
  'مرّ فوق البقع لتلوينها • كل بقعة تكسبك نقطة في الثانية',
  'اعبر بوابتك المضيئة ثم اتبع السهم للبوابة التالية',
- 'اجمع البلورات قبل منافسيك • الذهبية بثلاث نقاط'];
+ 'اجمع البلورات قبل منافسيك • الذهبية بثلاث نقاط',
+ 'اسرق الطاقة ثم أوصلها إلى محطة الشحن المضيئة لتحصد 3 نقاط',
+ 'ادخل دائرة الأمان قبل كل نبضة • نقطتان عند النجاة'];
 export const ARENAS=[...VENUES,'الناقلة الجوية','قطار الشحن'];
 export const STEP=1/60;
 export const vents=[[-2,0],[2,0],[0,-2],[0,2],[0,0]];
@@ -50,26 +53,29 @@ export function newJelly(seats,seed,round=0,opening=-1){
 // New rooms agree on one rule set. Earlier clients keep their original coordinates.
 export const gameType=s=>s.event??s.round;
 export const fieldScale=s=>s.tide?1.6:1;
-export function newTide(seats,seed,round=0,opening=-1,playlist=-1){
+export function newTide(seats,seed,round=0,opening=-1,playlist=-1,physics=1){
  const s=newJelly(seats,seed,round,opening);
  s.tide=true;
- s.playlist=Number.isInteger(playlist)&&playlist>=0&&playlist<GEL_MODES.length?playlist:-1;
+ if(physics===GEL_ENGINE)s.gelPhysics=GEL_ENGINE;
+ s.playlist=Number.isInteger(playlist)&&playlist>=0&&playlist<(s.gelPhysics?GEL_MODES.length:6)?playlist:-1;
  // A mixed cup includes a territory/route game, a combat game and a different finale.
- const mix=[3+(seed%3),(seed>>>4)%2,(seed>>>9)%2?2:3+(seed+1)%3];
+ const mix=s.gelPhysics?[3+(seed%5),(seed>>>4)%3,3+((seed%5)+1+((seed>>>9)%4))%5]:[3+(seed%3),(seed>>>4)%2,(seed>>>9)%2?2:3+(seed+1)%3];
  s.event=s.playlist===-1?mix[round]:s.playlist;
  const used=new Set();
  for(const [i,p] of s.roster.entries()){
   p.x*=fieldScale(s);p.z*=fieldScale(s);
   p.spawn=[p.x,p.z];
   p.gate=(i+1+(seed%6))%8;p.guard=0;
+  if(s.gelPhysics)gelStart(p);
   // Duplicate costumes are allowed. Paint colours still have to be distinguishable.
   p.ink=used.has(p.skin)?COLORS.findIndex((_,k)=>!used.has(k)):p.skin;
   used.add(p.ink);
  }
- if(s.event>=3){
+ if(s.event>=3&&s.event<=5){
   s.pads=Array(8).fill(-1);s.tick=0;
   for(const p of s.roster)p.gate=nextGate(s,p.gate,0);
  }
+ if(s.event===6||s.event===7){s.bankGate=(seed+round*3)%8;s.pulseTick=0;s.bankSeq=0;}
  return s;
 }
 const railPads=[[-5.5,-3.95],[-1.85,-3.95],[1.85,-3.95],[5.5,-3.95],[5.5,3.95],[1.85,3.95],[-1.85,3.95],[-5.5,3.95]];
@@ -83,6 +89,36 @@ function nextGate(s,from,step){
   if(available(s,k)&&(!step||k!==from))return k;
  }
  return from;
+}
+export function gelZone(s){
+ for(let n=0;n<8;n++){
+  const k=(s.bankGate+n)%8,[x,z]=padAt(s,k);
+  if(available(s,k)&&onDeck(s,x,z))return [x,z];
+ }
+ return [0,0];
+}
+function shiftBank(s){
+ s.bankGate=nextGate(s,s.bankGate,3);s.bankSeq++;
+}
+function tickNewModes(s,live){
+ if(s.event===6){
+  tickCore(s);
+  const p=live.find(q=>q.id===s.carrier),[x,z]=gelZone(s);
+  if(p&&!p.hang&&!p.out&&p.y<1&&dist(p.x-x,p.z-z)<1.18){
+   p.score+=3;s.carrier=null;s.lock=.8;shiftBank(s);
+  }
+ }else if(s.event===7){
+  s.pulseTick++;
+  if(s.pulseTick%270!==0)return;
+  const [x,z]=gelZone(s);
+  for(const p of live){
+   if(p.out||p.hang)continue;
+   const dx=x-p.x,dz=z-p.z,d=dist(dx,dz);
+   if(d<2.10&&p.y<1.6){p.score+=2;continue;}
+   if(p.y<1.05&&!p.skillShield&&!p.guard&&!p.dodge){knock(p,dx/(d||1),dz/(d||1),4.8,2.8);}
+  }
+  shiftBank(s);
+ }
 }
 function tickPads(s){
  s.tick++;
@@ -120,14 +156,15 @@ function respawn(s,p){
   for(const q of s.roster)if(q!==p&&!q.out)d=Math.min(d,dist(q.x-x,q.z-z));
   if(d>best){best=d;choice=[x,z];}
  }
- [p.x,p.z]=choice;p.guard=1.21;p.combo=0;p.charge=0;p.cool=0;
+ [p.x,p.z]=choice;p.guard=1.21;
+ if(s.gelPhysics){p.elastic=0;p.dodge=0;p.heat=0;p.skillShield=0;p.skillSlow=0;p.skillSlam=0;p.skillFx=0;}p.combo=0;p.charge=0;p.cool=0;
 }
 export function coreAt(s){
  const owner=s.roster.find(p=>p.id===s.carrier);
  return owner?[owner.x,owner.z]:s.map===7?[bridgeX(s.t)*fieldScale(s),0]:[0,0];
 }
 function steal(s,from,to){
- if(!s.jelly||gameType(s)!==0||s.carrier!==from.id||s.lock>0||to.hang||to.out)return;
+ if(!s.jelly||![0,6].includes(gameType(s))||s.carrier!==from.id||s.lock>0||to.hang||to.out)return;
  s.carrier=to.id;s.lock=.48;
 }
 function tickCore(s){
@@ -135,17 +172,17 @@ function tickCore(s){
  if(s.carrier==null&&!s.lock){
   const [x,z]=coreAt(s);
   const near=p=>dist(p.x-x,p.z-z);
-  const next=s.roster.filter(p=>!p.hang&&!p.stun&&p.y<1.35&&near(p)<1.07)
+  const next=s.roster.filter(p=>!p.out&&!p.hang&&!p.stun&&p.y<1.35&&near(p)<1.07)
     .sort((a,b)=>near(a)-near(b))[0];
   if(next){s.carrier=next.id;s.lock=.4;}
  }
  const owner=s.roster.find(p=>p.id===s.carrier);
- if(owner&&!owner.hang)owner.score++;
+ if(owner&&!owner.hang&&gameType(s)===0)owner.score++;
 }
 function splash(s,p,live){
  p.diving=false;p.wave=.46;p.cool=.72;
  for(const q of live){
-  if(q===p||q.guard||q.hang||q.y>.67)continue;
+  if(q===p||q.guard||q.hang||q.y>.67||(s.gelPhysics&&(q.dodge||q.skillShield)))continue;
   const dx=q.x-p.x,dz=q.z-p.z,d=dist(dx,dz);
   if(d>2.55)continue;
   for(const v of live)if(v.hold===q.id)v.hold=null;
@@ -174,6 +211,7 @@ function fallOrCatch(s,p,live){
 }
 function impact(s,p,by){
  if(!s.brawl)return;
+ if(s.gelPhysics)gelImpact(p,by);
  steal(s,p,by);p.lastBy=by.id;p.lastAt=s.t;
  p.combo=s.t<(p.breakTime||0)?p.combo+1:1;p.breakTime=s.t+1.55;
  if(p.combo>=2){p.stun=.72;p.hit=.48;p.combo=0;}
@@ -252,18 +290,19 @@ function tideBot(s,p,i,others){
    if(cost<best){best=cost;x=u;z=v;}
   }
  }
- if(s.event===0){
+ if(s.event===0||s.event===6){
   const [cx,cz]=coreAt(s);
   const chase=dist(p.x-cx,p.z-cz);
   const ahead=others.filter(o=>o.id!==s.carrier&&dist(o.x-cx,o.z-cz)<chase).length;
   if(p.id===s.carrier){
-   x=4.8*Math.sin(.92*s.t);z=s.map===7?Math.sign(p.z)*4:4.8*Math.cos(.92*s.t);
+   if(s.event===6)[x,z]=gelZone(s);else{x=4.8*Math.sin(.92*s.t);z=s.map===7?Math.sign(p.z)*4:4.8*Math.cos(.92*s.t);}
   }else if(ahead<2){x=cx;z=cz;}
   else {
    const a=i*2.4+s.t*.53;
    x=cx*.59+3.85*Math.sin(a);z=cz*.59+3.85*Math.cos(a);
   }
  }
+ if(s.event===7)[x,z]=gelZone(s);
  if(s.event===1||s.event===2){
   // Alternate circling and attacking instead of constantly walking through the target.
   const angle=Math.atan2(p.x-q.x,p.z-q.z)+.64*Math.sin(i*3.9+s.t*1.74);
@@ -285,7 +324,8 @@ function tideBot(s,p,i,others){
  const evade=nearVoid||cross&&Math.abs(p.z)<1.98||s.map===0&&Math.abs(Math.sin(beamAngle(s.t+.2)-Math.atan2(p.x,p.z)))<.19;
  const attack=(s.t+i*.39)%(1.51+i*.065)<.26;
  let action='';
- if(p.hold)action=p.windup>.7?'push':'';
+ if(s.gelPhysics&&!p.skillCd&&d<3.2&&!p.hold&&!p.stun&&(s.t+i*.49)%2.6<.085)action='special';
+ else if(p.hold)action=p.windup>.7?'push':'';
  else if(p.y>.28&&p.vy<1&&d<2.43)action='push';
  else if(evade&&!p.y)action='jump';
  else if(attack&&d<3.65&&!p.cool){
@@ -319,6 +359,7 @@ function steer(s,p,i,others){
 }
 function knock(p,x,z,speed,up=3){
  if(p.diving)p.diving=false;
+ if(p.skillSlam)p.skillSlam=0;
  p.vx=x*speed;p.vz=z*speed;p.vy=up;p.stun=.31;p.hit=.33;p.hold=null;p.dash=0;
 }
 export function stepRing(s,controls={}){
@@ -341,6 +382,7 @@ export function stepRing(s,controls={}){
  for(const [i,p] of s.roster.entries()){
   if(p.out)continue;
   if(s.tide)p.guard=Math.max(0,p.guard-STEP);
+  if(s.gelPhysics)gelUpdate(p,STEP);
   if(s.jelly){
    p.wave=Math.max(0,p.wave-STEP);p.reach=Math.max(0,p.reach-STEP);
    if(!p.hold)p.windup=0;
@@ -373,14 +415,19 @@ export function stepRing(s,controls={}){
   }
   if(!p.stun&&!p.dash&&!p.diving){
    const speed=p.hold?2.5:s.tide?5.75:s.brawl?4.65:4.25,grip=p.y>.03?1.8:s.map===1?3.6:11;
-   p.vx+=(x/len*speed-p.vx)*STEP*grip;p.vz+=(z/len*speed-p.vz)*STEP*grip;
+   if(s.gelPhysics)gelDrive(p,x,z,len,STEP,s.map===1);
+   else {p.vx+=(x/len*speed-p.vx)*STEP*grip;p.vz+=(z/len*speed-p.vz)*STEP*grip;}
    if(dist(x,z)>.08)p.angle=Math.atan2(x,z);
    let q=others[0];
    // A directed stretch can reach past a closer opponent behind the player.
-   if(s.jelly&&c.action==='grab'&&dist(x,z)>.15){
+   if(s.gelPhysics&&(c.action==='grab'||c.action==='push')){
+    q=gelTarget(p,others,c.action==='grab'?4.85:2.26,dist(x,z)>.15);
+   }else if(s.jelly&&c.action==='grab'&&dist(x,z)>.15){
     q=others.find(v=>Math.abs(v.y-p.y)<1.25&&((v.x-p.x)*Math.sin(p.angle)+(v.z-p.z)*Math.cos(p.angle))>distance(v)*.53);
    }
-   if(p.hold){
+   if(s.gelPhysics&&c.action==='special'&&gelSpecial(p,others,x,z,knock,(q,a)=>impact(s,q,a))){
+    // Cooldown and ability effects are part of shared state.
+   }else if(p.hold){
     const victim=others.find(o=>o.id===p.hold);
     p.grip-=STEP;
     if(s.jelly)p.windup=Math.min(1,p.windup+STEP*1.42);
@@ -396,10 +443,11 @@ export function stepRing(s,controls={}){
      if(s.brawl)victim.angle=p.angle+Math.PI;
     }
    }else if(!p.charge&&c.action==='dash'){
-    p.dash=.17;p.charge=2.7;p.cool=.2;
+    p.dash=s.gelPhysics?.21:.17;p.charge=2.7;p.cool=.2;
+    if(s.gelPhysics)p.dodge=.12;
     p.vx=Math.sin(p.angle)*12;p.vz=Math.cos(p.angle)*12;
    }else if(!p.cool&&c.action==='jump'&&p.y<=.01){
-    p.vy=6.6;p.cool=.34;
+    p.vy=s.gelPhysics?7.25:6.6;p.cool=.34;
    }else if(!p.cool&&(c.action==='push'||c.action==='grab')){
     const grab=c.action==='grab',kick=s.brawl&&!grab&&p.y>.15;
     p.punch=.24;p.cool=grab?.92:s.brawl?.47:.65;
@@ -428,7 +476,7 @@ export function stepRing(s,controls={}){
     if(l<1.18)knock(p,dx/(l||1),dz/(l||1),7,7);
    }
   }
-  p.vy-=17*STEP;p.y=Math.max(0,p.y+p.vy*STEP);if(!p.y){p.vy=0;if(p.diving&&onDeck(s,p.x,p.z))splash(s,p,live);}
+  p.vy-=17*STEP;p.y=Math.max(0,p.y+p.vy*STEP);if(!p.y){p.vy=0;if((p.diving||p.skillSlam>0)&&onDeck(s,p.x,p.z)){p.skillSlam=0;splash(s,p,live);}}
   p.x+=p.vx*STEP;p.z+=p.vz*STEP;
  }
  for(let i=0;i<live.length;i++)for(const b of live.slice(i+1)){
@@ -438,8 +486,8 @@ export function stepRing(s,controls={}){
   const nx=d?dx/d:1,nz=d?dz/d:0,sep=(gap-d)/2;
   const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vz-b.vz)*nz)*.6;
   a.x-=nx*sep;a.z-=nz*sep;b.x+=nx*sep;b.z+=nz*sep;
-  if(a.dash&&!b.dash&&!b.guard){knock(b,nx,nz,9,4);impact(s,b,a);a.dash=0;a.vx*=.22;a.vz*=.22;continue;}
-  if(b.dash&&!a.dash&&!a.guard){knock(a,-nx,-nz,9,4);impact(s,a,b);b.dash=0;b.vx*=.22;b.vz*=.22;continue;}
+  if(a.dash&&!b.dash&&!b.guard&&!(s.gelPhysics&&(b.dodge||b.skillShield))){knock(b,nx,nz,9,4);impact(s,b,a);a.dash=0;a.vx*=.22;a.vz*=.22;continue;}
+  if(b.dash&&!a.dash&&!a.guard&&!(s.gelPhysics&&(a.dodge||a.skillShield))){knock(a,-nx,-nz,9,4);impact(s,a,b);b.dash=0;b.vx*=.22;b.vz*=.22;continue;}
   a.vx-=impulse*nx;a.vz-=impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
  }
  for(const p of live)if(!p.hang&&(p.y<0||(!onDeck(s,p.x,p.z)&&p.y<.18&&p.vy<=0))){
@@ -457,6 +505,7 @@ export function stepRing(s,controls={}){
   if(s.tide&&!p.out)respawn(s,p);
  }
  if(s.pads)tickPads(s);
+ if(s.gelPhysics&&(s.event===6||s.event===7))tickNewModes(s,live);
  if(s.jelly&&gameType(s)===0)tickCore(s);
  if(s.goal===1){
   const [x,z]=zoneAt(s);

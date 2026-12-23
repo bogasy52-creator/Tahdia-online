@@ -1,5 +1,6 @@
-import {newRing,newTide,gameType,GEL_MODES,GEL_TIPS,stepRing,STEP,standings,ARENAS,HINTS,GOALS,COLORS,SLIMES} from './ring.js?v=5';
-import {ringView} from './ring-view.js?v=5';
+import {GEL_SKILLS} from './gel-physics.js';
+import {newRing,newTide,gameType,GEL_MODES,GEL_TIPS,stepRing,STEP,standings,ARENAS,HINTS,GOALS,COLORS,SLIMES} from './ring.js?v=7';
+import {ringView} from './ring-view.js?v=7';
 import {newLeague,stepLeague,leagueRows} from './league.js';
 import {leagueView} from './league-view.js';
 const $=id=>document.getElementById(id);
@@ -12,10 +13,13 @@ export function playRing(renderer,audio,quit,autoQuality){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function choose(i){
   skin=(i+SLIMES.length)%SLIMES.length;
-  $('gelArt').hidden=skin!==0;
-  $('twPick').classList.toggle('lime',!skin);
+  $('gelArt').hidden=true;
+  $('twPick').classList.remove('lime');
   try{localStorage.setItem('bs-gel-skin',String(skin));}catch{}
   $('slimeName').textContent=SLIMES[skin];
+  $('gelPersona').textContent=['زعيم الحلبة · صاحب السنّين','الشيف المشاغب · شارب غضبان','الغوّاص المرتبك · نظارة ذهبية','مشمش النعسان · قبعة الطباخ','الوحش الخجول · أذن عملاقة','الصبّار الطيّب · وردة وردية','قرصان الجل · حلق ذهبي','ثلجة المهرّج · جزرة معوجّة','علكة الفوضى · فقاعات','العالم المجنون · شعر منفوش'][skin];
+  $('gelPersona').title=$('gelPersona').textContent;
+  $('gelPersona').textContent=GEL_SKILLS[skin].name+' · '+GEL_SKILLS[skin].hint;
   $('slimeCount').textContent=(skin+1)+' / '+SLIMES.length;
   for(const [n,b] of [...$('slimeList').children].entries())b.setAttribute('aria-pressed',String(n===skin));
   modelState=newRing([{id:'pick',skin}],3);
@@ -52,7 +56,7 @@ export function playRing(renderer,audio,quit,autoQuality){
   if(!dirty&&(reduced||spin<.05))return;
   preview??=ringView(renderer,modelState,null,reduced,'pick');
   modelState.t+=spin;
-  modelState.roster[0].angle=reduced?0:Math.sin(modelState.t*1.6)*.62;
+  modelState.roster[0].angle=reduced?0:Math.sin(modelState.t*1.3)*.30;
   preview.draw(modelState,spin);dirty=false;spin=0;
  }
  function invalidate(){dirty=true;}
@@ -94,7 +98,7 @@ export function playRing(renderer,audio,quit,autoQuality){
  };
  function keyboard(e){
   if(!active)return;
-  const action={Space:'jump',KeyJ:'push',KeyK:'grab',KeyL:'dash'}[e.code];
+  const action={Space:'jump',KeyJ:'push',KeyK:'grab',KeyL:'dash',KeyF:'special'}[e.code];
   if(action){e.preventDefault();if(!e.repeat&&e.type==='keydown')act(action);return;}
   if(!/^(Arrow(Up|Down|Left|Right)|Key[ASDW])$/.test(e.code))return;
   e.preventDefault();if(e.type==='keydown')keys.add(e.code);else keys.delete(e.code);
@@ -105,16 +109,18 @@ export function playRing(renderer,audio,quit,autoQuality){
  addEventListener('keydown',keyboard);addEventListener('keyup',keyboard);
  addEventListener('blur',()=>{if(active){clear();send();}});
  function show(s){
-  $('ringControls').querySelector('small').textContent=s.league?'الأسهم للحركة · J هجوم · K تعاون · L اندفاع · مسافة للدرع':'الأسهم للحركة · J دفع · K مسك ورمي · L اندفاع · مسافة للقفز';
+  $('ringControls').querySelector('small').textContent=s.league?'الأسهم للحركة · J هجوم · K تعاون · L اندفاع · مسافة للدرع':'الأسهم للحركة · J دفع · K مسك ورمي · L اندفاع · مسافة للقفز · F مهارة';
   releasePreview();slow=0;active=true;state=s;clear();announced=false;lastSend=buffer=0;
   document.body.classList.add('ring-active');
+  $('twRing').classList.toggle('gel-v2',!!s.gelPhysics);
+  $('ringSkill').hidden=!s.gelPhysics;
   $('twRing').hidden=false;$('ringEnd').hidden=true;
   $('ringStage').textContent=ARENAS[s.map]+' · الجولة '+(s.round+1);
   $('ringHint').textContent=s.jelly?GEL_TIPS[gameType(s)]:HINTS[s.map];
   $('ringGoal').textContent=GOALS[s.goal||0];
   $('twRing').classList.toggle('fight',!!s.brawl);
   $('ringGoal').classList.remove('ownColor');draw.pulling=false;draw.core=null;draw.wave=0;draw.lastKos=0;draw.stamp=0;draw.leader=null;draw.heavy=false;
-  Object.assign(draw,{score:0,falls:0,rush:false,hit:false,swing:false,air:false});
+  Object.assign(draw,{score:0,falls:0,rush:false,hit:false,swing:false,air:false,impactSeq:0,skillSeq:0});
   $('twRing').classList.toggle('league',!!s.league);
   $('twRing').classList.remove('struck');
   $('ringControls').classList.remove('cool','rest');
@@ -131,7 +137,7 @@ export function playRing(renderer,audio,quit,autoQuality){
   names=new Map(seats.map(p=>[p.id,SLIMES[p.skin]]));
   const options=ARENAS.map((_,i)=>i).filter(i=>i!==lastMap);
   lastMap=chosen<0?options[Math.floor(Math.random()*options.length)]:chosen;
-  show(newTide(seats,Math.floor(Math.random()*4294967296),0,lastMap,Number(eventPick.value)));
+  show(newTide(seats,Math.floor(Math.random()*4294967296),0,lastMap,Number(eventPick.value),2));
  }
  function sync(client,s){
   if(!s.ring)return;
@@ -155,7 +161,7 @@ export function playRing(renderer,audio,quit,autoQuality){
   }
   $('ringScores').replaceChildren(...rows.map(p=>{
    const li=document.createElement('li');
-   const stat=state.pads?p.score+(state.event===4?' بوابة':' نقطة لعب'):state.jelly&&gameType(state)===0?(p.score/60).toFixed(1)+' ث':state.brawl?'إسقاطات '+p.kos:state.goal===1?(p.score/60).toFixed(1)+' ث':state.goal===2?p.score+' جوهرة':'';
+   const stat=state.event>=6?p.score+' نقطة':state.pads?p.score+(state.event===4?' بوابة':' نقطة لعب'):state.jelly&&gameType(state)===0?(p.score/60).toFixed(1)+' ث':state.brawl?'إسقاطات '+p.kos:state.goal===1?(p.score/60).toFixed(1)+' ث':state.goal===2?p.score+' جوهرة':'';
    li.style.setProperty('--tint',COLORS[p.skin]||'#fff');
    li.textContent=[label(p.id),!final&&stat,p.points+' نقطة'].filter(Boolean).join(' · ');if(state.league){
     li.style.setProperty('--tint',p.team?'#ff679b':'#54f7ea');
@@ -175,7 +181,7 @@ export function playRing(renderer,audio,quit,autoQuality){
    else show(newLeague(state.roster,state.seed,state.round+1,state.opening,state.size,state.split,state));
    return;
   }
-  if(state.round===2)solo();else show(newTide(state.roster,state.seed,state.round+1,state.opening,state.playlist));
+  if(state.round===2)solo();else show(newTide(state.roster,state.seed,state.round+1,state.opening,state.playlist,2));
  };
  $('ringExit').onclick=()=>{const net=!!host;stop();quit(net,false);};
  function draw(dt){
@@ -208,7 +214,9 @@ export function playRing(renderer,audio,quit,autoQuality){
    if(state.pads&&p.score>draw.score)audio.fx(state.event===3?'tick':'cp');
    draw.core=state.carrier;draw.wave=p.wave;
   }
-  if(p.hit>.24&&!draw.hit)audio.fx('impact');
+  if(state.gelPhysics&&(p.skillSeq||0)>draw.skillSeq){audio.fx('gelPower');draw.skillSeq=p.skillSeq;}
+  if(state.gelPhysics&&(p.impactSeq||0)>draw.impactSeq){audio.fx(p.impactForce>.57?'gelSmash':'gelThump');draw.impactSeq=p.impactSeq;}
+  else if(!state.gelPhysics&&p.hit>.24&&!draw.hit)audio.fx('impact');
   if(state.brawl){
    if(p.kos>draw.lastKos){draw.stamp=state.t+1.15;audio.fx('bell');}
    draw.lastKos=p.kos;
@@ -238,22 +246,29 @@ export function playRing(renderer,audio,quit,autoQuality){
   if(state.brawl){
    const wind=state.map===6&&state.t%6>3.15;
    const lead=first.lives>ranking[1]?.lives||first.kos>ranking[1]?.kos;
-   const goal=mode===0&&state.carrier?(state.carrier===me?'الطاقة معك!':'الطاقة مع '+label(state.carrier)):
+   const goal=mode===6&&state.carrier?(state.carrier===me?'أوصل الشحنة!':'اسرق الشحنة من '+label(state.carrier)):mode===7?'نبضة بعد '+Math.ceil((270-state.pulseTick%270)/60)+' ث':mode===0&&state.carrier?(state.carrier===me?'الطاقة معك!':'الطاقة مع '+label(state.carrier)):
     mode===3?GEL_MODES[mode]+'  ·  '+state.pads.filter(x=>x===state.roster.indexOf(p)).length+' / 8':state.jelly?GEL_MODES[mode]:lead?'المتصدّر  '+label(first.id):'آخر صامد';
    $('ringGoal').classList.toggle('ownColor',mode===3&&!wind);
    if(mode===3)$('ringGoal').style.setProperty('--ink',COLORS[p.ink]);
    set('ringGoal',wind?(Math.floor(state.t/6)%2?'رياح  ←':'رياح  →'):goal);
    if(state.jelly&&state.t>=1.2)set('ringHint',HINTS[state.map]);
-   if(state.jelly&&state.t>=3.5)set('ringHint','اسحب ثم وجّه وارمِ • اقفز واضرب للسحق');
+   if(state.jelly&&state.t>=3.5)set('ringHint',state.gelPhysics?'⚡ استخدم مهارة شخصيتك • اقفز واضرب للسحق':'اسحب ثم وجّه وارمِ • اقفز واضرب للسحق');
   }
+  const cast=state.gelPhysics&&p.skillFx>.35?GEL_SKILLS[p.skin]?.name:'';
   const action=p.hang?'اقفز وارجع!':held&&!p.charge?'اقفز للإفلات!':p.hold?(p.windup>=1?'رمية قصوى!':'وجّه وارمِ!'):p.stun>.35?'فقدت التوازن':draw.stamp>state.t?'إسقاط!':'';
+  if(state.gelPhysics){
+   const skill=GEL_SKILLS[p.skin]||GEL_SKILLS[0],ready=clock<=0&&p.skillCd<=0&&!p.stun&&!p.hold&&!p.hang&&!p.dash&&!p.diving&&!p.out;
+   set('ringSkill',ready?'⚡ مهارة':p.skillCd>0?Math.max(.1,p.skillCd).toFixed(1):'انتظر');
+   $('ringSkill').classList.toggle('spent',!ready);
+   $('ringSkill').setAttribute('aria-label',skill.name+' · '+(ready?'جاهزة':p.skillCd>0?Math.ceil(p.skillCd)+' ث':'انتظر انتهاء الحركة'));
+  }
   set('ringJump',p.hang?'ارجع':held&&!p.charge?'افلت':'اقفز');
   set('ringDash',p.charge>0?Math.max(.1,p.charge).toFixed(1):'اندفع');
   $('ringDash').classList.toggle('spent',p.charge>0);
   $('ringHint').hidden=state.t>(state.jelly?6:3);
   $('ringTime').classList.toggle('urgent',state.t>30);
   $('ringGoal').classList.toggle('leading',state.jelly?state.carrier===me:!!state.goal&&p.score>0&&best===p.score);
-  set('ringCue',clock?String(Math.ceil(clock)):p.out?'تابع الباقين':action|| (state.t<1?'انطلق!':''));
+  set('ringCue',clock?String(Math.ceil(clock)):p.out?'تابع الباقين':action||cast|| (state.t<1?'انطلق!':''));
   set('ringGrab',p.hold?'ارمِ':state.jelly?'اسحب':'امسك');
   $('ringGrab').classList.toggle('charged',!!p.hold&&p.windup>=1);
   set('ringPunch',!state.brawl?'ادفع':p.hold?'ارمِ':p.y>.21?(state.jelly?'اسحق':'اركل'):'الكم');

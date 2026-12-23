@@ -24,5 +24,5 @@ test('33.58.0 the reports count who left and what the store took in', async () =
   assert.ok(presence.includes('const left=rows.filter(v=>v.end).length;') && presence.includes('total:rows.length,left,online:rows.length-left'));
   const ledger = read('src/diagnostics/store-ledger.js');
   assert.ok(ledger.includes('const sums={coins:0,sar:0,refunded:0};') && ledger.includes('total:data.length,sums,'));
-  assert.ok(['33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.58.0', '33.59.0', '33.59.2'].includes(JSON.parse(read('package.json')).version));
 });

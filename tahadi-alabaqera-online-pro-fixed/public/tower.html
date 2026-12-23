@@ -1,16 +1,16 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.59.1-ops3"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>برج التحديات — لعبة العباقرة</title><meta name="description" content="برج التحديات: سباق عقبات ثلاثي الأبعاد. 100 مرحلة في 6 عوالم وزعيم في قمة كل عالم، ومرحلة اليوم وموسم كل شهر، وسباقات أونلاين من 2 إلى 8 لاعبين: سباق، إقصاء وفرق."><meta name="theme-color" content="#160c2b"><meta name="color-scheme" content="only light"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
-<link rel="stylesheet" href="assets/css/app-tower.css?v=33.59.1-7fb250b62f"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.59.1"></head>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.59.2-ops3"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>برج التحديات — لعبة العباقرة</title><meta name="description" content="برج التحديات: سباق عقبات ثلاثي الأبعاد. 100 مرحلة في 6 عوالم وزعيم في قمة كل عالم، ومرحلة اليوم وموسم كل شهر، وسباقات أونلاين من 2 إلى 8 لاعبين: سباق، إقصاء وفرق."><meta name="theme-color" content="#160c2b"><meta name="color-scheme" content="only light"><link rel="manifest" href="/manifest.webmanifest?v=33.9.10"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=33.9.10"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=33.9.10"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=33.9.10">
+<link rel="stylesheet" href="assets/css/app-tower.css?v=33.59.2-f3f707cc2c"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.59.2"></head>
 <body class="release-v26 tower-page" data-world="forest">
 <canvas id="twCanvas" class="tw-canvas" aria-hidden="true"></canvas>
 <main class="tw-app">
   <section id="twPick" hidden aria-label="اختيار المقاتل">
-    <header><button id="slimeBack" type="button">رجوع</button><strong>صراع السلايم</strong><span>٣ جولات</span></header>
+    <header><button id="slimeBack" type="button">رجوع</button><strong>صراع السلايم</strong><span>GEL LAB</span></header>
     <div id="slimeWindow">
       <button id="gelArt" type="button" aria-label="شاهد لزقة داخل اللعبة"><img src="/assets/brand/tower/lime.webp" alt="لزقة بالعصابة الحمراء"><span>شاهد المجسّم ◈</span></button>
       <button type="button" id="slimePrev" aria-label="الشخصية السابقة">‹</button><button type="button" id="slimeNext" aria-label="الشخصية التالية">›</button></div>
     <div class="slime-sheet">
       <div class="slime-title"><strong id="slimeName"></strong><span id="slimeCount" dir="ltr"></span></div>
-      <div id="slimeList" aria-label="اختر شخصيتك"></div>
+      <div id="slimeList" aria-label="اختر شخصيتك"></div><small id="gelPersona" aria-live="polite"></small>
       <div class="slime-title"><b>ساحة البداية</b><button id="slimeRandom" type="button">عشوائي</button></div>
       <div id="slimeMaps"></div>
       <div class="tide-options">
@@ -44,6 +44,7 @@
     <strong id="ringCue"></strong>
     <div id="ringControls">
       <div id="ringPad" aria-label="اسحب للتحرك"><i id="ringKnob"></i></div>
+      <button type="button" id="ringSkill" data-fight="special" hidden aria-label="مهارة الشخصية">مهارة</button>
       <button type="button" id="ringDash" data-fight="dash">اندفع</button>
       <button type="button" id="ringJump" data-fight="jump">اقفز</button>
       <button type="button" id="ringGrab" data-fight="grab">امسك</button>
@@ -62,7 +63,7 @@
     <div class="tw-lobby-cover"><button type="button" id="cupEntry"><small>بطولة الفرق</small><b>كأس السلايم</b><span>كوّن فريقك ‹</span></button></div>
     <div id="courtLinks" aria-label="ساحات كأس السلايم"></div>
     <div class="tw-lobby-foot">
-      <div class="ring-banner"><button id="ringSolo" type="button"><b>صراع السلايم</b><small>٦ أطوار · ٨ ساحات</small></button><button id="ringOnline" type="button">أونلاين</button></div>
+      <div class="ring-banner"><button id="ringSolo" type="button"><b>صراع السلايم</b><small>٨ أطوار · ٨ ساحات</small></button><button id="ringOnline" type="button">أونلاين</button></div>
       <button id="twFriendsBtn" class="tw-friends-banner" type="button"><span><b>غرفة الأصدقاء</b><small>أنشئ غرفة أو ادخل بالكود</small></span><i aria-hidden="true">‹</i></button>
       <button id="twContinue" class="tw-cta" type="button"><b>المرحلة 1</b><small>الغابة</small></button>
       <div class="tw-tiles">
@@ -198,6 +199,6 @@
   </div>
 </div>
 
-<script src="assets/js/party-link-v32.js?v=33.59.1-room1"></script><script src="assets/js/compact/platform.js?v=33.59.1"></script><script src="assets/js/compact/social-client.js?v=33.59.1"></script><script src="assets/js/compact/profile-core.js?v=33.59.1-pro1"></script><script src="assets/js/compact/career-client.js?v=33.59.1"></script>
-<script type="module" src="assets/js/tower/main.js?v=33.59.1-summit2-ring6"></script>
-<script src="/assets/js/tahdia-premium-v25.js?v=33.59.1"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.59.1"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.59.1"></script></body></html>
+<script src="assets/js/party-link-v32.js?v=33.59.2-room1"></script><script src="assets/js/compact/platform.js?v=33.59.2"></script><script src="assets/js/compact/social-client.js?v=33.59.2"></script><script src="assets/js/compact/profile-core.js?v=33.59.2-pro1"></script><script src="assets/js/compact/career-client.js?v=33.59.2"></script>
+<script type="module" src="assets/js/tower/main.js?v=33.59.2-summit2-gel8"></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.59.2"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.59.2"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.59.2"></script></body></html>

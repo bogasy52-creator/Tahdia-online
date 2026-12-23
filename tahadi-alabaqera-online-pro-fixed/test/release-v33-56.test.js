@@ -46,5 +46,5 @@ test('33.56.0 البطولات: leaving a match on purpose gives it away (after 
   const cup = read('public/assets/js/tournament.js');
   assert.ok(cup.includes("$('cupInvite').hidden=$('cupCopy').hidden=data.status!=='lobby';"));
   assert.ok(cup.includes("go=node('a','bs-btn primary cup-my-match','ادخل مواجهتك ⚔️')"));
-  assert.ok(['33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2'].includes(JSON.parse(read('package.json')).version));
 });

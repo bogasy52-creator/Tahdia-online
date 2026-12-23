@@ -108,6 +108,18 @@ export class TowerAudio {
       case 'splat':
         this.hiss(t,.135,.24,b,{type:'lowpass',f:1230});
         for(let i=0;i<4;i++)this.osc('sine', 124+i*75, t+i*.028, .096, .19, b, {slide:1.92});break;
+      case 'gelPower':
+        for(let i=0;i<3;i++)this.osc('triangle',340+i*122,t+i*.037,.18,.13,b,{slide:1.63,verb:.14});
+        this.osc('sine',116,t,.26,.23,b,{slide:.43});break;
+      case 'gelThump':
+        this.osc('sine',135,t,.18,.32,b,{slide:.44});
+        this.osc('triangle',480,t+.045,.14,.12,b,{slide:.46});
+        this.hiss(t,.075,.12,b,{type:'lowpass',f:1900});break;
+      case 'gelSmash':
+        this.osc('sine',92,t,.29,.44,b,{slide:.36});
+        this.hiss(t,.15,.26,b,{type:'lowpass',f:2200,f2:300});
+        for(let i=0;i<3;i++)this.osc('sine',220+i*87,t+.07+i*.024,.12,.11,b,{slide:2.1});
+        break;
       case 'impact':
         this.osc('sine',165,t,.19,.5,b,{slide:.28});
         this.hiss(t,.09,.34,b,{type:'lowpass',f:3400,f2:380});break;

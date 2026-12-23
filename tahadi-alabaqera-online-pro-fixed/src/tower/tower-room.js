@@ -148,9 +148,10 @@ export class TowerRoom {
         const brawl=u.searchParams.get('brawl')==='1';
         const jelly=brawl&&u.searchParams.get('gel')==='1';
         const tide=jelly&&u.searchParams.get('tide')==='1';
-        if((r.tide&&!tide||r.jelly&&!jelly||r.brawl&&!brawl)&&r.status==='playing')return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
+        const gelPhysics=tide&&u.searchParams.get('gelPhysics')==='2';
+        if((r.gelPhysics&&!gelPhysics||r.tide&&!tide||r.jelly&&!jelly||r.brawl&&!brawl)&&r.status==='playing')return json({ok:false,error:'حدّث اللعبة للعودة إلى الحلبة'},426);
         if(r.status!=='playing'){
-          p.cup=cup;p.brawl=brawl;p.jelly=jelly;p.tide=tide;
+          p.cup=cup;p.brawl=brawl;p.jelly=jelly;p.tide=tide;p.gelPhysics=gelPhysics;
           const chosen=u.searchParams.get('slime');
           if(jelly&&/^[0-9]$/.test(chosen))p.skin=Number(chosen);
           if(p.host&&brawl&&!r.quick&&!r.partyLink){
@@ -159,7 +160,7 @@ export class TowerRoom {
               r.cup={first:Number(first),size:r.capacity/2,split:u.searchParams.get('split')==='1'};
             }
             const event=u.searchParams.get('event');
-            r.playlist=tide&&/^[0-5]$/.test(event)?Number(event):-1;
+            r.playlist=tide&&(gelPhysics?/^[0-7]$/:/^[0-5]$/).test(event)?Number(event):-1;
             const picked=u.searchParams.get('arena');
             r.opening=/^[0-7]$/.test(picked)?Number(picked):-1;
           }
@@ -272,6 +273,7 @@ export class TowerRoom {
       r.brawl=racers.every(p=>p.brawl);
       r.jelly=r.brawl&&racers.every(p=>p.jelly);
       r.tide=r.jelly&&racers.every(p=>p.tide);
+      r.gelPhysics=!r.cup&&r.tide&&racers.every(p=>p.gelPhysics);
       r.classicRing=racers.some(p=>!Number.isInteger(p.skin));
       this.startRing();return;
     }
@@ -287,7 +289,7 @@ export class TowerRoom {
       r.players.forEach((p,i)=>{p.team=r.ring.roster[i].team;});
       return;
     }
-    r.ring=r.brawl?(r.tide?newTide:r.jelly?newJelly:newFight)(fighters,r.seed,r.round,r.opening,r.playlist):newRing(fighters,r.seed,r.round,r.classicRing??true);
+    r.ring=r.brawl?(r.tide?newTide:r.jelly?newJelly:newFight)(fighters,r.seed,r.round,r.opening,r.playlist,r.gelPhysics?2:1):newRing(fighters,r.seed,r.round,r.classicRing??true);
   }
   async ringTick(now){
     const r=this.r,s=r.ring;
@@ -408,7 +410,7 @@ export class TowerRoom {
         if(b?.type==='ring'){
           if(r.status!=='playing'||r.ring.done||b.match!==r.match||b.round!==r.round||!Number.isFinite(b.x)||!Number.isFinite(b.z))return;
           const moves=this.moves||={},prev=moves[p.sid];
-          const action=['push','jump','grab','dash'].includes(b.action)?b.action:'';
+          const action=(['push','jump','grab','dash'].includes(b.action)||(r.ring.gelPhysics&&b.action==='special'))?b.action:'';
           moves[p.sid]={x:Math.max(-1,Math.min(1,b.x)),z:Math.max(-1,Math.min(1,b.z)),action:action||prev?.action||'',at:Date.now()};
           return;
         }

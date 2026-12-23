@@ -731,3 +731,29 @@ body.tower-page #twOnline.cup-room{background:radial-gradient(ellipse at top rig
 #twOnline.cup-room #twRoomReady[aria-pressed=true]{background:#1a4951;color:#befff4}
 @media(min-height:791px) and (orientation:portrait){#courtLinks{min-height:75px}}
 #twOnline.cup-room #twRoomPlayers li[data-team]{border-left:1px solid #54728a66;border-right:4px solid var(--team)}
+
+/* GEL LAB refresh: keep all touch targets visible and the real model exposed. */
+#twPick{--gel-accent:#dbff7a}
+#twPick header{background:linear-gradient(110deg,#0b1c27ec,#192e3aec);border-top:2px solid #c8ff73;border-radius:14px 14px 8px 8px;box-shadow:0 6px 20px #0005}
+#twPick header>span{font-size:10px;letter-spacing:1.1px;color:#d2fd91;direction:ltr}
+#twPick .slime-sheet{background:linear-gradient(155deg,#172c37ee,#091822f5);border:1px solid #6b9eac47;border-radius:20px 20px 12px 12px;box-shadow:0 -8px 36px #07111e55}
+#twPick #slimeName{font-size:clamp(17px,3.1dvh,25px);color:#edffc4}
+#gelPersona{font-size:clamp(10px,1.55dvh,12px);color:#b0c9cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.2}
+#twPick #slimeList button{border-radius:12px;box-shadow:inset 0 3px 6px #fff3,inset 0 -4px 8px #000a,0 2px 5px #0006}
+#twPick #slimeMaps button{border-radius:10px;background:linear-gradient(155deg,#1c3441,#11202c);border-color:#6d99a94d}
+#twPick #slimeStart{background:linear-gradient(125deg,#e2ff96,#a9e947 64%,#70a822);box-shadow:0 4px 16px #83cd3a48,inset 0 1px 2px #fff8;border-radius:12px}
+#twRing.fight:not(.league) header{background:linear-gradient(110deg,#0a1a26e8,#18333dee);border-bottom:1px solid #8bb8cf73;box-shadow:0 5px 15px #0006}
+#twRing.fight:not(.league) #ringControls button{border-radius:32%;box-shadow:0 4px 12px #0009,inset 0 2px 3px #ffffff50,inset 0 -5px 8px #0004}
+#twRing.fight:not(.league) #ringControls [data-fight=push]{background:linear-gradient(155deg,#ffdb7d,#f57535 55%,#ab3212)}
+#twRing.fight:not(.league) #ringControls [data-fight=grab]{background:linear-gradient(155deg,#9cf3ec,#217e78 60%,#134c49)}
+#twRing.fight:not(.league) #ringControls [data-fight=jump]{background:linear-gradient(155deg,#c1e9ff,#537fae 60%,#204665)}
+#twRing.fight:not(.league) #ringControls [data-fight=dash]{background:linear-gradient(155deg,#dfd0ff,#755dc5 55%,#3f2d82)}
+#twRing.fight:not(.league) #ringPad{border:2px solid #75c1cead;background:radial-gradient(circle,#234453b5,#091822b5);box-shadow:0 4px 20px #0009,inset 0 0 0 9px #50849224}
+@media(max-height:620px) and (orientation:portrait){#gelPersona{font-size:9px;line-height:1.05}#twPick .slime-sheet{gap:4px}}
+
+#twRing #ringSkill[hidden]{display:none!important}
+#twRing.gel-v2:not(.league) #ringSkill{left:calc(var(--pad) + 4px);right:auto;bottom:calc(var(--key)*.46);width:max(44px,calc(var(--key)*.79));height:max(44px,calc(var(--key)*.79));border-radius:50%;font-size:clamp(10px,2.9vw,13px);line-height:1.2;color:#102b27;background:linear-gradient(140deg,#fff7b1,#bffe7a 55%,#5dc9b0);border:2px solid #d6ffc6;text-shadow:none;box-shadow:0 0 15px #bdff8a83,inset 0 2px 2px #fff9;z-index:2}
+#twRing.gel-v2:not(.league) #ringSkill.spent{color:#e2edeb;background:#234450;border-color:#7d9fa9;box-shadow:inset 0 0 0 3px #102430;filter:none}
+@media(max-width:350px){#twRing.gel-v2:not(.league) #ringSkill{left:calc(var(--pad) + 1px);font-size:10px}}
+
+#twRing.gel-v2:not(.league) #ringSkill:not(.spent){filter:none}

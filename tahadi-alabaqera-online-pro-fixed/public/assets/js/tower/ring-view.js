@@ -1,6 +1,6 @@
-import {fighterKit} from './fighters.js?v=3';
+import {fighterKit} from './fighters.js?v=5';
 import * as T from '../../vendor/three-r187-pegs.js';
-import {onDeck,gameType,fieldScale,padAt,available,golden,coreAt,ringRadius,beamAngle,ventAt,vents,zoneAt,gemAt,slab,caps,belt,COLORS,gale,bridgeX} from './ring.js?v=5';
+import {onDeck,gameType,fieldScale,padAt,available,golden,coreAt,ringRadius,gelZone,beamAngle,ventAt,vents,zoneAt,gemAt,slab,caps,belt,COLORS,gale,bridgeX} from './ring.js?v=7';
 const TAU=2*Math.PI;
 const palettes=[
  ['#101c2d','#dc8054','#263f50','#f0a64b','#74cad0'],
@@ -42,7 +42,7 @@ export function ringView(renderer,s,me,reduced,preview=false){
   const m=mesh(p,buildingDeck?geometry('panel',panel):geometry('cube',()=>new T.RoundedBoxGeometry(1,1,1,1,.19)),c,x,y,z,l);m.scale.set(w,h,d);return m;
  };
  const ball=(p,c,x,y,z,w,h=w,d=w,l=false)=>{
-  const m=mesh(p,geometry('ball',()=>new T.SphereGeometry(1,12,9)),c,x,y,z,l);m.scale.set(w,h,d);return m;
+  const m=mesh(p,geometry('ball',()=>new T.SphereGeometry(1,20,14)),c,x,y,z,l);m.scale.set(w,h,d);return m;
  };
  function disc(p,r,y,c,h=.08,l=false){
   const m=mesh(p,geometry('disc',()=>new T.CylinderGeometry(1,1,1,72)),c,0,y,0,l);m.scale.set(r,h,r);return m;
@@ -97,10 +97,40 @@ export function ringView(renderer,s,me,reduced,preview=false){
  for(let j=0;j<3400;j++){
   ctx.fillStyle=rand()>.5?'#fff2d015':'#00000015';ctx.fillRect(rand()*896,rand()*1350,1,1);
  }
+ // Gel Lab: cinematic industrial interior, warm light against teal steel.
+ if(s.jelly||preview){
+  const wh=ctx.createLinearGradient(0,0,896,1350);
+  wh.addColorStop(0,'#07131c');wh.addColorStop(.48,'#142c3c');wh.addColorStop(1,'#080f18');
+  ctx.fillStyle=wh;ctx.fillRect(0,0,896,1350);
+  for(let i=0;i<8;i++){
+   const x=-46+i*143,w=105;
+   ctx.fillStyle='#07121c';ctx.fillRect(x,67,w,950);
+   ctx.fillStyle='#1d4356';ctx.fillRect(x+8,160,w-16,370);
+   for(let j=0;j<4;j++)for(let k=0;k<2;k++){
+    const u=x+11+k*41,v=166+j*89;
+    const l=ctx.createLinearGradient(u,v,u+37,v+82);l.addColorStop(0,'#29536a');l.addColorStop(1,'#102a3a');
+    ctx.fillStyle=l;ctx.fillRect(u,v,36,82);
+   }
+   ctx.fillStyle='#080f17';ctx.fillRect(x+101,0,19,1130);
+   ctx.fillStyle='#385264';ctx.fillRect(x+101,0,3,1000);
+  }
+  ctx.fillStyle='#14242c';ctx.fillRect(0,530,896,16);ctx.fillRect(0,620,896,14);
+  for(let x=-45;x<950;x+=90){ctx.fillStyle='#172a35';ctx.fillRect(x,533,7,103);}
+  for(const [x,y] of [[127,215],[750,334]]){
+   const light=ctx.createRadialGradient(x,y,4,x,y,235);
+   light.addColorStop(0,'#ffd398c0');light.addColorStop(.12,'#f7ad4360');light.addColorStop(1,'#e78d1600');
+   ctx.fillStyle=light;ctx.fillRect(x-235,y-235,470,470);
+   ctx.fillStyle='#ffc879';ctx.beginPath();ctx.ellipse(x,y,26,9,0,0,TAU);ctx.fill();
+   ctx.fillStyle='#323632';ctx.fillRect(x-30,y-10,60,6);
+  }
+  for(let i=0;i<1800;i++){ctx.fillStyle=rand()>.5?'#c4eaeb09':'#00000019';ctx.fillRect(rand()*896,rand()*1350,2,1);}
+  const g=ctx.createRadialGradient(448,520,130,448,520,780);g.addColorStop(0,'#0000');g.addColorStop(1,'#000b');
+  ctx.fillStyle=g;ctx.fillRect(0,0,896,1350);
+ }
  const tex=new T.CanvasTexture(bg);tex.colorSpace=T.SRGBColorSpace;textures.push(tex);world.background=tex;
- world.add(new T.HemisphereLight('#e4f0ff','#68656c',1.68));
- const sun=new T.DirectionalLight('#ffe3c6',2.8);sun.position.set(-4,9,6);world.add(sun);
- const rim=new T.DirectionalLight(accent,3.5);rim.position.set(4,6,-7);world.add(rim);
+ world.add(new T.HemisphereLight('#d8ecff','#463949',1.15));
+ const sun=new T.DirectionalLight('#ffe3c6',2.05);sun.position.set(-4,9,6);world.add(sun);
+ const rim=new T.DirectionalLight(accent,2.35);rim.position.set(4,6,-7);world.add(rim);
  const deck=group(world),square=[3,4,6,7].includes(s.map);
  const instances=[],tiles=[],arrows=[];
  const motors=[],ties=[],gusts=[],bridge=group(deck);
@@ -196,6 +226,10 @@ export function ringView(renderer,s,me,reduced,preview=false){
  const g=paint.getContext('2d'),shine=g.createRadialGradient(265,200,28,384,384,420);
  shine.addColorStop(0,['#526471','#93aab5','#693a31','#515862','#44485b','#787875'][s.map]);
  shine.addColorStop(1,s.map===1?'#4b9ed4':floor);g.fillStyle=shine;g.fillRect(0,0,768,768);
+ for(let i=0;i<5600;i++){
+  g.fillStyle=rand()>.5?'#c6e8fa22':'#00000035';
+  g.fillRect(rand()*768,rand()*768,1+rand()*3,.8+rand()*1.9);
+ }
  g.translate(384,384);g.strokeStyle='#ffffff25';g.lineWidth=2;
  for(let i=0;i<24;i++){
   g.rotate(TAU/24);g.beginPath();g.moveTo(0,100);g.lineTo(0,382);g.stroke();
@@ -210,6 +244,31 @@ export function ringView(renderer,s,me,reduced,preview=false){
  const mat=new T.MeshBasicMaterial({map:matTex});materials.set('enamel',mat);
  const top=new T.Mesh(geometry('enamel',()=>new T.CircleGeometry(4.58,80)),mat);
  top.rotation.x=-Math.PI/2;top.position.y=.035;deck.add(top);
+ }
+ // Brushed industrial steel on the square platform's horizontal plates.
+ // Keep the hazard colours and collision geometry unchanged.
+ if(square){
+  const grain=document.createElement('canvas');grain.width=grain.height=256;
+  const c=grain.getContext('2d'),v=c.createLinearGradient(0,0,256,256);
+  v.addColorStop(0,'#90a6af');v.addColorStop(.44,'#435763');v.addColorStop(.83,'#253c4b');v.addColorStop(1,'#47616a');
+  c.fillStyle=v;c.fillRect(0,0,256,256);
+  for(let i=0;i<5200;i++){
+   c.fillStyle=rand()>.5?'#d8f1f119':'#08121926';
+   c.fillRect(rand()*256,rand()*256,2+rand()*18,1);
+  }
+  c.strokeStyle='#dee8e643';c.lineWidth=2;c.strokeRect(6,6,244,244);
+  c.strokeStyle='#0c1a24b5';c.strokeRect(10,10,236,236);
+  for(const x of [18,238])for(const y of [18,238]){
+   c.fillStyle='#071720';c.beginPath();c.arc(x,y,5,0,TAU);c.fill();
+   c.fillStyle='#8ea3af';c.beginPath();c.arc(x-1,y-1,2,0,TAU);c.fill();
+  }
+  const tx=new T.CanvasTexture(grain);tx.colorSpace=T.SRGBColorSpace;textures.push(tx);
+  const steel=new T.MeshStandardMaterial({map:tx,color:'#e1eded',roughness:.51,metalness:.26});
+  materials.set('gel-steel-floor',steel);
+  const plate=geometry('gel-steel-plane',()=>new T.PlaneGeometry(1,1));
+  const addPlate=(g,x,z,w,h,y)=>{const m=new T.Mesh(plate,steel);m.position.set(x,y,z);m.rotation.x=-Math.PI/2;m.scale.set(w,h,1);g.add(m);};
+  if(s.map===3||s.map===4)for(const entry of tiles)addPlate(entry.tile||entry,0,0,1.83,1.83,.034);
+  if(s.map===6)for(let j=-4;j<=4;j++)addPlate(deck,j*1.05,0,1.00,7.58,.043);
  }
  const arm=group(deck);
  if(!s.map){
@@ -252,13 +311,29 @@ export function ringView(renderer,s,me,reduced,preview=false){
   mesh(jewel,geometry('table',()=>new T.CylinderGeometry(.185,.45,.24,6)),'#60ffee',0,.53,0,true);
   for(const d of [-1,1])box(jewel,'#fffec9',d*.51,.28*d,.03,.13,.19,.13,true).rotation.z=.67;
  }
- const energy=s.jelly&&gameType(s)===0?group(world):null;
+ const energy=s.jelly&&[0,6].includes(gameType(s))?group(world):null;
  if(energy){
   ball(energy,'#ff9412',0,0,0,.311,.311,.311,true);
   ball(energy,'#fff486',0,.072,.063,.26,.26,.26,true);
   for(const d of [-1,1]){
    const arc=group(energy);arc.rotation.x=d*.77;
    halo(arc,.436,0,'#ffdd62',.046);
+  }
+ }
+ // Distinct visual objectives: charge dock and a timed safety pulse.
+ const specialZone=s.event===6||s.event===7?group(world):null;
+ if(specialZone){
+  const radius=s.event===7?2.1:1.2;
+  halo(specialZone,radius,.145,'#fff6a6',.14);
+  halo(specialZone,radius+.19,.151,s.event===6?'#4bf3ed':'#7dff85',.056);
+  const interior=disc(specialZone,radius*.91,.108,s.event===6?'#1a727d':'#236b43',.03,true);
+  interior.material=interior.material.clone();materials.set(interior.uuid,interior.material);interior.material.transparent=true;interior.material.opacity=.55;interior.material.depthWrite=false;
+  if(s.event===6){
+   for(let j=0;j<3;j++){
+    const r=group(specialZone);r.rotation.y=j*TAU/3;
+    box(r,'#6bffdf',0,.44,radius*.91,.10,.78,.10,true);
+    ball(r,'#efffc9',0,.91,radius*.91,.13);
+   }
   }
  }
  // Round-specific targets. All floor markers use the same coordinates as the server.
@@ -316,6 +391,29 @@ export function ringView(renderer,s,me,reduced,preview=false){
   const pulse=s.jelly?halo(root,1,.112,COLORS[skin],.081):null;
   if(pulse)pulse.visible=false;
   const guard=s.tide?halo(root,.94,.116,'#b5faff',.055):null;
+  const skillAura=s.gelPhysics?halo(root,1.36,.19,COLORS[skin],.12):null;
+  if(skillAura)skillAura.visible=false;
+  const skillArt=s.gelPhysics&&!preview&&!reduced?group(root):null;
+  const skillBits=[];
+  if(skillArt){
+   // Ten distinct silhouettes: fists, embers, bubble, droplets,
+   // hazard stars, thorns, hook, snow shards, sticky orbs and magnets.
+   for(let j=0;j<6;j++){
+    let bit;
+    if(skin===0)bit=box(skillArt,'#e4ff6c',0,0,0,.22,.20,.29,true);
+    else if(skin===1)bit=mesh(skillArt,geometry('ember',()=>new T.CylinderGeometry(.02,.16,.40,7)),'#ffad50',0,0,0,true);
+    else if(skin===2)bit=ball(skillArt,'#b2fffa',0,0,0,.15,.15,.15,true);
+    else if(skin===3)bit=ball(skillArt,'#ffd16b',0,0,0,.17,.08,.23,true);
+    else if(skin===4)bit=box(skillArt,'#ffb1fa',0,0,0,.24,.15,.24,true);
+    else if(skin===5)bit=mesh(skillArt,geometry('thorn',()=>new T.CylinderGeometry(0,.10,.41,6)),'#dcff84',0,0,0,true);
+    else if(skin===6)bit=mesh(skillArt,geometry('hookFx',()=>new T.TorusGeometry(.15,.04,6,14)),'#ffcd6b',0,0,0,true);
+    else if(skin===7)bit=mesh(skillArt,geometry('iceShard',()=>new T.CylinderGeometry(0,.116,.43,5)),'#c9f8ff',0,0,0,true);
+    else if(skin===8)bit=ball(skillArt,'#ff8edb',0,0,0,.19,.19,.23,true);
+    else bit=mesh(skillArt,geometry('magnetFx',()=>new T.TorusGeometry(.15,.053,6,12)),'#bdefff',0,0,0,true);
+    skillBits.push({m:bit,base:bit.scale.clone()});
+   }
+   skillArt.visible=false;
+  }
   const flecks=preview||reduced?[]:Array.from({length:6},(_,j)=>{
    const m=mesh(world,geometry('splatter',()=>new T.SphereGeometry(1,7,5)),COLORS[skin],0,0,0,true);
    m.visible=false;return {m,life:0,index:j};
@@ -324,13 +422,28 @@ export function ringView(renderer,s,me,reduced,preview=false){
    const m=mesh(world,geometry('smear',()=>new T.CircleGeometry(1,12)),COLORS[skin],0,0,0,true);
    m.rotation.x=-Math.PI/2;m.visible=false;return {m,life:0};
   });
-  return {root,aim,pulse,flecks,trail,guard,stamp:-2,phase:0,...parts,shadow,arrow,lastY:0,lastHit:0,lastFalls:0,lastScore:0,land:0};
+  return {root,aim,pulse,flecks,trail,guard,skillAura,skillArt,skillBits,stamp:-2,phase:0,...parts,shadow,arrow,lastY:0,lastHit:0,lastFalls:0,lastScore:0,land:0};
  });
  // Reusable splashes. No object creation or GPU uploads of new shapes per impact.
- const drops=Array.from({length:preview?0:36},(_,i)=>{
+ const drops=Array.from({length:preview?0:48},(_,i)=>{
   const m=box(world,['#ffb54d','#fcf3cf','#fc7833'][i%3],0,0,0,.09,.09,.09,true);
   m.visible=false;return {m,life:0};
  });
+ const impactWaves=preview||reduced?[]:Array.from({length:12},()=>{
+  const m=mesh(world,geometry('gelShock',()=>new T.RingGeometry(.77,1,48)),'#fcffce',0,.14,0,true);
+  m.rotation.x=-Math.PI/2;m.visible=false;
+  // Separate opacity and colour per ring, bounded pool.
+  m.material=m.material.clone();m.material.transparent=true;m.material.depthWrite=false;
+  m.material.side=T.DoubleSide;materials.set(m.uuid,m.material);
+  return {m,life:0};
+ });
+ let waveCursor=0;
+ function shock(p,color,heavy){
+  if(!impactWaves.length)return;
+  const f=impactWaves[waveCursor++%impactWaves.length];
+  f.m.position.set(p.x,.16,p.z);f.m.material.color.set(color);
+  f.m.scale.setScalar(.45);f.life=.52;f.heavy=heavy;f.m.visible=true;
+ }
  let cursor=0,celebrated=false;
  function pop(x,y,z,n){
   if(!drops.length||reduced)return;
@@ -365,7 +478,8 @@ export function ringView(renderer,s,me,reduced,preview=false){
    set.count=count;set.instanceMatrix.needsUpdate=true;
   });
  }
- let focusX=0,focusZ=0,half=6.16,camReady=false;
+ let focusX=0,focusZ=0,half=6.16,camReady=false,gelFit=1;
+ const bound=new T.Vector3();
  function draw(state,dt){
   const aspect=innerWidth/innerHeight;
   if(cam.aspect!==aspect||!cam.position.y){
@@ -399,14 +513,31 @@ export function ringView(renderer,s,me,reduced,preview=false){
     cam.fov=2*Math.atan(half/aspect/19.9)*180/Math.PI;
    cam.position.set(focusX,wide?12.4:13.2,focusZ+(wide?15.6:14.95));
    }
-   cam.lookAt(focusX,wide?1.17:.68,focusZ);
-   cam.updateProjectionMatrix();
+   // Keep jumping and respawning fighters in the playable safe area,
+   // not underneath the HUD or touch controls. Only apply to new gel rounds.
+   const highest=active.length?Math.max(...active.map(p=>Math.max(0,p.y))):0;
+   cam.lookAt(focusX,state.gelPhysics?1.32+Math.min(3.8,highest)*.43:wide?1.17:.68,focusZ);
+   cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+   if(state.gelPhysics&&active.length){
+    const base=cam.fov,side=wide?.70:.87,top=wide?.58:.52,bottom=wide?.67:.53;
+    let ratio=1;
+    for(const p of active)for(const dx of [-1.18,1.18])for(const y of [Math.max(0,p.y),Math.max(0,p.y)+2.75]){
+     bound.set(p.x+dx,y,p.z).project(cam);
+     ratio=Math.max(ratio,Math.abs(bound.x)/side,bound.y/top,-bound.y/bottom);
+    }
+    ratio=Math.min(2.4,ratio*1.02);
+    // Zoom-out immediately, zoom back in gently to prevent camera jumps.
+    gelFit=ratio>gelFit?ratio:gelFit+(ratio-gelFit)*(reduced?1:1-Math.exp(-dt*2.2));
+    cam.fov=Math.min(105,2*Math.atan(Math.tan(base*Math.PI/360)*gelFit)*180/Math.PI);
+    cam.updateProjectionMatrix();
+   }
   }
   if(preview==='pick'){
    const slot=document.getElementById('slimeWindow').getBoundingClientRect();
-   const pixels=Math.max(24,Math.min(slot.height/2.93,slot.width/3.05));
+   const tall=[1,3,4,5,7,9].includes(state.roster[0].skin);
+   const pixels=Math.max(18,Math.min(slot.height/(tall?3.20:2.94),slot.width/3.27));
    cam.fov=2*Math.atan(innerHeight/(2*6.6*pixels))*180/Math.PI;
-   cam.position.set(0,2.37,6.42);cam.lookAt(0,1.27,0);
+   cam.position.set(0,2.15,6.42);cam.lookAt(0,tall?1.37:1.19,0);
    cam.setViewOffset(innerWidth,innerHeight,innerWidth/2-slot.x-slot.width/2,innerHeight/2-slot.y-slot.height/2,innerWidth,innerHeight);
    deck.scale.setScalar(.35);arm.visible=false;target.visible=false;
   }else if(preview){
@@ -454,6 +585,15 @@ export function ringView(renderer,s,me,reduced,preview=false){
    target.position.set(x,0,z);target.rotation.y=t*2.8;
    if(s.goal===2)target.children[2].position.y=.76+Math.sin(t*5)*.14;
   }
+  if(specialZone){
+   const [x,z]=gelZone(state);specialZone.position.set(x,0,z);
+   specialZone.rotation.y=reduced?0:t*.75;
+   if(state.event===7){
+    const urgent=(state.pulseTick%270)>210;
+    specialZone.scale.setScalar(urgent&&!reduced?1+.045*Math.sin(t*17):1);
+   }
+   if(specialZone.userData.seq!==state.bankSeq){if(specialZone.userData.seq!==undefined)pop(x,.35,z,15);specialZone.userData.seq=state.bankSeq;}
+  }
   if(routes.length){
    const player=state.roster.find(p=>p.id===me)||state.roster[0];
    if(guide){
@@ -492,20 +632,43 @@ export function ringView(renderer,s,me,reduced,preview=false){
    const respawn=(p.falls||0)>f.lastFalls;
    if(respawn)pop(root.position.x,.36,root.position.z,11);
    if(p.hit>f.lastHit||p.score>f.lastScore&&s.goal===2)pop(p.x,p.y+.6,p.z,9);
-   if(f.guard)f.guard.visible=p.guard>0;
+   if(f.guard)f.guard.visible=p.guard>0||p.skillShield>0;
+   if(f.skillAura){
+    f.skillAura.visible=!!(p.skillFx||p.skillShield);
+    f.skillAura.scale.setScalar(p.skillShield?1.15:1.02+(.72-(p.skillFx||0))*1.2);
+    if((p.skillSeq||0)>(f.skillSeq||0)){shock(p,COLORS[p.skin],true);pop(p.x,p.y+.52,p.z,12);}
+    f.skillSeq=p.skillSeq||0;
+   }
+   if(f.skillArt){
+    const phase=1-(p.skillFx||0)/.72;
+    f.skillArt.visible=p.skillFx>0||p.skillShield>0;
+    f.skillArt.rotation.y=p.angle+(p.skillShield?t*2.5:phase*1.4);
+    f.skillBits.forEach(({m,base},j)=>{
+     const a=j*TAU/6;
+     const radius=p.skin===6?Math.max(.25,2.7*phase):p.skin===9?2.5*(1-phase)+.55:.50+2.05*phase;
+     m.position.set(Math.sin(a)*radius,(p.y||0)+.38+.76*Math.sin(Math.PI*phase)+(p.skin===4?.65:0),Math.cos(a)*radius);
+     m.rotation.set(a+phase,j+phase*5,a);
+     m.scale.copy(base).multiplyScalar(p.skillShield?.85:Math.max(.05,1-phase*.7));
+    });
+   }
    if(f.trail.length){
-    const burst=p.hit>f.lastHit||p.wave>f.prevWave||p.dash&&!f.wasDash||f.lastY>.02&&!p.y;
+    const heavy=(p.impactSeq||0)>(f.impactSeq||0)&&p.impactForce>.57;
+    const strike=(p.impactSeq||0)>(f.impactSeq||0);
+    const landing=(p.wave||0)>(f.prevWave||0);
+    if(strike||landing)shock(p,landing?'#ffce75':COLORS[p.skin],heavy||landing);
+    f.impactSeq=p.impactSeq||0;
+    const burst=strike||p.hit>f.lastHit||landing||p.dash&&!f.wasDash||f.lastY>.02&&!p.y;
     f.wasDash=!!p.dash;f.prevWave=p.wave||0;
     if(burst)for(const drop of f.flecks){
      const a=drop.index*TAU/6+t;
-     drop.life=.43;drop.m.position.set(p.x,.46+p.y,p.z);
-     drop.vx=Math.sin(a)*3.15;drop.vz=Math.cos(a)*3.15;drop.vy=2+drop.index*.57;
+     drop.life=heavy?.64:.5;drop.m.position.set(p.x,.66+p.y,p.z);
+     drop.vx=Math.sin(a)*(heavy?5.2:3.75);drop.vz=Math.cos(a)*(heavy?5.2:3.75);drop.vy=2.4+drop.index*.63;
     }
     for(const drop of f.flecks)if(drop.life>0){
      drop.life-=dt;const m=drop.m;
      drop.vy-=16*dt;m.position.x+=dt*drop.vx;m.position.z+=dt*drop.vz;m.position.y+=dt*drop.vy;
      m.visible=drop.life>0&&m.position.y>.065;
-     m.scale.set(.245,.41,.245).multiplyScalar(Math.max(.001,drop.life));
+     m.scale.set(.34,.5,.34).multiplyScalar(Math.max(.001,drop.life));
     }
     if(!p.out&&p.y<.13&&p.y>=0&&t-f.stamp>.086&&Math.hypot(p.vx,p.vz)>2.22){
      const patch=f.trail[f.phase++%f.trail.length];patch.life=.45;f.stamp=t;
@@ -547,6 +710,11 @@ export function ringView(renderer,s,me,reduced,preview=false){
   for(const d of drops)if(d.life>0){
    d.life-=dt;d.m.visible=d.life>0;d.m.scale.set(.035,.036,Math.max(.01,d.life*.65));d.m.rotation.y=Math.atan2(d.vx,d.vz);
    d.vy-=14*dt;d.m.position.x+=d.vx*dt;d.m.position.z+=d.vz*dt;d.m.position.y+=d.vy*dt;
+  }
+  for(const f of impactWaves)if(f.life>0){
+   f.life=Math.max(0,f.life-dt);const q=1-f.life/.52;
+   f.m.visible=f.life>0;f.m.scale.setScalar(.45+q*(f.heavy?2.9:1.8));
+   f.m.material.opacity=(1-q)*(f.heavy?.92:.65);
   }
   world.updateMatrixWorld(true);
   for(const update of updates)update();

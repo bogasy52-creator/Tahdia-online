@@ -63,7 +63,7 @@ test('33.54.0 Google Play: privacy and account deletion name a real contact',()=
  assert.ok(privacy.includes('ما فيه إعلانات'));
  assert.ok(privacy.includes('تطبيق أندرويد ما فيه شراء بفلوس حقيقية'));
  assert.ok(del.includes('mailto:Bosrag.tr@gmail.com'));
- assert.ok(['33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
+ assert.ok(['33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2'].includes(JSON.parse(read('package.json')).version));
 });
 
 test('33.54.1 Google Play: the privacy policy covers the chat that Data safety declares',()=>{

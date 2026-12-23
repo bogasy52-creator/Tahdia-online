@@ -16,5 +16,5 @@ test('native lobby, quick matching and cache revision share the approved release
  assert.ok(css.includes('.gm33 .gm33-player.is-open{border-style:solid!important'));
  assert.ok(read('public/dice.html').includes('instant-play-v33-12.js?v='+JSON.parse(read('package.json')).version+'-lobby4'));
  assert.ok(read('scripts/service-worker-runtime.txt').includes("cache:'no-cache'"));
- assert.ok(['33.53.0', '33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
+ assert.ok(['33.53.0', '33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2'].includes(JSON.parse(read('package.json')).version));
 });
