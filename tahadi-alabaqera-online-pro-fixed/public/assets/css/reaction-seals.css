@@ -131,3 +131,101 @@ body .rx-sent:has(.rx-face){background:linear-gradient(135deg,#49258a,#2e155e);b
 #rxSheet .rx-reply-line:disabled{opacity:.6}
 .rx-sent-mark{position:absolute;inset:-3px -3px auto auto;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font:900 12px system-ui;color:#101527;background:#99f4cf;box-shadow:0 0 0 1px #190f36;pointer-events:none}
 .dm-talk,.mm-chat[data-reactions-open]:has(.rx-sent-mark){position:relative}
+/* 33.55.0 — the faces are alive: each moves the way it feels, a light sweeps across it now and then,
+   and a few bits of its mood float around it. Only on screen (.rx-alive), transforms and opacity only. */
+.rx-face .rx-motion{position:absolute;inset:0;display:block;transform-origin:50% 78%}
+.rx-face .rx-idle{position:absolute;inset:0;pointer-events:none;direction:ltr;display:none;z-index:2}
+.rx-face .rx-idle i{position:absolute;display:block;opacity:0;font-style:normal;line-height:1;font-weight:900}
+@media (prefers-reduced-motion:no-preference){
+ .rx-face.rx-alive .rx-motion{will-change:transform;animation:rxf-bob 3s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive .rx-idle{display:block}
+ .rx-face.rx-alive .rx-motion::after{content:'';position:absolute;inset:9%;border-radius:50%;pointer-events:none;background:linear-gradient(118deg,#fff0 38%,#ffffff6b 49%,#fff0 60%) no-repeat;background-size:320% 100%;background-position:160% 0;animation:rxf-shine 6s ease-in-out calc(var(--rxd,0s)*-1.7) infinite;mix-blend-mode:screen}
+ /* the motion of each face */
+ .rx-face.rx-alive:is([data-face=laugh],[data-face=cackle],[data-face=wheeze],[data-face=pointlaugh]) .rx-motion{animation:rxf-laugh 2.4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive:is([data-face=wow],[data-face=mind]) .rx-motion{animation:rxf-pop 2.8s cubic-bezier(.3,1.6,.5,1) calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=angry] .rx-motion{animation:rxf-huff 2.2s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive:is([data-face=rage],[data-face=explode]) .rx-motion{animation:rxf-tremble 2s linear calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive:is([data-face=wink],[data-face=smirk]) .rx-motion{animation:rxf-tilt 3.2s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive:is([data-face=evilgrin],[data-face=devil]) .rx-motion{animation:rxf-sneak 3.6s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive:is([data-face=grumpy],[data-face=shh]) .rx-motion{animation:rxf-sway 4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive:is([data-face=troll],[data-face=fume]) .rx-motion{animation:rxf-wobble 1.5s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=giggle] .rx-motion{animation:rxf-giggle 2.2s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=sus] .rx-motion{animation:rxf-sus 3.4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=sleepy] .rx-motion{animation:rxf-breathe 3.8s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=please] .rx-motion{animation:rxf-plead 2.6s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=cool] .rx-motion{animation:rxf-groove 1.8s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=cry] .rx-motion{animation:rxf-sob 2.4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face.rx-alive[data-face=freeze] .rx-motion{animation:rxf-shiver 1.6s linear calc(var(--rxd,0s)*-1) infinite}
+ /* the bits of the mood */
+ .rx-face.rx-alive[data-mood=splash] .rx-idle i{top:44%;left:calc(27% + var(--k)*23%);width:10%;height:14%;border-radius:55% 15% 55% 55%;rotate:-45deg;background:radial-gradient(ellipse at 38% 68%,#fff 3%,#7ad9ff 22%,#0794ea 52%,#154bcb);animation:rxf-drip 1.9s ease-in calc(var(--k)*.63s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=splash] .rx-idle i:nth-child(3){display:none}
+ .rx-face.rx-alive[data-mood=steam] .rx-idle i{top:48%;left:calc(4% + var(--k)*70%);width:22%;height:20%;border-radius:50%;background:radial-gradient(closest-side,#fff,#e7e4f2c9 52%,#e2dafa00);animation:rxf-puff 2.2s ease-out calc(var(--k)*.55s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=steam] .rx-idle i:nth-child(3){display:none}
+ .rx-face.rx-alive[data-mood=heat] .rx-idle i{top:6%;left:calc(30% + var(--k)*18%);width:7%;height:12%;border-radius:90% 0 90% 50%;rotate:-45deg;background:linear-gradient(#ff6a2a,#ffe57b);box-shadow:0 0 7px #ff572a;animation:rxf-spark 1.4s ease-out calc(var(--k)*.42s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=glint] .rx-idle i{top:14%;left:70%;width:20%;height:20%;background:radial-gradient(circle,#fff 14%,#fffbb1 34%,#ffbe2d00 70%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:rxf-twinkle 3.2s ease-in-out calc(var(--k)*1.05s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=glint] .rx-idle i:nth-child(2){top:58%;left:10%;width:13%;height:13%}
+ .rx-face.rx-alive[data-mood=glint] .rx-idle i:nth-child(3){top:4%;left:30%;width:11%;height:11%}
+ .rx-face.rx-alive[data-mood=rays] .rx-idle i{inset:4%;border-radius:50%;border:2px solid #fff2b0;box-shadow:0 0 10px #ffd85e88;animation:rxf-ring 2.8s ease-out calc(var(--k)*.4s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=rays] .rx-idle i:nth-child(3){display:none}
+ .rx-face.rx-alive:is([data-mood=doubt],[data-mood=sleep]) .rx-idle i{top:2%;left:calc(66% + var(--k)*9%);font-size:calc(var(--bsf-size,92px)*.2);color:#ffe07a;text-shadow:0 2px 4px #0007;animation:rxf-rise 2.6s ease-out calc(var(--k)*.85s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=sleep] .rx-idle i{color:#e8dcff;font-size:calc(var(--bsf-size,92px)*(.22 - var(--k)*.04))}
+ .rx-face.rx-alive[data-mood=snow] .rx-idle i{top:-4%;left:calc(14% + var(--k)*31%);font-size:calc(var(--bsf-size,92px)*.16);color:#d7fbff;text-shadow:0 0 5px #7fe7ff;animation:rxf-snow 2.4s linear calc(var(--k)*.8s - var(--rxd,0s)) infinite}
+ .rx-face.rx-alive[data-mood=pause] .rx-idle i{top:-3%;left:calc(32% + var(--k)*14%);font-size:calc(var(--bsf-size,92px)*.2);color:#fff3cf;animation:rxf-dots 2.4s ease-in-out calc(var(--k)*.22s - var(--rxd,0s)) infinite}
+ /* small spots keep still: the floating button, the sent bubble, the bag row */
+ :is(.rx-fab-face,.rx-sent,.sx-bag-row,.replace-choice) .rx-face .rx-motion{animation:none!important}
+ :is(.rx-fab-face,.rx-sent,.sx-bag-row,.replace-choice) .rx-face .rx-motion::after{content:none}
+ :is(.rx-fab-face,.rx-sent,.sx-bag-row,.replace-choice) .rx-face .rx-idle{display:none!important}
+}
+@keyframes rxf-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4%) scale(1.02)}}
+@keyframes rxf-shine{0%,62%{background-position:160% 0}80%,100%{background-position:-60% 0}}
+@keyframes rxf-laugh{0%,52%,100%{transform:translateY(0) rotate(0) scale(1)}6%{transform:translateY(-8%) rotate(-5deg) scale(1.04,.97)}13%{transform:translateY(1%) rotate(3deg) scale(.98,1.03)}20%{transform:translateY(-7%) rotate(5deg) scale(1.04,.97)}27%{transform:translateY(1%) rotate(-3deg) scale(.98,1.03)}34%{transform:translateY(-6%) rotate(-4deg) scale(1.03,.98)}42%{transform:translateY(0) rotate(2deg)}}
+@keyframes rxf-pop{0%,58%,100%{transform:scale(1)}66%{transform:scale(1.16) rotate(-3deg)}74%{transform:scale(.95) rotate(2deg)}82%{transform:scale(1.04)}}
+@keyframes rxf-huff{0%,40%,100%{transform:scale(1)}50%{transform:scale(1.07,.93)}56%{transform:scale(.96,1.05) translateY(-2%)}62%{transform:scale(1.05,.95)}70%{transform:scale(1)}}
+@keyframes rxf-tremble{0%,100%{transform:translate(0,0) rotate(0)}4%,12%,20%,28%,36%,44%{transform:translate(-2.6%,.6%) rotate(-1.6deg)}8%,16%,24%,32%,40%,48%{transform:translate(2.6%,-.6%) rotate(1.6deg)}52%,96%{transform:translate(0,0) scale(1.02)}}
+@keyframes rxf-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) translateY(-2%)}55%{transform:rotate(5deg)}75%{transform:rotate(0) translateY(-1%)}}
+@keyframes rxf-sneak{0%,100%{transform:rotate(0) translateX(0)}30%{transform:rotate(-6deg) translateX(-4%)}60%{transform:rotate(4deg) translateX(3%) scale(1.03)}}
+@keyframes rxf-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2%)}}
+@keyframes rxf-wobble{0%,100%{transform:rotate(-9deg) translateY(0)}25%{transform:rotate(0) translateY(-5%)}50%{transform:rotate(9deg) translateY(0)}75%{transform:rotate(0) translateY(-5%)}}
+@keyframes rxf-giggle{0%,46%,100%{transform:rotate(0)}6%,18%,30%{transform:rotate(-4deg) translateY(-2%)}12%,24%,36%{transform:rotate(4deg) translateY(-2%)}}
+@keyframes rxf-sus{0%,100%{transform:rotate(0) translateX(0)}30%,60%{transform:rotate(-10deg) translateX(-4%)}75%{transform:rotate(3deg)}}
+@keyframes rxf-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,1.07) translateY(-2%)}}
+@keyframes rxf-plead{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-5%) scale(1.06) rotate(-3deg)}60%{transform:translateY(-4%) scale(1.05) rotate(3deg)}}
+@keyframes rxf-groove{0%,100%{transform:rotate(-6deg) translateX(-3%)}50%{transform:rotate(6deg) translateX(3%) translateY(-3%)}}
+@keyframes rxf-sob{0%,100%{transform:translateY(0) scale(1)}10%,30%,50%{transform:translateY(-3%) scale(1.03,.97)}20%,40%,60%{transform:translateY(1%) scale(.98,1.02)}}
+@keyframes rxf-shiver{0%,100%{transform:translate(0,0)}10%,30%,50%,70%,90%{transform:translate(-1.6%,.5%)}20%,40%,60%,80%{transform:translate(1.6%,-.5%)}}
+@keyframes rxf-drip{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(240%) scale(.8)}}
+@keyframes rxf-puff{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:.95}100%{opacity:0;transform:translate(0,-130%) scale(1.5)}}
+@keyframes rxf-spark{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-140%) scale(.4)}}
+@keyframes rxf-twinkle{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}80%{opacity:1;transform:scale(1.1) rotate(45deg)}90%{opacity:.6;transform:scale(.8) rotate(90deg)}}
+@keyframes rxf-ring{0%{opacity:.8;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes rxf-rise{0%{opacity:0;transform:translate(0,30%) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(25%,-90%) scale(1.1)}}
+@keyframes rxf-snow{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(520%) rotate(180deg)}}
+@keyframes rxf-dots{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-35%)}}
+/* 33.56.0 — the decisive replies («ردود الحسم») move as well while on screen; a played one keeps its own show */
+@media (prefers-reduced-motion:no-preference){
+ .seal-art.rx-alive:not(.seal-play) .seal-piece{will-change:transform;transform-origin:50% 70%;animation:sealidle-float 3.4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive:not(.seal-play) .seal-light{animation:sealidle-aura 3.8s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive:not(.seal-play) .seal-piece::after{content:"";position:absolute;inset:0;mask:url(/assets/reactions/seals.webp) var(--sx) var(--sy)/300% 300%;-webkit-mask:url(/assets/reactions/seals.webp) var(--sx) var(--sy)/300% 300%;background:linear-gradient(118deg,#fff0 38%,#ffffffa6 49%,#fff0 60%) no-repeat;background-size:320% 100%;background-position:160% 0;animation:rxf-shine 6.4s ease-in-out calc(var(--rxd,0s)*-1.3) infinite}
+ .seal-art.rx-alive.seal-1:not(.seal-play) .seal-piece{animation:sealidle-sway 4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-2:not(.seal-play) .seal-piece{transform-origin:50% 50%;animation:sealidle-blink 4.2s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-3:not(.seal-play) .seal-piece{transform-origin:50% 50%;animation:sealidle-turn 8s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-4:not(.seal-play) .seal-piece{animation:rxf-laugh 2.6s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-5:not(.seal-play) .seal-piece{animation:rxf-sway 4.4s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-6:not(.seal-play) .seal-piece{animation:rxf-tremble 2.4s linear calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-7:not(.seal-play) .seal-piece{transform-origin:50% 50%;animation:sealidle-beat 1.6s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-8:not(.seal-play) .seal-piece{animation:sealidle-float 3s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-8:not(.seal-play) .seal-dust,.seal-art.rx-alive.seal-1:not(.seal-play) .seal-dust{animation:sealidle-twinkle 3.2s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-9:not(.seal-play) .seal-piece{transform-origin:50% 50%;animation:sealidle-roll 2.2s ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .seal-art.rx-alive.seal-9:not(.seal-play) .seal-light,.seal-art.rx-alive.seal-6:not(.seal-play) .seal-light{animation:sealidle-flicker 1.3s steps(6) calc(var(--rxd,0s)*-1) infinite}
+ :is(.rx-fab-face,.rx-sent,.sx-bag-row,.replace-choice) .seal-art :is(.seal-piece,.seal-light,.seal-dust){animation:none!important}
+ :is(.rx-fab-face,.rx-sent,.sx-bag-row,.replace-choice) .seal-art .seal-piece::after{content:none!important}
+}
+@keyframes sealidle-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%) scale(1.02)}}
+@keyframes sealidle-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3%)}}
+@keyframes sealidle-blink{0%,86%,100%{transform:scale(1,1)}90%{transform:scale(1.04,.1)}94%{transform:scale(1,1)}}
+@keyframes sealidle-turn{0%,38%{transform:rotate(0)}50%,88%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes sealidle-beat{0%,100%{transform:scale(1)}14%{transform:scale(1.1)}28%{transform:scale(.98)}42%{transform:scale(1.07)}60%{transform:scale(1)}}
+@keyframes sealidle-roll{0%,100%{transform:rotate(-6deg) translateY(0)}25%{transform:rotate(5deg) translateY(-5%)}50%{transform:rotate(-3deg) translateY(0)}75%{transform:rotate(7deg) translateY(-3%)}}
+@keyframes sealidle-aura{0%,100%{opacity:0;transform:scale(.9)}50%{opacity:.32;transform:scale(1.02)}}
+@keyframes sealidle-flicker{0%,100%{opacity:.18}20%{opacity:.4}40%{opacity:.24}60%{opacity:.46}80%{opacity:.2}}
+@keyframes sealidle-twinkle{0%,100%{opacity:0;transform:rotate(0)}50%{opacity:.8;transform:rotate(20deg)}}

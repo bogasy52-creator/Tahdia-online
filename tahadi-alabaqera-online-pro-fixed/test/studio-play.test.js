@@ -96,7 +96,7 @@ test('solo logic keeps the final answer beyond the deadline, rejects repeat inpu
 });
 test('affordable titles, archive recovery and favorites respect account ownership',async()=>{
  const h=await createDOM('shop.html');
- const p=Career.normalize({coins:100,owned:['dice-milled','title-collector']});
+ const p=Career.normalize({coins:400,owned:['dice-milled','title-collector']});
  h.context.BS_CAREER={get:()=>p,account:()=>null};
  h.storage.set('atelier30:bag:guest',JSON.stringify(['title-legend','dice-milled','invalid','title-fazaa','title-fazaa']));
  await loadAtelier(h);
@@ -106,8 +106,8 @@ test('affordable titles, archive recovery and favorites respect account ownershi
  assert.equal(items.length,12);
  assert.equal([...items].filter(el=>el.dataset.item.startsWith('phrase-')).length,9);
  assert.equal([...items].filter(el=>el.dataset.item.startsWith('title-')).length,3);
- for(const item of items)assert.ok(Career.itemPrice(item.dataset.item)<=100);
- $('bagOpen').onclick();assert.equal($('bagTotal').textContent,'50');$('bagClose').onclick();
+ for(const item of items)assert.ok(Career.itemPrice(item.dataset.item)<=400);
+ $('bagOpen').onclick();assert.equal($('bagTotal').textContent,String(Career.itemPrice('title-fazaa')));$('bagClose').onclick();
  h.doc.querySelector('[data-view="inventory"]').onclick();
  for(const id of ['dice-milled','title-collector'])assert.ok(h.doc.querySelector('[data-item="'+id+'"]'));
  assert.equal(h.doc.querySelector('[data-item="title-fazaa"]'),null);
@@ -120,13 +120,13 @@ test('new bundles discount missing items only, reject price drift and never char
  assert.equal(packs.length,3);
  for(const pack of packs){
   assert.ok(pack.items.every(id=>Career.STOREFRONT.includes(id)));
-  const p=Career.normalize({coins:5000,owned:[pack.items[0]]});
+  const p=Career.normalize({coins:50000,owned:[pack.items[0]]});
   const q=Career.bundleQuote(p,pack.id,{now});
   assert.deepEqual(q.missing,pack.items.slice(1));
   assert.equal(q.price,Math.floor(q.originalPrice*.75));
   assert.throws(()=>Career.purchaseBundle(p,pack.id,{now,expectedPrice:q.price+1}),/price_changed/);
   const paid=Career.purchaseBundle(p,pack.id,{now,expectedPrice:q.price});
-  assert.equal(paid.coins,5000-q.price);
+  assert.equal(paid.coins,50000-q.price);
   const equipped=Career.purchaseBundle(paid,pack.id,{now,expectedPrice:0});
   assert.equal(equipped.coins,paid.coins);
   for(const id of pack.items)assert.equal(equipped.equipped[Career.CATALOG.find(i=>i.id===id).type],id);

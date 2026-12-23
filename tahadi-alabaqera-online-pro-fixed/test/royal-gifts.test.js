@@ -14,7 +14,9 @@ function account(username){
 }
 test('A dropped delivery reply can be recovered without charging or granting twice',async()=>{
  const sender=account('sender'),target=account('receiver');
- const order={id:crypto.randomUUID(),to:'receiver',born:300,price:60,item:'phrase-falk'};
+ const price=Career.CATALOG.find(i=>i.id==='phrase-falk').price;
+ await sender.ctx.storage.put('career',Career.normalize({coins:price+40}));
+ const order={id:crypto.randomUUID(),to:'receiver',born:300,price,item:'phrase-falk'};
  let drop=true;
  const call=async(stub,path,body)=>{
    const result=await giftStep(stub,path.slice(6),body);
@@ -46,7 +48,7 @@ test('Refusing a duplicate gift restores the exact charge once and never equips 
 });
 test('New dice and winged jade frame are usable together at a board and do not replace legacy equipment',()=>{
  for(const dice of ['dice-sapphire','dice-malachite','dice-pomegranate']){
-  const p=Career.purchase(Career.purchase(Career.normalize({coins:24000,owned:['dice-gold']}),dice),'frame-wingjade');
+  const p=Career.purchase(Career.purchase(Career.normalize({coins:240000,owned:['dice-gold']}),dice),'frame-wingjade');
   assert(p.owned.includes('dice-gold'));
   const seat=cleanLook(p.equipped);
   assert.equal(seat.frame,'frame-wingjade');assert.equal(seat.dice,dice);

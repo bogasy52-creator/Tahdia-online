@@ -152,3 +152,21 @@ body.game-baloot #lobby.bl-lobby{
  #lobby.bl-lobby .bl-code b{font-size:18px;letter-spacing:.05em}
  #lobby.bl-lobby #copyCode{padding-inline:8px}
 }
+/* 33.55.0: short phone screens (an iPhone SE in Safari, a small Android with its bars): the table is
+   short, so the seats and the cards in the middle get smaller and nobody's face covers the card on sale. */
+@media (orientation:portrait) and (max-height:680px){
+ #table.bl-game #felt .bl-seat{scale:.86}
+ #table.bl-game #felt .bl-seat[data-pos=top]{transform-origin:50% 0}
+ #table.bl-game #felt .bl-seat[data-pos=bottom]{transform-origin:50% 100%}
+ #table.bl-game #felt .bl-seat[data-pos=left]{transform-origin:0 50%}
+ #table.bl-game #felt .bl-seat[data-pos=right]{transform-origin:100% 50%}
+ body.game-baloot .bl-slot,body.game-baloot .bl-exposed,body.game-baloot .bl-deck{scale:.78}
+}
+@media (orientation:portrait) and (max-height:600px){
+ #table.bl-game #felt .bl-seat{scale:.74}
+ body.game-baloot .bl-slot,body.game-baloot .bl-exposed,body.game-baloot .bl-deck{scale:.66}
+ /* the hand under the table is yours: your own face leaves the felt, and the middle moves down into its room */
+ #table.bl-game #felt .bl-seat.me .bl-avatar{display:none}
+ #table.bl-game #felt .bl-seat.me{bottom:4px}
+ body.game-baloot .bl-deck,body.game-baloot .bl-exposed{top:56%}
+}

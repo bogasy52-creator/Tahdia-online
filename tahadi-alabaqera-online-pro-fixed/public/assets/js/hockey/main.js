@@ -1,4 +1,4 @@
-import {HockeyOnline,hockeyPerspective} from './online.js?v=33.53.0-glide3';
+import {HockeyOnline,hockeyPerspective} from './online.js?v=33.54.2-rink1';
 // Air Hockey — page controller: menu, touch / mouse / keyboard hands, sound, effects, goal and result screens.
 import { createGame, step, carryPuck, HAND_SPEED, W, L, STRIKER_R, PUCK_R, WIN_SCORE } from './core.js?v=33.9.10-studio1';
 import { createRenderer, THEMES, PUCKS, STRIKER_COLORS, drawTablePreview, drawPuckPreview, drawStrikerPreview } from './render.js?v=33.40.0-realms';
@@ -99,14 +99,14 @@ function netWord(){
 }
 function netStep(dt){
   if(!netTarget||online?.state?.paused)return;
-  if(performance.now()-netAt>600){
+  if(online?.canPlay?.()===false||performance.now()-netAt>600){
     // While waiting, keep the local paddle responsive but never invent hits or goals.
     const hand=g.strikers[0];
     const dx=Math.max(STRIKER_R,Math.min(W-STRIKER_R,hand.tx))-hand.x;
     const dy=Math.max(L/2+STRIKER_R*.35,Math.min(L-STRIKER_R,hand.ty))-hand.y;
     const step=Math.min(1,HAND_SPEED*dt/(Math.hypot(dx,dy)||1));
     hand.x+=dx*step;hand.y+=dy*step;hand.vx=hand.vy=0;
-    online?.statusOf?.('نستعيد تزامن اللعب…');
+    if(online?.ready&&online.status==='متصل'&&online.state?.status==='playing')online.statusOf('نستعيد تزامن اللعب…');
     return;
   }
   const o=netTarget.strikers[1],age=Math.min(.25,netAge()+(performance.now()-netAt)/1000),opp=g.strikers[1];
@@ -241,7 +241,7 @@ function handleEvents() {
 }
 
 function showResult(winner) {
-  if (over) return; over = true;
+  if (over) return; over = true;$('hkNetwork').hidden=true;
   const ai = ['ai','online'].includes(prefs.mode),draw=winner<0,mine=!draw&&(ai?winner===0:true);
   if(online)window.BS_CAREER?.refresh?.()?.catch?.(()=>{});else window.BS_CAREER?.record?.({id:roundReceipt,game:'hockey',win:winner===0})?.catch?.(()=>{});window.BS_STAKE?.settle?.({win:winner===0});
   prefs.played++; if (ai && winner === 0) prefs.wins++; save({ played: prefs.played, wins: prefs.wins });
@@ -302,8 +302,18 @@ $('fsBtn').onclick = async () => { try { if (document.fullscreenElement) await d
 addEventListener('blur', () => { if (running && !over && count <= 0) setPaused(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && running && !over && count <= 0) setPaused(true); });
 
-const networkStatus=text=>{$('hkConnection').textContent=text;const live=$('hkLiveConnection');if(live){live.hidden=!text||prefs.mode!=='online';live.textContent=text;live.dataset.connected=String(text==='متصل');}const retry=$('hkReconnect');if(retry)retry.hidden=!online?.token||!running||!text||text==='متصل'||text.includes('بانتظار');if(running&&online&&text!=='متصل'&&!text.includes('بانتظار لاعب'))banner(text,'network',2000);};
-const reconnect=document.createElement('button');reconnect.id='hkReconnect';reconnect.type='button';reconnect.hidden=true;reconnect.className='hk-reconnect';reconnect.textContent='إعادة الاتصال';reconnect.onclick=()=>online?.resume({force:true})?.catch(e=>networkStatus(e.message));$('game').append(reconnect);
+const networkStatus=text=>{
+ $('hkConnection').textContent=text;
+ const panel=$('hkNetwork'),retry=$('hkReconnect'),ready=text==='متصل';
+ panel.hidden=!text||ready||!running||over||!online;
+ $('hkLiveConnection').textContent=text;
+ // Only offer a tap when it can start a new attempt, never during an active retry.
+ retry.hidden=!online?.token||!(online.closed||text.startsWith('تعذر'));
+};
+$('hkReconnect').onclick=()=>{
+ const pending=online?.resume({force:true});
+ if(pending){$('hkReconnect').hidden=true;pending.catch(()=>{});}
+};
 // 33.8.0: while a quick match waits, the seconds before a computer opponent sits down
 let searchTimer=0;
 function showSearch(packet){const box=$('hkSearch');if(!box)return;clearInterval(searchTimer);const waiting=packet?.status==='lobby'&&Number.isFinite(packet.botIn);box.hidden=!waiting;$('hkRoom').classList.toggle('is-quick',waiting);if(!waiting){searchTimer=0;return;}const until=Date.now()+packet.botIn;const paint=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));box.textContent=left?'نبحث لك عن منافس… '+left:'لقينا لك منافس…';if(!left)clearInterval(searchTimer);};paint();searchTimer=setInterval(paint,500);}
@@ -311,17 +321,22 @@ const NAME_KEY='bs-player-name-v33';
 try{const saved=localStorage.getItem(NAME_KEY);if(saved&&!$('hkName').value)$('hkName').value=saved.slice(0,20);}catch{}
 $('hkName').addEventListener('change',()=>{const v=$('hkName').value.trim().slice(0,20);try{if(v)localStorage.setItem(NAME_KEY,v);}catch{}});
 let enteringOnline=false;
-async function enterOnline(kind){if(enteringOnline)return;enteringOnline=true;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=true);try{audio.init();online?.close();onlineRound=0;online=new HockeyOnline({onStatus:networkStatus,onState:packet=>{if(packet.status==='lobby'||searchTimer)showSearch(packet);if(packet.status==='lobby'||packet.status==='finished'&&!packet.g){$('hkRoom').hidden=false;$('hkRoomCode').textContent=packet.code;$('hkPeople').textContent=packet.players.map(p=>p.name+(p.bot||p.connected?' · متصل':' · انقطع')).join(' × ');}if(packet.g){if(packet.round!==onlineRound){onlineRound=packet.round;netFrame=packet.frame;startGame(packet);netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();netShow=null;g.remote=[false,true];netFix.x=netFix.y=0;myHitAt=-1e9;myHitId=0;claimAt=-1e9;updateScore();}else{const stale=performance.now()-netAt>600||netTarget.paused;netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();g.remote=[false,true];g.score=[...netTarget.score];g.phase=netTarget.phase;g.winner=netTarget.winner;g.maxRally=netTarget.maxRally;if(stale||packet.paused){
+async function enterOnline(kind){if(enteringOnline)return;
+ // The shared lobby can click Create before the mode selector has bound its handler.
+ if(prefs.mode!=='online'){prefs.mode='online';renderMenu();}
+ enteringOnline=true;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=true);try{audio.init();online?.close();onlineRound=0;online=new HockeyOnline({onStatus:networkStatus,onState:packet=>{if(packet.status==='lobby'||searchTimer)showSearch(packet);if(packet.status==='lobby'||packet.status==='finished'&&!packet.g){$('hkRoom').hidden=false;$('hkRoomCode').textContent=packet.code;$('hkPeople').textContent=packet.players.map(p=>p.name+(p.bot||p.connected?' · متصل':' · انقطع')).join(' × ');}if(packet.g){if(packet.round!==onlineRound){onlineRound=packet.round;netFrame=packet.frame;startGame(packet);netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();netShow=null;g.remote=[false,true];netFix.x=netFix.y=0;myHitAt=-1e9;myHitId=0;claimAt=-1e9;updateScore();}else{const stale=performance.now()-netAt>600||netTarget.paused;netTarget=hockeyPerspective(packet.g,online.seat);netTarget.paused=packet.paused;netTarget.serverNow=packet.serverNow;netHits=packet.hits||[0,0];netAt=performance.now();g.remote=[false,true];g.score=[...netTarget.score];g.phase=netTarget.phase;g.winner=netTarget.winner;g.maxRally=netTarget.maxRally;if(stale||packet.paused){
       Object.assign(g.puck,netTarget.puck);Object.assign(g.strikers[1],netTarget.strikers[1]);
       netFix.x=netFix.y=0;netShow=null;myHitAt=-1e9;myHitId=netHits[online.seat]||0;trail=[];
     }
-    if(packet.frame!==netFrame){netFrame=packet.frame;if(count<=0)netWord();g.events=(netTarget.events||[]).filter(e=>e.type!=='wall'&&!(e.type==='hit'&&e.who===0));handleEvents();}updateScore();}if(packet.status==='finished'&&!over)showResult(g.winner);}}});await online.enter(kind,{name:window.BS_SOCIAL?.accountName?.()||$('hkName').value||'لاعب',target:prefs.target,code:$('hkCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))});}catch(e){if(e.name!=='AbortError')networkStatus(e.message);}finally{enteringOnline=false;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=false);}}
+    if(packet.frame!==netFrame){netFrame=packet.frame;if(count<=0)netWord();g.events=(netTarget.events||[]).filter(e=>e.type!=='wall'&&!(e.type==='hit'&&e.who===0));handleEvents();}updateScore();}if(packet.status==='finished'&&!over)showResult(g.winner);}}});await online.enter(kind,{name:window.BS_SOCIAL?.accountName?.()||$('hkName').value||'لاعب',target:prefs.target,code:$('hkCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))});}catch(e){if(e.name!=='AbortError'&&!online?.recovering)networkStatus(e.message);}finally{enteringOnline=false;['hkQuick','hkCreate','hkJoin'].forEach(id=>$(id).disabled=false);}}
 $('hkQuick').onclick=()=>enterOnline('quick');$('hkCreate').onclick=()=>enterOnline('create');$('hkJoin').onclick=()=>/^95[0-9]{4}$/.test($('hkCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)))?enterOnline('join'):networkStatus('اكتب رمز غرفة الهوكي المكوّن من 6 أرقام');
 $('hkCode').addEventListener('keydown',event=>{if(event.key==='Enter')$('hkJoin').click();});
 $('hkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/hockey?room='+online.code);networkStatus('تم نسخ الرابط');}catch{networkStatus('رمز غرفتك: '+online.code);}};$('hkCancel').onclick=()=>{online?.close();online=null;showSearch(null);$('hkRoom').hidden=true;networkStatus('');};$('hkExit').onclick=toMenu;
 window.addEventListener('pagehide',()=>online?.close({leave:false}));
-window.addEventListener('pageshow',()=>online?.resume?.()?.catch?.(e=>networkStatus(e.message)));
-window.addEventListener('online',()=>online?.resume?.()?.catch?.(e=>networkStatus(e.message)));
+const resumeHockey=()=>online?.resume?.()?.catch?.(()=>{});
+window.addEventListener('pageshow',resumeHockey);
+window.addEventListener('online',resumeHockey);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeHockey();});
 renderMenu();
 const invited=new URLSearchParams(location.search).get('room');if(/^95[0-9]{4}$/.test(invited||'')){prefs.mode='online';$('hkCode').value=invited;renderMenu();enterOnline('join');}
 if (location.search.includes('debug')) window.__hockey = { get g() { return g; }, get shown() { return netShow || g?.puck; }, start: startGame, prefs, hands, renderer, setCount(v) { count = v; } };

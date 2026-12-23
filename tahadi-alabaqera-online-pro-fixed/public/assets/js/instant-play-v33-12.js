@@ -118,7 +118,10 @@
   // parameters sometimes survive a share or a bookmark.
   const embedded = Boolean(root.BS_PARTY_LINK || root.top !== root.self || params.has('party') || params.get('embedded') === '1');
   const direct = params.has('room');
-  const own = embedded || direct || params.has('daily') || params.has('level') ||
+  // Matchmaking has already handed this player a quiz seat. Do not open the
+  // shared lobby over the authoritative game or restart a second quick search.
+  const quizMatch = key === 'online' && Boolean(params.get('quickMatch') || params.get('match'));
+  const own = embedded || direct || quizMatch || params.has('daily') || params.has('level') ||
     ['stage','round','resume','journey','challenge'].some(name=>params.has(name)) ||
     (key === 'paths-online' && params.get('mode') === 'friends');
   const instant = Boolean(game) && !own && !['menu', 'online', 'room'].includes(play) && !root.BS_PARTY_LINK && root.top === root.self;
@@ -379,7 +382,7 @@
   ready(watchMenu);
   ready(inviteWhenRoomReady);
   if (!instant) {
-    if (embedded) return;
+    if (embedded || quizMatch) return;
     if (game.go) { loc.replace(game.go + loc.search); return; }
     // A legacy level link should only bypass the lobby on games that can open it.
     if (!direct && !play && own && !['paths-online','sudoku'].includes(key)) {

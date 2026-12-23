@@ -212,6 +212,17 @@
     return data;
   }
   async function logout() {
+    // 33.56.0: this phone stops getting the account's notifications once it signs out
+    try {
+      const reg = token() && 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/') : null;
+      const sub = await reg?.pushManager?.getSubscription?.();
+      if (sub) {
+        try { await api('/api/social/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) }); } catch {}
+        // Also cancel the device subscription even if the server is unreachable.
+        try { await sub.unsubscribe(); } catch {}
+      }
+    } catch {}
+    try { localStorage.removeItem('bs-push-on'); } catch {}
     try { if (token()) await api('/api/social/logout', { method: 'POST' }); } catch {}
     closeRealtime();
     setSession('', null);
@@ -555,6 +566,10 @@
     invites: () => openInvites(), isLoggedIn: () => Boolean(token()), profile: () => (token() ? cachedProfile() : null), events,
     accountName: () => accountName(), gameLabel, bindInviteLink, setPhoto, reportPhoto, moderation,
     dmSend, dmList, dmThread, sessionToken: () => token() || '', openLounge, loungeRecent,
+    // 33.56.0: phone notifications
+    pushKey: () => api('/api/social/push/key'),
+    pushSubscribe: (subscription) => api('/api/social/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription }) }),
+    pushUnsubscribe: (endpoint) => api('/api/social/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) }),
   };
   window.BS_SOCIAL = apiPublic;
   // any [data-lounge-open] (the bottom bar, the home card, the friends page) opens «الساحة» right where you are

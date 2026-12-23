@@ -64,7 +64,7 @@ test('seven elemental dice in the shop, each with its own look, effect and sound
   for (const k of ids) {
     const item = C.CATALOG.find((i) => i.id === 'dice-' + k);
     assert.ok(item, k); assert.equal(item.type, 'dice'); assert.equal(item.collection, 'elements-33-28');
-    assert.ok(item.price >= 400 && item.price <= 600, 'a middle price');
+    assert.ok(item.price >= 2000 && item.price <= 4500, 'a middle price');
     assert.ok(C.STOREFRONT.includes(item.id));
     assert.ok(C.COSMETIC_STYLES['dice-' + k]);
     for (const pose of ['roll', 'land']) assert.ok(existsSync(new URL(`../public/assets/sounds/luxe-v33-11-4/${k}-${pose}.wav`, import.meta.url)), k + pose);

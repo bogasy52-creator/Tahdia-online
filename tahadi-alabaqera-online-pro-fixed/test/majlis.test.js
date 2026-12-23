@@ -29,9 +29,9 @@ test('entries equip separately, quiet entry and gift effects remain available',(
 test('a delivered animated gift is permanent, replay-safe and has no public receipt',async()=>{
  const {env,a,b}=await accounts();
  const ctx=env.BOARD_ROOMS.peek('social:user:playerali').ctx;
- await ctx.storage.put('career',Career.normalize({coins:600}));
+ await ctx.storage.put('career',Career.normalize({coins:Career.CATALOG.find(i=>i.id==='move-tribute-crown').price+100}));
  const send=()=>api(env,'/api/social/gifts',gift,a.token);
- const gift={id:crypto.randomUUID(),item:'move-tribute-crown',price:500,to:b.profile.username,born:b.profile.createdAt};
+ const gift={id:crypto.randomUUID(),item:'move-tribute-crown',price:Career.CATALOG.find(i=>i.id==='move-tribute-crown').price,to:b.profile.username,born:b.profile.createdAt};
  for(let i=0;i<2;i++)assert.equal((await send()).data.gift?.state,'delivered');
  assert.equal((await api(env,'/api/social/career',undefined,a.token)).data.career.coins,100);
  const c=(await api(env,'/api/social/career',undefined,b.token)).data.career;

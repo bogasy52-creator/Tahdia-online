@@ -383,7 +383,7 @@ body.ts-embedded :is(.ts-leave,#tsQuit,#tsResultSolo,#tsResultFriends,#tsAgain,.
 
 /* ---------- pieces and effects ---------- */
 .mp-tokens,.mp-fx{position:absolute;inset:0;pointer-events:none;z-index:6}
-.mp-token{position:absolute;left:0;top:0;width:clamp(18px,5.4vw,32px);height:clamp(24px,7vw,42px);translate:-50% -78%;display:block;transition:left .15s ease-out,top .15s ease-out;filter:drop-shadow(0 3px 2px #000a)}
+.mp-token{position:absolute;left:0;top:0;width:clamp(18px,5.4vw,32px);height:clamp(24px,7vw,42px);translate:-50% -78%;display:block;transition:transform .15s ease-out;will-change:transform;filter:drop-shadow(0 3px 2px #000a)}
 .mp-token svg{width:100%;height:100%;display:block}
 .mp-token[hidden]{display:none}
 .mp-token.active{animation:mpBob 1.4s ease-in-out infinite}
@@ -393,7 +393,7 @@ body.ts-embedded :is(.ts-leave,#tsQuit,#tsResultSolo,#tsResultFriends,#tsAgain,.
 .mp-token.walking{animation:none}
 .mp-token.hop{animation:mpHop .17s ease-out}
 @keyframes mpHop{50%{translate:-50% -120%}}
-.mp-token.jailing{transition:left .55s ease-in-out,top .55s ease-in-out;animation:mpJail .6s ease}
+.mp-token.jailing{transition:transform .55s ease-in-out;animation:mpJail .6s ease}
 @keyframes mpJail{50%{scale:1.4;rotate:20deg}}
 .mp-token.jailed{filter:drop-shadow(0 3px 2px #000a) grayscale(.35)}
 .mp-float{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(12px,3.6vw,18px);text-shadow:0 2px 6px #000;animation:mpFloat 1.5s ease-out forwards;white-space:nowrap;z-index:8}
@@ -668,7 +668,7 @@ body.ts-embedded :is(.ts-leave,#tsQuit,#tsResultSolo,#tsResultFriends,#tsAgain,.
 .mp-dice-note{bottom:auto!important;top:3px}
 
 /* ---------- 33.26.0: a walk you can follow, nerves on the clock, squares in reach ---------- */
-.mp-token.walking{transition:left .2s cubic-bezier(.3,.7,.4,1),top .2s cubic-bezier(.3,.7,.4,1)!important}
+.mp-token.walking{transition:transform .2s cubic-bezier(.3,.7,.4,1)!important}
 .mp-token svg{transform-origin:50% 100%}
 .mp-ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 12px var(--c);pointer-events:none;animation:mpRipple .8s ease-out both;z-index:7}
 @keyframes mpRipple{from{transform:scale(.4);opacity:1}to{transform:scale(5.5);opacity:0}}

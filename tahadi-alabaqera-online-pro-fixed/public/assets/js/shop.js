@@ -105,7 +105,7 @@
  function renderItems(p){
   const focused=document.activeElement,mark=bookmark(focused),grid=$('storeGrid'),owner=api.access?.().role==='owner',saved=favorites(),terms=searchable(query).split(' ').filter(Boolean);grid.querySelectorAll('.cosmetic-preview').forEach(box=>lazyArt?.unobserve(box));grid.replaceChildren();
   const list=catalog().filter(item=>(item.source!=='owner'||owner)&&(view==='inventory'?p.owned.includes(item.id):!item.retired&&(item.price>0||item.source==='owner'||item.source==='journey'||item.source==='achievement'))&&(filter==='all'||filter==='favorites'&&saved.has(item.id)||filter==='owned'&&p.owned.includes(item.id)||item.type===filter)&&(rarity==='all'||(item.rarity||'common')===rarity)&&terms.every(term=>searchable(item.name+' '+item.description+' '+typeNames[item.type]).includes(term)));
-  list.sort((a,b)=>sort==='price-low'?price(a)-price(b):sort==='price-high'?price(b)-price(a):sort==='owned'?Number(p.owned.includes(b.id))-Number(p.owned.includes(a.id)):Number(b.price>=450)-Number(a.price>=450));
+  list.sort((a,b)=>sort==='price-low'?price(a)-price(b):sort==='price-high'?price(b)-price(a):sort==='owned'?Number(p.owned.includes(b.id))-Number(p.owned.includes(a.id)):Number((b.basePrice??b.price)>=450)-Number((a.basePrice??a.price)>=450));
   for(const item of list){
    const owned=p.owned.includes(item.id),equipped=p.equipped[item.type]===item.id,cost=price(item),sale=cost<item.price,locked=Boolean(item.source&&!owned);
    const card=node('article','store-card');card.dataset.rarity=item.rarity||'common';card.dataset.item=item.id;card.dataset.equipped=equipped;card.appendChild(preview(item));card.appendChild(node('span','rarity '+item.rarity,rarityNames[item.rarity]||'أصلي'));

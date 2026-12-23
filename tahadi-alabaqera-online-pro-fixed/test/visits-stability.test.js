@@ -24,6 +24,7 @@ test('only the owner sees visit history including guests, a confirmed leave, and
  await beat({cid:'tabsecond012',path:'/ten'},user);
  const visits=await api(env,'/api/social/admin/visits',null,owner);
  assert.equal(visits.data.total,2);
+ assert.equal(visits.data.left+visits.data.online,visits.data.total,'33.58.0: who came in = who left + who is still here');
  assert.match(visits.response.headers.get('cache-control'),/no-store/);
  assert.equal(visits.data.rows.find(v=>v.signed).user,'tayf_7');
  assert.equal(visits.data.rows.find(v=>!v.signed).reason,'left');

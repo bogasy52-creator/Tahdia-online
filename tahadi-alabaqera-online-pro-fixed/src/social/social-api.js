@@ -1,4 +1,5 @@
 import {sendGift} from './gifts.js';
+import { PUSH_VAPID_OBJECT } from "./web-push.js";
 import {OWNER_USERNAME,isOwner} from './account-policy.js';
 import {LEDGER_ID} from '../diagnostics/store-ledger.js';
 import {HEALTH_OBJECT} from '../diagnostics/stability.js';
@@ -400,6 +401,25 @@ export async function handleSocialRequest(request, env, options = {}) {
       showOnline: body.showOnline,
       allowMessages: body.allowMessages,
     });
+    return json(result.data, result.response.status);
+  }
+
+  // 33.56.0: phone notifications: the public key, and this phone joining or leaving the account
+  if (request.method === "GET" && url.pathname === "/api/social/push/key") {
+    const ns = socialNamespace(env);
+    if (!ns) return json({ ok: false, error: "unavailable" }, 503);
+    const res = await ns.get(ns.idFromName(PUSH_VAPID_OBJECT)).fetch("https://social.internal/push/vapid", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    const keys = await readJson(res);
+    return keys?.publicKey ? json({ ok: true, publicKey: keys.publicKey }) : json({ ok: false, error: "unavailable" }, 503);
+  }
+  if (request.method === "POST" && (url.pathname === "/api/social/push/subscribe" || url.pathname === "/api/social/push/unsubscribe")) {
+    const { response, auth } = await requireAuth(request, env);
+    if (response) return response;
+    const body = await request.json().catch(() => ({}));
+    const stub = stubFor(env, auth.username);
+    if (!stub) return json({ ok: false, error: "unavailable" }, 503);
+    const subscribe = url.pathname.endsWith("/subscribe");
+    const result = await call(stub, subscribe ? "/push/subscribe" : "/push/unsubscribe", subscribe ? { subscription: body?.subscription } : { endpoint: body?.endpoint });
     return json(result.data, result.response.status);
   }
 

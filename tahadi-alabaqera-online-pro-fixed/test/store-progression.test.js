@@ -34,7 +34,7 @@ test('online missions require server-verified results and capped practice cannot
  p=Career.claimObjective(p,'weekly-online',{now});assert.equal(p.coins,before+160);
 });
 test('bundles charge only discounted missing items and repeated purchases never charge again',()=>{
- const bundle=Career.BUNDLES.find(x=>x.id==='royal-set'),start=Career.normalize({coins:5000,owned:['pawn-gold']});
+ const bundle=Career.BUNDLES.find(x=>x.id==='royal-set'),start=Career.normalize({coins:50000,owned:['pawn-gold']});
  const price=Career.bundleQuote(start,bundle.id,{now});assert.equal(price.missing.includes('pawn-gold'),false);assert.ok(price.saving>0);
  const p=Career.purchaseBundle(start,bundle.id,{now});assert.equal(p.coins,start.coins-price.price);
  for(const id of bundle.items){assert.ok(p.owned.includes(id));const item=Career.CATALOG.find(x=>x.id===id);assert.equal(p.equipped[item.type],id)}

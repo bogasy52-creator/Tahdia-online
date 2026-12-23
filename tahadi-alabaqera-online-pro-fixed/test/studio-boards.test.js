@@ -57,7 +57,7 @@ test('manual sound, mute, disabled effects and a closed preview all keep their p
 });
 
 test('new looks are separate purchases, survive storage and travel to seats without disturbing previous inventory',()=>{
-  let account=Career.normalize({coins:9999,owned:['dice-milled','frame-emerald'],equipped:{dice:'dice-milled',frame:'frame-emerald'}});
+  let account=Career.normalize({coins:99999,owned:['dice-milled','frame-emerald'],equipped:{dice:'dice-milled',frame:'frame-emerald'}});
   const original=[...account.owned];
   for(const style of ['pearl','dune']){
     for(const type of ['frame','dice']){

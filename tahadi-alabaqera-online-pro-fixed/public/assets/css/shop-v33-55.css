@@ -1,0 +1,51 @@
+/* 33.55.0 — the shop, finished: the categories stay at hand while you scroll, legendary pieces catch
+   the light, cards answer the finger, and the faces move (their motion lives in reaction-seals.css). */
+html body.shop31[data-club] #shelfStrip{max-width:none;position:sticky;top:calc(var(--sx-head,112px) - 1px);z-index:14;margin-inline:-16px;padding:9px 16px 10px;background:var(--v34-bg);box-shadow:0 10px 16px -10px #000c;border-bottom:1px solid #8a63d233;scroll-padding-inline:16px}
+html body.shop31[data-club] #shelfStrip button{transition:background-color .18s,color .18s,border-color .18s,transform .18s}
+html body.shop31[data-club] #shelfStrip button[aria-pressed=true]{box-shadow:0 4px 14px #ffd45e33}
+html body.shop31[data-club] #collectionGrid .sx-section{scroll-margin-top:calc(var(--sx-head,112px) + 64px)}
+/* the face keeps its soft shadow inside its new motion layer */
+html body.shop31[data-club] .rx-face>.rx-motion>.rx-crop{filter:drop-shadow(0 5px 6px #08031852)}
+/* cards answer a press */
+html body.shop31[data-club] #collectionGrid .sx-card{transition:transform .16s ease,box-shadow .2s ease}
+html body.shop31[data-club] #collectionGrid .sx-card:active{transform:scale(.975)}
+/* legendary: a gold edge and a slow light that crosses the picture */
+html body.shop31[data-club] #collectionGrid .sx-card.tier-legendary{border-color:#d7b469!important;box-shadow:0 0 0 1px #ffd45e33,0 10px 26px #ffc24a1f}
+html body.shop31[data-club] #collectionGrid .sx-card.tier-legendary .sx-card-art::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,#fff0 36%,#fff3c94d 48%,#ffffff26 52%,#fff0 62%) no-repeat;background-size:280% 100%;background-position:150% 0}
+html body.shop31[data-club] #collectionGrid .sx-card.tier-epic .sx-card-art::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 100%,#b07aff30,#b07aff00 62%)}
+@media (prefers-reduced-motion:no-preference){
+ html body.shop31[data-club] #collectionGrid .sx-card.tier-legendary .sx-card-art::after{animation:sx55-sheen 7s ease-in-out infinite}
+ html body.shop31[data-club] #collectionGrid .sx-card.tier-legendary:nth-child(2n) .sx-card-art::after{animation-delay:-3.5s}
+ html body.shop31[data-club] #collectionGrid .sx-card.tier-epic .sx-card-art::after{animation:sx55-glow 4.5s ease-in-out infinite}
+}
+@keyframes sx55-sheen{0%,68%{background-position:150% 0}86%,100%{background-position:-50% 0}}
+@keyframes sx55-glow{0%,100%{opacity:.55}50%{opacity:1}}
+/* a soft placeholder while a card's picture is on its way */
+html body.shop31[data-club] #collectionGrid .sx-card-art:not(:has(.sx-art))::before{content:'';position:absolute;inset:24%;border-radius:50%;background:linear-gradient(100deg,#ffffff07 30%,#ffffff1a 50%,#ffffff07 70%);background-size:220% 100%}
+@media (prefers-reduced-motion:no-preference){html body.shop31[data-club] #collectionGrid .sx-card-art:not(:has(.sx-art))::before{animation:sx55-skel 1.3s linear infinite}}
+@keyframes sx55-skel{0%{background-position:120% 0}100%{background-position:-120% 0}}
+/* a legendary frame in a shop card fits its picture box (its tall stage is for the big preview) */
+html body.shop31[data-club] #collectionGrid .sx-card .sx-art-frame:has(.legend-decorated){min-height:0;padding:10px;justify-content:center;align-items:center}
+/* 33.57.0: the wallet glows and its number flashes while the balance counts to its new value */
+html body.shop31 .sx-wallet.coin-tick{transition:box-shadow .3s}
+html body.shop31 .sx-wallet.coin-up{box-shadow:0 0 0 2px #ffd45e66,0 0 20px #ffc53380}
+html body.shop31 .sx-wallet.coin-up b{animation:sx57-up .9s ease-out}
+html body.shop31 .sx-wallet.coin-down b{animation:sx57-down .9s ease-out}
+@keyframes sx57-up{30%{color:#ffe28a;text-shadow:0 0 12px #ffc533}}
+@keyframes sx57-down{30%{color:#ffc0c0}}
+@media (prefers-reduced-motion:reduce){html body.shop31 .sx-wallet b{animation:none!important}}
+/* 33.59.0: هدفي — the piece a player is saving for, with a filling bar */
+html body.shop31 .sx-goal{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin:12px 0 4px;padding:14px 16px 12px;border-radius:20px;background:linear-gradient(135deg,#2b2050,#18243f);border:1px solid #ffd45e44;box-shadow:0 10px 26px #0005;color:#fff}
+html body.shop31 .sx-goal[hidden]{display:none}
+html body.shop31 .sx-goal-head{display:flex;flex-direction:column;gap:3px;min-width:0;padding-inline-start:30px}
+html body.shop31 .sx-goal-head small{color:#ffd45e;font-weight:800;font-size:12px}
+html body.shop31 .sx-goal-head b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.shop31 .sx-goal-open{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:800;color:#2a1a00;background:linear-gradient(180deg,#ffe28a,#ffb020);box-shadow:0 4px 12px #ffb02040;cursor:pointer}
+html body.shop31 .sx-goal-meter{grid-column:1/-1;height:10px;border-radius:999px;background:#ffffff16;overflow:hidden}
+html body.shop31 .sx-goal-meter i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffb020,#ffe28a);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+html body.shop31 .sx-goal p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.6;color:#ffffffc4}
+html body.shop31 .sx-goal-drop{position:absolute;top:8px;inset-inline-start:8px;width:24px;height:24px;border:0;border-radius:50%;background:#ffffff14;color:#ffffffb0;font-size:16px;line-height:24px;padding:0;cursor:pointer}
+html body.shop31 .sx-goal.ready{border-color:#ffd45e;box-shadow:0 0 0 2px #ffd45e55,0 0 28px #ffc53350}
+html body.shop31 .sx-goal.ready .sx-goal-meter i{background-image:linear-gradient(90deg,#ffb020,#fff3c4,#ffb020);background-size:200% 100%;animation:sx59-shine 1.8s linear infinite}
+@keyframes sx59-shine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){html body.shop31 .sx-goal-meter i{transition:none;animation:none!important}}

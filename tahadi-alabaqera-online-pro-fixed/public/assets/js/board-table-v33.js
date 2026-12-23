@@ -18,6 +18,10 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   const player=createStepPlayer(async(next,{animate,signal})=>{
     if(signal?.aborted)return;
     room=next;window.BS_HERO_FX?.frame(next);
+    // 33.56.0: a cup match decided before it began (the other player never came): straight back to the cup
+    if(next.status==='finished'&&next.noShow&&next.tournament){window.BS_PLATFORM?.toast?.('خصمك ما حضر، تأهلت للدور الجاي 🎉');setTimeout(()=>{location.href='/tournament?room='+encodeURIComponent(next.tournament);},2600);return;}
+    if(next.status==='finished'&&next.tournament)requestAnimationFrame(()=>cupButtons(next));
+    if(next.status==='finished')winShower(next);
     if(next.status==='lobby'){
       onLobby?.(next);
       menu.lobby(lobbyModel(next));
@@ -124,6 +128,8 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     };
   }
   function leave(){
+    // 33.56.0: leaving a cup match in play gives the match away: ask first
+    if(room?.tournament&&room.status==='playing'&&!window.confirm('لو طلعت الحين تخسر مواجهة البطولة. متأكد تطلع؟'))return;
     leaving=true;
     if(room?.code)window.BS_GAME_MENU?.forget(game,room.code);
     client?.close();client=null;room=null;player.reset();
@@ -131,8 +137,31 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   }
   /** After a match: a friends' room goes back to its lobby (the host decides);
       a public table is over, so «جولة جديدة» finds the next one. */
+  // 33.57.0: a win in any table game ends in a shower of ribbons, stars and gold, once per match
+  const showered=new Set();
+  function winShower(at){
+    const s=at.state,me=at.me?.index;if(!s||!Number.isInteger(me)||game==='monopoly')return;
+    const won=Number.isInteger(s.winner)?s.winner===me:Number.isInteger(s.winnerTeam)?me%2===s.winnerTeam:false;
+    const key=at.code+':'+(at.startedAt||0);if(!won||showered.has(key))return;showered.add(key);
+    setTimeout(()=>{import('/assets/js/win-fx-v33-57.js?v=33.57.0').then(fx=>fx.confetti()).catch(()=>{});try{window.BS_CELEBRATE?.fireworks?.(document.body,{count:3});window.BS_AUDIO?.vibrate?.([20,50,20,50,40]);}catch{}},350);
+  }
+  // 33.56.0: after a cup match the end screen leads back to the cup (there is no rematch in a cup)
+  // a game may draw its end screen later or redraw it, so the cup keeps the label until the page is left
+  let cupWatch=null;const CUP_BACK='ارجع للبطولة 🏆';
+  function cupButtons(at){
+    const relabel=()=>{for(const b of document.querySelectorAll('button')){
+      const text=b.textContent.trim();if(!b.offsetParent)continue;
+      if(text===CUP_BACK){if(b.disabled)b.disabled=false;continue;}
+      if(!/^(جولة جديدة|بانتظار المضيف|مباراة جديدة|العب مرة ثانية)$/.test(text))continue;
+      b.textContent=CUP_BACK;b.disabled=false;
+      if(!b.dataset.cupBack){b.dataset.cupBack='1';b.addEventListener('click',e=>{if(b.textContent.trim()!==CUP_BACK)return;e.preventDefault();e.stopImmediatePropagation();location.href='/tournament?room='+encodeURIComponent(at.tournament);},{capture:true});}
+    }};
+    relabel();
+    if(!cupWatch&&typeof MutationObserver==='function'){let f=0;cupWatch=new MutationObserver(()=>{cancelAnimationFrame(f);f=requestAnimationFrame(relabel);});cupWatch.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','disabled']});}
+  }
   async function again(){
     if(!room)return;
+    if(room.tournament){location.href='/tournament?room='+encodeURIComponent(room.tournament);return;}
     if(room.publicMatch){
       const mode=room.variant||quickMode||'classic',seats=room.tableSeats||quickSeats||null;
       leave();menu.setMode?.(mode);quickMode=mode;quickSeats=seats;retriedQuick=false;connect();

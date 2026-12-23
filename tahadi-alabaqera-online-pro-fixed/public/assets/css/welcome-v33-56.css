@@ -1,0 +1,65 @@
+/* 33.56.0: the first-visit welcome */
+html.welcome-open,html.welcome-open body{overflow:hidden}
+.bs-welcome{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:end center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:#07031acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);direction:rtl;font-family:inherit}
+.bs-welcome-card{width:min(100%,440px);max-height:calc(100svh - 32px);overflow:auto;padding:22px 18px 18px;border-radius:26px;background:radial-gradient(120% 70% at 50% 0,#4b1fa3 0,#24105a 52%,#150838 100%);border:1px solid #ffd45e4d;box-shadow:0 24px 60px #000b,inset 0 1px 0 #ffffff1a;color:#fff;text-align:center}
+.bs-welcome-crown{display:block;margin:-6px auto 6px;width:72px;height:72px;border-radius:20px;box-shadow:0 10px 24px #0008}
+.bs-welcome h2{margin:6px 0 2px;font-size:24px;line-height:1.5;background:linear-gradient(180deg,#fff3c4,#ffc533 60%,#e8961a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bs-welcome-lead{margin:0 0 12px;color:#ddd2ff;font-size:15px}
+.bs-welcome-points{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;text-align:start}
+.bs-welcome-points li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff14}
+.bs-welcome-points span{font-size:24px;line-height:1;flex:none}
+.bs-welcome-points b{display:block;font-size:15px}
+.bs-welcome-points small{display:block;font-size:13px;color:#cfc3f4;line-height:1.5}
+.bs-welcome-pick{margin:4px 0 8px;font-weight:800;color:#ffe7a6;text-align:start}
+.bs-welcome-games{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.bs-welcome-games a{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:399/150;border:1px solid #ffd45e40;box-shadow:0 6px 14px #0007;color:#fff;text-decoration:none}
+.bs-welcome-games img{display:block;width:100%;height:100%;object-fit:cover}
+.bs-welcome .bs-welcome-go{width:100%;min-height:52px;border:0;border-radius:16px;font:inherit;font-size:18px;font-weight:900;color:#2a1600;background:linear-gradient(180deg,#ffe08a,#ffbf2e);box-shadow:0 6px 0 #b9791a,0 12px 22px #0007;cursor:pointer}
+.bs-welcome .bs-welcome-go:focus-visible{outline:3px solid #fff8;outline-offset:3px}
+.bs-welcome .bs-welcome-go:active{transform:translateY(3px);box-shadow:0 3px 0 #b9791a,0 8px 16px #0007}
+@media (prefers-reduced-motion:no-preference){
+ .bs-welcome{animation:bsw-fade .25s ease-out both}
+ .bs-welcome-card{animation:bsw-rise .42s cubic-bezier(.2,.9,.25,1.1) both}
+ .bs-welcome.is-leaving{animation:bsw-fade .2s ease-in reverse both}
+}
+@keyframes bsw-fade{from{opacity:0}to{opacity:1}}
+@keyframes bsw-rise{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+@media (min-height:760px){.bs-welcome{place-items:center}}
+@media (max-height:700px){
+ .bs-welcome-card{padding:14px 14px 14px}
+ .bs-welcome-crown{width:52px;height:52px;border-radius:15px;margin:-2px auto 2px}
+ .bs-welcome h2{font-size:20px;margin:2px 0}
+ .bs-welcome-lead{display:none}
+ .bs-welcome-points{gap:6px;margin-bottom:8px}
+ .bs-welcome-points li{padding:7px 10px}
+ .bs-welcome-points small{font-size:12px;line-height:1.4}
+ .bs-welcome-games{gap:6px;margin-bottom:10px}
+ .bs-welcome .bs-welcome-go{min-height:46px}
+}
+/* Keep the welcome action accessible on the shortest phone viewports, including landscape. */
+@media (max-height:530px) and (orientation:portrait) {
+ .bs-welcome{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+ .bs-welcome-card{max-height:calc(100svh - 16px - env(safe-area-inset-bottom));padding:10px}
+ .bs-welcome-crown{width:38px;height:38px;margin:0 auto}
+ .bs-welcome h2{font-size:18px;margin:0}
+ .bs-welcome-points{gap:4px;margin-bottom:5px}
+ .bs-welcome-points li{padding:5px 7px;gap:7px}
+ .bs-welcome-points b{font-size:13px}.bs-welcome-points small{font-size:11px}
+ .bs-welcome-points span{font-size:19px}
+ .bs-welcome-pick{font-size:13px;margin:2px 0 4px}
+ .bs-welcome-games{gap:4px;margin-bottom:6px}
+ .bs-welcome .bs-welcome-go{min-height:44px;font-size:16px}
+}
+@media (max-height:500px) and (orientation:landscape) {
+ .bs-welcome{place-items:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+ .bs-welcome-card{width:min(100%,690px);max-height:calc(100svh - 12px - env(safe-area-inset-bottom));padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;gap:4px 12px}
+ .bs-welcome-crown,.bs-welcome-lead{display:none}
+ .bs-welcome h2{grid-column:1/-1;grid-row:1;font-size:19px}
+ .bs-welcome-points{grid-column:1;grid-row:2/5;margin:0;gap:5px;align-content:start}
+ .bs-welcome-points li{padding:5px 7px;gap:6px}
+ .bs-welcome-points b{font-size:13px}.bs-welcome-points small{font-size:11px}
+ .bs-welcome-points span{font-size:19px}
+ .bs-welcome-pick{grid-column:2;grid-row:2;margin:0;font-size:13px}
+ .bs-welcome-games{grid-column:2;grid-row:3;gap:4px;margin:0;align-self:start}
+ .bs-welcome .bs-welcome-go{grid-column:2;grid-row:4;min-height:44px;font-size:16px}
+}

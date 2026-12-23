@@ -10,6 +10,7 @@ import {normalizeJourney,commitJourney,journeyStats} from '../../public/assets/j
 import {OWNER_USERNAME,isOwner,accountAccess,accountCareer} from './account-policy.js';
 import {LEADERBOARD_OBJECT} from '../leaderboard/leaderboard.js';
 import {cleanChat,rateGate,DM_MAX} from './chat-policy.js';
+import {cleanSubscription,createVapidKeys,sendPush,pushMessageFor,PUSH_MAX_SUBSCRIPTIONS,PUSH_VAPID_OBJECT} from './web-push.js';
 import {
   SOCIAL_INVITE_TTL_MS,
   SOCIAL_MAX_FRIENDS,
@@ -111,6 +112,11 @@ export function createSocialUserClass(DurableObject) {
       ? await request.json().catch(() => ({}))
       : {};
 
+    // 33.56.0: phone notifications. The keys live in one object of their own; each account keeps its phones.
+    if (url.pathname === "/push/vapid" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.pushVapid());
+    if (url.pathname === "/push/subscribe" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.pushSubscribe(body));
+    if (url.pathname === "/push/unsubscribe" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.pushUnsubscribe(body));
+    if (url.pathname === "/push/event" && request.method === "POST") { if (!this.profile) return json({ ok: false }, 404); this.pushLater(body); return json({ ok: true }); }
     if(request.method==='POST'&&['/recovery/codes','/recovery/status','/recovery/reset'].includes(url.pathname))return this.ctx.blockConcurrencyWhile(()=>url.pathname==='/recovery/codes'?issueRecovery(this,body):url.pathname==='/recovery/status'?recoveryStatus(this,body):resetWithRecovery(this,body));
     if (url.pathname === "/signup" && request.method === "POST") return this.ctx.blockConcurrencyWhile(()=>this.signup(body));
     if (url.pathname === "/login" && request.method === "POST") return this.ctx.blockConcurrencyWhile(()=>this.login(body));
@@ -784,6 +790,7 @@ export function createSocialUserClass(DurableObject) {
     const all = await this.ctx.storage.list({ prefix: `dm:${peer}:`, limit: 260 });
     if (all.size > 200) await this.ctx.storage.delete([...all.keys()].slice(0, all.size - 200));
     this.broadcast({ type: "dm", message, peer, displayName: meta.displayName, unread: meta.unread || 0, mine: outgoing });
+    if (!outgoing) this.pushLater({ type: "dm", peer, displayName: meta.displayName, text: message.text });
     return json({ ok: true, message });
   }
   async dmThread(body) {
@@ -847,7 +854,65 @@ export function createSocialUserClass(DurableObject) {
       if (keys.length) await this.ctx.storage.delete(keys);
     }
     this.broadcast({ type: "notification", notification });
+    this.pushLater(notification);
     return notification;
+  }
+
+  async pushVapid() {
+    let keys = await this.ctx.storage.get("pushVapid");
+    if (!keys?.jwk?.d) { keys = await createVapidKeys(); await this.ctx.storage.put("pushVapid", keys); }
+    return json(keys);
+  }
+  async pushSubscribe(body) {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const sub = cleanSubscription(body?.subscription);
+    if (!sub) return json({ ok: false, error: "اشتراك الإشعارات غير صالح" }, 400);
+    const subs = ((await this.ctx.storage.get("pushSubs")) || []).filter((s) => s.endpoint !== sub.endpoint);
+    subs.push({ ...sub, at: Date.now() });
+    await this.ctx.storage.put("pushSubs", subs.slice(-PUSH_MAX_SUBSCRIPTIONS));
+    return json({ ok: true, phones: Math.min(subs.length, PUSH_MAX_SUBSCRIPTIONS) });
+  }
+  async pushUnsubscribe(body) {
+    if (!this.profile) return json({ ok: false, error: "الحساب غير موجود" }, 404);
+    const endpoint = String(body?.endpoint || "");
+    const subs = (await this.ctx.storage.get("pushSubs")) || [];
+    const keep = endpoint ? subs.filter((s) => s.endpoint !== endpoint) : [];
+    await this.ctx.storage.put("pushSubs", keep);
+    return json({ ok: true, phones: keep.length });
+  }
+  async pushKeys() {
+    if (this.vapidKeys) return this.vapidKeys;
+    const ns = this.env?.SOCIAL_USERS || this.env?.BOARD_ROOMS;
+    if (!ns) return null;
+    const res = await ns.get(ns.idFromName(PUSH_VAPID_OBJECT)).fetch("https://social.internal/push/vapid", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    const keys = await res.json().catch(() => null);
+    if (keys?.jwk?.d && keys.publicKey) this.vapidKeys = keys;
+    return this.vapidKeys || null;
+  }
+  // Sent only when the player is away: with the game open the same news shows inside it.
+  async pushOut(event) {
+    const message = pushMessageFor(event);
+    if (!message || !this.profile || this.ctx.getWebSockets().length) return "skipped";
+    const subs = (await this.ctx.storage.get("pushSubs")) || [];
+    if (!subs.length) return "skipped";
+    const now = Date.now();
+    this.pushRecent ??= new Map();
+    if (now - (this.pushRecent.get(message.tag) || 0) < 45000) return "skipped";
+    this.pushRecent.set(message.tag, now);
+    const keys = await this.pushKeys();
+    if (!keys) return "failed";
+    const results = await Promise.all(subs.map((sub) => sendPush(sub, message, keys)));
+    if (results.includes("gone")) {
+      const fresh = (await this.ctx.storage.get("pushSubs")) || [];
+      const gone = new Set(subs.filter((_, i) => results[i] === "gone").map((s) => s.endpoint));
+      await this.ctx.storage.put("pushSubs", fresh.filter((s) => !gone.has(s.endpoint)));
+    }
+    return results.includes("sent") ? "sent" : "failed";
+  }
+  pushLater(event) {
+    const task = this.pushOut(event).catch(() => "failed");
+    try { this.ctx.waitUntil?.(task); } catch {}
+    return task;
   }
 
   async markNotificationsRead(ids) {

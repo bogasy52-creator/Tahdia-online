@@ -5,7 +5,7 @@
 import { outlook } from './engines/market-outlook.js?v=33.39.1-plus';
 import * as M from './engines/monopoly-engine.js?v=33.35.0';
 import * as People from './bot-people-v33-35.js?v=33.35.0';
-import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.28.0';
+import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.57.0';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
@@ -180,10 +180,17 @@ function paintBoard() {
 }
 // 33.35.0: the board lies tilted on the table, so screen boxes no longer match its own layout.
 // Pieces and effects inside the board are placed by the board's layout (offsets), which a 3D tilt leaves alone.
+// 33.56.0: a square is measured once per pass: placing every piece no longer re-measures the board
+// after each move (that forced a full layout per piece on a weak phone).
+let boxMemo = null;
 function boardBox(el) {
+  if (!boxMemo) { boxMemo = new Map(); queueMicrotask(() => { boxMemo = null; }); }
+  const known = boxMemo.get(el); if (known) return known;
   const board = $('mpBoard'); let x = 0, y = 0, n = el;
   while (n && n !== board) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-  return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight };
+  const box = { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight };
+  boxMemo.set(el, box);
+  return box;
 }
 function placeTokens(only = null) {
   const layer = $('mpTokens'), box = { left: 0, top: 0 };
@@ -204,7 +211,8 @@ function positionToken(t, sq, index, box = { left: 0, top: 0 }) {
   const spot = (SPOTS[Math.min(n, 4)] || SPOTS[4])[Math.min(k, 3)], step = u * (n > 2 ? 0.27 : 0.3) * (wide || tall ? 1.2 : 1);
   const dx = spot[0] * step * (tall && n === 2 ? 0 : 1), dy = spot[1] * step;
   t.classList.toggle('crowd', n > 2);
-  t.style.left = (r.left - box.left + r.width / 2 + dx) + 'px'; t.style.top = (r.top - box.top + r.height / 2 + dy) + 'px';
+  // 33.57.0: a piece moves by transform (the compositor's job) instead of left/top (a layout per frame)
+  t.style.transform = 'translate(' + (r.left - box.left + r.width / 2 + dx).toFixed(1) + 'px,' + (r.top - box.top + r.height / 2 + dy).toFixed(1) + 'px)';
   t.style.zIndex = String(10 + Math.round(r.top - box.top));
 }
 

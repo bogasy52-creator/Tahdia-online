@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createDOM} from './dom-harness.mjs';
 import {loadAtelier} from './atelier-harness.mjs';
 import {Career} from '../src/career/core.js';
-async function store(){const h=await createDOM('shop.html');h.storage.set('busraj-career-v6',JSON.stringify(Career.normalize({coins:2000})));await h.runFile('assets/js/profile-core.js');await h.runFile('assets/js/career-client.js');await h.context.BS_CAREER.refresh();await loadAtelier(h);return {...h,$:id=>h.doc.getElementById(id)};}
+async function store(){const h=await createDOM('shop.html');h.storage.set('busraj-career-v6',JSON.stringify(Career.normalize({coins:20000})));await h.runFile('assets/js/profile-core.js');await h.runFile('assets/js/career-client.js');await h.context.BS_CAREER.refresh();await loadAtelier(h);return {...h,$:id=>h.doc.getElementById(id)};}
 test('all six pawn previews offer every player colour using the actual sculpture',async()=>{
  const h=await store();
  // «شخصيتي» has no colours: it shows the hero the player equipped

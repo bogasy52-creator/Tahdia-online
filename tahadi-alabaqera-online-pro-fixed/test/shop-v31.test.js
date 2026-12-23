@@ -5,7 +5,7 @@ import {loadAtelier} from './atelier-harness.mjs';
 import {Career} from '../src/career/core.js';
 const now=Date.parse('2026-10-24T12:00:00Z');
 
-async function shop(profile=Career.normalize({coins:3000}),globals={}){
+async function shop(profile=Career.normalize({coins:30000}),globals={}){
  const h=await createDOM('shop.html',globals);let p=profile,calls=0;
  h.context.BS_CAREER={get:()=>p,now:()=>now,account:()=>null,purchase:async(id,o)=>{calls++;p=Career.purchase(p,id,{now,...o});h.context.dispatchEvent({type:'bs-career-change'});},equip:async id=>{p=Career.equip(p,id);},bundle:async(id,o)=>{p=Career.purchaseBundle(p,id,{now,...o});},cart:async(ids,o)=>{p=Career.purchaseCart(p,ids,{now,...o});},claim:async()=>{},daily:async()=>{}};
  await loadAtelier(h);return {...h,get:()=>p,calls:()=>calls,$:id=>h.doc.getElementById(id)};
@@ -27,10 +27,10 @@ test('reactions are sold in their own shelves and stay owned without taking a sl
  assert.ok(h.doc.querySelector('[data-item="dice-dragon"]').classList.contains('tier-legendary'));
  const before=structuredClone(h.get().equipped);await card.querySelector('[data-control="buy"]').onclick();
  assert.equal(h.calls(),0);assert.ok(h.$('priceDialog').open);
- h.$('cancelPrice').onclick();assert.equal(h.get().coins,3000);
+ h.$('cancelPrice').onclick();assert.equal(h.get().coins,30000);
  await card.querySelector('[data-control="buy"]').onclick();
  await h.$('confirmPrice').onclick();
- assert.equal(h.calls(),1);assert.equal(h.get().coins,3000-Career.itemPrice('emote-crown',now));assert.ok(h.get().owned.includes('emote-crown'));assert.deepEqual(h.get().equipped,before);
+ assert.equal(h.calls(),1);assert.equal(h.get().coins,30000-Career.itemPrice('emote-crown',now));assert.ok(h.get().owned.includes('emote-crown'));assert.deepEqual(h.get().equipped,before);
  const after=h.doc.querySelector('[data-item="emote-crown"] [data-control="buy"]');assert.equal(after.textContent,'مملوك');assert.equal(after.disabled,true);
  assert.match(h.$('shopMessage').textContent,/زر التفاعل/);
 });
@@ -44,10 +44,10 @@ test('a link from the game opens the matching shelf and the rail shows each coun
 
 test('the daily offer is the hero, priced at the offer and bought at that price',async()=>{
  const h=await shop(),offer=Career.dailyOffer(now),item=Career.CATALOG.find(i=>i.id===offer.id);
- const hero=h.$('shopHero');assert.equal(hero.dataset.offer,offer.id);assert.match(hero.textContent,new RegExp(item.name));assert.match(hero.textContent,new RegExp(String(offer.price)));assert.match(hero.textContent,/يتجدد العرض بعد/);
+ const hero=h.$('shopHero');assert.equal(hero.dataset.offer,offer.id);assert.match(hero.textContent,new RegExp(item.name));assert.match(hero.textContent.replace(/,/g,''),new RegExp(String(offer.price)));assert.match(hero.textContent,/يتجدد العرض بعد/);
  await hero.querySelector('[data-offer-action="buy"]').onclick();
- assert.equal(h.get().coins,3000);assert.ok(h.$('priceDialog').open);
- await h.$('confirmPrice').onclick();assert.equal(h.get().coins,3000-offer.price);assert.ok(h.get().owned.includes(offer.id));
+ assert.equal(h.get().coins,30000);assert.ok(h.$('priceDialog').open);
+ await h.$('confirmPrice').onclick();assert.equal(h.get().coins,30000-offer.price);assert.ok(h.get().owned.includes(offer.id));
 });
 
 test('the manager sees the manager snake and move; a player never does',async()=>{

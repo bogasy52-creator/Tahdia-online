@@ -15,11 +15,48 @@
   if(target?.matches?.('img[data-v34-cover],img[src*="/brand/home-v34/"]'))report('cover','cover');
   else if(target?.tagName==='SCRIPT'&&target.src)report('error','script unavailable',target.src);
  },true);
- // Event-driven rather than polling frames. Ignore background work and initial loading.
- if(window.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){
+ // Measure repeated visible stalls and tap latency, without polling or collecting input.
+ const ready=()=>document.visibilityState==='visible'&&document.readyState==='complete'&&navigator.onLine!==false;
+ const recent={task:[],tap:[]};
+ function slow(kind,duration){
+  if(!ready()||!Number.isFinite(duration))return;
+  const threshold=kind==='task'?250:200;
+  if(duration<threshold)return;
+  const now=Date.now(),samples=recent[kind].filter(t=>now-t<10000);
+  samples.push(now);recent[kind]=samples.slice(-3);
+  if(duration>=2000||samples.length>=2){recent[kind]=[];report('stall',kind==='task'?'slow-frame':'slow-touch');}
+ }
+ document.addEventListener('visibilitychange',()=>{recent.task=[];recent.tap=[];});
+ const supported=window.PerformanceObserver?.supportedEntryTypes||[];
+ if(supported.includes('longtask')){
   try{new PerformanceObserver(list=>{
-   if(document.visibilityState==='visible'&&document.readyState==='complete'&&list.getEntries().some(e=>e.duration>=2000))report('stall','stall');
+   for(const e of list.getEntries())slow('task',e.duration);
   }).observe({type:'longtask'});}catch{}
+ }
+ let timing=false;
+ if(supported.includes('event')){
+  try{
+   let ids=new Set();
+   new PerformanceObserver(list=>{
+    for(const e of list.getEntries()){
+     if(!['pointerup','click'].includes(e.name)||!e.interactionId||ids.has(e.interactionId))continue;
+     ids.add(e.interactionId);if(ids.size>64)ids=new Set([e.interactionId]);
+     slow('tap',e.duration);
+    }
+   }).observe({type:'event',durationThreshold:160});
+   timing=true;
+  }catch{}
+ }
+ // Safari fallback: only after real touch/pen input, no timer or frame loop.
+ if(!timing&&typeof requestAnimationFrame==='function'&&typeof performance?.now==='function'){
+  let lastTap=0;
+  window.addEventListener('pointerup',e=>{
+   if(!e.isTrusted||!['touch','pen'].includes(e.pointerType)||!ready())return;
+   const start=performance.now(),stamp=Number(e.timeStamp);
+   if(start-lastTap<120)return;lastTap=start;
+   const begin=stamp>0&&stamp<=start&&start-stamp<10000?stamp:start;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(ready())slow('tap',performance.now()-begin);}));
+  },{capture:true,passive:true});
  }
  window.addEventListener('unhandledrejection',event=>report('rejection',event.reason));
 })();

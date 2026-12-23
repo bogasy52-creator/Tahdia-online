@@ -50,10 +50,10 @@ test('shop: frames, strikers and cues are sold and equipped; the identity colour
   const sandbox = { window: {} }; sandbox.window = sandbox; vm.runInNewContext(await read('public/assets/js/profile-core.js'), sandbox);
   const C = sandbox.BS_CAREER_CORE;
   for (const slot of ['frame', 'striker', 'cue']) assert.ok(C.SLOTS.includes(slot), slot);
-  const p = C.normalize({ coins: 1000 });
+  const p = C.normalize({ coins: 10000 }), strikerPrice = C.itemPrice('striker-gold');
   assert.equal(p.equipped.frame, 'frame-none'); assert.equal(p.equipped.cue, 'cue-classic'); assert.equal(p.equipped.striker, 'striker-classic');
-  const q = C.equip(C.purchase(p, 'striker-gold', { expectedPrice: 420 }), 'striker-gold');
-  assert.equal(q.equipped.striker, 'striker-gold'); assert.equal(q.coins, 580);
+  const q = C.equip(C.purchase(p, 'striker-gold', { expectedPrice: strikerPrice }), 'striker-gold');
+  assert.equal(q.equipped.striker, 'striker-gold'); assert.equal(q.coins, 10000 - strikerPrice);
   assert.ok(!C.STOREFRONT.some((id) => id.startsWith('stage-')));
   assert.ok(C.STOREFRONT.includes('frame-flame') && C.STOREFRONT.includes('cue-dragon'));
   const [looks, render, billiards, pro] = await Promise.all(['public/assets/js/looks-v33-9-10.js', 'public/assets/js/carrom/render.js', 'public/assets/js/billiards/main.js', 'public/assets/js/profile-pro-v33-9-4.js'].map(read));

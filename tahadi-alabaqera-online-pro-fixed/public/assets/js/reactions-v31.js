@@ -24,7 +24,7 @@
   const rand=(a,b)=>a+Math.random()*(b-a),pick=list=>list[Math.floor(Math.random()*list.length)];
   function all(){return (core()?.REACTIONS||[]);}
   function item(value){return core()?.reactionOf?.(String(value||''))||null;}
-  function tier(it){return it.tier||(it.source?'exclusive':it.price>=450?'legendary':it.price>=300?'epic':it.price>=150?'rare':'common');}
+  function tier(it){const p=it.basePrice??it.price;return it.tier||(it.source?'exclusive':p>=450?'legendary':p>=300?'epic':p>=150?'rare':'common');}
   function profile(){try{return career()?.get?.()||null}catch{return null}}
   function signedIn(){try{return Boolean(career()?.account?.())}catch{return false}}
   function onlineMode(){return Boolean(room?.client&&room?.state?.me);}
@@ -89,6 +89,8 @@
     n.style.setProperty('--sy',Math.floor(i/3)*50+'%');
     n.style.setProperty('--light',it.color);
     n.append(el('i','seal-light'),el('i','seal-piece'),el('i','seal-dust'));
+    // 33.56.0: the decisive replies move too, each its own way (the eye blinks, the hourglass turns over).
+    n.style.setProperty('--rxd',((it.seal*0.91)%3.1).toFixed(2)+'s');liveFace(n);
     return n;
   }
   // The same expressions and short cues are used for a preview and a room event.
@@ -114,8 +116,29 @@
     img.onerror=()=>{img.hidden=true;fallback.hidden=false;};
     img.hidden=true;
     img.src='/assets/reactions/faces-'+Math.floor(i/12)+'.webp';
-    crop.append(fallback,img);n.append(crop);
+    crop.append(fallback,img);
+    // 33.55.0: every face is alive wherever it shows (the shop, the picker, the table): its own motion
+    // (a laugh bounces, rage trembles, the cool one grooves), a light sweep and a few bits of its mood.
+    // Only while it is on screen, never with reduced motion or effects switched off; transforms only.
+    const motion=el('span','rx-motion'),idle=el('span','rx-idle');
+    n.dataset.face=it.id.slice(6);n.style.setProperty('--rxd',((it.face*0.73)%2.9).toFixed(2)+'s');
+    const marks=IDLE_MARKS[n.dataset.mood]||[];
+    for(let k=0;k<3;k++){const bit=el('i',null,marks[k]||'');bit.style.setProperty('--k',String(k));idle.append(bit);}
+    motion.append(crop);n.append(motion,idle);liveFace(n);
     return n;
+  }
+  const IDLE_MARKS={doubt:['؟','؟'],sleep:['Z','z','z'],snow:['❄','❄','❄'],pause:['•','•','•']};
+  let faceWatch=null;
+  function liveFace(n){
+    const ok=()=>!reduced()&&effectsOn();
+    if(typeof IntersectionObserver!=='function'){if(ok())n.classList.add('rx-alive');return;}
+    faceWatch??=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(!target.isConnected&&!isIntersecting){faceWatch.unobserve(target);target.classList.remove('rx-alive');continue;}
+        target.classList.toggle('rx-alive',isIntersecting&&ok());
+      }
+    },{rootMargin:'60px'});
+    faceWatch.observe(n);
   }
   function playFace(it,n){
     if(!it?.face||!n)return;
@@ -816,7 +839,7 @@
 
   /* ---------- wiring ---------- */
   if(document.head&&!document.getElementById('sealStyles')){
-    const link=el('link');link.rel='stylesheet';link.id='sealStyles';link.href='/assets/css/reaction-seals.css?v=3';document.head.append(link);
+    const link=el('link');link.rel='stylesheet';link.id='sealStyles';link.href='/assets/css/reaction-seals.css?v=33.56.0';document.head.append(link);
   }
   addEventListener('bs-board-room',event=>{room=event.detail||null;refresh();});
   addEventListener('bs-board-emote',event=>show(event.detail));

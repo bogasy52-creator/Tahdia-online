@@ -36,6 +36,7 @@ try{
   assert.ok(matchId);
   const {p,ctx}=await open(w,h,{quickMatch:matchId},{'busraj-quick-session-v6':{id:a.id,secret:a.secret,matchId}});
   await show(p,'#qmChoices .choice');
+  assert.equal(await p.locator('.ip-sheet,.lb-connect').count(),0,'the live match link must not reopen the lobby');
   const firstChoice=await p.locator('#qmChoices .choice').first().elementHandle();
   await p.waitForResponse(r=>r.url().endsWith('/state')&&r.ok());
   await p.waitForFunction(button=>button.isConnected,firstChoice);
@@ -68,6 +69,23 @@ try{
   await p.locator('.qb-tile:not(:disabled)').last().tap();
   await show(p,'#action .choice');
   await check(p,'#action .choice,#powers .power',`room answer ${w}×${h}`);
+  if(w>h){
+   // Regression fixture: a long question used to force the powers below the viewport.
+   const prompt=p.locator('#question');
+   const original=await prompt.textContent();
+   const media=p.locator('#media');
+   // Detach media only for the layout fixture, then restore actual question
+   // nodes unchanged before sending the original answer to the Worker.
+   await media.evaluate(e=>{window.__qaQuizMedia=[...e.childNodes];e.replaceChildren()});
+   await prompt.evaluate(e=>{e.textContent='في سورة الأعلى: «سبّح اسم ربك الأعلى»: سبّح بمعنى؟ ومن بين الإجابات التالية اختر المعنى الصحيح للكلمة كما وردت في سياق السؤال.'});
+   for(const [width,height] of [[667,375],[844,390],[568,320]]){
+    await p.setViewportSize({width,height});
+    await check(p,'#action .choice,#powers .power','long question '+width+'×'+height);
+   }
+   await p.setViewportSize({width:w,height:h});
+   await prompt.evaluate((e,old)=>{e.textContent=old},original);
+   await media.evaluate(e=>{e.replaceChildren(...window.__qaQuizMedia);delete window.__qaQuizMedia});
+  }
   await p.locator('#action .choice').last().tap();
   await p.locator('#action').filter({hasText:/تم إرسال إجابتك|الإجابة الصحيحة/}).waitFor();
   await ctx.close();

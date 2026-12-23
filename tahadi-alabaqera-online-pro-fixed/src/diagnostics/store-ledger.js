@@ -94,6 +94,14 @@ export class SalesLedger{
     (!query||[r.user,r.to,r.item,r.id.slice(-8)].some(v=>v?.toLowerCase().includes(query))));
   const limit=25,offset=Math.min(Math.max(0,Math.floor(Number(p.get('offset'))||0)),Math.floor(Math.max(0,data.length-1)/limit)*limit);
   const rows=data.slice(offset,offset+limit).map(({id,...row})=>({...row,ref:id.slice(-8).toUpperCase()}));
-  return Response.json({ok:true,now,rows,total:data.length,limit,offset},{headers:{'cache-control':'no-store'}});
+  // 33.58.0: totals for the listed operations: coins spent, money paid and money returned
+  const done=r=>['paid','delivered','partially_refunded'].includes(r.state);
+  const sums={coins:0,sar:0,refunded:0};
+  for(const r of data){
+   if(r.currency==='coins'&&done(r))sums.coins+=Number(r.amount)||0;
+   if(r.currency==='SAR'&&(done(r)||r.state==='refunded'))sums.sar+=Number(r.amount)||0;
+   if(r.currency==='SAR')sums.refunded+=Number(r.refundedAmount)||(r.state==='refunded'?Number(r.amount)||0:0);
+  }
+  return Response.json({ok:true,now,rows,total:data.length,sums,limit,offset},{headers:{'cache-control':'no-store'}});
  }
 }

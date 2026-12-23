@@ -1,55 +1,55 @@
 // Small offline core. Other games and media are cached after the first visit.
-const CACHE_NAME = 'busraj-games-v66-release-33-54-1';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-c9106b649f90';
+const CACHE_NAME = 'busraj-games-v66-release-33-59-1';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-3fdcd5e62a60';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
-  "/assets/js/tahdia-premium-v25.js?v=33.54.1",
-  "/assets/css/tahdia-premium-v25.css?v=33.54.1",
-  "/assets/js/play-feedback-v24-1.js?v=33.54.1",
+  "/assets/js/tahdia-premium-v25.js?v=33.59.1",
+  "/assets/css/tahdia-premium-v25.css?v=33.59.1",
+  "/assets/js/play-feedback-v24-1.js?v=33.59.1",
   "/",
   "/journey.html",
   "/offline.html",
   "/sudoku.html",
-  "/assets/css/app-sudoku.css?v=33.54.1",
-  "/assets/js/sudoku-ui.js?v=33.54.1",
-  "/assets/js/sudoku-online.js?v=33.54.1",
+  "/assets/css/app-sudoku.css?v=33.59.1",
+  "/assets/js/sudoku-ui.js?v=33.59.1",
+  "/assets/js/sudoku-online.js?v=33.59.1",
   "/assets/js/sudoku-grid.js",
   "/assets/js/engines/sudoku-engine.js",
   "/assets/js/engines/sudoku-core.js",
   "/assets/js/engines/sudoku-stages.js",
   "/assets/js/engines/paths-v20.js",
   "/assets/brand/home-v34/sudoku.webp",
-  "/assets/js/engines/image-puzzle.js?v=33.54.1",
-  "/assets/js/home-v19.js?v=33.54.1",
+  "/assets/js/engines/image-puzzle.js?v=33.59.1",
+  "/assets/js/home-v19.js?v=33.59.1",
   "/assets/quiz-catalog.json",
   "/manifest.webmanifest",
-  "/assets/css/app-index.css?v=33.54.1",
-  "/assets/css/app-journey.css?v=33.54.1",
-  "/assets/js/client-health.js?v=33.54.1-ops3",
-  "/assets/js/compact/audio-manager.js?v=33.54.1",
-  "/assets/js/compact/platform.js?v=33.54.1",
-  "/assets/js/compact/social-client.js?v=33.54.1",
-  "/assets/js/compact/profile-core.js?v=33.54.1",
-  "/assets/js/compact/career-client.js?v=33.54.1",
-  "/assets/js/compact/ui-icons.js?v=33.54.1",
-  "/assets/js/pro-experience.js?v=33.54.1",
-  "/assets/js/home-v14.js?v=33.54.1",
-  "/assets/js/home-return-v17.js?v=33.54.1",
-  "/assets/js/journey-client.js?v=33.54.1",
-  "/assets/js/journey-renderer.js?v=33.54.1",
-  "/assets/js/journey-ui.js?v=33.54.1",
-  "/assets/js/match3-renderer.js?v=33.54.1",
-  "/assets/js/engines/journey-engine.js?v=33.54.1",
-  "/assets/js/engines/match3-engine.js?v=33.54.1",
+  "/assets/css/app-index.css?v=33.59.1",
+  "/assets/css/app-journey.css?v=33.59.1",
+  "/assets/js/client-health.js?v=33.59.1-ops3",
+  "/assets/js/compact/audio-manager.js?v=33.59.1",
+  "/assets/js/compact/platform.js?v=33.59.1",
+  "/assets/js/compact/social-client.js?v=33.59.1",
+  "/assets/js/compact/profile-core.js?v=33.59.1",
+  "/assets/js/compact/career-client.js?v=33.59.1",
+  "/assets/js/compact/ui-icons.js?v=33.59.1",
+  "/assets/js/pro-experience.js?v=33.59.1",
+  "/assets/js/home-v14.js?v=33.59.1",
+  "/assets/js/home-return-v17.js?v=33.59.1",
+  "/assets/js/journey-client.js?v=33.59.1",
+  "/assets/js/journey-renderer.js?v=33.59.1",
+  "/assets/js/journey-ui.js?v=33.59.1",
+  "/assets/js/match3-renderer.js?v=33.59.1",
+  "/assets/js/engines/journey-engine.js?v=33.59.1",
+  "/assets/js/engines/match3-engine.js?v=33.59.1",
   "/assets/brand/journey-world.svg",
-  "/assets/js/club-ui.js?v=33.54.1",
-  "/assets/js/reaction-performers.js?v=33.54.1",
-  "/assets/css/play-experience-v25.css?v=33.54.1",
+  "/assets/js/club-ui.js?v=33.59.1",
+  "/assets/js/reaction-performers.js?v=33.59.1",
+  "/assets/css/play-experience-v25.css?v=33.59.1",
   "/assets/fonts/tajawal-arabic-700.woff2",
-  "/assets/css/club-shared.css?v=33.54.1",
-  "/assets/css/app-index-tail.css?v=33.54.1",
-  "/assets/css/app-sudoku-tail.css?v=33.54.1",
-  "/assets/css/app-journey-tail.css?v=33.54.1"
+  "/assets/css/club-shared.css?v=33.59.1",
+  "/assets/css/app-index-tail.css?v=33.59.1",
+  "/assets/css/app-sudoku-tail.css?v=33.59.1",
+  "/assets/css/app-journey-tail.css?v=33.59.1"
 ];
 const ON_DEMAND = [
   "/accuracy.html",
@@ -183,6 +183,7 @@ const ON_DEMAND = [
   "/assets/brand/ludo-palace-v33-11-6.webp",
   "/assets/brand/ludo-palace-v33-15.webp",
   "/assets/brand/monopoly-city-v33-35.svg",
+  "/assets/brand/notify-badge.png",
   "/assets/brand/snakes-studio-v29-1.webp",
   "/assets/brand/sovereign-hero.webp",
   "/assets/brand/star-reward.svg",
@@ -478,6 +479,7 @@ const ON_DEMAND = [
   "/assets/css/shop-v31.css",
   "/assets/css/shop-v32.css",
   "/assets/css/shop-v33-24.css",
+  "/assets/css/shop-v33-55.css",
   "/assets/css/signature-v33-11-4.css",
   "/assets/css/six-tables-v33-11-3.css",
   "/assets/css/smooth-v33-40.css",
@@ -516,6 +518,7 @@ const ON_DEMAND = [
   "/assets/css/uno-v33-7.css",
   "/assets/css/uno-v33-9.css",
   "/assets/css/wallet-v33-11-6.css",
+  "/assets/css/welcome-v33-56.css",
   "/assets/css/wordhunt-v33-5.css",
   "/assets/css/zahra-premium.css",
   "/assets/css/zahra-studio-v33-10.css",
@@ -764,6 +767,7 @@ const ON_DEMAND = [
   "/assets/js/pro-experience.js",
   "/assets/js/profile-core.js",
   "/assets/js/profile-pro-v33-9-4.js",
+  "/assets/js/push-v33-56.js",
   "/assets/js/questions-data.js",
   "/assets/js/quick-match-game.js",
   "/assets/js/quiz-audio-v29.js",
@@ -829,6 +833,8 @@ const ON_DEMAND = [
   "/assets/js/ui-icons.js",
   "/assets/js/uno-ui.js",
   "/assets/js/v5-ultimate-expansion.js",
+  "/assets/js/welcome-v33-56.js",
+  "/assets/js/win-fx-v33-57.js",
   "/assets/js/wordbomb-ui.js",
   "/assets/js/zahra-moved.js",
   "/assets/js/zahra-practice-v33-10.js",
@@ -1734,6 +1740,13 @@ const ON_DEMAND = [
 ];
 const allowed = new Set(ON_DEMAND);
 let writes = 0;
+// Only this release's executable/page caches may serve a request. Old caches
+// can still exist during a worker update; never mix their code with this release.
+async function currentMatch(request, media=false) {
+  return await caches.match(request,{cacheName:RUNTIME_CACHE})
+    || await caches.match(request,{cacheName:CACHE_NAME})
+    || (media ? await caches.match(request,{cacheName:MEDIA_CACHE}) : undefined);
+}
 async function remember(name, request, response, max) {
   const cache = await caches.open(name); await cache.put(request, response);
   if (++writes % 12 === 0) { const keys = await cache.keys(); await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map(key => cache.delete(key))); }
@@ -1766,7 +1779,7 @@ self.addEventListener('fetch', event => {
   if (event.request.mode === 'navigate') {
     event.respondWith((async () => {
       try { const response = await fetch(event.request); if (response.ok) event.waitUntil(remember(RUNTIME_CACHE,event.request,response.clone(),144).catch(() => {})); return response; }
-      catch { return await caches.match(event.request) || await caches.match(url.pathname === '/index.html' ? '/' : url.pathname) || await caches.match(url.pathname.replace(/\/$/,'') + '.html') || await caches.match('/offline.html'); }
+      catch { return await currentMatch(event.request) || await currentMatch(url.pathname === '/index.html' ? '/' : url.pathname) || await currentMatch(url.pathname.replace(/\/$/,'') + '.html') || await currentMatch('/offline.html'); }
     })()); return;
   }
   if (!allowed.has(url.pathname)) return;
@@ -1779,8 +1792,34 @@ self.addEventListener('fetch', event => {
         if (fresh.ok) { event.waitUntil(remember(RUNTIME_CACHE,event.request,fresh.clone(),144).catch(()=>{})); return fresh; }
       } catch {}
     }
-    const found = await caches.match(event.request); if (found) return found;
+    const found = await currentMatch(event.request,media); if (found) return found;
     try { const response = await fetch(event.request); if (response.ok && response.type !== 'opaque') event.waitUntil(remember(media?MEDIA_CACHE:RUNTIME_CACHE,event.request,response.clone(),media?64:144).catch(() => {})); return response; }
     catch { return Response.error(); }
+  })());
+});
+function safePushPath(path) {
+  try {
+    const target = new URL(path, self.location.origin);
+    return target.origin === self.location.origin ? target.pathname + target.search + target.hash : '/';
+  } catch { return '/'; }
+}
+// 33.56.0: phone notifications: show what the server sent, and open the right page when tapped.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : '' }; }
+  const url = typeof data.url === 'string' && data.url.startsWith('/') ? safePushPath(data.url) : '/';
+  event.waitUntil(self.registration.showNotification(String(data.title || 'لعبة العباقرة').slice(0, 60), {
+    body: String(data.body || '').slice(0, 160), icon: '/icon-192.png', badge: '/assets/brand/notify-badge.png',
+    tag: data.tag || undefined, renotify: Boolean(data.tag), dir: 'rtl', lang: 'ar', data: { url }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL(safePushPath(event.notification.data?.url || '/'), self.location.origin).href;
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const same = open.find(c => c.url === url) || open.find(c => new URL(c.url).origin === self.location.origin);
+    if (same) { try { if (same.url !== url && 'navigate' in same) await same.navigate(url); } catch {} return same.focus(); }
+    return self.clients.openWindow(url);
   })());
 });

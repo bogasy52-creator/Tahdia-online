@@ -57,7 +57,7 @@ test('the majlis table is in the shop, and a table says it dresses Baloot first'
   assert.ok(majlis && majlis.type === 'table' && majlis.price > 0);
   assert.ok(Career.STOREFRONT.includes('table-majlis'));
   assert.match(majlis.description, /طاولة بلوت/);
-  const p = Career.purchase(Career.normalize({ coins: 1000 }), 'table-majlis', { now: Date.now(), expectedPrice: Career.itemPrice('table-majlis', Date.now()) });
+  const p = Career.purchase(Career.normalize({ coins: 10000 }), 'table-majlis', { now: Date.now(), expectedPrice: Career.itemPrice('table-majlis', Date.now()) });
   assert.equal(p.equipped.table, 'table-majlis');
   const shop = await read('public/assets/js/shop-v31.js');
   assert.match(shop, /\['table','الطاولات','🪵','طاولتك في البلوت/);

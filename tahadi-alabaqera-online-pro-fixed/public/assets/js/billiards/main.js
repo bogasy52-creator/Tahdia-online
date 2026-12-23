@@ -6,7 +6,7 @@
    Three ways to play: online (a person, or a computer player when nobody comes), against the
    computer, and two players on one phone. */
 import { POOL, POCKETS, SHAPE, HEAD_X, FOOT, simulate, createPoolGame, playPoolShot, choosePoolShot, aimGuide, canPlace, nearestPlace, legalTargets, onEight, remaining, groupOf, GROUP_NAME } from '../engines/pool-engine.js?v=33.9.12-quality1';
-import { createTable } from '../board-table-v33.js?v=33.19.0';
+import { createTable } from '../board-table-v33.js?v=33.57.0';
 import {createPoolEntryUI} from './entry-tables-v33-11-6.js';
 import {createPoolSimulationClient} from './simulation-client-v33-11-6.js';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
@@ -78,7 +78,7 @@ class TableView {
     this.s = 1; this.dpr = 1; this.vertical = false; this.m = [1, 0, 0, 1, 0, 0];
   }
   fit(cssW, cssH, vertical, { focus = null, flip = false } = {}) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(DPR_CAP.value, window.devicePixelRatio || 1);
     this.dpr = dpr; this.vertical = vertical; this.cssW = cssW; this.cssH = cssH;
     this.canvas.width = Math.max(2, Math.round(cssW * dpr)); this.canvas.height = Math.max(2, Math.round(cssH * dpr));
     // the part of the table to show (the whole table with its rails unless a cover asks for a close-up)
@@ -487,14 +487,26 @@ function stepRemote(now) {
   if (!moving) { r.dir = t.dir.slice(); r.power = t.power || 0; r.cue = t.cue; }
   return moving;
 }
+// 33.57.0: on a phone that drops frames while the table moves (balls, aiming, pockets), it is drawn at a lower resolution
+// (once; the balls and the physics stay exactly the same).
+const DPR_CAP = { value: 2, ema: 16, frames: 0, last: 0, done: false };
+function watchFrames(now) {
+  if (DPR_CAP.done || !ctl.state || $('#game').hidden || document.hidden) { DPR_CAP.last = 0; return; }
+  if (DPR_CAP.last) { DPR_CAP.ema = DPR_CAP.ema * .93 + Math.min(80, now - DPR_CAP.last) * .07; DPR_CAP.frames++; }
+  DPR_CAP.last = now;
+  if (DPR_CAP.frames < 90) return;
+  DPR_CAP.done = true;
+  if (DPR_CAP.ema > 26 && (window.devicePixelRatio || 1) > 1.25) { DPR_CAP.value = 1.25; requestAnimationFrame(() => { try { fitTable(); invalidate(); } catch {} }); }
+}
 function loop(now) {
   const animating = stepAnimation(now), remoteMoving = stepRemote(now);
+  watchFrames(now);
   if (remoteMoving) dirty = true;
   const placing = ctl.state?.inHand && myTurn() && ctl.place;
   if (dirty || animating || placing || view.sinking.length || view.flash.length) { dirty = false; render(); }
   if(now-clockAt>100){clockAt=now;updateClock();}
   if (animating || remoteMoving || placing || view.sinking.length || view.flash.length || ctl.display?.moving) requestAnimationFrame(loop);
-  else {loopOn = false;if(ctl.mode==='online'&&room?.turnDeadline&&!document.hidden){clearTimeout(clockTimer);clockTimer=setTimeout(()=>invalidate(),100);}}
+  else {loopOn = false;DPR_CAP.last = 0;if(ctl.mode==='online'&&room?.turnDeadline&&!document.hidden){clearTimeout(clockTimer);clockTimer=setTimeout(()=>invalidate(),100);}}
 }
 
 function render() {

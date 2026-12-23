@@ -5,7 +5,7 @@
 import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.53.1';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.53.0-chaos1';
 import { getLegalLudoMoves, ludoGeometry, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats } from '../engines/ludo-engine.js?v=33.53.0-chaos1';
-import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.53.0-chaos1';
+import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.57.0-chaos1';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
 const $ = (s) => document.querySelector(s);

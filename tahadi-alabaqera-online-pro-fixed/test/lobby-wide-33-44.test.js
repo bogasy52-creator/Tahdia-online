@@ -21,5 +21,5 @@ test('approved wide lobby uses existing full art and preserves game options',()=
  assert.ok(css.includes('border-style:solid!important'));
  assert.ok(css.includes('overflow-x:hidden;overflow-y:auto'));
  assert.ok(read('public/tower.html').includes('class="tw-lobby-cover"'));
- assert.ok(['33.53.0', '33.54.0', '33.54.1'].includes(JSON.parse(read('package.json')).version));
+ assert.ok(['33.53.0', '33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
 });

@@ -2,7 +2,7 @@ import { playBoardCue, crystalNotes, stopBoardCues } from '../board-instruments.
 /* Jewels Studio: independent, equal-opening score runs. The engine owns results;
    the local Canvas replay owns animation. Opponent progress never redraws this board. */
 import { JR, BOOSTERS, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf } from '../engines/jewels-race-engine.js?v=33.10.7-mm5';
-import { createTable } from '../board-table-v33.js?v=33.19.0';
+import { createTable } from '../board-table-v33.js?v=33.57.0';
 import { createJewelsRenderer, drawStudioHero, drawBoosterIcon, GEM_COLORS } from './studio-renderer.js?v=33.53.0-arena2';
 
 import { suggestJewelsSwap } from './advisor.js?v=33.10.7-nov14';

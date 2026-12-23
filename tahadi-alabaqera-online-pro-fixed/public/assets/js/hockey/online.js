@@ -1,16 +1,19 @@
 import {expandMotion} from './motion.js?v=1';
 import {W,L} from './core.js?v=33.9.10-studio1';
 const session=()=>{try{return localStorage.getItem('bs_social_session')||'';}catch{return '';}};
+const JOIN_TIMEOUT=10000, RESUME_TIMEOUT=2400, PLAY_STALE=600, PLAY_DEAD=3000, LOBBY_DEAD=35000;
+const recovering='نعيد الاتصال بمواجهتك…';
+const unavailable='تعذر استعادة الاتصال. جرّب إعادة الاتصال.';
 const abort=()=>Object.assign(new Error('تم إلغاء الاتصال السابق'),{name:'AbortError'});
 export function hockeyPerspective(source,seat){const g=structuredClone(source);if(seat!==1)return g;for(const p of[g.puck,...g.strikers]){p.x=W-p.x;p.y=L-p.y;p.vx=-p.vx;p.vy=-p.vy;if(Number.isFinite(p.tx))p.tx=W-p.tx;if(Number.isFinite(p.ty))p.ty=L-p.ty;}g.strikers.reverse();g.score.reverse();if(g.winner>=0)g.winner=1-g.winner;g.server=1-g.server;g.events=g.events.map(e=>({...e,...(Number.isFinite(e.x)?{x:W-e.x}:{}),...(Number.isFinite(e.y)?{y:L-e.y}:{}),...(e.scorer!==undefined?{scorer:1-e.scorer}:{}),...(e.who!==undefined?{who:1-e.who}:{}),...(e.winner>=0?{winner:1-e.winner}:{})}));return g;}
 export class HockeyOnline{
- constructor({onState,onStatus}={}){this.onState=onState||(()=>{});this.onStatus=onStatus||(()=>{});this.epoch=0;this.seq=0;this.retry=0;this.closed=true;this.lastInput=0;this.state=null;this.status='';this.sentAt=new Map();this.rtt=0;}
+ constructor({onState,onStatus}={}){this.onState=onState||(()=>{});this.onStatus=onStatus||(()=>{});this.epoch=0;this.seq=0;this.retry=0;this.closed=true;this.suspended=false;this.recovering=false;this.ready=false;this.lastInput=0;this.state=null;this.status='';this.sentAt=new Map();this.rtt=0;}
  statusOf(text){if(this.status!==text){this.status=text;this.onStatus(text);}}
  storage(){try{return session()?localStorage:sessionStorage;}catch{return null;}}
  loadToken(code){try{const saved=JSON.parse(this.storage()?.getItem('hockey:'+code)||'null');return saved?.account===session()?saved.token||'':'';}catch{return '';}}
  remember(token){this.token=token||this.token;try{this.storage()?.setItem('hockey:'+this.code,JSON.stringify({token:this.token,account:session()}));}catch{}}
  async enter(kind,{name,target,code}={}){
-  this.close();this.closed=false;const epoch=++this.epoch;this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';this.retry=0;this.state=null;this.seq=0;this.lastInput=0;this.seatTicket='';
+  this.close();this.closed=false;this.code='';this.token='';const epoch=++this.epoch;this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';this.retry=0;this.state=null;this.seq=0;this.lastInput=0;this.seatTicket='';
   if(kind!=='join'){
    const response=await fetch('/api/hockey/'+(kind==='quick'?'quick?seat=1':'rooms'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target}),signal:AbortSignal.timeout(10000),cache:'no-store'});
    const data=await response.json().catch(()=>null);if(this.closed||epoch!==this.epoch)throw abort();
@@ -20,18 +23,40 @@ export class HockeyOnline{
   if(!/^95\d{4}$/.test(code||''))throw Error('اكتب رمز غرفة الهوكي المكوّن من 6 أرقام');
   this.code=code;this.token=this.loadToken(code);return this.connect(epoch);
  }
- drop(){clearInterval(this.heartbeat);clearTimeout(this.openTimer);this.heartbeat=null;this.openTimer=null;const cancel=this.cancelOpening;this.cancelOpening=null;cancel?.();const ws=this.ws;this.ws=null;if(ws){ws.onmessage=ws.onclose=ws.onerror=ws.onopen=null;try{ws.close(1000,'replaced');}catch{}}}
+ drop(){clearInterval(this.heartbeat);clearTimeout(this.openTimer);this.heartbeat=null;this.openTimer=null;const cancel=this.cancelOpening;this.cancelOpening=null;cancel?.();const ws=this.ws;this.ws=null;this.ready=false;if(ws){ws.onmessage=ws.onclose=ws.onerror=ws.onopen=null;try{ws.close(1000,'replaced');}catch{}}}
+ clearRetry(){clearTimeout(this.retryTimer);this.retryTimer=null;}
+ scheduleRetry(epoch){
+  if(this.closed||epoch!==this.epoch||!this.token)return;
+  this.recovering=true;
+  if(this.retry>=6){this.statusOf(unavailable);return;}
+  this.statusOf(recovering);
+  this.clearRetry();
+  const delay=Math.min(1800,350*1.55**this.retry++);
+  this.retryTimer=setTimeout(()=>{
+   this.retryTimer=null;
+   this.connect(epoch).catch(()=>{}); // connect owns the status and next retry
+  },delay);
+ }
+ canPlay(){
+  return this.ready&&this.ws?.readyState===1&&this.state?.status==='playing'&&!this.state.paused&&Date.now()-this.lastMessage<=PLAY_STALE;
+ }
  connect(epoch=this.epoch){
-  if(this.closed||epoch!==this.epoch)return Promise.reject(abort());this.drop();clearTimeout(this.retryTimer);this.statusOf(this.retry?'نعيد الاتصال بمواجهتك…':'جارٍ دخول المواجهة…');
+  if(this.closed||epoch!==this.epoch)return Promise.reject(abort());this.drop();this.clearRetry();this.statusOf(this.recovering?recovering:'جارٍ دخول المواجهة…');
   return new Promise((resolve,reject)=>{
-   let settled=false,welcomed=false;const account=session(),protocols=['bs-hockey-v1',...(this.hostKey?['hk.'+this.hostKey]:[]),...(this.token?['rt.'+this.token]:[]),...(account?['st.'+account]:[]),...(this.seatTicket?['rs.'+this.seatTicket]:[])];
+   let settled=false;const account=session(),protocols=['bs-hockey-v1',...(this.hostKey?['hk.'+this.hostKey]:[]),...(this.token?['rt.'+this.token]:[]),...(account?['st.'+account]:[]),...(this.seatTicket?['rs.'+this.seatTicket]:[])];
    const finish=(error)=>{if(settled)return;settled=true;clearTimeout(this.openTimer);this.cancelOpening=null;error?reject(error):resolve(this.code);};
    this.cancelOpening=()=>finish(abort());let ws;
-   try{ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/hockey/rooms/'+this.code+'/ws?motion=1&name='+encodeURIComponent(this.name),protocols);}catch{finish(Error('تعذر بدء الاتصال. تحقق من الإنترنت.'));return;}
+   try{ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/hockey/rooms/'+this.code+'/ws?motion=1&name='+encodeURIComponent(this.name),protocols);}catch{const error=Error('تعذر بدء الاتصال. تحقق من الإنترنت.');finish(error);if(this.token)this.scheduleRetry(epoch);else this.statusOf(error.message);return;}
    this.ws=ws;this.lastMessage=Date.now();
-   this.openTimer=setTimeout(()=>{if(this.ws!==ws)return;finish(Error('تأخر دخول المواجهة. أعد المحاولة.'));this.drop();this.statusOf('لم يكتمل الاتصال');},10000);
+   this.openTimer=setTimeout(()=>{
+    if(this.ws!==ws)return;
+    const error=Error('تأخر دخول المواجهة. أعد المحاولة.');
+    finish(error);this.drop();
+    if(this.token)this.scheduleRetry(epoch);else this.statusOf(error.message);
+   },this.token?RESUME_TIMEOUT:JOIN_TIMEOUT);
    ws.onmessage=event=>{
     if(this.closed||epoch!==this.epoch||this.ws!==ws)return;let message;try{message=JSON.parse(event.data);}catch{return;}
+    if(!this.ready&&message.type!=='welcome')return;
     if(message.type==='emote'){window.dispatchEvent(new CustomEvent('bs-board-emote',{detail:message}));return;}
     if(message.type==='emote-locked'){window.dispatchEvent(new CustomEvent('bs-board-emote-locked',{detail:message}));return;}
     const next=expandMotion(message.state,this.state);
@@ -42,16 +67,16 @@ export class HockeyOnline{
     }
     if(message.type==='welcome'){
      if(!next||!Array.isArray(next.players)||!Number.isInteger(next.me)||next.me<0||next.me>=next.players.length){finish(Error('وصلت حالة غرفة غير صالحة. أعد الدخول.'));this.statusOf('تعذر تجهيز المواجهة');this.drop();return;}
-     welcomed=true;this.retry=0;this.seatTicket='';this.remember(message.token);finish();this.send({type:'ready'});clearInterval(this.heartbeat);
+     this.ready=true;this.recovering=false;this.retry=0;this.seatTicket='';this.remember(message.token);finish();if(next.status==='lobby')this.send({type:'ready'});clearInterval(this.heartbeat);
      let lastPing=Date.now();
      this.heartbeat=setInterval(()=>{
       if(this.closed||this.ws!==ws||document.hidden)return;
       const now=Date.now(),silence=now-this.lastMessage;
       const playing=this.state?.status==='playing';
-      if(silence>(playing?3000:35000)){
+      if(silence>(playing?PLAY_DEAD:LOBBY_DEAD)){
        // A dead TCP path can leave readyState OPEN. Replace it using the seat
        // token without waiting for a closing handshake or forfeiting the round.
-       if(this.token)this.resume({force:true})?.catch(error=>{if(error.name!=='AbortError')this.statusOf(error.message);});
+       if(this.token)this.resume({force:true})?.catch(()=>{});
        else ws.close(3001,'heartbeat');
        return;
       }
@@ -76,7 +101,7 @@ export class HockeyOnline{
      }
      for(const id of this.sentAt.keys())if(id<=next.seq)this.sentAt.delete(id);
     }
-    this.lastMessage=Date.now();this.state=next;this.seat=next.me;this.statusOf(next.paused?'بانتظار عودة خصمك · 20 ثانية':next.status==='lobby'?'بانتظار لاعب آخر':'متصل');this.onState(next);
+    this.lastMessage=Date.now();this.state=next;this.seat=next.me;this.statusOf(next.paused?'بانتظار عودة خصمك…':next.status==='lobby'?'بانتظار لاعب آخر':'متصل');this.onState(next);
     // Physics snapshots arrive at 30 Hz. Only changes in membership affect the reactions UI.
     if(message.state?.motion)return;
     const roster=JSON.stringify([next.me,next.status,next.players]);
@@ -86,24 +111,42 @@ export class HockeyOnline{
    };
    ws.onerror=()=>{if(this.ws===ws)this.statusOf('نتحقق من الاتصال…');};
    ws.onclose=event=>{
-    clearInterval(this.heartbeat);clearTimeout(this.openTimer);if(this.closed||epoch!==this.epoch||this.ws!==ws)return;this.ws=null;
+    if(this.closed||epoch!==this.epoch||this.ws!==ws)return;
+    clearInterval(this.heartbeat);clearTimeout(this.openTimer);this.ws=null;this.ready=false;
     if([4001,4002,4003,1008].includes(event.code)){
-     this.closed=true;const text=event.code===4001?'فُتحت مواجهتك في نافذة أخرى. أغلقها ثم عُد.':'انتهت جلسة المواجهة. افتح مواجهة جديدة.';finish(Error(text));this.statusOf(text);return;
+     this.closed=true;this.recovering=false;
+     const message=event.code===4001?'فُتحت مواجهتك في نافذة أخرى. أغلقها ثم عُد.':'انتهت جلسة المواجهة. افتح مواجهة جديدة.';
+     if(event.code!==4001){
+      this.token='';
+      try{this.storage()?.removeItem('hockey:'+this.code);}catch{}
+     }
+     finish(Error(message));this.statusOf(message);return;
     }
-    if(!welcomed&&!this.token){finish(Error('تعذر دخول الغرفة. تحقق من الرمز وحضور المضيف.'));this.statusOf('لم يتم دخول الغرفة');return;}
-    finish(Error('انقطع الاتصال؛ نحاول العودة'));this.statusOf('انقطع الاتصال؛ نحاول العودة…');if(this.retry++<7)this.retryTimer=setTimeout(()=>this.connect(epoch).catch(error=>{if(error.name!=='AbortError')this.statusOf(error.message);}),Math.min(6000,600*1.6**this.retry));else this.statusOf('تعذر استعادة الاتصال. أعد دخول المواجهة.');
+    if(!this.token){const error=Error('تعذر دخول الغرفة. تحقق من الرمز وحضور المضيف.');finish(error);this.statusOf(error.message);return;}
+    finish(Error(recovering));this.scheduleRetry(epoch);
    };
   });
  }
  send(data){if(this.closed||this.ws?.readyState!==1||(this.ws.bufferedAmount||0)>65536)return false;try{this.ws.send(JSON.stringify(data));return true;}catch{return false;}}
- input(x,y){const now=performance.now();if(this.state?.status!=='playing'||this.state.paused||!Number.isFinite(x)||!Number.isFinite(y)||now-this.lastInput<16)return;
+ input(x,y){const now=performance.now();if(!this.canPlay()||!Number.isFinite(x)||!Number.isFinite(y)||now-this.lastInput<16)return;
   // 33.9.0: a hand that has not moved says nothing (a word every half second keeps the round trip known)
   if(Math.abs(x-(this.lastX??-1e9))<.5&&Math.abs(y-(this.lastY??-1e9))<.5&&now-this.lastInput<500)return;
   if(this.ws?.bufferedAmount>4096)return;
   const seq=++this.seq;if(this.send({type:'input',seq,x:this.seat===1?W-x:x,y:this.seat===1?L-y:y})){this.lastInput=now;this.lastX=x;this.lastY=y;this.sentAt.set(seq,now);if(this.sentAt.size>40)this.sentAt.delete(this.sentAt.keys().next().value);}}
  /** 33.9.8: your striker sent the puck — the room plays it on from what this page saw. */
- hit(p,strike=false){if(!this.state||this.state.paused||this.state.status!=='playing'||!p)return 0;const f=this.seat===1,id=(this.hitId=(this.hitId||0)+1);
+ hit(p,strike=false){if(!this.canPlay()||!p)return 0;const f=this.seat===1,id=(this.hitId=(this.hitId||0)+1);
   return this.send({type:'hit',id,strike:!!strike,x:f?W-p.x:p.x,y:f?L-p.y:p.y,vx:f?-p.vx:p.vx,vy:f?-p.vy:p.vy,spin:p.spin||0,lag:Math.round(Math.min(300,(this.rtt||110)/2+8))})?id:0;}
- resume({force=false}={}){if(!this.code||!this.token||!force&&this.ws?.readyState===1)return;this.closed=false;const epoch=++this.epoch;this.retry=0;return this.connect(epoch);}
- close({leave=true}={}){if(leave)this.send({type:'leave'});this.closed=true;this.epoch++;clearTimeout(this.retryTimer);this.drop();window.dispatchEvent(new CustomEvent('bs-board-room',{detail:null}));}
+ resume({force=false}={}){
+  if(!this.code||!this.token||(!force&&this.closed&&!this.suspended))return;
+  if(this.cancelOpening)return;
+  const stale=Date.now()-this.lastMessage>(this.state?.status==='playing'?PLAY_STALE:LOBBY_DEAD);
+  if(!force&&(this.retryTimer||this.ready&&this.ws?.readyState===1&&!stale))return;
+  this.closed=false;this.suspended=false;this.recovering=true;this.retry=0;
+  return this.connect(++this.epoch);
+ }
+ close({leave=true}={}){
+  if(leave)this.send({type:'leave'});
+  this.closed=true;this.suspended=!leave;this.recovering=false;this.epoch++;this.clearRetry();this.drop();
+  window.dispatchEvent(new CustomEvent('bs-board-room',{detail:null}));
+ }
 }

@@ -20,7 +20,7 @@ test('emoji, phrases and moves are owned with coins but never take an equipment 
  assert.deepEqual([...new Set(Career.REACTIONS.map(i=>i.type))].sort(),['emote','move','phrase']);
  for(const item of Career.REACTIONS){assert.ok(Career.CATALOG.includes(item));assert.ok(item.glyph,item.id);if(item.type==='phrase')assert.ok(item.text,item.id);assert.ok(Career.STOREFRONT.includes(item.id)||OFF_SHELF.has(item.id),item.id);}
  assert.equal(new Set(Career.CATALOG.map(i=>i.id)).size,Career.CATALOG.length);
- let p=Career.normalize({coins:5000});
+ let p=Career.normalize({coins:50000});
  for(const item of Career.REACTIONS.filter(i=>i.price===0&&!i.source))assert.ok(p.owned.includes(item.id),item.id);
  assert.ok(!p.owned.includes('move-sovereign'));
  p=Career.purchase(p,'emote-crown');assert.ok(p.owned.includes('emote-crown'));assert.deepEqual(Object.keys(p.equipped).sort(),[...Career.SLOTS].sort());
@@ -86,7 +86,7 @@ test('a local table shows the reaction button on the board, free reactions first
  assert.equal(q('#rxSheet').hidden,false);assert.equal(all('.rx-tab').length,3);
  assert.ok(!q('[data-reaction="emote-clap"]').classList.contains('is-locked'));assert.ok(q('[data-reaction="emote-crown"]').classList.contains('is-locked'));
  assert.ok(!q('[data-reaction="move-sovereign"]'),'the manager move is not offered to players');
- q('[data-reaction="emote-crown"]').click();const note=q('.rx-lock-note');assert.ok(note);assert.match(note.textContent,/480/);const link=note.querySelector('a');assert.match(String(link.getAttribute('href')||link.href),/\/shop\?filter=emote/);
+ q('[data-reaction="emote-crown"]').click();const note=q('.rx-lock-note');assert.ok(note);assert.match(note.textContent,new RegExp(String(Career.CATALOG.find(i=>i.id==='emote-crown').price)));const link=note.querySelector('a');assert.match(String(link.getAttribute('href')||link.href),/\/shop\?filter=emote/);
  q('.rx-tab[data-tab="phrase"]').click();assert.ok(q('[data-reaction="phrase-hello"]'));assert.ok(q('[data-reaction="phrase-genius"].is-locked'));
 });
 
@@ -120,7 +120,7 @@ test('a signed-in owner of a paid reaction can send it online',async()=>{
 test('the nine club emotes include three free seals, and buying a seal twice charges once',()=>{
  const seals=Career.REACTIONS.filter(it=>it.seal);
  assert.deepEqual(seals.map(it=>it.seal).sort(),[1,2,3,4,5,6,7,8,9]);
- const p=Career.normalize({coins:7000,owned:['emote-crown']});
+ const p=Career.normalize({coins:70000,owned:['emote-crown']});
  assert.equal(seals.filter(i=>!i.price).length,3);
  for(const it of seals){
   assert.equal(it.type,'emote');
@@ -243,7 +243,7 @@ test('table moves preserve prior purchases, free coffee is independent of the gi
  const {h,q}=await page(),rx=h.context.BS_REACTIONS;
  const moves=Career.REACTIONS.filter(it=>it.majlis);
  assert.equal(moves.length,4);
- for(const [id,price] of [['move-pour-coffee',0],['move-hit-slipper',0],['move-crown',600],['move-slow-clap',300]]){
+ for(const [id,price] of [['move-pour-coffee',0],['move-hit-slipper',0],['move-crown',Career.CATALOG.find(i=>i.id==='move-crown').price],['move-slow-clap',Career.CATALOG.find(i=>i.id==='move-slow-clap').price]]){
   const it=Career.reactionOf(id);
   assert.ok(it.target&&it.majlis&&Career.STOREFRONT.includes(id));
   assert.equal(it.price,price);

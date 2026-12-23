@@ -4,7 +4,9 @@ import {publicDomino} from './games/domino-server.js';
 import {isColorState,publicColorTable} from '../public/assets/js/engines/color-tables-v33-14.js';
 import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
-import {TournamentRoom,cleanTournamentLink,reportTournament} from './competition/tournament-room.js';
+import {TournamentRoom,cleanTournamentLink,reportTournament,CUP_GAMES} from './competition/tournament-room.js';
+import {refreshCupWait,cupNoShowWinner} from './competition/cup-presence.js';
+const cupNoShowMs=(env)=>Math.max(1000,Number(env?.CUP_NO_SHOW_MS)||300000);
 import {LudoLeagueStore,LUDO_LEAGUE_OBJECT} from './competition/ludo-league.js';
 import {relayGameReaction} from './social/game-reactions.js';
 import {HockeyRoom} from './hockey/hockey-room.js';
@@ -60,7 +62,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.54.1';
+const RELEASE='33.59.1';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -661,7 +663,7 @@ export default {
       const m=url.pathname.match(/^\/api\/tournament\/rooms(?:\/(06\d{4})(?:\/(join|start))?)?$/);if(!m)return json({ok:false},404);
       if(m[1]&&!m[2]&&request.method==='GET')return await env.ROOMS.get(env.ROOMS.idFromName('tournament:'+m[1])).fetch('https://tournament.internal/view');
       if(request.method!=='POST')return json({ok:false},405);const auth=await authenticate(request,env);if(!auth)return json({ok:false,error:'سجّل الدخول للبطولة.'},401);
-      if(!m[1]){const limit=await rateLimit(request,env,'tournament-create',12,60000);if(limit)return limit;const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let body;try{body=JSON.parse(raw);}catch{return json({ok:false},400);}if(!['tanks','billiards','ludo'].includes(body?.game)||![2,4,8].includes(body?.capacity))return json({ok:false,error:'اختر اللعبة وعدد 2 أو 4 أو 8 لاعبين.'},400);
+      if(!m[1]){const limit=await rateLimit(request,env,'tournament-create',12,60000);if(limit)return limit;const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let body;try{body=JSON.parse(raw);}catch{return json({ok:false},400);}if(!CUP_GAMES.includes(body?.game)||![2,4,8].includes(body?.capacity))return json({ok:false,error:'اختر اللعبة وعدد 2 أو 4 أو 8 لاعبين.'},400);
         for(let i=0;i<6;i++){const code=roomCodeFor('tournament'),res=await env.ROOMS.get(env.ROOMS.idFromName('tournament:'+code)).fetch('https://tournament.internal/init',{method:'POST',body:JSON.stringify({code,game:body.game,capacity:body.capacity,username:auth.username,name:accountRoomName(auth)})});if(res.status===201)return res;}return json({ok:false,error:'تعذّر فتح البطولة.'},503);}
       if(!m[2])return json({ok:false},405);return await env.ROOMS.get(env.ROOMS.idFromName('tournament:'+m[1])).fetch('https://tournament.internal/'+m[2],{method:'POST',body:JSON.stringify({username:auth.username,name:accountRoomName(auth)})});
     }
@@ -2067,9 +2069,10 @@ export class BoardRoom extends DurableObject {
   async persist() {
     if (!this.room) return;
     if(this.room.poolEntry&&(this.room.status==='finished'||this.room.poolEntry.phase==='refunding'||this.room.poolEntry.phase==='paying')){try{await settlePoolEntry(this,u=>getSocialStub(this.env,u));}catch{this.room.poolRetryAt=Date.now()+5000;}}
+    if(this.room.tournament&&this.room.status==='lobby')refreshCupWait(this.room,this.room.order.map(id=>this.room.players[id]));
     this.room.updatedAt = Date.now();
     await this.ctx.storage.put("room", this.room);
-    if(this.room.status==='finished'&&this.room.tournament&&!this.room.tournamentReported){const r=this.room,winner=r.state.winner>=0?r.players[r.order[r.state.winner]]?.username:null;r.tournamentReported=await reportTournament(this.env,r.tournament,r.game,winner||null);r.tournamentRetryAt=r.tournamentReported?null:Date.now()+10000;await this.ctx.storage.put('room',r);}
+    if(this.room.status==='finished'&&this.room.tournament&&!this.room.tournamentReported){const r=this.room,winner=r.forfeitWinner||(r.state?.winner>=0?r.players[r.order[r.state.winner]]?.username:null);r.tournamentReported=await reportTournament(this.env,r.tournament,r.game,winner||null);r.tournamentRetryAt=r.tournamentReported?null:Date.now()+10000;await this.ctx.storage.put('room',r);}
     if(this.room.status==='finished'&&this.room.game==='billiards'&&!this.room.skillReported){
       const r=this.room,endedAt=r.startedAt,job=this.billiardsRatingJob();
       try{
@@ -2147,7 +2150,7 @@ export class BoardRoom extends DurableObject {
       this.room.players[successorId].ready = false;
       this.room.hostKey = token();
     }
-    if (!this.room.order.length) {
+    if (!this.room.order.length && !this.room.tournament) {
       await this.ctx.storage.deleteAll();
       this.room = null;
       try { ws.close(1000, "left"); } catch {}
@@ -2234,7 +2237,7 @@ export class BoardRoom extends DurableObject {
       code: this.room.code,
       game: this.room.game,poolStake:this.room.poolStake||0,poolPrize:(this.room.poolStake||0)*2,poolSettlement:this.room.poolEntry?.phase||null,
       variant: this.room.variant || 'classic',
-      ...(this.room.tournament?{tournament:this.room.tournament.code}:{}),
+      ...(this.room.tournament?{tournament:this.room.tournament.code,...(this.room.noShow?{noShow:true}:{})}:{}),
       serverNow: Date.now(),
       playerLimit: this.room.playerLimit,
       tableSeats: this.room.tableSeats || null,
@@ -2312,6 +2315,7 @@ export class BoardRoom extends DurableObject {
     if (this.room.status === 'lobby' && (this.room.publicMatch || this.room.partyLink) && this.room.lobbyDeadline) candidates.push(this.room.lobbyDeadline);
     if (this.room.game === 'baloot' && this.room.status === 'playing' && this.room.nextHandAt) candidates.push(this.room.nextHandAt);
     if(this.room.status==='finished'&&this.room.tournament&&!this.room.tournamentReported)candidates.push(this.room.tournamentRetryAt||now+10000);
+    if(this.room.tournament&&this.room.status==='lobby'&&this.room.cupWaitFrom)candidates.push(this.room.cupWaitFrom+cupNoShowMs(this.env));
     if(this.room.status==='finished'&&this.room.partyLink&&!this.room.partyReported)candidates.push(this.room.partyRetryAt||now+10000);
     if (this.room.status==='finished'&&this.room.game==='billiards'&&!this.room.skillReported)candidates.push(this.room.skillRetryAt||now+10000);
     if (this.room.status === 'finished' && !this.room.rewardsComplete) candidates.push(this.room.rewardRetryAt || now + 10000);
@@ -2463,6 +2467,7 @@ export class BoardRoom extends DurableObject {
       player.connected = true;
       player.disconnectedAt = null;
       await this.persist();
+      if(this.room.tournament&&this.room.status==='lobby')await this.scheduleNextAlarm();
       server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token, state: this.publicState(player.id) }));
       this.broadcast();
       await this.partyTableArrival();
@@ -2577,6 +2582,9 @@ export class BoardRoom extends DurableObject {
     if(msg.type==='carrom_aim')return this.relayCarromAim(player,msg);
     try {
       if (msg.type === "leave") {
+        // 33.56.0: leaving a cup match on purpose hands it to the other player, so the cup never stalls
+        // (a reload or a dropped line is not leaving: it keeps the seat as before)
+        if(this.room.tournament&&this.room.status==='playing'&&this.room.state&&this.room.order?.length===2&&['billiards','zahra','monopoly','snakes','dice','pegs'].includes(this.room.game)){const seat=this.playerIndex(player.id);if(seat>=0){const other=1-seat;this.room.state=this.room.game==='billiards'?{...this.room.state,winner:other,phase:'over',last:{by:seat,reason:'forfeit',result:'forfeit',potted:[]}}:this.room.game==='monopoly'?{...this.room.state,winner:other,phase:'over',endedBy:'forfeit'}:{...this.room.state,winner:other};this.room.forfeit={by:seat,at:Date.now()};this.room.version++;this.finishGame();return await this.saveAndBroadcast();}}
         if(this.room.poolStake&&this.room.status==='playing'&&this.room.state){const seat=this.playerIndex(player.id);this.room.state={...this.room.state,winner:1-seat,phase:'over',last:{by:seat,reason:'forfeit',result:'forfeit',potted:[]}};this.room.version++;this.finishGame();return await this.saveAndBroadcast();}
         if (this.room.status === "lobby") return await this.leaveLobby(player, ws);
         return;
@@ -2799,6 +2807,12 @@ export class BoardRoom extends DurableObject {
       await this.ctx.storage.deleteAll();
       this.room = null;
       return;
+    }
+    if(this.room.tournament&&this.room.status==='lobby'){
+      this.syncConnected();
+      const winner=cupNoShowWinner(this.room,this.room.order.map(id=>this.room.players[id]),cupNoShowMs(this.env),now);
+      if(winner){this.room.forfeitWinner=winner;this.room.noShow=true;this.room.version++;this.finishGame();await this.saveAndBroadcast();return;}
+      await this.ctx.storage.put('room',this.room);
     }
     if(this.room.status==='lobby'&&this.room.publicMatch&&this.room.lobbyDeadline&&now>=this.room.lobbyDeadline){
       const holds=this.room.seatHolds=activeBoardHolds(this.room,now).filter(h=>h.ticketed);

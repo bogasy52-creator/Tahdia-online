@@ -1,5 +1,12 @@
 const allowed = new Set(ON_DEMAND);
 let writes = 0;
+// Only this release's executable/page caches may serve a request. Old caches
+// can still exist during a worker update; never mix their code with this release.
+async function currentMatch(request, media=false) {
+  return await caches.match(request,{cacheName:RUNTIME_CACHE})
+    || await caches.match(request,{cacheName:CACHE_NAME})
+    || (media ? await caches.match(request,{cacheName:MEDIA_CACHE}) : undefined);
+}
 async function remember(name, request, response, max) {
   const cache = await caches.open(name); await cache.put(request, response);
   if (++writes % 12 === 0) { const keys = await cache.keys(); await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map(key => cache.delete(key))); }
@@ -32,7 +39,7 @@ self.addEventListener('fetch', event => {
   if (event.request.mode === 'navigate') {
     event.respondWith((async () => {
       try { const response = await fetch(event.request); if (response.ok) event.waitUntil(remember(RUNTIME_CACHE,event.request,response.clone(),144).catch(() => {})); return response; }
-      catch { return await caches.match(event.request) || await caches.match(url.pathname === '/index.html' ? '/' : url.pathname) || await caches.match(url.pathname.replace(/\/$/,'') + '.html') || await caches.match('/offline.html'); }
+      catch { return await currentMatch(event.request) || await currentMatch(url.pathname === '/index.html' ? '/' : url.pathname) || await currentMatch(url.pathname.replace(/\/$/,'') + '.html') || await currentMatch('/offline.html'); }
     })()); return;
   }
   if (!allowed.has(url.pathname)) return;
@@ -45,8 +52,34 @@ self.addEventListener('fetch', event => {
         if (fresh.ok) { event.waitUntil(remember(RUNTIME_CACHE,event.request,fresh.clone(),144).catch(()=>{})); return fresh; }
       } catch {}
     }
-    const found = await caches.match(event.request); if (found) return found;
+    const found = await currentMatch(event.request,media); if (found) return found;
     try { const response = await fetch(event.request); if (response.ok && response.type !== 'opaque') event.waitUntil(remember(media?MEDIA_CACHE:RUNTIME_CACHE,event.request,response.clone(),media?64:144).catch(() => {})); return response; }
     catch { return Response.error(); }
+  })());
+});
+function safePushPath(path) {
+  try {
+    const target = new URL(path, self.location.origin);
+    return target.origin === self.location.origin ? target.pathname + target.search + target.hash : '/';
+  } catch { return '/'; }
+}
+// 33.56.0: phone notifications: show what the server sent, and open the right page when tapped.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : '' }; }
+  const url = typeof data.url === 'string' && data.url.startsWith('/') ? safePushPath(data.url) : '/';
+  event.waitUntil(self.registration.showNotification(String(data.title || 'لعبة العباقرة').slice(0, 60), {
+    body: String(data.body || '').slice(0, 160), icon: '/icon-192.png', badge: '/assets/brand/notify-badge.png',
+    tag: data.tag || undefined, renotify: Boolean(data.tag), dir: 'rtl', lang: 'ar', data: { url }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL(safePushPath(event.notification.data?.url || '/'), self.location.origin).href;
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const same = open.find(c => c.url === url) || open.find(c => new URL(c.url).origin === self.location.origin);
+    if (same) { try { if (same.url !== url && 'navigate' in same) await same.navigate(url); } catch {} return same.focus(); }
+    return self.clients.openWindow(url);
   })());
 });

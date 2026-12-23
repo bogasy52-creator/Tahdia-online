@@ -46,6 +46,7 @@ test('only the owner sees anonymous stats and itemized sales, gift receipts and 
  assert.equal((await send({...gift,id:crypto.randomUUID()})).data.gift.state,'refunded');
  const sales=(await admin(env,owner,'sales')).data;
  assert.equal(sales.total,3);
+ assert.ok(Number.isFinite(sales.sums.coins)&&sales.sums.coins>=600,'33.58.0: the coins spent are added up');
  assert.equal((await admin(env,owner,'sales?filter=refunded')).data.total,1);
  assert.equal((await admin(env,owner,'sales?q=guest_qa')).data.total,2);
  assert.equal((await admin(env,owner,'sales?filter=purchase')).data.rows[0].amount,600);

@@ -62,7 +62,7 @@ test('Baloot decks are sold in the shop and equipped on their own slot', async (
   assert.equal(fresh.equipped.deck, 'deck-classic');
   assert.ok(fresh.owned.includes('deck-classic'));
   assert.throws(() => Core.equip(fresh, 'deck-royal'), /not_owned/);
-  const bought = Core.purchase(Core.normalize({ coins: 2000 }), 'deck-royal', { now: 0 });
+  const bought = Core.purchase(Core.normalize({ coins: 20000 }), 'deck-royal', { now: 0 });
   assert.equal(bought.equipped.deck, 'deck-royal');
   assert.equal(Core.normalize(bought).equipped.deck, 'deck-royal');
   for (const id of decks.map((d) => d.id)) assert.ok(Core.STOREFRONT.includes(id), id);

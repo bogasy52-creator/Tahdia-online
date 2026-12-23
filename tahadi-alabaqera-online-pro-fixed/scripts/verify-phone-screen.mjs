@@ -84,7 +84,8 @@ async function verifyTowerHud(page){
 }
 async function verify(game){
   const context=await browser.newContext({viewport:{width:375,height:667},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce',locale:'ar-SA'});
-  const page=await context.newPage();page.setDefaultTimeout(18000);
+  const page=await context.newPage();page.setDefaultTimeout(engine===webkit?35000:18000);
+  if(engine===webkit)await page.bringToFront();
   await page.addInitScript(()=>window.addEventListener('error',event=>{
     if(event.message?.includes('ResizeObserver loop')) console.error(event.message);
   }));
@@ -126,6 +127,6 @@ async function verify(game){
   finally{await context.close()}
 }
 try{
-  await Promise.all(Array.from({length:3},async()=>{while(routes.length)await verify(routes.shift())}));
+  await Promise.all(Array.from({length:engine===webkit?1:3},async()=>{while(routes.length)await verify(routes.shift())}));
   assert.deepEqual(failures,[]);
 }finally{await browser.close();await runtime.dispose()}

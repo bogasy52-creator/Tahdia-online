@@ -7,7 +7,7 @@ import {Career} from '../src/career/core.js';
 const now=Date.parse('2026-10-14T12:00:00Z'),ids=['pawn-rook','dice-nebula'];
 async function setup({refreshError=false,dropResponse=false}={}){
  const h=await createDOM('shop.html');
- const $=id=>h.doc.getElementById(id),original=Career.normalize({coins:2000});
+ const $=id=>h.doc.getElementById(id),original=Career.normalize({coins:20000});
  let local=original,server=original,refreshes=0;
  const requests=[];
  h.storage.set('atelier30:bag:tester',JSON.stringify(ids));

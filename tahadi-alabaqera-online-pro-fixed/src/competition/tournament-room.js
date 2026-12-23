@@ -22,8 +22,12 @@ export class TournamentRoom{
   if(m.status!=='opening'||m.retryAt>Date.now())continue;if(!m.roomCode){m.roomCode=roomCodeFor(cupRoomGame(r.game));await this.save();}
   const tournament={code:r.code,match:m.id,token:m.token,players:m.players},ns=r.game==='tanks'?this.env.ROOMS:this.env.BOARD_ROOMS;
   try{const res=await ns.get(ns.idFromName((r.game==='tanks'?'tanks:':'')+m.roomCode)).fetch('https://'+(r.game==='tanks'?'tanks':'board')+'.internal/init',{method:'POST',body:JSON.stringify({code:m.roomCode,hostKey:secret(),game:cupRoomGame(r.game),...(r.game==='ludo'?{variant:'ludo'}:{}),seats:2,capacity:2,playerLimit:2,mode:'ffa',tournament})});if(res.status===201)m.status='ready';else if(res.status===409)m.roomCode=null;}catch{}
+  if(m.status==='ready'&&!m.told){m.told=true;for(const u of m.players)this.tell(u,{type:'cup_match',game:r.game,code:r.code});}
   if(m.status==='opening'){m.attempts=(m.attempts||0)+1;m.retryAt=Date.now()+Math.min(300000,5000*2**Math.min(6,m.attempts-1));}await this.save();
  }}
+ // 33.56.0: a match that opens reaches both players' phones (only those away from the game get it)
+ tell(username,event){try{const ns=this.env.SOCIAL_USERS||this.env.BOARD_ROOMS;if(!ns||!valid(username))return;const name=(this.env.SOCIAL_USERS?'user:':'social:user:')+username;
+  const task=ns.get(ns.idFromName(name)).fetch('https://social.internal/push/event',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(event)}).catch(()=>null);this.ctx.waitUntil?.(task);}catch{}}
  async fetch(request){await this.ready;return this.enqueue(async()=>{
   const u=new URL(request.url),b=request.method==='POST'?await request.json().catch(()=>({})):{};
   if(u.pathname==='/init'){

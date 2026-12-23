@@ -248,7 +248,9 @@ export class PresenceRegistry {
       return !q||[v.user,v.name,v.guest,v.label].some(t=>t.toLowerCase().includes(q));
     }).sort((a,b)=>b.entered-a.entered);
     const limit=25,offset=Math.min(Math.max(0,Math.trunc(Number(params.get('offset'))||0)),Math.floor(Math.max(0,rows.length-1)/limit)*limit);
-    return {ok:true,now,total:rows.length,offset,limit,rows:rows.slice(offset,offset+limit)};
+    // 33.58.0: how many of these came in, how many already left, how many are still here
+    const left=rows.filter(v=>v.end).length;
+    return {ok:true,now,total:rows.length,left,online:rows.length-left,offset,limit,rows:rows.slice(offset,offset+limit)};
   }
 
   summary(now = Date.now()) {

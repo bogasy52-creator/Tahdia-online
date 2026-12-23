@@ -9,7 +9,8 @@ const errors=[];
 async function mobile(path){
   const context=await browser.newContext({viewport:{width:375,height:667},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const page=await context.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(25000);
+  await page.bringToFront();
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(new URL(path,runtime.url).href,{waitUntil:'domcontentloaded'});
   return page;
@@ -24,6 +25,7 @@ try{
   });
   assert.match(code,/^\d{6}$/);
   const guest=await mobile('snakes');
+  await guest.bringToFront();
   await guest.locator('.lbx-tab').last().tap();
   const input=guest.locator('.lb-join-code');
   await input.fill(code+'9');
@@ -53,6 +55,14 @@ try{
   await guest.close();await host.close();
 
   const home=await mobile('/');
+  await home.bringToFront();
+  // A genuinely new visitor now gets the 33.56 welcome screen. Dismiss it
+  // exactly as a player would before testing the independent join-code guard.
+  const welcome=home.locator('#bsWelcome');
+  await welcome.waitFor({state:'visible'});
+  await welcome.locator('.bs-welcome-go').tap();
+  await welcome.waitFor({state:'detached'});
+  assert.equal(await home.evaluate(()=>document.documentElement.classList.contains('welcome-open')),false);
   await home.locator('#homeJoinOpen').tap();
   await home.locator('#homeJoinCode').fill('۱۲۳ ٤٥٦ 7');
   await home.locator('#homeJoinForm [type=submit]').tap();

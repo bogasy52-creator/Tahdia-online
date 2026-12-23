@@ -472,6 +472,15 @@ html.ch-lock,html.ch-lock body{overflow:hidden}
 .ch-invite-words small{font-size:12px;color:#d9cff2;direction:rtl}
 .ch-invite-go{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:12px;border:1px solid #ffedbb;background:linear-gradient(#ffe8a4,#f0bd58 55%,#d99c31);color:#3a1e04;font-weight:900;font-size:14.5px;text-decoration:none}
 .ch-invite-off{flex:none;font-size:12px;color:#bfaee8}
+/* 33.56.0: the one-time card that offers phone notifications on the friends page */
+.push-offer{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#3a1d7a,#24104f);border:1px solid #ffd45e55;box-shadow:0 10px 26px #0006;color:#fff}
+.push-offer-bell{font-size:28px;line-height:1;filter:drop-shadow(0 3px 6px #0007)}
+.push-offer b{display:block;font-size:16px}
+.push-offer p{margin:3px 0 0;font-size:13px;opacity:.85;line-height:1.5}
+.push-offer-actions{grid-column:1/-1;display:flex;gap:8px}
+.push-offer-actions .bs-btn{flex:1;min-height:42px}
+@media (prefers-reduced-motion:no-preference){.push-offer-bell{animation:pushring 2.6s ease-in-out infinite;transform-origin:50% 10%}}
+@keyframes pushring{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(14deg)}78%{transform:rotate(-12deg)}82%{transform:rotate(8deg)}86%{transform:rotate(-5deg)}}
 
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */

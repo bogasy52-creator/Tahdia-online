@@ -30,19 +30,19 @@ test('the store shows every storefront design once, without retired or duplicate
  for(const id of ['pawn-jade','pawn-prism','dice-copper','table-cyber','title-manager','snake-sovereign','move-sovereign'])assert.ok(!h.doc.querySelector('[data-item="'+id+'"]'),id);
 });
 test('all replacement pieces can be bought and equipped without losing old ownership or receipts',()=>{
- let p=Career.normalize({coins:30000,owned:['pawn-jade','snake-plasma'],receipts:['earlier-round']});
+ let p=Career.normalize({coins:300000,owned:['pawn-jade','snake-plasma'],receipts:['earlier-round']});
  for(const item of Career.COLLECTION){const before=p.coins,price=p.owned.includes(item.id)?0:Career.itemPrice(item.id,now);p=Career.purchase(p,item.id,{now,expectedPrice:price});assert.equal(p.coins,before-price);assert.equal(p.equipped[item.type],item.id);const retry=Career.purchase(p,item.id,{now});assert.equal(retry.coins,p.coins);}
  assert.ok(p.owned.includes('pawn-jade'));assert.ok(p.owned.includes('snake-plasma'));assert.ok(p.receipts.includes('earlier-round'));
 });
 test('three replacement sets discount only missing pieces and equip their exact contents',()=>{
- for(const set of Career.BUNDLES.filter(b=>b.collection==='atelier-30')){const p=Career.normalize({coins:5000,owned:[set.items[0]]}),quote=Career.bundleQuote(p,set.id,{now});assert.ok(!quote.missing.includes(set.items[0]));assert.equal(quote.price,Math.floor(quote.originalPrice*.75));const after=Career.purchaseBundle(p,set.id,{now,expectedPrice:quote.price});for(const id of set.items){const item=Career.CATALOG.find(i=>i.id===id);assert.equal(after.equipped[item.type],id);}assert.equal(Career.bundleQuote(after,set.id,{now}).price,0);}
+ for(const set of Career.BUNDLES.filter(b=>b.collection==='atelier-30')){const p=Career.normalize({coins:50000,owned:[set.items[0]]}),quote=Career.bundleQuote(p,set.id,{now});assert.ok(!quote.missing.includes(set.items[0]));assert.equal(quote.price,Math.floor(quote.originalPrice*.75));const after=Career.purchaseBundle(p,set.id,{now,expectedPrice:quote.price});for(const id of set.items){const item=Career.CATALOG.find(i=>i.id===id);assert.equal(after.equipped[item.type],id);}assert.equal(Career.bundleQuote(after,set.id,{now}).price,0);}
 });
 test('Worker accepts the new priced cart, refuses forged prices and replays a lost response once',async()=>{
- const env=environment(),sign=await signup(env,'atelier30'),token=sign.data.token,holder=env.BOARD_ROOMS.peek('social:user:atelier30');await holder.ctx.storage.put('career',Career.normalize({coins:5000}));
+ const env=environment(),sign=await signup(env,'atelier30'),token=sign.data.token,holder=env.BOARD_ROOMS.peek('social:user:atelier30');await holder.ctx.storage.put('career',Career.normalize({coins:50000}));
  const ids=['pawn-orbit','dice-milled','table-nocturne','trail-ripple'],before=(await api(env,'/api/social/career',undefined,token)).data.career,quote=Career.cartQuote(before,ids),body={ids,expectedPrice:quote.price,requestId:'atelier-v30-real-checkout'};
- assert.equal((await api(env,'/api/social/career/cart',{...body,expectedPrice:0},token)).response.status,400);assert.equal((await api(env,'/api/social/career',undefined,token)).data.career.coins,5000);
+ assert.equal((await api(env,'/api/social/career/cart',{...body,expectedPrice:0},token)).response.status,400);assert.equal((await api(env,'/api/social/career',undefined,token)).data.career.coins,50000);
  for(let i=0;i<2;i++)assert.equal((await api(env,'/api/social/career/cart',body,token)).response.status,200);
- const after=(await api(env,'/api/social/career',undefined,token)).data.career;assert.equal(after.coins,5000-quote.price);assert.equal(after.checkouts.length,1);for(const id of ids)assert.equal(after.equipped[Career.CATALOG.find(i=>i.id===id).type],id);
+ const after=(await api(env,'/api/social/career',undefined,token)).data.career;assert.equal(after.coins,50000-quote.price);assert.equal(after.checkouts.length,1);for(const id of ids)assert.equal(after.equipped[Career.CATALOG.find(i=>i.id===id).type],id);
 });
 for(const game of ['jackaroo','zahra'])for(const seats of [4,6])test(game+' has the real '+seats+'-seat track and four unique sculptures per player',async()=>{
  const h=await createDOM(game+'.html'),board=h.doc.getElementById('board');h.context.renderPetalBoard(board,state(seats),{game,material:'ivory'});

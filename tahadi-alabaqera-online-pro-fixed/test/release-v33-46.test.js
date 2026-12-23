@@ -107,5 +107,5 @@ test('33.46.0: «دومينو» takes «جسر الألوان»\'s place', () =>
   assert.doesNotMatch(home, /href="\/bridge/);
   assert.match(read('src/index.js'), /'\/bridge':'\/domino'/);
   assert.ok(JSON.parse(read('scripts/style-bundles.json'))['domino.html'].includes('assets/css/domino-v33-46.css'));
-  assert.ok(['33.46.0', '33.47.0', '33.48.0', '33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0', '33.54.0', '33.54.1'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.46.0', '33.47.0', '33.48.0', '33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0', '33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.1'].includes(JSON.parse(read('package.json')).version));
 });
