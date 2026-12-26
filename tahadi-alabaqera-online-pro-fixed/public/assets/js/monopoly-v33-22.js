@@ -3,9 +3,9 @@
    with the other players, and a faster pace for the rivals when you want it. The rules live in
    the engine; computer players use the same fair dice and only what is on the table. */
 import { outlook } from './engines/market-outlook.js?v=33.39.1-plus';
-import * as M from './engines/monopoly-engine.js?v=33.35.0';
+import * as M from './engines/monopoly-engine.js?v=33.35.0-mp4';
 import * as People from './bot-people-v33-35.js?v=33.35.0';
-import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.57.0';
+import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.57.0-mp4';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
@@ -30,7 +30,7 @@ const pick = (list) => list[Math.floor(random() * list.length)];
 const LEVELS = ['medium', 'hard', 'easy', 'medium', 'hard'];
 const SHORT = { 'كورنيش جدة': 'الكورنيش', 'شركة الكهرباء': 'الكهرباء', 'شركة المياه': 'المياه', 'ضريبة الدخل': 'ضريبة', 'رسوم الفخامة': 'رسوم', 'صندوق الخير': 'صندوق' };
 
-let game = null, setup = { opp: 'ai', count: 4, length: 20 }, muted = false, busy = false, gen = 0, receipt = '', rewarded = false;
+let game = null, setup = { opp: 'ai', count: 4, length: 0 }, muted = false, busy = false, gen = 0, receipt = '', rewarded = false;
 let cells = [];
 // 33.24.0: online — the room's state drives the same board; `room` is the room as the server sees it
 let room = null, online = false;
@@ -234,7 +234,7 @@ function paintPlayers() {
   }).join('');
   for (const p of game.players) if (p.frame) window.BS_LEGEND_FRAMES?.decorateAvatar(box.querySelector(`[data-p="${p.index}"] .face`), p.frame);
   for (const p of game.players) countTo(p.index, p.cash);
-  $('mpRound').textContent = game.rounds ? `الجولة ${Math.min(game.round, game.rounds)} من ${game.rounds}` : `الجولة ${game.round}`;
+  $('mpRound').textContent = game.rounds ? `سريعة · الجولة ${Math.min(game.round, game.rounds)} من ${game.rounds}` : `كلاسيك · الجولة ${game.round}`;
 }
 // cash counts up or down instead of jumping
 function countTo(i, target) {
@@ -437,8 +437,8 @@ function run(action, extra, local) {
   if (!online) return act(local);
   if (busy || !game || game.winner !== null) return;
   busy = true; paintDock();
-  if (!table.send('mono', { action, ...extra })) { busy = false; paintDock(); return; }
-  clearTimeout(netTimer); netTimer = setTimeout(() => { busy = false; paintDock(); }, 8000);
+  if (!table.send('mono', { action, ...extra })) { busy = false; paintDock(); refreshProperty(); return; }
+  clearTimeout(netTimer); netTimer = setTimeout(() => { busy = false; paintDock(); refreshProperty(); }, 8000);
 }
 let netTimer = 0;
 function setPrimary(text, fn, icon = '') { const b = $('mpPrimary'); b.innerHTML = (icon ? `<span aria-hidden="true">${icon}</span> ` : '') + esc(text); b.onclick = fn; }
@@ -450,6 +450,7 @@ function paintDock() {
   const i = actor(), p = game.players[i], human = humanActs(i);
   primary.hidden = false; second.hidden = true; primary.disabled = busy || !human; second.disabled = busy || !human;
   $('mpMine').disabled = busy; $('mpTrade').disabled = busy || !canTrade();
+  $('mpMine').classList.toggle('build-ready',human&&!busy&&['roll','end'].includes(game.phase)&&M.OWNABLE.some(sq=>M.canBuild(game,me(),sq)));
   $('mpGame').classList.toggle('my-turn', human && !busy);
   if (!human) { status.textContent = `دور ${p.name}…`; setPrimary('ينتظر', null, '⏳'); return; }
   const youName = onePhone() ? p.name : 'أنت';
@@ -470,30 +471,14 @@ function paintDock() {
     else setPrimary('بع وارهن', () => openMine(), '🏘️');
     second.hidden = false; second.textContent = '🏳️ إفلاس'; second.onclick = () => confirmBankrupt();
   } else if (game.phase === 'end') {
-    // 33.38.0: when the turn is over it goes to the next player by itself; building, mortgaging and trading
-    // stay open at the start of your next turn (the button still ends it at once, and opening a sheet holds it)
-    status.textContent = `خلص دورك — ينتقل الدور للي بعدك…`;
+    // Keep construction and trading available until the player's explicit pass or normal timeout.
+    status.textContent = 'ابنِ أو تبادل عقاراتك، ثم اضغط انهِ الدور';
     setPrimary('انهِ الدور', () => run('endTurn', {}, (s) => M.endTurn(s)), '⏭');
-    armAutoEnd(i);
+    // Give the player the normal decision clock instead of passing after 1.1 seconds.
   } else if (game.phase === 'auction') {
     status.textContent = 'المزاد شغال…'; setPrimary('زايد', () => openAuction(), '🔨');
   }
 }
-/* 33.38.0: the end of a turn passes on its own after a moment (enough to see where you landed), unless a
-   sheet is open or you opened «عقاراتي» or a trade: then the button ends it when you are done. */
-let autoEndTimer = 0, autoEndFor = '';
-const sheetOpen = () => ['mpSheet', 'mpAuction', 'mpDeed', 'mpCard'].some((id) => $(id) && $(id).hidden === false);
-function armAutoEnd(seat) {
-  const key = (online ? room?.code || '' : 'local') + ':' + (game.round || 0) + ':' + seat + ':' + game.players[seat].pos + ':' + game.players[seat].cash;
-  if (autoEndFor === key) return;
-  autoEndFor = key; clearTimeout(autoEndTimer);
-  autoEndTimer = setTimeout(() => {
-    if (!game || game.winner !== null || game.phase !== 'end' || actor() !== seat || !humanActs(seat) || busy || sheetOpen()) return;
-    run('endTurn', {}, (s) => M.endTurn(s));
-  }, 1100);
-}
-// opening «عقاراتي» or a trade at the end of your turn keeps the turn yours until you press «انهِ الدور»
-for (const id of ['mpMine', 'mpTrade']) $(id)?.addEventListener('click', () => clearTimeout(autoEndTimer), true);
 // the square on offer, as a deed, above the dock
 function showOffer(sq) {
   if ($('mpSheet').hidden === false || $('mpDeed').hidden === false) return;
@@ -636,22 +621,50 @@ function openSquare(sq) {
     });
   }
 }
+function buildHint(sq, i) {
+  const lot = M.BOARD[sq], h = M.housesOf(game, sq), group = M.groupSquares(lot.group);
+  const owned = group.filter(x => M.ownerOf(game,x) === i).length;
+  if (h === 5) return '🏨 فندق مكتمل';
+  if (owned < group.length) return 'كمّل مدن اللون أولًا ('+owned+' من '+group.length+')';
+  if (group.some(x => game.mortgaged[x])) return 'فك رهن مدن اللون قبل البناء';
+  if (group.some(x => M.housesOf(game,x) < h)) return 'ابنِ بالتساوي: طوّر المدن الأقل بيوت أولًا';
+  if (game.players[i].cash < lot.house) return 'تحتاج '+fmt(lot.house)+' للبناء';
+  if (h === 4 ? game.bank.hotels <= 0 : game.bank.houses <= 0) return 'انتظر توفر المباني في البنك';
+  if (game.phase === 'debt') return 'سدّد الدين أولًا';
+  if (!canManage()) return 'البناء متاح خلال دورك قبل الرمية أو بعدها';
+  return h === 4 ? 'جاهزة لفندق' : 'جاهزة لبناء بيت ('+h+'/4)';
+}
 function propertyButtons(sq) {
-  const i = me(), can = (f) => !busy && f;
-  return `<div class="mp-sheet-actions">
-    ${M.BOARD[sq].type === 'property' ? `<button type="button" data-do="build" data-sq="${sq}" ${can(M.canBuild(game, i, sq)) ? '' : 'disabled'}>🏠 ابنِ (${M.BOARD[sq].house})</button><button type="button" data-do="sell" data-sq="${sq}" ${can(M.canSell(game, i, sq)) ? '' : 'disabled'}>↩ بع بيت</button>` : ''}
+  const i = me(), can = (f) => canManage() && f;
+  const lot = M.BOARD[sq], h = M.housesOf(game,sq), isProperty = lot.type === 'property';
+  const buildable = isProperty && game.phase !== 'debt' && can(M.canBuild(game,i,sq));
+  return (isProperty ? `<p class="mp-build-hint${buildable?' ready':''}">${esc(buildHint(sq,i))}</p>` : '') + `<div class="mp-sheet-actions">
+    ${isProperty ? `<button type="button" class="${buildable?'primary':''}" data-do="build" data-sq="${sq}" ${buildable ? '' : 'disabled'}>${h===4?'🏨 بناء فندق':'🏠 بناء بيت'} · ${fmt(lot.house)}</button><button type="button" data-do="sell" data-sq="${sq}" ${can(M.canSell(game, i, sq)) ? '' : 'disabled'}>↩ بيع مبنى</button>` : ''}
     ${game.mortgaged[sq] ? `<button type="button" data-do="unmortgage" data-sq="${sq}" ${can(M.canUnmortgage(game, i, sq)) ? '' : 'disabled'}>🔓 فك الرهن (${M.unmortgageCost(sq)})</button>` : `<button type="button" data-do="mortgage" data-sq="${sq}" ${can(M.canMortgage(game, i, sq)) ? '' : 'disabled'}>🏦 ارهن (+${M.mortgageValue(sq)})</button>`}
   </div>`;
 }
 const canManage = () => game && game.winner === null && !busy && ['roll', 'end', 'debt'].includes(game.phase) && humanActs(actor()) && (game.phase !== 'debt' || game.debt.player === me());
+let pendingProperty = null;
+function refreshProperty() {
+  const p = pendingProperty; pendingProperty = null;
+  if (!p || !game || game.winner !== null || $('mpSheet').hidden || p.receipt !== game.receipt || $('mpSheetTitle').textContent !== p.title) return;
+  const card = $('mpSheet').querySelector('.mp-sheet-card'), top = card?.scrollTop || 0;
+  if (p.title === 'عقاراتي') openMine(); else openSquare(p.sq);
+  if(card)card.scrollTop=top;
+}
 function sheet(title, html, color = '#ffd24a') {
   if($('mpBanner').classList.contains('turn'))$('mpBanner').hidden=true;
-  $('mpSheetTitle').textContent = title; $('mpSheetBody').innerHTML = html; $('mpSheet').style.setProperty('--tone', color); $('mpSheet').hidden = false;
+  $('mpSheetTitle').textContent = title; $('mpSheetBody').innerHTML = html; $('mpSheet').style.setProperty('--tone', color); $('mpSheet').hidden = false; localClock();
   $('mpSheetBody').querySelectorAll('[data-do]').forEach((b) => {
     b.onclick = async () => {
       if (!canManage()) { window.BS_PLATFORM?.toast?.('تقدر تدير عقاراتك في دورك'); return; }
       const sq = Number(b.dataset.sq), what = b.dataset.do, i = me();
-      if (online) { $('mpSheet').hidden = true; run(what, { sq }, null); return; }
+      if (what === 'build' && game.phase === 'debt') return;
+      if (online) {
+        pendingProperty = { title: $('mpSheetTitle').textContent, sq, receipt: game.receipt };
+        $('mpSheetBody').querySelectorAll('[data-do]').forEach(x=>x.disabled=true);
+        run(what, { sq }, null); return;
+      }
       try { M[what](game, sq, i); } catch (error) { window.BS_PLATFORM?.toast?.(errorText(error)); sfx('error', 0.4); return; }
       busy = true; await flush(); busy = false; save(); paintDock();
       if ($('mpSheetTitle').textContent === 'عقاراتي') openMine(); else openSquare(sq);
@@ -691,12 +704,13 @@ function openMine() {
   const i = me(), p = game.players[i], lots = M.OWNABLE.filter((sq) => game.owners[sq] === i);
   const groups = {};
   for (const sq of lots) { const key = M.BOARD[sq].group || M.BOARD[sq].type; (groups[key] ||= []).push(sq); }
+  const guide = '<p class="mp-build-guide">🏠 تملك كل مدن لون واحد، ثم ابنِ البيوت بالتساوي. بعد 4 بيوت على كل مدينة تقدر تبني فندقًا. البناء أثناء دورك.</p>';
   const html = lots.length ? Object.entries(groups).map(([key, list]) => `<section class="mp-group" style="--band:${M.GROUPS[key]?.color || '#8aa0c8'}"><h3>${M.GROUPS[key] ? esc(M.GROUPS[key].name) + (M.ownsGroup(game, i, key) ? ' <em>✓ كاملة</em>' : ` <small>${list.length} من ${M.groupSquares(key).length}</small>`) : key === 'station' ? '✈️ المطارات' : '⚡ الشركات'}</h3>${list.map((sq) => `<div class="mp-lot${game.mortgaged[sq] ? ' mortgaged' : ''}"><div><b>${esc(M.BOARD[sq].name)}</b><small>${M.housesOf(game, sq) === 5 ? HOTEL : HOUSE.repeat(M.housesOf(game, sq))} ${game.mortgaged[sq] ? 'مرهونة' : 'إيجار ' + fmt(M.rentFor(game, sq))}</small></div>${propertyButtons(sq)}</div>`).join('')}</section>`).join('')
     : '<p class="mp-own">ما عندك عقارات للحين. وقّف على مدينة واشترها!</p>';
   const wallet = p ? `<div class="mp-wallet"><span>فلوسك<b>${fmt(p.cash)}</b></span><span>ثروتك<b>${fmt(M.netWorth(game, i))}</b></span>${p.jailCards ? '<span>كرت خروج<b>🎟️</b></span>' : ''}</div>` : '';
   sheet('عقاراتي', `<div class="mo-tabs"><button type="button" id="moPortfolio" ${p?'':'disabled'}>أملاكي</button>
     <button type="button" id="moMarket">دليل السوق</button></div>
-    <section id="moLots">${wallet+html}</section><section id="mpMarketPanel"></section>`);
+    <section id="moLots">${wallet+guide+html}</section><section id="mpMarketPanel"></section>`);
   function showMarket(on) {
     $('moLots').hidden = on; $('mpMarketPanel').hidden = !on;
     $('moPortfolio').setAttribute('aria-pressed', String(!on));
@@ -705,7 +719,7 @@ function openMine() {
   }
   $('moPortfolio').onclick = () => showMarket(false);
   $('moMarket').onclick = () => showMarket(true);
-  showMarket(!p || !lots.length);
+  showMarket(!p);
 }
 function confirmBankrupt() {
   sheet('تعلن الإفلاس؟', `<p class="mp-own">بتطلع من اللعبة وتروح عقاراتك ${game.debt?.to === 'bank' ? 'للبنك' : 'لـ ' + esc(game.players[game.debt.to].name)}.</p><div class="mp-sheet-actions"><button type="button" id="mpBroke" class="danger">🏳️ نعم، أفلست</button></div>`);
@@ -822,7 +836,7 @@ function finish() {
   const rows = M.ranking(game), mine = online ? room?.me?.index ?? -1 : setup.opp === 'ai' ? 0 : -1, won = game.winner === mine;
  if (mine >= 0 && !onePhone()) window.BS_STAKE?.settle?.({ win: won, place: rows.findIndex((r) => r.index === mine) + 1, ranking: rows.map((r) => ({ name: r.name, me: r.index === mine })) }); // 33.43.0: «مبلغ اللعب» by the final ranking
   $('mpResultTitle').textContent = onePhone() ? `🏆 ${game.players[game.winner].name} فاز!` : won ? '🏆 احتكرت السوق!' : `${game.players[game.winner].name} فاز`;
-  $('mpResultNote').textContent = game.endedBy === 'rounds' ? 'خلصت الجولات — الترتيب بالثروة (الفلوس + العقارات + البيوت).' : 'آخر واحد بقى بعد ما أفلس الباقين.';
+  $('mpResultNote').textContent = game.endedBy === 'rounds' ? 'اكتملت جولات الطور السريع — الترتيب بالثروة (الفلوس + العقارات + البيوت).' : game.endedBy === 'forfeit' ? 'انسحب الخصم من البطولة.' : 'آخر واحد بقى بعد ما أفلس الباقين.';
   $('mpRanking').innerHTML = rows.map((r, k) => `<li class="${r.index === game.winner ? 'win' : ''}${r.out ? ' out' : ''}" style="--c:${game.players[r.index].color}"><i>${k + 1}</i><b><span class="tk">${pieceHTML(game.players[r.index])}</span>${esc(r.name)}</b><span>${r.out ? 'أفلس' : fmt(r.worth)}</span><small>${r.lots} عقار</small></li>`).join('');
   const accountAt=i=>online?window.BS_PORTRAITS?.fromSeat(room,i):{self:i===mine,name:game.players[i].name};
   $('mpRanking').querySelectorAll('li .tk').forEach((mark,k)=>{if(rows[k])window.BS_PORTRAITS?.rowPhoto(mark,accountAt(rows[k].index));});
@@ -868,6 +882,7 @@ async function apply(next, { animate, signal } = {}) {
   game.players.forEach((p, i) => { p.pos = finalPos[i]; });
   busy = false; paintBoard(); placeTokens(); paintPlayers();
   await loop();
+  if(!next.stepOf)refreshProperty();
 }
 // an offer made to you in an online room: yes or no
 function answerOffer() {
@@ -883,7 +898,7 @@ function showIntro() {
 let lobbyInView = false;
 const table = createTable({
   game: 'monopoly', page: '/monopoly', title: 'احتكار',
-  modes: [{ id: 'quick', label: 'سريعة ⚡', hint: '20 جولة — الأغنى يفوز' }, { id: 'classic', label: 'كلاسيك', hint: 'لين يبقى لاعب واحد' }],
+  modes: [{ id: 'classic', label: 'كلاسيك', hint: 'لين يبقى لاعب واحد' }, { id: 'quick', label: 'سريعة ⚡', hint: '20 جولة — الأغنى يفوز' }],
   modesLabel: 'طول اللعبة', seats: [2, 3, 4], seatsDefault: 4,
   lobbyNote: (r) => (r?.variant === 'classic' ? 'كلاسيك: لين يبقى لاعب واحد. ' : '⚡ سريعة: 20 جولة والأغنى يفوز. ') + 'المقاعد الفاضية تكتمل بمنافسين.',
   apply,
@@ -891,7 +906,7 @@ const table = createTable({
   onLobby: () => { online = true; showIntro(); if (!lobbyInView) { lobbyInView = true; requestAnimationFrame(() => $('gameMenu')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); } },
   onMenu: () => { online = false; room = null; game = null; lobbyInView = false; showIntro(); },
   onStatus: () => {},
-  onError: (m) => { clearTimeout(netTimer); busy = false; if (game) paintDock(); sfx('error', 0.4); window.BS_PLATFORM?.toast?.(m); },
+  onError: (m) => { clearTimeout(netTimer); busy = false; if (game) { paintDock(); refreshProperty(); } sfx('error', 0.4); window.BS_PLATFORM?.toast?.(m); },
 });
 $('mpLeave')?.addEventListener('click', () => { if (online) { table.leave(); } else { gen++; save(); showIntro(); } });
 // 33.37.0: «?play=room» (from «الغرف») opens a room for your friends, «?play=online» a table with people — the same
@@ -903,7 +918,7 @@ $('mpLeave')?.addEventListener('click', () => { if (online) { table.leave(); } e
     const press = () => {
       const button = document.querySelector(want === 'room' ? '#gameMenu .gm33-create' : '#gameMenu .gm33-quick');
       if (!button || button.disabled) { if (++tries < 40) setTimeout(press, 150); return; }
-      if (['quick', 'classic'].includes(mode)) document.querySelector(`#gameMenu .gm33-mode[data-mode="${mode}"]`)?.click();
+      document.querySelector(`#gameMenu .gm33-mode[data-mode="${mode === 'quick' ? 'quick' : 'classic'}"]`)?.click();
       if ([2, 3, 4].includes(seats)) document.querySelector(`#gameMenu .gm33-seat[data-seats="${seats}"]`)?.click();
       button.closest('details')?.setAttribute('open', '');
       button.click();
@@ -921,8 +936,8 @@ $('mpPlay').addEventListener('click', () => { window.BS_AUDIO?.unlock?.(); if (o
 $('mpAgain').addEventListener('click', () => { $('mpResult').hidden = true; if (online) table.again(); else start(); });
 $('mpMine').addEventListener('click', openMine);
 $('mpTrade').addEventListener('click', () => openTrade());
-$('mpSheetClose').addEventListener('click', () => { $('mpSheet').hidden = true; });
-$('mpSheet').addEventListener('click', (e) => { if (e.target === $('mpSheet')) $('mpSheet').hidden = true; });
+$('mpSheetClose').addEventListener('click', () => { $('mpSheet').hidden = true; pendingProperty=null; if(game)paintDock(); });
+$('mpSheet').addEventListener('click', (e) => { if (e.target === $('mpSheet')) { $('mpSheet').hidden = true; pendingProperty=null; if(game)paintDock(); } });
 $('mpSound').addEventListener('click', () => { muted = !muted; $('mpSound').textContent = muted ? '🔇' : '🔊'; });
 {
   try { speed = Number(localStorage.getItem('bs-monopoly-speed')) === 2 ? 2 : 1; } catch {}

@@ -282,7 +282,8 @@
     function showLobby(model){
       view='lobby';menu.hidden=true;lobbyView.hidden=false;say('');
       clearInterval(lobbyTimer);lobbyTimer=null;
-      const keepFriends=friendsFor===String(model.code)&&lobbyView.querySelector('.gm33-online-friends');
+      const keepFriends=friendsFor===String(model.code)&&lobbyView.querySelector('.gm33-online-friends')&&(game!=='monopoly'||lobbyView.dataset.variant===model.variant);
+      lobbyView.dataset.variant=model.variant||'';
       const friendsBlock=keepFriends?lobbyView.querySelector('.gm33-online-friends'):null;
       lobbyView.replaceChildren();
       const head=make('div','gm33-lobby-head');
@@ -323,6 +324,20 @@
         head.append(title,copy,share);
       }
       lobbyView.append(head);
+      if(model.modePicker){
+        const picker=model.modePicker,group=make('div','gm33-room-mode');group.setAttribute('role','radiogroup');group.setAttribute('aria-label','طور الغرفة');
+        group.append(make('b',null,picker.canChange?'اختر طور الغرفة قبل البدء':'طور الغرفة · يحدده المضيف'));
+        const buttons=make('div','gm33-modes');
+        for(const option of picker.options||[]){
+          const active=picker.selected===option.id,b=button('gm33-mode'+(active?' is-on':''),option.label,()=>{
+            if(!picker.canChange||active)return;
+            if(picker.onSelect?.(option.id)){for(const x of buttons.querySelectorAll('button'))x.disabled=true;const start=lobbyView.querySelector('.gm33-start');if(start)start.disabled=true;
+              setTimeout(()=>{if(buttons.isConnected){for(const x of buttons.querySelectorAll('button'))x.disabled=false;if(start)start.disabled=Boolean(model.startDisabled);}},1600);}
+          });
+          b.dataset.mode=option.id;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(active));b.disabled=!picker.canChange;buttons.append(b);
+        }
+        group.append(buttons);lobbyView.append(group);
+      }
       // the players in the room
       const list=make('ul','gm33-players');list.setAttribute('aria-label','اللاعبون في الغرفة');
       for(const p of model.players||[]){

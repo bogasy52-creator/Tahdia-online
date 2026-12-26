@@ -32,7 +32,7 @@ test('Monopoly plays online: its own room codes, page and seats', () => {
   assert.match(js, /game: 'monopoly'/);
 });
 
-test('a whole online Monopoly table runs on the server: humans, timeouts and bots to the end', () => {
+test('online Monopoly progresses with humans, timeouts and bots; only timed games must end within the simulation', () => {
   for (let g = 0; g < 8; g++) {
     const r = rng(g + 11);
     const room = { code: '021234', game: 'monopoly', variant: g % 2 ? 'classic' : 'quick', status: 'lobby', players: { a: { id: 'a', name: 'أ', role: 'host', connected: true, look: {} }, b: { id: 'b', name: 'ب', role: 'player', connected: true, look: {} } }, order: ['a', 'b'], tableSeats: (g % 3) + 2, version: 0 };
@@ -45,8 +45,9 @@ test('a whole online Monopoly table runs on the server: humans, timeouts and bot
       const steps = playerMove(room, seat, { type: 'mono', ...msg }, r);
       assert.ok(steps.list.length > 0, 'every legal move is recorded as a step');
     }
-    assert.ok(tableOver(room), 'game ' + g + ' finished');
-    assert.ok(Number.isInteger(room.state.winner));
+    if(room.variant==='quick')assert.ok(tableOver(room), 'quick game ' + g + ' finished');
+    if(tableOver(room)) { assert.ok(Number.isInteger(room.state.winner)); if(room.variant==='classic')assert.equal(room.state.endedBy,'last'); }
+    else { assert.equal(room.variant,'classic'); assert.equal(room.state.winner,null); assert.ok(room.state.players.filter(p=>!p.bankrupt).length>1); assert.ok(room.state.round>80); }
   }
 });
 

@@ -383,7 +383,7 @@ function monoPlayer(room, seat, msg, rng) {
     if (action === 'decline') return Mono.decline(s);
     if (action === 'bid') return Mono.bid(s, Number(msg.amount));
     if (action === 'pass') return Mono.pass(s);
-    if (['build', 'sell', 'mortgage', 'unmortgage'].includes(action)) { if (!['roll', 'end', 'debt'].includes(s.phase)) throw new Error('not_now'); return Mono[action](s, sq, seat); }
+    if (['build', 'sell', 'mortgage', 'unmortgage'].includes(action)) { if (!['roll', 'end', 'debt'].includes(s.phase) || (action === 'build' && s.phase === 'debt')) throw new Error('not_now'); return Mono[action](s, sq, seat); }
     if (action === 'payJail') return Mono.payJail(s);
     if (action === 'useCard') return Mono.useJailCard(s);
     if (action === 'payDebt') return Mono.payDebt(s);

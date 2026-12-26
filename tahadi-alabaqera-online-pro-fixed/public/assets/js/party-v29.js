@@ -1,4 +1,4 @@
-import {quickRoomModes,quickRoomSeats,normalizeQuickRoomChoice} from './engines/quick-room-options-v33-14-1.js?v=33.37.0';
+import {quickRoomModes,quickRoomSeats,normalizeQuickRoomChoice} from './engines/quick-room-options-v33-14-1.js?v=33.37.0-mp4';
 import {partyModes,partyMode,partyModeLabel} from './engines/party-modes.js?v=33.21.3';
 import {MEMORY_THEMES} from './memory-themes-v34.js?v=33.9.10';
 import {createLogicQuestion} from './cognitive-ui-v34.js?v=33.9.10';

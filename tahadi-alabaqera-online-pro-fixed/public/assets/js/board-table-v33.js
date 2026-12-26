@@ -118,6 +118,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     return {
       code:next.code,isPublic:Boolean(next.publicMatch),deadline:next.lobbyDeadline,serverNow:next.serverNow,receivedAt:next.clientReceivedAt,
       seats:next.publicMatch?(next.tableSeats||QUICK_SEATS[game]):0,variant:next.variant,
+      modePicker:game==='monopoly'&&!next.publicMatch&&!next.party&&!next.tournament&&!next.poolStake?{canChange:host,options:modes,selected:next.variant,onSelect:variant=>client?.send('monopoly_mode',{variant})}:null,
       title:next.publicMatch?'نجمع اللاعبين':'غرفتك جاهزة',
       note:next.poolStake?'تبدأ بعد حضور اللاعبين وموافقة كل واحد على مبلغ الدخول. العملات تُحجز مرة واحدة عند بدء المباراة.':next.humansOnly?'بانتظار اكتمال اللاعبين الحقيقيين. يمكنك إلغاء البحث والعودة للتدريب.':next.publicMatch?(lobbyNote?.(next,true)||'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.'):(lobbyNote?.(next,false)||'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
       players:people.map(p=>({name:p.name,username:p.username,photo:p.photo,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected})),

@@ -119,7 +119,7 @@ export function createGame({ names = ['أنت', 'سلطان'], bots = [], levels
     turn: 0, phase: 'roll', dice: [0, 0], doubles: 0, rolled: false,
     pending: null, auction: null, debt: null, card: null, offer: null,
     decks: { chance: shuffle(CHANCE.map((c) => c.id), rng), chest: shuffle(CHEST.map((c) => c.id), rng) },
-    round: 1, rounds: Number(rounds) > 0 ? Math.floor(rounds) : 0, maxRounds: 80,
+    round: 1, rounds: Number(rounds) > 0 ? Math.floor(rounds) : 0, maxRounds: 0,
     winner: null, endedBy: null, events: [], log: [],
   };
 }
@@ -430,7 +430,7 @@ export function endTurn(s) {
   emit(s, 'turn', { player: next, round: s.round });
   const now = roundEvent(s);
   if (now && now.id !== before && !(s.rounds && s.round > s.rounds)) emit(s, 'season', { id: now.id, name: now.name, note: now.note, round: s.round });
-  if ((s.rounds && s.round > s.rounds) || s.round > s.maxRounds) finish(s, 'rounds');
+  if (s.rounds && s.round > s.rounds) finish(s, 'rounds');
   return s;
 }
 function finish(s, why) {

@@ -148,10 +148,10 @@ test('احتكار: an auction, a debt paid by mortgaging, and a bankruptcy that
   M.bankrupt(s); assert.ok(s.players[2].bankrupt); assert.equal(s.owners[37], 1, 'the creditor takes the lots');
 });
 
-test('احتكار: computer players finish every game fairly (no negative cash, a winner every time)', () => {
+test('احتكار: computer players finish explicitly limited games fairly (no negative cash, a winner every time)', () => {
   for (let g = 0; g < 40; g++) {
     const rng = seeded(100 + g), n = 2 + (g % 3);
-    const s = M.createGame({ names: Array.from({ length: n }, (_, i) => 'P' + i), bots: Array(n).fill(true), levels: ['easy', 'medium', 'hard', 'medium'], rounds: g % 2 ? 20 : 0, rng });
+    const s = M.createGame({ names: Array.from({ length: n }, (_, i) => 'P' + i), bots: Array(n).fill(true), levels: ['easy', 'medium', 'hard', 'medium'], rounds: g % 2 ? 20 : 80, rng });
     let steps = 0;
     while (s.winner === null && steps++ < 30000) { assert.ok(M.botStep(s, rng), s.phase); s.events.length = 0; for (const p of s.players) if (!p.bankrupt) assert.ok(p.cash >= 0); }
     assert.notEqual(s.winner, null);

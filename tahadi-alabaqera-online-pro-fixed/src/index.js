@@ -62,7 +62,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.59.3';
+const RELEASE='33.59.4';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -943,7 +943,7 @@ export default {
         }
         // 33.0.0: a room takes whoever comes, up to the game's table; nobody picks a count
         const seats=chosenSeats(game, body.seats, variant)||(game==="domino"?2:null);
-        const playerLimit = game === "baloot" ? 4 : (game === "domino"||game==="zahra"&&variant.endsWith("-team")) ? seats : seatLimit(game, variant, MAX_SEATS[game]);
+        const playerLimit = game === "baloot" ? 4 : (game === "domino"||game==="monopoly"&&seats||game==="zahra"&&variant.endsWith("-team")) ? seats : seatLimit(game, variant, MAX_SEATS[game]);
         const name = cleanName(body.name);
         for (let attempt = 0; attempt < 12; attempt++) {
           const code = roomCodeFor(game);
@@ -2042,7 +2042,7 @@ export class BoardRoom extends DurableObject {
     // 33.0.0: a room takes as many as come (up to the game's table); a group room
     // still opens a table sized for exactly its players.
     const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
-    const playerLimit=game==='baloot'?4:((game==='domino'||game==='zahra'&&variant.endsWith('-team'))&&tableSeats)?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
+    const playerLimit=game==='baloot'?4:((game==='domino'||game==='monopoly'||game==='zahra'&&variant.endsWith('-team'))&&tableSeats)?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
     const now=Date.now(),room={code:body.code,hostKey:body.hostKey,game,variant,playerLimit:seatLimit(game,variant,playerLimit),createdAt:now,updatedAt:now,expiresAt:now+24*60*60*1000,status:'lobby',players:{},order:[],state:null,pendingRoll:null,turnDeadline:null,version:0};
     // A public table (Baloot quick, or «العب الحين») starts by itself after the lobby countdown.
     room.poolStake=poolStake;room.humansOnly=(game==='domino'&&body.publicMatch===true)||poolStake>0||body.humansOnly===true;
@@ -2594,6 +2594,14 @@ export class BoardRoom extends DurableObject {
         if(!BOARD_CHARACTERS.includes(msg.character)||!(player.allowedCharacters||['fox']).includes(msg.character))return this.sendError(ws,'اشترِ الشخصية وجهّزها من المتجر');
         if(player.character===msg.character)return;
         player.character=msg.character;player.ready=false;this.room.version++;return await this.saveAndBroadcast();
+      }
+      if (msg.type === 'monopoly_mode') {
+        const r=this.room;
+        if(r.game!=='monopoly'||r.status!=='lobby'||r.publicMatch||r.partyLink||r.tournament||r.poolStake||player.role!=='host')return this.sendError(ws,'تغيير الطور للمضيف قبل بدء الغرفة فقط');
+        if(!['classic','quick'].includes(msg.variant))return this.sendError(ws,'اختر كلاسيك أو سريعة');
+        if(r.variant===msg.variant)return;
+        r.variant=msg.variant;r.version++;
+        return await this.saveAndBroadcast();
       }
       if (msg.type === "ready") {
         if (this.room.status !== "lobby") return;

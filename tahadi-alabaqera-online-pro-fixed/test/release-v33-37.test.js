@@ -69,9 +69,9 @@ test('«احتكار» in «الغرف»: a quick room for friends with its own 
   assert.match(hub, /if\(id==='monopoly'\)\{location\.href='\/monopoly\?play=room&mode='\+encodeURIComponent\(choice\.mode\)\+'&seats='\+encodeURIComponent\(choice\.seats\);return;\}/);
   assert.match(hub, /quick-room-options-v33-14-1\.js\?v=33\.37\.0/);
   const { quickRoomModes, quickRoomSeats, normalizeQuickRoomChoice } = await import('../public/assets/js/engines/quick-room-options-v33-14-1.js');
-  assert.deepEqual(quickRoomModes('monopoly').map((m) => m.id), ['quick', 'classic']);
+  assert.deepEqual(quickRoomModes('monopoly').map((m) => m.id), ['classic', 'quick']);
   assert.deepEqual(quickRoomSeats('monopoly', 'quick'), [2, 3, 4]);
-  assert.deepEqual(normalizeQuickRoomChoice('monopoly', {}), { mode: 'quick', seats: 4 });
+  assert.deepEqual(normalizeQuickRoomChoice('monopoly', {}), { mode: 'classic', seats: 4 });
   const page = read('public/assets/js/monopoly-v33-22.js');
   assert.match(page, /const button = document\.querySelector\(want === 'room' \? '#gameMenu \.gm33-create' : '#gameMenu \.gm33-quick'\);/);
   assert.match(page, /\['play', 'mode', 'seats'\]\.forEach\(\(k\) => u\.searchParams\.delete\(k\)\)/);

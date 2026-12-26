@@ -77,10 +77,10 @@ test('practice: a dead roll goes straight to the next player when the page does 
   practice.leave();
 });
 
-test('احتكار: the end of a turn hands over by itself unless a sheet is open', () => {
+test('احتكار: allow time for building and trading before passing the turn', () => {
   const js = read('public/assets/js/monopoly-v33-22.js');
-  assert.match(js, /armAutoEnd\(i\);/);
-  assert.match(js, /const sheetOpen = \(\) => \['mpSheet', 'mpAuction', 'mpDeed', 'mpCard'\]/);
-  assert.match(js, /busy \|\| sheetOpen\(\)\) return;\n    run\('endTurn'/);
-  assert.match(js, /for \(const id of \['mpMine', 'mpTrade'\]\) \$\(id\)\?\.addEventListener\('click', \(\) => clearTimeout\(autoEndTimer\), true\);/);
+  assert.doesNotMatch(js,/armAutoEnd|1100\);/);
+  assert.match(js,/ابنِ أو تبادل عقاراتك، ثم اضغط انهِ الدور/);
+  assert.match(js,/setPrimary\('انهِ الدور', \(\) => run\('endTurn'/);
+  assert.match(js,/const total = 25000/);
 });

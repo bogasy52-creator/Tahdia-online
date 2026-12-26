@@ -689,6 +689,15 @@ body.ts-embedded :is(.ts-leave,#tsQuit,#tsResultSolo,#tsResultFriends,#tsAgain,.
 @keyframes mpFlash{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.mp-game.tense-danger .mp-dock,.mp-clockbox,.mp-board.shake,.mode-rent{animation:none!important}}
 
+/* Estate development — only in Monopoly. */
+.mp-build-guide,.mp-build-hint{margin:8px 0;color:#d6d8ee;font-size:.85rem;line-height:1.5}
+.mp-build-guide{border:1px solid #ffd16655;background:#ffd16612;padding:10px;border-radius:12px}
+.mp-build-hint.ready{color:#acf3bd;font-weight:800}
+#mpMine.build-ready{border-color:#80d996;background:linear-gradient(180deg,#285c48,#17372d);box-shadow:0 0 0 2px #80d99644}
+.mp-page .gm33-room-mode{padding:10px 12px;border:1px solid #ffd16655;border-radius:14px;margin:8px 0;display:grid;gap:8px}
+.mp-page .gm33-room-mode .gm33-mode{min-height:44px}
+.mp-page .gm33-room-mode .gm33-mode:disabled.is-on{opacity:1}
+
 /* assets/css/monopoly-v33-35.css */
 /* لعبة العباقرة 33.35.0 — «احتكار» بشكل جديد: لوحة ذهبية على طاولة خشب، مدينة بالليل في النص،
    مربعات ورقية فخمة، كروت مكدّسة، وقطع فضية. الشكل بس تغيّر؛ قواعد اللعب والأونلاين مثل ما هي. */

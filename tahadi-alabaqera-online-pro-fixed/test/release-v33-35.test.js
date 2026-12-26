@@ -92,10 +92,10 @@ test('monopoly: the computer players look and play like people, and no stone is 
   assert.match(js, /function botSay\(i, lines, chance = 0\.3, delay = 450\)[\s\S]*?Date\.now\(\) - lastBotLine < 4500/, 'they speak up now and then, never spam');
 });
 
-test('monopoly: the rules and the online room did not change', () => {
+test('monopoly: the revised rules load a fresh engine', () => {
   for (const f of ['public/assets/js/engines/monopoly-engine.js']) assert.ok(read(f).length > 1000);
   const js = read('public/assets/js/monopoly-v33-22.js');
-  assert.match(js, /import \* as M from '\.\/engines\/monopoly-engine\.js\?v=33\.35\.0'/, 'the engine changed only for the computer players (styles, offers): a fresh copy');
+  assert.match(js, /import \* as M from '\.\/engines\/monopoly-engine\.js\?v=33\.35\.0-mp4'/, 'the updated classic ending must load a fresh engine');
 });
 
 test('billiards: a real club table — holes in leather cups inside the wood, no rings, plain white guides as in 8 Ball Pool', () => {

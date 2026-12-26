@@ -1,5 +1,5 @@
 import {partyModes} from './party-modes.js';
-export function quickRoomModes(game){return game==='baloot'?[{id:'open',label:'مفتوح'},{id:'strict',label:'مقيّد'}]:game==='monopoly'?[{id:'quick',label:'سريعة ⚡ 20 جولة'},{id:'classic',label:'كلاسيك'}]:partyModes(game);}
+export function quickRoomModes(game){return game==='baloot'?[{id:'open',label:'مفتوح'},{id:'strict',label:'مقيّد'}]:game==='monopoly'?[{id:'classic',label:'كلاسيك · آخر لاعب'},{id:'quick',label:'سريعة ⚡ 20 جولة'}]:partyModes(game);}
 export function quickRoomSeats(game,mode,max=20){
  if(game==='baloot')return[4];
  if(game==='monopoly')return[2,3,4];
