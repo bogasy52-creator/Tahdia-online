@@ -9,7 +9,8 @@ const failure=(error,status=409)=>({status,data:{ok:false,error}});
 const success=data=>({status:200,data:{ok:true,...data}});
 const itemFor=id=>Career.CATALOG.find(i=>i.id===id&&i.price>0&&!i.source&&!i.retired&&Career.STOREFRONT.includes(i.id));
 const formatId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(id);
-const brief=({id,to,from,item,price,at,state,error,ref})=>({id,to,from,item,price,at,state,error,ref});
+export const giftRoomContext=value=>value&&typeof value.code==='string'&&/^\d{6}$/.test(value.code)&&Number.isSafeInteger(value.startedAt)&&value.startedAt>0?{code:value.code,startedAt:value.startedAt}:null;
+const brief=({id,to,from,item,price,at,state,error,ref,room})=>({id,to,from,item,price,at,state,error,ref,...(room?{room}:{})});
 const history=(old,gift)=>[brief(gift),...(old||[]).filter(g=>g.ref!==gift.ref)].slice(0,40);
 
 export async function giftStep(user,action,b){
@@ -34,7 +35,7 @@ export async function giftStep(user,action,b){
    const incoming=history(await db.get('gift:in'),gift);
    await db.put({[key]:decision,career:Career.normalize(p),'gift:in':incoming});
    // Inbox and ownership are already recorded even if a socket has gone away.
-   await user.addNotification({id:g.ref,type:'gift',from:{username:g.from,displayName:g.sender},item:item.id,itemName:item.name}).catch(()=>{});
+   await user.addNotification({id:g.ref,type:'gift',from:{username:g.from,displayName:g.sender},item:item.id,itemName:item.name,...(g.room?{room:g.room}:{})}).catch(()=>{});
    return success({decision});
  }
  if(!profile)return failure('unavailable',404);
@@ -78,7 +79,8 @@ export async function giftStep(user,action,b){
  if(p.coins<price)return failure('insufficient_coins');
  const recent=(await db.get('gift:recent')||[]).filter(t=>t>now-60000);
  if(recent.length>=10||queue.length>=4)return failure('gift_limit',429);
- const gift={to,from:profile.username,sender:profile.displayName,born:b.born,id:b.id,ref:crypto.randomUUID(),item:item.id,price,at:now,state:'pending'};
+ const room=giftRoomContext(b.room);
+ const gift={to,from:profile.username,sender:profile.displayName,born:b.born,id:b.id,ref:crypto.randomUUID(),item:item.id,price,at:now,state:'pending',...(room?{room}:{})};
  p.coins-=price;
  await storeSale(user,{career:p,[key]:gift,'gift:pending':[...queue,gift.id],'gift:recent':[...recent,now]},giftSale(gift));
  return success({gift});
@@ -94,7 +96,7 @@ export async function sendGift(auth,request,lookup,call,getProfile){
    if(!validUsername(to)||to===auth.username)return failure(to===auth.username?'self_gift':'unavailable',400);
    const target=await getProfile(to);
    if(!target||target.createdAt!==b.born)return failure('unavailable',404);
-   start=await call(auth.stub,'/gift/reserve',{secret:auth.secret,to,born:target.createdAt,id:b.id,item:b.item,price:b.price});
+   start=await call(auth.stub,'/gift/reserve',{secret:auth.secret,to,born:target.createdAt,id:b.id,item:b.item,price:b.price,room:giftRoomContext(b.room)});
  }
  if(!start.data.ok)return {status:start.response.status,data:start.data};
  const gift=start.data.gift;

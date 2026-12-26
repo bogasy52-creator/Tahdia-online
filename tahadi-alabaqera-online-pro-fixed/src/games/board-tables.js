@@ -13,7 +13,7 @@ import {chooseChoiceTurn,bestChoice} from '../../public/assets/js/engines/snakes
 import {canSpendIslandPower} from '../../public/assets/js/engines/snakes-adventure.js';
 import { createSnakesServerGame, rollSnakesServer, normalizeSnakesVariant } from './snakes-server.js';
 import { snakesTurnDisplayMs, botThinkMs } from '../../public/assets/js/snakes-v4-fx.js';
-import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn, ludoStacks, ludoDice, usableLudoDice, ludoHandFresh, throwLudoDie, moveLudoDie, passLudoDice, rethrowLudoDie, LUDO_VARIANTS, ludoTeamVariant, ludoChaosVariant, ludoQuickVariant, ludoWinnerSeats } from '../../public/assets/js/engines/ludo-engine.js';
+import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn, ludoStacks, ludoDice, usableLudoDice, ludoHandFresh, throwLudoDie, moveLudoDie, passLudoDice, rethrowLudoDie, LUDO_VARIANTS, ludoTeamVariant, ludoChaosVariant, ludoQuickVariant, ludoWinnerSeats, ludoProgressValue } from '../../public/assets/js/engines/ludo-engine.js';
 import { createJackarooGame, getJackarooActions, playJackarooAction, jackarooArm, burnJackarooHand } from '../../public/assets/js/engines/jackaroo-engine.js';
 import { createRaceDiceGame, rollRaceDice, bankRaceDice } from '../../public/assets/js/engines/dice-engine.js';
 import { createPoolGame, playPoolShot, poolTimeout, choosePoolShot, poolProgress } from '../../public/assets/js/engines/pool-engine.js';
@@ -104,7 +104,7 @@ export function seatsFor(game, humans, quick = false, chosen = null, variant = n
 /** Seat → player id (null for a bot). In Jackaroo the first players in sit as partners. */
 export function seatPlan(game, humanIds, seats) {
   const order = Array(seats).fill(null);
-  const pattern = game === 'jackaroo' ? (seats === 6 ? [0, 2, 4, 1, 3, 5] : [0, 2, 1, 3]) : [...Array(seats).keys()];
+  const pattern = game === 'ludo-pairs' && seats===6 ? [0,3,1,4,2,5] : game === 'jackaroo' ? (seats === 6 ? [0, 2, 4, 1, 3, 5] : [0, 2, 1, 3]) : [...Array(seats).keys()];
   humanIds.slice(0, seats).forEach((id, i) => { order[pattern[i]] = id; });
   return order;
 }
@@ -189,7 +189,9 @@ export const stepsTime = (room, steps) => isColorState(room.state)?(steps?.list|
 export function startTable(room, { quick = false, rng = Math.random, roll = rollWith(rng), now = Date.now() } = {}) {
   const humans = room.order.filter((id) => room.players[id] && !room.players[id].bot);
   const seats = seatsFor(room.game, humans.length, quick, room.tableSeats, room.variant);
-  const plan = seatPlan(room.game==='zahra'&&ludoTeamVariant(room.variant)&&!room.publicMatch?'jackaroo':room.game, humans, seats);
+  // Keep join order across private six-seat pair rematches so partners never rotate.
+  if(room.game==='zahra'&&ludoTeamVariant(room.variant)&&!room.publicMatch&&seats===6)room.ludoPairOrder=[...humans];
+  const plan = seatPlan(room.game==='zahra'&&ludoTeamVariant(room.variant)&&!room.publicMatch?(seats===6?'ludo-pairs':'jackaroo'):room.game, humans, seats);
   const taken = new Set(humans.map((id) => room.players[id].name));
   for (let seat = 0; seat < seats; seat++) {
     if (plan[seat]) continue;
@@ -222,7 +224,8 @@ export function startTable(room, { quick = false, rng = Math.random, roll = roll
 /** Drops the bots of the last match, back to the lobby with the same people. */
 export function resetTable(room) {
   for (const id of Object.keys(room.players)) if (room.players[id].bot) delete room.players[id];
-  room.order = room.order.filter((id) => room.players[id]);
+  room.order = (room.ludoPairOrder||room.order).filter((id) => room.players[id]);
+  delete room.ludoPairOrder;
   room.state = null;
   room.pendingRoll = null;
   room.turnDeadline = null;
@@ -662,7 +665,7 @@ export function winnerSeats(room) {
 export function seatProgress(room, seat) {
   const sp = room.state?.players?.[seat] || {};
   if (room.game === 'snakes') return Number(sp.position) || 0;
-  if (room.game === 'zahra') return (sp.tokens || []).reduce((n, t) => n + Math.max(0, t + 1), 0);
+  if (room.game === 'zahra') return (sp.tokens || []).reduce((n, t) => n + Math.max(0, ludoProgressValue(room.state,t) + 1), 0);
   if (room.game === 'jackaroo') return (sp.marbles || []).reduce((n, t) => n + Math.max(0, t + 1), 0);
   if (room.game === 'billiards') return poolProgress(room.state, seat);
   if (room.game === 'jewels') return jewelsProgress(room.state, seat);

@@ -62,7 +62,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.59.4';
+const RELEASE='33.59.6';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -2387,6 +2387,25 @@ export class BoardRoom extends DurableObject {
       return this.ctx.blockConcurrencyWhile(()=>this.initializeRoom(body));
     }
 
+    // Only an internal coordinator may announce an actually delivered gift.
+    // Membership, exact match and receipt are rechecked, independent of game turns.
+    if(url.hostname==='board.internal'&&url.pathname==='/gift-announcement'&&request.method==='POST'){
+      const body=await request.json().catch(()=>({}));
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        const g=body.gift,r=this.room,now=Date.now();
+        if(!r||r.status!=='playing'||!g||g.state!=='delivered'||g.room?.code!==r.code||g.room?.startedAt!==r.startedAt||typeof g.ref!=='string'||!/^[-a-zA-Z0-9_]{16,64}$/.test(g.ref)||!Number.isSafeInteger(g.at)||g.at<now-120000||g.at>now+1000)return json({ok:false},409);
+        const from=r.order.map(id=>r.players[id]).find(p=>p?.username===g.from&&!p.bot),to=r.order.map(id=>r.players[id]).find(p=>p?.username===g.to&&!p.bot);
+        const item=Career.CATALOG.find(it=>it.id===g.item&&it.id.startsWith('move-tribute-'));
+        if(!from||!to||from.id===to.id||!item)return json({ok:false},403);
+        const key='room-gift-announcements',old=(await this.ctx.storage.get(key)||[]).filter(x=>x.at>=now-120000);
+        if(old.some(x=>x.ref===g.ref))return json({ok:true,duplicate:true});
+        if(old.length>=512)return json({ok:false},429);
+        await this.ctx.storage.put(key,[...old,{ref:g.ref,at:now}]);
+        const packet=JSON.stringify({type:'room-gift',ref:g.ref,code:r.code,startedAt:r.startedAt,item:item.id,itemName:item.name,from:from.id,fromName:from.name,to:to.id,toName:to.name});
+        for(const socket of this.ctx.getWebSockets())try{if(socket.deserializeAttachment()?.playerId)socket.send(packet)}catch{}
+        return json({ok:true});
+      });
+    }
     if(url.hostname==='board.internal'&&url.pathname==='/hold-seat'&&request.method==='POST'){
       const body=await request.json().catch(()=>({}));
       return this.ctx.blockConcurrencyWhile(async()=>{
@@ -2516,12 +2535,15 @@ export class BoardRoom extends DurableObject {
   relayEmote(player,emote,ws,to){
     const item=typeof emote==='string'?Career.reactionOf(emote):null;if(!item)return;
     if(!FREE_REACTIONS.has(item.id)&&!(player.reactions||[]).includes(item.id)){try{ws?.send(JSON.stringify({type:'emote-locked',emote:item.id}))}catch{}return;}
+    const others=this.room?.order?.map(id=>this.room.players[id]).filter(p=>p&&p.id!==player.id)||[];
+    const target=item.target?(reactionTarget(to)?others.find(p=>p.id===to)?.id:to==null&&others.length===1?others[0].id:undefined):undefined;
+    if(item.target&&!target)return;
     const move=item.type==='move',now=Date.now(),log=(this.emoteLog??=new Map()),recent=(log.get(player.id)||[]).filter(t=>now-t<60000),moves=(this.moveLog??=new Map()),recentMoves=(moves.get(player.id)||[]).filter(t=>now-t<60000);
     if(recent.length>=EMOTE_PER_MINUTE||recent.length&&now-recent.at(-1)<EMOTE_GAP_MS)return;
     if(move&&(recentMoves.length>=MOVE_PER_MINUTE||recentMoves.length&&now-recentMoves.at(-1)<MOVE_GAP_MS))return;
     recent.push(now);log.set(player.id,recent);if(move){recentMoves.push(now);moves.set(player.id,recentMoves);}
     // Older pages know the first eight by their short ids.
-    const target=item.target?reactionTarget(to):undefined,packet=JSON.stringify({type:'emote',from:player.id,name:player.name,emote:item.legacy||item.id,at:now,...(target?{to:target}:{})});
+    const packet=JSON.stringify({type:'emote',from:player.id,name:player.name,emote:item.legacy||item.id,at:now,...(target?{to:target}:{})});
     for(const socket of this.ctx.getWebSockets()){try{if(socket.deserializeAttachment()?.playerId)socket.send(packet);}catch{}}
   }
 
@@ -2594,6 +2616,14 @@ export class BoardRoom extends DurableObject {
         if(!BOARD_CHARACTERS.includes(msg.character)||!(player.allowedCharacters||['fox']).includes(msg.character))return this.sendError(ws,'اشترِ الشخصية وجهّزها من المتجر');
         if(player.character===msg.character)return;
         player.character=msg.character;player.ready=false;this.room.version++;return await this.saveAndBroadcast();
+      }
+      if (msg.type === 'ludo_mode') {
+        const r=this.room;
+        if(r.game!=='zahra'||!isLudoVariant(r.variant)||r.status!=='lobby'||r.publicMatch||r.partyLink||r.tournament||r.poolStake||player.role!=='host')return this.sendError(ws,'تغيير الطور للمضيف قبل بدء الغرفة فقط');
+        if(!isLudoVariant(msg.variant)||msg.variant.endsWith('-team')!==r.variant.endsWith('-team'))return this.sendError(ws,'اختر طورًا لنفس نوع المنافسة');
+        if(r.variant===msg.variant)return;
+        r.variant=msg.variant;r.version++;
+        return await this.saveAndBroadcast();
       }
       if (msg.type === 'monopoly_mode') {
         const r=this.room;

@@ -282,9 +282,10 @@
     function showLobby(model){
       view='lobby';menu.hidden=true;lobbyView.hidden=false;say('');
       clearInterval(lobbyTimer);lobbyTimer=null;
-      const keepFriends=friendsFor===String(model.code)&&lobbyView.querySelector('.gm33-online-friends')&&(game!=='monopoly'||lobbyView.dataset.variant===model.variant);
+      const keepFriends=friendsFor===String(model.code)&&lobbyView.querySelector('.gm33-online-friends')&&(!['monopoly','zahra'].includes(game)||lobbyView.dataset.variant===model.variant);
       lobbyView.dataset.variant=model.variant||'';
       const friendsBlock=keepFriends?lobbyView.querySelector('.gm33-online-friends'):null;
+      const helpOpen=lobbyView.querySelector('.gm33-mode-help')?.open===true;
       lobbyView.replaceChildren();
       const head=make('div','gm33-lobby-head');
       if(model.isPublic){
@@ -325,7 +326,7 @@
       }
       lobbyView.append(head);
       if(model.modePicker){
-        const picker=model.modePicker,group=make('div','gm33-room-mode');group.setAttribute('role','radiogroup');group.setAttribute('aria-label','طور الغرفة');
+        const picker=model.modePicker,group=make('div','gm33-room-mode'+(picker.compact?' is-compact':''));group.setAttribute('role','radiogroup');group.setAttribute('aria-label','طور الغرفة');
         group.append(make('b',null,picker.canChange?'اختر طور الغرفة قبل البدء':'طور الغرفة · يحدده المضيف'));
         const buttons=make('div','gm33-modes');
         for(const option of picker.options||[]){
@@ -336,7 +337,9 @@
           });
           b.dataset.mode=option.id;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(active));b.disabled=!picker.canChange;buttons.append(b);
         }
-        group.append(buttons);lobbyView.append(group);
+        group.append(buttons);
+        if(picker.help){const help=make('details','gm33-mode-help');help.open=helpOpen;help.append(make('summary',null,'كيف تلعب الفوضى؟'),make('p',null,picker.help));group.append(help);}
+        lobbyView.append(group);
       }
       // the players in the room
       const list=make('ul','gm33-players');list.setAttribute('aria-label','اللاعبون في الغرفة');
@@ -345,7 +348,7 @@
         const who={...p,self:p.me};
         row.append(window.BS_PORTRAITS?.identity(who).src?window.BS_PORTRAITS.portrait(who,'gm33-avatar bs-photo-token'):make('span','gm33-avatar',(String(p.name||'؟').trim()[0]||'؟')));
         const text=make('span','gm33-player-name');text.append(make('b',null,p.name||'لاعب'));
-        const tags=[p.me?'أنت':'',p.host?'المضيف':'',p.connected===false?'يعيد الاتصال':''].filter(Boolean);
+        const tags=[p.me?'أنت':'',p.host?'المضيف':'',p.team||'',p.connected===false?'يعيد الاتصال':''].filter(Boolean);
         if(tags.length)text.append(make('small',null,tags.join(' · ')));
         row.append(text);list.append(row);
       }

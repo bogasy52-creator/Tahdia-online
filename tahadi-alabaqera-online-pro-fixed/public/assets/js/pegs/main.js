@@ -5,7 +5,7 @@ import {pegsDieFace,pegsDiePalette} from './presentation.js?v=33.11.1';
    both take the same per-piece instructions, so every step is shown the same way whoever made it. */
 import { PEGS, PEG_COLORS, pegsOptions, createPegsGame, rollPegs, pickPegs, peekPegs, choosePegsMove } from '../engines/pegs-engine.js?v=33.14.0';
 import { createPegsBoard } from './board.js?v=33.11.7';
-import { createTable } from '../board-table-v33.js?v=33.57.0';
+import { createTable } from '../board-table-v33.js?v=33.59.6-gifts';
 import { guardPegs } from './guard.js?v=33.13.0';
 
 import {createPegsRace,playPegsRace,advancePegsRace,choosePegsRaceMove,publicPegsRace} from '../engines/pegs-race-engine.js?v=33.11.1';
@@ -171,7 +171,7 @@ function buildSeats() {
   host.replaceChildren(); host.dataset.n = String(s.players.length);
   ctl.scores = s.players.map((p) => p.score);
   s.players.forEach((p, seat) => {
-    const card = document.createElement('div'); card.className = 'pg-seat'; card.id = 'chip' + seat; card.style.setProperty('--seat', SEATS[seat]);
+    const card = document.createElement('div'); card.className = 'pg-seat'; card.id = 'chip' + seat; card.dataset.reactionSeat=String(seat); card.style.setProperty('--seat', SEATS[seat]);
     if (ctl.mode === 'online') { card.dataset.playerTag = String(seat); card.tabIndex = 0; }
     const name = Object.assign(document.createElement('div'), { className: 'pg-seat-name', textContent: ctl.names[seat] || 'لاعب' });
     const score = Object.assign(document.createElement('div'), { className: 'pg-seat-score', textContent: String(p.score) });

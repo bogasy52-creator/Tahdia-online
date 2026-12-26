@@ -229,3 +229,14 @@ body .rx-sent:has(.rx-face){background:linear-gradient(135deg,#49258a,#2e155e);b
 @keyframes sealidle-aura{0%,100%{opacity:0;transform:scale(.9)}50%{opacity:.32;transform:scale(1.02)}}
 @keyframes sealidle-flicker{0%,100%{opacity:.18}20%{opacity:.4}40%{opacity:.24}60%{opacity:.46}80%{opacity:.2}}
 @keyframes sealidle-twinkle{0%,100%{opacity:0;transform:rotate(0)}50%{opacity:.8;transform:rotate(20deg)}}
+
+/* A directed projectile is anchored to the selected seat, with the label
+   offset independently so a narrow phone never shifts the actual impact. */
+.rx-directed-glyph{display:grid;place-items:center;width:100%;height:100%;font-size:calc(var(--piece)*.72);filter:drop-shadow(0 4px 7px #000a)}
+.rx-directed-hit .rx-directed-glyph{animation:rx-directed-pop .45s ease-out}
+.rx-reply-glyph{font-size:24px}
+@keyframes rx-directed-pop{0%{transform:scale(.85);filter:drop-shadow(0 0 0 #fff)}40%{transform:scale(1.3);filter:drop-shadow(0 0 11px #ffd686)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.rx-directed-hit .rx-directed-glyph{animation:none}}
+
+.rx-directed-vector{display:inline-block;width:100%;height:100%;filter:drop-shadow(0 4px 7px #000a)}.rx-directed-vector svg{width:100%;height:100%;overflow:visible}.rx-directed-hit .rx-directed-vector{animation:rx-directed-pop .45s ease-out}
+@media(prefers-reduced-motion:reduce){.rx-directed-hit .rx-directed-vector{animation:none}}

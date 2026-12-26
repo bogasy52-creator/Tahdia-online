@@ -259,3 +259,28 @@ test('table moves preserve prior purchases, free coffee is independent of the gi
  q('.rx-reply-line').click();
  assert.deepEqual(sent,[['move-pour-coffee','guest']]);
 });
+
+test('a directed move is addressed to the exact room ID, never another player or the sender',async t=>{
+ const r=await boardRoom();let now=8_000_000;t.mock.method(Date,'now',()=>now);
+ const third=r.instance.addPlayer('ضيف ثانٍ','guest'),thirdInbox=[];
+ r.ctx.sockets.push({deserializeAttachment:()=>({playerId:third.id}),send:raw=>thirdInbox.push(JSON.parse(raw))});
+ await r.send(r.host,{type:'emote',emote:'move-hit-slipper',to:'foreign-seat'});
+ await r.send(r.host,{type:'emote',emote:'move-hit-slipper',to:r.host.id});
+ assert.equal(thirdInbox.length,0);
+ await r.send(r.host,{type:'emote',emote:'move-hit-slipper',to:third.id});
+ assert.equal(thirdInbox.at(-1).to,third.id);
+ assert.equal(r.inbox[r.guest.id].at(-1).to,third.id);
+ assert.equal(r.inbox[r.host.id].at(-1).to,third.id);
+});
+test('visual target uses stable ID and local card index even when names repeat or the bottom row is chosen',async()=>{
+ const {h,q}=await page(),rx=h.context.BS_REACTIONS;
+ const list=[{id:'host',index:0,name:'مضيف'},{id:'top',index:1,name:'اسم مكرر'},{id:'bottom',index:2,name:'اسم مكرر'}];h.context.BS_BOARD_ROOM={client:{react:()=>true},state:{me:{id:'host'},players:list}};
+ const rect=(x,y)=>({left:x-25,top:y-20,right:x+25,bottom:y+20,width:50,height:40});
+ for(const [index,x,y] of [[0,200,620],[1,56,120],[2,330,640]]){
+  const card=h.doc.createElement('div');card.dataset.playerTag=String(index);card.setAttribute('data-player-tag',String(index));card.getBoundingClientRect=()=>rect(x,y);h.doc.body.append(card);
+ }
+ rx.open();rx.show({from:'host',name:'مضيف',to:'bottom',emote:'move-hit-slipper'});
+ const foot=q('.rx-toss');assert.ok(foot);assert.equal(foot.dataset.destination,'bottom');assert.equal(foot.style.left,'330px');assert.equal(foot.style.top,'640px');
+ rx.show({from:'host',name:'مضيف',to:'top',emote:'move-hit-tomato'});
+ const tomato=q('.rx-toss');assert.equal(tomato.dataset.destination,'top');assert.equal(tomato.style.left,'56px');assert.equal(tomato.style.top,'120px');
+});

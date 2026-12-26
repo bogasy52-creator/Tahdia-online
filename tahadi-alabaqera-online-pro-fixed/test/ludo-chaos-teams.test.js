@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createLudoGame,ludoChaosPhase,getLegalLudoMoves,applyLudoMove,throwLudoDie,moveLudoDie,passLudoDice,ludoDice,usableLudoDice,ludoGeometry,ludoWinnerSeats} from '../public/assets/js/engines/ludo-engine.js';
+import {createLudoGame,ludoChaosPhase,getLegalLudoMoves,applyLudoMove,throwLudoDie,moveLudoDie,passLudoDice,ludoDice,usableLudoDice,ludoGeometry,ludoWinnerSeats,ludoOuterTrack} from '../public/assets/js/engines/ludo-engine.js';
 import {tableVariant,chosenSeats,seatsFor,startTable,playerMove,canReroll,winnerSeats,tableOver} from '../src/games/board-tables.js';
 import {chooseLudoDie} from '../public/assets/js/engines/bot-strategy.js';
 const make=(extra={})=>createLudoGame(['A','B','C','D'],{layout:'classic',...extra});
@@ -53,7 +53,7 @@ test('seeded complete games in all new formats stay in bounds and finish without
    let seed=123456+seats;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
    let s=createLudoGame(Array.from({length:seats},(_,i)=>String(i)),{layout:'classic',...variant});
    for(let i=0;i<15000&&s.winner===null;i++){if(!ludoDice(s).length)s=throwLudoDie(s,1+Math.floor(rng()*6));else if(usableLudoDice(s).length){const m=chooseLudoDie(s,'medium',rng);assert.ok(m);s=moveLudoDie(s,m.token,m.value);}else s=passLudoDice(s);
-    const finish=ludoGeometry(s).finish;assert.ok(s.turn>=0&&s.turn<seats&&s.players.every(p=>p.tokens.every(n=>n>=-1&&n<=finish)));}
+    const finish=ludoGeometry(s).finish;assert.ok(s.turn>=0&&s.turn<seats&&s.players.every(p=>p.tokens.every(n=>Number.isInteger(n)&&(n>=-1&&n<=finish||ludoOuterTrack(s,n)))));}
    assert.notEqual(s.winner,null,JSON.stringify({variant,seats}));assert.equal(tableOver({game:'zahra',state:s}),true);
   }
  }

@@ -339,6 +339,12 @@ function duel(kind,{host,at,from='',to='',mine=false,toMe=false,sound=()=>{},onR
   later(toMe&&onReply?3600:2900,()=>node.classList.add('out'));later(toMe&&onReply?4050:3350,()=>node.remove());
   return true;
 }
-window.BS_EMOJI_ART=Object.freeze({make,has:it=>Boolean(kindOf(it)),kinds:Object.keys(ART),duel,duels:Object.keys(DUEL)});
+function projectile(kind){
+ const d=DUEL[kind];if(!d)return null;
+ const icon=document.createElement('span');icon.className='rx-directed-vector';icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+SHOT[d.shot]('bs-projectile-'+(++uid))+'</svg>';
+ return icon;
+}
+window.BS_EMOJI_ART=Object.freeze({make,has:it=>Boolean(kindOf(it)),kinds:Object.keys(ART),duel,projectile,duels:Object.keys(DUEL)});
 try{window.dispatchEvent(new Event('bs-emoji-ready'));}catch{}
 })();

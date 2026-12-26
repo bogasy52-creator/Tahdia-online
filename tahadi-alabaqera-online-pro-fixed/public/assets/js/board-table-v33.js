@@ -5,7 +5,8 @@
    This module owns the room: the menu, the lobby, the connection, the steps to
    play one by one, and what happens after the match. The page only draws the
    game (`apply`) and sends its moves (`send`). */
-import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.11.6-seat2';
+import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.59.6-gifts';
+import {ludoProgressValue} from './engines/ludo-engine.js?v=33.59.6-route';
 
 const QUICK_SEATS={snakes:4,zahra:6,jackaroo:6,dice:3,billiards:2,carrom:2,pegs:2,monopoly:4};
 
@@ -13,6 +14,14 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   // 33.10.5: a page that plays another game's rooms (لودو on the tables of الزهرة) keeps its own address and name
   const where=code=>page?page+'?room='+code:undefined;
   const $=selector=>document.querySelector(selector);
+  const ludoRoomMode=next=>{
+    if(game!=='zahra'||!/^ludo(?:-quick|-chaos)?(?:-team)?$/.test(next.variant||''))return null;
+    const suffix=next.variant.endsWith('-team')?'-team':'';
+    return {canChange:next.me?.role==='host',selected:next.variant,compact:true,
+      options:[{id:'ludo'+suffix,label:'كلاسيك'},{id:'ludo-quick'+suffix,label:'سريع ⚡'},{id:'ludo-chaos'+suffix,label:'الفوضى'}],
+      help:'كل دورتين كاملتين تتغير القاعدة: حماية — لا أكل؛ اندفاع — خطوة إضافية على المسار دون تجاوز البيت؛ بوابة — إخراج الحجر بالخمسة أو الستة. لا أكل بين الشركاء.',
+      onSelect:variant=>client?.send('ludo_mode',{variant})};
+  };
   const menuHost=$('#gameMenu');
   let client=null,room=null,quickMode=null,quickSeats=null,quickHumans=['billiards','jewels'].includes(game),leaving=false,retriedQuick=false;
   const player=createStepPlayer(async(next,{animate,signal})=>{
@@ -67,7 +76,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
       if(next.status!=='finished'||!window.BS_STAKE?.current?.()||game==='zahra'&&(next.tournament||next.state?.teams||next.state?.chaos))return;
       const s=next.state||{},me=next.me?.index,players=next.players||[];if(me==null||me<0)return;
       const win=game==='jackaroo'?(s.winnerTeam!=null&&me%2===s.winnerTeam):s.winner===me;
-      const progress=i=>{const p=s.players?.[i]||{};const n=Number(p.position??p.score??p.points);return Number.isFinite(n)?n:(p.tokens||p.marbles||[]).reduce((t,v)=>t+Math.max(0,Number(v)+1),0);};
+      const progress=i=>{const p=s.players?.[i]||{};const n=Number(p.position??p.score??p.points);return Number.isFinite(n)?n:(p.tokens||p.marbles||[]).reduce((t,v)=>t+Math.max(0,Number(game==='zahra'?ludoProgressValue(s,v):v)+1),0);};
       const order=[...players].sort((a,b)=>(b.index===s.winner)-(a.index===s.winner)||progress(b.index)-progress(a.index));
       const place=win?1:Math.max(2,order.findIndex(p=>p.index===me)+1);
       window.BS_STAKE.settle({win,place,ranking:order.map(p=>({name:p.name,me:p.index===me}))});
@@ -80,7 +89,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     if(game==='snakes')s.players.forEach((p,i)=>{const at=Number(p.position)||0;if(at>=94&&at<100)say(i,i===me,i===me?'قربت! أنت على '+at+' وباقي لك رمية وتوصل 100':name(i)+' على '+at+' — قريب من 100!');});
     // 33.10.4 «سريع»: the first one home wins, so the alarm rings when a stone is near home
     if(game==='zahra'&&s.teams)return;
-    if(game==='zahra'&&s.quick){const finish=(s.players.length>4?6:4)*(s.arm||13)+(s.home==='fill'?3:4);s.players.forEach((p,i)=>{if((p.tokens||[]).some(t=>t>=0&&t<finish&&finish-t<=6))say('q'+i,i===me,i===me?'حجرك على بعد رمية من النهاية!':name(i)+' قريب من النهاية — ويفوز!');});return;}
+    if(game==='zahra'&&s.quick){const finish=(s.players.length>4?6:4)*(s.arm||13)+(s.home==='fill'?3:4);s.players.forEach((p,i)=>{if((!s.quickLoopRule||p.kills>0)&&(p.tokens||[]).some(t=>t>=0&&t<finish&&finish-t<=6))say('q'+i,i===me,i===me?'حجرك على بعد رمية من النهاية!':name(i)+' قريب من النهاية — ويفوز!');});return;}
     if(game==='jackaroo'&&s.quick){const seats=s.players.length>4?6:4,track=seats*(s.arm||13);for(const team of [0,1]){const near=s.players.some((p,i)=>i%2===team&&(p.marbles||[]).some(m=>m>=0&&m<track&&track-m<=13));if(near){const ours=me!=null&&me%2===team;say('q'+team,ours,ours?'حجر فريقكم قريب من البيت — دخّلوه وتفوزون!':'الفريق الثاني قريب من البيت!');}}return;}
     if(game==='zahra'){const finish=(s.players.length>4?6:4)*(s.arm||13)+(s.home==='fill'?3:4);s.players.forEach((p,i)=>{const done=(p.tokens||[]).filter(t=>t===finish).length;if(done===(p.tokens||[]).length-1&&done>0)say(i,i===me,i===me?'قربت تفوز! باقي لك حجر واحد':name(i)+' باقي له حجر واحد ويفوز!');});}
     if(game==='jackaroo'){const seats=s.players.length>4?6:4,track=seats*(s.arm||13),home=m=>s.home==='fill'?m>=track:m===track+4;
@@ -118,10 +127,10 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     return {
       code:next.code,isPublic:Boolean(next.publicMatch),deadline:next.lobbyDeadline,serverNow:next.serverNow,receivedAt:next.clientReceivedAt,
       seats:next.publicMatch?(next.tableSeats||QUICK_SEATS[game]):0,variant:next.variant,
-      modePicker:game==='monopoly'&&!next.publicMatch&&!next.party&&!next.tournament&&!next.poolStake?{canChange:host,options:modes,selected:next.variant,onSelect:variant=>client?.send('monopoly_mode',{variant})}:null,
+      modePicker:!next.publicMatch&&!next.party&&!next.tournament&&!next.poolStake?(game==='monopoly'?{canChange:host,options:modes,selected:next.variant,onSelect:variant=>client?.send('monopoly_mode',{variant})}:ludoRoomMode(next)):null,
       title:next.publicMatch?'نجمع اللاعبين':'غرفتك جاهزة',
       note:next.poolStake?'تبدأ بعد حضور اللاعبين وموافقة كل واحد على مبلغ الدخول. العملات تُحجز مرة واحدة عند بدء المباراة.':next.humansOnly?'بانتظار اكتمال اللاعبين الحقيقيين. يمكنك إلغاء البحث والعودة للتدريب.':next.publicMatch?(lobbyNote?.(next,true)||'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.'):(lobbyNote?.(next,false)||'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
-      players:people.map(p=>({name:p.name,username:p.username,photo:p.photo,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected})),
+      players:people.map((p,i)=>({name:p.name,username:p.username,photo:p.photo,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected,...(game==='zahra'&&!next.publicMatch&&next.variant?.endsWith('-team')?{team:['الفريق أ','الفريق ب','الفريق ج'][Math.floor(i/2)]}:{})})),
       canStart:host&&!next.poolStake,startDisabled:people.some(p=>!p.connected),startLabel:people.length>1?'ابدأ المباراة':'ابدأ المباراة',
       waitingText:'بانتظار المضيف يبدأ المباراة',
       onStart:()=>client?.send('start'),
@@ -142,7 +151,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   const showered=new Set();
   function winShower(at){
     const s=at.state,me=at.me?.index;if(!s||!Number.isInteger(me)||game==='monopoly')return;
-    const won=Number.isInteger(s.winner)?s.winner===me:Number.isInteger(s.winnerTeam)?me%2===s.winnerTeam:false;
+    const won=Number.isInteger(s.winner)?(game==='zahra'&&s.teams?me%(s.teamCount===3&&s.players?.length===6?3:2)===s.winner%(s.teamCount===3&&s.players?.length===6?3:2):s.winner===me):Number.isInteger(s.winnerTeam)?me%2===s.winnerTeam:false;
     const key=at.code+':'+(at.startedAt||0);if(!won||showered.has(key))return;showered.add(key);
     setTimeout(()=>{import('/assets/js/win-fx-v33-57.js?v=33.57.0').then(fx=>fx.confetti()).catch(()=>{});try{window.BS_CELEBRATE?.fireworks?.(document.body,{count:3});window.BS_AUDIO?.vibrate?.([20,50,20,50,40]);}catch{}},350);
   }

@@ -13,8 +13,11 @@ export const ludoChaosVariant=v=>v==='ludo-chaos'||v==='ludo-chaos-team';
 export const ludoQuickVariant=v=>v==='ludo-quick'||v==='ludo-quick-team';
 const CHAOS_PHASES=Object.freeze(['shield','surge','gate']);
 export const ludoChaosPhase=s=>s?.chaos===true?CHAOS_PHASES[Math.floor((s.chaosRound||0)/2)%CHAOS_PHASES.length]:null;
-export const ludoTeamOf=(s,seat)=>s?.teams===true?seat%2:null;
-export const ludoAllied=(s,a,b)=>a===b||s?.teams===true&&a%2===b%2;
+// Newly started six-seat games have three pairs of opposite seats. Old live
+// snapshots without teamCount keep their original 3v3 teams until the match ends.
+export const ludoTeamCount=s=>s?.teams===true?(s.teamCount===3&&s.players?.length===6?3:2):0;
+export const ludoTeamOf=(s,seat)=>ludoTeamCount(s)?seat%ludoTeamCount(s):null;
+export const ludoAllied=(s,a,b)=>a===b||s?.teams===true&&ludoTeamOf(s,a)===ludoTeamOf(s,b);
 export function ludoSeatDone(s,seat){const finish=ludoGeometry(s).finish,t=s.players[seat].tokens;return s.quick?t.some(x=>x===finish):t.every(x=>x===finish);}
 export const ludoWinnerSeats=s=>s?.winner==null?[]:s.teams?s.players.map((_,i)=>i).filter(i=>ludoAllied(s,i,s.winner)):[s.winner];
 function advanceTurn(s){
@@ -36,30 +39,47 @@ export function ludoGeometry(state=4){
  const corners=CLASSIC_CORNERS[state.players?.length]||CLASSIC_CORNERS[4];
  return{seats:4,arm:13,track:52,lane:51,finish:56,fill:false,classic:true,corners,starts:corners.map(c=>c*13),safe:new Set([0,8,13,21,26,34,39,47])};
 }
+// Newly created quick six-seat games retain the otherwise ambiguous final
+// OUTER tile before their start. Numeric 77 still means first INNER home
+// tile. Sentinel 83 cannot be confused with the finish (82). Old snapshots
+// lack the rules flag and retain their original behavior across reconnects.
+export const LUDO_QUICK_LOOP_RULE='six-full-lap-v2';
+export const LUDO_QUICK_OUTER=83;
+const fullQuickLoop=s=>s?.quickLoopRule===LUDO_QUICK_LOOP_RULE&&s?.layout==='classic'&&s?.quick===true&&s?.players?.length===6;
+export const ludoOuterTrack=(s,p)=>fullQuickLoop(s)&&p===LUDO_QUICK_OUTER;
+export const ludoProgressValue=(s,p)=>ludoOuterTrack(s,p)?77:p;
 export function createLudoGame(names=['لاعب 1','لاعب 2'],options={}){
  const classic=options.layout==='classic';
  if(!Array.isArray(names)||names.length<2||names.length>6||classic&&names.length===5)throw Error(classic?'ludo_requires_2_3_4_or_6_players':'ludo_requires_2_to_6_players');
  if((options.chaos||options.teams)&&!classic)throw Error('ludo_mode_requires_classic');
  if(options.teams&&![4,6].includes(names.length))throw Error('ludo_team_requires_4_or_6_players');
- return{players:names.map((n,id)=>({id,name:String(n||`لاعب ${id+1}`).slice(0,20),tokens:[-1,-1,-1,-1]})),turn:0,lastRoll:null,lastEvent:null,winner:null,rollCount:0,...(options.quick===true?{quick:true}:{}),...(classic?{layout:'classic'}:{}),...(options.chaos===true?{chaos:true,chaosRound:0}:{}),...(options.teams===true?{teams:true}:{})};
+ return{players:names.map((n,id)=>({id,name:String(n||`لاعب ${id+1}`).slice(0,20),tokens:[-1,-1,-1,-1]})),turn:0,lastRoll:null,lastEvent:null,winner:null,rollCount:0,...(options.quick===true?{quick:true,...(classic&&names.length===6?{quickLoopRule:LUDO_QUICK_LOOP_RULE}:{})}:{}),...(classic?{layout:'classic'}:{}),...(options.chaos===true?{chaos:true,chaosRound:0}:{}),...(options.teams===true?{teams:true,...(names.length===6?{teamCount:3}:{})}:{})};
 }
 export function globalLudoPosition(player,progress,state=4){
- if(state?.layout==='classic'){const g=ludoGeometry(state);return progress<0||progress>=g.lane?null:(g.starts[player]+progress)%g.track;}
+ if(state?.layout==='classic'){const g=ludoGeometry(state);if(ludoOuterTrack(state,progress))return (g.starts[player]+g.lane)%g.track;return progress<0||progress>=g.lane?null:(g.starts[player]+progress)%g.track;}
  return boardStonePosition(player,progress,state);
 }
 /* 33.26.1: in quick Ludo the home column stays shut until you have taken at least one rival stone;
    until then a stone that reaches the mouth of its column walks on round the board for another lap. */
-export function lapTo(state,from,roll){const g=ludoGeometry(state),t=from+roll;return t>=g.track?t-g.track:t>=g.lane?0:t;}
+export function lapTo(state,from,roll){const g=ludoGeometry(state),t=ludoProgressValue(state,from)+roll;return t>=g.track?t-g.track:t>=g.lane?(fullQuickLoop(state)?LUDO_QUICK_OUTER:0):t;}
+function nextProgress(state,seat,from,roll){
+ if(from===-1)return 0;
+ // A pawn already on the outer tail must continue to its start even if
+ // the capture it just made (or a different pawn) has opened its home.
+ if(ludoOuterTrack(state,from))return lapTo(state,from,roll);
+ const n=travel(state,from,roll);
+ return homeLocked(state,seat)&&from<ludoGeometry(state).lane&&from+n>=ludoGeometry(state).lane?lapTo(state,from,n):from+n;
+}
 export function homeLocked(state,playerIndex=state.turn){return state?.quick===true&&state.layout==='classic'&&!(state.players?.[playerIndex]?.kills>0);}
 export function getLegalLudoMoves(state,roll,playerIndex=state.turn){
  if(state.winner!==null||!Number.isInteger(roll)||roll<1||roll>6||!state.players[playerIndex])return[];
  if(state.teams&&ludoSeatDone(state,playerIndex))return[];
- const {finish,lane}=ludoGeometry(state),locked=homeLocked(state,playerIndex);return state.players[playerIndex].tokens.flatMap((pos,i)=>((pos===-1?canEnter(state,roll):locked&&pos<lane?true:pos<finish&&pos+travel(state,pos,roll)<=finish)?[i]:[]));
+ const {finish,lane}=ludoGeometry(state),locked=homeLocked(state,playerIndex);return state.players[playerIndex].tokens.flatMap((pos,i)=>((pos===-1?canEnter(state,roll):ludoOuterTrack(state,pos)||locked&&pos<lane?true:pos<finish&&pos+travel(state,pos,roll)<=finish)?[i]:[]));
 }
 export function applyLudoMove(state,tokenIndex,roll){
  if(state.winner!==null)return state;if(!getLegalLudoMoves(state,roll).includes(tokenIndex))throw Error('illegal_ludo_move');
- const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=from===-1?0:homeLocked(s,actor)&&from<g.lane&&from+travel(s,from,roll)>=g.lane?lapTo(s,from,travel(s,from,roll)):from+travel(s,from,roll),captured=[];p.tokens[tokenIndex]=to;
- if(to>=0&&to<g.lane){const cell=globalLudoPosition(actor,to,s);if(capturesEnabled(s,cell,g))s.players.forEach((op,pi)=>{if(ludoAllied(s,actor,pi))return;op.tokens.forEach((pos,ti)=>{if(pos>=0&&pos<g.lane&&globalLudoPosition(pi,pos,s)===cell){op.tokens[ti]=-1;captured.push({player:pi,token:ti});}});});}
+ const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=nextProgress(s,actor,from,roll),captured=[];p.tokens[tokenIndex]=to;
+ if(to>=0&&to<g.lane||ludoOuterTrack(s,to)){const cell=globalLudoPosition(actor,to,s);if(capturesEnabled(s,cell,g))s.players.forEach((op,pi)=>{if(ludoAllied(s,actor,pi))return;op.tokens.forEach((pos,ti)=>{if((pos>=0&&pos<g.lane||ludoOuterTrack(s,pos))&&globalLudoPosition(pi,pos,s)===cell){op.tokens[ti]=-1;captured.push({player:pi,token:ti});}});});}
  if(s.quick&&captured.length)p.kills=(p.kills||0)+captured.length;checkWin(s,actor);const home=g.classic&&to===g.finish,extra=(roll===6||captured.length>0||home)&&s.winner===null;s.lastRoll=roll;s.rollCount++;s.lastEvent={player:actor,token:tokenIndex,from,to,captured,extraTurn:extra,...(home?{home:true}:{}),...(s.quick&&captured.length&&p.kills===captured.length?{unlocked:true}:{})};if(s.winner===null&&(!extra||s.teams&&ludoSeatDone(s,actor)))advanceTurn(s);return s;
 }
 export function passLudoTurn(state,roll){
@@ -81,8 +101,8 @@ export function usableLudoDice(state,playerIndex=state?.turn){const out=[];for(c
 /** A hand that is complete and was not touched yet (the last die may be thrown again with a gem). */
 export const ludoHandFresh=state=>ludoDice(state).length>0&&!(state.used>0);
 function step(state,tokenIndex,roll){
- const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=from===-1?0:homeLocked(s,actor)&&from<g.lane&&from+travel(s,from,roll)>=g.lane?lapTo(s,from,travel(s,from,roll)):from+travel(s,from,roll),captured=[];p.tokens[tokenIndex]=to;
- if(to>=0&&to<g.lane){const cell=globalLudoPosition(actor,to,s);if(capturesEnabled(s,cell,g))s.players.forEach((op,pi)=>{if(ludoAllied(s,actor,pi))return;op.tokens.forEach((pos,ti)=>{if(pos>=0&&pos<g.lane&&globalLudoPosition(pi,pos,s)===cell){op.tokens[ti]=-1;captured.push({player:pi,token:ti});}});});}
+ const s=structuredClone(state),g=ludoGeometry(s),actor=s.turn,p=s.players[actor],from=p.tokens[tokenIndex],to=nextProgress(s,actor,from,roll),captured=[];p.tokens[tokenIndex]=to;
+ if(to>=0&&to<g.lane||ludoOuterTrack(s,to)){const cell=globalLudoPosition(actor,to,s);if(capturesEnabled(s,cell,g))s.players.forEach((op,pi)=>{if(ludoAllied(s,actor,pi))return;op.tokens.forEach((pos,ti)=>{if((pos>=0&&pos<g.lane||ludoOuterTrack(s,pos))&&globalLudoPosition(pi,pos,s)===cell){op.tokens[ti]=-1;captured.push({player:pi,token:ti});}});});}
  if(s.quick&&captured.length)p.kills=(p.kills||0)+captured.length;checkWin(s,actor);
  return{s,from,to,captured,home:g.classic&&to===g.finish,unlocked:Boolean(s.quick&&captured.length&&p.kills===captured.length)};
 }

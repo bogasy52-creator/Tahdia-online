@@ -5,7 +5,7 @@
  const doc=document,by=id=>doc.getElementById(id),E=(tag,cls,txt)=>{
   const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;
  };
- const css=E('link');css.rel='stylesheet';css.href='/assets/css/majlis.css?v=33.40.0-gold';doc.head.append(css);
+ const css=E('link');css.rel='stylesheet';css.href='/assets/css/majlis.css?v=33.59.6-gifts';doc.head.append(css);
  const catalog=()=>window.BS_CAREER_CORE?.CATALOG||[],item=id=>catalog().find(i=>i.id===id);
  const kinds={'entry-none':'quiet'};
  const kind=id=>kinds[id]||String(id).replace(/^move-tribute-/,'');
@@ -609,6 +609,8 @@
  let stamp='',lastRoom='',previous=null;
  function frame(ev){
   const detail=ev.detail,r=detail?.state;
+  const giftKey=r?.status==='playing'?r.code+':'+r.startedAt:'';
+  if(giftMatchKey!==giftKey){giftMatchKey=giftKey;giftQueue.length=0;doc.querySelectorAll('.mg-broadcast').forEach(n=>n.remove());if(giftTimer)clearTimeout(giftTimer);giftTimer=null;}
   if(!r){stopCourt();by('mjMatchGift')?.close();by('mjDuel')?.remove();previous=null;lastRoom='';by('mjFlight')?.remove();return;}
   if(!r.me||!r.players)return;
   if(r.status==='lobby'){
@@ -657,6 +659,35 @@
   target.append(bar);
   if(r.revenge.ready)record(peer.username).then(d=>{line.textContent=d?'فزت '+d.wins+' · تعادل '+d.draws+' · فاز خصمك '+d.losses:'تحتاج موافقة الطرفين';}).catch(()=>{line.textContent='تحتاج موافقة الطرفين';});
  }
+ const giftSeen=new Set(),giftQueue=[];let giftTimer=null,giftMatchKey='';
+ function presentGift(g){
+  if(!g?.ref||giftSeen.has(g.ref)||!item(g.item)||!g.item.startsWith('move-tribute-'))return;
+  giftSeen.add(g.ref);if(giftSeen.size>200)giftSeen.delete(giftSeen.values().next().value);
+  giftQueue.push(g);if(giftQueue.length>128)giftQueue.shift();flushGiftQueue();
+ }
+ function flushGiftQueue(){
+  if(giftTimer||!giftQueue.length||doc.hidden)return;
+  const g=giftQueue.shift(),it=item(g.item);if(!it)return flushGiftQueue();
+  const root=E('section','mg-broadcast'),header=E('div','mg-broadcast-title','هدية وصلت للطاولة'),names=E('div','mg-broadcast-names');
+  root.setAttribute('role','status');root.setAttribute('aria-live','polite');
+  root.style.setProperty('--gift-color',it.color||'#eac67f');
+  const side=(label,name)=>{const n=E('span','mg-broadcast-person');n.append(E('small','',label),E('b','',name||'لاعب'));return n;};
+  names.append(side('من',g.fromName),E('span','mg-broadcast-arrow','←'),side('إلى',g.toName));
+  const prize=E('div','mg-broadcast-art');prize.append(art(it.id,true),E('strong','',it.name));
+  root.append(header,prize,names);
+  for(let i=0;i<10;i++){const spark=E('i','mg-broadcast-spark');spark.style.setProperty('--a',i*36+'deg');spark.style.setProperty('--d',(i%4)*65+'ms');root.append(spark);}
+  (doc.querySelector('dialog[open]')||doc.fullscreenElement||doc.body).append(root);
+  sound(it.id);
+  giftTimer=setTimeout(()=>{root.remove();giftTimer=null;flushGiftQueue();},giftQueue.length>=4?1100:giftQueue.length?2400:3400);
+ }
+ function currentRoomGift(g){const r=window.BS_BOARD_ROOM?.state;return r?.status==='playing'&&g?.code===r.code&&g?.startedAt===r.startedAt;}
+ function onRoomGift(g){
+  if(!currentRoomGift(g))return;
+  if(g.from===window.BS_BOARD_ROOM.state.me?.id||g.to===window.BS_BOARD_ROOM.state.me?.id)window.BS_CAREER?.refresh?.().catch(()=>{});
+  if(!doc.hidden)presentGift(g);
+ }
+ window.addEventListener('bs-room-gift',e=>onRoomGift(e.detail));
+ doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)flushGiftQueue();});
  function giftRoom(players,me){
   const auth=S()?.sessionToken?.();
   if(!auth||by('mjMatchGift'))return;
@@ -698,20 +729,21 @@
      if(!p||p.username!==who.value||!Number.isSafeInteger(p.createdAt))throw Error('unavailable');
      const cost=price(selected),balance=career.get().coins;
      if(cost>balance){note.textContent='رصيدك '+balance+' عملة، ينقصك '+(cost-balance)+' عملة.';return;}
-     order={id:crypto.randomUUID(),to:p.username,born:p.createdAt,item:selected.id,price:cost};
+     const r=window.BS_BOARD_ROOM?.state;
+     order={id:crypto.randomUUID(),to:p.username,born:p.createdAt,item:selected.id,price:cost,...(r?.status==='playing'&&Number.isSafeInteger(r.startedAt)?{room:{code:r.code,startedAt:r.startedAt}}:{})};
      note.textContent='تهدي «'+selected.name+'» إلى '+p.displayName+' ‏(@'+p.username+')؟ يتبقى لك '+(balance-cost)+' عملة.';
      submit.textContent='تأكيد الإهداء بـ '+cost+' عملة';return;
     }
-    const res=await fetch('/api/social/gifts',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+auth},body:JSON.stringify(order)});
-    const data=await res.json();
-    if(!res.ok||!data.ok)throw Error(data.error);
+    const data=await career.sendGift(order);
     if(auth!==S().sessionToken())return;
-    career.refresh().catch(()=>{});
-    if(!dialog.open)return;
+    const fresh=data.walletUpdated?career.get():null;
+    if(!dialog.open||auth!==S().sessionToken())return;
     submit.hidden=who.hidden=grid.hidden=true;
     const delivered=data.gift.state==='delivered';
     note.textContent=delivered?'وصلت «'+selected.name+'» إلى @'+order.to:data.gift.state==='pending'?'قيد التسليم. تابع الحالة من سجل الهدايا.':'ما تم الإهداء، رجعت العملات لرصيدك.';
-    if(delivered)show(selected.id,'وصلت الهدية','إلى @'+order.to,dialog);
+    if(fresh)note.textContent+=' · رصيدك '+fresh.coins.toLocaleString('en-US')+' عملة';
+    else note.textContent+=' · سيُحدّث الرصيد عند عودة الاتصال.';
+    if(delivered&&!data.announced&&!giftSeen.has(data.gift.ref))show(selected.id,'وصلت الهدية','إلى @'+order.to,dialog);
    }catch(err){
     note.textContent=({season_closed:'انتهى عرض الشهر.',already_owned:'الهدية عند اللاعب من قبل.',unavailable:'الإهداء غير متاح لهذا الحساب.',gift_limit:'انتظر شوي قبل الهدية التالية.',insufficient_coins:'رصيدك ما يكفي.',price_changed:'تغيّر السعر. افتح الهدايا من جديد.'})[err.message]||'تعذّر التحقق. راجع سجل الهدايا أو أعد المحاولة بنفس الطلب.';
    }finally{working(false);}
@@ -720,6 +752,9 @@
  function onGift(n){
   if(n?.type==='gift')window.BS_CAREER?.refresh?.().catch(()=>{});
   if(n?.type!=='gift'||!n.item?.startsWith('move-tribute-')||doc.hidden||window.BS_AUDIO?.getSettings?.()?.effects===false)return;
+  // The recipient gets the durable inbox notification too. In this room the
+  // confirmed board event is preferred; display a private fallback only if it is absent.
+  if(n.room&&currentRoomGift(n.room)){setTimeout(()=>{if(!giftSeen.has(n.id)&&currentRoomGift(n.room))presentGift({ref:n.id,item:n.item,fromName:n.from?.displayName,toName:S()?.profile?.()?.displayName||'أنت'});},1600);return;}
   show(n.item,'هدية من '+(n.from?.displayName||'صديق'),n.itemName);
  }
  function bindGifts(){S()?.events?.addEventListener('notification',evt=>onGift(evt.detail));}

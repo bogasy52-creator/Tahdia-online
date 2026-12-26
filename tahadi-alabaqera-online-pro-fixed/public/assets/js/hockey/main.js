@@ -165,7 +165,7 @@ function startGame(packet=null) {
   if (prefs.mode === 'two') g.bot[1] = null;
   $('menu').hidden = true; $('game').hidden = false; $('result').hidden = true; $('pause').hidden = true; $('banner').className = 'banner';
   running = true; paused = false; over = false; fx = []; trail = []; confetti = []; shake = 0; flash = 0; elapsed = 0; hands.clear(); activeHand[0] = activeHand[1] = false;
-  const n = names(); $('nameA').textContent = n[0]; $('nameB').textContent = n[1]; $('nameB').dataset.bot = String(Boolean(online?.state?.players?.[1 - online.seat]?.bot)); $('targetTxt').textContent = 'إلى ' + prefs.target; updateScore();
+  const n = names(); $('nameA').textContent = n[0]; $('nameB').textContent = n[1]; const ownSeat=online?.seat??0; $('nameA').dataset.reactionSeat=String(ownSeat); $('nameB').dataset.reactionSeat=String(1-ownSeat); $('nameB').dataset.bot = String(Boolean(online?.state?.players?.[1 - online.seat]?.bot)); $('targetTxt').textContent = 'إلى ' + prefs.target; updateScore();
   fit(); count = 3.4; countShown = 4; g.phase = 'serve'; g.phaseT = 99; // held until the 3-2-1 ends
   cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(safeFrame);
   $('muteBtn2').textContent = prefs.muted ? '🔇' : '🔊';

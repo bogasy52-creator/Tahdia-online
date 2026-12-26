@@ -197,3 +197,31 @@ body.shop31 #shopJump #regaliaOpen{background:radial-gradient(ellipse at 6% 40%,
 .mj-art.mj-jewel.mj-live:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 29%,#fff2 42%,#fffb 48%,#fff3 52%,transparent 65%);transform:translateX(-125%);animation:giftFoil 1.3s .19s both ease-out}
 @keyframes giftFoil{to{transform:translateX(125%)}}
 }
+
+/* Verified gifts: a compact, non-blocking stage visible to the whole table. */
+.mg-broadcast{position:fixed;z-index:2147483000;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));margin:0;padding:10px 14px 12px;box-sizing:border-box;overflow:hidden;isolation:isolate;display:grid;gap:5px;justify-items:center;direction:rtl;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--gift-color) 21%,#171229),#141021 68%);border:1px solid var(--gift-color);border-radius:20px;color:#fff;box-shadow:0 10px 32px #080510aa,inset 0 0 14px #ffffff16;pointer-events:none;animation:mg-enter .35s cubic-bezier(.2,.8,.2,1) both}
+.mg-broadcast-title{font-size:11px;letter-spacing:.04em;color:#f7d8a1;font-weight:800}
+.mg-broadcast-art{display:grid;justify-items:center;position:relative;z-index:1}
+.mg-broadcast-art .mj-art{width:66px!important;height:66px!important;filter:drop-shadow(0 3px 12px var(--gift-color));animation:mg-gift-pop .55s cubic-bezier(.2,.8,.2,1) both}
+.mg-broadcast-art strong{font-size:14px;color:#fff;font-weight:900}
+.mg-broadcast-names{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:5px;direction:rtl}
+.mg-broadcast-person{min-width:0;display:grid;text-align:center;gap:2px;padding:6px;border:1px solid #ffffff21;border-radius:10px;background:#09071750}
+.mg-broadcast-person small{font-size:10px;color:#d8cce7}
+.mg-broadcast-person b{font-size:13px;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-broadcast-arrow{color:var(--gift-color);font-size:20px;text-align:center}
+.mg-broadcast-spark{position:absolute;left:50%;top:48px;width:5px;height:5px;border-radius:50%;background:var(--gift-color);box-shadow:0 0 7px var(--gift-color);animation:mg-spark .9s ease-out var(--d) both;z-index:-1}
+@keyframes mg-enter{from{opacity:0;transform:translate(-50%,-15px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes mg-gift-pop{from{transform:scale(.5) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes mg-spark{from{opacity:1;transform:rotate(var(--a)) translateX(4px)}to{opacity:0;transform:rotate(var(--a)) translateX(130px)}}
+@media(max-height:420px){.mg-broadcast{top:4px;gap:2px;padding:6px 10px;width:min(340px,calc(100vw - 14px))}.mg-broadcast-art .mj-art{width:40px!important;height:40px!important}.mg-broadcast-person{padding:3px}}
+@media(prefers-reduced-motion:reduce){.mg-broadcast,.mg-broadcast-art .mj-art{animation:none}.mg-broadcast-spark{display:none}}
+/* Keep the announcement above the board instead of covering players' cards. */
+.mg-broadcast{grid-template-columns:72px minmax(0,1fr);grid-template-areas:"art title" "art names";align-items:center;gap:4px 9px;padding:8px 11px}
+.mg-broadcast-title{grid-area:title;align-self:end}
+.mg-broadcast-art{grid-area:art}
+.mg-broadcast-names{grid-area:names;align-self:start}
+.mg-broadcast-art .mj-art{width:55px!important;height:55px!important}
+.mg-broadcast-art strong{font-size:11px;text-align:center;line-height:1.25}
+.mg-broadcast-person{padding:5px 3px}
+@media(max-width:340px){.mg-broadcast{grid-template-columns:60px minmax(0,1fr);gap:3px 6px;padding:7px 9px}.mg-broadcast-person b{font-size:12px}.mg-broadcast-art .mj-art{width:49px!important;height:49px!important}}
+@media(max-height:420px){.mg-broadcast{grid-template-columns:58px minmax(0,1fr);gap:2px 6px;padding:4px 8px}.mg-broadcast-art .mj-art{width:36px!important;height:36px!important}}

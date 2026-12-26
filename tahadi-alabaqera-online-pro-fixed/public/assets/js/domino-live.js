@@ -1,4 +1,4 @@
-import {BoardOnlineClient} from './board-online.js?v=33.11.6-seat2';
+import {BoardOnlineClient} from './board-online.js?v=33.59.6-gifts';
 const query=new URLSearchParams(location.search),play=query.get('play'),code=query.get('room');
 if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
  const $=id=>document.getElementById(id),host=$('gameMenu'),intro=$('dmIntro'),menuAPI=window.BS_GAME_MENU,live=window.BS_DOMINO_LIVE;

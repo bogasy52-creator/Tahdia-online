@@ -2,17 +2,17 @@
    rooms, quick tables, the party and the stats are the same; the board is the classic cross.
    The board turns so your yard is at the bottom left, and each player's card sits in the corner of
    the screen where his yard is, with his die next to it. */
-import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.53.1';
-import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.53.0-chaos1';
-import { getLegalLudoMoves, ludoGeometry, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats } from '../engines/ludo-engine.js?v=33.53.0-chaos1';
-import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.57.0-chaos1';
+import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.59.6-route';
+import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.59.6-route';
+import { getLegalLudoMoves, ludoGeometry, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats, ludoTeamOf, ludoProgressValue } from '../engines/ludo-engine.js?v=33.59.6-route';
+import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.59.6-gifts';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const isLudo = variant => LUDO_VARIANTS.includes(variant);
 const CHAOS_LABELS={shield:'🛡 حماية · لا أكل',surge:'⚡ اندفاع · +1 على المسار',gate:'✨ بوابة · 5 أو 6 للدخول'};
-const teamName=i=>i%2===0?'الفريق أ':'الفريق ب';
+const teamName=i=>['الفريق أ','الفريق ب','الفريق ج'][ludoTeamOf(state,i)]||'';
 const won=s=>ludoWinnerSeats(s).includes(me());
 const CORNERS = ['tl', 'tm', 'tr', 'bl', 'bm', 'br'];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -53,10 +53,10 @@ function renderPlates() {
     plate.classList.toggle('is-turn', on);
     plate.classList.toggle('is-me', mine);
     plate.classList.toggle('is-winner', ludoWinnerSeats(state).includes(seat));
-    if(state.teams)plate.dataset.team=String(seat%2);else delete plate.dataset.team;
+    if(state.teams)plate.dataset.team=String(ludoTeamOf(state,seat));else delete plate.dataset.team;
     plate.dataset.seat = String(seat);
     const card = plate.querySelector('.lp-card');
-    const key = [seat, p.name, done, mine, state.teams, seatLook(room, seat).character,seatLook(room,seat).frame,seatFace(room,seat,{mine}).src].join('|');
+    const key = [seat, p.name, done, mine, ludoTeamOf(state,seat), seatLook(room, seat).character,seatLook(room,seat).frame,seatFace(room,seat,{mine}).src].join('|');
     if (card.dataset.key !== key) {
       card.dataset.key = key;
       card.dataset.playerTag = String(seat);
@@ -201,7 +201,7 @@ function showWinner() {
   const s = state, w = s.winner, winners=ludoWinnerSeats(s), mine = winners.includes(me()) && room?.localMode !== 'pass';
   $('#winnerName').textContent = s.teams?(mine?'فاز فريقك! 🎉':teamName(w)+' فاز'):mine?'فزت! 🎉':s.players[w].name+' فاز';
   $('#winnerWhy').textContent = s.teams?(s.quick?'كل عضو بالفريق أوصل حجرًا للوسط.':'جميع أحجار الفريق وصلت الوسط.'):s.quick?'أول حجر وصل الوسط في الطور السريع.':'دخّل الأحجار الأربعة للوسط.';
-  const order = s.players.map((p, i) => ({ i, p, done: home(p), far: p.tokens.reduce((n, t) => n + Math.max(0, t + 1), 0) }))
+  const order = s.players.map((p, i) => ({ i, p, done: home(p), far: p.tokens.reduce((n, t) => n + Math.max(0, ludoProgressValue(s,t)+1), 0) }))
     .sort((a, b) => (Number(winners.includes(b.i))-Number(winners.includes(a.i))||b.done-a.done||b.far-a.far||a.i-b.i));
   $('#winnerBoard').innerHTML = order.map((r) => `<li style="--seat:${colourOf(r.i)}"><i></i><b>${esc(r.p.name)}</b><span>${r.done}/4</span></li>`).join('');
   window.BS_PORTRAITS?.winners(room,winners);
@@ -519,13 +519,13 @@ const table = createTable({
     { id: 'ludo', label: 'الكلاسيك', hint: 'اللي يدخّل أحجاره الأربعة للوسط يفوز' },
     { id: 'ludo-quick', label: 'سريع ⚡', hint: 'أكل خصم يفتح بيتك، وأول حجر يوصل الوسط يفوز' },
     { id: 'ludo-chaos', label: '🌪 الفوضى', hint: 'حماية واندفاع وبوابة تتغير كل دورتين' },
-    { id: 'ludo-team', label: 'كلاسيكي فرق', hint: 'فريقان · 4 أو 6 لاعبين', seats:[4,6] },
+    { id: 'ludo-team', label: 'كلاسيكي فرق', hint: '4: فريقان · 6: ثلاثة فرق', seats:[4,6] },
     { id: 'ludo-quick-team', label: 'سريع فرق', hint: 'كل عضو يوصل حجرًا', seats:[4,6] },
-    { id: 'ludo-chaos-team', label: 'فوضى فرق', hint: 'فعاليات مشتركة · فريقان', seats:[4,6] },
+    { id: 'ludo-chaos-team', label: 'فوضى فرق', hint: 'فعاليات مشتركة · شريك مقابل', seats:[4,6] },
   ],
   modesLabel: 'طريقة اللعب',
   seats: [2, 3, 4, 6], seatsDefault: 6,
-  lobbyNote: (r, quick) => (r?.variant?.includes('chaos') ? '🌪 الفوضى: تتغير القاعدة كل دورتين. ' : '') + (r?.variant?.endsWith('-team') ? 'فريقان، 4 أو 6 مقاعد. ' : '') + (r?.variant === 'ludo-quick' ? '⚡ سريع: لازم تاكل خصم قبل ما يفتح بيتك، وأول حجر يوصل الوسط يفوز. ' : '') + (quick ? 'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.' : 'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
+  lobbyNote: (r, quick) => (r?.variant?.includes('chaos') ? '🌪 الفوضى: تتغير القاعدة كل دورتين. ' : '') + (r?.variant?.endsWith('-team') ? ((r.tableSeats||r.playerLimit)===6?'ثلاثة فرق · كل فريق لاعبان. ':'فريقان · كل فريق لاعبان. ') : '') + (r?.variant?.startsWith('ludo-quick') ? (r.variant.endsWith('-team')?'⚡ سريع: كل شريك يأكل خصمًا ثم يوصّل حجرًا. ':'⚡ سريع: أكل خصم يفتح البيت، وأول حجر يوصل يفوز. ') : '') + (quick ? 'تبدأ بعد العد.' : 'شارك الرمز وابدأ بمن حضر.'),
   apply,
   onLobby: (next) => { if (!elsewhere(next)) showMenu(); },
   onMenu: showMenu,

@@ -1,11 +1,11 @@
-import {SIX_CELL,SIX_TRACK,SIX_LANES,SIX_YARDS,sixAngle,sixRotate,sixSpot} from './six-layout.js?v=33.15.0';
+import {SIX_CELL,SIX_TRACK,SIX_LANES,SIX_FINISH,SIX_YARDS,sixAngle,sixRotate,sixSpot} from './six-layout.js?v=33.59.6-route';
 /* Tahdia 33.10.5 — «لودو»: the classic cross board, drawn as one SVG.
    The four yards sit in the corners (red, green, blue, yellow, clockwise from the top left); each
    colour starts on the coloured square next to its yard, walks clockwise round 51 squares, turns at
    the arrow into its own column and ends in its triangle in the middle. The whole board turns so the
    player holding the phone always has his yard at the bottom left, nearest to him; the pawns stay
    upright. Pawns hop square by square when they move, and a taken pawn flies home. */
-import { ludoGeometry, globalLudoPosition, homeLocked } from '../engines/ludo-engine.js?v=33.28.0';
+import { ludoGeometry, globalLudoPosition, homeLocked, ludoOuterTrack, LUDO_QUICK_OUTER } from '../engines/ludo-engine.js?v=33.59.6-route';
 
 // 33.13.0: the colours go red, blue, yellow, green round the board (then purple and orange for six)
 export const LUDO_COLORS = Object.freeze(['#e8262f', '#1f63e6', '#f2b200', '#1f9d3d', '#8b3fe0', '#f27a1a']);
@@ -45,6 +45,18 @@ export function ludoSpot(state, seat, token, progress = state.players[seat].toke
   if (progress >= g.finish) { const f = FINISH[corner]; return { x: f.x, y: f.y, where: 'home', small: true }; }
   if (progress >= g.lane) { const [r, c] = HOME_COLUMN[corner][progress - g.lane]; return { ...cellXY(r, c), where: 'lane' }; }
   const [r, c] = LUDO_PATH[globalLudoPosition(seat, progress, state)]; return { ...cellXY(r, c), where: 'track', cell: globalLudoPosition(seat, progress, state) };
+}
+
+/** Exact animation waypoints, including the distinct outer tail on new quick
+ * six-seat games. Legacy forced laps keep their original half-duration bend. */
+export function ludoMoveSpots(state,{seat,token,from,to}){
+ const path=[],spot=p=>ludoSpot(state,seat,token,p),g=ludoGeometry(state),six=state.players.length===6;
+ if(from<0)return[spot(-1),spot(0)];
+ if(ludoOuterTrack(state,from)){path.push(spot(from));for(let p=0;p<=to;p++)path.push(spot(p));return path;}
+ if(ludoOuterTrack(state,to)){for(let p=from;p<g.lane;p++)path.push(spot(p));path.push(spot(to));return path;}
+ if(to<from){for(let p=from;p<g.lane;p++)path.push(spot(p));if(ludoOuterTrack(state,LUDO_QUICK_OUTER))path.push(spot(LUDO_QUICK_OUTER));else if(six)path.push({...SIX_TRACK[(seat*13+77)%78],passThrough:true});for(let p=0;p<=to;p++)path.push(spot(p));}
+ else for(let p=from;p<=to;p++)path.push(spot(p));
+ return path;
 }
 
 function defs(root, sapphire = false) {
@@ -191,7 +203,7 @@ function drawSix(P,active,viewer,sapphire){
  g.append(el('polygon',{points:SIX_FRAME(242,258),fill:'url(#'+ID+'bed)',stroke:'#6b3f08','stroke-width':1.5,'stroke-linejoin':'round'}));
  if(sapphire)g.append(el('polygon',{points:SIX_FRAME(238,254),fill:'none',stroke:'#ffda85','stroke-width':1.4,opacity:.9,'stroke-linejoin':'round'}));
  const rotation=p=>(p.angle||0)+210-viewer*60,size=SIX_CELL-3;
- const square=(p,fill,attrs={})=>{const q=P(p);tile(g,q.x,q.y,size,fill,{turn:rotation(p),attrs});return q;};
+ const square=(p,fill,attrs={},bend=false)=>{const q=P(p);tile(g,q.x,q.y,bend?19:size,fill,{turn:rotation(p),attrs});return q;};
  SIX_YARDS.forEach((yard,seat)=>{const p=P(yard),on=seat===active,plate=el('g',{transform:`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rotation(yard)})`,'data-yard':seat,class:on?'ludo-yard on':'ludo-yard'});
   if(on)plate.append(el('rect',{x:-43,y:-43,width:86,height:86,rx:18,fill:'none',stroke:'#fff2b0','stroke-width':4,class:'lw-yard-glow'}));
   plate.append(el('rect',{x:-40,y:-40,width:80,height:80,rx:16,fill:'url(#'+ID+'y'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':2.6}));
@@ -201,15 +213,27 @@ function drawSix(P,active,viewer,sapphire){
  SIX_LANES.forEach((lane,seat)=>{const a=sixAngle(seat),left=P({x:300+Math.cos(a-.5)*64,y:300+Math.sin(a-.5)*64}),right=P({x:300+Math.cos(a+.5)*64,y:300+Math.sin(a+.5)*64});g.append(el('polygon',{points:`300,300 ${left.x},${left.y} ${right.x},${right.y}`,fill:'url(#'+ID+'c'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':1.5,'stroke-linejoin':'round','data-finish':seat}));});
  // A continuous bed joins all 78 steps, including the six bends between arms.
  const route=SIX_TRACK.map(p=>P(p));g.append(el('polyline',{points:[...route,route[0]].map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#8b5d25','stroke-width':29,'stroke-linejoin':'round','pointer-events':'none'}));g.append(el('polyline',{points:[...route,route[0]].map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'url(#'+ID+'gold)','stroke-width':27,'stroke-linejoin':'round','data-route-rail':''}));
- SIX_LANES.forEach((lane,seat)=>{const a=sixAngle(seat),gate=SIX_TRACK[(seat*13+76)%78],end={x:300+Math.cos(a)*55,y:300+Math.sin(a)*55};g.append(el('polyline',{points:[gate,...lane,end].map(p=>P(p)).map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'url(#'+ID+'t'+seat+')','stroke-width':25,'stroke-linejoin':'round','data-home-rail':seat}));});
+ SIX_LANES.forEach((lane,seat)=>{const gate=SIX_TRACK[(seat*13+76)%78],end=SIX_FINISH[seat];g.append(el('polyline',{points:[gate,...lane,end].map(p=>P(p)).map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'url(#'+ID+'t'+seat+')','stroke-width':25,'stroke-linejoin':'round','data-home-rail':seat}));});
  // 33.17.0: the six bends between arms are paved, so the road turns from one arm into the next
  // without a gap (the squares themselves and their order are unchanged).
- for(let s=0;s<6;s++){const A=P(SIX_TRACK[(s*13+4)%78]),B=P(SIX_TRACK[(s*13+5)%78]),len=Math.hypot(B.x-A.x,B.y-A.y),n={x:-(B.y-A.y)/len*size/2,y:(B.x-A.x)/len*size/2};
+ for(let s=0;s<6;s++){const A=P(SIX_TRACK[(s*13+4)%78]),B=P(SIX_TRACK[(s*13+5)%78]),len=Math.hypot(B.x-A.x,B.y-A.y),n={x:-(B.y-A.y)/len*4.5,y:(B.x-A.x)/len*4.5};
   const d=`M${(A.x+n.x).toFixed(1)} ${(A.y+n.y).toFixed(1)}L${(B.x+n.x).toFixed(1)} ${(B.y+n.y).toFixed(1)}L${(B.x-n.x).toFixed(1)} ${(B.y-n.y).toFixed(1)}L${(A.x-n.x).toFixed(1)} ${(A.y-n.y).toFixed(1)}Z`;
-  g.append(el('path',{d,transform:'translate(0 1.4)',fill:'#5e3a0c',opacity:.42,'pointer-events':'none'}));g.append(el('path',{d,fill:'url(#'+ID+'tile)',stroke:'url(#'+ID+'tile)','stroke-width':3,'stroke-linejoin':'round','data-bend':s,'pointer-events':'none'}));}
- SIX_TRACK.forEach((p,i)=>{const seat=i%13===0?i/13:-1,gate=(i+2)%13===0?((i+2)/13)%6:-1,q=square(p,seat>=0?'url(#'+ID+'t'+seat+')':gate>=0?'url(#'+ID+'t'+gate+')':'url(#'+ID+'tile)',{'data-track':i});if(seat>=0)star(g,q.x,q.y,8,'#ffffff','#00000033');else if(i%13===8)star(g,q.x,q.y,8,'#f1dc9f','#c39443');});
+  g.append(el('path',{d,fill:'#a16b27',stroke:'#e7b959','stroke-width':.8,'stroke-linejoin':'round','data-bend':s,'pointer-events':'none'}));}
+ const marks=el('g',{'pointer-events':'none'});
+ const direction=(from,to)=>Math.atan2(to.y-from.y,to.x-from.x)*180/Math.PI;
+ SIX_TRACK.forEach((p,i)=>{
+  const offset=i%13,seat=offset===0?i/13:-1,gate=(i+2)%13===0?((i+2)/13)%6:-1,safe=seat>=0||offset===8;
+  const q=square(p,seat>=0?'url(#'+ID+'t'+seat+')':gate>=0?'url(#'+ID+'t'+gate+')':'url(#'+ID+'tile)',{'data-track':i,...(safe?{'data-safe':i}:{}),...(seat>=0?{'data-start':seat}:{}),...(gate>=0?{'data-gate':gate}:{})},offset===4||offset===5);
+  if(seat>=0){const next=P(SIX_TRACK[(i+1)%78]),a=direction(q,next),rad=a*Math.PI/180;star(marks,q.x-Math.cos(rad)*2,q.y-Math.sin(rad)*2,6.2,'#ffffff','#00000033');marks.append(el('path',{d:'M5 -2.6 L8 0 L5 2.6',transform:`translate(${q.x} ${q.y}) rotate(${a})`,'data-start-arrow':seat,fill:'none',stroke:'#fff','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round'}));}
+  else if(safe)star(marks,q.x,q.y,7.4,'#f1dc9f','#c39443');
+  else if(gate>=0){const a=direction(q,P(SIX_LANES[gate][0]));marks.append(el('path',{d:'M-6 0 H5 M1 -4 L6 0 L1 4',transform:`translate(${q.x} ${q.y}) rotate(${a})`,'data-gate-arrow':gate,fill:'none',stroke:'#fff','stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round'}));}
+ });
  SIX_LANES.forEach((lane,seat)=>lane.forEach((p,h)=>square(p,'url(#'+ID+'t'+seat+')',{'data-home':seat+':'+h})));
- medallion(g,34,true);return g;
+ g.append(marks);
+ // Each final stone has a visible matching goal, on the same route coordinate
+ // the engine and the move animation use. Keep the central decoration clear.
+ SIX_FINISH.forEach((p,seat)=>{const at=P(p);g.append(el('circle',{cx:at.x,cy:at.y,r:10,fill:'url(#'+ID+'y'+seat+')',stroke:'#f5d98c','stroke-width':1.2,'data-finish-spot':seat,'pointer-events':'none'}));});
+ medallion(g,29,true);return g;
 }
 
 /** A royal piece standing on (0,0): a gold foot, a bell body with a gold diamond, and a head of
@@ -368,7 +392,16 @@ export function renderLudoBoard(host, state, options = {}) {
   state.players.forEach((p, seat) => p.tokens.forEach((progress, token) => spots.push({ seat, token, ...ludoSpot(state, seat, token, progress) })));
   const groups = new Map();
   for (const s of spots) if (s.where === 'track' || s.where === 'lane') { const key = s.x + ':' + s.y; groups.set(key, [...(groups.get(key) || []), s]); }
-  for (const list of groups.values()) if (list.length > 1) list.forEach((s, i) => { s.x += (i - (list.length - 1) / 2) * 11; s.squeeze = true; });
+  const stacks=[];
+  for (const list of groups.values()) if (list.length > 1) {
+    if(six){
+      const origin={x:list[0].x,y:list[0].y},r=list.length>4?4.5:3;
+      stacks.push({at:origin,count:list.length});
+      // Even all 24 stones on one safe square remain attached to that
+      // square. Use a compact fan and an explicit count, not a long row.
+      list.forEach((s,i)=>{const a=2*Math.PI*i/list.length; s.x=origin.x+r*Math.cos(a);s.y=origin.y+r*Math.sin(a);s.squeeze=true;s.stackScale=list.length>4?.50:.61;});
+    } else list.forEach((s, i) => { s.x += (i - (list.length - 1) / 2) * 11; s.squeeze = true; });
+  }
   const legal = new Set(options.legal || []), nodes = [];
   // draw the far pawns first so the near ones stand in front
   const placed = spots.map((s) => ({ ...s, at: P(s) })).sort((a, b) => a.at.y - b.at.y);
@@ -376,7 +409,7 @@ export function renderLudoBoard(host, state, options = {}) {
     const node = el('g', { class: 'ludo-pawn-at', 'data-seat': s.seat, 'data-token': s.token, transform: `translate(${s.at.x.toFixed(1)} ${s.at.y.toFixed(1)})` });
     const canPick = s.seat === options.active && legal.has(s.token);
     if (canPick) { node.classList.add('can-pick'); node.append(el('circle', { r: six?15:s.where==='yard'?26:21, class: 'ludo-pick-ring', fill: 'none', stroke: '#ffffff', 'stroke-width': 3 })); }
-    node.append(el('g', { class: 'ludo-bob' }, [disc(g0.corners[s.seat] ?? s.seat, s.token + 1, s.where === 'yard' ? (six ? 1.05 : 1.7) : s.small || s.squeeze || six ? .8 : 1.12, s.seat === viewer ? mine : 'royal')]));
+    node.append(el('g', { class: 'ludo-bob' }, [disc(g0.corners[s.seat] ?? s.seat, s.token + 1, s.where === 'yard' ? (six ? 1.05 : 1.7) : six && s.stackScale ? s.stackScale : s.small || s.squeeze || six ? .8 : 1.12, s.seat === viewer ? mine : 'royal')]));
     if (canPick) {
       const hit = el('circle', { r: six?18:s.where==='yard'?32:26, fill: 'transparent', class: 'ludo-hit', tabindex: 0, role: 'button', 'aria-label': `حرّك الحجر ${s.token + 1}` });
       hit.addEventListener('click', (e) => { if (six && e.detail!==0 && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) return; e.stopPropagation(); options.onPick?.(s.token); });
@@ -385,12 +418,13 @@ export function renderLudoBoard(host, state, options = {}) {
     }
     layer.append(node); nodes.push({ node, ...s });
   }
+  for(const stack of stacks){const at=P(stack.at),group=el('g',{'data-track-stack':stack.count,'pointer-events':'none',transform:`translate(${(at.x+8).toFixed(1)} ${(at.y-8).toFixed(1)})`});group.append(el('circle',{r:5.5,fill:'#23172c',stroke:'#ffe0a3','stroke-width':1}));const label=el('text',{y:2.4,fill:'#fff4cf','font-size':6.6,'font-weight':900,'text-anchor':'middle','font-family':'system-ui,sans-serif'});label.textContent=String(stack.count);group.append(label);layer.append(group);}
   // 33.28.0: quick Ludo: a padlock on the door of every home that is still shut (it opens with the first stone you take)
-  if (state.quick === true && !six) {
+  if (state.quick === true) {
     const lane = ludoGeometry(state).lane;
     state.players.forEach((pl, seat) => {
       if (!homeLocked(state, seat) || pl.finished) return;
-      const at = P(ludoSpot(state, seat, 0, lane)), lock = el('g', { class: 'ludo-lock', transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`, 'pointer-events': 'none' });
+      const at = P(ludoSpot(state, seat, 0, lane)), lock = el('g', { class: 'ludo-lock', transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`+(six?' scale(.72)':''), 'pointer-events': 'none' });
       lock.append(el('circle', { r: 13, fill: '#1a0d2e', stroke: '#ff4d6d', 'stroke-width': 2.5 }));
       lock.append(el('path', { d: 'M-4.5 -1V-4.5A4.5 4.5 0 0 1 4.5 -4.5V-1', fill: 'none', stroke: '#ffd86b', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
       lock.append(el('rect', { x: -6.5, y: -1.5, width: 13, height: 10, rx: 2.2, fill: '#ffd86b', stroke: '#8a5a10', 'stroke-width': .8 }));
@@ -416,11 +450,8 @@ export function renderLudoBoard(host, state, options = {}) {
   if (m) { // 33.28.0: the hop is the game itself, so it plays even with the phone's «reduce motion»
     const mover = nodes.find((n) => n.seat === m.seat && n.token === m.token);
     if (mover) {
-      const path = [], from = m.from, to = m.to;
-      if (from < 0) path.push(ludoSpot(state, m.seat, m.token, -1), ludoSpot(state, m.seat, m.token, 0));
-      else if (to < from) { const lane = ludoGeometry(state).lane; for (let p = from; p < lane; p++) path.push(ludoSpot(state, m.seat, m.token, p)); for (let p = 0; p <= to; p++) path.push(ludoSpot(state, m.seat, m.token, p)); } // 33.26.1: another lap in quick Ludo
-      else for (let p = from; p <= to; p++) path.push(ludoSpot(state, m.seat, m.token, p));
-      const pts = path.map((s) => P(s));
+      const {from}=m,path=ludoMoveSpots(state,m);
+      const pts = path.map((s) => ({...P(s),...(s.passThrough?{passThrough:true}:{})}));
       pts[pts.length - 1] = mover.at;
       // Project a shadow on the track plane, independently from the moving disc.
       const light = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -433,7 +464,7 @@ export function renderLudoBoard(host, state, options = {}) {
         let i = 0;
         const hop = () => {
           if (i >= pts.length - 1 || !live()) { if (shadow) shadow.remove(); mover.node.setAttribute('transform', `translate(${mover.at.x} ${mover.at.y})`); resolve(); return; }
-          const a = pts[i], b = pts[i + 1], t0 = performance.now(), dur = from < 0 ? 300 : 230; // 33.35.0: a calm hop, never rushed
+          const a = pts[i], b = pts[i + 1], t0 = performance.now(), dur = from < 0 ? 300 : a.passThrough||b.passThrough ? 115 : 230; // 33.35.0: a calm hop, never rushed
           const frame = (now) => {
             if (!live()) { if (shadow) shadow.remove(); resolve(); return; }
             const t = Math.max(0, Math.min(1, (now - t0) / dur));
@@ -444,7 +475,7 @@ export function renderLudoBoard(host, state, options = {}) {
               shadow.setAttribute('opacity', .42 - .24 * lift);
             }
             mover.node.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-            if (t < 1) requestAnimationFrame(frame); else { i++; if (i < pts.length - 1) options.onStep?.(i); hop(); }
+            if (t < 1) requestAnimationFrame(frame); else { i++; if (i < pts.length - 1 && !pts[i].passThrough) options.onStep?.(i); hop(); }
           };
           requestAnimationFrame(frame);
         };
@@ -456,7 +487,7 @@ export function renderLudoBoard(host, state, options = {}) {
         // discarded frame before it can play a hit over the replacement.
         if (!live()) { layer.remove(); return; }
         const safe = g0.safe.has(globalLudoPosition(m.seat,m.to,state));
-        const kind = m.captured?.length ? 'capture' : m.to >= g0.finish ? 'home' : safe && m.from >= 0 ? 'safe' : 'land';
+        const kind = m.captured?.length ? 'capture' : m.to === g0.finish ? 'home' : safe && m.from >= 0 ? 'safe' : 'land';
         impact(svg, options.surface, mover.at, kind, LUDO_COLORS[g0.corners[m.seat] ?? m.seat]);
         if (kind==='safe') options.onSafe?.();
       });

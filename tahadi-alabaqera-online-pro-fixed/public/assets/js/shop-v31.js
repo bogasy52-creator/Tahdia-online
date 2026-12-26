@@ -1114,6 +1114,10 @@ const giftError=code=>({
  unauthorized:'سجّل الدخول لإرسال الهدايا',gift_mismatch:'راجع سجل الهدايا قبل إعادة المحاولة'
 }[code]||'تعذّر الاتصال. راجع سجل الهدايا عند رجوع الشبكة');
 const giftsApi=async(session,order)=>{
+ if(order&&window.BS_CAREER?.sendGift){
+   if(session!==window.BS_SOCIAL?.sessionToken?.())throw Error('unauthorized');
+   return window.BS_CAREER.sendGift(order);
+ }
  const options={cache:'no-store',headers:{authorization:'Bearer '+session}};
  if(order){options.method='POST';options.headers['content-type']='application/json';options.body=JSON.stringify(order);}
  const response=await fetch('/api/social/gifts',options),data=await response.json();
@@ -1220,7 +1224,7 @@ function openGifts(selected,initial='send',recipient=''){
      const data=await giftsApi(session,body);
      if(!current()){await api().refresh().catch(()=>{});return;}
      if(body.resume||data.gift.state==='pending'||data.gift.state==='delivered'){
-       await Promise.all([tab('inbox'),api().refresh().catch(()=>{})]);
+       await Promise.all([tab('inbox'),data.walletUpdated?Promise.resolve():api().refresh().catch(()=>{})]);
      }else reset();
      if(current()){note.textContent=receipt(data.gift);if(!body.resume&&data.gift.state==='delivered'){
        if(data.gift.item.startsWith('move-tribute-'))window.BS_MAJLIS?.show(data.gift.item,'وصلت الهدية','إلى @'+data.gift.to,dialog);

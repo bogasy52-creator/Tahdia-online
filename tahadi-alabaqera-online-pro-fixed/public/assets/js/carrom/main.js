@@ -8,7 +8,7 @@
    is its own pull: drag it back, let go to strike. Pulling the striker itself still works as before. */
 import { createCarrom, placeStriker, shootCarrom, stepCarrom, chooseCarromShot, carromScore, replayCarromShot, readCarromAim, FIXED_DT } from './engine.js?v=33.9.12-quality1';
 import { createCarromRenderer } from './render.js?v=33.53.0-grain2';
-import { createTable } from '../board-table-v33.js?v=33.57.0';
+import { createTable } from '../board-table-v33.js?v=33.59.6-gifts';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 
 const $ = (id) => document.getElementById(id), KEY = 'bs-carrom-settings-v1';
@@ -71,6 +71,7 @@ function renderCards() {
   const scores = carromScore(s);
   for (const seat of [0, 1]) {
     const card = $('player' + seat), sc = scores[seat];
+    card.dataset.reactionSeat=String(seat);
     card.classList.toggle('active', s.turn === seat && s.winner === null);
     $('name' + seat).textContent = ctl.names[seat] || 'لاعب';
     $('score' + seat).textContent = String(sc.coins + sc.queen);

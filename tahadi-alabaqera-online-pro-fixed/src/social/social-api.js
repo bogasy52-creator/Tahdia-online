@@ -184,7 +184,23 @@ export async function handleSocialRequest(request, env, options = {}) {
     }
     if(request.method!=='POST')return json({ok:false,error:'method_not_allowed'},405);
     const result=await sendGift(auth,request,name=>stubFor(env,name),call,name=>publicProfile(env,name));
-    return json(result.data,result.status);
+    const gift=result.data?.gift;
+    let announced=false;
+    if(gift?.state==='delivered'&&gift.room&&gift.from===auth.username&&env.BOARD_ROOMS){
+      try{
+        const room=env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(gift.room.code));
+        const response=await room.fetch('https://board.internal/gift-announcement',{method:'POST',body:JSON.stringify({gift})});
+        announced=response.ok;
+      }catch{}
+    }
+    // Return the sender's authoritative account after the debit/refund, even
+    // for a pending or replayed receipt. This response is private to the sender.
+    let wallet=null;
+    if(gift){try{
+      const current=await call(auth.stub,'/career/get',{secret:auth.secret});
+      if(current.response.ok&&current.data?.career)wallet={...current.data,username:auth.username};
+    }catch{}}
+    return json({...result.data,...(gift?.room?{announced}:{}),...(wallet?{wallet}:{})},result.status);
   }
 
   if (request.method === "GET" && url.pathname === "/api/social/me") {

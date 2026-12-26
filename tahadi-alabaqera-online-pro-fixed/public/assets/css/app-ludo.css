@@ -3138,6 +3138,17 @@ html body#ludoPage #game .ludo-plate[data-team="1"] .lp-card{box-shadow:inset 3p
 html body .lb-v34[data-game="ludo"] .lb-league-open{border-color:#efc46b;color:#ffe5a8}
 html body .lb-v34[data-game="ludo"] .lb-more-row>*{padding-inline:5px;gap:4px}
 
+/* Six seats: a distinct, accessible third pair, independent of stone colours. */
+html body#ludoPage #game .ludo-plate[data-team="2"] .lp-card{box-shadow:inset 3px 0 #ffd166,inset 0 0 0 1px #ffd16644!important}
+#ludoPage .gm33-room-mode.is-compact{display:grid;gap:5px;padding:6px 8px;border:1px solid #a38ad652;border-radius:12px}
+#ludoPage .gm33-room-mode.is-compact>b{font-size:12px}
+#ludoPage .gm33-room-mode.is-compact .gm33-modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px}
+#ludoPage .gm33-room-mode.is-compact .gm33-mode{min-height:36px;padding:4px 2px;font-size:clamp(11px,3vw,14px);white-space:nowrap}
+#ludoPage .gm33-room-mode.is-compact .gm33-mode:disabled.is-on{opacity:1}
+#ludoPage .gm33-mode-help{font-size:12px;color:#e4d8ff}
+#ludoPage .gm33-mode-help summary{cursor:pointer;min-height:28px;line-height:28px}
+#ludoPage .gm33-mode-help p{margin:0;line-height:1.6}
+
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.
    The lettering is the same Tajawal that is on the home cards, and the screens that still wore

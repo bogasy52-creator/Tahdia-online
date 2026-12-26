@@ -1,5 +1,5 @@
 import {getJackarooActions,previewJackarooAction,teamWinner,globalJackarooPosition} from './jackaroo-engine.js?v=33.10.7-why1';
-import {getLegalLudoMoves,applyLudoMove,globalLudoPosition,ludoGeometry,ludoAllied,ludoChaosPhase} from './ludo-engine.js?v=33.53.0-chaos1';
+import {getLegalLudoMoves,applyLudoMove,globalLudoPosition,ludoGeometry,ludoAllied,ludoChaosPhase,ludoProgressValue} from './ludo-engine.js?v=33.59.6-route';
 import {boardGeometry} from './board-geometry-v29.js';
 
 function pick(scored,difficulty,rng){
@@ -75,13 +75,13 @@ function scoreLudoMoves(state,roll,difficulty){
  const actor=state.turn,geometry=ludoGeometry(state);
  return getLegalLudoMoves(state,roll).map(token=>{
   const next=applyLudoMove(state,token,roll),event=next.lastEvent;
-  let score=event.to===geometry.finish?600:event.to>=geometry.lane?150+event.to:event.from===-1?65:event.to;
+  const global=globalLudoPosition(actor,event.to,state),progress=ludoProgressValue(state,event.to);
+  let score=event.to===geometry.finish?600:global===null&&event.to>=geometry.lane?150+event.to:event.from===-1?65:progress;
   score+=(event.captured?.length||0)*110;
-  if(difficulty==='hard'&&event.to<geometry.lane){
-   const global=globalLudoPosition(actor,event.to,state);
+  if(difficulty==='hard'&&global!==null){
    if(geometry.safe.has(global)||ludoChaosPhase(state)==='shield')score+=35;
    else for(let op=0;op<state.players.length;op++)if(!ludoAllied(state,op,actor))for(const m of next.players[op].tokens){
-    if(m>=0&&m<geometry.lane){const gap=(global-globalLudoPosition(op,m,state)+geometry.track)%geometry.track;if(gap>0&&gap<=6)score-=18}
+    const other=globalLudoPosition(op,m,state);if(other!==null){const gap=(global-other+geometry.track)%geometry.track;if(gap>0&&gap<=6)score-=18}
    }
   }
   return{value:token,score};

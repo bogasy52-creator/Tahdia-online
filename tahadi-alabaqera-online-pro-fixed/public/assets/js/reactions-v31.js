@@ -564,11 +564,28 @@
     }
     icon.classList.add('is-acting');
   }
+  // Resolve the authoritative player ID to the actual *local* seat. Ludo,
+  // Baloot and billiards rotate the board for each viewer; names and DOM
+  // order are not reliable identifiers.
   function seatRect(id){
     if(!id)return null;
-    const seat=[...document.querySelectorAll('#dmGame [data-id]')].find(n=>n.dataset.id===id);
-    const rect=seat?.getBoundingClientRect?.();
-    return rect?.width?rect:null;
+    const rows=room?.state?.players,list=Array.isArray(rows)?rows:Object.values(rows||{});
+    const at=list.findIndex(p=>p&&String(p.id)===String(id)),p=at>=0?list[at]:null;
+    const seat=p?(Number.isInteger(p.index)?p.index:at):!onlineMode()&&/^seat-\d+$/.test(id)?Number(id.slice(5)):null;
+    const visible=n=>{const r=n?.getBoundingClientRect?.();return r&&r.width>0&&r.height>0&&r.bottom>0&&r.top<VH()&&r.right>0&&r.left<VW()&&!n.closest?.('[hidden],.hidden')?r:null;};
+    for(const n of document.querySelectorAll('#dmGame [data-id],[data-player-id]'))if(String(n.dataset.id||n.dataset.playerId)===String(id)){const r=visible(n);if(r)return r;}
+    if(seat!==null){
+      for(const n of document.querySelectorAll('[data-reaction-seat],[data-player-tag],#mpPlayers [data-p],#players [data-seat],#tkRoster [data-seat]')){
+        const index=n.dataset.reactionSeat??n.dataset.playerTag??n.dataset.p??n.dataset.seat;
+        if(Number(index)===seat){const r=visible(n);if(r)return r;}
+      }
+    }
+    // A small number of older game rosters expose only a name. Use an exact,
+    // unique match, never the first of two identical names or a guessed seat.
+    const name=p?.name||(!onlineMode()?table()?.players?.find(x=>x.index===seat)?.name:null);
+    if(!name)return null;
+    const same=[...document.querySelectorAll('#players > *')].filter(n=>n.querySelector?.('b')?.textContent?.trim()===String(name).trim()).map(visible).filter(Boolean);
+    return same.length===1?same[0]:null;
   }
   let replyOffer=null,replyTimer=0;
   function offerReply(it,detail,name){
@@ -593,33 +610,31 @@
     if(!from){clearOffer();return;}
     const btn=el('button','rx-reply-line');
     btn.type='button';btn.disabled=cooling(offer.back);
-    btn.append(moveArt(offer.back),el('span',null,'ردّ على '+from.name+' · '+offer.back.name));
+    btn.append(moveArt(offer.back)||el('span','rx-reply-glyph',offer.back.glyph),el('span',null,'ردّ على '+from.name+' · '+offer.back.name));
     btn.addEventListener('click',()=>{
       if(offer===replyOffer&&send(offer.back,from))clearOffer();
     });
     body.append(btn);
   }
   function tableMove(it,detail,name,mine,toMe,toName){
-    const host=layerEl(),areaBox=area(),self=room?.state?.me?.id||'seat-0';
-    const source=seatRect(mine?self:detail.from),end=seatRect(toMe?self:detail.to);
-    const x0=source?source.left+source.width/2:areaBox.cx+areaBox.w*(mine ? .32:-.32);
-    const y0=source?source.top+source.height/2:areaBox.y+areaBox.h*(mine ? .87:.14);
-    const targetX=end?end.left+end.width/2:areaBox.cx+areaBox.w*(mine?-.21:.21);
-    const x=Math.min(VW()-75,Math.max(75,targetX)),small=areaBox.h<255;
-    const inset=small?50:70;
-    const y=Math.max(50,Math.min(VH()-65,end
-      ? (toMe?areaBox.y+areaBox.h-inset:areaBox.y+inset)
-      : areaBox.y+areaBox.h*(toMe ? .67:.35)));
-    const n=el('div','rx-toss'),icon=moveArt(it);
-    n.dataset.actor=it.majlis;
-    n.dataset.destination=detail.to||'';
+    const areaBox=area(),self=room?.state?.me?.id||'seat-'+(table()?.me??0);
+    const target=toMe?self:detail.to,end=seatRect(target),source=seatRect(mine?self:detail.from);
+    if(!end){banner(it,(mine?'أنت':name)+' ← '+toName,false);if(toMe&&!mine)offerReply(it,detail,name);return;}
+    const host=layerEl(),small=areaBox.h<255,size=small?48:64;
+    const origin=source||(mine?fab?.getBoundingClientRect?.():null),x0=origin?origin.left+origin.width/2:end.left+end.width/2,y0=origin?origin.top+origin.height/2:end.top+end.height/2;
+    const x=Math.round(Math.min(VW()-size/2,Math.max(size/2,end.left+end.width/2)));
+    const y=Math.round(Math.min(VH()-size/2,Math.max(size/2,end.top+end.height/2)));
+    const n=el('div','rx-toss'),icon=moveArt(it)||window.BS_EMOJI_ART?.projectile?.(String(it.fx||'').replace(/^duel-/,''))||el('span','rx-directed-glyph',it.glyph||'✦');
+    n.dataset.actor=it.majlis||String(it.fx||'move');
+    n.dataset.destination=target||'';
     const label=el('div','rx-toss-label');
     label.append(el('b',null,mine?'أنت':name),el('i',null,'←'),el('b',null,toName));
     const piece=el('div','rx-parcel');
     piece.append(icon);
     n.append(piece,label);
     n.style.left=Math.round(x)+'px';n.style.top=Math.round(y)+'px';
-    n.style.setProperty('--piece',small?'56px':'78px');
+    n.style.setProperty('--piece',size+'px');n.style.transform='translate(-50%,-'+size/2+'px)';
+    label.style.transform='translateX('+Math.round(Math.max(76-x,Math.min(VW()-76-x,0)))+'px)';
     // Bound concurrent effects. Do not leave a floating button over a playable stone.
     host.querySelector('.rx-toss')?.remove();
     host.append(n);
@@ -636,7 +651,7 @@
       });
       piece.animate(frames,{duration:540,easing:'cubic-bezier(.26,.15,.5,1)'});
     }
-    playTableMove(it,icon);
+    if(it.majlis)playTableMove(it,icon);else{if(animate)sfx('whoosh');setTimeout(()=>{if(n.isConnected){n.classList.add('rx-directed-hit');sfx('pop');}},animate?540:0);}
     setTimeout(()=>n.classList.add('is-done'),2050);
     setTimeout(()=>n.remove(),2300);
   }
@@ -646,7 +661,7 @@
   function show(detail){
     const it=item(detail?.reaction||detail?.emote);if(!it)return;
     const myId=room?.state?.me?.id,mine=Boolean(detail.mine||myId&&detail.from===myId),name=String(detail.name||'لاعب').slice(0,20),origin=detail.origin||(mine?fab?.getBoundingClientRect?.():null);
-    const duelKind=String(it.fx||'').startsWith('duel-')?it.fx.slice(5):'',toMe=Boolean(detail.to&&myId&&detail.to===myId)||detail.toMe===true,toName=toMe?'أنت':detail.toName||nameOf(detail.to)||'لاعب';
+    const self=myId||'seat-'+(table()?.me??0),duelKind=String(it.fx||'').startsWith('duel-')?it.fx.slice(5):'',toMe=Boolean(detail.to&&detail.to===self)||detail.toMe===true,toName=toMe?'أنت':detail.toName||nameOf(detail.to)||'لاعب';
     if(it.majlis){
       const recipient=detail.to||detail.toName||toMe?toName:'الطاولة';
       announce((mine?'أنت':name)+' إلى '+recipient+'، '+it.name);
@@ -655,7 +670,7 @@
     }
     announce((mine?'أنت':name)+(duelKind?' ← '+toName:'')+': '+(it.text||it.glyph+' '+it.name));
     if(it.voice)speak(it);else if(it.face)sfx(faceCue(it)[1]);else if(it.seal)sfx(sealSounds[it.seal-1]);else if(!duelKind)sfx(it.type==='phrase'?'phrase':SOUND_FOR[it.fx]||'pop');
-    if(duelKind){showDuel(it,duelKind,detail,name,mine,toMe,toName);return;}
+    if(duelKind){if(it.target&&(detail.to||toMe)&&!hostOverride?.open)tableMove(it,detail,name,mine,toMe,toName);else showDuel(it,duelKind,detail,name,mine,toMe,toName);return;}
     if(it.type==='emote')showEmote(it,name,mine,origin,detail.from);else if(it.type==='phrase')showPhrase(it,name,mine);else showMove(it,name,mine);
   }
   /* 33.9.0: a move thrown at a player — both faces answer it, and the one it hit may throw it back */
@@ -680,6 +695,7 @@
     if(cooling(it))return false;
     // a move thrown at someone: with one other player it goes to them, with more you pick
     if(it.target&&!target){const list=targets();if(!list.length)return false;if(list.length===1)target=list[0];else if(list.length>1){aiming=it;render();return false;}}
+    if(it.target&&target&&!targets().some(p=>p.id===target.id)){aiming=it;window.BS_PLATFORM?.toast?.('اللاعب لم يعد في الغرفة');render();return false;}
     let sent=false;
     if(onlineMode())sent=Boolean(room.client.react?.(it.legacy||it.id,target?.id||undefined));
     else if(localMode()){sent=true;show({emote:it.id,mine:true,origin:fab?.getBoundingClientRect?.(),to:target?.id,toName:target?.name});botAnswer(it,target);}
@@ -808,7 +824,7 @@
       if(aimAt){
         const aim=el('div','rx-aim'),head=el('b','rx-aim-title',aiming.glyph+' '+aiming.name+' — على مين؟'),row=el('div','rx-aim-row'),back=el('button','rx-aim-cancel','إلغاء');back.type='button';back.addEventListener('click',()=>{aiming=null;render();});
         if(aiming.majlis)head.replaceChildren(moveArt(aiming),el('span',null,aiming.name+' · اختر لاعبًا'));
-        for(const t of aimAt){const b=el('button','rx-aim-player',t.name);b.type='button';b.addEventListener('click',()=>send(aiming,t));row.append(b);}
+        for(const t of aimAt){const b=el('button','rx-aim-player',t.name);b.type='button';b.dataset.reactionTarget=t.id;b.addEventListener('click',()=>send(aiming,t));row.append(b);}
         aim.append(head,row,back);body.append(aim);
       }
       if(tab==='emote')shortcutTools(body,pins);
@@ -839,7 +855,7 @@
 
   /* ---------- wiring ---------- */
   if(document.head&&!document.getElementById('sealStyles')){
-    const link=el('link');link.rel='stylesheet';link.id='sealStyles';link.href='/assets/css/reaction-seals.css?v=33.56.0';document.head.append(link);
+    const link=el('link');link.rel='stylesheet';link.id='sealStyles';link.href='/assets/css/reaction-seals.css?v=33.59.6-target';document.head.append(link);
   }
   addEventListener('bs-board-room',event=>{room=event.detail||null;refresh();});
   addEventListener('bs-board-emote',event=>show(event.detail));

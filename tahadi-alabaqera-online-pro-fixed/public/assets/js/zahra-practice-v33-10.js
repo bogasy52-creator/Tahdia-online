@@ -1,6 +1,6 @@
-import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry,ludoStacks,ludoDice,usableLudoDice,ludoHandFresh,throwLudoDie,moveLudoDie,passLudoDice,rethrowLudoDie} from './engines/ludo-engine.js?v=33.53.0-chaos1';
+import {createLudoGame,getLegalLudoMoves,applyLudoMove,passLudoTurn,ludoGeometry,ludoStacks,ludoDice,usableLudoDice,ludoHandFresh,throwLudoDie,moveLudoDie,passLudoDice,rethrowLudoDie,ludoProgressValue} from './engines/ludo-engine.js?v=33.59.6-route';
 import {boardGeometry} from './engines/board-geometry-v29.js?v=33.9.10';
-import {chooseLudoMove,chooseLudoDie} from './engines/bot-strategy.js?v=33.53.0-chaos1';
+import {chooseLudoMove,chooseLudoDie} from './engines/bot-strategy.js?v=33.59.6-route';
 import * as People from './bot-people-v33-35.js?v=33.35.0';
 // 33.35.0: the computer players come from the platform's one list of people: a different table each game, the picture a
 // new account gets, their own stone and dice, sometimes a frame, and a person's time to think
@@ -8,7 +8,7 @@ function random(){const bytes=new Uint32Array(1);globalThis.crypto.getRandomValu
 function pause(ms,signal){return new Promise(resolve=>{if(signal.aborted){resolve();return;}let timer;const end=()=>{clearTimeout(timer);signal.removeEventListener('abort',end);resolve();};timer=setTimeout(end,ms);signal.addEventListener('abort',end,{once:true});});}
 export function chooseZahraBotMove(state,roll){
  const legal=getLegalLudoMoves(state,roll),finish=ludoGeometry(state).finish;let best=legal[0],score=-Infinity;
- for(const token of legal){const next=applyLudoMove(state,token,roll),from=state.players[state.turn].tokens[token],to=next.players[state.turn].tokens[token],value=(next.winner!==null?10000:0)+(to===finish?140:0)+(next.lastEvent.captured.length*55)+(from<0?20:0)+to*.35;
+ for(const token of legal){const next=applyLudoMove(state,token,roll),from=state.players[state.turn].tokens[token],to=next.players[state.turn].tokens[token],value=(next.winner!==null?10000:0)+(to===finish?140:0)+(next.lastEvent.captured.length*55)+(from<0?20:0)+ludoProgressValue(state,to)*.35;
   if(value>score){score=value;best=token;}}
  return best;
 }
