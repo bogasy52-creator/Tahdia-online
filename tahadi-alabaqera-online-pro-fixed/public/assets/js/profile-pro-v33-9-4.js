@@ -7,7 +7,7 @@
   const doc = document, fmt = new Intl.NumberFormat('en-US');
   const node = (tag, cls, text) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
   const css = (href) => { if (doc.querySelector('link[href^="' + href.split('?')[0] + '"]')) return; const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = href; doc.head?.appendChild(l); };
-  css('/assets/css/profile-pro-v33-9-4.css?v=33.40.0-face');
+  css('/assets/css/profile-pro-v33-9-4.css?v=33.59.3-photo');
 
   // ------------------------------------------------------------ pictures
   // the same list the server accepts: hero faces (h-) and cartoon girls and friends (g-)
@@ -124,29 +124,96 @@
     const panel = node('section', 'bs-pp-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', title);
     const close = node('button', 'bs-pp-close', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق');
     panel.append(close, node('h2', '', title));
-    build(panel, () => sheet?.remove());
-    sheet.append(panel);
-    sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target === close) sheet.remove(); });
+    const current = sheet;
+    build(panel, () => current.remove());
+    current.append(panel);
+    current.addEventListener('click', (e) => { if (!panel.classList.contains('busy') && (e.target === current || e.target === close)) current.remove(); });
     (doc.fullscreenElement || doc.body).append(sheet);
     setTimeout(() => close.focus({ preventScroll: true }), 30);
     return panel;
   }
   const toast = (t) => window.BS_PLATFORM?.toast?.(t);
 
-  async function compress(file) {
-    const bitmap = await createImageBitmap(file);
-    const side = Math.min(bitmap.width, bitmap.height), size = 320;
-    const canvas = doc.createElement('canvas'); canvas.width = canvas.height = size;
-    const g = canvas.getContext('2d'); g.imageSmoothingQuality = 'high';
-    g.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
-    bitmap.close?.();
+  // Edit before sending anything to the server: keep the whole picture by default,
+  // and bake the chosen circular composition into the same 320px square upload.
+  async function decodePhoto(file) {
+    if (typeof createImageBitmap === 'function') {
+      try { return await createImageBitmap(file); } catch { /* Safari / format fallback */ }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('ما قدرنا نقرأ الصورة. جرّب JPG أو PNG.'));
+        img.src = url;
+      });
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function compress(canvas) {
     for (const q of [.82, .7, .58, .45]) {
       let url = canvas.toDataURL('image/webp', q), type = 'image/webp';
       if (!url.startsWith('data:image/webp')) { url = canvas.toDataURL('image/jpeg', q + .05); type = 'image/jpeg'; }
       const data = url.slice(url.indexOf(',') + 1);
-      if (data.length * .75 < 85000) return { type, data, url };
+      if (data.length * .75 < 85000) return { type, data };
     }
     throw new Error('الصورة كبيرة، جرّب صورة ثانية');
+  }
+
+  function photoEditor(bitmap, onSave, onCancel) {
+    const size = 320, w = bitmap.naturalWidth || bitmap.width, h = bitmap.naturalHeight || bitmap.height;
+    if (!(w > 0 && h > 0)) throw new Error('ما قدرنا نقرأ مقاس الصورة');
+    const base = (size - 4) / Math.hypot(w, h), cover = size / Math.min(w, h) / base;
+    const editor = node('div', 'bs-photo-editor');
+    const canvas = node('canvas', 'bs-photo-preview'); canvas.width = canvas.height = size;
+    canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'معاينة صورتك، اسحبها أو حرّكها بالأسهم');
+    const g = canvas.getContext('2d', { alpha: false });
+    if (!g) throw new Error('تعذر فتح محرر الصورة');
+    let zoom = 1, x = 0, y = 0, drag = null;
+    const zoomRow = node('label', 'bs-photo-zoom');
+    const slider = node('input'); slider.type = 'range'; slider.min = '1'; slider.max = String(Math.max(3, cover * 1.5)); slider.step = '.01'; slider.value = '1';
+    slider.setAttribute('aria-label', 'تكبير الصورة');
+    const percent = node('output', 'bs-photo-percent', '100%');
+    zoomRow.append(node('span', '', 'التكبير'), slider, percent);
+    const button = (label, primary = false) => { const b = node('button', 'bs-btn' + (primary ? ' primary' : ''), label); b.type = 'button'; return b; };
+    const fit = button('الصورة كاملة'), fill = button('ملء الدائرة'), cancel = button('إلغاء'), confirm = button('حفظ الصورة', true);
+    const controls = node('div', 'bs-photo-controls'); controls.append(fit, fill);
+    const actions = node('div', 'bs-photo-controls'); actions.append(confirm, cancel);
+    const hint = node('p', 'bs-pp-note', 'اسحب الصورة من مكانها وكبّرها بالمؤشر. هذه هي نفس الصورة التي ستظهر للاعبين.');
+    editor.append(canvas, hint, zoomRow, controls, actions);
+    function draw() {
+      const dw = w * base * zoom, dh = h * base * zoom;
+      const limit = n => Math.abs(n - size) / 2;
+      x = Math.max(-limit(dw), Math.min(limit(dw), x)); y = Math.max(-limit(dh), Math.min(limit(dh), y));
+      g.fillStyle = '#111b2c'; g.fillRect(0, 0, size, size);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(bitmap, (size - dw) / 2 + x, (size - dh) / 2 + y, dw, dh);
+      percent.textContent = Math.round(zoom * 100) + '%';
+    }
+    slider.oninput = () => { zoom = Number(slider.value); draw(); };
+    fit.onclick = () => { zoom = 1; x = y = 0; slider.value = '1'; draw(); };
+    fill.onclick = () => { zoom = cover; x = y = 0; slider.value = String(zoom); draw(); };
+    canvas.addEventListener('pointerdown', e => {
+      if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x, y };
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      const scale = size / canvas.getBoundingClientRect().width;
+      x = drag.x + (e.clientX - drag.sx) * scale; y = drag.y + (e.clientY - drag.sy) * scale; draw();
+    });
+    const endDrag = e => { if (drag?.id === e.pointerId) drag = null; };
+    for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(evt, endDrag);
+    canvas.addEventListener('keydown', e => {
+      const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+      if (d) { e.preventDefault(); x += d[0]; y += d[1]; draw(); }
+    });
+    cancel.onclick = onCancel;
+    confirm.onclick = () => onSave(canvas);
+    draw();
+    return editor;
   }
 
   function openPicker() {
@@ -174,10 +241,34 @@
       const file = node('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
       const upload = node('button', 'bs-btn primary bs-pp-upload', 'ارفع صورة من جوالك'); upload.type = 'button';
       upload.onclick = () => file.click();
+      const originalNote = note.textContent;
+      let pending = false;
       file.onchange = async () => {
-        const f = file.files?.[0]; file.value = ''; if (!f) return;
-        try { busy(true); note.textContent = 'نجهز صورتك…'; const c = await compress(f); await save({ kind: 'upload', type: c.type, data: c.data }, 'تم رفع صورتك ✓'); }
-        catch (e) { note.textContent = e?.message || 'ما قدرنا نقرأ الصورة، جرّب صورة ثانية.'; busy(false); }
+        const f = file.files?.[0]; file.value = ''; if (!f || pending) return;
+        let bitmap;
+        const restore = () => { now.hidden = actions.hidden = false; note.textContent = originalNote; };
+        try {
+          pending = true; busy(true); note.textContent = 'نجهز صورتك…';
+          bitmap = await decodePhoto(f);
+          if (!panel.isConnected) { bitmap.close?.(); return; }
+          let editor;
+          const closeEditor = () => { if (pending) return; editor.remove(); bitmap.close?.(); restore(); };
+          editor = photoEditor(bitmap, async canvas => {
+            if (pending) return;
+            pending = true;
+            try {
+              const c = compress(canvas);
+              await save({ kind: 'upload', type: c.type, data: c.data }, 'تم رفع صورتك ✓');
+              if (note.textContent === 'تم رفع صورتك ✓') {
+                editor.remove(); bitmap.close?.(); now.hidden = actions.hidden = false; busy(true);
+              }
+            } catch (e) { note.textContent = e?.message || 'ما انحفظت، جرّب مرة ثانية.'; }
+            finally { pending = false; }
+          }, closeEditor);
+          now.hidden = actions.hidden = true; note.textContent = 'اضبط الصورة قبل الحفظ. أول تغيير مجانًا، وبعدها 250 عملة.';
+          actions.before(editor);
+        } catch (e) { bitmap?.close?.(); restore(); note.textContent = e?.message || 'ما قدرنا نقرأ الصورة، جرّب صورة ثانية.'; }
+        finally { pending = false; busy(false); }
       };
       const rules = node('p', 'bs-pp-rules', 'الصورة لازم تكون لائقة. أي صورة ينبلغ عنها تنشال، ولو تكرر الشي ممكن ينوقف الحساب.');
       const actions = node('div', 'bs-pp-actions'); actions.append(upload);
@@ -202,7 +293,7 @@
   function needCard() {
     if (window.BS_PLAYER_CARD) return Promise.resolve(window.BS_PLAYER_CARD);
     css('/assets/css/player-card-v33-7.css?v=33.9.10');
-    return new Promise((ok) => { const s = doc.createElement('script'); s.src = '/assets/js/player-card-v33-7.js?v=33.19.0'; s.onload = () => ok(window.BS_PLAYER_CARD); s.onerror = () => ok(null); doc.head.append(s); });
+    return new Promise((ok) => { const s = doc.createElement('script'); s.src = '/assets/js/player-card-v33-7.js?v=33.59.3-photo'; s.onload = () => ok(window.BS_PLAYER_CARD); s.onerror = () => ok(null); doc.head.append(s); });
   }
   doc.addEventListener('click', async (e) => {
     const el = e.target?.closest?.('[data-player-username]');

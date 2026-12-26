@@ -566,6 +566,19 @@ body.suite-v16{--s-bg:#080e18;--s-panel:#121e30;--s-raised:#192941;--s-line:#304
 
 .social-id>.bs-avatar.bs-own-contact{display:inline-grid;place-items:center;vertical-align:middle;width:50px;height:50px;margin:0 auto 8px;overflow:visible}.social-id>.bs-own-contact>img{border-radius:50%;object-fit:cover;width:100%;height:100%}
 
+/* 33.59.3 — profile photo editor: the preview uses the actual uploaded square. */
+.bs-pp-current[hidden],.bs-pp-actions[hidden]{display:none!important}
+.bs-photo-editor{display:grid;gap:10px;justify-items:center;min-width:0}
+.bs-photo-preview{display:block;width:min(220px,60vw,32vh);height:auto;aspect-ratio:1;border-radius:50%;outline:2px solid #ffd16688;outline-offset:3px;background:#111b2c;touch-action:none;cursor:grab;max-width:100%}
+.bs-photo-preview:active{cursor:grabbing}
+.bs-photo-preview:focus-visible{outline:3px solid #ffd166}
+.bs-photo-zoom{display:flex;align-items:center;gap:8px;width:min(100%,350px);font-size:13px;color:#e9f0ff}
+.bs-photo-zoom input{flex:1;min-width:0;width:100%;accent-color:#ffd166;direction:ltr;min-height:36px}
+.bs-photo-percent{direction:ltr;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.bs-photo-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.bs-photo-controls .bs-btn{min-height:44px;white-space:normal}
+@media(max-height:600px){.bs-photo-editor{gap:7px}.bs-photo-preview{width:min(180px,55vw,30vh)}}
+
 /* assets/css/frames-gems-v33-22.css */
 /* 33.22.0 — frames that stay on, legendary frames that move, and gems (الجواهر).
    Loaded on every page that shows a picture, next to the legendary frames' own styles. */
