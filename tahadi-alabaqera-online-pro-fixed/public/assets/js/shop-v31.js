@@ -813,6 +813,7 @@ function showcase(p){
   const owned=p.owned.includes(it.id),closed=!availableNow(it);
   const art=make('span','vault-art');
   if(special)art.append(sticker(it)||make('span',null,it.glyph));
+  else if(it.id.startsWith('move-tribute-')&&window.BS_MAJLIS){art.classList.add('mg-vault-gift');art.append(window.BS_MAJLIS.art(it.id));}
   else art.dataset.jewel=it.jewel;
   button.style.setProperty('--accent',it.color);
   const price=make('span','vault-price');
@@ -1130,7 +1131,7 @@ function openGifts(selected,initial='send',recipient=''){
  const S=window.BS_SOCIAL,session=S?.sessionToken?.(),dialog=make('dialog');
  const items=[...onShelf].map(id=>indexed.get(id)).filter(canGift);
  if(!items.length)return;
- let item=canGift(selected)?selected:items.find(i=>i.id==='dice-sapphire')||items[0];
+ let item=canGift(selected)?selected:items.find(i=>i.id==='move-tribute-rose')||items.find(i=>i.id==='dice-sapphire')||items[0];
  const current=()=>dialog.open&&S?.sessionToken?.()===session;
  let stage,order,version=0,working=false;
  dialog.id='giftRoom';dialog.dataset.owner=session?.split('.')[0]||'guest';dialog.setAttribute('aria-labelledby','giftTitle');
@@ -1139,7 +1140,7 @@ function openGifts(selected,initial='send',recipient=''){
   <nav><button data-viewgift="send">أرسل هدية</button><button data-viewgift="inbox">سجل الهدايا</button></nav>
   <section data-send>
    <div class="gift-card"><div data-artgift></div><div><small>هدية من رصيدك</small><b data-name></b><strong data-amount></strong></div></div>
-   <div class="gift-choices"><label>القسم<select data-kind></select></label><label>القطعة<select data-pick></select></label></div>
+   <div class="gift-choices"><label>القسم<select data-kind></select></label><label>القطعة<select data-pick></select></label></div><div data-gift-gallery class="mg-shop-gallery" hidden aria-label="هدايا المجموعة"></div>
    <label data-buddies hidden>اختر من أصدقائك<select data-friend><option value="">اختر صديقًا</option></select></label>
    <label>اسم المستخدم لأي لاعب<input data-to dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="21" placeholder="@username"></label>
    <div data-confirm hidden><b></b><span dir="ltr"></span><p></p></div>
@@ -1160,6 +1161,14 @@ function openGifts(selected,initial='send',recipient=''){
    reset();const target=q('[data-artgift]');stage?.dispose();target.replaceChildren();
    stage=mountCollectible(target,item,{live:item.fx?.startsWith('tribute-')||item.type==='entry'});
    q('[data-name]').textContent=item.name;q('[data-amount]').textContent=fmt(cost(item))+' عملة';
+   const gallery=q('[data-gift-gallery]'),tributes=items.filter(i=>i.id.startsWith('move-tribute-')&&i.type===kind.value);
+   gallery.replaceChildren();gallery.hidden=!tributes.length;
+   if(tributes.length)for(const it of tributes){
+    const b=make('button','mg-shop-tile');b.type='button';b.dataset.pickGift=it.id;b.setAttribute('aria-pressed',String(item.id===it.id));b.style.setProperty('--gift-color',it.color);
+    const amount=make('small','mg-coin-value');amount.append(coin(),make('span',null,fmt(cost(it))));b.append(window.BS_MAJLIS?.art(it.id)||make('span',null,it.glyph),make('b',null,it.name),amount);
+    b.onclick=()=>{pick.value=it.id;item=it;draw();};gallery.append(b);
+   }
+
  }
  function fill(){
    pick.replaceChildren();

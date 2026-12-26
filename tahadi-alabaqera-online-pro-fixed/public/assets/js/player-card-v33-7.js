@@ -11,7 +11,7 @@
   const node = (tag, cls, text) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
   const core = () => window.BS_CAREER_CORE;
   if(!window.BS_MAJLIS&&!doc.querySelector('script[src*="/majlis.js"]')){
-    const src=node('script');src.src='/assets/js/majlis.js?v=33.59.6-gifts';doc.head.append(src);
+    const src=node('script');src.src='/assets/js/majlis.js?v=33.59.7-gift-royal-long';doc.head.append(src);
   }
   // 33.29.0: no character portraits on player cards: the photo, or else the player's initial
   function poster() { return ''; }
