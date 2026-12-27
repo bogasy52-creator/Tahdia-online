@@ -568,7 +568,7 @@ c65a739ff4489f5c829c4d786160982e0c5e5472751c64b3e821ab7cf32909aa  ./public/asset
 5e4f018ff0492265b3dd12f8053febf5ac1cab3f662bcb7bbdd877f20cc4b06b  ./public/assets/css/quiz-v28.css
 e27e905ec3193034397cbdf7fc63a0b6a4491ded449b975b5609118478e0cff5  ./public/assets/css/race-v33-7.css
 306f92ef4fa406d1f7e7324a8f055c1db420fae2d9987391e5406ae52564210e  ./public/assets/css/reaction-challenge.css
-ead1adb996f747b3ee26e2c0784f82371bdf0bbc5cea937b0de0f63a8605d4fb  ./public/assets/css/reaction-seals.css
+d3926326866fbad2290609546f8ac83a5c71f6d67e916f5837a09474cc48a02f  ./public/assets/css/reaction-seals.css
 5f754e03c36291da59acf76d922bb662f5acada7fb86fe5778757439a08132e0  ./public/assets/css/reactions-live-v33-7.css
 c22a28c22e13cca01766386405168483fa049594d83e51c88f2c13cfa31c58af  ./public/assets/css/reactions-premium-v33-7.css
 827f60ff0de7712c955b6a295006b040f9038f6fe7a3ba307a4ec5c87e7193ab  ./public/assets/css/reactions-v31.css
@@ -752,7 +752,7 @@ c0195d047dd24822351f60c970d54d2d118ac0e00668c85872583897c0d29f31  ./public/asset
 3f88c60ebf7b51e5e6015ca94fb6ea017cb72ee8df35565b2f61ab5e5b20320d  ./public/assets/js/compact/audio-manager.js
 bbf17c5bc3321e8391c2763b6589992d8e7d74b1f8f49c9288bba07f995dfe08  ./public/assets/js/compact/career-client.js
 43529e95f6156895754785d3da7c1ee7f8b49799d2722c244076fa344328a73c  ./public/assets/js/compact/platform.js
-ab1983b4ca956870bc468752e194539ef5152a23e90e0d9a13505cb37fb19288  ./public/assets/js/compact/profile-core.js
+e45b393fbc99ff2bb106e4983c9e1d67b0170bd3c17acbd7e2f96d62e5156154  ./public/assets/js/compact/profile-core.js
 d26693983c26a866aa3ce5c0f2ec89502895983026a06915af5fcf2bfbfbfac0  ./public/assets/js/compact/social-client.js
 5f7607ce9fd1ff7755e3c2136f5b35061b5c0904c074c15fa9385de71d030986  ./public/assets/js/compact/ui-icons.js
 a2220c195c5c4e90c6e8366f9cc185c1779b12f4a1f62e5ea2a102ab6670583a  ./public/assets/js/cosmetic-art.js
@@ -764,7 +764,7 @@ fccce05114db75522eaa4378ce7776c1ca94e45123f38d96578f6a278d4bd0af  ./public/asset
 51798f68581761787f42fc95117ea1216ea19464744a44f32882a682dedbaf69  ./public/assets/js/dice-leaderboard-v33-11-5.js
 49dbf1c151fb374f9eebc6b5d3863b1b22f50341d3d914022ce0326d1ddd5ccc  ./public/assets/js/domino-live.js
 9f3b4849adb9a68077ecb756b6d4beed270a5b00ffeb9ebb1e02b543777cf281  ./public/assets/js/domino-v33-46.js
-f5337434e43ba28957453a57cfc6643fea8e50eadd8adbd35439d3829b59d606  ./public/assets/js/emoji-faces-v33-8.js
+a100cb59c3a6f0497baa8b3defcc7b6cfeec949731166fd66eef4dbc4da686e8  ./public/assets/js/emoji-faces-v33-8.js
 8df2c381e6a2eae3dbb87126e2a8004f54f07a52e5ff8be48f11cd4ec3629d07  ./public/assets/js/engines/arcade-engine.js
 edb9c1377a82ced1f6eea26228799c6540c62878e723cb62d61742a80a5a8ea8  ./public/assets/js/engines/arena-drops-v24.js
 d9fe228a42466b44a17bcc0eeb8fe510e76b1a11bfabdc7e03ccdf8c171f9dae  ./public/assets/js/engines/arena-worlds-v27.js
@@ -891,7 +891,7 @@ fa7212ddf3f954fb6613bf59498d5c30582f3080b55a3987d418c55dbb43ce99  ./public/asset
 ad523269e50c82049a5a010d3672dea2382b8e455dea848419eb42fc73bcc004  ./public/assets/js/player-profile.js
 f961d864395c711f1fd29913b5b2dd50d79454f0bdf24e0f4645db864f6167fd  ./public/assets/js/pro-dice.js
 7c93fe6ea5ee1d9504c6544170c6e0fd2e59285f78df7d90dcd5cc316addea27  ./public/assets/js/pro-experience.js
-4ed1274869ae1c523fe162409a0b6be42e5b3e43df94c9df279b46f37b614345  ./public/assets/js/profile-core.js
+a26d6c01914610d6fdec31acafe83cfbd7c54a30418b85c61ad50a0aa8b1b2fc  ./public/assets/js/profile-core.js
 1d73a2973200651142c9da61abe7e58a33b370d73de0dfaadcc70cfd0142403c  ./public/assets/js/profile-pro-v33-9-4.js
 f5493fb168ff9f2cb6694a742769c49dfd9179cde0addc3893fcb512f0a2b73f  ./public/assets/js/push-v33-56.js
 e95682a17b8bb5c3b3a2262401d86ae167627d70f6ef9b98c8b363da2a640c21  ./public/assets/js/questions-data.js
@@ -905,8 +905,8 @@ aea03ca51c9b78c28cbe5b5885723661a3a4e7f14755306afdbf8623d2b00f65  ./public/asset
 4dcfb800c29dbd1f939f69b974e1c7e9aae5b1b9fab558b25e2abe57aea5cec5  ./public/assets/js/race/render.js
 aa116e5578d5e962b248f0682e7f308fc1524c88ac23710468c33f9048f39037  ./public/assets/js/race/sim.js
 2d692256fd4a9ad189b2086f4c3eb2514c07b0025292828f59a23b8ec91dc106  ./public/assets/js/race/track.js
-bbd0c2bc6f85d53baf1a9592010447392083cffbb03158d86a5f21636d568a3f  ./public/assets/js/reaction-performers.js
-52a08d27d7354f1e5a656deed1eb451f6db514e9435cd587b5ef6826a09c110e  ./public/assets/js/reactions-v31.js
+e8838583aaaa27ed764210cbf1ac2afc4fddc0e85e72b564690d5c11ecb772d0  ./public/assets/js/reaction-performers.js
+13ab27df4ad6d4a06ac42918d8485aa61c470724968823f0dff491adab5a9809  ./public/assets/js/reactions-v31.js
 82c42398b6bb6351d2f76603e534082edb633cbf59d290c77ad6f5651f425726  ./public/assets/js/room-clock-v33-7.js
 4522377d189031ed13da6bccc3e6cd6e4227a6b7d98898c9416f20e025e94138  ./public/assets/js/royal-stones.js
 7b456fa485837b8f4a885c300c137a7a8971510cf26c02ac28d620ab94e2cd59  ./public/assets/js/serpent-art-v16.js
@@ -914,7 +914,7 @@ bbd0c2bc6f85d53baf1a9592010447392083cffbb03158d86a5f21636d568a3f  ./public/asset
 0b82842af9166b10706afcef2fbeebd30e89db8cdc2ce65b6e366e4cf428962a  ./public/assets/js/serpent-renderer.js
 26bf48e4b9b5fd40bc17729bfa2a212765601fe20c3f1ff2b11b84410dee164e  ./public/assets/js/serpent-ui.js
 41c61025fe4d2e3665c84e3f9d6b26f6ae69876d7adc5a80d59728b4a1027212  ./public/assets/js/serpent-worlds-v25-2.js
-466be924bd1360022a0956b41cb6b573b4bb2e0aa90856d926700d04d76499be  ./public/assets/js/shop-v31.js
+ebf910f3d0f749b672bdb15d3946c722886d5e558daa84b7941c6b6d843857ee  ./public/assets/js/shop-v31.js
 d16aa271e0b95bdaa08dd85762bbcc222de57be5480c9bf7a595b66044f92436  ./public/assets/js/shop.js
 6c5e474d1ae081f9c217df5d72cd3a9297eca2c98645ed06dd9be7353e236bea  ./public/assets/js/snake-pro-career-engine.js
 0de1a8d0a4f148c748e3f1865b41d440bfc3a0e4db6d51443013f64855219087  ./public/assets/js/snake-pro-upgrade.js
@@ -1418,8 +1418,10 @@ bb5ef47c17de1ea46562d636ee1775b57047dc28d32c74bbd7fe36fd310f8a16  ./public/asset
 7e31a8defcb80074f7339376c7712ae4efd52f2d30100529d91c51fff9edc939  ./public/assets/quiz-catalog.json
 bb66d180e8c7494098327a9949eaadacdaf620f272361043a08e7cbebb42374f  ./public/assets/reactions/faces-0.webp
 314afec41438d04cae3ab78c400d7617346e2107fa7099ff127e1e409806dc5e  ./public/assets/reactions/faces-1.webp
+49dd21a9c19aced1a279e8933c8240b0e948dc0f267a61bfab5ac11ab09cac5d  ./public/assets/reactions/faces-2.webp
 1ed091b1ce35f8d49ac2957b50f988e5b19bd86402f4877f4f38b9c79069b2a8  ./public/assets/reactions/majlis.webp
 27962d1dc7ab91c3d7e956ae96ebcc859f6f93f2a9befa649981a7c941124dcb  ./public/assets/reactions/premium-club-v33-7.png
+14d8ff3c2532ba965caf6ffd44c9d863763b58d03050cd80ecd110d5367d3b11  ./public/assets/reactions/sandals.webp
 8b98bceaa062fbd10413034d291de8d8b8996d53b048353e2848723e4cb65e88  ./public/assets/reactions/seals.webp
 2a633a81c3e85b0a2afe13dd5137d06d130905044226ed11c4d4603315e267a2  ./public/assets/reactions/studio-3d-atlas-v33-7.png
 7584ac9d03c95e8b68eef8840a13da421b9a178c958821abcaa096c57ed7d820  ./public/assets/realms/compass.svg
@@ -1938,8 +1940,8 @@ af2b82b0da6889f621176b43273896d728acf2db092501922e6a88f6d89b88fc  ./public/race.
 b69e9c57fe8725a524bd6ebce37be06161e2d366d773307dde60af2d7dcfc94c  ./public/reaction-classic.html
 d77e480549aca04843cf189da14327a01724eafb6033e085a3e6493a7b118d9e  ./public/reaction.html
 5f4edeb6d4bdfcdbaa8591845a7133f0cee7c4202a473d6bcaea360c0f48e840  ./public/serpent.html
-49397afba25d8b33cc6945aeed84f04fa55c120d209e828142baa4af0d91e284  ./public/service-worker.js
-a9738e7ef1aff25027c4c9b9c35cd7de06f65f43f3645107ee90aa2a3a811439  ./public/shop.html
+55795213777dcd9f481d1e085a43619591c5cc172292bc062c17e95d5ceb3700  ./public/service-worker.js
+acdf96edd38f4bae31eff9aaf3ce2d54de06631e09eff3da292c29524f9872b9  ./public/shop.html
 e586574ecd0cff0cb3c8f64a6c50236f9bf503e56cda717dd054bbde3d51ad0e  ./public/snakes.html
 9415df454d8fd447594fe37d127add99c7d2ed9a26225b652b3bef6ebd64ed82  ./public/social.html
 2cde8bdaf5fad787963eb3461b94ada3813e546cc6976b08259661d28b80f0e5  ./public/sudoku.html
@@ -2488,7 +2490,7 @@ ab2041464e28e5d36d98ca0a723d1f2e632a2827ceef8abf2c03d883b0bf26fc  ./test/quiz-pa
 9428904578aec39aa3baa70736d4b17eebefee39e27e332ef1ea63a57bc51c41  ./test/quiz-ui-v19.test.js
 8b345998af58f81f7fa3c96357495f100c8323b4a8553ff743be60b3e12815df  ./test/quiz-upgrade-v28.test.js
 a064abf19913a2f8f55a98cf8a7c13b1db0dad947b4ab5b41583550950d54b33  ./test/race-v33-7.test.js
-34106abbfce6f15809a933a7734107e1e66e83a536cc42402706a49fb46723e7  ./test/reactions-v31.test.js
+995d31ea6f948692cdc9133a6e6982827603418c4afe33293920b918e7bbe105  ./test/reactions-v31.test.js
 d2cb4a2783b1593f1329a16b79c8c62eb1245c24ae6ea5fa958fc4314bf0d6ae  ./test/realms-inplay.test.js
 2818bee243c883377c77ecc40f229127988f3aa96e762fe20a5bd4b9f8395f39  ./test/release-3.2-redesign.test.js
 fffcde6b40f5a790fe7752d6ed3fd6a6aa159143a307b33964bc0d4f05c5e2df  ./test/release-contract.mjs
@@ -2544,7 +2546,7 @@ a4ce784407f58da390e231425817e5d26e91be832f42e8571c4e18f6ccbfe58b  ./test/release
 13c996ed54e5c3a9f7ae8128bd3d744db651c26878d9de0e11bc46e2fb4cbbc1  ./test/release-v33-53.test.js
 c32a3eba68d6e4285a7a3a330bb3de924c179ad22e4eff21039fb39c4424e3b9  ./test/release-v33-54.test.js
 b4233b02e996c42ebd436f5f63d17887921e06694601e98156f6bef190a3c4d0  ./test/release-v33-55.test.js
-3e085b252ddd982ab0f15a8876a0fa04219e45d002431060a5604d07ea2646e9  ./test/release-v33-56.test.js
+9574d597d339f06e9aa6b6c89fd8d991a957937c18f165a0b152d77b7589afb2  ./test/release-v33-56.test.js
 5e6e1a391bdb349069d202eb8966d09a003dacc566b2c3b8c6538930a7d94aaf  ./test/release-v33-57.test.js
 267589d9ded778a363456b712ccc4567916de31d33805d70d5a1b64731946685  ./test/release-v33-58.test.js
 bbf35b3a6b8e115dd43afa79a658cdc06f63d455b89feea87452557033594732  ./test/release-v33-59.test.js
@@ -2605,7 +2607,7 @@ a42913a3ed71d0f0a67877aa8bde5d02c0f1bc0c1c9ca11069a3f38af0e652b2  ./test/store-p
 e99aea849b1453d4bb5b53525de2d6895e98518b9e5162dacf0e8f0ef03b80d7  ./test/store-v12.test.js
 2efebcdd04edd6f5cbc26468bbab430ad0e7f56f4c383904e295f29899c2e3b4  ./test/studio-boards.test.js
 c9d18240fe8dea633817c19277710a4a8f6c084da9cfa8336e0ee5c7066601bd  ./test/studio-launch-phase1.test.js
-151ae67e37b106f298f5f3292d0550574cd6b06cfec8beb3cd412e1cc9909447  ./test/studio-play.test.js
+c93b3d6cf37a3c7c94def8c96a77fc2bbe14135ed8698a12a43e42399e7b9964  ./test/studio-play.test.js
 d98dccfd905f5f79ea699751ab3837bafb627200112c8644d07a8dd15bbf27ed  ./test/studio-plus.test.js
 bce016f3b4917a03c574157c8a8a7181834a3473f247c508c4336aeb569fe9b3  ./test/studio-repairs-v33-7.test.js
 801455ff1082a1424407d65a31d2079ed6e6dd38d718b35a3ac864bc9908ba3e  ./test/sudoku-feedback-v29-1.test.js

@@ -240,3 +240,53 @@ body .rx-sent:has(.rx-face){background:linear-gradient(135deg,#49258a,#2e155e);b
 
 .rx-directed-vector{display:inline-block;width:100%;height:100%;filter:drop-shadow(0 4px 7px #000a)}.rx-directed-vector svg{width:100%;height:100%;overflow:visible}.rx-directed-hit .rx-directed-vector{animation:rx-directed-pop .45s ease-out}
 @media(prefers-reduced-motion:reduce){.rx-directed-hit .rx-directed-vector{animation:none}}
+
+/* A single transparent sheet for the four new throws. All timing follows the
+   local flight, irrespective of which seat appears at the top of the board. */
+.rx-majlis-icon.rx-collection{background-image:url('/assets/reactions/sandals.webp')}
+.rx-majlis-icon.rx-collection.is-acting i:before{background:var(--ink);box-shadow:0 0 6px var(--ink);animation-delay:calc(var(--hit) + var(--delay)*.48)}
+.rx-majlis-icon.rx-collection.is-acting:after{content:"";position:absolute;inset:5%;border:2px solid var(--ink);border-radius:50%;opacity:0;animation:rxArrival .54s var(--hit) ease-out;pointer-events:none}
+.rx-collection.is-acting[data-move=slide]{animation:rxBounceTwice .62s var(--hit) both}
+.rx-collection.is-acting[data-move=slide] i:before{height:24%;width:3%;background:#d4ebff}
+.rx-collection.is-acting[data-move=burgundy]{animation:rxHeavy .58s var(--hit) both}
+.rx-collection.is-acting[data-move=burgundy] i:before{width:9%;height:8%;border-radius:50%;background:#ffc776}
+.rx-collection.is-acting[data-move=polar]{animation:rxChill .73s var(--hit) both}
+.rx-collection.is-acting[data-move=polar] i:before{height:22%;width:11%;clip-path:polygon(50% 0,100% 64%,42% 100%,0 40%);background:linear-gradient(#fff,#66daff)}
+.rx-collection.is-acting[data-move=sultan]{animation:rxRegent .86s var(--hit) both}
+.rx-collection.is-acting[data-move=sultan]:after{border:3px double #ffe9a9;box-shadow:0 0 9px #ffc444ad,inset 0 0 12px #da8b4b8c;animation-duration:.92s}
+.rx-collection.is-acting[data-move=sultan] i:before{height:17%;width:14%;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 64%,50% 100%,38% 64%,0 50%,38% 37%);background:#fff1af;animation-duration:.84s}
+@keyframes rxArrival{0%{transform:scale(.42);opacity:.9}100%{transform:scale(1.53);opacity:0}}
+@keyframes rxBounceTwice{0%,57%,100%{transform:none}25%{transform:translateY(-26%) rotate(-12deg)}78%{transform:translateY(-9%) rotate(5deg)}}
+@keyframes rxHeavy{0%,100%{transform:none}10%{transform:translateY(7%) scale(1.12,.82)}30%{transform:translateY(-7%) rotate(9deg)}55%{transform:rotate(-4deg)}}
+@keyframes rxChill{0%,34%,100%{transform:none}6%,18%,30%{transform:rotate(-5deg)}12%,24%{transform:rotate(5deg)}54%{transform:scale(1.08)}}
+@keyframes rxRegent{0%,100%{transform:none}18%{transform:rotate(-9deg) scale(1.13)}58%{transform:rotate(4deg) translateY(-7%)}}
+@media(prefers-reduced-motion:reduce){.rx-majlis-icon.rx-collection.is-acting:after{animation:none}}
+.sandal-stage{display:grid;place-items:center;max-width:100%;pointer-events:none}
+#previewDialog.seal-preview .sandal-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:4px}
+#previewDialog.seal-preview .sandal-rail .seal-sample{min-width:0;padding-inline:1px}
+#previewDialog.seal-preview .sandal-rail .rx-majlis-icon{--piece:clamp(32px,10vw,45px)}
+#previewDialog.seal-preview .sandal-stage .rx-majlis-icon{--piece:clamp(68px,16dvh,122px)}
+#previewDialog .sandal-rail .seal-sample small{font-variant-numeric:tabular-nums}
+#shelfStrip [data-shelf=banter],#collectionFilters [data-filter=banter]{border-color:var(--v34-gold,#b69154)}
+@media(prefers-reduced-motion:no-preference){
+ .rx-face.rx-alive:is([data-face=cinema],[data-face=gent],[data-face=sweat],[data-face=specs],[data-face=eyeroll],[data-face=gotcha],[data-face=sip],[data-face=detective],[data-face=molten],[data-face=glacier],[data-face=masque],[data-face=onyx]) .rx-motion{animation:var(--acting) var(--tempo,3.2s) ease-in-out calc(var(--rxd,0s)*-1) infinite}
+ .rx-face[data-face=cinema]{--acting:rxf-groove}
+ .rx-face[data-face=eyeroll]{--acting:rxf-look}
+ .rx-face[data-face=gotcha]{--acting:rxf-laugh;--tempo:2.6s}
+ .rx-face[data-face=gent]{--acting:rxf-tilt;--tempo:3.7s}
+ .rx-face[data-face=sip]{--acting:rxf-sip;--tempo:3.6s}
+ .rx-face[data-face=sweat]{--acting:rxf-sway;--tempo:2.6s}
+ .rx-face[data-face=specs]{--acting:rxf-pop}
+ .rx-face[data-face=detective]{--acting:rxf-sus;--tempo:3.5s}
+ .rx-face[data-face=molten]{--acting:rxf-tremble;--tempo:2.4s}
+ .rx-face[data-face=glacier]{--acting:rxf-shiver}
+ .rx-face[data-face=masque]{--acting:rxf-sneak}
+ .rx-face[data-face=onyx]{--acting:rxf-breathe;--tempo:3.75s}
+ .rx-face[data-mood=aroma] .rx-accent i,.rx-face.rx-alive[data-mood=aroma] .rx-idle i{width:8%;height:27%;top:52%;left:calc(8% + var(--k,0)*7%);background:none;border-left:2px solid #fff0d9b0;border-radius:48%;opacity:0;animation:rxf-steam 2.4s ease-out calc(var(--k,0)*.3s) infinite}
+ .rx-face[data-mood=aroma] .rx-accent i{left:calc(5% + var(--index)*6%);animation-delay:calc(var(--index)*.14s);animation-iteration-count:1}
+ .rx-face[data-mood=royal] .rx-accent i{top:15%;background:#fff4c3;clip-path:polygon(50% 0,63% 34%,100% 50%,63% 67%,50% 100%,36% 65%,0 50%,36% 33%)}
+ .rx-face[data-mood=corn] .rx-accent i{background:radial-gradient(circle at 35% 28%,#fffcdd,#ffd88d 65%,#bf872f);border-radius:49% 33% 51% 40%}
+}
+@keyframes rxf-look{0%,70%,100%{transform:none}30%,50%{transform:translateY(-5%) rotate(8deg)}}
+@keyframes rxf-sip{0%,64%,100%{transform:none}28%,41%{transform:rotate(8deg) translateY(3%)}}
+@keyframes rxf-steam{0%{transform:translateY(0);opacity:0}32%{opacity:.83}75%,100%{transform:translate(18%,-124%) rotate(20deg);opacity:0}}

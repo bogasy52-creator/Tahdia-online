@@ -185,14 +185,14 @@ test('rooms relay free club emotes and reject a paid one until it is owned',asyn
 test('face artwork is unique, old faces keep their visibility and the free wink works without a purchase',async()=>{
  const {h,q,all}=await page();
  const faces=Career.REACTIONS.filter(it=>it.face),rx=h.context.BS_REACTIONS;
- assert.equal(faces.length,24);
+ assert.equal(faces.length,36);
  assert.equal(new Set(faces.map(it=>it.face)).size,faces.length);
  const sprites=new Set();
  for(const it of faces){
-  assert.ok(it.face>=1&&it.face<=24);
+  assert.ok(it.face>=1&&it.face<=36);
   const icon=rx.faceArt(it),image=icon.querySelector('img');
   assert.ok(icon.dataset.mood);
-  assert.match(image.src,/\/faces-[01]\.webp$/);
+  assert.match(image.src,/\/faces-[012]\.webp$/);
   sprites.add([image.src,image.style.left,image.style.top].join('/'));
   assert.equal(icon.querySelector('.rx-fallback').textContent,it.glyph);
  }
@@ -242,7 +242,7 @@ test('simultaneous faces use different positions, avoid generic board effects an
 test('table moves preserve prior purchases, free coffee is independent of the gift, and replies address the sender',async()=>{
  const {h,q}=await page(),rx=h.context.BS_REACTIONS;
  const moves=Career.REACTIONS.filter(it=>it.majlis);
- assert.equal(moves.length,4);
+ assert.equal(moves.length,8);
  for(const [id,price] of [['move-pour-coffee',0],['move-hit-slipper',0],['move-crown',Career.CATALOG.find(i=>i.id==='move-crown').price],['move-slow-clap',Career.CATALOG.find(i=>i.id==='move-slow-clap').price]]){
   const it=Career.reactionOf(id);
   assert.ok(it.target&&it.majlis&&Career.STOREFRONT.includes(id));
@@ -251,7 +251,7 @@ test('table moves preserve prior purchases, free coffee is independent of the gi
  }
  assert.ok(Career.reactionOf('move-tribute-coffee').price>0);
  const normalized=Career.normalize({owned:['move-slow-clap','move-crown']});
- assert.ok(moves.every(it=>normalized.owned.includes(it.id)));
+ assert.ok(moves.every(it=>normalized.owned.includes(it.id)===(it.drop!=='banter')));
  const sent=[];
  h.context.BS_BOARD_ROOM={client:{react:(id,to)=>{sent.push([id,to]);return true}},state:{me:{id:'host'},players:[{id:'host',name:'أنت'},{id:'guest',name:'بدر'}]}};
  rx.open();
@@ -283,4 +283,62 @@ test('visual target uses stable ID and local card index even when names repeat o
  const foot=q('.rx-toss');assert.ok(foot);assert.equal(foot.dataset.destination,'bottom');assert.equal(foot.style.left,'330px');assert.equal(foot.style.top,'640px');
  rx.show({from:'host',name:'مضيف',to:'top',emote:'move-hit-tomato'});
  const tomato=q('.rx-toss');assert.equal(tomato.dataset.destination,'top');assert.equal(tomato.style.left,'56px');assert.equal(tomato.style.top,'120px');
+});
+
+test('the table collection grants four freebies and only charges once per new piece',()=>{
+ const drop=Career.REACTIONS.filter(it=>it.drop==='banter');
+ assert.equal(drop.length,20);
+ assert.equal(drop.filter(it=>it.face).length,12);
+ assert.equal(drop.filter(it=>it.type==='phrase').length,4);
+ assert.equal(drop.filter(it=>it.sandal).length,4);
+ assert.equal(drop.filter(it=>!it.price).length,4);
+ const fresh=Career.normalize({coins:16000});
+ for(const it of drop){
+  assert.ok(Career.STOREFRONT.includes(it.id),it.id);
+  assert.equal(fresh.owned.includes(it.id),!it.price,it.id);
+  if(!it.price)continue;
+  assert.throws(()=>Career.purchase(fresh,it.id,{expectedPrice:it.price+1}),/price_changed/);
+  assert.throws(()=>Career.purchase({coins:0},it.id),/insufficient_coins/);
+  const bought=Career.purchase(fresh,it.id,{expectedPrice:it.price});
+  assert.equal(bought.coins,16000-it.price);
+  assert.ok(bought.owned.includes(it.id));
+  assert.equal(Career.purchase(bought,it.id).coins,bought.coins);
+  assert.deepEqual(fresh.equipped,bought.equipped);
+ }
+});
+
+test('all five sandals keep their own art and target and require server ownership',async t=>{
+ const r=await boardRoom(),{h}=await page(),rx=h.context.BS_REACTIONS;
+ let now=9_000_000;t.mock.method(Date,'now',()=>now);
+ const styles=new Set();
+ for(const it of Career.REACTIONS.filter(it=>it.sandal)){
+  const art=rx.moveArt(it);
+  assert.equal(art.dataset.move,it.majlis);
+  styles.add(art.dataset.move);
+  const send=()=>r.send(r.host,{type:'emote',emote:it.id,to:r.guest.id});
+  if(it.price){
+   const before=r.inbox[r.guest.id].length;
+   await send();
+   assert.equal(r.inbox[r.guest.id].length,before);
+   assert.equal(r.inbox[r.host.id].at(-1).type,'emote-locked');
+   r.host.reactions=[it.id];now+=2000;
+  }
+  await send();
+  const received=r.inbox[r.guest.id].at(-1);
+  assert.equal(received.emote,it.id);
+  assert.equal(received.to,r.guest.id);
+  now+=2000;
+ }
+ assert.equal(styles.size,5);
+});
+
+test('a reply to a premium throw uses the free sandal unless the recipient owns that throw',async()=>{
+ for(const [owns,signed] of [[false,true],[true,false],[true,true]]){
+  const {h,q}=await page({signed,owned:owns?['move-sultan']:[]}),rx=h.context.BS_REACTIONS,sent=[];
+  h.context.BS_BOARD_ROOM={client:{react:(id,to)=>{sent.push([id,to]);return true}},state:{me:{id:'host'},players:[{id:'host',name:'أنت'},{id:'guest',name:'بدر'}]}};
+  rx.open();
+  rx.show({from:'guest',name:'بدر',to:'host',emote:'move-sultan'});
+  q('.rx-reply-line').click();
+  assert.deepEqual(sent,[[owns&&signed?'move-sultan':'move-hit-slipper','guest']]);
+ }
 });

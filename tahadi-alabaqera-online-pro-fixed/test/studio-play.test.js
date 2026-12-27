@@ -103,8 +103,9 @@ test('affordable titles, archive recovery and favorites respect account ownershi
  const $=id=>h.doc.getElementById(id);
  $('shopBudget').onclick();
  const items=h.doc.querySelectorAll('[data-item]');
- assert.equal(items.length,12);
- assert.equal([...items].filter(el=>el.dataset.item.startsWith('phrase-')).length,9);
+ assert.equal(items.length,14);
+ for(const id of ['phrase-sandal','phrase-replaynow'])assert.ok([...items].some(el=>el.dataset.item===id),id);
+ assert.equal([...items].filter(el=>el.dataset.item.startsWith('phrase-')).length,11);
  assert.equal([...items].filter(el=>el.dataset.item.startsWith('title-')).length,3);
  for(const item of items)assert.ok(Career.itemPrice(item.dataset.item)<=400);
  $('bagOpen').onclick();assert.equal($('bagTotal').textContent,String(Career.itemPrice('title-fazaa')));$('bagClose').onclick();

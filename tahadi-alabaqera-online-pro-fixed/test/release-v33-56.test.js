@@ -21,7 +21,7 @@ test('33.56.0 الإيموجيات: the decisive replies move like the faces, a 
   assert.ok(js.includes("n.style.setProperty('--rxd',((it.seal*0.91)%3.1).toFixed(2)+'s');liveFace(n);"));
   for (let seal = 1; seal <= 9; seal++) assert.ok(css.includes(`.seal-art.rx-alive.seal-${seal}:not(.seal-play)`), 'reply ' + seal + ' moves');
   assert.ok(css.includes('@keyframes sealidle-blink') && css.includes('@keyframes sealidle-turn{0%,38%{transform:rotate(0)}50%,88%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}'), 'the eye blinks, the hourglass turns over and back without a jump');
-  assert.ok(js.includes('reaction-seals.css?v=33.59.6-target'));
+  assert.ok(js.includes('reaction-seals.css?v=33.59.7-banter'));
 });
 
 test('33.56.0 الأجهزة الضعيفة: tanks lighten by themselves, tread marks in one fill, monopoly measures a square once', () => {

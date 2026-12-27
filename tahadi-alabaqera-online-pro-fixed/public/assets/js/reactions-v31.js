@@ -95,6 +95,9 @@
   }
   // The same expressions and short cues are used for a preview and a room event.
   const faceCues={
+    cinema:['corn','kettle'],eyeroll:['pause','hmm'],gotcha:['splash','giggle'],gent:['glint','chime'],
+    sip:['aroma','sipCup'],sweat:['splash','phew'],specs:['rays','surprise'],detective:['doubt','search'],
+    molten:['heat','thunder'],glacier:['snow','ice'],masque:['glint','sneak'],onyx:['royal','royalTap'],
     laugh:['splash','chuckle'],wow:['rays','surprise'],angry:['steam','puff'],wink:['glint','wink'],
     cackle:['laugh','chuckle'],giggle:['laugh','giggle'],rage:['heat','thunder'],grumpy:['pause','hmm'],
     smirk:['glint','wink'],troll:['laugh','bounce'],sus:['doubt','hmm'],sleepy:['sleep','sleepy'],
@@ -196,6 +199,15 @@
 
   /* ---------- sounds (synthesised, no downloads) ---------- */
   const SOUNDS={
+    kettle:[0,.08,.21,.25].map((t,i)=>[290+i*65,.086,.026,'sine',t,880+i*83]),
+    sipCup:[[930,.095,.017,'sine',.06,1420],[1230,.24,.013,'sine',.19],[1880,.19,.012,'sine',.2]],
+    phew:[[490,.31,.022,'triangle',0,215],[220,.17,.02,'sine',.3,175]],
+    search:[[425,.21,.016,'sine',0,840],[846,.19,.015,'sine',.24,805]],
+    royalTap:[[155,.27,.033,'triangle',0,75],[660,.48,.021,'sine',.04],[990,.37,.011,'sine',.07]],
+    slide:[[360,.18,.023,'triangle',0,1110],[620,.085,.02,'sine',.2,190],[241,.09,.042,'triangle',.34,85],[344,.08,.024,'sine',.56,146]],
+    burgundy:[[192,.26,.032,'triangle',0,540],[320,.34,.024,'triangle',.28,124],[145,.13,.052,'triangle',.63,51],[840,.048,.019,'square',.63,215],[88,.18,.031,'sine',.66,59]],
+    polar:[[530,.4,.014,'sine',0,1130],[230,.14,.032,'triangle',.58,56],...[1180,1710,1400,2120].map((f,i)=>[f,.23,.015,'sine',.58+i*.046,f*1.03])],
+    sultan:[[220,.37,.025,'triangle',0,540],[430,.28,.019,'triangle',.38,176],[150,.22,.046,'triangle',.72,50],...[392,587,784,1174].map((hz,i)=>[hz,.36,.023,'sine',.72+i*.056])],
     sandal:[[230,.26,.03,'triangle',0,680],[450,.18,.025,'triangle',.27,180],[166,.095,.048,'triangle',.55,54],[900,.035,.018,'square',.55,128],[125,.06,.018,'triangle',.87,50]],
     finjan:[[1420,.21,.019,'sine',.51,1300],[1890,.28,.015,'sine',.57],[860,.1,.016,'sine',.77,1100],[1270,.1,.013,'sine',.92,1530]],
     slowClap:[.55,1.01,1.47].flatMap(t=>[[800,.065,.026,'triangle',t,145],[1460,.033,.014,'square',t+.006,570],[380,.06,.019,'triangle',t+.025,96]]),
@@ -320,7 +332,9 @@
   function announce(text){if(!live){live=el('div','rx-live');live.setAttribute('aria-live','polite');live.setAttribute('role','status');document.body.append(live);}live.textContent='';live.textContent=text;}
   function banner(it,name,mine){
     const b=el('div','rx-banner tier-'+tier(it));
-    const icon=el('span','rx-banner-icon',it.glyph);const copy=el('span');copy.append(el('b',null,mine?'أنت':name),el('small',null,'أطلق '+it.name));
+    const icon=moveArt(it)||el('span','rx-banner-icon',it.glyph);
+    if(it.majlis)playTableMove(it,icon);
+    const copy=el('span');copy.append(el('b',null,mine?'أنت':name),el('small',null,'أطلق '+it.name));
     b.append(icon,copy);layerEl().append(b);const a=area();b.style.left=Math.round(a.cx)+'px';b.style.top=Math.round(Math.max(10,a.y+10))+'px';
     setTimeout(()=>b.classList.add('out'),2300);setTimeout(()=>b.remove(),2800);
   }
@@ -538,13 +552,38 @@
     slipper:[0,0,'sandal'],
     qahwa:[1,0,'finjan'],
     applause:[0,1,'slowClap'],
-    coronation:[1,1,'regal']
+    coronation:[1,1,'regal'],
+    slide:[0,0,'slide'], burgundy:[1,0,'burgundy'], polar:[0,1,'polar'], sultan:[1,1,'sultan']
   };
+  // Impact times in SOUNDS match these flight durations. A trajectory
+  // ends at the same local seat for every rotated board and screen size.
+  const flights={
+    slipper:{ms:540,spin:630,lift:.24},slide:{ms:340,spin:-305,lift:.11},
+    burgundy:{ms:630,spin:495,lift:.36},polar:{ms:580,spin:-860,lift:.2},
+    sultan:{ms:720,spin:350,lift:.31}
+  };
+  function fly(piece,it,dx,dy,lift) {
+    const spec=flights[it.majlis];
+    const frames=Array.from({length:21},(_,i)=>{
+      const t=i/20,phase=Math.sin(t*Math.PI),left=dx*(1-t);
+      const top=dy*(1-t)-4*t*(1-t)*lift;
+      const angle=(spec?.spin??12)*(t-1);
+      const scale=.45+.55*t+.42*phase;
+      return {transform:'translate('+left+'px,'+top+'px) rotate('+angle+'deg) scale('+scale+')'};
+    });
+    piece.animate(frames,{duration:spec?.ms||540,easing:'cubic-bezier(.26,.15,.5,1)'});
+  }
   function moveArt(it){
     const style=moveStyles[it?.majlis];
     if(!style)return null;
     const icon=el('span','rx-majlis-icon');
     icon.dataset.move=it.majlis;
+    if(it.sandal){
+      icon.classList.add('rx-sandal');
+      if(it.majlis!=='slipper')icon.classList.add('rx-collection');
+      icon.style.setProperty('--ink',it.color);
+      icon.style.setProperty('--hit',flights[it.majlis].ms+'ms');
+    }
     icon.setAttribute('aria-hidden','true');
     icon.style.backgroundPosition=style[0]*100+'% '+style[1]*100+'%';
     return icon;
@@ -556,6 +595,12 @@
     icon.replaceChildren();
     if(!effectsOn()||reduced())return;
     void icon.offsetWidth;
+    // A demo stays inside the dialog and never calls the room or wallet.
+    const demo=it.sandal&&icon.closest?.('.sandal-stage');
+    if(demo&&demo.animate){
+      for(const animation of demo.getAnimations?.()||[])animation.cancel();
+      fly(demo,it,Math.min(68,demo.clientWidth*.58),20,22);
+    }
     for(let i=0;i<(it.majlis==='qahwa'?3:9);i++){
       const part=el('i');
       part.style.setProperty('--spin',i*40+'deg');
@@ -589,7 +634,7 @@
   }
   let replyOffer=null,replyTimer=0;
   function offerReply(it,detail,name){
-    const back=access(it).ok?it:item('move-pour-coffee');
+    const back=access(it).ok?it:item(it.sandal?'move-hit-slipper':'move-pour-coffee');
     if(!back||!detail.from)return;
     replyOffer={id:detail.from,name,back};
     fab?.classList.add('rx-has-reply');
@@ -643,13 +688,9 @@
     if(!animate)label.style.animation='none';
     if(animate){
       const dx=x0-x,dy=y0-y;
-      const arc=Math.max(0,Math.min(90,Math.hypot(dx,dy)*.24,Math.min(y0,y)-42));
-      const frames=Array.from({length:15},(_,i)=>{
-        const t=i/14,left=dx*(1-t),top=dy*(1-t)-4*t*(1-t)*arc;
-        const angle=it.majlis==='slipper'?(t-1)*630:-12*(1-t);
-        return {transform:'translate('+left+'px,'+top+'px) rotate('+angle+'deg) scale('+(.45+.55*t+.42*Math.sin(t*Math.PI))+')'};
-      });
-      piece.animate(frames,{duration:540,easing:'cubic-bezier(.26,.15,.5,1)'});
+      const lift=flights[it.majlis]?.lift??.24;
+      const arc=Math.max(0,Math.min(104,Math.hypot(dx,dy)*lift,Math.min(y0,y)-42));
+      fly(piece,it,dx,dy,arc);
     }
     if(it.majlis)playTableMove(it,icon);else{if(animate)sfx('whoosh');setTimeout(()=>{if(n.isConnected){n.classList.add('rx-directed-hit');sfx('pop');}},animate?540:0);}
     setTimeout(()=>n.classList.add('is-done'),2050);
@@ -807,14 +848,14 @@
     const list=visibleItems(tab,owned).filter(it=>tab!=='emote'||scope==='all'||(scope==='faces'?!!it.face:access(it,owned).ok)),ready=list.filter(it=>access(it,owned).ok).sort((a,b)=>(b.voice?1:0)-(a.voice?1:0)||(b.target?1:0)-(a.target?1:0)),locked=list.filter(it=>!access(it,owned).ok);
     if(tab==='phrase')primeVoices();
     if(tab==='move'){
-      const order=it=>it.majlis?Object.keys(moveStyles).indexOf(it.majlis):10;
+      const order=it=>it.sandal?0:it.majlis?1:2;
       ready.sort((a,b)=>order(a)-order(b));
       locked.sort((a,b)=>order(a)-order(b));
     }
     const aimAt=aiming&&tab==='move'?targets():null;
     const pins=tab==='emote'?readPins(owned):[];
     if(tab==='emote'){
-      const rank=it=>pins.includes(it.id)?pins.indexOf(it.id):PIN_LIMIT+(it.face?0:1);
+      const rank=it=>pins.includes(it.id)?pins.indexOf(it.id):PIN_LIMIT+(it.face>24?0:it.face?1:2);
       ready.sort((a,b)=>rank(a)-rank(b));
     }
     const key=JSON.stringify([tab,scope,pins,editing,replyOffer?.id,replyOffer?.back?.id,aiming?.id||'',aimAt?.map(t=>t.id+'|'+t.name)||[],ready.map(it=>it.id+(speaks(it)?'+':'')),locked.map(it=>it.id+':'+access(it,owned).why)]);
@@ -855,7 +896,7 @@
 
   /* ---------- wiring ---------- */
   if(document.head&&!document.getElementById('sealStyles')){
-    const link=el('link');link.rel='stylesheet';link.id='sealStyles';link.href='/assets/css/reaction-seals.css?v=33.59.6-target';document.head.append(link);
+    const link=el('link');link.rel='stylesheet';link.id='sealStyles';link.href='/assets/css/reaction-seals.css?v=33.59.7-banter';document.head.append(link);
   }
   addEventListener('bs-board-room',event=>{room=event.detail||null;refresh();});
   addEventListener('bs-board-emote',event=>show(event.detail));
