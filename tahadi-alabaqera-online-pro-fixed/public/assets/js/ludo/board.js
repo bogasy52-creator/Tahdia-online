@@ -12,6 +12,7 @@ export const LUDO_COLORS = Object.freeze(['#e8262f', '#1f63e6', '#f2b200', '#1f9
 export const LUDO_NAMES = Object.freeze(['الأحمر', 'الأزرق', 'الأصفر', 'الأخضر', 'البنفسجي', 'البرتقالي']);
 const DEEP = ['#8c0b14', '#0b2f8a', '#9c6200', '#0b5c20', '#4a178c', '#9c3f05'], LIGHT = ['#ff7a7f', '#74a8ff', '#ffdc5e', '#72e08c', '#c99dff', '#ffb36b'];
 const NS = 'http://www.w3.org/2000/svg', C = 40, SIZE = 600;
+const tables = new WeakMap();
 let ID = 'lb-', serial = 0; // gradient ids of the board being drawn (each board has its own)
 
 // the 52 squares round the board, from red's start, clockwise (row, column)
@@ -151,6 +152,10 @@ function medallion(g, r, six) {
 }
 
 const INNER_CORNER = { '5,6': 3, '5,8': 2, '6,5': 1, '8,5': 2, '6,9': 0, '8,9': 3, '9,6': 0, '9,8': 1 }; // the tile corner that faces the middle (tl, tr, br, bl)
+function yardGlow(mid) {
+  if (!mid) return el('rect',{x:-43,y:-43,width:86,height:86,rx:18,fill:'none',stroke:'#fff2b0','stroke-width':4,class:'lw-yard-glow'});
+  return el('rect', { x: mid.x - 117, y: mid.y - 117, width: 234, height: 234, rx: 32, fill: 'none', stroke: '#fff2b0', 'stroke-width': 7, class: 'lw-yard-glow' });
+}
 function drawBoard(k, active, sapphire) {
   const P = (pt) => rotate(pt, k), g = el('g', { 'data-ludo-board': '' });
   // the frame: gold, a fine dark line, the gold bed the tiles sit on
@@ -160,7 +165,7 @@ function drawBoard(k, active, sapphire) {
   for (let corner = 0; corner < 4; corner++) {
     const [oy, ox] = YARD_ORIGIN[corner], mid = P({ x: ox + 120, y: oy + 120 }), on = active === corner;
     const yard = el('g', { 'data-yard': corner, class: on ? 'ludo-yard on' : 'ludo-yard' });
-    if (on) yard.append(el('rect', { x: mid.x - 117, y: mid.y - 117, width: 234, height: 234, rx: 32, fill: 'none', stroke: '#fff2b0', 'stroke-width': 7, class: 'lw-yard-glow' }));
+    if (on) yard.append(yardGlow(mid));
     yard.append(el('rect', { x: mid.x - 113, y: mid.y - 113, width: 226, height: 226, rx: 30, 'fill-opacity': sapphire ? .73 : undefined, fill: 'url(#' + ID + 'y' + corner + ')', stroke: 'url(#' + ID + 'gold)', 'stroke-width': 4 }));
     yard.append(el('rect', { x: mid.x - 111, y: mid.y - 111, width: 222, height: 222, rx: 28, fill: 'url(#' + ID + 'lattice)' }));
     // 33.38.0: the court is centred on the four sockets, so the stones sit in the middle of it
@@ -205,7 +210,7 @@ function drawSix(P,active,viewer,sapphire){
  const rotation=p=>(p.angle||0)+210-viewer*60,size=SIX_CELL-3;
  const square=(p,fill,attrs={},bend=false)=>{const q=P(p);tile(g,q.x,q.y,bend?19:size,fill,{turn:rotation(p),attrs});return q;};
  SIX_YARDS.forEach((yard,seat)=>{const p=P(yard),on=seat===active,plate=el('g',{transform:`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rotation(yard)})`,'data-yard':seat,class:on?'ludo-yard on':'ludo-yard'});
-  if(on)plate.append(el('rect',{x:-43,y:-43,width:86,height:86,rx:18,fill:'none',stroke:'#fff2b0','stroke-width':4,class:'lw-yard-glow'}));
+  if(on)plate.append(yardGlow());
   plate.append(el('rect',{x:-40,y:-40,width:80,height:80,rx:16,fill:'url(#'+ID+'y'+seat+')',stroke:'url(#'+ID+'gold)','stroke-width':2.6}));
   plate.append(el('rect',{x:-39,y:-39,width:78,height:78,rx:15,fill:'url(#'+ID+'lattice)'}));
   plate.append(el('rect',{x:-37,y:-37,width:74,height:74,rx:15,fill:DEEP[seat],'fill-opacity':.3,stroke:'url(#'+ID+'gold)','stroke-width':1.8}));crown(plate,0,-39,.38);g.append(plate);
@@ -378,15 +383,44 @@ export function renderLudoBoard(host, state, options = {}) {
   const k = six?0:turnsFor(g0.corners[viewer] ?? 0), active = Number.isInteger(options.active) ? g0.corners[options.active] : -1;
   host.ludoCleanup?.();
   const mine = options.pieces || myPieces(); // your own set dresses your pieces only
-  ID = 'lb' + (++serial).toString(36) + '-';
-  const svg = el('svg', { viewBox: six ? '29 45 542 510' : '-13 -13 626 626', class: 'ludo-svg' + (six ? ' is-six' : ''), role: 'img', 'aria-label': 'لوحة اللودو' });
+  // Only the pieces and their input handlers belong to a particular move.
+  // Keep the table, paint servers and seat orientation local to this host.
   const sapphire = options.sapphire === true;
-  defs(svg, sapphire);
-  svg.append(six?drawSix(P,active,viewer,sapphire):drawBoard(k, active,sapphire));
-  const layer = el('g', { 'data-pawns': '' });
-  svg.append(layer);
-  host.replaceChildren(svg);
-  host.dataset.turns = String(k);
+  const key = [six,k,viewer,sapphire].join('/');
+  let table = tables.get(host);
+  if (!table || table.key !== key || table.svg.parentNode !== host || table.layer.parentNode !== table.svg) {
+    ID = 'lb' + (++serial).toString(36) + '-';
+    const svg = el('svg', { viewBox: six ? '29 45 542 510' : '-13 -13 626 626', class: 'ludo-svg' + (six ? ' is-six' : ''), role: 'img', 'aria-label': 'لوحة اللودو' });
+    defs(svg, sapphire);
+    svg.append(six?drawSix(P,active,viewer,sapphire):drawBoard(k, active,sapphire));
+    const layer = el('g', { 'data-pawns': '' });
+    svg.append(layer);
+    host.replaceChildren(svg);
+    host.dataset.turns = String(k);
+    table = {key, id:ID, svg, layer, active};
+    tables.set(host,table);
+  } else {
+    ID = table.id;
+    if (table.active !== active) {
+      for (const yard of table.svg.querySelectorAll('[data-yard]')) {
+        const on = Number(yard.getAttribute('data-yard')) === active;
+        if (yard.classList.contains('on') === on) continue;
+        yard.classList.toggle('on',on);
+        if (!on) yard.querySelector('.lw-yard-glow')?.remove();
+        else if (six) yard.prepend(yardGlow());
+        else {
+          const [oy,ox] = YARD_ORIGIN[active];
+          yard.prepend(yardGlow(P({x:ox+120,y:oy+120})));
+        }
+      }
+      table.active = active;
+    }
+    // An interrupted hop may still hold the old layer until its next frame.
+    const next = el('g', { 'data-pawns': '' });
+    table.svg.replaceChild(next, table.layer);
+    table.layer = next;
+  }
+  const {svg,layer} = table;
   // the pawns, upright, at the board's turned positions; pawns that share a square stand side by side
   const spots = [];
   state.players.forEach((p, seat) => p.tokens.forEach((progress, token) => spots.push({ seat, token, ...ludoSpot(state, seat, token, progress) })));

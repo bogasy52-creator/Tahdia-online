@@ -25,7 +25,10 @@ for(const name of await readdir(root)){
  next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4-current4');
  if(name==='snakes.html')next=next.replace('lobby4-current4','lobby4-current4-isles1');
  next=next.replace(/(uno-ui\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-quality1-hand2');
- next=next.replace(/(shop-v31\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-full1-royal-lacquer1-checkout1-catalog2-court3-shelf1');
+ next=next.replace(/(shop-v31\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-full1-royal-lacquer1-checkout1-catalog2-court3-shelf2');
+ next=next.replace(/((?:room-clock-v33-7|ludo-viewport-v33-11-8)\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'.1');
+ next=next.replace(/((?:domino-v33-46|ludo\/main|tower\/main)\.js\?v=[^"'\s]+)/g,
+   url=>url.endsWith('-speed1')?url:url+'-speed1');
  next=next.replace(/(game-menu-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
  next=next.replace(/(board-table-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
  next=next.replace(/<script[^>]+src=["'][^"']*legend-(?:frame-art|frames)-v33-11-5\.js[^"']*["'][^>]*><\/script>/g,'');

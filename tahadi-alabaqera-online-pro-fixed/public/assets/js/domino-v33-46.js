@@ -412,16 +412,16 @@
       svg('path',{d:path,fill:'none',stroke:'#dcba7c','stroke-width':S*.074},rail);
     }
   }
-  function nextStone(tile,side,board) {
+  function nextStone(tile,side,W,H) {
     const arm=side==='L'?'left':'right', near=game.ends[side==='L'?0:1],far=tile[0]===near?tile[1]:tile[0];
     const trial={...game,[arm]:[...game[arm],{near,far}]};
-    const {out}=route(trial,board.clientWidth,board.clientHeight);
+    const {out}=route(trial,W,H);
     return side==='L'?out[0]:out.at(-1);
   }
-  function previewDrop(board,tile,side){
+  function previewDrop(board,tile,side,W,H){
     board.querySelector('.dm-landing')?.remove();
     if(!side||!game.center)return;
-    const pos=nextStone(tile,side,board);
+    const pos=nextStone(tile,side,W,H);
     if(!pos)return;
     const preview=tileNode(pos.a,pos.b,{size:Math.min(pos.w,pos.h)});
     preview.classList.add('dm-landing');
@@ -459,13 +459,12 @@
       if(!reuse)board.append(node);
     }
     for(const key of old.keys())if(key)old.get(key).remove();
-    if (picked?.sides.length > 1) dropTargets(board,out,endKeys,picked.sides,false);
-    else if (suggestion && current()?.me && !busy) previewDrop(board,suggestion.tile,suggestion.side);
+    if (picked?.sides.length > 1) dropTargets(board,out,endKeys,picked.sides,false,W,H);
+    else if (suggestion && current()?.me && !busy) previewDrop(board,suggestion.tile,suggestion.side,W,H);
   }
   // The same numbered endpoints work for touch, mouse and the two choice buttons.
   let drag = null;
-  function dropTargets(board, out, keys, sides, dragging) {
-    const W=board.clientWidth,H=board.clientHeight;
+  function dropTargets(board, out, keys, sides, dragging, W, H) {
     const targets=[];
     for (const side of sides) {
       const tile = out.find(o => o.key === keys[side]);
@@ -508,14 +507,18 @@
     for(const row of targets)row.target.remove();
     if(ghost)say(status);
   }
-  function bindDrag(button,tile,sides){
+  // Room snapshots replace the arrays even when the same tile is still in hand.
+  // A retained button must resolve its legal moves against the newest snapshot.
+  const handMoves=new WeakMap();
+  function bindDrag(button){
     let suppress=false;
     button.addEventListener('click',e=>{
-      if(!drag&&(!suppress||e.detail===0))pick(tile,sides);
+      const {tile,sides}=handMoves.get(button);
+      if(sides.length&&!drag&&(!suppress||e.detail===0))pick(tile,sides);
       suppress=false;
     });
     button.addEventListener('pointerdown',e=>{
-      if(e.button!==0||!e.isPrimary||drag||busy||!current()?.me)return;
+      if(button.disabled||e.button!==0||!e.isPrimary||drag||busy||!current()?.me)return;
       suppress=false;
       try{button.setPointerCapture(e.pointerId);}catch{return;}
       drag={id:e.pointerId,button,x:e.clientX,y:e.clientY,targets:[],status:$('dmStatus').textContent};
@@ -523,6 +526,7 @@
     function move(e){
       const d=drag;
       if(!d||d.button!==button||d.id!==e.pointerId)return;
+      const {tile,sides}=handMoves.get(button);
       if(!d.ghost){
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;
         suppress=true;
@@ -536,10 +540,11 @@
           d.status='دورك — اسحب الحجر أو اضغط عليه';
         }
         d.rect=board.getBoundingClientRect();
+        d.width=board.clientWidth;d.height=board.clientHeight;
         if(game.center){
-          const {out}=layout(board.clientWidth,board.clientHeight);
+          const {out}=layout(d.width,d.height);
           const keys={L:out[0]?.key,R:out.at(-1)?.key};
-          d.targets=dropTargets(board,out,keys,sides,true);
+          d.targets=dropTargets(board,out,keys,sides,true,d.width,d.height);
         }
         d.ghost=tileNode(...tile,{size:38});
         d.ghost.classList.add('dm-float');
@@ -562,7 +567,7 @@
       }
       if(d.side===chosen)return;
       d.side=chosen;
-      previewDrop($('dmBoard'),tile,chosen);
+      previewDrop($('dmBoard'),tile,chosen,d.width,d.height);
       for(const mark of d.targets)mark.target.classList.toggle('dm-magnet',mark.side===chosen);
       say(chosen?(game.ends?'أفلت على '+game.ends[chosen==='L'?0:1]:'أفلت لبدء الجولة'):
         (game.ends?'قرّب الحجر من الرقم المضيء':'اسحب الحجر إلى الطاولة'));
@@ -574,7 +579,7 @@
       const {ghost,side}=drag;
       releaseDrag();
       if(!ghost)return;
-      if(e.type==='pointerup'&&side)play(current(),tile,side);
+      if(e.type==='pointerup'&&side)play(current(),handMoves.get(button).tile,side);
       else{paint();say('دورك — اسحب الحجر أو اضغط عليه');}
     };
     for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,end);
@@ -647,17 +652,33 @@
     const plan=rackPlan(rack);
     hand.style.setProperty('--units',plan.units);
     hand.style.setProperty('--rows',plan.rows);
-    hand.replaceChildren();
+    const existing=new Map(Array.from(hand.children,b=>[b.dataset.rack,b]));
+    const buttons=[];
     for (const t of rack) {
       const sides = moves.filter((m) => m.tile === t).map((m) => m.side);
-      const b = el('button', 'dm-hand-tile' + (sides.length ? ' can' : '') + (picked?.tile === t ? ' is-picked' : ''));
-      if(turn&&suggestion?.tile===t)b.classList.add('suggested');
-      b.type = 'button'; b.disabled = !sides.length; b.setAttribute('aria-pressed', String(picked?.tile === t)); b.append(tileNode(t[0], t[1]));
+      const key=t.join('-');
+      let b=existing.get(key);
+      if(!b){
+        b=el('button','dm-hand-tile');b.type='button';b.dataset.rack=key;
+        b.append(tileNode(t[0],t[1]));bindDrag(b);
+      }
+      existing.delete(key);
+      handMoves.set(b,{tile:t,sides});
+      b.classList.toggle('can',Boolean(sides.length));
+      b.classList.toggle('is-picked',picked?.tile===t);
+      b.classList.toggle('suggested',Boolean(turn&&suggestion?.tile===t));
+      b.disabled=!sides.length;b.setAttribute('aria-pressed',String(picked?.tile===t));
       Object.assign(b.style,plan.cells.get(t));
       b.setAttribute('aria-label', (isDouble(t)?'دبل '+t[0]:'قطعة '+t[0]+' و '+t[1])+(sides.length?'، متاح':''));
       if(sides.length&&game.ends)b.setAttribute('aria-description','يركب على '+sides.map(side=>game.ends[side==='L'?0:1]).join(' أو '));
-      if(sides.length)bindDrag(b,t,sides);
-      hand.append(b);
+      else b.removeAttribute('aria-description');
+      buttons.push(b);
+    }
+    for(const b of existing.values()){b.disabled=true;b.remove();}
+    for(let i=0;i<buttons.length;i++){
+      const here=hand.children[i];
+      if(!here)hand.append(buttons[i]);
+      else if(here!==buttons[i])hand.insertBefore(buttons[i],here);
     }
 
     if (!$('dmMeBox').querySelector('.dm-own-face')) {
@@ -744,8 +765,8 @@
     }
     paintBoard();
   };
-  root.addEventListener('resize', redraw);
   if (root.ResizeObserver) { const observer = new root.ResizeObserver(redraw); observer.observe($('dmBoard')); }
+  else root.addEventListener('resize', redraw);
   function sendOnline(type,payload={}){busy=true;paint();if(!online.send(type,payload)){busy=false;paint();say('تعذر إرسال الحركة — تحقق من الاتصال');}}
   root.BS_DOMINO_LIVE=Object.freeze({
     attach(adapter){online=adapter;},

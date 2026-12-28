@@ -222,7 +222,14 @@ export class TowerScene {
   }
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
-    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.quality)); this.renderer.setSize(w, h, false);
+    const ratio = Math.min(globalThis.devicePixelRatio || 1, this.quality);
+    // setPixelRatio calls setSize itself. Allocate the back buffer once and
+    // avoid resetting it on every menu transition or duplicate resize.
+    if (this.drawWidth !== w || this.drawHeight !== h || this.renderer.getPixelRatio() !== ratio ||
+        this.canvas.width !== Math.floor(w*ratio) || this.canvas.height !== Math.floor(h*ratio)) {
+      this.renderer.setDrawingBufferSize(w,h,ratio);
+      this.drawWidth=w; this.drawHeight=h;
+    }
     this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 68 : 56; this.camera.updateProjectionMatrix(); frameScenery(this);
   }
   /** 33.19.0: «خفيفة» drops shadows, reflections, half the particles and far scenery, and draws at 1x. */
@@ -527,7 +534,10 @@ export class TowerScene {
     if (!this.low && !this.reflections) {
       const pm = new T.PMREMGenerator(this.renderer), studio = new T.RoomEnvironment();
       try {
-        this.reflections = pm.fromScene(studio,.04);
+        // The room texture only feeds blurred reflections. Bound its six
+        // offscreen passes on phones without softening the actual canvas.
+        const compact = this.autoQuality && Math.min(innerWidth,innerHeight) <= 600;
+        this.reflections = pm.fromScene(studio,.04,.1,100,{size:compact?128:256});
         this.envMap = this.scene.environment = this.reflections.texture;
       } finally { studio.dispose();pm.dispose(); }
     }

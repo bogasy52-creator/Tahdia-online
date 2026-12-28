@@ -29,7 +29,7 @@ if(!binary&&process.argv.includes('--auto')&&!ci){
  console.log('Chromium integration: six-seat Ludo room and training');run(['scripts/verify-ludo-six-pairs-ui.mjs'],env);
  console.log('Chromium integration: Ludo six-seat quick route');run(['scripts/verify-ludo-six-quick-loop-ui.mjs'],env);
  console.log('Chromium integration: room gift notifications');run(['scripts/verify-room-gift-ui.mjs'],env);
- for(const name of ['room-burst','owner-visits','system-resume','current-lobbies','shop-navigation','phone-screen','hockey-reconnect-mobile','quiz-mobile-fit','cache-transition','tower-play-mobile','welcome-merge']){
+ for(const name of ['room-burst','owner-visits','system-resume','current-lobbies','shop-navigation','mobile-redraws','phone-screen','hockey-reconnect-mobile','quiz-mobile-fit','cache-transition','tower-play-mobile','welcome-merge']){
   console.log('Chromium integration:',name);run(['scripts/verify-'+name+'.mjs'],env);
  }
  console.log('Chromium integration: domino online');run(['scripts/domino-live-runtime-test.mjs'],env);

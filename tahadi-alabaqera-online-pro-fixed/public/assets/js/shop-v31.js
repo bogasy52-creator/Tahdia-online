@@ -470,7 +470,7 @@ function syncTools(){
  }
 }
 function renderRail(p){
- const rail=$('collectionFilters'),offset=rail.scrollLeft;rail.replaceChildren();const all=catalogue(p).filter(item=>view!=='inventory'||p.owned.includes(item.id));
+ const rail=$('collectionFilters');rail.replaceChildren();const all=catalogue(p).filter(item=>view!=='inventory'||p.owned.includes(item.id));
  const entries=[['all','الكل','✦'],['faces',TYPE_LABEL.faces,''],['sandals',TYPE_LABEL.sandals,''],['banter',TYPE_LABEL.banter,''],...CATS.map(([id,label,icon])=>[id,label,icon]),['favorites','المفضلة','♥']];
  for(const [id,label,icon] of entries){
   const count=id==='all'?all.length:id==='favorites'?all.filter(i=>favorites.includes(i.id)).length:Object.hasOwn(shelves,id)?all.filter(shelves[id]).length:all.filter(i=>i.type===id).length;
@@ -478,7 +478,7 @@ function renderRail(p){
   const b=make('button','sx-filter'+(id===filter?' active':''));b.type='button';b.dataset.filter=id;b.setAttribute('aria-pressed',String(id===filter));b.append(make('span','sx-filter-icon',icon),make('span',null,label),make('small',null,String(count)));
   rail.append(b);
  }
- if(Number.isFinite(offset))rail.scrollLeft=offset;
+
 }
 // Defer building off-screen rows. A filter, account change or purchase retires the
 // previous observer along with its snapshots, including callbacks already queued.
@@ -501,12 +501,51 @@ function deferRow(section,list,fill){
  rowBuilders.set(section,()=>{list.classList.remove('awaiting-row');fill();});
  rowObserver.observe(section);
 }
+// Extend long shelves before the player reaches the last visible card. Counts,
+// search and checkout always use the complete catalogue, including unmounted cards.
+let batchObserver=null;
+const nextBatch=new WeakMap();
+function fillShelf(list,items,p,horizontal=false){
+ const batch=horizontal?6:12;
+ if(items.length<=batch||typeof IntersectionObserver!=='function'){
+  for(const item of items)list.append(card(item,p));
+  return;
+ }
+ if(!batchObserver)batchObserver=new IntersectionObserver((entries,observer)=>{
+  if(observer!==batchObserver)return;
+  for(const {target,isIntersecting} of entries){
+   if(isIntersecting&&target.isConnected)nextBatch.get(target)?.();
+  }
+ },{rootMargin:'360px 0px'});
+ let at=0;
+ const markers=new Set();
+ const owner=batchObserver;
+ function extend(){
+  if(owner!==batchObserver)return;
+  for(const marker of markers){owner.unobserve(marker);nextBatch.delete(marker);}
+  markers.clear();
+  const end=Math.min(items.length,at+batch);
+  while(at<end)list.append(card(items[at++],p));
+  if(at===items.length){list.removeEventListener('focusin',onFocus);return;}
+  // A fast flick can skip the prefetch card entirely. Also watch the
+  // last card, so both a slow scroll and a jump to the end keep loading.
+  markers.add(list.children[at-(horizontal?3:6)]);
+  markers.add(list.lastElementChild);
+  for(const marker of markers){nextBatch.set(marker,extend);owner.observe(marker);}
+ }
+ function onFocus(event){
+  if(markers.size&&list.lastElementChild?.contains(event.target))extend();
+ }
+ list.addEventListener('focusin',onFocus);
+ extend();
+}
 function renderCollection(p){
  const grid=$('collectionGrid');
  // Changing tabs, prices or the owner's outfit invalidates the shelf. Merely opening the bag does not.
  const version=JSON.stringify([accountKey,view,filter,rarity,sort,query,budgetOnly,likedOnly,unownedOnly,favorites,p.owned,p.equipped,p.name,p.coins,core.riyadhDay(now()),pending,window.BS_SOCIAL?.profile?.()?.photo]);
  if(grid.shelfVersion===version)return;
  rowObserver?.disconnect();rowObserver=null;
+ batchObserver?.disconnect();batchObserver=null;
  const items=visibleItems(p);clearArt(grid);syncTools();
  $('catalogDone').textContent='عرض النتائج · '+items.length;
  $('collection').classList.toggle('has-query',!!query.trim());
@@ -521,10 +560,10 @@ function renderCollection(p){
  for(const g of groups){if(!g.items.length)continue;const section=make('section','sx-section');section.dataset.section=g.id;const head=make('header','sx-section-head'),title=make('div');title.append(make('h3',null,g.label),make('p',null,g.about));head.append(title);
   if(rows){const more=make('button','sx-see-all');more.type='button';more.append(make('span',null,'عرض الكل'),make('small',null,String(g.items.length)));more.setAttribute('aria-label','عرض كل '+g.label);more.onclick=()=>{filter=g.id;updateFilterUrl();render();$('collection').scrollIntoView?.({block:'start'});};head.append(more);}else head.append(make('span','sx-count',g.items.length+' قطعة'));
   // 33.22.0: the frames shelf is split by tier, from عادي up to أسطوري
-  if(!rows&&g.id==='frame'&&sort==='featured'){section.append(head);for(const t of ['common','rare','epic','legendary','exclusive']){const tierItems=g.items.filter(i=>tier(i)===t);if(!tierItems.length)continue;const band=make('div','sx-tier-band tier-'+t);band.append(make('b',null,TIER[t]),make('small',null,t==='legendary'?'تاج متحرك ودخول وفوز خاص':t==='epic'?'حركة وبريق حول صورتك':t==='rare'?'ألوان لامعة':'صورتك كما هي'));const list=make('div','sx-grid');for(const item of tierItems)list.append(card(item,p));section.append(band,list);}grid.append(section);continue;}
+  if(!rows&&g.id==='frame'&&sort==='featured'){section.append(head);for(const t of ['common','rare','epic','legendary','exclusive']){const tierItems=g.items.filter(i=>tier(i)===t);if(!tierItems.length)continue;const band=make('div','sx-tier-band tier-'+t);band.append(make('b',null,TIER[t]),make('small',null,t==='legendary'?'تاج متحرك ودخول وفوز خاص':t==='epic'?'حركة وبريق حول صورتك':t==='rare'?'ألوان لامعة':'صورتك كما هي'));const list=make('div','sx-grid');fillShelf(list,tierItems,p);section.append(band,list);}grid.append(section);continue;}
   const list=make('div',rows?'sx-row':'sx-grid');
   section.append(head,list);grid.append(section);
-  const fill=()=>{for(const item of g.items)list.append(card(item,p));};
+  const fill=()=>fillShelf(list,g.items,p,rows);
   if(rows&&g!==groups[0])deferRow(section,list,fill);else fill();
  }
  grid.shelfVersion=version;$('collectionCount').textContent=items.length+' قطعة';$('collectionEmpty').hidden=items.length>0;

@@ -13,7 +13,7 @@ import { SEASONS } from './course.js?v=33.34.0&summit=2';
 const SEASON_NAMES = Object.freeze(Object.fromEntries(SEASONS.map((x) => [x.id, x.name])));
 import { Runner } from './physics.js?v=33.21.3&summit=2';
 import {portrait} from './runner-kit.js?v=33.53.0';
-import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.53.0-ring1';
+import { TowerScene, CHARACTERS, OUTFITS } from './scene.js?v=33.59.18-ring1-speed1';
 
 const doc = document, $ = (id) => doc.getElementById(id), body = doc.body;
 const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -391,10 +391,24 @@ function openSeason() {
 }
 
 /* ------------------------------------------------------------------ 33.19.0: settings, sound and the light mode */
-function applyQuality() { const cores = navigator.hardwareConcurrency || 8, weak = (navigator.deviceMemory || 8) <= 2 || cores <= 2 || (/Android/i.test(navigator.userAgent) && cores <= 4); scene?.setQuality(save.gfx === 'low' || (save.gfx !== 'high' && weak) ? 'low' : 'high'); }
+function applyQuality() { fpsSum = fpsN = fpsSlow = 0; if(scene)scene.autoQuality = save.gfx === 'auto'; const cores = navigator.hardwareConcurrency || 8, weak = (navigator.deviceMemory || 8) <= 2 || cores <= 2 || (/Android/i.test(navigator.userAgent) && cores <= 4); scene?.setQuality(save.gfx === 'low' || (save.gfx !== 'high' && weak) ? 'low' : 'high'); }
 let fpsSum = 0, fpsN = 0, fpsSlow = 0;
-// two slow stretches in a row (a one-off hitch while loading does not count) switch to the light graphics
-function watchFps(dt) { if (save.gfx !== 'auto' || scene?.low || dt > 0.25) return; fpsSum += dt; fpsN++; if (fpsSum > 4) { fpsSlow = fpsN / fpsSum < 34 ? fpsSlow + 1 : 0; if (fpsSlow >= 2) { fpsSlow = 0; scene.setQuality('low'); toast('خففنا الرسومات عشان يكون اللعب أنعم — تقدر تغيرها من الإعدادات', 3500); } fpsSum = 0; fpsN = 0; } }
+// Two sustained slow windows first lower pixel cost. Only switch off the
+// expensive lighting if the smaller draw buffer is still too slow.
+function watchFps(dt) {
+  if (!scene || save.gfx !== 'auto' || scene.low || dt <= 0 || dt > .25) return;
+  fpsSum += dt; fpsN++;
+  if (fpsSum < 1.5 || fpsN < 12) return;
+  fpsSlow = fpsN / fpsSum < 29 ? fpsSlow + 1 : 0;
+  fpsSum = fpsN = 0;
+  if (fpsSlow < 2) return;
+  fpsSlow = 0;
+  if (scene.renderer.getPixelRatio() > 1.15) {
+    scene.quality = 1.1; scene.resize(); return;
+  }
+  scene.setQuality('low');
+  toast('خففنا الرسومات عشان يكون اللعب أنعم — تقدر تغيرها من الإعدادات', 3500);
+}
 function settingsView(inGame) {
   const label = { auto: 'تلقائي', high: 'عالية', low: 'خفيفة' };
   $('twMusic').textContent = (save.music !== false ? '🎵 الموسيقى: شغالة' : '🎵 الموسيقى: مطفية');
@@ -763,7 +777,19 @@ async function openBoard(period = 'week') {
 }
 
 /* ------------------------------------------------------------------ wiring */
-$('twContinue').onclick = () => play(nextLevel());
+// Present a pressed state before the first 3D scene and shader setup.
+$('twContinue').onclick = () => {
+  const button = $('twContinue'), label = button.querySelector('b');
+  if (button.disabled || game) return;
+  const text = label.textContent;
+  button.disabled = true; button.setAttribute('aria-busy','true');
+  label.textContent = 'نجهّز المرحلة…';
+  requestAnimationFrame(() => setTimeout(() => {
+    if (label.textContent === 'نجهّز المرحلة…') label.textContent = text;
+    button.disabled = false; button.removeAttribute('aria-busy');
+    if (current === 'twLobby' && !game && !doc.hidden && $('twPause').hidden) play(nextLevel());
+  }, 0));
+};
 $('twDailyBtn').onclick = () => openDaily();
 $('twSeasonBtn').onclick = () => openSeason();
 $('twDailyPlay').onclick = () => playDaily();

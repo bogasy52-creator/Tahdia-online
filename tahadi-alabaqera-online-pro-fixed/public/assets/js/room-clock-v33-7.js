@@ -48,7 +48,8 @@
     if (el.dataset.s !== text) el.dataset.s = text;
     if (el.dataset.tone !== tone) el.dataset.tone = tone;
     el.classList.toggle('long', sec >= 100);
-    el.style.setProperty('--f', f.toFixed(3));
+    const value = f.toFixed(3);
+    if (el.style.getPropertyValue('--f') !== value) el.style.setProperty('--f', value);
   }
   function frame() {
     let tension = false, lead = null;
@@ -59,8 +60,11 @@
       if (!c.full) c.full = s.total > 0 ? s.total : Math.max(1000, left);
       const f = Math.max(0, Math.min(1, left / c.full));
       const tone = left <= 0 ? 'out' : sec <= 5 ? 'danger' : sec <= 10 || f <= .25 ? 'warn' : 'calm';
-      paint(c.el, sec, f, tone); c.host.dataset.clockTone = tone;
-      const loud = Boolean(s.mine || s.shared), live = rendered(c.host) && !document.hidden;
+      if (!document.hidden) {
+        paint(c.el, sec, f, tone);
+        if (c.host.dataset.clockTone !== tone) c.host.dataset.clockTone = tone;
+      }
+      const loud = Boolean(s.mine || s.shared), live = !document.hidden && (c.view ? c.hasBox : rendered(c.host));
       if (loud && live && c.last !== -1 && sec !== c.last) {
         if (sec > 0 && sec <= 5) { try { audio()?.timerTick?.(sec); } catch {} if (sec === 3) heartbeat(true); }
         else if (sec === 0 && s.mine && c.last > 0) { try { audio()?.timerEnd?.(); } catch {} }
@@ -70,9 +74,11 @@
       if (live && (!lead || (loud && !(lead.spec.mine || lead.spec.shared)))) lead = c;
     }
     if (floatBox) {
-      const show = Boolean(lead && lead.spec && !inView(lead.el));
+      const show = Boolean(lead && lead.spec && !(lead.view ? lead.visible : inView(lead.el)));
       floatBox.classList.toggle('show', show);
-      if (show) { paint(floatRing, Number(lead.el.dataset.s) || 0, Number(lead.el.style.getPropertyValue('--f')) || 0, lead.el.dataset.tone || 'calm'); floatText.textContent = lead.spec.label || ''; floatBox.dataset.tone = lead.el.dataset.tone || 'calm'; }
+      if (show) { paint(floatRing, Number(lead.el.dataset.s) || 0, Number(lead.el.style.getPropertyValue('--f')) || 0, lead.el.dataset.tone || 'calm'); const label = lead.spec.label || '';
+        if (floatText.textContent !== label) floatText.textContent = label;
+        if (floatBox.dataset.tone !== lead.el.dataset.tone) floatBox.dataset.tone = lead.el.dataset.tone || 'calm'; }
       edge.classList.toggle('on', tension);
     }
     if (![...clocks].some((c) => c.spec)) stop();
@@ -86,6 +92,20 @@
     shared();
     const el = document.createElement('i'); el.className = 'bs-clock'; el.setAttribute('aria-hidden', 'true'); if (size) el.dataset.size = size;
     const c = { host, el, spec: null, last: -1, full: 0 };
+    // Reading geometry immediately after each tick used to force layout of
+    // the entire board. The browser already computes visibility on scroll.
+    if (typeof IntersectionObserver === 'function' && typeof ResizeObserver === 'function') {
+      c.visible = true; c.hasBox = false;
+      c.view = new IntersectionObserver(entries => {
+        if (!c.spec || !entries.length) return;
+        c.visible = entries[entries.length - 1].isIntersecting;
+      }, {rootMargin:'-6px 0px'});
+      c.box = new ResizeObserver(entries => {
+        if (!c.spec || !entries.length) return;
+        const rect = entries[entries.length - 1].contentRect;
+        c.hasBox = rect.width > 0 && rect.height > 0;
+      });
+    }
     const keep = () => { if (c.spec && host.firstChild !== el) host.prepend(el); };
     c.watch = new MutationObserver(keep); c.watch.observe(host, { childList: true });
     /** {end, total, clock, mine, shared, key, label}: `end` and `clock()` share one time base. */
@@ -94,15 +114,17 @@
       if (!spec || !Number.isFinite(end) || end <= 0) return c.clear();
       if (!c.spec || c.spec.key !== spec.key) { c.last = -1; c.full = 0; if (spec.mine && end > (spec.clock ? Number(spec.clock()) : Date.now()) + 1500) yourTurn(); }
       c.spec = { ...spec, end, total: Number(spec.total) || 0 };
-      keep(); host.classList.add('bs-clock-on'); run(); frame();
+      keep(); host.classList.add('bs-clock-on');
+      c.view?.observe(el); c.box?.observe(el);
+      run(); frame();
       return c;
     };
     c.clear = () => {
       if (!c.spec) return c;
-      c.spec = null; el.remove(); host.classList.remove('bs-clock-on'); delete host.dataset.clockTone; frame();
+      c.spec = null; c.view?.disconnect(); c.box?.disconnect(); c.hasBox = false; c.visible = true; el.remove(); host.classList.remove('bs-clock-on'); delete host.dataset.clockTone; frame();
       return c;
     };
-    c.destroy = () => { c.clear(); c.watch.disconnect(); clocks.delete(c); delete host.__bsClock; };
+    c.destroy = () => { clocks.delete(c); c.clear(); c.watch.disconnect(); delete host.__bsClock; };
     clocks.add(c); host.__bsClock = c;
     return c;
   }
