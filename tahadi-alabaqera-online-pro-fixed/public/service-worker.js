@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-7';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-8cb298f67ace';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-b120c55a367b';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.7",
@@ -28,7 +28,7 @@ const APP_SHELL = [
   "/assets/js/client-health.js?v=33.59.7-ops3",
   "/assets/js/compact/audio-manager.js?v=33.59.7",
   "/assets/js/compact/platform.js?v=33.59.7",
-  "/assets/js/compact/social-client.js?v=33.59.7",
+  "/assets/js/compact/social-client.js?v=33.59.7-invite1",
   "/assets/js/compact/profile-core.js?v=33.59.7",
   "/assets/js/compact/career-client.js?v=33.59.7",
   "/assets/js/compact/ui-icons.js?v=33.59.7",
@@ -1816,7 +1816,7 @@ self.addEventListener('fetch', event => {
 function safePushPath(path) {
   try {
     const target = new URL(path, self.location.origin);
-    return target.origin === self.location.origin ? target.pathname + target.search + target.hash : '/';
+    return target.origin === self.location.origin && !target.pathname.startsWith('//') ? target.pathname + target.search + target.hash : '/';
   } catch { return '/'; }
 }
 // 33.56.0: phone notifications: show what the server sent, and open the right page when tapped.
@@ -1834,8 +1834,16 @@ self.addEventListener('notificationclick', event => {
   const url = new URL(safePushPath(event.notification.data?.url || '/'), self.location.origin).href;
   event.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const same = open.find(c => c.url === url) || open.find(c => new URL(c.url).origin === self.location.origin);
-    if (same) { try { if (same.url !== url && 'navigate' in same) await same.navigate(url); } catch {} return same.focus(); }
+    // Do not navigate an existing game away from a live match.
+    const same = open.find(c => c.url === url);
+    if (same) { try { return await same.focus(); } catch {} }
+    const idle = open.find(c => {
+      const page = new URL(c.url);
+      return page.origin === self.location.origin && ['/', '/index.html'].includes(page.pathname) && !page.search;
+    });
+    if (idle?.navigate) {
+      try { const target = await idle.navigate(url); if (target) return await target.focus(); } catch {}
+    }
     return self.clients.openWindow(url);
   })());
 });

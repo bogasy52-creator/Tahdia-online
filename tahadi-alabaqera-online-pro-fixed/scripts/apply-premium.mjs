@@ -29,6 +29,9 @@ for(const name of await readdir(root)){
  next=next.replace(/(board-table-v33\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4');
  next=next.replace(/<script[^>]+src=["'][^"']*legend-(?:frame-art|frames)-v33-11-5\.js[^"']*["'][^>]*><\/script>/g,'');
  if(next.includes('profile-core.js'))next=next.replace(/<\/body>/i,'<script src="/assets/js/legend-frame-art-v33-11-5.js?v='+release+'"></script><script src="/assets/js/legend-frames-v33-11-5.js?v='+release+'"></script></body>');
+ // Rotate the URLs in installed games without changing save or protocol versions.
+ next=next.replace(/((?:instant-play-v33-12|paths-online-v24|push-v33-56|legend-frames-v33-11-5|social-client)\.js\?v=[^"'\s]+)/g,
+   url=>url.endsWith('-invite1')?url:url+'-invite1');
  if(next!==raw){await writeFile(target,next);count++;}
 }
 console.log('Tahdia '+release+' ready; '+count+' page(s) updated.');

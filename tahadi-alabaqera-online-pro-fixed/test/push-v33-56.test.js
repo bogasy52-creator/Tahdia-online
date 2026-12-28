@@ -157,6 +157,28 @@ test('33.56.0 phone notifications: a message, a friend request and a match reach
   assert.equal(sent.length, 0);
   bobObject.ctx.sockets.length = 0;
 
+  // Backgrounded phones often keep one or more socket connections open.
+  let meta = {username: 'bob_2', connectedAt: Date.now()};
+  const ws = {deserializeAttachment: () => meta, serializeAttachment: next => { meta = next; }};
+  const user = bobObject.user;
+  bobObject.ctx.sockets.push(ws);
+  const invite = roomCode => user.pushOut({type:'game_invite', game:'domino', roomCode, joinPath:'/domino?room='+roomCode, from:{username:'alice_1'}});
+  await user.webSocketMessage(ws, '{"type":"visibility","visible":false}');
+  assert.equal(await invite('012345'), 'sent');
+  assert.equal(await invite('012345'), 'skipped');
+  assert.equal(await invite('012346'), 'sent');
+  assert.equal(sent.length, 2);
+  assert.match((await bobPhone.open(sent[0].init.body)).body, /دومينو/);
+  await user.webSocketMessage(ws, '{"type":"visibility","visible":true}');
+  assert.equal(await invite('012347'), 'skipped');
+  meta.activeAt -= 90000;
+  assert.equal(await invite('012347'), 'sent');
+  reply = 503;
+  assert.equal(await invite('012348'), 'failed');
+  reply = 201;
+  assert.equal(await invite('012348'), 'sent');
+  bobObject.ctx.sockets.length = 0;
+
   // a cup match opening (sent by the tournament room)
   sent.length = 0;
   await env.SOCIAL_USERS.get('user:bob_2').fetch('https://social.internal/push/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'cup_match', game: 'ludo', code: '061234' }) });

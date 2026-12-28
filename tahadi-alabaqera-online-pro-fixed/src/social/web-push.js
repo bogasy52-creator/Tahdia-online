@@ -17,7 +17,7 @@ export const PUSH_MAX_SUBSCRIPTIONS = 5;
 export const PUSH_VAPID_OBJECT = 'social:push:vapid';
 export const PUSH_SUBJECT = 'mailto:Bosrag.tr@gmail.com';
 
-export const PUSH_GAME_LABELS = Object.freeze({ tournament: 'بطولة', tower: 'برج التحديات', monopoly: 'احتكار', ten: 'عشر ثواني', party: 'غرفة الأصدقاء', quiz: 'تحدي العباقرة', picture: 'سباق الصور', jackaroo: 'جاكارو', baloot: 'بلوت', snakes: 'الثعابين والسلالم', zahra: 'لودو', serpent: 'حلبة الثعابين', sudoku: 'سودوكو', paths: 'توصيل الأرقام', dice: 'تحدي النرد', journey: 'رحلة النجوم', local: 'تحدي الأسئلة', logic: 'تحدي المنطق', memory: 'تحدي الذاكرة', puzzle: 'ترتيب الأرقام', reaction: 'مواجهة التركيز', focus: 'مواجهة التركيز', cipher: 'ساحة الشفرات', wordbomb: 'صيد الكلمات', chaos: 'أونو', ludo: 'لودو', tanks: 'معركة الدبابات', hockey: 'الهوكي', billiards: 'البلياردو', carrom: 'الكيرم', pegs: 'سر الألوان', jewels: 'ماستر الجواهر' });
+export const PUSH_GAME_LABELS = Object.freeze({ tournament: 'بطولة', tower: 'برج التحديات', domino: 'دومينو', monopoly: 'احتكار', ten: 'عشر ثواني', party: 'غرفة الأصدقاء', quiz: 'تحدي العباقرة', picture: 'سباق الصور', jackaroo: 'جاكارو', baloot: 'بلوت', snakes: 'الثعابين والسلالم', zahra: 'لودو', serpent: 'حلبة الثعابين', sudoku: 'سودوكو', paths: 'توصيل الأرقام', dice: 'تحدي النرد', journey: 'رحلة النجوم', local: 'تحدي الأسئلة', logic: 'تحدي المنطق', memory: 'تحدي الذاكرة', puzzle: 'ترتيب الأرقام', reaction: 'مواجهة التركيز', focus: 'مواجهة التركيز', cipher: 'ساحة الشفرات', wordbomb: 'صيد الكلمات', chaos: 'أونو', ludo: 'لودو', tanks: 'معركة الدبابات', hockey: 'الهوكي', billiards: 'البلياردو', carrom: 'الكيرم', pegs: 'سر الألوان', jewels: 'ماستر الجواهر' });
 
 export function b64url(bytes) {
   let s = '';
@@ -117,7 +117,7 @@ const label = (game) => PUSH_GAME_LABELS[game] || 'لعبة';
 // What the phone shows for each kind of event; null means no phone notification for it.
 export function pushMessageFor(event) {
   const who = String(event?.from?.displayName || event?.from?.username || event?.displayName || 'صاحبك').slice(0, 24);
-  if (event?.type === 'game_invite') return { title: 'دعوة للعب 🎮', body: `${who} يعزمك على ${label(event.game)}`, url: event.joinPath || '/', tag: 'invite-' + (event.from?.username || ''), ttl: 1800 };
+  if (event?.type === 'game_invite') return { title: 'دعوة للعب 🎮', body: `${who} يعزمك على ${label(event.game)}`, url: event.joinPath || '/', tag: ['invite', event.roomCode, event.game, event.from?.username].filter(Boolean).join('-'), ttl: Math.max(1, Math.min(1800, Math.ceil(((event.expiresAt || Date.now() + 1800000) - Date.now()) / 1000))) };
   if (event?.type === 'friend_request') return { title: 'طلب صداقة 👋', body: `${who} يبي يضيفك صديق`, url: '/social', tag: 'friend-' + (event.from?.username || ''), ttl: 86400 };
   if (event?.type === 'friend_accepted') return { title: 'صرتوا أصدقاء 🤝', body: `${String(event.friend?.displayName || event.friend?.username || 'صاحبك').slice(0, 24)} قبل طلبك`, url: '/social', tag: 'accepted-' + (event.friend?.username || ''), ttl: 86400, urgency: 'normal' };
   if (event?.type === 'dm') return { title: `رسالة من ${who} 💬`, body: String(event.text || '').slice(0, 90) || 'رسالة جديدة', url: '/social?dm=' + encodeURIComponent(event.peer || ''), tag: 'dm-' + (event.peer || ''), ttl: 86400 };

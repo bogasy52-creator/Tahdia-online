@@ -889,19 +889,35 @@ export function createSocialUserClass(DurableObject) {
     if (keys?.jwk?.d && keys.publicKey) this.vapidKeys = keys;
     return this.vapidKeys || null;
   }
-  // Sent only when the player is away: with the game open the same news shows inside it.
+  // Background tabs can keep a socket for minutes. Only an active surface
+  // that can actually show the in-game message should suppress a phone alert.
+  hasForegroundClient(now = Date.now()) {
+    return this.socialSockets().some(ws => {
+      try {
+        const meta = ws.deserializeAttachment();
+        const last = meta.activeAt ?? meta.connectedAt;
+        return meta.visible !== false && (last == null || now - last < LIVE_MS);
+      } catch { return false; }
+    });
+  }
   async pushOut(event) {
     const message = pushMessageFor(event);
-    if (!message || !this.profile || this.ctx.getWebSockets().length) return "skipped";
+    if (!message || !this.profile || this.hasForegroundClient()) return "skipped";
     const subs = (await this.ctx.storage.get("pushSubs")) || [];
     if (!subs.length) return "skipped";
     const now = Date.now();
     this.pushRecent ??= new Map();
-    if (now - (this.pushRecent.get(message.tag) || 0) < 45000) return "skipped";
+    for (const [tag, at] of this.pushRecent) if (now - at >= 45000) this.pushRecent.delete(tag);
+    if (this.pushRecent.has(message.tag)) return "skipped";
     this.pushRecent.set(message.tag, now);
-    const keys = await this.pushKeys();
-    if (!keys) return "failed";
-    const results = await Promise.all(subs.map((sub) => sendPush(sub, message, keys)));
+    let results;
+    try {
+      const keys = await this.pushKeys();
+      if (!keys) return "failed";
+      results = await Promise.all(subs.map((sub) => sendPush(sub, message, keys)));
+    } finally {
+      if (!results?.includes("sent") && this.pushRecent.get(message.tag) === now) this.pushRecent.delete(message.tag);
+    }
     if (results.includes("gone")) {
       const fresh = (await this.ctx.storage.get("pushSubs")) || [];
       const gone = new Set(subs.filter((_, i) => results[i] === "gone").map((s) => s.endpoint));
@@ -997,7 +1013,13 @@ export function createSocialUserClass(DurableObject) {
   async webSocketMessage(ws, message) {
     let data;
     try { data = JSON.parse(String(message)); } catch { return; }
-    if (data.type === "ping") {
+    if (data?.type === "ping" || (data?.type === "visibility" && typeof data.visible === "boolean")) {
+      try {
+        const meta = ws.deserializeAttachment();
+        if (meta?.username) ws.serializeAttachment({ ...meta, visible: data.type === "ping" || data.visible, activeAt: Date.now() });
+      } catch { /* disconnected */ }
+    }
+    if (data?.type === "ping") {
       const now=Date.now();this.lastPing=now;if(now-(this.presence.lastActiveAt||0)>=60000){this.presence.lastActiveAt=now;await this.ctx.storage.put("presence",this.presence);}
       if(!this.presence.online)await this.setPresence(true);
       this.armSweep(now);

@@ -7,7 +7,7 @@
   const state = { token: '', profile: null, dashboard: null, socket: null, reconnectTimer: null, reconnectAttempt: 0, manualClose: false, heartbeat:null, welcomeTimer:null, lastMessageAt:0 };
   const events = new EventTarget();
   let inboxTimer = null;
-  let inboxPending = null;
+  let inboxPending = null, dashboardRead = null;
   let inviteExpiryTimer=null;
   // 33.10.7: an invitation used to show once, at the bottom, and was gone. Now every pending one waits
   // in an inbox: a red count on the friends button of every page, and a list on the home page.
@@ -38,7 +38,9 @@
 #bsSocialInvite{position:fixed;width:min(390px,calc(100% - 24px));display:grid;gap:8px;padding:14px;border-radius:18px;box-shadow:0 14px 42px #0008}
 #bsSocialInvite .bs-social-invite-actions{display:flex;gap:8px;flex-wrap:wrap}
 #bsInviteFriendsModal{display:none;position:fixed;inset:0;z-index:14000;place-items:center;padding:12px;background:#130b23d9}
-#bsInviteFriendsModal.open{display:grid}
+#bsInviteFriendsModal.open{display:grid!important;visibility:visible!important;pointer-events:auto!important;z-index:2147483010!important;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#bsSocialInvite.bs-social-invite-card{visibility:visible;pointer-events:auto;z-index:2147483003!important}
+@media(max-height:490px){#bsInviteFriendsModal.open .bs-social-picker{max-height:none;gap:6px;padding:10px}#bsInviteFriendsModal.open .bs-social-picker-list{max-height:44dvh;min-height:72px}}
 #bsInviteFriendsModal .bs-social-picker{box-sizing:border-box;width:min(460px,100%);max-height:min(86vh,640px);max-height:min(86dvh,640px);min-width:0;padding:18px;display:flex;flex-direction:column;gap:12px;border:1px solid #b58ada;border-radius:22px;color:#fff5ff;background:linear-gradient(145deg,#382155,#211230);box-shadow:0 18px 55px #0007}
 #bsInviteFriendsModal .bs-social-picker-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #bsInviteFriendsModal h2{font-size:21px;line-height:1.3;margin:0 0 5px}
@@ -168,7 +170,11 @@
   }
   function setSession(nextToken, profile) {
     const changed=state.token!==String(nextToken||'');
-    if(changed){closeRealtime();state.reconnectAttempt=0;state.dashboard=null;inboxPending=null;clearTimeout(inviteExpiryTimer);document.querySelector('#bsSocialInvite')?.remove();pendingInvites.clear();friendRequests=[];}
+    if(changed){
+      dashboardRead=null;
+      document.querySelector('#pushOffer')?.remove();
+      document.querySelector('#bsInviteFriendsModal')?.remove();
+      closeRealtime();state.reconnectAttempt=0;state.dashboard=null;inboxPending=null;clearTimeout(inviteExpiryTimer);document.querySelector('#bsSocialInvite')?.remove();pendingInvites.clear();friendRequests=[];}
     state.token = String(nextToken || '');
     state.profile = profile || null;
     writeStorage(STORAGE_KEY, state.token);
@@ -184,6 +190,7 @@
     if (options.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
     const session = token();
     if (session) headers.set('authorization', `Bearer ${session}`);
+    if (options.method && options.method !== 'GET') dashboardRead = null;
     const deadline=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined;
     let response;try{response=await fetch(path,{...options,headers,cache:'no-store',signal:options.signal||deadline});}catch(error){throw new Error(error.name==='TimeoutError'||error.name==='AbortError'?'انتهت مهلة الاتصال. أعد المحاولة.':'تعذر الوصول للخادم. تحقق من اتصالك.');}
     const data = await response.json().catch(() => ({}));
@@ -222,7 +229,7 @@
         try { await sub.unsubscribe(); } catch {}
       }
     } catch {}
-    try { localStorage.removeItem('bs-push-on'); } catch {}
+    try { localStorage.removeItem('bs-push-on'); localStorage.removeItem('bs-push-owner'); } catch {}
     try { if (token()) await api('/api/social/logout', { method: 'POST' }); } catch {}
     closeRealtime();
     setSession('', null);
@@ -232,6 +239,17 @@
     if (!token()) return null;
     if (state.dashboard && !force) return state.dashboard;
     const session=token();
+    // The inbox, lobby and socket often request the same snapshot on resume.
+    // Only share an in-flight read for this account. A write starts a new read.
+    if (dashboardRead?.session === session) return dashboardRead.promise;
+    const pending = {session};
+    pending.promise = fetchDashboard(session).finally(() => {
+      if (dashboardRead === pending) dashboardRead = null;
+    });
+    dashboardRead = pending;
+    return pending.promise;
+  }
+  async function fetchDashboard(session) {
     const data = await api('/api/social/me');
     if(session!==token()||signedOutElsewhere(session)||data.profile?.username!==session.split('.')[0])return null;
     state.dashboard = data;
@@ -257,14 +275,14 @@
 
   // 33.6.0: every game that has rooms opens from an invitation — the challenge games (focus, cipher,
   // wordbomb, chaos) were missing here, so their invitations reached the phone and were dropped.
-  const GAME_LABELS = Object.freeze({ tournament: 'بطولة', tower: 'برج التحديات', monopoly: 'احتكار', ten: 'عشر ثواني', party: 'غرفة الأصدقاء', quiz: 'تحدي العباقرة', picture: 'سباق الصور', jackaroo: 'جاكارو', baloot: 'بلوت', snakes: 'الثعابين والسلالم', zahra: 'لودو', serpent: 'حلبة الثعابين', sudoku: 'سودوكو', paths: 'توصيل الأرقام', dice: 'تحدي النرد', journey: 'رحلة النجوم', local: 'تحدي الأسئلة', logic: 'تحدي المنطق', memory: 'تحدي الذاكرة', puzzle: 'ترتيب الأرقام', reaction: 'مواجهة التركيز', focus: 'مواجهة التركيز', cipher: 'ساحة الشفرات', wordbomb: 'صيد الكلمات', chaos: 'أونو', ludo: 'لودو', tanks: 'معركة الدبابات', hockey: 'الهوكي', billiards: 'البلياردو', carrom: 'الكيرم', pegs: 'سر الألوان', jewels: 'ماستر الجواهر' });
+  const GAME_LABELS = Object.freeze({ tournament: 'بطولة', tower: 'برج التحديات', domino: 'دومينو', monopoly: 'احتكار', ten: 'عشر ثواني', party: 'غرفة الأصدقاء', quiz: 'تحدي العباقرة', picture: 'سباق الصور', jackaroo: 'جاكارو', baloot: 'بلوت', snakes: 'الثعابين والسلالم', zahra: 'لودو', serpent: 'حلبة الثعابين', sudoku: 'سودوكو', paths: 'توصيل الأرقام', dice: 'تحدي النرد', journey: 'رحلة النجوم', local: 'تحدي الأسئلة', logic: 'تحدي المنطق', memory: 'تحدي الذاكرة', puzzle: 'ترتيب الأرقام', reaction: 'مواجهة التركيز', focus: 'مواجهة التركيز', cipher: 'ساحة الشفرات', wordbomb: 'صيد الكلمات', chaos: 'أونو', ludo: 'لودو', tanks: 'معركة الدبابات', hockey: 'الهوكي', billiards: 'البلياردو', carrom: 'الكيرم', pegs: 'سر الألوان', jewels: 'ماستر الجواهر' });
   // 33.10.7: the newer table games (tanks … pegs) send their rooms too; their invitations were dropped here
   const INVITE_PATH = /^(?:\/(?:party|tournament|online|picture|jackaroo|baloot|snakes|zahra|ludo|serpent|sudoku|paths-online|dice|journey|local|logic|memory|puzzle|reaction|focus|cipher|wordbomb|chaos|tanks|tower|hockey|billiards|carrom|pegs|jewels|uno|race|blocks|ten|bridge|domino|monopoly)(?:\?room=\d{6})?|\/journey\?game=(?:paths|jewels))$/;
   const gameLabel = (game) => GAME_LABELS[game] || String(game || 'لعبة');
 
   function inviteDestination(path) {
     const [page, query] = path.split('?');
-    const current = new Map([['/zahra','/ludo'],['/uno','/chaos'],['/carrom','/race'],['/bridge','/blocks'],['/local','/online']]).get(page) || page;
+    const current = new Map([['/zahra','/ludo'],['/uno','/chaos'],['/carrom','/race'],['/bridge','/domino'],['/blocks','/monopoly'],['/local','/online']]).get(page) || page;
     return current + (query ? '?' + query : '');
   }
 
@@ -303,6 +321,8 @@
   }
 
   function showIncomingInvite(notification) {
+    // Let refreshInbox display it on resume. A hidden tab must not mark it seen.
+    if (document.hidden) return;
     if (!notification?.joinPath || Date.now() >= Number(notification.expiresAt || 0)) return;
     if (!INVITE_PATH.test(notification.joinPath)) return;
     if (notification.id && seenInvites.has(String(notification.id))) return;
@@ -408,7 +428,7 @@
     state.welcomeTimer=setTimeout(()=>{if(state.socket===ws)recoverRealtime(ws);},12000);
     ws.onopen = () => {
       if(state.socket!==ws)return;
-      state.lastMessageAt=Date.now();refreshInbox();
+      state.lastMessageAt=Date.now();reportVisibility(!document.hidden);refreshInbox();
       state.heartbeat=setInterval(()=>{
         if(state.socket!==ws||document.hidden)return;
         if(Date.now()-state.lastMessageAt>60000){recoverRealtime(ws);return;}
@@ -436,7 +456,12 @@
     const ws=state.socket;state.socket=null;
     if(ws){ws.onclose=ws.onmessage=ws.onerror=ws.onopen=null;try{ws.close(1000,'logout');}catch{}}
   }
+  function reportVisibility(visible) {
+    const ws=state.socket;
+    if(ws?.readyState===1)try{ws.send(JSON.stringify({type:'visibility',visible}));}catch{}
+  }
   function restoreRealtime(){
+    if(document.hidden){reportVisibility(false);return;}
     if(!token())return;
     if(state.socket?.readyState===1){
       if(Date.now()-state.lastMessageAt>45000){recoverRealtime(state.socket);}
@@ -444,7 +469,8 @@
     }else connectRealtime();
     refreshInbox();
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreRealtime();});
+  document.addEventListener('visibilitychange',restoreRealtime);
+  window.addEventListener('pagehide',()=>reportVisibility(false));
   window.addEventListener('online',restoreRealtime);
   window.addEventListener('pageshow',restoreRealtime);
   window.addEventListener('storage',event=>{
@@ -517,7 +543,11 @@
     }
     inviteStyle();
     const openedSession=token(),source=document.activeElement;let data;
-    try { data = await me(true); } catch (error) { toast(error.message); return; }
+    try { data = await me(true); } catch (error) {
+      if (openedSession !== token()) return;
+      data = state.dashboard;
+      if (!data) { toast(error.message); return; }
+    }
     if(!data||openedSession!==token())return;
     const friends = [...(data.friends || [])].sort((a, b) => Number(b.online) - Number(a.online) || String(a.displayName).localeCompare(String(b.displayName), 'ar'));
     let modal = document.querySelector('#bsInviteFriendsModal');

@@ -60,7 +60,7 @@ self.addEventListener('fetch', event => {
 function safePushPath(path) {
   try {
     const target = new URL(path, self.location.origin);
-    return target.origin === self.location.origin ? target.pathname + target.search + target.hash : '/';
+    return target.origin === self.location.origin && !target.pathname.startsWith('//') ? target.pathname + target.search + target.hash : '/';
   } catch { return '/'; }
 }
 // 33.56.0: phone notifications: show what the server sent, and open the right page when tapped.
@@ -78,8 +78,16 @@ self.addEventListener('notificationclick', event => {
   const url = new URL(safePushPath(event.notification.data?.url || '/'), self.location.origin).href;
   event.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const same = open.find(c => c.url === url) || open.find(c => new URL(c.url).origin === self.location.origin);
-    if (same) { try { if (same.url !== url && 'navigate' in same) await same.navigate(url); } catch {} return same.focus(); }
+    // Do not navigate an existing game away from a live match.
+    const same = open.find(c => c.url === url);
+    if (same) { try { return await same.focus(); } catch {} }
+    const idle = open.find(c => {
+      const page = new URL(c.url);
+      return page.origin === self.location.origin && ['/', '/index.html'].includes(page.pathname) && !page.search;
+    });
+    if (idle?.navigate) {
+      try { const target = await idle.navigate(url); if (target) return await target.focus(); } catch {}
+    }
     return self.clients.openWindow(url);
   })());
 });

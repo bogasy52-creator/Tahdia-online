@@ -28,7 +28,7 @@
   const username=player.bot?'':same?me.username:player.username||'';
   const photo=same&&Object.prototype.hasOwnProperty.call(me,'photo')?me.photo:player.photo;
   let src='';
-  if(/^[a-z0-9_]{3,20}$/i.test(username)&&!(same&&photo===null)&&!photo?.hidden&&photo?.kind!=='preset'){
+  if(/^[a-z0-9_]{3,20}$/i.test(username)&&photo!==null&&!photo?.hidden&&photo?.kind!=='preset'){
    if(same&&me.photo?.kind==='upload')src=root.BS_PROFILE_PRO?.photoUrl?.(me.username,me.photo)||'';
    if(!src)src='/api/social/photo/'+encodeURIComponent(username)+(photo?.kind==='upload'?'?v='+(Number(photo.v)||0):'');
   }

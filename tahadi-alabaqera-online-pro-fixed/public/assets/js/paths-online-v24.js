@@ -104,5 +104,5 @@ async function saveSolo(){
 }
 $('pathModeSolo').onclick=()=>setMode('solo');$('pathModeFriends').onclick=()=>setMode('friends');$('pathSoloStart').onclick=()=>startSolo();$('pathDaily').onclick=()=>startSolo(1,progress.today());$('pathSaveRetry').onclick=saveSolo;$('pathNext').onclick=()=>{if(soloSaved)startSolo(solo.proof().level+1);};
 window.addEventListener('tahdia-journey-change',refreshStages);progress.ready.then(refreshStages);refreshStages();
-const params=new URLSearchParams(location.search),roomCode=params.get('room');setMode(roomCode||params.get('mode')==='friends'?'friends':'solo');if(params.get('daily')==='1')startSolo(1,progress.today());else if(params.has('level'))startSolo(Number(params.get('level'))||1);
-if(/^\d{6}$/.test(roomCode||'')){$('pathCode').value=roomCode;if(window.BS_PARTY_LINK?.room===roomCode)$('pathJoin').click();}
+const params=new URLSearchParams(location.search),roomCode=params.get('room');setMode(roomCode||params.get('mode')==='friends'?'friends':'solo');if(!roomCode){if(params.get('daily')==='1')startSolo(1,progress.today());else if(params.has('level'))startSolo(Number(params.get('level'))||1);}
+if(/^\d{6}$/.test(roomCode||'')){$('pathCode').value=roomCode;$('pathJoin').click();}

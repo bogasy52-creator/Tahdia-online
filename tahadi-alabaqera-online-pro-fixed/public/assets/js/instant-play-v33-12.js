@@ -129,7 +129,13 @@
   // بلوت has no seat in the group room: its friends play in its own room
   // 33.21.0: «عشر ثواني» has its own live rooms now: its friends room opens on its own page
   const partyUrl = key === 'baloot' || key === 'ten' ? loc.pathname + '?play=room' : '/party?game=' + encodeURIComponent(party);
-  const hasOnline = Boolean(game.quick || game.online || game.groups?.some(([, list]) => list.some(([, sel]) => /online/.test(sel))) || ['hockey', 'billiards', 'carrom', 'pegs', 'jewels', 'tanks'].includes(key));
+  // A private room can exist without a public matchmaking queue.
+  const roomSetup = {
+    'paths-online': ['#pathModeFriends', '#pathCreate'],
+    sudoku: ['#sudokuOnlineLaunch', '#soCreate'],
+    picture: [null, '#create'],
+  }[key];
+  const hasOnline = Boolean(game.quick || game.online || game.groups?.some(([, list]) => list.some(([, sel]) => /online/.test(sel))) || ['hockey', 'billiards', 'carrom', 'pegs', 'jewels', 'tanks', 'cipher', 'wordbomb', 'focus', 'reaction'].includes(key));
   root.BS_INSTANT = Object.freeze({ page: key, instant, play, partyUrl, menuUrl: loc.pathname + '?play=menu', onlineUrl: loc.pathname + '?play=online' });
   const html = doc.documentElement;
   html.classList.add(instant ? 'ip-instant' : 'ip-menu');
@@ -186,7 +192,7 @@
   const hostOf = () => doc.querySelector(nativeHosts[key] || '#setup, #menu, #arcadeMenu') || null;
   const roomView = () => onScreen(doc.querySelector('.gm33-lobby:not([hidden])')) ||
     (key === 'baloot' && onScreen(doc.querySelector('#lobby.bl-lobby:not([hidden])'))) ||
-    ['chLobby','chPlay','tsLobby','hkRoom','arenaLobby','arenaPlay','tkLobby','pathMatch','pathRoom','quickArena','room','roomEnded'].some((id) => onScreen(doc.getElementById(id)));
+    ['chLobby','chPlay','tsLobby','hkRoom','arenaLobby','arenaPlay','tkLobby','pathMatch','pathRoom','soRoom','quickArena','room','roomEnded'].some((id) => onScreen(doc.getElementById(id)));
   const playing = () => Boolean(game.running && doc.querySelector(game.running)) ||
     (game.quick && onScreen(doc.getElementById('game')));
   const busyNow = () => Boolean(doc.querySelector('.ip-sheet, .lb-result, .lb-connect, .ip-how, .lb-invite') || playing() || roomView());
@@ -226,7 +232,7 @@
   const roomCodeNow = () => {
     const fromUrl = new URLSearchParams(loc.search).get('room');
     if (/^\d{6}$/.test(fromUrl || '')) return fromUrl;
-    for (const node of doc.querySelectorAll('.gm33-code, #chRoomCode, #tsCode, #hkRoomCode, #soCode, #pathRoomCode, #roomCode, #gameRoomCode, [data-room-code]')) {
+    for (const node of doc.querySelectorAll('.gm33-code, #chRoomCode, #tsCode, #hkRoomCode, #soCode, #pathRoomCode, #room #code, #roomCode, #gameRoomCode, [data-room-code]')) {
       const text = (node.dataset?.roomCode || node.textContent || '').replace(/\D/g, '');
       if (/^\d{6}$/.test(text) && onScreen(node)) return text;
     }
@@ -261,13 +267,13 @@
         // This sheet sits over the shared picker. Remove it before handing off
         // so it cannot intercept taps, and return focus outside the old sheet.
         shut();
-        try { await root.BS_SOCIAL.openInvitePicker({ game: page, roomCode: code || undefined, title }); }
+        try { await root.BS_SOCIAL.openInvitePicker({ game: page === 'reaction' ? 'focus' : page, roomCode: code || undefined, title }); }
         catch (error) { root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نفتح الأصدقاء، جرّب مرة ثانية'); }
       }),
       act('🏟️', 'أرسل في الساحة', 'is-lounge', async (b) => {
         if (!signed() || !root.BS_SOCIAL?.loungeInvite) return signIn();
         b.disabled = true; status.textContent = 'نرسل الدعوة…';
-        try { await root.BS_SOCIAL.loungeInvite({ game: page, roomCode: code || undefined, title }); status.textContent = 'انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.'; }
+        try { await root.BS_SOCIAL.loungeInvite({ game: page === 'reaction' ? 'focus' : page, roomCode: code || undefined, title }); status.textContent = 'انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.'; }
         catch (error) { status.textContent = error?.message || 'ما قدرنا نرسلها، جرّب بعد شوي'; b.disabled = false; }
       }),
       act('📤', 'مشاركة الرابط', 'is-share', async () => {
@@ -291,7 +297,7 @@
   let invitePoll;
   function inviteWhenRoomReady() {
     let wanted = null; try { wanted = JSON.parse(sessionStorage.getItem(INVITE_KEY) || 'null'); } catch { /* private mode */ }
-    if (!wanted || wanted.path !== loc.pathname || Date.now() - Number(wanted.at || 0) > 90000) return;
+    if (!wanted || wanted.path?.replace(/\.html$/, '') !== loc.pathname.replace(/\.html$/, '') || Date.now() - Number(wanted.at || 0) > 90000) return;
     let tries = 0;
     clearInterval(invitePoll);
     const look = invitePoll = setInterval(() => {
@@ -339,6 +345,24 @@
   }
   // ?play=online / ?play=room: the page's own buttons are pressed behind the card, and the card
   // leaves when the room, the search or the match is up (never the page's menu)
+  async function waitForEngine() {
+    // These pages import their input handlers asynchronously after DOMContentLoaded.
+    for (let n = 0; n < 120; n++) {
+      const waiting = key === 'tanks' ? !root.BS_TANKS :
+        key === 'hockey' && doc.getElementById('hockeyBootStatus')?.hidden === false;
+      if (!waiting) return true;
+      await wait(100);
+    }
+    return false;
+  }
+  async function pressFirstAvailable(selectors) {
+    for (let n = 0; n < 50; n++) {
+      const button = selectors.map(sel => doc.querySelector(sel)).find(b => b && !b.disabled);
+      if (button) { button.click(); return true; }
+      await wait(100);
+    }
+    return false;
+  }
   function connectRun(kind) {
     html.classList.add('lb-connecting');
     let card = null;
@@ -347,6 +371,7 @@
     ready(async () => {
       cardUp();
       try {
+        if (!await waitForEngine()) { card.fail('تأخّر تحميل اللعبة. تحقّق من الاتصال وأعد المحاولة.'); return; }
         fillNames();
         const mode = doc.querySelector('[data-mode="online"], [data-v="online"]');
         if (mode && !mode.classList.contains('is-on') && mode.getAttribute('aria-pressed') !== 'true') { mode.click(); await wait(300); }
@@ -368,7 +393,13 @@
           if (pickTable) { pickTable.click(); await wait(200); }
         }
         // عشر ثواني opens its own online and rooms from the address; the others are pressed here
-        const pressed = key === 'ten' ? true : await press(kind === 'online' ? ['.gm33-quick', '#chQuick', '#tkQuick', '#hkQuick', '#startBtn'] : ['.gm33-create', '#chCreate', '#tkCreate', '#hkCreate'], 14);
+        // Find the first applicable control on each tick. Waiting for every
+        // unrelated game's missing controls used to cost up to five seconds.
+        if (kind === 'room' && roomSetup?.[0]) { await press([roomSetup[0]], 14); fillNames(); }
+        const action = kind === 'online'
+          ? ['.gm33-quick', '#chQuick', '#tkQuick', '#hkQuick', '#startBtn']
+          : roomSetup ? [roomSetup[1]] : ['.gm33-create', '#chCreate', '#tkCreate', '#hkCreate'];
+        const pressed = key === 'ten' ? true : await pressFirstAvailable(action);
         // «?play=…» leaves the address, so a reload never opens a second room
         if (key !== 'ten') try { const u = new URL(loc.href); if (u.searchParams.get('play') === kind) { u.searchParams.delete('play'); u.searchParams.delete('rule'); if(key==='ludo')u.searchParams.delete('seats');u.searchParams.delete('invite'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch { /* old browsers */ }
         if (!pressed) { card.fail(kind === 'online' ? 'الأونلاين لهاللعبة مو متاح الحين.' : 'الغرف لهاللعبة مو متاحة الحين.'); return; }
@@ -420,7 +451,7 @@
   if (game.go) { loc.replace(game.go); return; }
   html.classList.add('ip-boot');
   const style = doc.createElement('style');
-  style.textContent = 'html.ip-boot body{visibility:hidden}html.ip-boot .ip-sheet{visibility:visible}html.ip-boot{background:#160a33}html.ip-boot:not(.ip-asking)::after{content:"";position:fixed;inset:50% auto auto 50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffcc3e;animation:ip-spin .8s linear infinite}@keyframes ip-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html.ip-boot::after{animation:none}}';
+  style.textContent = 'html.ip-boot body{visibility:hidden}html.ip-boot .ip-sheet,html.ip-boot .lb-invite{visibility:visible}html.ip-boot{background:#160a33}html.ip-boot:not(.ip-asking)::after{content:"";position:fixed;inset:50% auto auto 50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ffcc3e;animation:ip-spin .8s linear infinite}@keyframes ip-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html.ip-boot::after{animation:none}}';
   (doc.head || html).appendChild(style);
   let shown = false;
   const show = () => { if (shown) return; shown = true; html.classList.remove('ip-boot', 'ip-asking', 'ip-instant'); html.classList.add('ip-menu'); };
@@ -466,6 +497,7 @@
   /* ---------------------------------------------------------------- starting */
   async function start(chosen) {
     try {
+      if (!await waitForEngine()) { toLobby('تعذّر تحميل اللعبة. حاول مرة ثانية.'); return; }
       for (const step of game.prep || []) { const optional = step.startsWith('?'), sel = optional ? step.slice(1) : step; const el = await find(sel, optional ? 4 : 30); if (el) { el.click(); await wait(160); } }
       if (game.quick) {
         for (const [i, [, list]] of (game.groups || []).entries()) { const [, control, extra] = list[chosen[i]]; await choose(control, extra); }
@@ -716,7 +748,7 @@
     const go = el('button', 'ip-play lb-gold lb-go'); go.type = 'button';
     let starting = false;
     // 33.46.0: the invite is in reach in every game, and online is one tap away (quick games are online already)
-    const ROOMS = Boolean(game.own || hasOnline);
+    const ROOMS = Boolean(game.own || hasOnline || roomSetup);
     const dominoRoomUrl = play => {
       const variant=chosen[0]===1?(chosen[2]===0?'block-quick':'block'):(chosen[2]===0?'quick':'classic');
       const seats=groups[1]?.[1]?.[chosen[1]]?.[0]||'2';
