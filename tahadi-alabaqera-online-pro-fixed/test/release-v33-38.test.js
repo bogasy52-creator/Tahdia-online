@@ -49,7 +49,7 @@ test('لودو: home sockets are round like the stones, a move with no real choi
   assert.match(main, /from '\.\/board\.js\?v=33\.59\.6-route'/);
   assert.match(main, /const onlyMove = \(legal\) => legal\.length === 1 \|\| \(legal\.length > 1 && new Set\(legal\.map\(\(t\) => state\.players\[state\.turn\]\.tokens\[t\]\)\)\.size === 1\);/);
   assert.doesNotMatch(main, /⏭<\/span> مرّر/);
-  assert.match(main, /handOf\(\)\.at\(-1\) === 6 \|\| state\.winner !== null/, 'no gem re-roll offered on a 6');
+  assert.match(main, /handOf\(\)\.at\(-1\) === 6/, 'no gem re-roll offered on a 6');
 });
 
 test('the stones a 6 can bring out are all the same move, and a roll with no move passes the turn', () => {

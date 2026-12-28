@@ -94,7 +94,7 @@
     snakes: ['في العادي تحتاج 6 للدخول. في الصدام والكنوز تبدأ فورًا.', 'السلم يرفعك والثعبان ينزلك. لازم توصل 100 بالضبط.', 'في الكنوز تسابق على جزيرة من ثلاث. اجمع مفاتيح 20 و50 و80 مرة لكل محطة.', 'اختر درعًا أو نردين بمفتاح قبل الرمية. الخانات 12 و46 و82 تعطيك نرد مكافآت.'],
     tanks: ['يسار الشاشة للحركة: المس وتطلع لك عصا تحت إصبعك.', 'يمين الشاشة للتصويب: اسحب وتطلق، ولمسة سريعة تصوّب على أقرب دبابة.', 'دمّر خصومك وخلك آخر دبابة صامدة.'],
     hockey: ['حرّك مضربك بإصبعك في نصّك من الطاولة.', 'سدّد القرص في مرمى خصمك ودافع عن مرماك.', 'أول واحد يوصل عدد الأهداف اللي اخترته يفوز.'],
-    jewels: ['بدّل جوهرتين جنب بعض وكوّن صف من ثلاث أو أكثر بنفس اللون.', 'الصفوف الأطول تعطيك جواهر خاصة أقوى.', 'المساعدات تنشحن من ألوانها، وكل تبديل يحسب حركة.', 'اجمع أعلى نتيجة قبل ما تخلص حركاتك.'],
+    jewels: ['بدّل جوهرتين جنب بعض وكوّن صف من ثلاث أو أكثر بنفس اللون.', 'الصفوف الأطول تعطيك جواهر خاصة أقوى.', 'اختر أداتين مختلفتين قبل المباراة؛ تستخدم كل وحدة مرة واحدة مجانًا.', 'اجمع أعلى نتيجة قبل ما تخلص حركاتك.'],
     memory: ['اقلب بطاقتين: إذا نفس الصورة تبقى مكشوفة.', 'احفظ أماكن الصور عشان تطابق أسرع.', 'في «تذكّر الترتيب» احفظ تسلسل الإضاءة وكرّره.', 'كل ما خلّصت أسرع وبأخطاء أقل، صارت نتيجتك أعلى.'],
     logic: ['ألغاز من عشر فئات: أنماط وأشكال واتجاهات واستنتاج.', 'اختر الإجابة الصح قبل ما يخلص الوقت.', 'بعد كل لغز يطلع لك شرح الإجابة.', 'الصعوبة تزيد شوي شوي.'],
     puzzle: ['حرّك القطع اللي جنب الفراغ.', 'رتّب الأرقام من 1 إلى 8 واترك الفراغ تحت يمين.', 'كل لغز له حل، والتلميح موجود إذا علقت.'],
@@ -121,7 +121,9 @@
   // Matchmaking has already handed this player a quiz seat. Do not open the
   // shared lobby over the authoritative game or restart a second quick search.
   const quizMatch = key === 'online' && Boolean(params.get('quickMatch') || params.get('match'));
-  const own = embedded || direct || quizMatch || params.has('daily') || params.has('level') ||
+  // A shop skin trial is local and must not sit behind the online quick-start sheet.
+  const serpentPreview = key === 'serpent' && !direct && !play && /^snake-[a-z0-9-]+$/i.test(params.get('preview') || '');
+  const own = embedded || direct || quizMatch || serpentPreview || params.has('daily') || params.has('level') ||
     ['stage','round','resume','journey','challenge'].some(name=>params.has(name)) ||
     (key === 'paths-online' && params.get('mode') === 'friends');
   const instant = Boolean(game) && !own && !['menu', 'online', 'room'].includes(play) && !root.BS_PARTY_LINK && root.top === root.self;
@@ -134,6 +136,7 @@
     'paths-online': ['#pathModeFriends', '#pathCreate'],
     sudoku: ['#sudokuOnlineLaunch', '#soCreate'],
     picture: [null, '#create'],
+    cipher: [null, '#chCreate'], wordbomb: [null, '#chCreate'], focus: [null, '#chCreate'], reaction: [null, '#chCreate'],
   }[key];
   const hasOnline = Boolean(game.quick || game.online || game.groups?.some(([, list]) => list.some(([, sel]) => /online/.test(sel))) || ['hockey', 'billiards', 'carrom', 'pegs', 'jewels', 'tanks', 'cipher', 'wordbomb', 'focus', 'reaction'].includes(key));
   root.BS_INSTANT = Object.freeze({ page: key, instant, play, partyUrl, menuUrl: loc.pathname + '?play=menu', onlineUrl: loc.pathname + '?play=online' });
@@ -229,10 +232,14 @@
       if (Date.now() - since > 700) toLobby();
     }, 350);
   }
+  let nativeInviteContext;
+  root.BS_LB_SET_ROOM = value => { nativeInviteContext = value; root.BS_INVITES?.set(value); };
+  const inviteGame = ({'paths-online':'paths',online:'quiz',uno:'chaos',race:'carrom',ludo:'zahra',reaction:'focus'})[page] || page;
   const roomCodeNow = () => {
-    const fromUrl = new URLSearchParams(loc.search).get('room');
-    if (/^\d{6}$/.test(fromUrl || '')) return fromUrl;
-    for (const node of doc.querySelectorAll('.gm33-code, #chRoomCode, #tsCode, #hkRoomCode, #soCode, #pathRoomCode, #room #code, #roomCode, #gameRoomCode, [data-room-code]')) {
+    const board=root.BS_BOARD_ROOM?.state;if(board)return board.status==='lobby'&&/^\d{6}$/.test(board.code||'')?board.code:'';
+    if (nativeInviteContext !== undefined) return nativeInviteContext?.joinable && /^\d{6}$/.test(nativeInviteContext.code) ? nativeInviteContext.code : '';
+    if (!roomView() || playing()) return '';
+    for (const node of doc.querySelectorAll('.gm33-code, #chRoomCode, #tsCode, #hkRoomCode, #soCode, #pathRoomCode, #tkRoomCode, #code, #roomCode, #gameRoomCode, [data-room-code]')) {
       const text = (node.dataset?.roomCode || node.textContent || '').replace(/\D/g, '');
       if (/^\d{6}$/.test(text) && onScreen(node)) return text;
     }
@@ -245,6 +252,7 @@
     const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const title = WIDE_TITLES[key] || (ART[key] || [])[0] || (doc.title.split('—')[0] || '').trim() || 'لعبة العباقرة';
     const url = new URL(loc.pathname, loc.origin); if (code) url.searchParams.set('room', code);
+    const stillHere = () => !code || roomCodeNow() === code;
     const text = code ? 'تعال العب ' + title + ' معي في لعبة العباقرة — رمز الغرفة ' + code : 'أتحداك في ' + title + ' بلعبة العباقرة';
     const shade = el('div', 'lb-invite'); shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true'); shade.setAttribute('aria-labelledby', 'lbInviteTitle');
     const card = el('div', 'lb-invite-card');
@@ -259,6 +267,7 @@
     const grid = el('div', 'lb-invite-grid');
     grid.append(
       act('👥', 'من أصدقائك', 'is-friends', async () => {
+        if (!stillHere()) {status.textContent='الغرفة لم تعد متاحة؛ افتح دعوة جديدة.';return;}
         if (!signed()) return signIn();
         if (typeof root.BS_SOCIAL?.openInvitePicker !== 'function') {
           status.textContent = 'تعذّر فتح الأصدقاء الآن؛ تقدر تنسخ الرابط.';
@@ -267,13 +276,14 @@
         // This sheet sits over the shared picker. Remove it before handing off
         // so it cannot intercept taps, and return focus outside the old sheet.
         shut();
-        try { await root.BS_SOCIAL.openInvitePicker({ game: page === 'reaction' ? 'focus' : page, roomCode: code || undefined, title }); }
+        try { await root.BS_SOCIAL.openInvitePicker({ game: inviteGame, roomCode: code || undefined, title, isCurrent: stillHere }); }
         catch (error) { root.BS_PLATFORM?.toast?.(error?.message || 'ما قدرنا نفتح الأصدقاء، جرّب مرة ثانية'); }
       }),
       act('🏟️', 'أرسل في الساحة', 'is-lounge', async (b) => {
+        if (!stillHere()) {status.textContent='الغرفة لم تعد متاحة؛ افتح دعوة جديدة.';return;}
         if (!signed() || !root.BS_SOCIAL?.loungeInvite) return signIn();
         b.disabled = true; status.textContent = 'نرسل الدعوة…';
-        try { await root.BS_SOCIAL.loungeInvite({ game: page === 'reaction' ? 'focus' : page, roomCode: code || undefined, title }); status.textContent = 'انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.'; }
+        try { await root.BS_SOCIAL.loungeInvite({ game: inviteGame, roomCode: code || undefined, title }); status.textContent = 'انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.'; }
         catch (error) { status.textContent = error?.message || 'ما قدرنا نرسلها، جرّب بعد شوي'; b.disabled = false; }
       }),
       act('📤', 'مشاركة الرابط', 'is-share', async () => {
@@ -287,10 +297,10 @@
     done.addEventListener('click', shut);
     shade.addEventListener('click', (e) => { if (e.target === shade) shut(); });
     shade.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
-    card.append(grid, status, done); shade.append(card); doc.body.append(shade);
+    card.append(grid, status, done); shade.append(card); (doc.querySelector('dialog[open]') || doc.fullscreenElement || doc.body).append(shade);
     done.focus({ preventScroll: true });
   }
-  root.BS_LB_INVITE = (code) => inviteSheet(/^\d{6}$/.test(String(code || '')) ? String(code) : roomCodeNow());
+  root.BS_LB_INVITE = (code) => {const current=roomCodeNow();if(code && String(code)!==current){root.BS_PLATFORM?.toast?.('الغرفة لم تعد متاحة للدعوة');return;}return inviteSheet(code===undefined?current:String(code||''));};
   // «ادعُ صديق» from the lobby: a room game opens its room first, then the invite comes up in it
   // The ready event and the arrival check can both observe the same intent.
   // Give that intent one poller so dismissing the sheet is final.
@@ -303,7 +313,7 @@
     const look = invitePoll = setInterval(() => {
       if(key==='domino'&&playing()){clearInterval(look);try{sessionStorage.removeItem(INVITE_KEY);}catch{}return;}
       const code = roomCodeNow();
-      if (code && (roomView() || /[?&]room=/.test(loc.search)) && !doc.querySelector('.lb-connect')) { clearInterval(look); try { sessionStorage.removeItem(INVITE_KEY); } catch { /* private mode */ } inviteSheet(code); }
+      if (code && roomView() && !doc.querySelector('.lb-connect')) { clearInterval(look); try { sessionStorage.removeItem(INVITE_KEY); } catch { /* private mode */ } inviteSheet(code); }
       else if (++tries > 60) clearInterval(look);
     }, 400);
   }
@@ -324,7 +334,7 @@
   }
   // The address already contains a code on first load, even for an expired room.
   const arrivedNow = () => roomView() || playing() ||
-    (!direct && !game.own && !game.quick && !onScreen(hostOf()));
+    (!direct && !roomSetup && !game.own && !game.quick && !onScreen(hostOf()));
   async function waitArrival(card, kind) {
     let failure = '';
     for (let i = 0; i < 300; i++) {
@@ -375,6 +385,8 @@
         fillNames();
         const mode = doc.querySelector('[data-mode="online"], [data-v="online"]');
         if (mode && !mode.classList.contains('is-on') && mode.getAttribute('aria-pressed') !== 'true') { mode.click(); await wait(300); }
+        if(kind==='room'&&key==='sudoku')await press(['#sudokuOnlineLaunch'],14);
+        if(kind==='room'&&key==='paths-online')await press(['#pathModeFriends'],14);
         fillNames();
         const rule = params.get('rule');
         if (key === 'baloot' && ['open', 'strict'].includes(rule)) await press(['.gm33-mode[data-mode="' + rule + '"]'], 12);
@@ -386,7 +398,7 @@
           if(kind==='online'&&(wanted.includes('chaos')||wanted.endsWith('-team'))){const choice=doc.querySelector('.gm33-match-choice select');if(choice){choice.value='human';choice.dispatchEvent(new Event('change',{bubbles:true}));}}
         }
         const tables = [...doc.querySelectorAll('[data-amount]')].filter((b) => !b.disabled);
-        if (kind === 'online' && tables.length) {
+        if (key!=='ludo' && kind === 'online' && tables.length) {
           let stake = 0; try { stake = Number(localStorage.getItem('bs-lb-stake')) || 0; } catch { /* private mode */ }
           const coins = Number(root.BS_STAKE?.me?.()?.coins) || 0;
           const pickTable = tables.filter((b) => Number(b.dataset.amount) <= Math.min(stake, coins)).sort((a, b) => Number(b.dataset.amount) - Number(a.dataset.amount))[0] || tables.find((b) => Number(b.dataset.amount) === 0);
@@ -395,13 +407,12 @@
         // عشر ثواني opens its own online and rooms from the address; the others are pressed here
         // Find the first applicable control on each tick. Waiting for every
         // unrelated game's missing controls used to cost up to five seconds.
-        if (kind === 'room' && roomSetup?.[0]) { await press([roomSetup[0]], 14); fillNames(); }
         const action = kind === 'online'
           ? ['.gm33-quick', '#chQuick', '#tkQuick', '#hkQuick', '#startBtn']
           : roomSetup ? [roomSetup[1]] : ['.gm33-create', '#chCreate', '#tkCreate', '#hkCreate'];
         const pressed = key === 'ten' ? true : await pressFirstAvailable(action);
         // «?play=…» leaves the address, so a reload never opens a second room
-        if (key !== 'ten') try { const u = new URL(loc.href); if (u.searchParams.get('play') === kind) { u.searchParams.delete('play'); u.searchParams.delete('rule'); if(key==='ludo')u.searchParams.delete('seats');u.searchParams.delete('invite'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch { /* old browsers */ }
+        if (key !== 'ten') try { const u = new URL(loc.href); if (u.searchParams.get('play') === kind) { u.searchParams.delete('play'); u.searchParams.delete('rule'); if(key==='ludo'){u.searchParams.delete('seats');u.searchParams.delete('entry');}u.searchParams.delete('invite'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch { /* old browsers */ }
         if (!pressed) { card.fail(kind === 'online' ? 'الأونلاين لهاللعبة مو متاح الحين.' : 'الغرف لهاللعبة مو متاحة الحين.'); return; }
         await waitArrival(card, kind);
       } catch { card.fail('صار خلل بسيط، حاول مرة ثانية.'); }
@@ -413,7 +424,7 @@
   ready(watchMenu);
   ready(inviteWhenRoomReady);
   if (!instant) {
-    if (embedded || quizMatch) return;
+    if (embedded || quizMatch || serpentPreview) return;
     if (game.go) { loc.replace(game.go + loc.search); return; }
     // A legacy level link should only bypass the lobby on games that can open it.
     if (!direct && !play && own && !['paths-online','sudoku'].includes(key)) {
@@ -704,7 +715,7 @@
     settings.append(setHead);
     for (const g of rest) settings.append(rowOf(g, false));
     const STAKE_KEY = 'bs-lb-stake';
-    let stake = 0; try { stake = Number(localStorage.getItem(STAKE_KEY)) || 0; } catch { /* private mode */ }
+    let stake = 0; try { stake = key==='ludo'?0:Number(localStorage.getItem(STAKE_KEY)) || 0; } catch { /* private mode */ }
     const stakeRow = el('div', 'ip-group lb-chips lb-stake'); stakeRow.setAttribute('role', 'radiogroup'); stakeRow.setAttribute('aria-label', 'مبلغ اللعب');
     if (staked) {
       stakeRow.append(el('span', 'ip-label', 'مبلغ اللعب'));
@@ -712,7 +723,7 @@
       for (const amount of root.BS_CAREER_CORE?.STAKES || [0, 50, 100, 250, 500, 1000]) {
         const b = el('button'); b.type = 'button'; b.dataset.stake = amount; b.setAttribute('role', 'radio');
         b.innerHTML = amount ? '<i class="lb-dot" aria-hidden="true"></i>' + amount : 'مجاني';
-        b.addEventListener('click', () => { stake = amount; try { localStorage.setItem(STAKE_KEY, String(amount)); } catch { /* private mode */ } paintStake(); });
+        b.addEventListener('click', () => { stake = amount; try { if(key!=='ludo')localStorage.setItem(STAKE_KEY, String(amount)); } catch { /* private mode */ } paintStake(); });
         chips.append(b);
       }
       stakeRow.append(chips); settings.append(stakeRow);
@@ -745,6 +756,7 @@
       mainPanel.append(settings);
       if (collection) mainPanel.append(collection);
     }
+    if(key==='jewels')root.BS_JEWELS_LOADOUT?.mount?.(mainPanel);
     const go = el('button', 'ip-play lb-gold lb-go'); go.type = 'button';
     let starting = false;
     // 33.46.0: the invite is in reach in every game, and online is one tap away (quick games are online already)
@@ -757,7 +769,8 @@
     const monopolyRoomUrl=play=>loc.pathname+'?'+new URLSearchParams({play,mode:chosen[2]===1?'classic':'quick',seats:groups[1][1][chosen[1]][0]});
     const ludoRoomUrl=play=>{
       const variant=['ludo','ludo-quick','ludo-chaos'][chosen[2]]+(chosen[3]===1?'-team':'');
-      return loc.pathname+'?'+new URLSearchParams({play,rule:variant,seats:String(seatsNow())});
+      const fee=staked&&!hotseat()&&!specialLudo()?stake:0;
+      return loc.pathname+'?'+new URLSearchParams({play,rule:variant,seats:String(seatsNow()),entry:String(fee)});
     };
     const inviteNow = () => {
       if (!ROOMS) return inviteSheet('');
@@ -906,10 +919,11 @@
         const text = choices[chosen[i]][0];
         return PLAYER_LABELS.test(label) ? label + ' ' + text : text;
       });
-      if (staked && !pass||specialLudo()) labels.push(amount ? String(amount) + ' عملة' : 'مجاني');
+      if (staked && !pass||specialLudo()) labels.push(amount ? String(amount) + ' عملة' : specialLudo()?'مجاني · بدون عملات':'مجاني');
+      if(key==='ludo'&&!pass&&amount)labels.push('أونلاين · مبلغ لكل لاعب');
       if (!labels.length && collection) labels.push('مجموعة النرد');
       summary.textContent = labels.join(' · ');
-      if (!starting) go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (game.quick ? 'العب الحين' : 'العب') + '</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
+      if (!starting) go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (key==='ludo'&&amount?'ابحث عن طاولة':game.quick ? 'العب الحين' : 'العب') + '</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
     }
     paintMe(); paintStake();
     root.addEventListener('bs-career-change', () => { paintMe(); paintStake(); });
@@ -919,6 +933,8 @@
       if (go.disabled || starting) return;
       const memory = {}; groups.forEach(([label, list], g) => { memory[label] = list[chosen[g]][0]; }); save(memory);
       const amount = staked && !hotseat()&&!specialLudo() ? stake : 0;
+      // Paid Ludo is a server-owned room, never the local AI practice ledger.
+      if(key==='ludo'&&amount){if(!root.BS_SOCIAL?.isLoggedIn?.()){root.BS_PLATFORM?.toast?.('سجّل الدخول لطاولات العملات');return;}loc.href=ludoRoomUrl('online');return;}
       starting = true; go.disabled = true; box.classList.add('is-busy');
       go.querySelector('span').textContent = amount ? 'نحجز مبلغك…' : 'نجهّز اللعبة…';
       try { if(!specialLudo())await stakeApi?.open?.({ key, title, stake: amount, seats: seatsNow() }); }

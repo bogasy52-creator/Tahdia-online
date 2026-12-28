@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import * as touch from '../public/assets/js/jewels/touch-input.js';
 import { readFile } from 'node:fs/promises';
 import { createDOM, MiniElement } from './dom-harness.mjs';
 import * as engine from '../public/assets/js/engines/jewels-race-engine.js';
@@ -18,7 +19,7 @@ async function setup() {
   }, { get: (target, key) => target[key] ?? (() => {}), set: (target, key, value) => (target[key] = value, true) });
   MiniElement.prototype.getContext = () => drawing;
   const h = await createDOM('jewels.html', {
-    ...engine, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
+    ...engine, ...touch, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
     Image: class {}, requestAnimationFrame: fn => { frames.set(++frameId, fn); return frameId; },
     createTable: options => (table = { options, client: { send: (type, payload) => { sent.push({ type, ...payload }); return true; } }, again() {}, leave() {} }),
   });

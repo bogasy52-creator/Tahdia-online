@@ -16,7 +16,7 @@ export function coinSale(profile,before,after,action,body){
 }
 export function giftSale(g){
  return {id:g.ref,kind:'gift',state:g.state,user:g.from,to:g.to,at:g.at,
-  item:title(g.item),amount:g.price,currency:'coins'};
+  item:title(g.item),amount:g.charged??g.price,currency:'coins',...(g.adminFree?{adminFree:true}:{})};
 }
 export function invoiceSale(order){
  return {id:order.id,kind:'invoice',state:order.status,user:order.username,at:order.createdAt,

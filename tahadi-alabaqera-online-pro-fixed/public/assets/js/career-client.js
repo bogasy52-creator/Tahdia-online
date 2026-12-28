@@ -37,9 +37,25 @@
     return serialize(async()=>{
       if(!name||session!==token())throw new Error('account_changed');
       if(account!==name)adopt(session);
-      const response=await fetch('/api/social/gifts',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session},cache:'no-store',body:JSON.stringify(order),signal:AbortSignal.timeout(18000)});
-      const data=await response.json();
-      if(!response.ok||!data.ok)throw new Error(data.error||'network');
+      // Never create a second order to recover an uncertain response. A
+      // confirmed pending escrow is resumed by ID, including after a lost reply.
+      let data,body=order,lastError;
+      for(let attempt=0;attempt<3;attempt++){
+        if(session!==token())throw new Error('account_changed');
+        try{
+          const response=await fetch('/api/social/gifts',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session},cache:'no-store',body:JSON.stringify(body),signal:AbortSignal.timeout(9000)});
+          const next=await response.json();
+          if(!response.ok||!next.ok){const error=new Error(next.error||'network');error.status=response.status;throw error;}
+          data=next;
+          if(next.gift?.state!=='pending')break;
+          body={id:order.id,resume:true};
+        }catch(error){
+          if(error.status>=400&&error.status<500)throw error;
+          lastError=error;
+        }
+        if(attempt<2)await new Promise(resolve=>setTimeout(resolve,attempt?600:200));
+      }
+      if(!data)throw lastError||new Error('network');
       if(session!==token())throw new Error('account_changed');
       let updated=false;
       if(data.wallet?.career)updated=accept(data.wallet,session);

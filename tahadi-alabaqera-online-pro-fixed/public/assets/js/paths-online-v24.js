@@ -8,22 +8,23 @@ const account=()=>window.BS_CAREER?.account?.()||read('bs_social_session').split
 const names=['سهل','متوسط','صعب','خبير','ماستر'];
 const faults={endpoint:'وصّلت رقمًا مختلفًا أو تركت المسار ناقصًا',loop:'المسار التف على نفسه',jump:'المسار قفز فوق خانة',wall:'المسار دخل حاجزًا',cross:'تقاطع مساران',gate:'فاتتك نقطة عبور',coverage:'بقيت مربعات فارغة',incomplete:'التوصيلة ناقصة'};
 const canvas=$('pathCanvas');let socket=null,state=null,seat=null,attempt=0,retry=null,retries=0,offset=0,pending=null,queued=null,pointer=null,pointerDragged=false,selected=[],color=-1,cursor=0,boardRound='',seenSeq=-1,lastPing=0,initialAccount=account(),request=null;
+let welcomed=false,suspended=false,terminal=false,lastPacket=0,lastCandidate=null,openTimer=0;
 let mode='friends',solo=null,soloEpoch=0,soloSaved=false,soloSaving=false;
 const stageOwner=()=>window.BS_CAREER?.account?.()||'guest',soloKey=()=> 'tahdia-stage-resume-v17:'+stageOwner()+':paths';
 function saved(){try{const s=JSON.parse(read(key()));return /^\d{6}$/.test(s?.code)&&typeof s.token==='string'?s:null;}catch{return null;}}
 function busy(value){$('pathCreate').disabled=value;$('pathJoin').disabled=value;}
 function message(text,entry=false){$(entry?'pathEntryMessage':'pathRoomMessage').textContent=text;}
 function clearGesture(){selected=[];color=-1;const id=pointer;pointer=null;if(id!==null&&canvas.hasPointerCapture?.(id))try{canvas.releasePointerCapture(id);}catch{}}
-function connected(){return socket?.readyState===1;}
-function send(value){if(!connected())return false;socket.send(JSON.stringify(value));return true;}
+function connected(){return welcomed&&!suspended&&socket?.readyState===1;}
+function send(value){if(!connected())return false;try{socket.send(JSON.stringify(value));return true;}catch{recoverPath();return false;}}
 function editable(){return (solo||connected())&&state?.status==='playing'&&!queued&&(!pending||pending.type==='path');}
-function stop(keepSeat=true){soloEpoch++;solo=null;soloSaved=soloSaving=false;attempt++;clearTimeout(retry);request?.abort();request=null;const old=socket;socket=null;if(old)try{old.close(1000,'exit');}catch{}clearGesture();pending=null;queued=null;state=null;seat=null;busy(false);if(!keepSeat)remove(key());}
+function stop(keepSeat=true){(window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.(null);suspended=false;welcomed=false;terminal=false;lastCandidate=null;clearTimeout(openTimer);soloEpoch++;solo=null;soloSaved=soloSaving=false;attempt++;clearTimeout(retry);request?.abort();request=null;const old=socket;socket=null;if(old)try{old.close(1000,'exit');}catch{}clearGesture();pending=null;queued=null;state=null;seat=null;busy(false);if(!keepSeat)remove(key());}
 function displayPaths(){const paths={...state.me.paths};if(pending?.type==='path')paths[pending.color]=pending.path;if(queued)paths[queued.color]=queued.path;return paths;}
 function renderBoard(){if(!state?.puzzle)return;const paths=displayPaths();if(color>=0&&selected.length)delete paths[color];drawBoard(canvas,{...state.puzzle,game:'paths',paths},selected,{hover:cursor});canvas.setAttribute('aria-disabled',String(!editable()));const row=Math.floor(cursor/state.puzzle.size)+1,col=cursor%state.puzzle.size+1;canvas.setAttribute('aria-label','لوحة توصيل الأرقام. المؤشر صف '+row+' عمود '+col+'. الأسهم للتنقل، المسافة لاختيار أو تمديد المسار، وEnter للتأكيد، وEscape للإلغاء.');}
 function renderPlayers(target){const fragment=document.createDocumentFragment();for(const p of state.players){const li=document.createElement('li');li.dataset.self=String(p.id===seat?.playerId);const number=document.createElement('b');number.textContent=p.rank;const label=document.createElement('span');label.textContent=p.name+(p.id===seat?.playerId?' · أنت':'');const sub=document.createElement('small');sub.textContent=(p.role==='host'?'المضيف · ':'')+(p.connected?'متصل':'يعيد الاتصال')+(state.status==='playing'||state.status==='finished'?' · '+p.covered+' خانة':'');label.append(sub);li.append(number,label);fragment.append(li);}$(target).replaceChildren(fragment);}
 function accept(next){
  if(!next?.me||!seat)return;if(next.round===boardRound&&next.me.seq<seenSeq)return;
- window.BS_INVITES?.set(solo?null:{game:'paths',code:next.code,joinable:['lobby','countdown'].includes(next.status)});
+ (window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.(solo?null:{game:'paths',code:next.code,joinable:['lobby','countdown'].includes(next.status)});
  show('pathCopy',!solo);show('pathRaceList',!solo);show('pathTimer',!solo);show('pathNext',Boolean(solo&&soloSaved&&next.status==='finished'&&!solo.proof().daily&&solo.proof().level<stageCount('paths')));show('pathSaveRetry',Boolean(solo&&next.status==='finished'&&!soloSaved));$('pathSaveRetry').disabled=soloSaving;
  const newRound=next.round!==boardRound,changed=newRound||next.me.seq!==seenSeq,faulted=!newRound&&next.me.faults>(state?.me.faults||0),acked=!newRound&&pending&&next.me.seq>=pending.seq;
  const nextMove=acked&&!faulted&&next.status==='playing'?queued:null,confirmedMove=acked&&!faulted&&pending?.type==='path'?{color:pending.color,path:pending.path}:null;
@@ -46,25 +47,26 @@ function accept(next){
  $('pathReset').disabled=!editable()||Boolean(pending);$('pathCommit').disabled=!editable();if(nextMove)move('path',nextMove);tick();
 }
 async function connect(candidate,resuming=false){
+ if(suspended||terminal||!candidate)return;lastCandidate=candidate;welcomed=false;clearTimeout(openTimer);
  if(solo){stop();setMode('friends');}
  const mine=++attempt;clearTimeout(retry);const old=socket;socket=null;if(old)try{old.close(1000,'replace');}catch{}busy(true);show('pathConnection',Boolean(state));$('pathConnection').textContent='جاري الاتصال بالغرفة…';
  const protocols=['tahdia-paths-v1'];if(candidate.hostKey)protocols.push('hk.'+candidate.hostKey);if(candidate.token)protocols.push('rt.'+candidate.token);const token=read('bs_social_session');if(token)protocols.push('st.'+token);
  let ws;try{const url=new URL('/api/paths/rooms/'+candidate.code+'/ws',location.href);url.protocol=location.protocol==='https:'?'wss:':'ws:';url.searchParams.set('name',$('pathName').value||'لاعب المسارات');
  ws=new WebSocket(url,protocols);socket=ws;}catch{busy(false);message('تعذر الاتصال بالغرفة. المراحل الفردية متاحة من هنا بدون غرفة.',true);return;}
- const welcomeTimer=setTimeout(()=>{if(mine===attempt&&socket===ws)ws.close(4000,'timeout');},12000);
+ const welcomeTimer=openTimer=setTimeout(()=>{if(mine===attempt&&socket===ws&&!welcomed)recoverPath();},10000);
  globalThis.BS_ROOM_FX?.bind(ws);ws.onmessage=event=>{if(mine!==attempt||ws!==socket)return;let m;try{m=JSON.parse(event.data);}catch{return;}
-  if(m.type==='welcome'){clearTimeout(welcomeTimer);retries=0;pending=null;queued=null;seat={code:candidate.code,playerId:m.playerId,token:m.token};write(key(),JSON.stringify(seat));busy(false);show('pathConnection',false);message('');accept(m.state);}
+  lastPacket=Date.now();if(m.type==='welcome'){welcomed=true;clearTimeout(welcomeTimer);retries=0;pending=null;queued=null;seat={code:candidate.code,playerId:m.playerId,token:m.token};write(key(),JSON.stringify(seat));busy(false);show('pathConnection',false);message('');accept(m.state);}
   else if(m.type==='state'){show('pathConnection',false);accept(m.state);}
   else if(m.type==='error'){if(m.state){pending=null;queued=null;clearGesture();accept(m.state);}message(m.message||'تعذر تنفيذ الحركة');}
  };
  ws.onerror=()=>{};
- ws.onclose=event=>{clearTimeout(welcomeTimer);if(mine!==attempt||ws!==socket)return;socket=null;pending=null;queued=null;busy(false);clearGesture();renderBoard();if(event.code===4001||event.code===4002){message(event.code===4001?'فتحت الغرفة في نافذة أخرى. ارجع لها أو استعد جلستك هنا.':'غادرت الغرفة.');return;}
-  const restore=saved()||candidate;if(retries<5){const wait=Math.min(10000,1000*2**retries++);show('pathConnection',Boolean(state));$('pathConnection').textContent='انقطع الاتصال؛ نحاول استعادة لوحتك…';message('جاري استعادة الاتصال…',!state);retry=setTimeout(()=>connect(restore,true),wait);}else{message('تعذر الاتصال. تأكد من الشبكة ورمز الغرفة، ثم اضغط الرجوع لغرفتك.',!state);show('pathResume',Boolean(saved()));$('pathConnection').textContent='الاتصال متوقف. ارجع للمدخل لاستعادة جلستك.';}
+ ws.onclose=event=>{clearTimeout(welcomeTimer);if(mine!==attempt||ws!==socket)return;socket=null;welcomed=false;pending=null;queued=null;busy(false);clearGesture();renderBoard();if([4000,4001,4002,4003,1008].includes(event.code)){terminal=true;message(event.code===4001?'فتحت الغرفة في نافذة أخرى. ارجع لها أو استعد جلستك هنا.':'غادرت الغرفة.');return;}
+  const restore=saved()||candidate;if(restore.token||retries<5){const wait=Math.min(10000,1000*2**Math.min(retries++,4));show('pathConnection',Boolean(state));$('pathConnection').textContent='انقطع الاتصال؛ نحاول استعادة لوحتك…';message('جاري استعادة الاتصال…',!state);retry=setTimeout(()=>connect(restore,true),wait);}else{message('تعذر الاتصال. تأكد من الشبكة ورمز الغرفة، ثم اضغط الرجوع لغرفتك.',!state);show('pathResume',Boolean(saved()));$('pathConnection').textContent='الاتصال متوقف. ارجع للمدخل لاستعادة جلستك.';}
  };
 }
 async function create(){if($('pathCreate').disabled)return;stop();busy(true);const mine=attempt;request=new AbortController();const timer=setTimeout(()=>request?.abort(),12000);try{const res=await fetch('/api/paths/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({difficulty:Number($('pathDifficulty').value),capacity:Number($('pathCapacity').value)}),signal:request.signal});const data=await res.json();if(mine!==attempt)return;if(!res.ok||!data.ok)throw Error(data.error||'تعذر إنشاء الغرفة');await connect({code:data.code,hostKey:data.hostKey});}catch(error){if(mine===attempt)message(error.name==='AbortError'?'تأخر السيرفر؛ جرّب مرة ثانية.':error.message,true);}finally{clearTimeout(timer);if(mine===attempt)busy(false);}}
 function tick(){if(!state)return;const now=Date.now()+offset;if(state.status==='countdown')$('pathCountdown').textContent=Math.max(0,Math.ceil((state.startsAt-now)/1000));if(state.deadline){const n=Math.max(0,Math.ceil((state.deadline-now)/1000));$('pathTime').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
- if(pending&&Date.now()-pending.sentAt>6000&&connected()){socket.close(4000,'resync');pending=null;}if(connected()&&Date.now()-lastPing>20000){lastPing=Date.now();send({type:'ping'});}}
+ if(connected()&&!document.hidden&&((pending&&Date.now()-pending.sentAt>6000)||(Date.now()-lastPacket>45000))){recoverPath();return;}if(connected()&&Date.now()-lastPing>20000){lastPing=Date.now();send({type:'ping'});}}
 function move(type,data={}){if(!editable()||pending)return;if(solo){if(!solo.move(type,data))return;const next=solo.snapshot();pending={type,...data,seq:next.me.seq,sentAt:Date.now()};storeSolo();accept(next);if(next.status==='finished')saveSolo();return;}pending={type,...data,seq:state.me.seq+1,sentAt:Date.now()};if(!send({type,round:state.round,seq:pending.seq,...data})){pending=null;return;}$('pathReset').disabled=true;$('pathCommit').disabled=!editable();if(type==='path')$('pathMoveMessage').textContent='المسار ظاهر؛ نثبت الحركة مع السيرفر…';renderBoard();}
 function commit(){if(!editable()||selected.length<2)return;const path=[...selected],chosen=color;clearGesture();if(pending){queued={color:chosen,path};$('pathCommit').disabled=true;}else move('path',{color:chosen,path});renderBoard();}
 function startOrExtend(cell){if(!editable()||cell<0)return;cursor=cell;const end=state.puzzle.pairs.findIndex(pair=>pair.includes(cell));if(!selected.length){if(end<0)return;selected=[cell];color=end;}else if(cell!==selected.at(-1)){extend(cell);}renderBoard();}
@@ -82,7 +84,10 @@ $('pathCopy').onclick=async()=>{if(window.BS_INVITES){window.BS_INVITES.open();r
 for(const id of ['pathRoomDifficulty','pathRoomCapacity'])$(id).onchange=()=>send({type:'settings',difficulty:Number($('pathRoomDifficulty').value),capacity:Number($('pathRoomCapacity').value)});
 $('pathReset').onclick=()=>{clearGesture();move('reset');};$('pathCommit').onclick=commit;
 for(const event of ['bs-career-change','bs-social-session'])window.addEventListener(event,()=>{if(account()!==initialAccount){stop();initialAccount=account();show('pathRoom',false);show('pathEntry',true);show('pathResume',Boolean(saved()));refreshStages();message('تغير الحساب؛ اختر المرحلة أو الغرفة للحساب الحالي.',true);}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearGesture();else if(state)renderBoard();});window.addEventListener('pagehide',()=>{storeSolo();stop();});
+function dropPath(){attempt++;clearTimeout(retry);clearTimeout(openTimer);const old=socket;socket=null;welcomed=false;pending=null;queued=null;clearGesture();if(old)try{old.close(1000,'replace');}catch{}if(state)renderBoard();}
+function recoverPath(){if(suspended||terminal||solo)return;const restore=seat||lastCandidate;if(!restore)return;dropPath();retry=setTimeout(()=>connect(restore,true),Math.min(8000,700*2**Math.min(retries++,4)));}
+function wakePath(){if(suspended||terminal||solo||socket?.readyState===0)return;if(connected()&&Date.now()-lastPacket<45000){send({type:'ping'});return;}if(seat||lastCandidate)recoverPath();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearGesture();else{if(state)renderBoard();wakePath();}});window.addEventListener('pagehide',()=>{storeSolo();if(!solo&&(seat||lastCandidate)){suspended=true;dropPath();}});window.addEventListener('pageshow',e=>{if(e.persisted){suspended=false;wakePath();}});window.addEventListener('online',wakePath);
 setInterval(tick,1000);show('pathResume',Boolean(saved()));const ownName=window.BS_SOCIAL?.accountName?.()||window.BS_PARTY_LINK?.name||window.BS_CAREER?.get?.()?.name;if(ownName)$('pathName').value=ownName;
 function storeSolo(){if(solo&&!soloSaved)write(soloKey(),JSON.stringify(solo.proof()));}
 function refreshStages(){

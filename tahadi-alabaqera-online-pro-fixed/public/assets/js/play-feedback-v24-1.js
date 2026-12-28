@@ -4,12 +4,12 @@
   const colors = ['#62f4c8', '#53b7ff', '#c98cff', '#ffd166', '#ff6e91', '#ffffff'];
   const gameRoutes = new Set(['dice', 'jackaroo', 'journey', 'local', 'logic', 'memory', 'online', 'paths-online', 'picture', 'puzzle', 'quiz', 'reaction', 'serpent', 'snakes', 'sudoku', 'zahra']);
   const titles = {dice:'تحدي النرد',jackaroo:'جاكارو',journey:'رحلة النجوم',local:'تحدي العباقرة',logic:'تحدي المنطق',memory:'تحدي الذاكرة',online:'العباقرة أونلاين','paths-online':'توصيل الأرقام',picture:'سباق الصور',puzzle:'ترتيب الأرقام',quiz:'تحدي العباقرة',reaction:'سرعة الاستجابة',serpent:'حلبة الثعبان',snakes:'الثعابين والسلالم',billiards:'بلياردو',sudoku:'سودوكو',zahra:'لودو'};
-  const inviteGames = {'paths-online':'paths',online:'quiz',uno:'chaos',race:'carrom',ludo:'zahra'};
+  const inviteGames = {'paths-online':'paths',online:'quiz',uno:'chaos',race:'carrom',ludo:'zahra',reaction:'focus',bridge:'domino'};
   const route = new URL(location.href).pathname.replace(/\.html$/, '').replace(/^\//, '') || 'index';
   const enabled = () => root.BS_AUDIO?.getSettings?.().effects !== false;
   const reduced = () => Boolean(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const effectHost = () => doc.querySelector('dialog[open]') || doc.fullscreenElement || doc.querySelector('body.serpent-active #arenaPlay') || doc.body;
-  let layer = null, context = null, socialLoader = null, celebrationKey = '';
+  let layer = null, context = null, contextKnown = false, socialLoader = null, celebrationKey = '';
 
   const css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/css/play-experience-v25.css?v=33.39.0-rc2'; doc.head?.appendChild(css);
 
@@ -81,10 +81,10 @@
   root.BS_GAME_FX=Object.freeze({cell,sudoku,path,progress,celebrate,win,wrong:node=>cell(node,'wrong')});
 
   function inviteData(){
-    const url=new URL(location.href),cleanRoute=url.pathname.replace(/\.html$/,'').replace(/^\//,'')||'index';let game=context?.game||inviteGames[cleanRoute]||cleanRoute,code=context?.code||url.searchParams.get('room')||'';
-    if(!/^\d{6}$/.test(code))for(const id of['soCode','pathRoomCode','roomCode','code','gameRoomCode']){const element=doc.getElementById(id),value=element?.textContent?.trim();if(element?.tagName!=='INPUT'&&/^\d{6}$/.test(value||'')&&!element.closest('[hidden],.hidden')){code=value;break;}}
+    const url=new URL(location.href),cleanRoute=url.pathname.replace(/\.html$/,'').replace(/^\//,'')||'index';let game=context?.game||inviteGames[cleanRoute]||cleanRoute,code=context?.code||'';
+    if(!contextKnown&&!/^\d{6}$/.test(code))for(const id of['soCode','pathRoomCode','roomCode','code','gameRoomCode']){const element=doc.getElementById(id),value=element?.textContent?.trim();if(element?.tagName!=='INPUT'&&/^\d{6}$/.test(value||'')&&!element.closest('[hidden],.hidden')){code=value;break;}}
     const journeyGame=context?.journeyGame||url.searchParams.get('game')||'jewels';
-    const joinable=context?.joinable!==false&&/^\d{6}$/.test(code);url.search='';url.hash='';if(joinable)url.searchParams.set('room',code);if(cleanRoute==='journey')url.searchParams.set('game',journeyGame==='paths'?'paths':'jewels');return{game,variant:cleanRoute==='journey'?(journeyGame==='paths'?'paths':'jewels'):undefined,code:joinable?code:'',roundClosed:context?.joinable===false&&!!context?.code,url:url.href,joinable,title:cleanRoute==='journey'?(journeyGame==='paths'?'مسارات الألوان':'ماستر الجواهر'):titles[cleanRoute]||'تحدي العباقرة'};
+    const joinable=context?.joinable!==false&&/^\d{6}$/.test(code);url.search='';url.hash='';if(joinable)url.searchParams.set('room',code);if(cleanRoute==='journey')url.searchParams.set('game',journeyGame==='paths'?'paths':'jewels');return{game,variant:cleanRoute==='journey'?(journeyGame==='paths'?'paths':'jewels'):context?.variant,code:joinable?code:'',roundClosed:context?.joinable===false&&!!context?.code,url:url.href,joinable,title:cleanRoute==='journey'?(journeyGame==='paths'?'مسارات الألوان':'ماستر الجواهر'):titles[cleanRoute]||'تحدي العباقرة'};
   }
   function loadSocial(){if(root.BS_SOCIAL?.openInvitePicker)return Promise.resolve(root.BS_SOCIAL);if(socialLoader)return socialLoader;socialLoader=new Promise((resolve,reject)=>{const script=doc.createElement('script');script.src='/assets/js/social-client.js?v=33.19.0';script.onload=()=>root.BS_SOCIAL?.openInvitePicker?resolve(root.BS_SOCIAL):reject(Error('تعذر تشغيل قائمة الأصدقاء'));script.onerror=()=>reject(Error('تعذر تحميل قائمة الأصدقاء'));doc.head.appendChild(script);}).catch(error=>{socialLoader=null;throw error;});return socialLoader;}
   let inviteOpening=false;
@@ -103,7 +103,7 @@
     const fallback=()=>{let input=card.querySelector('input');if(!input){input=doc.createElement('input');input.readOnly=true;input.setAttribute('aria-label','رابط الدعوة');card.appendChild(input);}input.value=data.url;input.focus();input.select?.();note.textContent='الرابط جاهز. انسخه وأرسله لصديقك.';};const copy=async()=>{try{await navigator.clipboard.writeText(data.url);note.textContent='تم نسخ الدعوة ✓';}catch{fallback();}};
     button('مشاركة عبر واتساب والتطبيقات','bs-invite-share',async()=>{try{if(navigator.share){await navigator.share({title:data.title,text:data.joinable?`تعال نلعب في الغرفة ${data.code}`:`أتحداك في ${data.title}`,url:data.url});close();}else await copy();}catch(error){if(error?.name!=='AbortError')fallback();}});button('نسخ الرابط','bs-invite-copy',copy);const done=button('إغلاق','bs-invite-close',close);shade.appendChild(card);effectHost().appendChild(shade);shade.onclick=event=>{if(event.target===shade)close();};shade.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key!=='Tab')return;const controls=[...card.querySelectorAll('button,input')].filter(item=>!item.disabled),first=controls[0],last=controls.at(-1);if(event.shiftKey&&doc.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&doc.activeElement===last){event.preventDefault();first.focus();}});done.focus();doc.dispatchEvent(new Event('bs-ui-overlay'));
   }
-  root.BS_INVITES=Object.freeze({open:openInvite,share:openShareMenu,data:inviteData,set:value=>{context=value;updateCommand();}});
+  root.BS_INVITES=Object.freeze({open:openInvite,share:openShareMenu,data:inviteData,set:value=>{contextKnown=true;context=value;updateCommand();}});
   function back(){const sameOrigin=(()=>{try{return doc.referrer&&new URL(doc.referrer).origin===location.origin;}catch{return false;}})();if(sameOrigin&&history.length>1)history.back();else location.href=route==='sudoku'||route==='paths-online'?'/journey':route==='picture'||route==='online'||route==='local'?'/quiz':'/';}
   function updateCommand(){const bar=doc.getElementById('bsGameCommand');if(!bar)return;const data=inviteData(),invite=bar.querySelector('[data-command-invite]'),status=bar.querySelector('[data-command-status]');invite.textContent='دعوة صديق';invite.setAttribute('aria-label','دعوة صديق لهذه اللعبة');invite.classList.toggle('is-live',data.joinable);status.textContent=root.BS_PARTY_LINK?.back&&data.code?`جولة الجمعة · غرفة ${data.code}`:data.joinable?`غرفة ${data.code}`:data.roundClosed?'الجولة بدأت · تحدٍ جديد':'جاهز للتحدي';}
   function mountCommand(){

@@ -21,6 +21,7 @@ import {
   createSessionToken,
   hashPassword,
   normalizeGame,
+  inviteRoomVariant,
   normalizeRoomCode,
   normalizeUsername,
   publicProfile,
@@ -124,7 +125,7 @@ export function createSocialUserClass(DurableObject) {
     if (url.pathname === "/logout" && request.method === "POST") return this.logout(body.secret);
     // 33.26.1: the player can delete the account for good (Google Play: account deletion must be possible in the app and on the web)
     if (url.pathname === "/account/delete" && request.method === "POST") return this.ctx.blockConcurrencyWhile(() => this.deleteAccount(body));
-    if(url.pathname==='/pool/ledger'&&request.method==='POST'){if(!this.profile||body.action==='hold'&&this.profile.suspended)return json({ok:false,error:'account_unavailable'},403);try{return await this.ctx.blockConcurrencyWhile(async()=>json({ok:true,receipt:await poolLedger(this.ctx.storage,this.profile,body)}));}catch(error){return json({ok:false,error:error.message},409);}}
+    if(url.pathname==='/pool/ledger'&&request.method==='POST'){if(!this.profile&&body.kind==='ludo'&&['refund','settle'].includes(body.action))return json({ok:true,receipt:{id:body.id,status:'settled',award:body.action==='refund'?body.amount:body.award,actualAward:0,accountChanged:true}});if(!this.profile||body.action==='hold'&&this.profile.suspended)return json({ok:false,error:'account_unavailable'},403);try{return await this.ctx.blockConcurrencyWhile(async()=>json({ok:true,receipt:await poolLedger(this.ctx.storage,this.profile,body)}));}catch(error){return json({ok:false,error:error.message},409);}}
     if(url.pathname==='/reactions'&&request.method==='GET'){const p=accountCareer(await this.ctx.storage.get('career')||{},this.profile);return json({owned:p.owned.filter(id=>Career.reactionOf(id))});}
     if (url.pathname === "/public" && request.method === "GET") return this.publicData(url.searchParams.get("card") === "1");
     // 33.9.4: the player's picture: a ready one or an uploaded photo, reports and the owner's review
@@ -818,11 +819,11 @@ export function createSocialUserClass(DurableObject) {
     }
     const game = normalizeGame(body.game);
     const roomCode = normalizeRoomCode(body.roomCode);
-    const variant=game==='journey'&&['paths','jewels'].includes(body.variant)?body.variant:undefined;
+    const variant=roomCode?inviteRoomVariant(body.variant):game==='journey'&&['paths','jewels'].includes(body.variant)?body.variant:undefined;
     const joinPath = gameJoinPath(game, roomCode, variant);
     if (!game || !joinPath) return json({ ok: false, error: "invalid_invite" }, 400);
     const existing=await this.ctx.storage.list({prefix:'notification:',reverse:true,limit:SOCIAL_MAX_NOTIFICATIONS});
-    const duplicate=[...existing.values()].find(n=>n.type==='game_invite'&&n.from?.username===fromUsername&&n.game===game&&n.roomCode===roomCode&&n.joinPath===joinPath&&!n.read&&n.expiresAt>Date.now()&&Date.now()-n.createdAt<15000);
+    const duplicate=[...existing.values()].find(n=>n.type==='game_invite'&&n.from?.username===fromUsername&&n.game===game&&n.roomCode===roomCode&&n.joinPath===joinPath&&n.variant===variant&&!n.read&&n.expiresAt>Date.now()&&Date.now()-n.createdAt<15000);
     if(duplicate)return json({ok:true,invite:duplicate,deduplicated:true});
     const invite = {
       id: crypto.randomUUID(),

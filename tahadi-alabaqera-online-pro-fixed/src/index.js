@@ -2,7 +2,7 @@ import {activeBoardHolds,holdBoardSeat,boardSeatAdmission} from './rooms/board-r
 import {enqueueRoomRewards,nextRoomReward,retryRoomRewards} from './rooms/reward-backlog.js';
 import {publicDomino} from './games/domino-server.js';
 import {isColorState,publicColorTable} from '../public/assets/js/engines/color-tables-v33-14.js';
-import {poolEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
+import {tableEntryAmount,reservePoolEntry,settlePoolEntry} from './billiards/stakes.js';
 import {publicPegsRace,advancePegsRace} from '../public/assets/js/engines/pegs-race-engine.js';
 import {TournamentRoom,cleanTournamentLink,reportTournament,CUP_GAMES} from './competition/tournament-room.js';
 import {refreshCupWait,cupNoShowWinner} from './competition/cup-presence.js';
@@ -62,7 +62,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.59.7';
+const RELEASE='33.59.18';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -911,10 +911,10 @@ export default {
       const game = String(body.game || ""), variant = game === 'snakes' ? (['adventure','strategy','clash'].includes(body.variant) ? body.variant : 'classic') : tableVariant(game, body.variant);
       if (!TABLE_GAMES.includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
       // 33.4.0: a table size the player picked (snakes: 2, 3 or 4) has its own open table
-      let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
+      let poolStake;try{poolStake=tableEntryAmount(game,variant,body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
       const account=request.headers.has('authorization')?(await authenticate(request,env))?.username||null:null;
-      if(poolStake&&(game!=='billiards'||!account))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
-      const seats = chosenSeats(game, body.seats, variant)||(game==='domino'?2:null),humansOnly=game==='domino'||poolStake>0||body.humansOnly===true;
+      if(poolStake&&!account)return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
+      const seats = chosenSeats(game, body.seats, variant)||(game==='domino'?2:poolStake&&game==='zahra'?6:null),humansOnly=game==='domino'||poolStake>0||body.humansOnly===true;
       try {
         const stub = env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName("quick:" + game + ":" + variant + (seats ? ":s" + seats : "") + (humansOnly?":humans":"") + (poolStake?":entry"+poolStake:"")+ ":v33"));
         return await stub.fetch("https://tablequick.internal/assign", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ game, variant, seats, humansOnly,poolStake,account,ticketed:body.reserve===true }) });
@@ -934,16 +934,16 @@ export default {
         try { body = await request.json(); } catch {}
         const game = String(body.game || "");
         if (!["snakes", "zahra", "jackaroo", "dice", "baloot", "billiards", "jewels", "carrom", "pegs", "monopoly", "domino"].includes(game)) return json({ ok: false, error: "اللعبة غير مدعومة" }, 400);
-        let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
-        if(poolStake&&(game!=='billiards'||!await authenticate(request,env)))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
         let variant = tableVariant(game, body.variant);
+        let poolStake;try{poolStake=tableEntryAmount(game,variant,body.poolStake??0);}catch{return json({ok:false,error:'اختر مبلغ دخول متاح'},400);}
+        if(poolStake&&!await authenticate(request,env))return json({ok:false,error:'سجّل الدخول لطاولات العملات'},401);
         if (game === 'snakes') {
           try { variant = normalizeSnakesVariant(body.variant); }
           catch { return json({ ok: false, error: 'اختر الكلاسيك أو المطوّرة' }, 400); }
         }
         // 33.0.0: a room takes whoever comes, up to the game's table; nobody picks a count
-        const seats=chosenSeats(game, body.seats, variant)||(game==="domino"?2:null);
-        const playerLimit = game === "baloot" ? 4 : (game === "domino"||game==="monopoly"&&seats||game==="zahra"&&variant.endsWith("-team")) ? seats : seatLimit(game, variant, MAX_SEATS[game]);
+        const seats=chosenSeats(game, body.seats, variant)||(game==="domino"?2:poolStake&&game==='zahra'?6:null);
+        const playerLimit = game === "baloot" ? 4 : (game === "domino"||game==="monopoly"&&seats||game==="zahra"&&(variant.endsWith("-team")||poolStake>0)) ? seats : seatLimit(game, variant, MAX_SEATS[game]);
         const name = cleanName(body.name);
         for (let attempt = 0; attempt < 12; attempt++) {
           const code = roomCodeFor(game);
@@ -954,7 +954,7 @@ export default {
             method: "POST", headers: { "content-type": "application/json" },
             body: JSON.stringify({ code, hostKey, game, playerLimit, name, variant,poolStake,humansOnly:poolStake>0, open: body.open !== false, seats }),
           });
-          if (res.status === 201) return json({ ok: true, code, hostKey, game, playerLimit, variant, seats });
+          if (res.status === 201) return json({ ok: true, code, hostKey, game, playerLimit, variant, seats,poolStake });
           if(res.status!==409){const failure=await res.json().catch(()=>({})),requestId=failure.requestId||crypto.randomUUID();return json({ok:false,code:failure.code==='ROOM_INITIALIZATION_FAILED'?'ROOM_INITIALIZATION_FAILED':'BOARD_ENGINE_UNAVAILABLE',error:'فشل تشغيل غرفة اللعبة على السيرفر. أعد المحاولة؛ إذا تكرر الخطأ افحص نشر محرك الغرف.',requestId,release:RELEASE},503)}
         }
         return json({ ok: false, error: "تعذر إنشاء غرفة الآن" }, 503);
@@ -2036,13 +2036,14 @@ export class BoardRoom extends DurableObject {
     if(this.room){if(body.tournament?.token&&this.room.tournament?.token===body.tournament.token&&this.room.tournament.match===body.tournament.match)return json({ok:true},201);return json({ok:false,error:'room_exists'},409);}
     const game=String(body.game||'');if(!['snakes','zahra','jackaroo','dice','baloot','billiards','jewels','carrom','pegs','monopoly','domino'].includes(game))return json({ok:false,error:'invalid_game'},400);
     let variant=tableVariant(game,body.variant);if(game==='snakes')try{variant=normalizeSnakesVariant(body.variant)}catch{return json({ok:false,error:'invalid_variant'},400)}
-    let poolStake;try{poolStake=poolEntryAmount(body.poolStake??0);if(poolStake&&game!=='billiards')throw Error();}catch{return json({ok:false,error:'invalid_pool_entry'},400);}
+    let poolStake;try{poolStake=tableEntryAmount(game,variant,body.poolStake??0);}catch{return json({ok:false,error:'invalid_pool_entry'},400);}
     const tournament=['billiards','zahra','monopoly','snakes','dice','pegs'].includes(game)?cleanTournamentLink(body.tournament):null;if(body.tournament&&!tournament)return json({ok:false,error:'invalid_tournament'},400);
     const partyLink=game==='baloot'?null:cleanPartyLink(body.party);
+    if(poolStake&&(partyLink||tournament))return json({ok:false,error:'invalid_table_entry'},400);
     // 33.0.0: a room takes as many as come (up to the game's table); a group room
     // still opens a table sized for exactly its players.
-    const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:chosenSeats(game,body.seats,variant);
-    const playerLimit=game==='baloot'?4:((game==='domino'||game==='monopoly'||game==='zahra'&&variant.endsWith('-team'))&&tableSeats)?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
+    const tableSeats=tournament&&game!=='billiards'?chosenSeats(game,2,variant):partyLink&&body.seats===undefined&&!['zahra','jackaroo'].includes(game)?null:(chosenSeats(game,body.seats,variant)||(poolStake&&game==='zahra'?6:null));
+    const playerLimit=game==='baloot'?4:((game==='domino'||game==='monopoly'||game==='zahra'&&(variant.endsWith('-team')||poolStake>0))&&tableSeats)?tableSeats:partyLink?(game==='jackaroo'?(Number(body.playerLimit)===6?6:4):Math.min(MAX_SEATS[game],Math.max(2,tableSeats||Number(body.playerLimit)||2))):body.publicMatch===true&&tableSeats?tableSeats:MAX_SEATS[game];
     const now=Date.now(),room={code:body.code,hostKey:body.hostKey,game,variant,playerLimit:seatLimit(game,variant,playerLimit),createdAt:now,updatedAt:now,expiresAt:now+24*60*60*1000,status:'lobby',players:{},order:[],state:null,pendingRoll:null,turnDeadline:null,version:0};
     // A public table (Baloot quick, or «العب الحين») starts by itself after the lobby countdown.
     room.poolStake=poolStake;room.humansOnly=(game==='domino'&&body.publicMatch===true)||poolStake>0||body.humansOnly===true;
@@ -2172,7 +2173,8 @@ export class BoardRoom extends DurableObject {
     const seat = this.playerIndex(player.id), why = canReroll(this.room, seat);
     const reasons = { wrong_turn: 'مو دورك الآن', roll_first: 'ارمِ النرد أول', reroll_used: 'أعدت الرمية مرة في هالدور', reroll_unavailable: 'إعادة الرمية تكون قبل ما تحرّك، وما تنعاد الستة', match_not_playing: 'المباراة غير نشطة' };
     if (why) return this.sendError(ws, reasons[why] || 'تعذرت إعادة الرمية');
-    if (msg.expectedVersion !== undefined && msg.expectedVersion !== this.room.version) return this.sendError(ws, 'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
+    if (this.room.turnDeadline && Date.now() >= this.room.turnDeadline) return this.sendError(ws, 'انتهى دورك قبل إعادة الرمية');
+    if (msg.expectedVersion !== this.room.version) return this.sendError(ws, 'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
     if (!player.username) return this.sendError(ws, 'سجّل دخولك عشان تستخدم الجواهر');
     const stub = getSocialStub(this.env, player.username); if (!stub) return this.sendError(ws, 'تعذرت إعادة الرمية');
     const key = rerollKey(this.room), receipt = 'ludo:' + this.room.code + ':' + key.replace(/[^0-9:]/g, '');
@@ -2180,7 +2182,8 @@ export class BoardRoom extends DurableObject {
     try { paid = await (await stub.fetch('https://social.internal/career/roomspend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: receipt }) })).json(); }
     catch { return this.sendError(ws, 'تعذرت إعادة الرمية — جرّب مرة ثانية'); }
     if (!paid?.ok) return this.sendError(ws, paid?.error === 'insufficient_gems' ? 'ما عندك جواهر 💎 — تقدر تشتريها من المتجر' : 'تعذرت إعادة الرمية');
-    // the room may have moved on while the gem was being taken (a timeout): the gem stays spent only for this turn's key
+    // The room's input gate encloses both the debit and game mutation, so a timeout or pass cannot
+    // advance the turn during the cross-object debit. Keep the key validation as a defensive check.
     if (rerollKey(this.room) !== key || canReroll(this.room, seat)) return this.sendError(ws, 'انتهى دورك قبل إعادة الرمية');
     let steps;
     try { steps = rerollZahra(this.room, seat, secureUnit, () => this.randomDie()); }
@@ -2236,6 +2239,7 @@ export class BoardRoom extends DurableObject {
     return {
       code: this.room.code,
       game: this.room.game,poolStake:this.room.poolStake||0,poolPrize:(this.room.poolStake||0)*2,poolSettlement:this.room.poolEntry?.phase||null,
+      ...(this.room.poolEntry?.kind==='ludo'&&Array.isArray(this.room.poolEntry.actualAwards)&&me?.username?{entryAward:this.room.poolEntry.actualAwards[this.room.poolEntry.players.indexOf(me.username)]}:{}),
       variant: this.room.variant || 'classic',
       ...(this.room.tournament?{tournament:this.room.tournament.code,...(this.room.noShow?{noShow:true}:{})}:{}),
       serverNow: Date.now(),
@@ -2387,21 +2391,32 @@ export class BoardRoom extends DurableObject {
       return this.ctx.blockConcurrencyWhile(()=>this.initializeRoom(body));
     }
 
+    // Validate the same active match and authenticated seats before accepting
+    // a new in-room gift. A retried receipt does not repeat this preflight.
+    if(url.hostname==='board.internal'&&url.pathname==='/gift-context'&&request.method==='POST'){
+      const g=await request.json().catch(()=>({})),r=this.room;
+      if(!r||r.status!=='playing'||g.room?.code!==r.code||g.room?.startedAt!==r.startedAt)return json({ok:false},409);
+      const ok=!!this.giftRoomMembers(g);return json({ok},ok?200:403);
+    }
     // Only an internal coordinator may announce an actually delivered gift.
     // Membership, exact match and receipt are rechecked, independent of game turns.
     if(url.hostname==='board.internal'&&url.pathname==='/gift-announcement'&&request.method==='POST'){
       const body=await request.json().catch(()=>({}));
       return this.ctx.blockConcurrencyWhile(async()=>{
-        const g=body.gift,r=this.room,now=Date.now();
-        if(!r||r.status!=='playing'||!g||g.state!=='delivered'||g.room?.code!==r.code||g.room?.startedAt!==r.startedAt||typeof g.ref!=='string'||!/^[-a-zA-Z0-9_]{16,64}$/.test(g.ref)||!Number.isSafeInteger(g.at)||g.at<now-120000||g.at>now+1000)return json({ok:false},409);
-        const from=r.order.map(id=>r.players[id]).find(p=>p?.username===g.from&&!p.bot),to=r.order.map(id=>r.players[id]).find(p=>p?.username===g.to&&!p.bot);
+        const g=body.gift,r=this.room,now=Date.now(),deliveredAt=g?.deliveredAt??g?.at;
+        if(!r||r.status!=='playing'||!g||g.state!=='delivered'||g.room?.code!==r.code||g.room?.startedAt!==r.startedAt||typeof g.ref!=='string'||!/^[-a-zA-Z0-9_]{16,64}$/.test(g.ref)||!Number.isSafeInteger(deliveredAt)||deliveredAt<now-120000||deliveredAt>now+1000)return json({ok:false},409);
+        const members=this.giftRoomMembers(g),{from,to}=members||{};
         const item=Career.CATALOG.find(it=>it.id===g.item&&it.id.startsWith('move-tribute-'));
         if(!from||!to||from.id===to.id||!item)return json({ok:false},403);
         const key='room-gift-announcements',old=(await this.ctx.storage.get(key)||[]).filter(x=>x.at>=now-120000);
         if(old.some(x=>x.ref===g.ref))return json({ok:true,duplicate:true});
         if(old.length>=512)return json({ok:false},429);
-        await this.ctx.storage.put(key,[...old,{ref:g.ref,at:now}]);
-        const packet=JSON.stringify({type:'room-gift',ref:g.ref,code:r.code,startedAt:r.startedAt,item:item.id,itemName:item.name,from:from.id,fromName:from.name,to:to.id,toName:to.name});
+        const event={type:'room-gift',ref:g.ref,code:r.code,startedAt:r.startedAt,item:item.id,itemName:item.name,from:from.id,fromName:from.name,to:to.id,toName:to.name};
+        // Persist the safe, public event before broadcasting: reconnecting
+        // seats can recover a missed celebration without a second purchase.
+        const kept=old.map((x,i)=>i<old.length-23?{ref:x.ref,at:x.at}:x);
+        await this.ctx.storage.put(key,[...kept,{ref:g.ref,at:now,event}]);
+        const packet=JSON.stringify(event);
         for(const socket of this.ctx.getWebSockets())try{if(socket.deserializeAttachment()?.playerId)socket.send(packet)}catch{}
         return json({ok:true});
       });
@@ -2462,6 +2477,7 @@ export class BoardRoom extends DurableObject {
         let owned=[];try{owned=JSON.parse(request.headers.get('x-bs-characters')||'[]')}catch{}
         player.allowedCharacters=['fox',...(Array.isArray(owned)?owned:[])].filter((id,index,list)=>BOARD_CHARACTERS.includes(id)&&list.indexOf(id)===index);
         const requested=url.searchParams.get('character'),equipped=request.headers.get('x-bs-character');
+        if(this.room.game==='jewels'&&this.room.status==='lobby'){const allowed=new Set(['hammer','cross','storm','pick','shuffle']);const tools=(url.searchParams.get('jewelsTools')||'').split(',').filter(id=>allowed.has(id));player.jewelsTools=[...new Set([...tools,'hammer','cross'])].slice(0,2);}
         if(this.room.status==='lobby')player.character=player.allowedCharacters.includes(equipped)?equipped:player.allowedCharacters.includes(requested)?requested:'fox';
         // 33.0.0: the dice and stone a player equipped. An account's come from its career
         // (set by the Worker); a guest shows the free ones it picked.
@@ -2488,11 +2504,29 @@ export class BoardRoom extends DurableObject {
       await this.persist();
       if(this.room.tournament&&this.room.status==='lobby')await this.scheduleNextAlarm();
       server.send(JSON.stringify({ type: "welcome", playerId: player.id, token: player.token, state: this.publicState(player.id) }));
+      await this.replayRoomGifts(server);
       this.broadcast();
       await this.partyTableArrival();
       return webSocketResponse(client, protocol);
     }
     return json({ ok: false, error: "not_found" }, 404);
+  }
+
+  giftRoomMembers(g){
+    const rows=this.room?.order.map(id=>this.room.players[id])||[];
+    const find=(name,birth)=>typeof name==='string'&&name&&rows.find(p=>p?.username===name&&!p.bot&&(!Number.isSafeInteger(birth)||!Number.isSafeInteger(p.accountBirth)||p.accountBirth===birth));
+    const from=find(g.from,g.fromBorn),to=find(g.to,g.born);
+    return from&&to&&from.id!==to.id?{from,to}:null;
+  }
+
+  async replayRoomGifts(socket){
+    if(this.room?.status!=='playing')return;
+    try{
+      const rows=await this.ctx.storage.get('room-gift-announcements')||[],now=Date.now();
+      for(const {event} of rows.filter(x=>x.event?.startedAt===this.room.startedAt&&x.event?.code===this.room.code&&x.at>=now-30000).slice(-12)){
+        socket.send(JSON.stringify(event));
+      }
+    }catch{}
   }
 
   async assignPublicTable(key,{game,variant='classic',seats=null,humansOnly=false,poolStake=0,openPlay=true,account=null,ticketed=false}){
@@ -2511,7 +2545,7 @@ export class BoardRoom extends DurableObject {
       if(held.ok){
         const seat=await held.json();
         await this.ctx.storage.put(key,current);
-        return json({ok:true,code:current.code,game,variant,seats,...(seat.ticket?{ticket:seat.ticket,ticketExpiresAt:seat.expiresAt}:{})});
+        return json({ok:true,code:current.code,game,variant,seats,poolStake,...(seat.ticket?{ticket:seat.ticket,ticketExpiresAt:seat.expiresAt}:{})});
       }
       if(held.status!==409&&held.status!==404)break;
       current=null;
@@ -2607,7 +2641,8 @@ export class BoardRoom extends DurableObject {
         // 33.56.0: leaving a cup match on purpose hands it to the other player, so the cup never stalls
         // (a reload or a dropped line is not leaving: it keeps the seat as before)
         if(this.room.tournament&&this.room.status==='playing'&&this.room.state&&this.room.order?.length===2&&['billiards','zahra','monopoly','snakes','dice','pegs'].includes(this.room.game)){const seat=this.playerIndex(player.id);if(seat>=0){const other=1-seat;this.room.state=this.room.game==='billiards'?{...this.room.state,winner:other,phase:'over',last:{by:seat,reason:'forfeit',result:'forfeit',potted:[]}}:this.room.game==='monopoly'?{...this.room.state,winner:other,phase:'over',endedBy:'forfeit'}:{...this.room.state,winner:other};this.room.forfeit={by:seat,at:Date.now()};this.room.version++;this.finishGame();return await this.saveAndBroadcast();}}
-        if(this.room.poolStake&&this.room.status==='playing'&&this.room.state){const seat=this.playerIndex(player.id);this.room.state={...this.room.state,winner:1-seat,phase:'over',last:{by:seat,reason:'forfeit',result:'forfeit',potted:[]}};this.room.version++;this.finishGame();return await this.saveAndBroadcast();}
+        if(this.room.game==='billiards'&&this.room.poolStake&&this.room.status==='playing'&&this.room.state){const seat=this.playerIndex(player.id);this.room.state={...this.room.state,winner:1-seat,phase:'over',last:{by:seat,reason:'forfeit',result:'forfeit',potted:[]}};this.room.version++;this.finishGame();return await this.saveAndBroadcast();}
+        if(this.room.game==='zahra'&&this.room.poolStake&&this.room.status==='playing'&&this.room.state){const seat=this.playerIndex(player.id);if(seat>=0){this.room.entryForfeits=[...new Set([...(this.room.entryForfeits||[]),player.username])];if(this.room.order.length===2){this.room.state={...this.room.state,winner:1-seat};this.finishGame();}this.room.version++;return await this.saveAndBroadcast();}}
         if (this.room.status === "lobby") return await this.leaveLobby(player, ws);
         return;
       }
@@ -2687,7 +2722,7 @@ export class BoardRoom extends DurableObject {
       }
       if (this.room.status !== "playing" || !this.room.state) return this.sendError(ws, "المباراة غير نشطة");
       // 33.22.0: «أعد الرمية» in لودو costs one gem from the player's account
-      if (msg.type === 'ludo_reroll') return await this.ludoReroll(ws, player, msg);
+      if (msg.type === 'ludo_reroll') return await this.ctx.blockConcurrencyWhile(() => this.ludoReroll(ws, player, msg));
       const independentJewels = isJewelsRaceTable(this.room) && ['jewels_swap','jewels_booster','jewels_finish'].includes(msg.type)||isPegsRaceTable(this.room)&&['pegs_roll','pegs_pick','pegs_peek'].includes(msg.type);
       if(!independentJewels&&['roll','mono','snakes_choose','jackaroo_play','jackaroo_burn_all','ludo_move','ludo_pass','dice_roll','dice_bank','pool_shot','jewels_swap','jewels_booster','carrom_shot','pegs_roll','pegs_pick','pegs_peek','color_claim','color_answer','color_roll','color_pick','color_bank','color_continue','dm_place','dm_draw','dm_pass'].includes(msg.type)&&msg.expectedVersion!==this.room.version)return this.sendError(ws,'تغيرت حالة الجولة — انتظر التحديث ثم حاول');
       if (TABLE_GAMES.includes(this.room.game)) {
@@ -2696,7 +2731,7 @@ export class BoardRoom extends DurableObject {
         catch (error) {
           const code = String(error?.message || error);
           const messages = { hand_can_move: 'عندك ورقة تقدر تلعبها، ما تقدر تحرق الكل', wrong_turn: 'مو دورك الآن', move_first: 'اختر الحجر أولًا', choose_first:'اختر إحدى الرميتين أولًا', invalid_choice:'اختر رمية من المعروضتين', roll_first: 'ارمِ النرد أولًا', power_unavailable: 'القدرة غير متاحة الآن', illegal_move: 'الحركة غير صالحة', illegal_ludo_move: 'الحركة غير صالحة', invalid_action: 'أمر غير معروف', match_not_playing: 'المباراة غير نشطة', bad_place: 'ما تقدر تحط البيضاء هنا', place_first: 'حط الكرة البيضاء أول', invalid_shot: 'الضربة غير صالحة', match_over: 'المباراة خلصت', not_roll: 'اختر حجرًا أولًا', not_pick: 'ارمِ نرد الألوان أولًا', invalid_peg: 'اختر حجرًا من اللي على اللوحة', no_peeks: 'استخدمت عين الصقر في هذي الجولة', look_phase: 'احفظ الألوان، اللعب يبدأ بعد شوي' };
-          const jewelsMessages = { stale_move:'وصلت حركتك سابقًا؛ تم تحديث لوحتك', invalid_sequence:'حدّث اللوحة ثم حاول الحركة مجددًا', run_finished:'اكتملت جولتك؛ ننتظر النتيجة', match_expired:'انتهى وقت التحدي', no_match:'اختر تبديلًا يصنع تطابقًا', not_charged:'القدرة لم تكتمل بعد', not_adjacent:'اختر جوهرتين متجاورتين', bad_cell:'اختر جوهرة داخل اللوحة' };
+          const jewelsMessages = { stale_move:'وصلت حركتك سابقًا؛ تم تحديث لوحتك', invalid_sequence:'حدّث اللوحة ثم حاول الحركة مجددًا', run_finished:'اكتملت جولتك؛ ننتظر النتيجة', match_expired:'انتهى وقت التحدي', no_match:'اختر تبديلًا يصنع تطابقًا', not_charged:'القدرة لم تكتمل بعد',tool_used:'استخدمت هذه الأداة لهذه الجولة',tool_not_selected:'هذه ليست الأداة التي اخترتها قبل المباراة', not_adjacent:'اختر جوهرتين متجاورتين', bad_cell:'اختر جوهرة داخل اللوحة' };
           this.sendError(ws, messages[code] || jewelsMessages[code] || 'تعذر تنفيذ الحركة');
           if (independentJewels) { try { ws.send(JSON.stringify({type:'state',state:this.publicState(player.id)})); } catch {} }
           return;
@@ -2727,14 +2762,25 @@ export class BoardRoom extends DurableObject {
   async startGame(quick = false) {
     if(this.room.tournament&&(this.room.order.length!==2||!this.room.order.every(id=>this.room.players[id]?.connected)))return;
     if(this.room.humansOnly&&(this.room.order.length!==this.room.playerLimit||!this.room.order.every(id=>this.room.players[id]?.connected)))return;
-    if(this.room.poolStake){if(this.room.order.length!==2||this.room.order.some(id=>this.room.players[id]?.poolAccepted!==this.room.poolStake))return;try{await this.ctx.blockConcurrencyWhile(()=>reservePoolEntry(this,u=>getSocialStub(this.env,u)));}catch(error){for(const id of this.room.order)this.room.players[id].poolAccepted=0;this.room.version++;await this.saveAndBroadcast();for(const ws of this.ctx.getWebSockets())this.sendError(ws,error.message);return;}}
+    if(this.room.poolStake){
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        const r=this.room;if(r.status!=='lobby'||r.order.length!==r.playerLimit||r.order.some(id=>!r.players[id]?.connected||r.players[id]?.poolAccepted!==r.poolStake))return;
+        // A previous reserve that is still being compensated may not be replaced.
+        if(r.poolEntry&&!['settled','refunded'].includes(r.poolEntry.phase))return;
+        try{await reservePoolEntry(this,u=>getSocialStub(this.env,u));}
+        catch(error){for(const id of r.order)r.players[id].poolAccepted=0;r.version++;await this.saveAndBroadcast();for(const ws of this.ctx.getWebSockets())this.sendError(ws,error.message);return;}
+        r.skillReported=false;r.skillRetryAt=null;delete r.entryForfeits;
+        const steps=startTable(r,{quick,rng:secureUnit,roll:()=>this.randomDie(),now:Date.now()});
+        return await this.settleTable(steps);
+      });
+    }
     this.room.skillReported=false;this.room.skillRetryAt=null;
     const steps = startTable(this.room, { quick, rng: secureUnit, roll: () => this.randomDie(), now: Date.now() });
     return await this.settleTable(steps);
   }
 
   async resetForRematch() {
-    if(this.room.poolEntry&&!['settled','refunded'].includes(this.room.poolEntry.phase))return;delete this.room.poolEntry;this.room.poolRetryAt=null;for(const id of this.room.order)this.room.players[id].poolAccepted=0;
+    if(this.room.poolEntry&&!['settled','refunded'].includes(this.room.poolEntry.phase))return;delete this.room.poolEntry;delete this.room.entryForfeits;this.room.poolRetryAt=null;for(const id of this.room.order)this.room.players[id].poolAccepted=0;
     if(this.room.tournament)return;
     if (!this.room.rewardsComplete || this.room.game==='billiards'&&!this.room.skillReported){
       const jobs=this.room.rewardsComplete?[]:this.boardRewardJobs();

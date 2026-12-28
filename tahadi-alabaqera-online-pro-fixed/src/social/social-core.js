@@ -70,8 +70,10 @@ export function normalizeGame(value) {
   return SOCIAL_CHALLENGE_GAMES.has(game) ? game : "";
 }
 
+export function normalizeInviteGame(value, roomCode) {const raw=String(value||'').trim().toLowerCase();return roomCode&&raw==='reaction'?'focus':normalizeGame(raw);}
+export function inviteRoomVariant(value) {return typeof value==='string'&&/^[a-z0-9-]{1,32}$/.test(value)?value:undefined;}
 export function gameJoinPath(game, roomCode, variant) {
-  const normalizedGame = normalizeGame(game);
+  const normalizedGame = normalizeInviteGame(game, roomCode);
   const code = normalizeRoomCode(roomCode);
   if (!normalizedGame) return "";
   const page = JOIN_ROUTES.get(normalizedGame) || `/${normalizedGame}`;

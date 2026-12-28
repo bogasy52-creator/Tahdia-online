@@ -5,7 +5,7 @@
    This module owns the room: the menu, the lobby, the connection, the steps to
    play one by one, and what happens after the match. The page only draws the
    game (`apply`) and sends its moves (`send`). */
-import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.59.6-gifts';
+import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.59.13';
 import {ludoProgressValue} from './engines/ludo-engine.js?v=33.59.6-route';
 
 const QUICK_SEATS={snakes:4,zahra:6,jackaroo:6,dice:3,billiards:2,carrom:2,pegs:2,monopoly:4};
@@ -23,7 +23,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
       onSelect:variant=>client?.send('ludo_mode',{variant})};
   };
   const menuHost=$('#gameMenu');
-  let client=null,room=null,quickMode=null,quickSeats=null,quickHumans=['billiards','jewels'].includes(game),leaving=false,retriedQuick=false;
+  let client=null,room=null,quickMode=null,quickSeats=null,quickOptions={},quickHumans=['billiards','jewels'].includes(game),leaving=false,retriedQuick=false;
   const player=createStepPlayer(async(next,{animate,signal})=>{
     if(signal?.aborted)return;
     room=next;window.BS_HERO_FX?.frame(next);
@@ -52,9 +52,9 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   const menu=window.BS_GAME_MENU.mount(menuHost,{
     game,title,modes,modesLabel,seats,seatsDefault,quickNote,roomNote,humanChoice:true,humansOnly:quickHumans,
     ...(game==='dice'?{showPawn:false,loadoutHref:'/shop?filter=dice'}:{}),
-    onQuick:async({mode,seats:count,humansOnly=false})=>{quickHumans=humansOnly;quickMode=mode;quickSeats=count||null;retriedQuick=false;connect();await client.quick(menu.name(),{variant:mode||'classic',seats:count||null,humansOnly:quickHumans,...roomOptions?.()});window.BS_AUDIO?.play?.('join');},
+    onQuick:async({mode,seats:count,humansOnly=false})=>{quickHumans=humansOnly;quickMode=mode;quickSeats=count||null;retriedQuick=false;quickOptions=roomOptions?.()||{};connect();await client.quick(menu.name(),{variant:mode||'classic',seats:count||null,humansOnly:quickHumans,...quickOptions});window.BS_AUDIO?.play?.('join');},
     onCreate:async({mode,seats:count})=>{quickMode=null;connect();await client.create(menu.name(),0,{variant:mode||'classic',seats:count||null,...roomOptions?.()});window.BS_AUDIO?.play?.('join');},
-    onJoin:async({code})=>{quickMode=null;connect();await client.join(code,menu.name());window.BS_AUDIO?.play?.('join');},
+    onJoin:async({code})=>{if(game==='jewels'&&window.BS_JEWELS_LOADOUT?.confirmForRoom&&!await window.BS_JEWELS_LOADOUT.confirmForRoom(code))return;quickMode=null;connect();await client.join(code,menu.name());window.BS_AUDIO?.play?.('join');},
     onResume:async({code})=>{quickMode=null;connect();await client.join(code,menu.name());}
   });
   const stopTimer=bindRoomCountdown($('#turnTimer'),()=>room?.status==='playing'&&room.turnDeadline?room:null);
@@ -73,7 +73,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   // 33.46.0: «مبلغ اللعب» from the lobby is paid from the table's own result (once: the stake keeps a receipt)
   function stakeResult(next){
     try{
-      if(next.status!=='finished'||!window.BS_STAKE?.current?.()||game==='zahra'&&(next.tournament||next.state?.teams||next.state?.chaos))return;
+      if(next.status!=='finished'||!window.BS_STAKE?.current?.()||game==='zahra'&&(next.tournament||next.state?.teams||next.state?.chaos||/^ludo(?:-|$)/.test(next.variant||'')))return;
       const s=next.state||{},me=next.me?.index,players=next.players||[];if(me==null||me<0)return;
       const win=game==='jackaroo'?(s.winnerTeam!=null&&me%2===s.winnerTeam):s.winner===me;
       const progress=i=>{const p=s.players?.[i]||{};const n=Number(p.position??p.score??p.points);return Number.isFinite(n)?n:(p.tokens||p.marbles||[]).reduce((t,v)=>t+Math.max(0,Number(game==='zahra'?ludoProgressValue(s,v):v)+1),0);};
@@ -104,7 +104,7 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
       onStatus:status=>onStatus?.(status),
       onError:message=>{
         // a public table that started before we got in: find the next one
-        if(quickMode!==null&&!retriedQuick&&!room&&/بدأت|ممتلئة|انتهت/.test(message)){retriedQuick=true;setTimeout(()=>menu.busy(false),0);client.quick(menu.name(),{variant:quickMode||'classic',seats:quickSeats,humansOnly:quickHumans,...roomOptions?.()}).catch(()=>{});return;}
+        if(quickMode!==null&&!retriedQuick&&!room&&!(game==='zahra'&&/^ludo(?:-|$)/.test(quickMode))&&/بدأت|ممتلئة|انتهت/.test(message)){retriedQuick=true;setTimeout(()=>menu.busy(false),0);client.quick(menu.name(),{variant:quickMode||'classic',seats:quickSeats,humansOnly:quickHumans,...quickOptions}).catch(()=>{});return;}
         onError?.(message);
       }
     });
@@ -114,6 +114,12 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   function lobbyModel(next){
     const people=(next.players||[]).filter(p=>!p.bot);
     const host=next.me?.role==='host'&&!next.publicMatch;
+    const ludo=/^ludo(?:-|$)/.test(next.variant||'')&&game==='zahra',fee=ludo?Number(next.poolStake)||0:0;
+    const accepted=people.find(p=>p.id===next.me?.id)?.poolAccepted===fee;
+    const entry=ludo?{
+      amount:fee,accepted:fee>0&&accepted,ready:people.filter(p=>p.poolAccepted===fee).length,total:next.playerLimit||next.tableSeats||0,
+      onAccept:()=>client?.send('pool_accept_entry',{amount:fee})
+    }:null;
     // a table the group room (الجمعة) opened: it starts by itself when its players are in
     const party=next.party?.first?next.party:null;
     if(party)return {
@@ -126,13 +132,13 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     };
     return {
       code:next.code,isPublic:Boolean(next.publicMatch),deadline:next.lobbyDeadline,serverNow:next.serverNow,receivedAt:next.clientReceivedAt,
-      seats:next.publicMatch?(next.tableSeats||QUICK_SEATS[game]):0,variant:next.variant,
+      seats:next.publicMatch||fee?(next.tableSeats||QUICK_SEATS[game]):0,variant:next.variant,entry,
       modePicker:!next.publicMatch&&!next.party&&!next.tournament&&!next.poolStake?(game==='monopoly'?{canChange:host,options:modes,selected:next.variant,onSelect:variant=>client?.send('monopoly_mode',{variant})}:ludoRoomMode(next)):null,
       title:next.publicMatch?'نجمع اللاعبين':'غرفتك جاهزة',
       note:next.poolStake?'تبدأ بعد حضور اللاعبين وموافقة كل واحد على مبلغ الدخول. العملات تُحجز مرة واحدة عند بدء المباراة.':next.humansOnly?'بانتظار اكتمال اللاعبين الحقيقيين. يمكنك إلغاء البحث والعودة للتدريب.':next.publicMatch?(lobbyNote?.(next,true)||'تبدأ بعد العد وتكتمل المقاعد بمنافسين متنوعي المستوى.'):(lobbyNote?.(next,false)||'أرسل الرمز لأصحابك. تبدأ بمن حضر، وتكتمل الطاولة تلقائيًا.'),
-      players:people.map((p,i)=>({name:p.name,username:p.username,photo:p.photo,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected,...(game==='zahra'&&!next.publicMatch&&next.variant?.endsWith('-team')?{team:['الفريق أ','الفريق ب','الفريق ج'][Math.floor(i/2)]}:{})})),
+      players:people.map((p,i)=>({name:p.name,username:p.username,photo:p.photo,host:p.role==='host'&&!next.publicMatch,me:p.id===next.me?.id,connected:p.connected,...(fee?{entryApproved:p.poolAccepted===fee}:{}),...(game==='zahra'&&!next.publicMatch&&next.variant?.endsWith('-team')?{team:['الفريق أ','الفريق ب','الفريق ج'][Math.floor(i/2)]}:{})})),
       canStart:host&&!next.poolStake,startDisabled:people.some(p=>!p.connected),startLabel:people.length>1?'ابدأ المباراة':'ابدأ المباراة',
-      waitingText:'بانتظار المضيف يبدأ المباراة',
+      waitingText:fee?'تبدأ تلقائيًا عند اكتمال اللاعبين والموافقة':'بانتظار المضيف يبدأ المباراة',
       onStart:()=>client?.send('start'),
       onLeave:()=>leave()
     };
@@ -173,9 +179,9 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
     if(!room)return;
     if(room.tournament){location.href='/tournament?room='+encodeURIComponent(room.tournament);return;}
     if(room.publicMatch){
-      const mode=room.variant||quickMode||'classic',seats=room.tableSeats||quickSeats||null;
-      leave();menu.setMode?.(mode);quickMode=mode;quickSeats=seats;retriedQuick=false;connect();
-      try{await client.quick(menu.name(),{variant:mode,seats,humansOnly:quickHumans,...roomOptions?.()});}catch(error){window.BS_PLATFORM?.toast?.(error.message);menu.menu();}
+      const mode=room.variant||quickMode||'classic',seats=room.tableSeats||quickSeats||null,fee=game==='zahra'&&/^ludo(?:-|$)/.test(mode)?room.poolStake||0:null;
+      leave();menu.setMode?.(mode);quickMode=mode;quickSeats=seats;retriedQuick=false;quickOptions=fee===null?(roomOptions?.()||{}):{poolStake:fee};if(game==='jewels')quickOptions={...quickOptions,variant:mode};connect();
+      try{await client.quick(menu.name(),{variant:mode,seats,humansOnly:quickHumans,...quickOptions});}catch(error){window.BS_PLATFORM?.toast?.(error.message);menu.menu();}
       return;
     }
     const current=window.BS_BOARD_ROOM;
@@ -203,10 +209,12 @@ export function createTable({game,page=null,title=null,modes=null,modesLabel,sea
   // a room code in the address (an invite, the party, «ارجع لمباراتك»)
   const invited=new URLSearchParams(location.search).get('room');
   if(/^\d{6}$/.test(invited||'')){
-    connect();
-    client.join(invited,menu.name()).then(()=>window.BS_AUDIO?.play?.('join')).catch(error=>{menu.menu();menu.say(error.message,true);window.BS_PLATFORM?.toast?.(error.message);});
+    Promise.resolve().then(async()=>{
+      if(game==='jewels'&&window.BS_JEWELS_LOADOUT?.confirmForRoom&&!await window.BS_JEWELS_LOADOUT.confirmForRoom(invited))return;
+      connect();await client.join(invited,menu.name());window.BS_AUDIO?.play?.('join');
+    }).catch(error=>{menu.menu();menu.say(error.message,true);window.BS_PLATFORM?.toast?.(error.message);});
   }
-  window.addEventListener('pagehide',()=>{client?.stopTransport();});
+  window.addEventListener('pagehide',()=>{client?.suspendTransport();});
   return {
     get room(){return room;},
     get client(){return client;},

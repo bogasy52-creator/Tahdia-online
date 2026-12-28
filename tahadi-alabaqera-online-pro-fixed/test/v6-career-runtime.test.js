@@ -50,3 +50,20 @@ test('a gift response after switching accounts cannot overwrite the new sender b
  h.storage.set('bs_social_session','playerb.'+'b'.repeat(43));finish();await assert.rejects(result,/account_changed/);
  await h.context.BS_CAREER.refresh();assert.equal(h.context.BS_CAREER.account(),'playerb');assert.equal(h.context.BS_CAREER.get().coins,999);
 });
+
+
+test('gift send retries the identical order and resumes accepted pending receipts without a second charge',async()=>{
+ const h=await harness(),order={id:'retry-gift-1234567',item:'move-tribute-rose',price:50,to:'playerb',born:300};
+ const bodies=[];let spent=0;h.context.setTimeout=(fn)=>{queueMicrotask(fn);return 1;}
+ h.context.fetch=async(url,options)=>{
+  if(String(url).endsWith('/gifts')){
+   const body=JSON.parse(options.body);bodies.push(body);
+   if(bodies.length===1){spent=50;throw new TypeError('lost reply');}
+   assert.equal(body.id,order.id);
+   return Response.json({ok:true,gift:{state:bodies.length===2?'pending':'delivered'},wallet:{username:'playera',career:Career.normalize({coins:100-spent,name:'A'})}});
+  }
+  return Response.json({username:'playera',career:Career.normalize({coins:100-spent,name:'A'})});
+ };
+ await h.runFile('assets/js/career-client.js');const result=await h.context.BS_CAREER.sendGift(order);
+ assert.equal(result.gift.state,'delivered');assert.deepEqual(bodies,[order,order,{id:order.id,resume:true}]);assert.equal(h.context.BS_CAREER.get().coins,50);
+});

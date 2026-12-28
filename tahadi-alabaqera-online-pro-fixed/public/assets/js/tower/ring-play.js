@@ -278,6 +278,6 @@ export function playRing(renderer,audio,quit,autoQuality){
   if(state.done&&!announced)finish();
   view.draw(state,dt);
  }
- return {get event(){return Number(eventPick.value);},mode:i=>GEL_MODES[i]||'كأس منوّع',get opening(){return chosen;},title:i=>ARENAS[i]||'',get skin(){return skin;},pick,model,get active(){return active;},choose,leagueSolo,solo,stop,draw,sync,invalidate,releasePreview,
+ return {get event(){return Number(eventPick.value);},mode:i=>GEL_MODES[i]||'كأس منوّع',get opening(){return chosen;},title:i=>ARENAS[i]||'',get skin(){return skin;},pick,model,get active(){return active;},releaseInput(){clear();send();},choose,leagueSolo,solo,stop,draw,sync,invalidate,releasePreview,
   packet(m){if(active&&host&&m.match===match&&m.ring.round===state.round&&!state.done)state=m.ring;}};
 }

@@ -9,6 +9,7 @@ const difficulty=['سهل','متوسط','صعب','خبير','ماستر'];
 let socket=null,state=null,seat=null,version=0,clock=null,retry=null,retries=0,offset=0,pending=null,cells=[],pads=[],notes=Array(81).fill(0),selected=0,pencil=false,gridRound='',lastPing=0,initialOwner=owner(),celebratedRound='';
 // 32.1.0: the same feedback as the solo game: a wrong number stays red until it is changed,
 // with the red pulse, the buzzer and the shake; a right one glows and completed lines light up.
+let welcomed=false,suspended=false,terminal=false,lastPacket=0,heartbeat=0,openTimer=0;
 let wrongCells=new Map(),wrongRound='';
 function cellFx(node,cls){if(!node)return;node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);setTimeout(()=>node.classList.remove(cls),800);}
 function markedWrong(){if(!state?.me?.board)return[];if(wrongRound!==state.round){wrongRound=state.round;wrongCells=new Map();}return[...wrongCells].filter(([cell,value])=>state.me.board[cell]===value).map(([cell])=>cell);}
@@ -18,9 +19,9 @@ function storedSeat(){try{const v=JSON.parse(read(sessionKey()));return /^\d{6}$
 function remember(){if(seat)write(sessionKey(),JSON.stringify(seat));}
 function saveNotes(){if(state?.round)write(notesKey(),JSON.stringify({round:state.round,notes}));}
 function now(){return Date.now()+offset;}
-function resetTransport(){version++;clearTimeout(retry);clearTimeout(pending?.timer);clearInterval(clock);retry=null;clock=null;pending=null;const old=socket;socket=null;if(old){old.onclose=null;old.close();}}
-function send(type,data={}){if(socket?.readyState!==1){toast('انتظر رجوع الاتصال');return false;}socket.send(JSON.stringify({type,...data}));return true;}
-function openEntry(){window.BS_INVITES?.set({game:'sudoku',code:'',joinable:false});window.dispatchEvent(new CustomEvent('sudoku-online-open'));resetTransport();state=null;seat=null;show('sudokuHub',false);show('sudokuPlay',false);show('sudokuOnline',true);show('soEntry',true);show('soRoom',false);document.body.classList.remove('sudoku-playing');show('soResume',Boolean(storedSeat()));history.replaceState(null,'','/sudoku?online=1');}
+function resetTransport(){terminal=false;suspended=false;welcomed=false;clearInterval(heartbeat);clearTimeout(openTimer);version++;clearTimeout(retry);clearTimeout(pending?.timer);clearInterval(clock);retry=null;clock=null;pending=null;const old=socket;socket=null;if(old){old.onclose=null;old.close();}}
+function send(type,data={}){if(!welcomed||suspended||socket?.readyState!==1){toast('انتظر رجوع الاتصال');return false;}try{socket.send(JSON.stringify({type,...data}));return true;}catch{recoverSudoku();return false;}}
+function openEntry(){(window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.({game:'sudoku',code:'',joinable:false});window.dispatchEvent(new CustomEvent('sudoku-online-open'));resetTransport();state=null;seat=null;show('sudokuHub',false);show('sudokuPlay',false);show('sudokuOnline',true);show('soEntry',true);show('soRoom',false);document.body.classList.remove('sudoku-playing');show('soResume',Boolean(storedSeat()));history.replaceState(null,'','/sudoku?online=1');}
 async function api(path,body){const result=await fetch(path,{method:body?'POST':'GET',cache:'no-store',headers:{'content-type':'application/json',...(session()?{authorization:'Bearer '+session()}:{})},...(body?{body:JSON.stringify(body)}:{})});const data=await result.json();if(!result.ok)throw Error(data.error||'تعذر الاتصال بالسيرفر');return data;}
 function playerName(){return $('soName').value.trim().slice(0,20)||'لاعب';}
 async function create(){const v=version;$('soCreate').disabled=true;$('soEntryStatus').textContent='نجهّز غرفتك…';try{const data=await api('/api/sudoku/rooms',{difficulty:Number($('soDifficulty').value),capacity:Number($('soCapacity').value)});if(v!==version)return;await join(data.code,{code:data.code,hostKey:data.hostKey,name:playerName()});}catch(e){if(v===version)$('soEntryStatus').textContent=e.message;}finally{$('soCreate').disabled=false;}}
@@ -32,20 +33,23 @@ async function join(code,existing=null){
   }catch(e){if(v===version)$('soEntryStatus').textContent=e.message;}finally{$('soJoin').disabled=false;}
 }
 function connect(v){
-  if(v!==version||!seat)return;const url=new URL('/api/sudoku/rooms/'+seat.code+'/ws',location.origin);url.protocol=url.protocol==='https:'?'wss:':'ws:';url.searchParams.set('name',seat.name);
+  if(v!==version||!seat||terminal||suspended||welcomed||socket?.readyState===0)return;const url=new URL('/api/sudoku/rooms/'+seat.code+'/ws',location.origin);url.protocol=url.protocol==='https:'?'wss:':'ws:';url.searchParams.set('name',seat.name);
   const protocols=['tahdia-sudoku-v1'];if(seat.token)protocols.push('rt.'+seat.token);if(seat.hostKey)protocols.push('hk.'+seat.hostKey);if(session())protocols.push('st.'+session());
   $('soConnection').textContent='جاري الاتصال…';show('soRetry',false);
-  try{socket=new WebSocket(url,protocols);}catch{schedule(v);return;}const ws=socket;
-  ws.onopen=()=>{if(v!==version||socket!==ws)return;$('soConnection').textContent='● متصل';};
+  try{socket=new WebSocket(url,protocols);}catch{schedule(v);return;}const ws=socket;openTimer=setTimeout(()=>{if(ws===socket&&!welcomed)recoverSudoku();},10000);
+  ws.onopen=()=>{if(v!==version||socket!==ws)return;$('soConnection').textContent='جاري التحقق من المقعد…';};
   globalThis.BS_ROOM_FX?.bind(ws);ws.onmessage=e=>{if(v!==version||socket!==ws)return;let message;try{message=JSON.parse(e.data);}catch{return;}
-    if(message.type==='welcome'){seat.token=message.token;seat.id=message.playerId;remember();retries=0;}
+    lastPacket=Date.now();if(message.type==='welcome'){welcomed=true;clearTimeout(openTimer);$('soConnection').textContent='● متصل';clearInterval(heartbeat);heartbeat=setInterval(()=>{if(document.hidden||ws!==socket)return;if(Date.now()-lastPacket>45000)recoverSudoku();else send('ping');},12000);seat.token=message.token;seat.id=message.playerId;remember();retries=0;}
     if(message.type==='error'){if(pending?.cell!=null){window.BS_GAME_FX?.wrong?.(cells[pending.cell]?.el);markSudokuError(cells[pending.cell]?.el,window);}if(pending?.beforeNotes)notes=pending.beforeNotes;clearTimeout(pending?.timer);pending=null;toast(message.message);$('soMessage').textContent=message.message;}
     if(message.state){const incoming=message.state,previous=state,action=pending&&incoming.round===pending.round&&incoming.me?.seq>=pending.seq?pending:null;if(pending&&(incoming.me?.seq>=pending.seq||incoming.status!=='playing'||incoming.round!==pending.round||pending.resync)){if(incoming.me?.seq<pending.seq&&pending.beforeNotes)notes=pending.beforeNotes;else $('soMessage').textContent='إدخالك محفوظ في الغرفة.';clearTimeout(pending.timer);pending=null;}state=incoming;offset=state.serverNow-Date.now();render();if(action?.value&&Number.isInteger(action.cell)){const before=previous?.players.find(p=>p.id===seat.id)?.correct||0,after=state.players.find(p=>p.id===seat.id)?.correct||0,missed=(state.me?.mistakes||0)>(previous?.me?.mistakes||0),kind=missed?'wrong':after>before?'right':'wrong',node=cells[action.cell]?.el;if(kind==='wrong'){wrongCells.set(action.cell,action.value);paint();cellFx(node,'fx-wrong');cellFx($('soBoard'),'fx-shake');markSudokuError(node,window);const left=Math.max(0,(state.maxMistakes||5)-(state.me.mistakes||0));$('soMessage').textContent=state.me.eliminatedAt?'انتهت فرصك الخمس. تقدر تتابع ترتيب الجولة.':'رقم خاطئ. '+(left===1?'بقيت لك فرصة واحدة.':left===2?'بقيت لك فرصتان.':'بقي لك '+left+' فرص.');}else{wrongCells.delete(action.cell);clearSudokuError(node,window);cellFx(node,'fx-right');window.BS_AUDIO?.play?.('correct');window.BS_AUDIO?.vibrate?.(14);$('soMessage').textContent='إجابة صحيحة!';for(const i of new Set(unitsDone(action.cell,state.me.board,markedWrong())))if(i!==action.cell)cellFx(cells[i]?.el,'fx-done');}window.BS_GAME_FX?.sudoku?.(cells,state.me.board,action.cell,kind);if(kind==='right')window.BS_GAME_FX?.progress?.($('soBoard'),after,state.total,'الخانات الصحيحة');}}
   };
-  ws.onclose=e=>{if(v!==version||socket!==ws)return;if(pending?.beforeNotes)notes=pending.beforeNotes;clearTimeout(pending?.timer);pending=null;paint();$('soConnection').textContent=e.code===4001?'الغرفة مفتوحة في نافذة أخرى':e.code===4000?'انتهت صلاحية الغرفة':'انقطع الاتصال؛ نحاول العودة';if(e.code!==4001&&e.code!==4000&&e.code!==4002)schedule(v);else show('soRetry',false);};
+  ws.onclose=e=>{if(v!==version||socket!==ws)return;clearInterval(heartbeat);clearTimeout(openTimer);welcomed=false;socket=null;if(pending?.beforeNotes)notes=pending.beforeNotes;clearTimeout(pending?.timer);pending=null;paint();$('soConnection').textContent=e.code===4001?'الغرفة مفتوحة في نافذة أخرى':e.code===4000?'انتهت صلاحية الغرفة':'انقطع الاتصال؛ نحاول العودة';if(![4000,4001,4002,4003,1008].includes(e.code))schedule(v);else{terminal=true;show('soRetry',false);}};
   ws.onerror=()=>{if(v===version)$('soConnection').textContent='تعذر الاتصال؛ تحقق من الشبكة';};
 }
-function schedule(v){clearTimeout(retry);if(v!==version)return;if(++retries>6){$('soConnection').textContent='تعذر الرجوع. أعد المحاولة أو ارجع للمدخل.';show('soRetry',true);return;}retry=setTimeout(()=>connect(v),Math.min(8000,700*2**(retries-1)));}
+function dropSudoku(){clearInterval(heartbeat);clearTimeout(openTimer);if(pending?.beforeNotes)notes=pending.beforeNotes;clearTimeout(pending?.timer);pending=null;const old=socket;socket=null;welcomed=false;if(old){old.onclose=null;try{old.close();}catch{}}if(state)paint();}
+function recoverSudoku(){if(!seat||terminal||suspended)return;dropSudoku();schedule(version);}
+function wakeSudoku(){if(!seat||terminal||suspended||socket?.readyState===0)return;if(welcomed&&Date.now()-lastPacket<45000){send('ping');return;}recoverSudoku();}
+function schedule(v){clearTimeout(retry);if(v!==version||terminal||suspended)return;if(++retries>6&&!seat?.token){$('soConnection').textContent='تعذر الرجوع. أعد المحاولة أو ارجع للمدخل.';show('soRetry',true);return;}retry=setTimeout(()=>connect(v),Math.min(8000,700*2**Math.min(retries-1,4)));}
 function renderRoster(target,ranking=false){
   target.replaceChildren();for(const p of state.players){const item=document.createElement('li'),badge=document.createElement('span'),main=document.createElement('div'),name=document.createElement('b'),detail=document.createElement('small'),score=document.createElement('strong');
     item.className='sudoku-player'+(p.id===seat.id?' is-me':'')+(p.eliminatedAt?' is-eliminated':'');badge.className='sudoku-player-mark';badge.textContent=ranking?p.rank:String(p.name).slice(0,1);name.textContent=p.name+(p.id===seat.id?' (أنت)':'');detail.textContent=(p.role==='host'?'المضيف · ':'')+(p.connected?'متصل':'انقطع الاتصال')+(p.eliminatedAt?' · خرج من الجولة':'');main.append(name,detail);if(ranking){const mistakes=document.createElement('small');mistakes.className='sudoku-mistakes';mistakes.textContent='أخطاء '+(p.mistakes||0)+' / '+(state.maxMistakes||5);main.append(mistakes);}score.textContent=ranking?Math.round(p.correct/Math.max(1,state.total)*100)+'%':p.connected?'●':'○';item.append(badge,main,score);target.append(item);
@@ -65,7 +69,7 @@ function paint(){
   $('soFilled').textContent=state.me.board.filter(Boolean).length+' / 81';const me=state.players.find(p=>p.id===seat.id);$('soPlace').textContent='ترتيبك '+(me?.rank||'—');
 }
 function render(){
-  window.BS_INVITES?.set({game:'sudoku',code:seat.code,joinable:['lobby','countdown'].includes(state.status)});
+  (window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.({game:'sudoku',code:seat.code,joinable:['lobby','countdown'].includes(state.status)});
   const lobby=['lobby','countdown'].includes(state.status),host=state.players.find(p=>p.id===seat.id)?.role==='host';
   show('soLobby',lobby);show('soMatch',!lobby);document.body.classList.toggle('sudoku-playing',!lobby);
   renderRoster($('soRoster'));$('soPlayerCount').textContent=state.players.length+' / '+state.capacity;
@@ -88,7 +92,7 @@ function tick(){if(!state)return;if(state.status==='countdown'){const left=Math.
 function move(type,data={}){
   if(!state||state.status!=='playing'||state.me?.eliminatedAt||pending||socket?.readyState!==1)return false;
   const round=state.round,seq=state.me.seq+1;pending={seq,round,beforeNotes:notes.slice(),...data};
-  pending.timer=setTimeout(()=>{if(pending?.seq!==seq)return;pending.resync=true;send('ping');$('soMessage').textContent='نتحقق من وصول آخر إدخال…';},4500);
+  pending.timer=setTimeout(()=>{if(pending?.seq!==seq)return;pending.resync=true;send('ping');pending.timer=setTimeout(()=>{if(pending?.seq===seq)recoverSudoku();},1800);$('soMessage').textContent='نتحقق من وصول آخر إدخال…';},4500);
   send(type,{...data,round,seq});paint();return true;
 }
 function enter(value){
@@ -108,5 +112,5 @@ $('soHome').onclick=()=>{if(state)leave();else resetTransport();show('sudokuOnli
 $('soSettings').onclick=()=>send('settings',{difficulty:Number($('soRoomDifficulty').value),capacity:Number($('soRoomCapacity').value)});$('soStart').onclick=()=>send('start',{difficulty:Number($('soRoomDifficulty').value),capacity:Number($('soRoomCapacity').value)});$('soCancel').onclick=()=>send('cancel');$('soRematch').onclick=()=>send('rematch');$('soNotes').onclick=toggleNotes;$('soErase').onclick=()=>enter(0);$('soUndo').onclick=()=>move('undo');
 $('soCopy').onclick=async()=>{if(window.BS_INVITES){window.BS_INVITES.open();return;}try{await navigator.clipboard.writeText(new URL('/sudoku?room='+seat.code,location.origin).href);toast('تم نسخ رابط الدعوة');}catch{toast('رمز الغرفة: '+seat.code);}};
 window.addEventListener('bs-social-session',()=>{if(owner()!==initialOwner){resetTransport();state=null;seat=null;initialOwner=owner();if(!$('sudokuOnline').hidden)openEntry();}});
-window.addEventListener('pagehide',()=>{saveNotes();resetTransport();});window.addEventListener('pageshow',e=>{if(e.persisted&&seat){retries=0;connect(version);}});window.addEventListener('online',()=>{if(seat&&socket?.readyState!==1){clearTimeout(retry);retries=0;connect(version);}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state){tick();if(socket?.readyState===1)send('ping');else{clearTimeout(retry);connect(version);}}});
+window.addEventListener('pagehide',()=>{saveNotes();if(seat){suspended=true;clearTimeout(retry);dropSudoku();}});window.addEventListener('pageshow',e=>{if(e.persisted){suspended=false;wakeSudoku();}});window.addEventListener('online',wakeSudoku);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state){tick();if(socket?.readyState===1)send('ping');else{clearTimeout(retry);connect(version);}}});
 const params=new URLSearchParams(location.search);$('soName').value=window.BS_SOCIAL?.accountName?.()||window.BS_PARTY_LINK?.name||window.BS_CAREER?.get?.()?.name||'';if(params.has('room')||params.get('online')==='1'){openEntry();if(params.has('room')){const invitedRoom=sudokuKey(params.get('room')).trim();$('soCodeInput').value=invitedRoom;if(/^\d{6}$/.test(invitedRoom))join(invitedRoom);else $('soEntryStatus').textContent='رابط الغرفة غير صالح؛ اكتب الرمز الصحيح.';}}

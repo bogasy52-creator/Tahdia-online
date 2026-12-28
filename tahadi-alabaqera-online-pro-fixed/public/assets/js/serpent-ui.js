@@ -1,3 +1,4 @@
+import { renderLoop } from "./runtime/render-loop.js";
 import { ARENA_POWERS, powerActive } from "./engines/arena-drops-v24.js";
 import { createSerpentGame, addSerpentBots, steerSerpent, stepSerpent, serpentSteeringAngle } from "./engines/serpent-engine.js?v=29.1.0";
 import { SerpentRenderer, arenaTelemetry, resolveTrialSkin } from "./serpent-renderer.js?v=29.1.0";
@@ -57,6 +58,7 @@ let mode = "quick", // quick | online | trial
   receipt = "",
   resultShown = "",
   mouseAngle = null;
+let gameplayPaint=null,portraitPaint=null,contextLost=false;
 let lastNetworkMessage = 0,
   lastHeartbeat = 0,
   connectionWelcomed = false;
@@ -85,7 +87,7 @@ function networkTick() {
     lastNetworkMessage &&
     now - lastNetworkMessage > (live ? LIVE_SILENCE_MS : IDLE_SILENCE_MS)
   ) {
-    socket.close(4000, "stale_connection");
+    recoverSerpent();
     return;
   }
   if (
@@ -136,6 +138,7 @@ const show = (id, yes = true) => {
     el.dataset.open = String(yes);
     el.setAttribute("aria-hidden", String(!yes));
   }
+  if (["arenaPlay","arenaMenu","arenaResults"].includes(id)) reconcilePaint();
 };
 function cancelled() {
   const error = new Error("connection_cancelled");
@@ -254,6 +257,7 @@ function setPlay() {
   renderer.reset();
   journal?.reset(game, [selfId]);
   renderer.resize();
+  clearPaintRecovery();reconcilePaint();
   $("arenaHint").textContent =
     "الأطول يحسم الرأس وأول 4 قطع. ابتعد عن نهاية الذيل.";
   show("arenaWorldStatus", false);
@@ -314,7 +318,7 @@ async function api(path, body, epoch) {
       signal,
     });
   } catch {
-    if ((epoch != null && !activeAttempt(epoch)) || signal.aborted)
+    if ((epoch != null && !activeAttempt(epoch)) || requestController?.signal.aborted)
       throw cancelled();
     throw new Error(
       "تعذر الوصول للسيرفر. تأكد من الاتصال وتشغيل النسخة الكاملة.",
@@ -323,7 +327,7 @@ async function api(path, body, epoch) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.ok === false) {
     const error = new Error(data.error || "تعذر الاتصال بالغرفة");
-    error.code = data.code;
+    error.code = data.code;error.status=response.status;
     throw error;
   }
   return data;
@@ -500,16 +504,12 @@ async function connectRoom(code, credentials = {}, attempt) {
     };
   });
 }
+function recoverSerpent(){if(!online||!networkActive)return;const old=socket;socket=null;connectionWelcomed=false;try{old?.close(4000,'stale_connection');}catch{}release();show('arenaConnection');$('arenaConnection').textContent='انقطع الاتصال. جاري الرجوع إلى الحلبة…';scheduleReconnect();}
 function scheduleReconnect() {
   const credentials = saved(),
     generation = connectionEpoch;
   if (!networkActive || !credentials) return;
-  if (reconnects >= 3) {
-    networkActive = false;
-    $("arenaConnection").textContent =
-      "تعذر استعادة الاتصال. ارجع للقائمة واختر «ارجع لها».";
-    return;
-  }
+  if(reconnects>=3){$("arenaConnection").textContent="انقطع الاتصال؛ نحافظ على الحلبة ونحاول العودة…";show("arenaConnection");}
   clearTimeout(reconnectTimer);
   reconnectTimer = setTimeout(
     async () => {
@@ -520,7 +520,7 @@ function scheduleReconnect() {
         await connectRoom(credentials.code, credentials, epoch);
       } catch (e) {
         if (!activeAttempt(epoch) || e.name === "AbortError") return;
-        if (e.code === "DURABLE_REQUEST_LIMIT") {
+        if (e.code === "DURABLE_REQUEST_LIMIT" || e.status===404 || e.status===410) {
           networkActive = false;
           $("arenaConnection").textContent = e.message;
           return;
@@ -528,7 +528,7 @@ function scheduleReconnect() {
         if (networkActive) scheduleReconnect();
       }
     },
-    Math.min(4500, 1000 * reconnects + 1000),
+    Math.min(8000, 1000 * reconnects + 1000),
   );
 }
 function send(data) {
@@ -541,7 +541,7 @@ function send(data) {
 }
 function acceptRoom(state) {
   if (!state) return;
-  window.BS_INVITES?.set({
+  (window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.({
     game: "serpent",
     code: state.code,
     joinable: state.status === "lobby" && !state.publicMatch && !state.party,
@@ -871,7 +871,7 @@ function showResults() {
   }
 }
 function quit(toMenu = true) {
-  window.BS_INVITES?.set?.({ game: "serpent", code: "", joinable: false });
+  (window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.(null);
   if (toMenu && room?.code) window.BS_GAME_MENU?.forget?.("serpent", room.code);
   invalidateConnection();
   exitStageFullscreen();
@@ -893,6 +893,7 @@ function quit(toMenu = true) {
   resultShown = "";
   accumulator = 0;
   renderer.game = null;
+  clearPaintRecovery();reconcilePaint();
   show("arenaConnection", false);
   if (toMenu) {
     document.body.classList.remove("serpent-active");
@@ -915,6 +916,7 @@ function pause(next = !paused) {
   accumulator = 0;
   if (paused) $("arenaContinue").focus();
   else $("arenaPause").focus();
+  reconcilePaint();
 }
 function keyboardAngle(index) {
   const p2 = index === 1,
@@ -989,8 +991,42 @@ function frame(now) {
     if (game.status === "finished" && !online && resultShown !== receipt)
       showResults();
   }
-  requestAnimationFrame(frame);
 }
+function gameplayWanted(){
+  return !!game&&!paused&&!contextLost&&!document.hidden&&!$("arenaPlay").classList.contains("hidden")&&$("arenaResults").classList.contains("hidden");
+}
+function reconcilePaint(){
+  lastFrame=performance.now();
+  gameplayPaint?.reconcile();portraitPaint?.reconcile();
+}
+const recoverySheet=document.createElement("div");recoverySheet.id="arenaRenderRecovery";recoverySheet.className="arena-overlay hidden";recoverySheet.hidden=true;recoverySheet.inert=true;recoverySheet.dataset.open="false";recoverySheet.setAttribute("aria-hidden","true");recoverySheet.setAttribute("role","dialog");recoverySheet.setAttribute("aria-modal","true");recoverySheet.setAttribute("aria-labelledby","arenaRenderTitle");
+const recoveryCard=document.createElement("div");recoveryCard.className="arena-end-card";
+const recoveryTitle=document.createElement("h2"),recoveryNote=document.createElement("p"),recoveryRetry=document.createElement("button"),recoveryExit=document.createElement("button");
+recoveryTitle.id="arenaRenderTitle";recoveryTitle.textContent="تعذّر عرض الحلبة";
+recoveryRetry.id="arenaRenderRetry";recoveryRetry.type=recoveryExit.type="button";recoveryRetry.className="arena-primary";recoveryRetry.textContent="إعادة العرض";recoveryExit.className="arena-secondary";recoveryExit.textContent="الرجوع للقائمة";
+recoveryCard.append(recoveryTitle,recoveryNote,recoveryRetry,recoveryExit);recoverySheet.append(recoveryCard);$("arenaPlay").append(recoverySheet);
+function reportPaintFault(error,lost=false){
+  try{release();}catch{}
+  recoveryNote.textContent=lost?"بانتظار استعادة جهازك للرسومات. الجولة الأونلاين مستمرة.":"أعد عرض نفس الجولة دون تغيير الغرفة أو الرصيد.";
+  recoveryRetry.disabled=lost;show("arenaRenderRecovery");recoveryRetry.focus({preventScroll:true});
+  if(error)console.warn("Serpent render recovery",error);
+}
+function restoreRenderer(){
+  renderer.resize();if(game)renderer.setGame(game,[selfId],online);lastFrame=performance.now();accumulator=0;
+}
+function clearPaintRecovery(){
+  show("arenaRenderRecovery",false);
+  if(contextLost){gameplayPaint?.suspend();if(game)reportPaintFault(null,true);}else gameplayPaint?.restart();
+}
+gameplayPaint=renderLoop({wanted:gameplayWanted,draw:frame,
+  recover(error){console.warn("Serpent render retry",error);try{release();}catch{}restoreRenderer();},
+  failed:error=>reportPaintFault(error)});
+recoveryRetry.onclick=()=>{if(contextLost)return;try{restoreRenderer();clearPaintRecovery();}catch(error){reportPaintFault(error);}};
+recoveryExit.onclick=()=>quit();
+$("arenaCanvas").addEventListener("contextlost",event=>{event.preventDefault();contextLost=true;gameplayPaint.suspend();if(game)reportPaintFault(null,true);});
+$("arenaCanvas").addEventListener("contextrestored",()=>{contextLost=false;try{restoreRenderer();clearPaintRecovery();}catch(error){reportPaintFault(error);}});
+document.addEventListener("visibilitychange",reconcilePaint);
+window.addEventListener("pageshow",reconcilePaint);
 for (let i = 0; i < 1; i++) {
   const boost = $("boost" + (i + 1));
   boost.addEventListener("pointerdown", (e) => {
@@ -1045,12 +1081,11 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     release();
     if (!online) pause(true);
-  } else if (online && socket?.readyState === WebSocket.OPEN) {
-    lastNetworkMessage = performance.now();
-    socket.send(JSON.stringify({ type: "resync" }));
-  }
+  } else wakeSerpent();
 });
 
+function wakeSerpent(){if(!online||!networkActive||!saved())return;if(socket?.readyState===WebSocket.CONNECTING)return;if(socket?.readyState===WebSocket.OPEN&&connectionWelcomed&&performance.now()-lastNetworkMessage<(room?.status==="playing"?LIVE_SILENCE_MS:IDLE_SILENCE_MS)){try{socket.send(JSON.stringify({type:"resync"}));}catch{recoverSerpent();}}else recoverSerpent();}
+window.addEventListener("online",wakeSerpent);window.addEventListener("pageshow",e=>{if(e.persisted)wakeSerpent();});
 function touchCue(index, e) {
   const ring = $("joystick" + (index + 1)),
     rect = $("arenaCanvas").getBoundingClientRect();
@@ -1223,10 +1258,12 @@ for (const id of [
     });
   });
 $("arenaInviteFriends").onclick = () => {
-  if (room?.status === "lobby")
+  const code=room?.code;
+  if (room?.status === "lobby"&&!room.publicMatch&&!room.party)
     window.BS_SOCIAL?.openInvitePicker?.({
       game: "serpent",
-      roomCode: room.code,
+      roomCode: code,
+      isCurrent:()=>room?.code===code&&room.status==="lobby"&&!room.publicMatch&&!room.party,
     });
 };
 $("arenaShareRoom").onclick = async () => {
@@ -1307,9 +1344,10 @@ const paintPortrait = (stamp) => {
     );
     portraitAt = stamp;
   }
-  requestAnimationFrame(paintPortrait);
 };
-requestAnimationFrame(paintPortrait);
+portraitPaint=renderLoop({wanted:()=>!document.hidden&&portrait.isConnected&&!$("arenaMenu").classList.contains("hidden"),draw:paintPortrait,
+  recover:()=>{portraitAt=0;},failed:error=>console.warn("Serpent portrait unavailable",error)});
+portraitPaint.wake();
 function equippedPreview() {
   const id =
       trial?.id || window.BS_CAREER?.get?.().equipped?.snake || "snake-wild",
@@ -1317,9 +1355,7 @@ function equippedPreview() {
       (item) => item.id === id && item.type === "snake",
     );
   portraitSkin = item?.id || "snake-wild";
-  window.BS_SERPENT_ART?.ready.then(() =>
-    window.BS_SERPENT_ART.preview(portrait, portraitSkin),
-  );
+  window.BS_SERPENT_ART?.ready?.then(() => { if(portrait.isConnected&&!document.hidden&&!$("arenaMenu").classList.contains("hidden")) window.BS_SERPENT_ART.preview(portrait, portraitSkin); }).catch(()=>{});
   if ($("arenaEquippedArt"))
     $("arenaEquippedArt").src =
       portraitSkin === "snake-sovereign"
@@ -1356,7 +1392,7 @@ if (trial) {
     window.BS_PLATFORM?.toast?.(e.message);
   });
 }
-requestAnimationFrame(frame);
+reconcilePaint();
 
 const quality = $("arenaQuality");
 if (quality) {

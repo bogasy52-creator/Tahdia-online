@@ -1,4 +1,4 @@
-import {BoardOnlineClient} from './board-online.js?v=33.59.6-gifts';
+import {BoardOnlineClient} from './board-online.js?v=33.59.9';
 const query=new URLSearchParams(location.search),play=query.get('play'),code=query.get('room');
 if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
  const $=id=>document.getElementById(id),host=$('gameMenu'),intro=$('dmIntro'),menuAPI=window.BS_GAME_MENU,live=window.BS_DOMINO_LIVE;
@@ -34,5 +34,5 @@ if(play==='online'||play==='room'||/^\d{6}$/.test(code||'')){
    const variant=query.get('variant'),seats=Number(query.get('seats'));if(['classic','quick','block','block-quick'].includes(variant))menu.setMode(variant);if([2,3,4].includes(seats))host.querySelector('.gm33-seat[data-seats="'+seats+'"]')?.click();
    host.querySelector(play==='room'?'.gm33-create':'.gm33-quick')?.click();
  }else if(play==='room'){const create=host.querySelector('.gm33-create');create?.focus({preventScroll:true});}
- window.addEventListener('pagehide',()=>client?.stopTransport());
+ window.addEventListener('pagehide',()=>client?.suspendTransport());
 }

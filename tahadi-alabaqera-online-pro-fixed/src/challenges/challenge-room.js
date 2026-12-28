@@ -43,7 +43,7 @@ export class ChallengeRoom{
   }
   if(!this.room||await this.expire())return reply({ok:false,error:'انتهت الغرفة؛ أنشئ غرفة جديدة'},404);
   if(this.pruneLobby())await this.save();
-  if(u.pathname==='/status')return reply({ok:true,game:this.room.game,status:this.room.match?.phase||'lobby',players:this.room.players.length,playerLimit:CHALLENGES[this.room.game].players});
+  if(u.pathname==='/status')return reply({ok:true,game:this.room.game,status:this.room.match?.phase||'lobby',players:this.room.players.length,partyReserved:this.room.partyReserved,unoMode:this.room.game==='chaos'?this.room.unoMode:undefined,playerLimit:CHALLENGES[this.room.game].players});
   if(u.pathname!=='/ws')return reply({ok:false},404);
   if(request.headers.get('upgrade')?.toLowerCase()!=='websocket')return reply({ok:false,error:'يلزم اتصال مباشر'},426);
   const protocols=String(request.headers.get('sec-websocket-protocol')||'').split(',').map(s=>s.trim()),read=prefix=>protocols.find(s=>s.startsWith(prefix))?.slice(prefix.length)||'';
@@ -71,7 +71,7 @@ export class ChallengeRoom{
   const second=Math.floor(Date.now()/1000);if(p.second!==second){p.second=second;p.count=0;}if(++p.count>16)return this.error(ws,'تمهّل قليلًا');
   await this.advance();
   if(b.type==='history'){if(r.game!=='cipher'||!r.match||b.round!==r.round||!r.match.players.some(x=>x.id===b.target)||!Number.isSafeInteger(b.start)||b.start<0||!Number.isSafeInteger(b.requestId))return this.error(ws,'طلب سجل غير صالح');const me=r.match.players.find(x=>x.id===p.id),rows=me?.intel[b.target]||[],total=me?.historyCounts?.[b.target]??rows.length;if(b.start>total)return this.error(ws,'صفحة غير موجودة');const history=await readHistory(this.ctx.storage,r.round,p.id,b.target,b.start,30,total,rows);ws.send(JSON.stringify({type:'history',round:r.round,target:b.target,requestId:b.requestId,...history}));return;}
-  if(b.type==='ping'){await this.save();return this.broadcast();}
+  if(b.type==='ping'){await this.save();try{ws.send(JSON.stringify({type:'state',serverSeq:p.seq,state:this.snapshot(p.id)}));}catch{}return this.broadcast();}
   if(!Number.isSafeInteger(b.seq)||b.seq<1)return this.error(ws,'ترتيب الطلب غير صالح');if(b.seq<=p.seq){ws.send(JSON.stringify({type:'ack',seq:b.seq,state:this.snapshot(p.id)}));return;}
   if(b.seq!==p.seq+1)return this.error(ws,'أعد الاتصال لاستعادة الجولة');
   const checkpoint=structuredClone(this.room);let extra={};p.seq=b.seq;

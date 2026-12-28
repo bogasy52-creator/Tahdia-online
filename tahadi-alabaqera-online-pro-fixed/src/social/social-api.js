@@ -9,6 +9,8 @@ import { LOUNGE_OBJECT } from './lounge.js';
 import {
   cleanDisplayName,
   normalizeGame,
+  normalizeInviteGame,
+  inviteRoomVariant,
   normalizeRoomCode,
   normalizeUsername,
   parseSessionToken,
@@ -105,10 +107,11 @@ async function validateInviteRoom(env, game, roomCode) {
     const data = await readJson(response);
     if (!response.ok || !data.ok) return { ok: false, status: 404, error: "الغرفة غير موجودة" };
     if (data.game !== game && (game !== "quiz" || data.game)) return { ok: false, status: 409, error: "رمز الغرفة يخص لعبة أخرى" };
+    if(data.partyReserved||data.reservedInviteOnly)return {ok:false,status:409,error:'الغرفة مخصصة لمشاركي المجموعة'};
     if (data.status !== "lobby" && !(["sudoku","paths"].includes(game)&&data.status==="countdown") && !(challenge&&data.status==="finished")) return { ok: false, status: 409, error: "لا يمكن إرسال دعوة بعد بدء المباراة" };
     const count=Array.isArray(data.players)?data.players.length:Number(data.players),limit=Number(data.playerLimit||data.capacity);
     if(Number.isFinite(count)&&limit>0&&count>=limit)return {ok:false,status:409,error:'الغرفة ممتلئة؛ أنشئ غرفة جديدة لأصدقائك'};
-    return { ok: true };
+    return { ok: true, variant: inviteRoomVariant(data.variant||data.mode||data.unoMode) };
   } catch {
     return { ok: false, status: 503, error: "تعذر التحقق من الغرفة" };
   }
@@ -183,7 +186,15 @@ export async function handleSocialRequest(request, env, options = {}) {
       return json(result.data,result.response.status);
     }
     if(request.method!=='POST')return json({ok:false,error:'method_not_allowed'},405);
-    const result=await sendGift(auth,request,name=>stubFor(env,name),call,name=>publicProfile(env,name));
+    const validateRoom=async(room,to,born)=>{
+      if(!env?.BOARD_ROOMS)return false;
+      try{
+        const board=env.BOARD_ROOMS.get(env.BOARD_ROOMS.idFromName(room.code));
+        const response=await board.fetch('https://board.internal/gift-context',{method:'POST',body:JSON.stringify({room,from:auth.username,fromBorn:auth.profile?.createdAt,to,born})});
+        return response.ok;
+      }catch{return false;}
+    };
+    const result=await sendGift(auth,request,name=>stubFor(env,name),call,name=>publicProfile(env,name),validateRoom);
     const gift=result.data?.gift;
     let announced=false;
     if(gift?.state==='delivered'&&gift.room&&gift.from===auth.username&&env.BOARD_ROOMS){
@@ -443,10 +454,10 @@ export async function handleSocialRequest(request, env, options = {}) {
     const {response} = await requireAuth(request, env);
     if (response) return response;
     const body = await request.json().catch(() => null);
-    const game = normalizeGame(body?.game), code = normalizeRoomCode(body?.roomCode);
+    const code = normalizeRoomCode(body?.roomCode), game = normalizeInviteGame(body?.game,code);
     if (!code || !SOCIAL_ONLINE_GAMES.has(game)) return json({ok:false,error:'بيانات الدعوة غير صالحة'},400);
     const room = await validateInviteRoom(env, game, code);
-    return json(room, room.ok ? 200 : room.status);
+    return json(room.ok?{...room,game,roomCode:code,joinPath:gameJoinPath(game,code,room.variant)}:room, room.ok ? 200 : room.status);
   }
 
   if (request.method === "POST" && url.pathname === "/api/social/invites") {
@@ -454,11 +465,11 @@ export async function handleSocialRequest(request, env, options = {}) {
     if (response) return response;
     const body = await request.json().catch(() => ({}));
     const targetUsername = normalizeUsername(body?.username);
-    const game = normalizeGame(body?.game);
     const roomCode = normalizeRoomCode(body?.roomCode);
+    const game = normalizeInviteGame(body?.game,roomCode);
     // 33.6.0: only the journey has kinds of challenge (paths/jewels). A room's own mode (classic, teams…)
     // travels with its code, so the board-game lobbies' «variant: classic» no longer turns the invite away.
-    const variant=game==='journey'&&['paths','jewels'].includes(body.variant)?body.variant:undefined;
+    let variant=game==='journey'&&['paths','jewels'].includes(body.variant)?body.variant:undefined;
     if (!validUsername(targetUsername) || !game || (body?.roomCode && !roomCode)) return json({ ok: false, error: "بيانات الدعوة غير صالحة" }, 400);
     const targetStub = stubFor(env, targetUsername);
     if (!targetStub || !(await publicProfile(env, targetUsername))) return json({ ok: false, error: "الحساب غير موجود" }, 404);
@@ -466,6 +477,7 @@ export async function handleSocialRequest(request, env, options = {}) {
       if (!SOCIAL_ONLINE_GAMES.has(game)) return json({ ok: false, error: "هذه اللعبة لا تستخدم غرفًا خاصة" }, 400);
       const room = await validateInviteRoom(env, game, roomCode);
       if (!room.ok) return json({ ok: false, error: room.error }, room.status);
+      variant=room.variant;
     }
     const result = await call(targetStub, "/invite/incoming", {
       username: auth.username,
@@ -527,13 +539,14 @@ export async function handleSocialRequest(request, env, options = {}) {
     const lounge = env.BOARD_ROOMS?.get(env.BOARD_ROOMS.idFromName(LOUNGE_OBJECT));
     if (!lounge) return json({ ok: false, error: "الساحة غير متاحة الحين" }, 503);
     const body = await request.json().catch(() => ({}));
-    const game = normalizeGame(body?.game), roomCode = body?.roomCode ? normalizeRoomCode(body.roomCode) : "";
-    const variant = game === 'journey' && ['paths', 'jewels'].includes(body?.variant) ? body.variant : undefined;
+    const roomCode = body?.roomCode ? normalizeRoomCode(body.roomCode) : "", game = normalizeInviteGame(body?.game,roomCode);
+    let variant = game === 'journey' && ['paths', 'jewels'].includes(body?.variant) ? body.variant : undefined;
     if (!game || (body?.roomCode && !roomCode)) return json({ ok: false, error: "بيانات الدعوة غير صالحة" }, 400);
     if (roomCode) {
       if (!SOCIAL_ONLINE_GAMES.has(game)) return json({ ok: false, error: "هذه اللعبة لا تستخدم غرفًا خاصة" }, 400);
       const room = await validateInviteRoom(env, game, roomCode);
       if (!room.ok) return json({ ok: false, error: room.error }, room.status);
+      variant=room.variant;
     }
     const path = gameJoinPath(game, roomCode, variant);
     if (!path || !path.startsWith('/')) return json({ ok: false, error: "بيانات الدعوة غير صالحة" }, 400);

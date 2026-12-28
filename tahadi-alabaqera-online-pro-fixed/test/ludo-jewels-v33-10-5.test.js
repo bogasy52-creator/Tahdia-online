@@ -92,7 +92,8 @@ test('ماستر الجواهر: five boosters; the beak breaks one gem for free
   assert.equal(picked.players[0].charge[3], 0);
   const mixed = J.playJewelsRaceBooster(picked, 0, 'shuffle', 0);
   assert.equal(mixed.players[0].used, 1);
-  assert.equal(mixed.players[0].board.filter((t) => t.s).length, 3);
+  assert.equal(mixed.players[0].last.phases[0].made.length, 3, 'shuffle plants exactly three additional powers');
+  assert.equal(mixed.players[0].board.filter(t=>t.s).length, picked.players[0].board.filter(t=>t.s).length+3, 'existing lightning and powers are retained');
   assert.equal(J.legalRaceSwaps(mixed, 0).length > 0, true);
   assert.equal(mixed.players[0].last.phases[0].shuffle, true);
   assert.throws(() => J.playJewelsRaceBooster(mixed, 0, 'shuffle', 0), /not_charged/);

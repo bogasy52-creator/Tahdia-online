@@ -15,7 +15,7 @@
   let friendRequests = [];
   let inboxTicker = null;
   const INBOX_STYLE = `
-#bsSocialInvite.bs-social-invite-card{top:calc(10px + env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;translate:-50% 0;z-index:13000!important;border:2px solid #ef4444!important;background:linear-gradient(180deg,#3a111b,#1a0a12)!important;box-shadow:0 0 0 4px rgba(239,68,68,.25),0 18px 40px rgba(0,0,0,.55)!important;animation:bsInviteIn .45s cubic-bezier(.2,1.4,.4,1)}
+#bsSocialInvite.bs-social-invite-card{top:calc(10px + env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;translate:-50% 0;z-index:2147483600!important;visibility:visible!important;pointer-events:auto!important;border:2px solid #ef4444!important;background:linear-gradient(180deg,#3a111b,#1a0a12)!important;box-shadow:0 0 0 4px rgba(239,68,68,.25),0 18px 40px rgba(0,0,0,.55)!important;animation:bsInviteIn .45s cubic-bezier(.2,1.4,.4,1)}
 #bsSocialInvite.bs-social-invite-card .bs-btn.gold{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important}
 #bsSocialInvite.bs-social-invite-card b{color:#fff!important;font-size:17px}
 @keyframes bsInviteIn{from{transform:translateY(-24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
@@ -305,10 +305,10 @@
       const session = token();
       try {
         if (Date.now() >= Number(notification.expiresAt)) throw Error('انتهت الدعوة. اطلب من صديقك دعوة جديدة');
-        await api('/api/social/invites/check',{method:'POST',body:JSON.stringify({game:notification.game,roomCode:notification.roomCode})});
+        const verified=await api('/api/social/invites/check',{method:'POST',body:JSON.stringify({game:notification.game,roomCode:notification.roomCode})});
         if (token() !== session) return;
         if (notification.id) readNotifications([notification.id]).catch(() => {});
-        location.href = link.href;
+        const next=verified?.joinPath?inviteDestination(verified.joinPath):link.href;if(verified?.joinPath&&(!INVITE_PATH.test(verified.joinPath)||!verified.joinPath.endsWith('?room='+notification.roomCode)))throw Error('رابط الغرفة غير صالح');location.href = next;
       } catch (error) {
         toast(error.message || 'تعذر التحقق من الغرفة. جرّب مرة ثانية');
       } finally {
@@ -333,7 +333,7 @@
       wrap.id = 'bsSocialInvite';
       wrap.className = 'bs-social-invite-card';
     }
-    const host = document.fullscreenElement || document.body;
+    const host = document.querySelector('dialog[open]') || document.fullscreenElement || document.body;
     if (wrap.parentElement !== host) host.appendChild(wrap);
     wrap.innerHTML = '';
     const title = document.createElement('b');
@@ -533,7 +533,7 @@
     });
   }
 
-  async function openInvitePicker({ game, roomCode, variant, title:gameTitle, roundClosed, share } = {}) {
+  async function openInvitePicker({ game, roomCode, variant, title:gameTitle, roundClosed, share, isCurrent } = {}) {
     if (!token()) {
       toast('سجّل الدخول أولًا لإرسال دعوة لصديق');
       const returnTo = new URL(location.href);
@@ -549,12 +549,13 @@
       if (!data) { toast(error.message); return; }
     }
     if(!data||openedSession!==token())return;
+    if(isCurrent&&!isCurrent()){toast('الغرفة لم تعد متاحة للدعوة');return;}
     const friends = [...(data.friends || [])].sort((a, b) => Number(b.online) - Number(a.online) || String(a.displayName).localeCompare(String(b.displayName), 'ar'));
     let modal = document.querySelector('#bsInviteFriendsModal');
     if (!modal) {
       modal = document.createElement('div'); modal.id = 'bsInviteFriendsModal'; modal.className = 'bs-modal';
     }
-    const parent=document.fullscreenElement||document.querySelector('body.serpent-active #arenaPlay')||document.body;if(modal.parentElement!==parent)parent.appendChild(modal);
+    const parent=document.querySelector('dialog[open]')||document.fullscreenElement||document.querySelector('body.serpent-active #arenaPlay')||document.body;if(modal.parentElement!==parent)parent.appendChild(modal);
     modal.innerHTML = '';
     const panel = document.createElement('section'); panel.className = 'bs-panel bs-social-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','دعوة صديق لهذه اللعبة');
     const head = document.createElement('div'); head.className = 'bs-social-picker-head';
@@ -569,14 +570,14 @@
       const row = document.createElement('div'); row.className = 'bs-social-picker-row';
       const who = document.createElement('div'); const name = document.createElement('b'); name.textContent = `${friend.online ? '🟢' : '⚫'} ${friend.displayName}`; const user = document.createElement('small'); user.textContent = `@${friend.username}`; who.append(name, user);
       const send = document.createElement('button'); send.type = 'button'; send.className = 'bs-btn cyan'; send.textContent = 'دعوة';
-      send.onclick = async () => {if(openedSession!==token()){toast('تغيّر الحساب؛ افتح قائمة الأصدقاء مجددًا');dismiss();return;} send.disabled = true; feedback.hidden = true; try { await invite(friend.username, game, roomCode, variant); send.textContent = 'أُرسلت ✓'; feedback.textContent = 'أُرسلت الدعوة إلى ' + friend.displayName; feedback.hidden = false; } catch (error) { send.disabled = false; feedback.textContent = error.message === 'invites_not_allowed' ? 'صديقك لا يستقبل هذه الدعوة حسب إعدادات الخصوصية.' : error.message; feedback.hidden = false; } };
+      send.onclick = async () => {if(isCurrent&&!isCurrent()){toast('الغرفة لم تعد متاحة للدعوة');dismiss();return;}if(openedSession!==token()){toast('تغيّر الحساب؛ افتح قائمة الأصدقاء مجددًا');dismiss();return;} send.disabled = true; feedback.hidden = true; try { await invite(friend.username, game, roomCode, variant); send.textContent = 'أُرسلت ✓'; feedback.textContent = 'أُرسلت الدعوة إلى ' + friend.displayName; feedback.hidden = false; } catch (error) { send.disabled = false; feedback.textContent = error.message === 'invites_not_allowed' ? 'صديقك لا يستقبل هذه الدعوة حسب إعدادات الخصوصية.' : error.message; feedback.hidden = false; } };
       row.append(who, send); list.appendChild(row);
     }
     const feedback = document.createElement('p'); feedback.setAttribute('role','status'); feedback.hidden = true;
     panel.append(list, feedback);
     if(typeof share==='function'){const button=document.createElement('button');button.type='button';button.className='bs-btn';button.textContent='مشاركة رابط اللعبة';button.onclick=share;panel.append(button);}
     { const lounge=document.createElement('button');lounge.type='button';lounge.className='bs-btn gold bs-lounge-invite';lounge.textContent='🏟️ أرسل الدعوة في الساحة';
-      lounge.onclick=async()=>{lounge.disabled=true;feedback.hidden=false;feedback.textContent='نرسل الدعوة للساحة…';try{await loungeInvite({game,roomCode,variant,title:gameTitle});feedback.textContent='انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.';}catch(error){feedback.textContent=error.message||'ما قدرنا نرسلها';lounge.disabled=false;}};
+      lounge.onclick=async()=>{if(isCurrent&&!isCurrent()){toast('الغرفة لم تعد متاحة للدعوة');dismiss();return;}lounge.disabled=true;feedback.hidden=false;feedback.textContent='نرسل الدعوة للساحة…';try{await loungeInvite({game,roomCode,variant,title:gameTitle});feedback.textContent='انرسلت في الساحة ✓ أي واحد يضغط «انضم» يدخل معك.';}catch(error){feedback.textContent=error.message||'ما قدرنا نرسلها';lounge.disabled=false;}};
       panel.append(lounge); }
     const footer = document.createElement('a'); footer.href = '/social'; footer.className = 'bs-social-picker-footer'; footer.textContent = 'إدارة الأصدقاء ←'; panel.appendChild(footer);
     modal.appendChild(panel); modal.classList.add('open');

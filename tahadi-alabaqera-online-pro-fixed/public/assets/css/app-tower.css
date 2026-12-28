@@ -796,6 +796,33 @@ body.tower-page #twOnline.cup-room{background:radial-gradient(ellipse at top rig
 
 #twRing.gel-v2:not(.league) #ringSkill:not(.spent){filter:none}
 
+/* Short landscape lobby: put the tournament cover alongside the menu rather
+   than taking a full row before it. Only the lobby may scroll, never the HUD. */
+@media(orientation:landscape) and (max-height:620px){
+ body.tower-page #twLobby{
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  grid-template-rows:auto minmax(min-content,1fr);gap:8px;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;
+  pointer-events:auto;align-items:start
+ }
+ body.tower-page #twLobby .tw-bar{grid-column:1/-1;min-height:44px;box-sizing:border-box}
+ body.tower-page #twLobby .tw-lobby-cover{width:100%;min-width:0;margin:0;align-self:center}
+ body.tower-page #twLobby .tw-lobby-foot{
+  width:100%;box-sizing:border-box;min-width:0;max-height:none;margin:0;
+  overflow:visible;gap:6px;padding:8px
+ }
+ body.tower-page #twLobby .tw-friends-banner{min-height:45px;padding:4px 9px;line-height:1.25}
+ body.tower-page #twLobby .tw-friends-banner span{gap:1px}
+ body.tower-page #twLobby .tw-cta{min-height:48px;padding:4px 8px;line-height:1.2}
+ body.tower-page #twLobby .tw-cta b{font-size:17px}
+ body.tower-page #twLobby .tw-cta small{font-size:11px}
+ body.tower-page #twLobby .tw-tiles{gap:5px}
+ body.tower-page #twLobby .tw-tile{min-height:44px;padding:4px 2px;gap:2px;font-size:12px;line-height:1.2}
+ body.tower-page #twLobby .tw-tile i{font-size:18px}
+ body.tower-page #twLobby .tw-tile small{display:none}
+ body.tower-page #twLobby #ringSolo,body.tower-page #twLobby #ringOnline{min-height:44px}
+}
+
 /* assets/css/theme-v34.css */
 /* 33.42.0 — one font and one look on every page and game.
    The lettering is the same Tajawal that is on the home cards, and the screens that still wore
@@ -1106,3 +1133,10 @@ html:has(body>.lb-result),html:has(body>.lb-result) body{overflow:hidden!importa
 /* 33.47.0 — a table of three fits on the phone: no player card cut at the edge */
 @media(max-width:640px){:is(html,#v31) body:is(.game-zahra,.game-jackaroo,.game-dice) #game#game #players:has(>:nth-child(3):last-child)>*{max-width:none!important;flex:1 1 0!important;min-width:0!important}}
 html body.game-baloot .bs-topbar{min-width:0;overflow:hidden}
+
+/* The sound/settings modal is independently scrollable; never scroll the playing board. */
+html body #bsSettings.open{box-sizing:border-box;grid-template-rows:minmax(0,1fr);overflow:hidden!important;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overscroll-behavior:contain;touch-action:pan-y}
+html body #bsSettings .bs-settings{box-sizing:border-box;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+html body #bsSettings .bs-settings>div:first-child{position:sticky;top:0;z-index:2;background:var(--bs-surface,#12162a);padding-block:3px;border-bottom:1px solid #ffffff16}
+html body #bsSettings [data-close]{flex:none;min-width:44px;min-height:44px}
+html:has(#bsSettings.open),html:has(#bsSettings.open) body{overflow:hidden!important;overscroll-behavior:none}

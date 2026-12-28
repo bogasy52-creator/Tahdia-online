@@ -54,3 +54,32 @@ test('New dice and winged jade frame are usable together at a board and do not r
   assert.equal(seat.frame,'frame-wingjade');assert.equal(seat.dice,dice);
  }
 });
+
+
+test('owner free gift survives replay and refusal without charge or refund inflation; forged role stays paid',async()=>{
+ const owner=account('bosrag'),other=account('receiver'),impostor=account('normaladmin');
+ await owner.ctx.storage.put('career',Career.normalize({coins:0}));
+ await impostor.ctx.storage.put('career',Career.normalize({coins:0}));impostor.profile.displayName='bosrag';
+ const giftItem='move-tribute-rose',price=Career.itemPrice(giftItem);
+ const order={secret:'local',to:'receiver',born:300,item:giftItem,price,id:crypto.randomUUID(),adminFree:true,role:'owner',charged:0,owner:true};
+ assert.equal((await giftStep(impostor,'reserve',order)).data.error,'insufficient_coins');
+ assert.equal((await giftStep(owner,'reserve',{...order,secret:'bad'})).status,401);
+ const first=(await giftStep(owner,'reserve',order)).data.gift;
+ assert.equal(first.charged,0);assert.equal(first.adminFree,true);
+ const paidBefore=(await owner.ctx.storage.get('career')).coins;assert.equal(paidBefore,0);
+ assert.equal((await giftStep(other,'receive',{gift:first})).data.decision,'delivered');
+ for(let i=0;i<2;i++)assert.equal((await giftStep(owner,'settle',{id:first.id,ref:first.ref,decision:'delivered'})).data.gift.charged,0);
+ const repeat=(await giftStep(owner,'reserve',{...order,id:crypto.randomUUID()})).data.gift;
+ assert.equal((await giftStep(other,'receive',{gift:repeat})).data.decision,'delivered');
+ assert.equal((await giftStep(other,'receive',{gift:repeat})).data.decision,'delivered');
+ assert.equal((await other.ctx.storage.get('gift:in')).length,2);
+ assert.equal((await other.ctx.storage.get('career')).owned.filter(x=>x===giftItem).length,1);
+ assert.equal((await other.ctx.storage.get('career')).coins,100);
+ await giftStep(owner,'settle',{id:repeat.id,ref:repeat.ref,decision:'delivered'});
+ const unavailable=(await giftStep(owner,'reserve',{...order,id:crypto.randomUUID()})).data.gift;
+ other.isBlocked=async()=>true;
+ assert.equal((await giftStep(other,'receive',{gift:unavailable})).data.decision,'unavailable');
+ for(let i=0;i<2;i++)assert.equal((await giftStep(owner,'settle',{id:unavailable.id,ref:unavailable.ref,decision:'unavailable'})).data.gift.charged,0);
+ assert.equal((await owner.ctx.storage.get('career')).coins,0);
+ assert.equal((await owner.ctx.storage.get('gift:pending')).length,0);
+});

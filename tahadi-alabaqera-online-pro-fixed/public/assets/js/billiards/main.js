@@ -6,7 +6,7 @@
    Three ways to play: online (a person, or a computer player when nobody comes), against the
    computer, and two players on one phone. */
 import { POOL, POCKETS, SHAPE, HEAD_X, FOOT, simulate, createPoolGame, playPoolShot, choosePoolShot, aimGuide, canPlace, nearestPlace, legalTargets, onEight, remaining, groupOf, GROUP_NAME } from '../engines/pool-engine.js?v=33.9.12-quality1';
-import { createTable } from '../board-table-v33.js?v=33.59.6-gifts';
+import { createTable } from '../board-table-v33.js?v=33.59.9';
 import {createPoolEntryUI} from './entry-tables-v33-11-6.js';
 import {createPoolSimulationClient} from './simulation-client-v33-11-6.js';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name

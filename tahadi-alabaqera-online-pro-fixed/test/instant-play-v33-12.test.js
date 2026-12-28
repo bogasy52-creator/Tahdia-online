@@ -63,6 +63,10 @@ test('a plain visit starts the current lobby and routes invites without exposing
   }
   assert.equal(run('/hockey', { framed: true }).instant.instant, false, 'a game inside the group room is left to the room');
   assert.equal(run('/hockey', { search: '?utm_source=whatsapp' }).instant.instant, true);
+  const trial = run('/serpent', {search:'?preview=snake-ice'});
+  assert.equal(trial.instant.instant,false);assert.ok(!trial.classes.has('ip-boot'));assert.deepEqual(trial.replaced,[]);
+  assert.equal(run('/serpent',{search:'?preview=invalid'}).instant.instant,true);
+  assert.ok(run('/serpent',{search:'?preview=snake-ice&room=123456'}).classes.has('lb-connecting'));
   // 33.46.0: تحدي النرد opens in the one lobby like every game; its rooms and links stay its own
   assert.equal(run('/dice').instant.instant, true, 'dice opens in the one lobby');
   for (const search of ['?play=menu', '?play=online', '?play=room', '?room=951234']) { const r = run('/dice', { search }); assert.equal(r.instant.instant, false, search); assert.ok(!r.classes.has('ip-boot')); }

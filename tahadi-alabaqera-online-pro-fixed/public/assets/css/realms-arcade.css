@@ -136,3 +136,32 @@ html body.bs-page.release-v26.suite-v16.suite-v17[data-arcade]:is(.memory-playin
 html body[data-arcade=logic].studio-playing .logic-options button:disabled:not(.right):not(.selected){opacity:.65!important}
 html body[data-arcade=logic].studio-playing #arena .logic-options .bs-btn{font-variant-numeric:tabular-nums;color:white!important}
 @media(max-height:600px) and (orientation:portrait){html body[data-arcade].studio-playing #bsGameCommand.bs-game-command{height:60px!important}html body[data-arcade].studio-playing #bsGameCommand .bs-command-identity{bottom:14px}}
+
+/* Logic needs a distinct landscape layout: the review/Next action must fit
+   without scrolling the entire game. Only exceptionally long questions scroll. */
+@media(max-width:1000px) and (max-height:530px) and (orientation:landscape){
+ html body[data-arcade=logic].studio-playing:not(.studio-result) .bs-shell{max-width:760px!important;padding:0 6px max(3px,env(safe-area-inset-bottom))!important}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) .arcade-game{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"stats tools" "arena arena" "status foot"!important;
+  grid-template-rows:auto auto auto!important;gap:4px 8px!important
+ }
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena.logic-arena{
+  width:100%!important;max-height:calc(100dvh - 154px);overflow-y:auto;
+  overscroll-behavior:contain;touch-action:pan-y
+ }
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .cognitive-question-v34{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px!important;padding:6px!important;align-content:start
+ }
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .observatory-track{grid-column:1/-1}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .cognitive-category{grid-area:2/1;padding:2px 8px!important}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .cognitive-question-v34 h3{grid-area:3/1;font-size:16px!important;line-height:1.3!important}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .logic-sequence-v34{grid-area:4/1}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .logic-sequence-v34 span{min-height:32px!important;padding:2px 4px!important;min-width:28px!important;font-size:15px}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .logic-options{grid-area:2/2/5/3;gap:5px!important;margin:0!important}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .logic-options button.bs-btn{min-height:44px!important;font-size:16px!important;padding:4px!important;line-height:1.25}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .cognitive-explanation{grid-area:5/1;padding:5px!important;font-size:12px!important;line-height:1.3!important}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) #arena .cognitive-question-v34>.primary{grid-area:5/2;align-self:center}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) .arcade-game #status{font-size:12px!important;line-height:1.2!important;min-height:0!important}
+ html body[data-arcade=logic].studio-playing:not(.studio-result) .arcade-footer{padding:2px 0!important;gap:4px!important}
+}

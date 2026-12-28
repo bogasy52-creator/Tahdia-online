@@ -3716,3 +3716,10 @@ html:has(body>.lb-result),html:has(body>.lb-result) body{overflow:hidden!importa
 /* 33.47.0 — a table of three fits on the phone: no player card cut at the edge */
 @media(max-width:640px){:is(html,#v31) body:is(.game-zahra,.game-jackaroo,.game-dice) #game#game #players:has(>:nth-child(3):last-child)>*{max-width:none!important;flex:1 1 0!important;min-width:0!important}}
 html body.game-baloot .bs-topbar{min-width:0;overflow:hidden}
+
+/* The sound/settings modal is independently scrollable; never scroll the playing board. */
+html body #bsSettings.open{box-sizing:border-box;grid-template-rows:minmax(0,1fr);overflow:hidden!important;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overscroll-behavior:contain;touch-action:pan-y}
+html body #bsSettings .bs-settings{box-sizing:border-box;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+html body #bsSettings .bs-settings>div:first-child{position:sticky;top:0;z-index:2;background:var(--bs-surface,#12162a);padding-block:3px;border-bottom:1px solid #ffffff16}
+html body #bsSettings [data-close]{flex:none;min-width:44px;min-height:44px}
+html:has(#bsSettings.open),html:has(#bsSettings.open) body{overflow:hidden!important;overscroll-behavior:none}

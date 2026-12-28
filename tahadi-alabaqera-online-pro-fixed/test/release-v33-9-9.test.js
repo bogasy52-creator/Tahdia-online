@@ -6,11 +6,12 @@ import { readFile, stat } from 'node:fs/promises';
 
 const read = (file) => readFile(new URL('../' + file, import.meta.url), 'utf8');
 
-test('jewels: scalable original crystal art replaces the live raster dependency', async () => {
+test('jewels: original sprite atlas uses a scalable Canvas fallback', async () => {
   const [main,renderer] = await Promise.all(['public/assets/js/jewels/main.js','public/assets/js/jewels/studio-renderer.js'].map(read));
   assert.ok((await stat(new URL('../public/assets/jewels/gems-v33-9-9.webp', import.meta.url))).size > 20000);
   assert.match(main,/createJewelsRenderer/);assert.match(renderer,/export function drawStudioGem\(/);
-  assert.doesNotMatch(main+renderer,/new Image\(|gems-v33-9-9\.webp/);
+  assert.match(renderer,/arena-jewels-v33-59-12\.webp/);assert.match(renderer,/function paintCrystal/);assert.match(renderer,/function loadJewelsArt/);assert.doesNotMatch(main+renderer,/gems-v33-9-9\.webp/);
+  assert.ok((await stat(new URL('../public/assets/jewels/arena-jewels-v33-59-12.webp',import.meta.url))).size<350000);
   for(const special of ['ball','bomb','rh','rv'])assert.ok(renderer.includes("'"+special+"'"));
 });
 

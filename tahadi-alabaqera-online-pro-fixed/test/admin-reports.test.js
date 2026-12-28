@@ -85,3 +85,18 @@ test('connected seats rearm a stalled board timer once without mutating the turn
  assert.equal(recovery.count,1);assert.doesNotMatch(JSON.stringify(recovery),new RegExp(room.data.code+'|playerId'));
  await instance.alarm();assert.equal(instance.room.status,'playing');
 });
+
+
+test('authenticated owner sends free gifts at zero balance; sales ledger counts actual zero debit',async()=>{
+ const env=environment(),owner=(await signup(env,'bosrag')).data,normal=(await signup(env,'not_owner')).data,target=(await signup(env,'gift_target')).data;
+ for(const a of [owner,normal])await env.BOARD_ROOMS.peek('social:user:'+a.profile.username).ctx.storage.put('career',Career.normalize({coins:0}));
+ const item='dice-sapphire',order={id:crypto.randomUUID(),to:target.profile.username,born:target.profile.createdAt,item,price:Career.itemPrice(item),adminFree:true,charged:0,role:'owner'};
+ const no=await api(env,'/api/social/gifts',order,normal.token);assert.equal(no.data.error,'insufficient_coins');
+ const yes=await api(env,'/api/social/gifts',order,owner.token);assert.equal(yes.data.gift?.state,'delivered');assert.equal(yes.data.gift.charged,0);assert.equal(yes.data.gift.adminFree,true);assert.equal(yes.data.wallet.career.coins,0);
+ for(const id of [order.id,crypto.randomUUID()]){
+  const again=await api(env,'/api/social/gifts',{...order,id},owner.token);assert.equal(again.data.wallet.career.coins,0);assert.equal(again.data.gift.charged,0);
+  assert.equal(again.data.gift.state,id===order.id?'delivered':'refunded');
+ }
+ const report=(await admin(env,owner.token,'sales')).data;assert.equal(report.sums.coins,0);assert.ok(report.rows.every(x=>x.amount===0&&x.adminFree===true));
+ const received=(await api(env,'/api/social/career',undefined,target.token)).data.career;assert.equal(received.coins,100);assert.equal(received.owned.filter(x=>x===item).length,1);
+});

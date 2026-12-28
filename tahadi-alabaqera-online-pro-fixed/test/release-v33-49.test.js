@@ -111,5 +111,5 @@ test('33.49.0: الثعبان with twenty: every body travels packed, and a lost
   assert.equal(back.game.snakes[1].segments.length, 6);
   assert.ok(Math.abs(back.game.snakes[0].segments[5].x - next.game.snakes[0].segments[5].x) <= 0.25);
   assert.match(read('src/serpent/serpent-room.js'), /if\(this\.room\.status==='playing'&&this\.lastFrame\?\.game\)\{try\{ws\.send\(JSON\.stringify\(\{type:'state',state:this\.lastFrame\}\)\);\}catch\{\}\}else this\.broadcast\(true\);/);
-  assert.ok(['33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0', '33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.49.0', '33.50.0', '33.51.0', '33.52.0', '33.53.0', '33.54.0', '33.54.1', '33.54.2', '33.54.3', '33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18'].includes(JSON.parse(read('package.json')).version));
 });

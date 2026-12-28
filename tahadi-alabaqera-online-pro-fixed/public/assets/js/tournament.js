@@ -63,7 +63,7 @@
  $('cupJoin').onsubmit=e=>{e.preventDefault();const value=$('cupCode').value.normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));if(!/^06\d{4}$/.test(value)){tell('رمز البطولة 6 أرقام ويبدأ بـ06.');return;}code=value;state=null;refresh();};
  $('cupEnter').onclick=()=>{if(!me()){location.href='/social?next='+encodeURIComponent('/tournament?room='+code);return;}action(()=>api('/'+code+'/join',{}));};$('cupStart').onclick=()=>action(()=>api('/'+code+'/start',{}));$('cupRefresh').onclick=refresh;
  // 33.29.0: a direct invite to your friends (it lands on their phone), the link stays as a fallback
- $('cupInvite').onclick=()=>{if(!code)return;if(window.BS_SOCIAL?.openInvitePicker)window.BS_SOCIAL.openInvitePicker({game:'tournament',roomCode:code,title:'البطولة'});else $('cupCopy').click();};
+ $('cupInvite').onclick=()=>{if(!code||state?.status!=='lobby')return;const current=code;if(window.BS_SOCIAL?.openInvitePicker)window.BS_SOCIAL.openInvitePicker({game:'tournament',roomCode:code,title:'البطولة',isCurrent:()=>state?.status==='lobby'&&code===current});else $('cupCopy').click();};
  $('cupCopy').onclick=async()=>{try{await navigator.clipboard.writeText(new URL('/tournament?room='+code,location.origin).href);tell('تم نسخ رابط البطولة.');}catch{tell('رمز البطولة '+code);}};
  $('llRefresh').onclick=loadLeague;document.addEventListener('visibilitychange',()=>{clearTimeout(poll);clearTimeout(leaguePoll);if(!document.hidden){refresh();loadLeague();}});addEventListener('pagehide',()=>{epoch++;clearTimeout(poll);clearTimeout(leaguePoll);});addEventListener('pageshow',e=>{if(e.persisted){refresh();loadLeague();}});setLeague(leagueMode);if(code)refresh();
 })();

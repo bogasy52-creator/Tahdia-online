@@ -1,3 +1,4 @@
+import {renderLoop} from '../public/assets/js/runtime/render-loop.js';
 import {ARENA_POWERS,powerActive} from '../public/assets/js/engines/arena-drops-v24.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,6 +18,7 @@ import {installExperienceHarness} from './arena-experience-harness.mjs';
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function ui(){
  const h=await createDOM('serpent.html'),peers=[],inputs=[];h.context.requestAnimationFrame=()=>0;
+ h.context.renderLoop=options=>renderLoop({...options,raf:h.context.requestAnimationFrame,caf:h.context.cancelAnimationFrame,delay:h.context.setTimeout,clearDelay:h.context.clearTimeout,now:()=>h.context.performance.now()});
  Object.assign(h.context,serpentWorlds);
  await installExperienceHarness(h);
  Object.assign(h.context,serpent,{ARENA_POWERS,powerActive,ArenaGestures,applySerpentFrame,arenaTelemetry,resolveTrialSkin,steerSerpent:(_game,id,input)=>inputs.push({id,...input})});

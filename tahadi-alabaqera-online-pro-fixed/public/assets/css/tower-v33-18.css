@@ -757,3 +757,30 @@ body.tower-page #twOnline.cup-room{background:radial-gradient(ellipse at top rig
 @media(max-width:350px){#twRing.gel-v2:not(.league) #ringSkill{left:calc(var(--pad) + 1px);font-size:10px}}
 
 #twRing.gel-v2:not(.league) #ringSkill:not(.spent){filter:none}
+
+/* Short landscape lobby: put the tournament cover alongside the menu rather
+   than taking a full row before it. Only the lobby may scroll, never the HUD. */
+@media(orientation:landscape) and (max-height:620px){
+ body.tower-page #twLobby{
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  grid-template-rows:auto minmax(min-content,1fr);gap:8px;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;
+  pointer-events:auto;align-items:start
+ }
+ body.tower-page #twLobby .tw-bar{grid-column:1/-1;min-height:44px;box-sizing:border-box}
+ body.tower-page #twLobby .tw-lobby-cover{width:100%;min-width:0;margin:0;align-self:center}
+ body.tower-page #twLobby .tw-lobby-foot{
+  width:100%;box-sizing:border-box;min-width:0;max-height:none;margin:0;
+  overflow:visible;gap:6px;padding:8px
+ }
+ body.tower-page #twLobby .tw-friends-banner{min-height:45px;padding:4px 9px;line-height:1.25}
+ body.tower-page #twLobby .tw-friends-banner span{gap:1px}
+ body.tower-page #twLobby .tw-cta{min-height:48px;padding:4px 8px;line-height:1.2}
+ body.tower-page #twLobby .tw-cta b{font-size:17px}
+ body.tower-page #twLobby .tw-cta small{font-size:11px}
+ body.tower-page #twLobby .tw-tiles{gap:5px}
+ body.tower-page #twLobby .tw-tile{min-height:44px;padding:4px 2px;gap:2px;font-size:12px;line-height:1.2}
+ body.tower-page #twLobby .tw-tile i{font-size:18px}
+ body.tower-page #twLobby .tw-tile small{display:none}
+ body.tower-page #twLobby #ringSolo,body.tower-page #twLobby #ringOnline{min-height:44px}
+}

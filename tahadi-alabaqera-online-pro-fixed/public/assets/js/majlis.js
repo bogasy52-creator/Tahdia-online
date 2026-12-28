@@ -684,7 +684,8 @@
   target.append(bar);
   if(r.revenge.ready)record(peer.username).then(d=>{line.textContent=d?'فزت '+d.wins+' · تعادل '+d.draws+' · فاز خصمك '+d.losses:'تحتاج موافقة الطرفين';}).catch(()=>{line.textContent='تحتاج موافقة الطرفين';});
  }
- const giftSeen=new Set(),giftQueue=[];let giftTimer=null,giftMatchKey='';
+ const readGiftSeen=()=>{try{const rows=JSON.parse(sessionStorage.getItem('bs-room-gifts-seen')||'[]');return Array.isArray(rows)?rows.filter(x=>typeof x==='string').slice(-200):[]}catch{return []}};
+ const giftSeen=new Set(readGiftSeen()),giftQueue=[];let giftTimer=null,giftMatchKey='';
  function presentGift(g){
   if(!g?.ref||giftSeen.has(g.ref)||!item(g.item)||!g.item.startsWith('move-tribute-'))return;
   giftSeen.add(g.ref);if(giftSeen.size>200)giftSeen.delete(giftSeen.values().next().value);
@@ -693,6 +694,7 @@
  function flushGiftQueue(){
   if(giftTimer||!giftQueue.length||doc.hidden)return;
   const g=giftQueue.shift(),it=item(g.item);if(!it)return flushGiftQueue();
+  try{const seen=readGiftSeen().filter(x=>x!==g.ref);sessionStorage.setItem('bs-room-gifts-seen',JSON.stringify([...seen,g.ref].slice(-200)));}catch{}
   const root=giftStage(g,it),host=doc.querySelector('dialog[open]')||doc.fullscreenElement||doc.body;
   host.append(root);const outline=giftSenderOutline(g,it,host);
   sound(it.id);
@@ -755,7 +757,7 @@
  function onRoomGift(g){
   if(!currentRoomGift(g))return;
   if(g.from===window.BS_BOARD_ROOM.state.me?.id||g.to===window.BS_BOARD_ROOM.state.me?.id)window.BS_CAREER?.refresh?.().catch(()=>{});
-  if(!doc.hidden)presentGift(g);
+  presentGift(g);
  }
  window.addEventListener('bs-room-gift',e=>onRoomGift(e.detail));
  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)flushGiftQueue();});
@@ -776,15 +778,16 @@
   let order=null,selected,busy=false,section='classic';
   const career=window.BS_CAREER;
   const price=it=>window.BS_CAREER_CORE.itemPrice(it.id,career.now?.()||Date.now());
+  const ownerGift=()=>career.access?.()?.role==='owner'&&career.access().capabilities?.includes('gifts.free');
   const fmt=n=>Number(n).toLocaleString('en-US');
   function giftMoney(n,unit=false){const v=E('span','mg-coin-value'),c=E('i','sx-coin');c.setAttribute('aria-hidden','true');v.append(c,E('span','',fmt(n)+(unit?' عملة':'')));return v;}
-  function wallet(){const amount=E('b');amount.append(giftMoney(career.get().coins,true));balanceLine.replaceChildren(E('span','','رصيدك'),amount);}
+  function wallet(){const amount=E('b');amount.append(giftMoney(career.get().coins,true));balanceLine.replaceChildren(E('span','',ownerGift()?'رصيدك · إهداء المدير مجاناً':'رصيدك'),amount);}
   wallet();
   function reset(it){
    selected=it;order=null;dialog.querySelector('.mg-stage-preview')?.remove();clearTimeout(giftSampleTimer);
    for(const b of grid.children)b.setAttribute('aria-pressed',String(b.dataset.pick===it.id));
-   submit.textContent='مراجعة الإهداء · '+fmt(price(it))+' عملة';
-   note.textContent='تبقى الهدية في خزانة المستلم. تأكيد السعر والمستلم قبل الإرسال.';
+   submit.textContent=ownerGift()?'مراجعة الإهداء · مجاناً':'مراجعة الإهداء · '+fmt(price(it))+' عملة';
+   note.textContent='تقدر تكرر الإهداء حتى لو كانت الهدية في خزانة المستلم.';
    const d=giftStyle(it.id),copy=E('div','mg-featured-copy');
    featured.style.setProperty('--gift-color',it.color||'#f0c878');featured.dataset.tier=d.group;
    copy.append(E('small','mg-featured-tier',giftGroups[d.group]),E('strong','',it.name),E('span','',it.text),preview);
@@ -794,7 +797,7 @@
   for(const slug of ['rose','coffee','tissue','crown','royce','falcon','palace','veloce','oud','blush','emerald','frost','orbit']){
    const it=item('move-tribute-'+slug);if(!it||!window.BS_CAREER_CORE.forSale(it.id,career.now?.()||Date.now()))continue;
    const d=giftStyle(it.id),b=E('button','mg-gift-card');b.type='button';b.dataset.pick=it.id;b.dataset.tier=d.group;b.style.setProperty('--gift-color',it.color||'#f0c878');
-   const value=E('small');value.append(giftMoney(price(it)));b.append(art(it.id),E('b','',it.name),value);
+   const value=E('small');value.append(ownerGift()?E('span','','مجاناً للمدير'):giftMoney(price(it)));b.append(art(it.id),E('b','',it.name),value);
    b.onclick=()=>reset(it);grid.append(b);cards.push({it,b,d});
   }
   function selectGroup(group){
@@ -825,24 +828,39 @@
      if(!dialog.open||auth!==S().sessionToken())return;
      if(!p||p.username!==who.value||!Number.isSafeInteger(p.createdAt))throw Error('unavailable');
      const cost=price(selected),balance=career.get().coins;wallet();
-     if(cost>balance){note.textContent='رصيدك '+balance+' عملة، ينقصك '+(cost-balance)+' عملة.';return;}
+     const free=ownerGift();
+     if(!free&&cost>balance){note.textContent='رصيدك '+balance+' عملة، ينقصك '+(cost-balance)+' عملة.';return;}
      const r=window.BS_BOARD_ROOM?.state;
      order={id:crypto.randomUUID(),to:p.username,born:p.createdAt,item:selected.id,price:cost,...(r?.status==='playing'&&Number.isSafeInteger(r.startedAt)?{room:{code:r.code,startedAt:r.startedAt}}:{})};
-     note.textContent='تهدي «'+selected.name+'» إلى '+p.displayName+' ‏(@'+p.username+')؟ يتبقى لك '+(balance-cost)+' عملة.';
-     submit.textContent='تأكيد الإهداء بـ '+cost+' عملة';return;
+     note.textContent='تهدي «'+selected.name+'» إلى '+p.displayName+' ‏(@'+p.username+')؟ '+(free?'إهداء المدير بدون خصم.':'يتبقى لك '+(balance-cost)+' عملة.');
+     submit.textContent=free?'تأكيد الإهداء المجاني':'تأكيد الإهداء بـ '+cost+' عملة';return;
     }
     const data=await career.sendGift(order);
     if(auth!==S().sessionToken())return;
     const fresh=data.walletUpdated?career.get():null;
     if(!dialog.open||auth!==S().sessionToken())return;
-    submit.hidden=recipientBox.hidden=grid.hidden=tabs.hidden=featured.hidden=true;wallet();
-    const delivered=data.gift.state==='delivered';
-    note.textContent=delivered?'وصلت «'+selected.name+'» إلى @'+order.to:data.gift.state==='pending'?'قيد التسليم. تابع الحالة من سجل الهدايا.':'ما تم الإهداء، رجعت العملات لرصيدك.';
+    const delivered=data.gift.state==='delivered',pending=data.gift.state==='pending';
+    wallet();
+    if(delivered||pending){recipientBox.hidden=grid.hidden=tabs.hidden=featured.hidden=true;}
+    if(delivered){
+     submit.hidden=true;note.textContent='وصلت «'+selected.name+'» إلى @'+order.to+(data.gift.adminFree?' · بدون خصم':'');
+     if(!data.announced&&!giftSeen.has(data.gift.ref)){
+      const r=window.BS_BOARD_ROOM?.state,rows=Array.isArray(r?.players)?r.players:Object.values(r?.players||{}),from=r?.me?.id,to=list.find(p=>p.username===order.to);
+      presentGift({ref:data.gift.ref,item:selected.id,from,fromName:S()?.profile?.()?.displayName||rows.find(p=>p.id===from)?.name||'أنت',to:to?.id,toName:to?.name||order.to});
+     }
+    }else if(pending){
+     note.textContent='قيد التأكيد، لا نخصم مرة ثانية. اضغط للتحقق من نفس الهدية.';
+     submit.textContent='تحقّق من التسليم'; // same order ID, never a second purchase
+    }else{
+     recipientBox.hidden=grid.hidden=tabs.hidden=featured.hidden=false;
+     const reason=data.gift.error==='already_owned'?'هذه القطعة عند اللاعب من قبل.':'تعذّر الإهداء لهذا اللاعب.';
+     note.textContent=reason+(data.gift.charged===0?' لم يُخصم شيء.':' رجع المبلغ لرصيدك.');
+     order=null;submit.textContent='مراجعة هدية أخرى';
+    }
     if(fresh)note.textContent+=' · رصيدك '+fresh.coins.toLocaleString('en-US')+' عملة';
     else note.textContent+=' · سيُحدّث الرصيد عند عودة الاتصال.';
-    if(delivered&&!data.announced&&!giftSeen.has(data.gift.ref))show(selected.id,'وصلت الهدية','إلى @'+order.to,dialog);
    }catch(err){
-    note.textContent=({season_closed:'انتهى عرض الشهر.',already_owned:'الهدية عند اللاعب من قبل.',unavailable:'الإهداء غير متاح لهذا الحساب.',gift_limit:'انتظر شوي قبل الهدية التالية.',insufficient_coins:'رصيدك ما يكفي.',price_changed:'تغيّر السعر. افتح الهدايا من جديد.'})[err.message]||'تعذّر التحقق. راجع سجل الهدايا أو أعد المحاولة بنفس الطلب.';
+    note.textContent=({season_closed:'انتهى عرض الشهر.',already_owned:'الهدية عند اللاعب من قبل.',unavailable:'الإهداء غير متاح لهذا الحساب.',gift_limit:'انتظر شوي قبل الهدية التالية.',insufficient_coins:'رصيدك ما يكفي.',price_changed:'تغيّر السعر. افتح الهدايا من جديد.',room_unavailable:'تعذّر التحقق من الغرفة الحالية؛ لا يوجد خصم. أعد فتح الإهداء.'})[err.message]||'تعذّر التحقق. راجع سجل الهدايا أو أعد المحاولة بنفس الطلب.';
    }finally{working(false);}
   };
  }

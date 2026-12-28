@@ -51,8 +51,8 @@ test('Ludo: coins and gems on top, a dead roll passes by itself, no arrow in the
   const html = read('public/ludo.html');
   assert.match(html, /class="ludo-wallet"[^]*data-career-coins[^]*data-career-gems/);
   const main = read('public/assets/js/ludo/main.js');
-  assert.match(main, /if \(!held\) \{ clearTimeout\(heldTimer\); clearInterval\(heldTick\); heldFor = '';/);
-  assert.match(main, /if \(heldMine\(\) && !busy\) passHeld\(\); \}, Math\.max\(0, ends - Date\.now\(\)\)\);/, '33.39.0: a dead roll hands the turn on by itself (after the gem offer, if any)');
+  assert.match(main, /if \(!held \|\| busy\) \{ clearHeldTimer\(\); return; \}/);
+  assert.match(main, /if \(heldMine\(\) && !busy\) passHeld\(\); \}, offer \? LOCAL_HOLD_MS : 0\);/, 'unrequested dead rolls pass without any countdown');
   assert.doesNotMatch(main, /!practice\?\.active\) \{ if \(!held\)/);
   const board = read('public/assets/js/ludo/board.js');
   assert.doesNotMatch(board, /arrow\(marks, P, k, r, c, dir, '#ffffff', true\)/);

@@ -298,3 +298,7 @@ html body.home-v34 .h23-track>.palace-game:is(.palace-ludo,.palace-baloot,.palac
 }
 html body.home-v34 .h23-track>.palace-game:is(.palace-ludo,.palace-baloot,.palace-jackaroo) .palace-game-copy{display:none!important}
 html body.home-v34 .home-today-v17 img{object-fit:contain!important}
+
+/* Compact home actions stay reachable on narrow phones. */
+@media(max-width:430px){html body.home-v34 .palace-topbar>.palace-profile{min-width:0!important;flex:1 1 0!important}html body.home-v34 .palace-profile>span:not(.palace-face){min-width:0!important;padding-inline-start:19px!important}html body.home-v34 .palace-profile small{overflow:hidden;min-width:0!important}html body.home-v34 .palace-utilities .bs-icon-btn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
+@media(max-width:360px){html body.home-v34 .palace-wallet{flex-direction:column!important;align-items:stretch!important;gap:3px!important}html body.home-v34 .palace-wallet>.v34-chip{height:34px!important;justify-content:space-between!important;gap:4px!important}}

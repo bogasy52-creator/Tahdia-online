@@ -237,7 +237,7 @@
     else navigator.clipboard?.writeText(url).then(() => note('نسخت الرابط، أرسله لأصحابك'), () => note('رمز الغرفة: ' + net.code));
   }
   class TenOnline {
-    constructor() { this.ws = null; this.code = ''; this.hostKey = ''; this.token = ''; this.state = null; this.me = ''; this.closed = false; }
+    constructor() { this.ws = null; this.code = ''; this.hostKey = ''; this.token = ''; this.state = null; this.me = ''; this.closed = false; this.terminal=false; this.epoch=0; }
     async api(path, body, what) {
       let res; try { res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' }); }
       catch { throw Error('ما وصلنا للسيرفر. تأكد من النت وجرّب مرة ثانية'); }
@@ -253,18 +253,18 @@
     }
     async join(code) { try { return await this.connect(code); } catch (first) { if (this.closed || /ممتلئة|بدأت|صاحب/.test(first.message)) throw first; await new Promise((r) => setTimeout(r, 900)); return this.connect(code); } }
     connect(code) {
-      this.code = code; this.detach();
+      if(this.closed||this.terminal)return Promise.reject(Error('الغرفة مغلقة'));this.code = code; this.detach();
       try { this.hostKey ||= sessionStorage.getItem('bs_ten_host:' + code) || ''; this.token = sessionStorage.getItem('bs_ten_room:' + code) || ''; } catch { /* private */ }
       const protocols = ['bs-ten-v1', ...(this.hostKey ? ['hk.' + this.hostKey] : []), ...(this.token ? ['rt.' + this.token] : []), ...(account() ? ['st.' + account()] : [])];
       return new Promise((resolve, reject) => {
         let ok = false, ws;
         try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/ten/rooms/' + code + '/ws?name=' + encodeURIComponent(myName()), protocols); }
         catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة')); return; }
-        const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية')); } }, 12000);
+        const timer = setTimeout(() => { if (!ok) { if(this.ws===ws)this.detach(); reject(Error('الغرفة ما ردت، جرّب مرة ثانية')); } }, 12000);
         ws.onmessage = (ev) => {
-          if (this.ws !== ws) return; let m; try { m = JSON.parse(ev.data); } catch { return; }
+          if (this.ws !== ws) return; let m; try { m = JSON.parse(ev.data); } catch { return; }this.lastPacket=Date.now();
           if (m.type === 'hello') {
-            ok = true; clearTimeout(timer); this.me = m.id; this.lostAt = 0;
+            ok = true; this.ready=true; clearTimeout(timer); this.me = m.id; this.lostAt = 0;this.token=m.token||this.token;clearInterval(this.heartbeat);this.heartbeat=setInterval(()=>{if(this.ws!==ws||doc.hidden)return;if(Date.now()-this.lastPacket>45000)this.lost();else this.send({type:'ping'});},12000);
             try { sessionStorage.setItem('bs_ten_room:' + code, m.token); } catch { /* private */ }
             if (!window.BS_PARTY_LINK?.embedded) { const url = new URL(location.href); url.searchParams.set('room', code); url.searchParams.delete('play'); history.replaceState(null, '', url); }
             resolve(this);
@@ -273,22 +273,24 @@
         };
         ws.onclose = (ev) => {
           clearTimeout(timer);
+          if(this.ws===ws&&[4000,4001,4002,4003,1008].includes(ev.code)){this.terminal=true;this.ready=false;clearInterval(this.heartbeat);note(ev.code===4001?'تم فتح الغرفة في تبويب آخر':'انتهت جلسة الغرفة؛ ارجع للقائمة لفتح غرفة جديدة');}
           // the room refuses with a reason before the socket opens: the join request says why
           if (!ok) { fetch('/api/ten/rooms/' + code + '/status', { cache: 'no-store' }).then((r) => r.json()).then((d) => reject(Error(!d?.ok ? 'الغرفة انتهت أو الرمز غلط' : d.status !== 'lobby' && d.status !== 'finished' ? 'الجولة بدأت؛ انتظر اللي بعدها أو افتح غرفة ثانية' : d.players >= d.playerLimit ? 'الغرفة ممتلئة' : 'ما قدرنا ندخل الغرفة')), () => reject(Error('ما قدرنا ندخل الغرفة'))); }
-          else if (!this.closed && this.ws === ws) this.lost();
+          else if (!this.closed && !this.terminal && this.ws === ws) this.lost();
         };
         ws.onerror = () => {};
       });
     }
     async lost() {
-      if (this.closed || this.lostAt) return; this.lostAt = Date.now();
+      if (this.closed || this.terminal || this.lostAt || this.suspended) return; this.lostAt = Date.now(); const epoch=++this.epoch;this.detach();
       $('tsRound').textContent = 'انقطع الاتصال… نرجعك'; note('انقطع الاتصال… نرجعك');
-      for (const wait of [500, 1400, 3000]) { await new Promise((r) => setTimeout(r, wait)); if (this.closed || net !== this) return; try { await this.connect(this.code); return; } catch { /* next try */ } }
-      if (!this.closed && net === this) { leave(); $('tsIntroError').textContent = 'انقطع الاتصال بالغرفة. تقدر ترجع بالرابط نفسه.'; }
+      for(let attempt=0;!this.closed&&!this.terminal&&net===this&&epoch===this.epoch;attempt++){await new Promise(r=>setTimeout(r,Math.min(8000,500*2**Math.min(attempt,4))));if(this.closed||this.terminal||this.suspended||net!==this||epoch!==this.epoch)return;try{await this.connect(this.code);return;}catch{const r=await fetch('/api/ten/rooms/'+this.code+'/status',{cache:'no-store',signal:AbortSignal.timeout(5000)}).catch(()=>null);if(r&&(r.status===404||r.status===410)){this.terminal=true;note('انتهت الغرفة؛ ارجع للقائمة');return;}}}
     }
-    send(m) { try { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); } catch { /* closed */ } }
-    detach() { if (this.ws) { const ws = this.ws; this.ws = null; ws.onclose = null; try { ws.close(1000); } catch { /* gone */ } } }
-    close() { this.closed = true; this.send({ type: 'leave' }); this.detach(); }
+    send(m) { try { if (this.ready&&this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); } catch { /* closed */ } }
+    detach() { this.ready=false;clearInterval(this.heartbeat);if (this.ws) { const ws = this.ws; this.ws = null; ws.onclose = null; try { ws.close(1000); } catch { /* gone */ } } }
+    suspend(){this.suspended=true;this.epoch++;this.lostAt=0;this.detach();}
+    wake(){if(this.closed||this.terminal||this.suspended||!this.code||this.lostAt||this.ws?.readyState===0)return;if(!this.ready||this.ws?.readyState!==1||Date.now()-this.lastPacket>45000)this.lost();else this.send({type:'ping'});}
+    close() { this.closed = true; this.epoch++;this.send({ type: 'leave' }); this.detach(); }
   }
 
   async function online(open) {
@@ -301,7 +303,7 @@
     catch (e) { if (net !== client) return; net = null; show('intro'); err.textContent = e.message; }
   }
   function leave() {
-    stopAll(); net?.close(); net = null; game = null;
+    (window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.(null);stopAll(); net?.close(); net = null; game = null;
     if (!window.BS_PARTY_LINK?.embedded) { const url = new URL(location.href); url.searchParams.delete('room'); history.replaceState(null, '', url); }
     doc.body.classList.remove('ts-running', 'ts-live'); show('intro');
   }
@@ -317,6 +319,7 @@
     return s.players.map((p, i) => ({ ...p, me: p.id === net.me, colour: SEATS[i % SEATS.length], away: !p.connected, outRound: p.outRound || 0 }));
   }
   function paintNet(s, now) {
+    (window.BS_LB_SET_ROOM||window.BS_INVITES?.set)?.({game:'ten',code:s.code,joinable:s.status==='lobby'&&!s.party});
     const players = netPlayers(s), me = players.find((p) => p.me);
     if (s.status === 'lobby') return paintLobby(s, players, me);
     // a round (or the reveal of one): the solo game object, filled from the room
@@ -429,7 +432,7 @@
     $('tsQuit').addEventListener('click', () => { if (net) return leave(); stopAll(); game = null; doc.body.classList.remove('ts-running'); $('tsGame').hidden = true; $('tsResult').hidden = true; $('tsIntro').hidden = false; });
     $('tsResultSolo').addEventListener('click', () => { leave(); start(level); });
     // leaving the page mid-count stops the round where it was: no counting in the background
-    doc.addEventListener('visibilitychange', () => { if (doc.hidden && game?.phase === 'run') press(); });
+    doc.addEventListener('visibilitychange', () => { if (doc.hidden && game?.phase === 'run') press();else if(!doc.hidden)net?.wake(); });window.addEventListener('online',()=>net?.wake());window.addEventListener('pagehide',()=>net?.suspend());window.addEventListener('pageshow',e=>{if(e.persisted&&net){net.suspended=false;net.wake();}});
     const sound = $('tsSound');
     const paintSound = () => { sound.textContent = muted ? '🔇' : '🔊'; sound.setAttribute('aria-pressed', String(!muted)); };
     sound.addEventListener('click', () => { muted = !muted; store.set('bs-new-games-mute', muted ? '1' : '0'); paintSound(); });
@@ -439,7 +442,7 @@
     $('tsResultFriends').addEventListener('click', () => online((c) => c.create()));
     $('tsStart').addEventListener('click', () => net?.send({ type: 'start' }));
     $('tsLeave').addEventListener('click', () => leave());
-    $('tsInvite').addEventListener('click', () => { if (!net?.code) return; if (window.BS_SOCIAL?.openInvitePicker) window.BS_SOCIAL.openInvitePicker({ game: 'ten', roomCode: net.code, title: 'عشر ثواني' }); else share(); });
+    $('tsInvite').addEventListener('click', () => { if (!net?.code||net.state?.status!=='lobby'||net.state?.party) return; const code=net.code;if (window.BS_SOCIAL?.openInvitePicker) window.BS_SOCIAL.openInvitePicker({ game: 'ten', roomCode: code, title: 'عشر ثواني', isCurrent:()=>net?.code===code&&net.state?.status==='lobby' }); else share(); });
     $('tsShare').addEventListener('click', share);
     if (link) { $('tsIntro').querySelector('.ts-levels').hidden = true; start(link.local.level); return; }
     // a room in the address: an invite, a shared link, or a round of «الغرف»

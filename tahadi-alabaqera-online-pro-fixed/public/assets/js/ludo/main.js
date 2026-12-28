@@ -5,7 +5,7 @@
 import { renderLudoBoard, LUDO_COLORS, LUDO_NAMES, screenCorner } from './board.js?v=33.59.6-route';
 import { createZahraPractice } from '../zahra-practice-v33-10.js?v=33.59.6-route';
 import { getLegalLudoMoves, ludoGeometry, homeLocked, ludoStacks, ludoDice, ludoBank, usableLudoDice, ludoHandFresh, LUDO_VARIANTS, ludoChaosPhase, ludoWinnerSeats, ludoTeamOf, ludoProgressValue } from '../engines/ludo-engine.js?v=33.59.6-route';
-import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.59.6-gifts';
+import { createTable, seatLook, skinDie, seatFace } from '../board-table-v33.js?v=33.59.9';
 import { ludoSound } from './sound-v33-13.js?v=33.28.0';
 
 const $ = (s) => document.querySelector(s);
@@ -124,13 +124,12 @@ function render(move = null) {
   const drawn = renderBoard(move);
   const roll = $('#roll'), held = heldMine();
   roll.dataset.face ??= roll.innerHTML;
-  // 33.38.0: no «مرّر» button: a roll that cannot move hands the turn to the next player by itself
-  // 33.39.0: after a 6 the same button throws again
-  // 33.39.1: the kept sixes show inside this button (gold dice), so the dock never grows and the board never moves
-  const kept = stackOn() && canAct() && currentRoll === null ? ludoBank(state).length : 0, again = kept > 0, mode = again ? 'again' + kept : '';
-  if ((roll.dataset.mode || '') !== mode) { roll.dataset.mode = mode; roll.innerHTML = again ? '<span class="ldt-mini" aria-hidden="true">' + dieFace(6).repeat(kept) + '</span> ارمِ مرة ثانية' : roll.dataset.face; }
+  // A dead roll normally passes immediately; only a separately requested hold gets a skip button.
+  // The same fixed-height dock button still throws again after a kept six.
+  const kept = stackOn() && canAct() && currentRoll === null ? ludoBank(state).length : 0, again = kept > 0, offer = held && requestedHold(), mode = offer ? 'pass-held' : again ? 'again' + kept : '';
+  if ((roll.dataset.mode || '') !== mode) { roll.dataset.mode = mode; roll.innerHTML = offer ? 'مرّر الدور' : again ? '<span class="ldt-mini" aria-hidden="true">' + dieFace(6).repeat(kept) + '</span> ارمِ مرة ثانية' : roll.dataset.face; }
   roll.classList.toggle('is-again', again);
-  roll.disabled = busy || currentRoll !== null || state.winner !== null || !canAct();
+  roll.disabled = busy || currentRoll !== null && !offer || state.winner !== null || !canAct();
   paintTray();
   roll.hidden = state.winner !== null;
   armHeldPass(held);
@@ -161,7 +160,7 @@ const both = (list) => list.join(' و ');
 function statusText() {
   const p = state.players[state.turn], mine = state.turn === me(), hand = handOf(), u = usable(), kept = stackOn() ? ludoBank(state).length : 0, last = hand.at(-1);
   if (currentRoll === null && kept) return mine ? (kept > 1 ? 'ستّتين! ارمِ مرة ثالثة' : 'طلع لك 6 — ارمِ مرة ثانية وبعدين اختر وش تلعب') : `${p.name} طلع له 6 ويرمي مرة ثانية`;
-  if (currentRoll !== null && !u.length) return mine ? (rerollAvailable() ? `طلع لك ${last} وما فيه حركة — تقدر تعيدها بجوهرة 💎` : `طلع لك ${last} وما فيه حركة — الدور للي بعدك`) : `${p.name} طلع له ${last} وما عنده حركة`;
+  if (currentRoll !== null && !u.length) return mine ? (requestedHold() ? `طلع لك ${last} وما فيه حركة — أعد الرمية أو مرّر الدور` : `طلع لك ${last} وما فيه حركة — الدور للي بعدك`) : `${p.name} طلع له ${last} وما عنده حركة`;
   if (currentRoll !== null) {
     if (!mine) return `${p.name} معه ${both(hand)} ويختار…`;
     const plan = autoPlan();
@@ -210,7 +209,7 @@ function showWinner() {
   });
   $('#winnerOverlay').classList.add('show');
  // 33.43.0: «مبلغ اللعب» — the prize goes by the finishing order
- if (room?.localMode !== 'pass'&&!room?.tournament&&!s.teams&&!s.chaos) window.BS_STAKE?.settle?.({ win: w === me(), place: order.findIndex((r) => r.i === me()) + 1, ranking: order.map((r) => ({ name: r.p.name, me: r.i === me() })) });
+ if (room?.local&&room?.localMode !== 'pass'&&!room?.tournament&&!s.teams&&!s.chaos) window.BS_STAKE?.settle?.({ win: w === me(), place: order.findIndex((r) => r.i === me()) + 1, ranking: order.map((r) => ({ name: r.p.name, me: r.i === me() })) });
   const again = $('#again');
   again.textContent = room?.local ? 'جولة تدريب جديدة' : room?.publicMatch ? 'مباراة جديدة' : room?.me?.role === 'host' ? 'جولة جديدة' : 'بانتظار المضيف';
   if(room?.tournament){again.textContent='العودة للدوري';again.disabled=false;}
@@ -273,72 +272,105 @@ async function spin(seat, value) {
   await window.BS_DICE?.roll(diceOf(seat), value);
 }
 function heldMine() { return Boolean(state && canAct() && currentRoll !== null && !usable().length); }
-let heldTimer = null, heldFor = '', heldTick = null;
-const HELD_OFFER_MS = 3000;
+let heldTimer = null, heldFor = '', preRollIntent = '', holdIntent = '', spendingPracticeGem = false;
+const LOCAL_HOLD_MS = 6000; // only practice needs a client fallback when the player explicitly asked to hold
+function requestedHold() { return heldMine() && holdIntent === rerollKey() && gems() >= 1 && rerollEligible(); }
+function clearHeldTimer() { clearTimeout(heldTimer); heldFor = ''; }
 function armHeldPass(held) {
-  // 33.29.0: a roll with nothing to move passes on its own (practice and online), no tap needed
-  // 33.39.0: with a gem in reach the «أعد الرمية» button stays up for three seconds first, counting down
-  if (!held) { clearTimeout(heldTimer); clearInterval(heldTick); heldFor = ''; rerollBtn.classList.remove('is-offer'); rerollBtn.style.removeProperty('--left'); return; }
-  const key = (state.rollCount || 0) + ':' + state.turn + ':' + handOf().join(',');
+  if (!held || busy) { clearHeldTimer(); return; }
+  const offer = requestedHold();
+  const key = rerollKey() + ':' + handOf().join(',') + ':' + offer;
   if (heldFor === key) return;
-  heldFor = key; clearTimeout(heldTimer); clearInterval(heldTick);
-  const offer = rerollAvailable() && gems() >= 1, ends = Date.now() + (offer ? HELD_OFFER_MS : 250);
-  rerollBtn.classList.toggle('is-offer', offer);
-  if (offer) { const tick = () => { const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000)); rerollBtn.dataset.left = String(left); rerollBtn.style.setProperty('--left', String((ends - Date.now()) / HELD_OFFER_MS)); }; tick(); heldTick = setInterval(tick, 100); }
-  heldTimer = setTimeout(() => { clearInterval(heldTick); rerollBtn.classList.remove('is-offer'); if (heldMine() && !busy) passHeld(); }, Math.max(0, ends - Date.now()));
+  clearHeldTimer(); heldFor = key;
+  // The server already passes ordinary dead rolls in the same update. This also
+  // handles an unexpected older/reconnected held snapshot without a countdown.
+  // A deliberate hold can be skipped by the player, or expires on the room's
+  // existing authoritative timeout; practice has the equivalent local fallback.
+  if (offer && !practice?.active) return;
+  heldTimer = setTimeout(() => { if (heldMine() && !busy) passHeld(); }, offer ? LOCAL_HOLD_MS : 0);
 }
 function passHeld() {
   if (!heldMine() || busy) return;
-  busy = true; clearTimeout(heldTimer); render();
-  if (!(practice?.active ? practice.send('ludo_pass') : table.send('ludo_pass'))) { busy = false; render(); }
+  busy = true; clearHeldTimer(); render();
+  if (!(practice?.active ? practice.send('ludo_pass') : table.send('ludo_pass'))) {
+    busy = false;
+    // Retry a local frame still settling, but do not spam a disconnected room
+    // with repeated sends/errors. Its authoritative timeout or reconnect
+    // snapshot already advances that held roll.
+    clearHeldTimer(); heldFor = rerollKey() + ':' + handOf().join(',') + ':' + requestedHold();
+    if (practice?.active) heldTimer = setTimeout(() => { clearHeldTimer(); if (heldMine() && !busy) passHeld(); }, 160);
+    render(); return;
+  }
+  if (!practice?.active) {
+    clearTimeout(remoteTimer);
+    remoteTimer = setTimeout(() => { busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
+  }
 }
 function roll() {
   if (heldMine()) { passHeld(); return; }
   if (busy || currentRoll !== null || state?.winner !== null || !canAct()) return;
+  // A gem balance alone NEVER delays a dead roll. Holding it requires a one-shot
+  // explicit choice before throwing, and the choice itself does not spend gems.
+  const keep = canArmReroll() && preRollIntent === rerollKey();
+  preRollIntent = ''; holdIntent = keep ? rerollKey() : '';
   busy = true; render();
-  // 33.39.0: with a gem a throw that cannot move is kept for three seconds, for «أعد الرمية»; without one it passes at once
-  // (online the gem is taken from the account, so a guest keeps nothing)
-  const keep = gems() >= 1 && room?.localMode !== 'pass' && !room?.tournament && !state.chaos && !state.teams && (practice?.active || Boolean(window.BS_SOCIAL?.isLoggedIn?.()));
-  if (!(practice?.active ? practice.send('roll', { keep }) : table.send('roll', { keep }))) { busy = false; render(); return; }
+  if (!(practice?.active ? practice.send('roll', { keep }) : table.send('roll', { keep }))) { holdIntent = ''; busy = false; render(); return; }
   if (practice?.active) return;
   clearTimeout(remoteTimer);
-  remoteTimer = setTimeout(() => { busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
+  remoteTimer = setTimeout(() => { holdIntent = ''; busy = false; render(); window.BS_PLATFORM?.toast('تأخر اتصال الغرفة'); }, 9000);
 }
 $('#roll').addEventListener('click', roll);
 // 33.38.0: «⚡ سريع · 🔒 …» sits on the line under the top bar, beside the connection, not under the coins;
 // on a phone turned on its side that line is left out, so there it stands in the title as before
 (() => {
-  const tag = $('#ludoQuickTag'), bar = $('#livebar'), title = document.querySelector('.ludo-title'), side = matchMedia?.('(orientation:landscape) and (max-height:620px)');
+  const tag = $('#ludoQuickTag'), feeTag=$('#ludoEntryTag'), bar = $('#livebar'), title = document.querySelector('.ludo-title'), side = matchMedia?.('(orientation:landscape) and (max-height:620px)');
   if (!tag || !bar || !title) return;
-  const place = () => { const home = side?.matches ? title : bar; if (tag.parentElement !== home) home.append(tag); };
+  const place = () => { const home = side?.matches ? title : bar; if(feeTag&&feeTag.parentElement!==home)home.append(feeTag);if (tag.parentElement !== home) home.append(tag); };
   place(); side?.addEventListener?.('change', place);
 })();
 
 /* ---------- 33.22.0: «أعد الرمية» with a gem ---------- */
 let rerollSent = '';
 // 33.39.0: on the classic board, one re-roll for each hand of dice
-const rerollKey = () => state ? (room?.startedAt || 0) + ':' + (stackOn() ? 'h' + (state.chain || 0) : state.rollCount || 0) + ':' + state.turn : '';
+const rerollKey = () => state ? (room?.code || '') + ':' + (room?.startedAt || 0) + ':' + (stackOn() ? 'h' + (state.chain || 0) : state.rollCount || 0) + ':' + state.turn : '';
 const gems = () => Number(window.BS_CAREER?.get?.()?.gems) || 0;
 const rerollBtn = (() => {
   const b = document.createElement('button'); b.id = 'reroll'; b.type = 'button'; b.className = 'bs-btn ludo-reroll'; b.hidden = true;
   b.innerHTML = '<span class="lr-icon" aria-hidden="true">🔁</span><span class="lr-text">أعد الرمية</span><span class="lr-cost"><i aria-hidden="true">💎</i><b>1</b></span><small class="lr-have" data-career-gems></small>';
   $('#roll')?.after(b); return b;
 })();
+function rerollEligible() {
+  return Boolean(state && canAct() && !room?.tournament && !state.chaos && !state.teams && state.winner === null && room?.localMode !== 'pass' && rerollSent !== rerollKey() && (practice?.active || !room?.local && window.BS_SOCIAL?.isLoggedIn?.()));
+}
+function canArmReroll() { return rerollEligible() && !busy && currentRoll === null && gems() >= 1; }
 function rerollAvailable() {
-  if (!state || room?.tournament||state.chaos||state.teams||!canAct() || busy || currentRoll === null || handOf().at(-1) === 6 || state.winner !== null || room?.localMode === 'pass') return false;
+  if (!rerollEligible() || busy || currentRoll === null || handOf().at(-1) === 6) return false;
+  if (heldMine() && !requestedHold()) return false;
   if (stackOn() && !ludoHandFresh(state)) return false; // only before any die of the hand is played
-  if (rerollSent === rerollKey()) return false;
-  return practice?.active ? practice.canReroll() : !room?.local && Boolean(window.BS_SOCIAL?.isLoggedIn?.());
+  return practice?.active ? practice.canReroll() : true;
 }
 let reviewRoll='',reviewUntil=0,reviewTimeout,reviewBalance=0;
 function reviewingRoll(){return reviewRoll===rerollKey()&&Date.now()<reviewUntil&&reviewBalance===gems();}
 function resetReview(){clearTimeout(reviewTimeout);reviewRoll='';reviewUntil=0;rerollBtn.classList.remove('is-review');}
 function paintReroll() {
-  const show = rerollAvailable();
+  const before = canArmReroll(), show = before || rerollAvailable();
   rerollBtn.hidden = !show;
-  if (!show) { resetReview();rerollBtn.classList.remove('is-offer'); return; }
+  rerollBtn.classList.toggle('is-prehold', before);
+  rerollBtn.classList.toggle('is-selected', before && preRollIntent === rerollKey());
+  rerollBtn.removeAttribute('aria-pressed');
+  if (!show) { resetReview(); return; }
   const have = gems(); rerollBtn.querySelector('.lr-have').textContent = have.toLocaleString('en-US');
   rerollBtn.classList.toggle('is-empty', have < 1);
+  if (before) {
+    resetReview();
+    const selected = preRollIntent === rerollKey();
+    rerollBtn.setAttribute('aria-pressed', String(selected));
+    rerollBtn.querySelector('.lr-text').textContent = selected ? 'حجز مفعّل ✓' : 'حجز للإعادة';
+    rerollBtn.setAttribute('aria-label', selected ? 'إلغاء حجز الرمية القادمة' : 'احجز الرمية القادمة للإعادة بجوهرة إذا تعذرت الحركة؛ لا يُخصم شيء الآن');
+    rerollBtn.title = 'إذا تعذرت الحركة، انتظر تأكيدك لإعادة الرمية بجوهرة واحدة. لا يُخصم شيء عند الحجز.';
+    return;
+  }
+  rerollBtn.removeAttribute('title');
   const armed=reviewingRoll();
   rerollBtn.classList.toggle('is-review',armed);
   rerollBtn.querySelector('.lr-text').textContent=armed?'تأكيد · يبقى '+(have-1):'أعد الرمية';
@@ -350,9 +382,14 @@ async function reroll() {
   const key = rerollKey(); rerollSent = key; busy = true; render();
   try {
     if (practice?.active) {
-      await window.BS_CAREER.spendGems('ludo-practice:' + key.replace(/[^0-9:]/g, ''));
+      // Freeze practice's action and skip timers while the confirmed debit is pending.
+      const local = practice, receiptKey = local.rerollKey;
+      spendingPracticeGem = true;
+      try { await window.BS_CAREER.spendGems('ludo-practice:' + receiptKey.replace(/[^0-9:]/g, '')); }
+      finally { spendingPracticeGem = false; }
+      if (practice !== local || !local.active || local.rerollKey !== receiptKey || key !== rerollKey()) return;
       busy = false;
-      if (!practice.send('ludo_reroll')) { render(); return; }
+      if (!local.send('ludo_reroll')) { rerollSent = ''; render(); return; }
     } else {
       if (!table.send('ludo_reroll')) { busy = false; rerollSent = ''; render(); return; }
       clearTimeout(remoteTimer);
@@ -364,6 +401,11 @@ async function reroll() {
   }
 }
 rerollBtn.addEventListener('click', () => {
+  if (canArmReroll()) {
+    preRollIntent = preRollIntent === rerollKey() ? '' : rerollKey();
+    window.BS_PLATFORM?.toast(preRollIntent ? 'إذا ما فيه حركة ننتظر تأكيدك للإعادة — ما ينخصم شيء الآن' : 'أُلغي حجز الرمية');
+    paintReroll(); return;
+  }
   if(!rerollAvailable())return;
   if(gems()<1||reviewingRoll()){resetReview();return reroll();}
   resetReview();reviewRoll=rerollKey();reviewBalance=gems();reviewUntil=Date.now()+2600;
@@ -399,6 +441,7 @@ function showMenu() {
   $('#ludoBurst')?.replaceChildren();
   ludoSound.stop?.(); clearCue();
   clearTimeout(remoteTimer);
+  clearHeldTimer(); preRollIntent = ''; holdIntent = ''; rerollSent = ''; resetReview();
   visualTurn = null; busy = false; state = null; currentRoll = null;
   $('#game').classList.add('hidden');
   $('#setup').classList.remove('hidden');
@@ -409,6 +452,25 @@ function net(s) {
   const e = $('#liveNet'); if (!e) return;
   e.classList.toggle('online', !!s.online); e.classList.toggle('reconnecting', !!s.reconnecting);
   e.querySelector('span').textContent = s.text || '';
+}
+/* The selected fee is never inferred from browser storage for online play. */
+const entryTag=$('#ludoEntryTag'),entryResult=$('#ludoEntryResult');
+let entryWalletKey='';
+function paintEntry(next){
+  const fee=!next.local?Number(next.poolStake)||0:0;
+  entryTag.textContent=fee?'دخول '+fee.toLocaleString('en-US')+' عملة':'مجاني';
+  entryTag.dataset.paid=String(fee>0);entryTag.title=fee?'مبلغ الدخول لكل لاعب، وليس إجمالي الجائزة':'بدون مبلغ دخول';
+  if(entryResult){entryResult.hidden=!(fee&&next.status==='finished');if(!entryResult.hidden)entryResult.textContent=next.poolSettlement==='settled'?'مبلغ الدخول '+fee+' عملة · تم حفظ النتيجة'+(Number.isFinite(next.entryAward)?' · عائدك '+next.entryAward+' عملة':''):next.poolSettlement==='refunded'?'تم إرجاع مبلغ الدخول '+fee+' عملة':'مبلغ الدخول '+fee+' عملة · جاري حفظ النتيجة';}
+  const key=fee&&next.poolSettlement?next.code+':'+next.startedAt+':'+next.poolSettlement:'';
+  if(key&&key!==entryWalletKey){entryWalletKey=key;window.BS_CAREER?.refresh?.()?.catch?.(()=>{});}
+}
+let requestedEntry=new URLSearchParams(location.search).get('entry');
+function ludoRoomOptions(){
+  const raw=requestedEntry;requestedEntry=null;
+  const poolStake=raw===null?0:Number(raw);
+  if(![0,50,100,250,500,1000].includes(poolStake))throw new Error('مبلغ الدخول غير متاح');
+  if(poolStake&&!window.BS_SOCIAL?.isLoggedIn?.())throw new Error('سجّل الدخول لطاولات العملات');
+  return {poolStake};
 }
 /* A room that is not a «لودو» table belongs to the page of الزهرة. */
 function elsewhere(next) {
@@ -431,6 +493,8 @@ async function apply(next, { animate, signal } = {}) {
   const prev = state, prevPending = currentRoll;
   state = next.state;
   currentRoll = next.pendingRoll ?? null;
+  if (preRollIntent && (!canAct() || currentRoll !== null || preRollIntent !== rerollKey())) preRollIntent = '';
+  if (holdIntent && (!canAct() || currentRoll === null || holdIntent !== rerollKey())) holdIntent = '';
   if (!prev || (prev.rollCount || 0) > (state.rollCount || 0) || prev.players.length !== state.players.length) {
     receipt = 'board:' + next.code + ':' + (next.startedAt || next.version) + ':' + (next.me?.id || 'guest');
     rewarded = false;
@@ -439,6 +503,7 @@ async function apply(next, { animate, signal } = {}) {
   // 33.38.0: practice reads «تدريب محلي» once (it said «تدريب محلي تدريب»)
   $('#gameRoomCode').textContent = next.local ? (next.localMode === 'ai' ? '' : 'على جهاز واحد') : next.publicMatch ? 'مباراة سريعة' : next.code;
   $('#boardSeatCount').textContent = state.players.length + ' لاعبين';
+  paintEntry(next);
   if (next.local) net({ online: true, text: 'تدريب محلي' });
   $('#roomLabel')?.classList.toggle('hidden', Boolean(next.publicMatch || next.local));
   if (animate && prev && prev.players.length === state.players.length) {
@@ -462,7 +527,7 @@ async function apply(next, { animate, signal } = {}) {
         } else if (changed && event?.pass) {
           if (!hadHand || rerolled) { await spin(event.player, event.roll); if (!valid()) return; }
           if (event.player === me()) window.BS_PLATFORM?.toast(event.extraTurn ? 'ما فيه حركة — لك رمية ثانية' : 'ما فيه حركة بهالرمية');
-          await wait(320); if (!valid()) return;
+          // The die was shown; the next seat is already authoritative.
         } else if (changed && event && event.token !== undefined) {
           visualTurn = event.player;
           const caps = event.captured?.length || 0;
@@ -484,7 +549,7 @@ async function apply(next, { animate, signal } = {}) {
         // 33.28.0: a kept roll was already shown when it was thrown; passing it does not throw the dice a second time
         if (prevPending === null) { await spin(event.player, event.roll); if (!valid()) return; }
         if (event.player === me()) window.BS_PLATFORM?.toast(event.roll === 6 ? 'ما فيه حركة — لك رمية ثانية' : 'ما فيه حركة بهالرمية');
-        await wait(320); if (!valid()) return;
+        // The die was shown; the next seat is already authoritative.
       } else if (moved && event && !event.pass) {
         if (prevPending === null) { await spin(event.player, state.lastRoll); if (!valid()) return; }
         visualTurn = event.player;
@@ -514,7 +579,7 @@ async function apply(next, { animate, signal } = {}) {
 
 window.BS_AUDIO?.prime?.(['move','boardLand','capture','finish','win','select','dice','diceImpact']);
 const table = createTable({
-  game: 'zahra', page: '/ludo', title: 'لودو',
+  game: 'zahra', page: '/ludo', title: 'لودو', roomOptions:ludoRoomOptions,
   modes: [
     { id: 'ludo', label: 'الكلاسيك', hint: 'اللي يدخّل أحجاره الأربعة للوسط يفوز' },
     { id: 'ludo-quick', label: 'سريع ⚡', hint: 'أكل خصم يفتح بيتك، وأول حجر يوصل الوسط يفوز' },
@@ -535,6 +600,7 @@ const table = createTable({
 
 let leaveArmed = 0;
 $('#leaveGame').onclick = () => {
+  if (spendingPracticeGem) return window.BS_PLATFORM?.toast('جاري تأكيد إعادة الرمية');
   if (room?.status === 'playing' && !room.local && Date.now() - leaveArmed > 2500) { leaveArmed = Date.now(); window.BS_PLATFORM?.toast('اضغط «خروج» مرة ثانية لترك المباراة'); return; }
   leaveCurrent();
 };

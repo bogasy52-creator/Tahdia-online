@@ -42,9 +42,10 @@ test('33.56.0 البطولات: leaving a match on purpose gives it away (after 
   assert.ok(index.includes("this.room.forfeit={by:seat,at:Date.now()};this.room.version++;this.finishGame();"));
   const table = read('public/assets/js/board-table-v33.js');
   assert.ok(table.includes("if(room?.tournament&&room.status==='playing'&&!window.confirm('لو طلعت الحين تخسر مواجهة البطولة. متأكد تطلع؟'))return;"));
-  assert.ok(table.includes("window.addEventListener('pagehide',()=>{client?.stopTransport();});"), 'a reload or a closed tab is not leaving');
+  assert.ok(table.includes("window.addEventListener('pagehide',()=>{client?.suspendTransport();});"), 'a reload or a closed tab suspends transport rather than leaving');
+  assert.match(read('public/assets/js/board-online.js'), /suspendTransport\(\)\{this\.suspended=true;clearTimeout\(this\.reconnectTimer\);this\.reconnectTimer=null;this\.stopTransport\(\);\}/);
   const cup = read('public/assets/js/tournament.js');
   assert.ok(cup.includes("$('cupInvite').hidden=$('cupCopy').hidden=data.status!=='lobby';"));
   assert.ok(cup.includes("go=node('a','bs-btn primary cup-my-match','ادخل مواجهتك ⚔️')"));
-  assert.ok(['33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18'].includes(JSON.parse(read('package.json')).version));
 });

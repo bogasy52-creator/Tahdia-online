@@ -1,3 +1,4 @@
+import {renderLoop} from '../public/assets/js/runtime/render-loop.js';
 import {ARENA_POWERS,powerActive} from '../public/assets/js/engines/arena-drops-v24.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ import * as serpentWorlds from '../public/assets/js/serpent-worlds-v25-2.js';
 import {installExperienceHarness} from './arena-experience-harness.mjs';
 async function ui(){
  const peers=[],h=await createDOM('serpent.html');h.context.requestAnimationFrame=()=>0;
+ h.context.renderLoop=options=>renderLoop({...options,raf:h.context.requestAnimationFrame,caf:h.context.cancelAnimationFrame||(()=>{}),delay:h.context.setTimeout,clearDelay:h.context.clearTimeout,now:()=>h.context.performance.now()});
  h.context.AbortSignal=AbortSignal;Object.assign(h.context,{ARENA_POWERS,powerActive});
  h.context.ArenaGestures=ArenaGestures;h.context.serpentSteeringAngle=serpentSteeringAngle;
  h.context.applySerpentFrame=applySerpentFrame;Object.assign(h.context,serpentWorlds);

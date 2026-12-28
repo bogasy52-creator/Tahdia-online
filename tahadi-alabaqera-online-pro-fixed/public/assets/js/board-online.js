@@ -6,12 +6,12 @@ function announceRoom(client,state){globalThis.BS_BOARD_ROOM=client?{client,stat
 export class BoardOnlineClient {
   constructor(game,{onState,onStatus,onError}={}){
     this.game=game;this.onState=onState||(()=>{});this.onStatus=onStatus||(()=>{});this.onError=onError||(()=>{});
-    this.ws=null;this.code='';this.name='';this.hostKey='';this.token='';this.closedByUser=false;this.retry=0;this.reconnectTimer=null;this.version=null;this.heartbeat=null;this.lastMessageAt=0;this.cancelOpening=null;this.bound=false;this.terminal=false;this.requestEpoch=0;
+    this.ws=null;this.code='';this.name='';this.hostKey='';this.token='';this.closedByUser=false;this.retry=0;this.reconnectTimer=null;this.version=null;this.heartbeat=null;this.lastMessageAt=0;this.cancelOpening=null;this.bound=false;this.terminal=false;this.requestEpoch=0;this.suspended=false;this.actionTimer=null;
     // 32.1.0: a socket still opening is left alone. On a fresh page load «pageshow» fires
     // after load; reopening then dropped the seat being taken and asked for a second one,
     // which a full room refused ("الغرفة ممتلئة"). Only a page restored from history resumes.
     this.resume=()=>{
-      if(this.closedByUser||this.terminal||!this.code||globalThis.document?.hidden)return;
+      if(this.suspended||this.closedByUser||this.terminal||!this.code||globalThis.document?.hidden)return;
       if(this.ws?.readyState===0||this.cancelOpening)return;
       if(this.ws?.readyState!==1){this.openSocket().catch(()=>{});return;}
       // A phone can wake with an OPEN socket on a network that no longer exists.
@@ -20,7 +20,7 @@ export class BoardOnlineClient {
       else if(this.syncTimer==null)this.send('resync');
     };
     this.visibility=()=>{if(!globalThis.document?.hidden)this.resume();};
-    this.pageShow=event=>{if(event?.persisted)this.resume();};
+    this.pageShow=event=>{if(event?.persisted){this.suspended=false;this.resume();}};this.pageHide=()=>this.suspendTransport();
   }
   requestHeaders(authenticated){const h={'content-type':'application/json'};if(authenticated)try{const t=localStorage.getItem('bs_social_session');if(t)h.authorization='Bearer '+t;}catch{}return h;}
   tokenKey(code){return `bs_board_${this.game}_${code}`}
@@ -37,13 +37,27 @@ export class BoardOnlineClient {
       const messages={BOARD_BINDING_MISSING:'محرك الغرف غير مفعّل على السيرفر. يحتاج ربط BOARD_ROOMS مع BoardRoom.',BOARD_ENGINE_OUTDATED:'محرك الغرف على السيرفر قديم. حدّث الحزمة كاملة، الواجهة والسيرفر.',BOARD_ENGINE_UNAVAILABLE:'تعذر تشغيل محرك الغرف على السيرفر. يحتاج فحص النشر والترحيلات.',ROOM_INITIALIZATION_FAILED:'تعذر حفظ الغرفة على السيرفر. أعد المحاولة؛ إذا تكرر الخطأ افحص السيرفر.'};
       const error=new Error((messages[failure.code]||([404,405].includes(res.status)?'هذا السيرفر لا يحتوي خدمة الغرف. انشر المشروع كاملًا.':data.error||'تعذر إنشاء الغرفة'))+(failure.requestId?' · رقم الفحص '+failure.requestId:''));error.code=failure.code;error.requestId=failure.requestId;throw error;
     }
-    if(this.game==='snakes'&&variant!=='classic'&&data.variant!==variant)throw new Error('المطوّر يحتاج تحديث اللعبة على هذا الخادم؛ حدّث اللعبة وحاول مجددًا');
+    if((this.game==='snakes'||this.game==='jewels')&&variant!=='classic'&&data.variant!==variant)throw new Error('المطوّر يحتاج تحديث اللعبة على هذا الخادم؛ حدّث اللعبة وحاول مجددًا');
+    if(this.game==='zahra'&&variant.startsWith('ludo')&&Number(data.poolStake||0)!==poolStake)throw new Error('مبلغ الغرفة غير مطابق؛ لم يتم حجز أي عملات');
+    this.expectedPoolStake=this.game==='zahra'&&variant.startsWith('ludo')?poolStake:null;
     this.hostKey=data.hostKey;this.hostCode=data.code;return this.connect(data.code,name);
   }
   // 33.0.0: «العب الحين» — the server seats you at the open public table of this game
   // (and way of playing); it starts ten seconds after it opened, bots in the empty seats.
   async quick(name,{variant='classic',seats=null,humansOnly=false,poolStake=0}={}){
-    const epoch=++this.requestEpoch;this.closedByUser=false;
+    const ludo=this.game==='zahra'&&variant.startsWith('ludo'),epoch=++this.requestEpoch;this.closedByUser=false;
+    // A mobile socket can lose a reserved seat between search and the upgrade. Retry once
+    // with exactly the same fee/rules and cancel the old transport, never silently enter free.
+    for(let attempt=0;;attempt++){
+      try{return await this.quickReserved(name,{variant,seats,humansOnly,poolStake},epoch);}
+      catch(error){
+        this.checkRequest(epoch);
+        if(!ludo||attempt||!error.quickJoinFailure)throw error;
+        clearTimeout(this.reconnectTimer);this.stopTransport();this.terminal=false;
+      }
+    }
+  }
+  async quickReserved(name,{variant,seats,humansOnly,poolStake},epoch){
     const res=this.game==='baloot'
       ?await timedFetch('/api/baloot/quick',{method:'POST',headers:this.requestHeaders(true),body:JSON.stringify({reserve:true,open:variant!=='strict'})})
       :await timedFetch('/api/board/quick',{method:'POST',headers:this.requestHeaders(true),body:JSON.stringify({reserve:true,game:this.game,variant,humansOnly:humansOnly===true,...(seats?{seats}:{}),...(poolStake?{poolStake}:{})})});
@@ -52,14 +66,22 @@ export class BoardOnlineClient {
       if(data.code==='DURABLE_REQUEST_LIMIT'){const error=new Error('وصلت خدمة الأونلاين إلى حد الطلبات اليومي. تعود بعد الساعة 3:00 صباحًا بتوقيت السعودية.');error.code='DURABLE_REQUEST_LIMIT';throw error;}
       throw new Error([404,405].includes(res.status)?'هذا السيرفر لا يحتوي اللعب السريع. انشر المشروع كاملًا.':data.error||'تعذر إيجاد طاولة الآن');
     }
+    if(this.game==='jewels'&&variant!=='classic'&&data.variant!==variant)throw new Error('طور الغرفة غير مطابق؛ حدّث اللعبة ثم حاول مجددًا');
+    if(this.game==='zahra'&&variant.startsWith('ludo')&&Number(data.poolStake||0)!==poolStake)throw new Error('مبلغ الغرفة غير مطابق؛ لم يتم حجز أي عملات');
+    this.expectedPoolStake=this.game==='zahra'&&variant.startsWith('ludo')?poolStake:null;
     this.hostKey='';this.hostCode='';this.quickTable=true;
-    return this.connect(data.code,name,data.ticket||'');
+    try{return await this.connect(data.code,name,data.ticket||'');}catch(error){
+      if(this.game==='zahra'&&variant.startsWith('ludo')){clearTimeout(this.reconnectTimer);this.stopTransport();error.quickJoinFailure=true;}
+      throw error;
+    }
   }
   async join(code,name,{character=''}={}){
     const epoch=++this.requestEpoch;this.closedByUser=false;
     this.character=character;
     code=normalizeRoomCode(code);if(!/^\d{6}$/.test(code))throw new Error('رمز الغرفة يجب أن يكون 6 أرقام');
     const res=await timedFetch(`/api/board/rooms/${code}/status`);const data=await res.json().catch(()=>({}));this.checkRequest(epoch);if(!res.ok||!data.ok)throw new Error(data.error||'الغرفة غير موجودة');if(data.game!==this.game)throw new Error('رمز الغرفة يخص لعبة أخرى');
+    this.expectedPoolStake=this.game==='zahra'&&String(data.variant||'').startsWith('ludo')?Number(data.poolStake||0):null;
+    if(data.poolStake&&!this.requestHeaders(true).authorization)throw new Error('سجّل الدخول لطاولات العملات');
     try{
       const key='mj-host:'+this.game+':'+code,record=JSON.parse(sessionStorage.getItem(key)||'null');
       if(record?.key&&record.owner===window.BS_SOCIAL?.profile?.()?.username&&record.until>Date.now()){
@@ -72,8 +94,8 @@ export class BoardOnlineClient {
   async connect(code,name,seatTicket=''){
     if(!/^\d{6}$/.test(code))throw new Error('رمز الغرفة يجب أن يكون 6 أرقام');
     if(this.code!==code){this.token='';this.version=null;this.stateKey=null;this.retry=0;}
-    this.closedByUser=false;this.terminal=false;this.code=code;this.seatTicket=seatTicket;if(this.hostCode!==code)this.hostKey='';
-    if(!this.bound&&globalThis.window?.addEventListener){window.addEventListener('online',this.resume);window.addEventListener('pageshow',this.pageShow);document.addEventListener('visibilitychange',this.visibility);this.bound=true;}
+    this.closedByUser=false;this.terminal=false;this.suspended=false;this.code=code;this.seatTicket=seatTicket;if(this.hostCode!==code)this.hostKey='';
+    if(!this.bound&&globalThis.window?.addEventListener){window.addEventListener('online',this.resume);window.addEventListener('pageshow',this.pageShow);window.addEventListener('pagehide',this.pageHide);document.addEventListener('visibilitychange',this.visibility);this.bound=true;}
     this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';
     try{this.token=localStorage.getItem(this.tokenKey(code))||''}catch{}
     await this.openSocket();return code;
@@ -92,23 +114,25 @@ export class BoardOnlineClient {
     },7500);
     this.syncTimer?.unref?.();
   }
+  suspendTransport(){this.suspended=true;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.stopTransport();}
   stopTransport(){
-    this.resetSync();
+    clearTimeout(this.actionTimer);this.actionTimer=null;this.resetSync();
     clearInterval(this.heartbeat);this.heartbeat=null;
     const cancel=this.cancelOpening;this.cancelOpening=null;cancel?.();
     const old=this.ws;this.ws=null;
     if(old){old.onopen=old.onmessage=old.onerror=old.onclose=null;try{old.close(1000,'replaced')}catch{}}
   }
   recoverSocket(ws){
-    if(this.ws!==ws||this.closedByUser||this.terminal)return;
+    if(this.ws!==ws||this.closedByUser||this.terminal||this.suspended)return;
     this.stopTransport();this.onStatus({online:false,reconnecting:true,text:'انقطع الاتصال؛ نحاول العودة…'});this.scheduleReconnect();
   }
   openSocket(){
-    this.stopTransport();
+    if(this.suspended||this.closedByUser||this.terminal)return Promise.reject(Error('الاتصال متوقف'));this.stopTransport();
     return new Promise((resolve,reject)=>{
       clearTimeout(this.reconnectTimer);this.reconnectTimer=null;
       const proto=location.protocol==='https:'?'wss:':'ws:',q=new URLSearchParams({name:this.name,game:this.game});
       if(this.game==='snakes'&&this.character)q.set('character',this.character);
+      if(this.game==='jewels')try{q.set('jewelsTools',localStorage.getItem('bs-jewels-tools')||'hammer,cross');}catch{}
       try{const equipped=globalThis.BS_CAREER?.get?.()?.equipped||{};if(equipped.dice)q.set('dice',equipped.dice);if(equipped.pawn)q.set('pawn',equipped.pawn);}catch{}
       const protocols=['busraj-v1'];if(this.token)protocols.push(`rt.${this.token}`);if(this.hostKey)protocols.push(`hk.${this.hostKey}`);if(this.seatTicket)protocols.push(`qr.${this.seatTicket}`);try{const account=localStorage.getItem('bs_social_session');if(account)protocols.push('st.'+account)}catch{}
       let ws,settled=false;
@@ -125,6 +149,7 @@ export class BoardOnlineClient {
         const stamp=state=>{if(state){this.stateKey=identity(state);state.clientReceivedAt=Date.now();this.version=state.version;}return state};
         if(msg.type==='welcome'){
           if(!msg.state)return;
+          if(this.expectedPoolStake!=null&&Number(msg.state.poolStake||0)!==this.expectedPoolStake){this.terminal=true;fail('مبلغ الغرفة غير مطابق؛ لم يتم حجز أي عملات');this.stopTransport();return;}
           this.retry=0;this.seatTicket='';this.token=msg.token||this.token;try{localStorage.setItem(this.tokenKey(this.code),this.token)}catch{}
           const state=stamp(msg.state);state.resync=true;this.resetSync();this.onState(state);announceRoom(this,state);this.onStatus({online:true,reconnecting:false,text:'متصل'});
           if(!settled){settled=true;clearTimeout(timer);this.cancelOpening=null;resolve(state);}
@@ -136,7 +161,7 @@ export class BoardOnlineClient {
         }else if(msg.type==='state'){
           if(!msg.state||this.version!=null&&msg.state.version<this.version)return;
           if(!this.awaitingResync&&this.version!=null&&msg.state.version===this.version&&identity(msg.state)===this.stateKey)return;
-          const state=stamp(msg.state);if(this.awaitingResync){state.resync=true;this.resetSync();}this.onState(state);announceRoom(this,state);
+          if(this.awaitingResync||this.version!==msg.state.version){clearTimeout(this.actionTimer);this.actionTimer=null;}const state=stamp(msg.state);if(this.awaitingResync){state.resync=true;this.resetSync();}this.onState(state);announceRoom(this,state);
         }else if(msg.type==='room-gift'){
           announce('bs-room-gift',msg);
         }else if(msg.type==='emote'){
@@ -152,7 +177,7 @@ export class BoardOnlineClient {
           // 33.9.10: carrom — the other player's striker and aim while they set the shot
           announce('bs-carrom-aim',{seat:msg.seat,x:msg.x,angle:msg.angle,power:msg.power,at:msg.at});
         }else if(msg.type==='error'){
-          const message=msg.message||'تعذر دخول الغرفة';this.onError(message);
+          clearTimeout(this.actionTimer);this.actionTimer=null;const message=msg.message||'تعذر دخول الغرفة';this.onError(message);
           if(!settled){this.terminal=true;fail(message);this.stopTransport();this.onStatus({online:false,reconnecting:false,text:message});}
         }
       };
@@ -160,7 +185,7 @@ export class BoardOnlineClient {
       ws.onclose=(ev)=>{
         clearTimeout(timer);
         if(this.ws!==ws)return;
-        this.resetSync();clearInterval(this.heartbeat);this.heartbeat=null;this.ws=null;
+        clearTimeout(this.actionTimer);this.actionTimer=null;this.resetSync();clearInterval(this.heartbeat);this.heartbeat=null;this.ws=null;
         const terminal=[4001,4002,4003,1008].includes(ev.code)||ev.reason==='room_expired';
         this.terminal=terminal;
         const text=ev.code===4001?'الغرفة مفتوحة في نافذة أخرى':terminal?'انتهت جلسة الغرفة. ادخل مجددًا.':this.closedByUser?'غير متصل':'انقطع الاتصال؛ نحاول العودة…';
@@ -171,16 +196,16 @@ export class BoardOnlineClient {
     });
   }
   scheduleReconnect(){
-    if(this.closedByUser||this.terminal)return;
+    if(this.closedByUser||this.terminal||this.suspended)return;
     clearTimeout(this.reconnectTimer);
     const delay=Math.min(12000,700*Math.pow(1.65,this.retry++))+Math.floor(Math.random()*250);
-    this.reconnectTimer=setTimeout(()=>{this.reconnectTimer=null;if(!this.closedByUser)this.openSocket().catch(()=>{});},delay);
+    this.reconnectTimer=setTimeout(()=>{this.reconnectTimer=null;if(!this.closedByUser&&!this.suspended)this.openSocket().catch(()=>{});},delay);
     this.reconnectTimer?.unref?.();
   }
   send(type,payload={}){
     if(!this.ws||this.ws.readyState!==WebSocket.OPEN){this.onError('الاتصال غير جاهز — جاري إعادة الاتصال');return false}
     if((this.ws.bufferedAmount||0)>65536){this.onError('الاتصال بطيء؛ انتظر وصول آخر حركة');return false}
-    try{if(type==='resync')this.expectSnapshot();this.ws.send(JSON.stringify({type,expectedVersion:this.version,...payload}));return true}catch{this.onError('تعذر إرسال الحركة؛ نتصل مجددًا');this.recoverSocket(this.ws);return false}
+    try{if(type==='resync')this.expectSnapshot();this.ws.send(JSON.stringify({type,expectedVersion:this.version,...payload}));if(!['ping','resync','emote','talk','pool_aim','carrom_aim','gift'].includes(type)&&this.actionTimer==null){const socket=this.ws,version=this.version;this.actionTimer=setTimeout(()=>{this.actionTimer=null;if(this.ws===socket&&this.version===version&&!this.suspended&&!globalThis.document?.hidden)this.send('resync');},5500);this.actionTimer?.unref?.();}return true}catch{this.onError('تعذر إرسال الحركة؛ نتصل مجددًا');this.recoverSocket(this.ws);return false}
   }
   // Table talk (Baloot): a ready phrase or emoji by id; best effort like reactions.
   talk(kind,id){
@@ -197,7 +222,7 @@ export class BoardOnlineClient {
     this.closedByUser=true;this.requestEpoch++;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;
     try{if(this.ws?.readyState===WebSocket.OPEN)this.ws.send(JSON.stringify({type:'leave'}));}catch{}
     this.stopTransport();
-    if(this.bound){window.removeEventListener('online',this.resume);window.removeEventListener('pageshow',this.pageShow);document.removeEventListener('visibilitychange',this.visibility);this.bound=false;}
+    if(this.bound){window.removeEventListener('online',this.resume);window.removeEventListener('pageshow',this.pageShow);window.removeEventListener('pagehide',this.pageHide);document.removeEventListener('visibilitychange',this.visibility);this.bound=false;}
   }
 }
 

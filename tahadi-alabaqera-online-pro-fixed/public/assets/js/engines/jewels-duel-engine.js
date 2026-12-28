@@ -67,9 +67,17 @@ export function findGroups(b) {
   }
   return groups.map((g) => ({ c: g.c, cells: [...g.set], runs: g.runs }));
 }
-function specialFor(group) {
+export function specialFor(group, powerRules=1) {
   const longest = Math.max(...group.runs.map((r) => r.cells.length));
   const axes = new Set(group.runs.map((r) => r.axis));
+  if (powerRules===2) {
+    // 4 → matching-color rocket; 5 or L/T → bomb; 6 → crystal; 7+ → lightning.
+    if (group.cells.length>=7) return 'bolt';
+    if (group.cells.length===6) return 'crystal';
+    if (group.cells.length===5) return 'bomb';
+    if (longest===4) return group.runs.find(r=>r.cells.length===4).axis ? 'rv':'rh';
+    return '';
+  }
   if (longest >= 5) return 'ball';
   if (axes.size > 1 && group.cells.length >= 5) return 'bomb';
   if (longest === 4) return group.runs.find((r) => r.cells.length === 4).axis ? 'rv' : 'rh';
@@ -86,12 +94,13 @@ const hasMatchAt = (b, i) => {
   return n >= 3;
 };
 const isSpecial = (t) => Boolean(t && t.s);
+const directPower = t => ['ball','crystal','bolt'].includes(t?.s);
 /** Every swap that does something: a match, a light gem, or two special gems. */
 export function legalSwaps(stateOrBoard) {
   const b = Array.isArray(stateOrBoard) ? stateOrBoard : stateOrBoard.board, out = [];
   for (let i = 0; i < N; i++) for (const j of [i + 1, i + W]) {
     if (j >= N || (j === i + 1 && xOf(j) === 0) || !b[i] || !b[j]) continue;
-    if (b[i].s === 'ball' || b[j].s === 'ball' || (isSpecial(b[i]) && isSpecial(b[j]))) { out.push([i, j]); continue; }
+    if (directPower(b[i]) || directPower(b[j]) || (isSpecial(b[i]) && isSpecial(b[j]))) { out.push([i, j]); continue; }
     const t = b[i]; b[i] = b[j]; b[j] = t;
     const ok = hasMatchAt(b, i) || hasMatchAt(b, j);
     b[j] = b[i]; b[i] = t;
@@ -128,16 +137,25 @@ function shuffle(s) {
 /* ---------- what a special gem breaks ---------- */
 function mostColor(b, except = -1) {
   const n = Array(JD.COLORS).fill(0);
-  for (const t of b) if (t && t.s !== 'ball' && t.c !== except) n[t.c]++;
+  for (const t of b) if (t && t.s !== 'ball' && Number.isInteger(t.c) && t.c>=0 && t.c<JD.COLORS && t.c !== except) n[t.c]++;
   return n.indexOf(Math.max(...n));
 }
 function area(cx, cy, r) { const out = []; for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) if (inside(x, y)) out.push(at(x, y)); return out; }
 const row = (y) => Array.from({ length: W }, (_, x) => at(x, y)), col = (x) => Array.from({ length: H }, (_, y) => at(x, y));
+// A seed-independent, deterministic scatter, distributed over the board by
+// mixing the tile id and position. Identical starting boards produce identical strikes.
+export function boltTargets(b,i){
+  const salt=(b[i]?.i||1)>>>0;
+  const hash=k=>{let n=(Math.imul(k+1,0x9e3779b1)^Math.imul(salt,0x85ebca6b))>>>0;n^=n>>>16;n=Math.imul(n,0x7feb352d);n^=n>>>15;return n>>>0;};
+  return b.map((g,k)=>g&&k!==i?k:-1).filter(k=>k>=0).sort((a,z)=>hash(a)-hash(z)||a-z).slice(0,8);
+}
 function blastOf(b, i, fx) {
   const t = b[i]; if (!t) return [];
   if (t.s === 'rh') { fx.push(['rh', i]); return row(yOf(i)); }
   if (t.s === 'rv') { fx.push(['rv', i]); return col(xOf(i)); }
   if (t.s === 'bomb') { fx.push(['bomb', i]); return area(xOf(i), yOf(i), 1); }
+  if (t.s === 'bolt') { const targets=boltTargets(b,i);fx.push(['bolt',i,t.c,targets]);return targets; }
+  if (t.s === 'crystal') { const c=t.c;fx.push(['crystal',i,c]);return b.map((g,k)=>g && g.c===c && g.s!=='ball'?k:-1).filter(k=>k>=0); }
   if (t.s === 'ball') { const c = mostColor(b); fx.push(['ball', i, c]); return b.map((g, k) => (g && g.c === c && g.s !== 'ball' ? k : -1)).filter((k) => k >= 0); }
   return [];
 }
@@ -184,9 +202,12 @@ function settle(s, seat, first, opts) {
     if (!groups.length) break;
     clearSet = []; makeList = []; fx = [];
     for (const g of groups) {
-      const sp = specialFor(g);
+      const sp = specialFor(g,s.powerRules);
       if (sp) {
-        const spot = g.cells.slice().sort((p1, p2) => yOf(p2) - yOf(p1) || xOf(p1) - xOf(p2))[Math.floor(g.cells.length / 2)];
+        const candidates=g.cells.filter(i=>!b[i].s);
+        if(s.powerRules===2&&!candidates.length){clearSet.push(...g.cells);continue;}
+        const pool=s.powerRules===2?candidates:g.cells;
+        const spot = pool.slice().sort((p1, p2) => yOf(p2) - yOf(p1) || xOf(p1) - xOf(p2))[Math.floor(pool.length / 2)];
         makeList.push([spot, sp, sp === 'ball' ? -1 : g.c]);
         clearSet.push(...g.cells.filter((i) => i !== spot));
       } else clearSet.push(...g.cells);
@@ -240,7 +261,21 @@ export function playJewelsSwap(state, seat, a, b) {
   B[a] = tb; B[b] = ta;
   // special swaps fire at once
   const A = B[b], Bt = B[a]; // A: the gem that moved to b (the one dragged), Bt: the gem now at a
-  if (A.s === 'ball' || Bt.s === 'ball') {
+  if (A.s==='bolt'||Bt.s==='bolt') {
+    // A lightning shard can be activated by any adjacent swap. A neighboring
+    // power also fires; the resolver deduplicates the cells and special IDs.
+    const i=A.s==='bolt'?b:a,other=i===a?b:a;
+    first={clear:[i,...(B[other].s?[other]:[])],fx:[]};
+  } else if(A.s==='crystal'||Bt.s==='crystal'){
+    const i=A.s==='crystal'?b:a,other=i===a?b:a,o=B[other],c=B[i].c,fx=[];
+    if(o.s==='crystal'){fx.push(['all',b]);B[i].s='';o.s='';first={clear:[...Array(N).keys()],fx};}
+    else {
+      // Crystal + arrow/bomb upgrades ordinary gems of the crystal's own
+      // color to that power. Other special gems keep their identities.
+      if(['rh','rv','bomb'].includes(o.s)){for(const t of B){if(t && !t.s && t.c===c)t.s=o.s;}}
+      first={clear:[i,...(o.s?[other]:[])],fx};
+    }
+  } else if (A.s === 'ball' || Bt.s === 'ball') {
     const ball = A.s === 'ball' ? b : a, other = ball === b ? a : b, o = B[other], fx = [];
     let clear;
     if (o.s === 'ball') { fx.push(['all', b]); clear = [...Array(N).keys()]; B[ball].s = ''; B[other].s = ''; }
@@ -264,9 +299,11 @@ export function playJewelsSwap(state, seat, a, b) {
     if (!groups.length) throw new Error('no_match');
     const clear = [], make = [];
     for (const g of groups) {
-      const sp = specialFor(g);
+      const sp = specialFor(g,s.powerRules);
       if (sp) {
-        const spot = g.cells.includes(b) ? b : g.cells.includes(a) ? a : g.cells[Math.floor(g.cells.length / 2)];
+        const candidates=s.powerRules===2?g.cells.filter(i=>!B[i].s):g.cells;
+        if(!candidates.length){clear.push(...g.cells);continue;}
+        const spot = candidates.includes(b) ? b : candidates.includes(a) ? a : candidates[Math.floor(candidates.length / 2)];
         make.push([spot, sp, sp === 'ball' ? -1 : g.c]);
         clear.push(...g.cells.filter((i) => i !== spot));
       } else clear.push(...g.cells);
@@ -327,10 +364,10 @@ function scoreSwap(state, seat, a, b, deep) {
   try {
     if (!deep) {
       const B = state.board.slice(); const t = B[a]; B[a] = B[b]; B[b] = t;
-      if (B[a].s === 'ball' || B[b].s === 'ball') return 18;
-      if (B[a].s && B[b].s) return 22;
+      if (B[a].s && B[b].s) return 25;
+      if (directPower(B[a]) || directPower(B[b])) return 18;
       let pts = 0, bonus = 0;
-      for (const g of findGroups(B)) { pts += g.cells.length; const sp = specialFor(g); bonus += sp === 'ball' ? 12 : sp === 'bomb' ? 8 : sp ? 6 : 0; for (const i of g.cells) if (B[i].s) bonus += 6; }
+      for (const g of findGroups(B)) { pts += g.cells.length; const sp = specialFor(g,state.powerRules); bonus += sp === 'bolt' ? 16 : sp === 'crystal'||sp==='ball' ? 12 : sp === 'bomb' ? 8 : sp ? 6 : 0; for (const i of g.cells) if (B[i].s) bonus += 6; }
       return pts + bonus;
     }
     const after = playJewelsSwap(state, seat, a, b);

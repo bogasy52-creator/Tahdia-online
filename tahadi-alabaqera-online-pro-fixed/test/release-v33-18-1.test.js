@@ -80,7 +80,7 @@ test('a friend can be invited straight into a tower room, not only sent a link',
   assert.match(await read('src/presence/presence-registry.js'), /tower: \{ key: 'tower', label: 'برج التحديات' \}/);
   const page = await read('public/tower.html'), js = await read('public/assets/js/tower/main.js');
   assert.match(page, /id="twRoomFriend"[^>]*>ادعُ صديق</); assert.match(page, /id="twRoomShare"[^>]*>شارك الرابط</);
-  assert.match(js, /BS_SOCIAL\.openInvitePicker\(\{ game: 'tower', roomCode: code, title: 'برج التحديات' \}\)/);
+  assert.match(js, /BS_SOCIAL\.openInvitePicker\(\{ game: 'tower', roomCode: code, title: 'برج التحديات', isCurrent:\(\)=>online\?\.code===code&&online\.state\?\.status==='lobby' \}\)/);
 });
 
 test('the owner has every runner and outfit, and the cast is twelve with their own looks', async () => {

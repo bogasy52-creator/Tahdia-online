@@ -325,6 +325,10 @@
         head.append(title,copy,share);
       }
       lobbyView.append(head);
+      if(model.entry){
+        const fee=Number(model.entry.amount)||0,terms=make('p','gm33-wait',fee?'💰 مبلغ الدخول لكل لاعب: '+fee.toLocaleString('en-US')+' عملة · '+model.entry.ready+' / '+model.entry.total+' وافقوا':'✓ غرفة مجانية · بدون عملات');
+        terms.setAttribute('aria-label','مبلغ اللعب');lobbyView.append(terms);
+      }
       if(model.modePicker){
         const picker=model.modePicker,group=make('div','gm33-room-mode'+(picker.compact?' is-compact':''));group.setAttribute('role','radiogroup');group.setAttribute('aria-label','طور الغرفة');
         group.append(make('b',null,picker.canChange?'اختر طور الغرفة قبل البدء':'طور الغرفة · يحدده المضيف'));
@@ -348,7 +352,7 @@
         const who={...p,self:p.me};
         row.append(window.BS_PORTRAITS?.identity(who).src?window.BS_PORTRAITS.portrait(who,'gm33-avatar bs-photo-token'):make('span','gm33-avatar',(String(p.name||'؟').trim()[0]||'؟')));
         const text=make('span','gm33-player-name');text.append(make('b',null,p.name||'لاعب'));
-        const tags=[p.me?'أنت':'',p.host?'المضيف':'',p.team||'',p.connected===false?'يعيد الاتصال':''].filter(Boolean);
+        const tags=[p.me?'أنت':'',p.host?'المضيف':'',p.team||'',p.entryApproved===true?'وافق على الدخول':p.entryApproved===false?'بانتظار الموافقة':'',p.connected===false?'يعيد الاتصال':''].filter(Boolean);
         if(tags.length)text.append(make('small',null,tags.join(' · ')));
         row.append(text);list.append(row);
       }
@@ -363,6 +367,10 @@
       const actions=make('div','gm33-lobby-actions');
       if(model.canStart){const start=button('gm33-start',model.startLabel||'ابدأ المباراة',()=>model.onStart?.());start.disabled=Boolean(model.startDisabled);actions.append(start);}
       else if(!model.isPublic)actions.append(make('p','gm33-wait',model.waitingText||'بانتظار المضيف يبدأ المباراة'));
+      if(model.entry?.amount>0){
+        const accept=button('gm33-start gm33-entry-accept',model.entry.accepted?'وافقت — بانتظار اللاعبين':'أوافق على دخول '+Number(model.entry.amount).toLocaleString('en-US')+' عملة',()=>{if(model.entry.onAccept?.())accept.disabled=true;});
+        accept.disabled=model.entry.accepted;actions.append(accept);
+      }
       if(model.extra)actions.append(model.extra);
       actions.append(button('gm33-leave','خروج',()=>model.onLeave?.()));
       lobbyView.append(actions);

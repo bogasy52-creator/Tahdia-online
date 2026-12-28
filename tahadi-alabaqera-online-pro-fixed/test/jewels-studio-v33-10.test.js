@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import * as touch from '../public/assets/js/jewels/touch-input.js';
 import { readFile } from 'node:fs/promises';
 import { createDOM, MiniElement } from './dom-harness.mjs';
 
@@ -29,7 +30,7 @@ async function setup({ motion = false, network = false } = {}) {
   }, { get: (target, key) => target[key] ?? (() => {}), set: (target, key, value) => (target[key] = value, true) });
   MiniElement.prototype.getContext = () => drawing;
   const h = await createDOM('jewels.html', {
-    ...engine, ...duel, ...advisor, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
+    ...engine, ...duel, ...advisor, ...touch, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
     matchMedia: () => ({ matches: !motion }),
     requestAnimationFrame: fn => { frames.set(++frameId, fn); return frameId; },
     cancelAnimationFrame: id => frames.delete(id),
@@ -176,7 +177,7 @@ test('opponent progress during an own cascade preserves the replay and its final
 
 function finishPracticeComputation(h) {
   for (let step = 0; step < 40; step++) {
-    const entry = [...h.timers.entries()].find(([, timer]) => timer.ms === 30 || timer.ms === 12);
+    const entry = [...h.timers.entries()].find(([, timer]) => timer.ms === 30 || timer.ms === 90);
     if (!entry) return;
     h.timers.delete(entry[0]); entry[1].fn();
   }
@@ -277,4 +278,19 @@ test('the online seat-two winner reports their actual outcome to the existing st
  await h.table.options.apply(room,{animate:false});const final=structuredClone(state);final.players[1].score=200;final.players[0].score=15;final.finished=true;final.winner=1;
  await h.table.options.apply({...room,state:final},{animate:false});await flush();
  assert.equal(settled.length,1);assert.equal(settled[0].win,true);assert.equal(settled[0].draw,false);
+});
+
+test('one touch sends precisely one online swap with the current personal sequence', async () => {
+ const h=await setup();
+ const state=h.engine.createJewelsRace(['أنت','خصم'],{seed:456});
+ const room={state,startedAt:state.startedAt,me:{index:0,role:'host'},players:[{index:0,name:'أنت'},{index:1,name:'خصم'}]};
+ await h.table.options.apply(room,{animate:false});
+ const [a,b]=h.api.legal()[0];
+ h.pointer('pointerdown',a);h.pointer('pointerup',a);
+ h.pointer('pointerdown',b);h.pointer('pointerup',b);await flush();
+ assert.equal(h.sent.length,1);assert.equal(h.sent[0].type,'jewels_swap');assert.equal(h.sent[0].seq,0);
+ assert.equal(h.api.state.players[0].used,0);assert.equal(h.api.busy,true);
+ const next=h.engine.playJewelsRaceSwap(state,0,h.sent[0].a,h.sent[0].b,{expectedSeq:0});
+ await h.table.options.apply({...room,state:next},{animate:false});
+ assert.equal(h.api.state.players[0].used,1);assert.equal(h.api.busy,false);
 });

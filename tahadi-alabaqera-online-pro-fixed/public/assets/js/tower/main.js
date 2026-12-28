@@ -8,6 +8,7 @@ import { cupMenu } from './league-menu.js';
 import { COURTS } from './league.js';
 import { TowerAudio } from './audio.js?v=33.21.3&summit=2&fight=4';
 import { normalizeRoomCode } from '../online/connection-utils.js';
+import { renderLoop } from '../runtime/render-loop.js';
 import { SEASONS } from './course.js?v=33.34.0&summit=2';
 const SEASON_NAMES = Object.freeze(Object.fromEntries(SEASONS.map((x) => [x.id, x.name])));
 import { Runner } from './physics.js?v=33.21.3&summit=2';
@@ -44,18 +45,21 @@ const screens = ['twLobby', 'twLeague', 'twPick', 'twMap', 'twWardrobe', 'twOnli
 let current = null;
 function show(id) { if (current === id && (id === 'twHud') === (game !== null)) return; current = id; for (const s of screens) $(s).hidden = s !== id; body.classList.toggle('tw-playing', id === 'twHud'); if(id==='twLobby'){showcase=null;game=null;scene?.resize();ring?.invalidate();}
   else if(id==='twWardrobe')stage();
-  else if(id==='twHud')ring?.releasePreview(); }
+  else if(id==='twHud')ring?.releasePreview();
+  reconcilePaint(); }
 function toast(text, ms = 1800) { const t = $('twToast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ------------------------------------------------------------------ the 3D view */
 let scene = null, game = null, last = performance.now(), showcase = null;
+let paintLoop=null, contextLost=false;
+function reconcilePaint(){if(paintLoop){last=performance.now();paintLoop.reconcile();}}
 try { scene = new TowerScene($('twCanvas')); } catch { body.classList.add('tw-no3d'); }
 const ring=playRing(scene?.renderer,audio,(net,again)=>{
   if(net){leaveOnline();if(again)enterRoom(client=>client.quick('ring'));}
   else{show('twLobby');lobby();}
 },()=>save.gfx==='auto');
 function openRing(cup=false){
-  if(!scene&&!cup){toast('الحلبة تحتاج تشغيل الرسومات ثلاثية الأبعاد',3500);return false;}
+  if((!scene||contextLost)&&!cup){toast('الحلبة تحتاج تشغيل الرسومات ثلاثية الأبعاد',3500);return false;}
   show('twRing');body.classList.add('tw-playing');scene?.resize();
   window.dispatchEvent(new CustomEvent('bs-game-playing'));return true;
 }
@@ -66,12 +70,12 @@ $('ringSolo').onclick=()=>{
 cupMenu(ring,()=>{
  ring.releasePreview();show('twLeague');
 },prefs=>{
- if(openRing(true))ring.leagueSolo(prefs);
+ if(openRing(true)){ring.leagueSolo(prefs);reconcilePaint();}
 },prefs=>{
  save.mode='ring';persist();show('twOnline');onlineView();
  enterRoom(client=>{client.leaguePrefs=prefs;return client.create('ring',prefs.size*2,null);});
 });
-$('slimeStart').onclick=()=>{if(openRing())ring.solo();};
+$('slimeStart').onclick=()=>{if(openRing()){ring.solo();reconcilePaint();}};
 $('slimeNet').onclick=()=>{ring.releasePreview();$('ringOnline').click();};
 $('slimeBack').onclick=()=>{ring.releasePreview();show('twLobby');};
 $('ringOnline').onclick=()=>{save.mode='ring';persist();show('twOnline');onlineView();};
@@ -99,30 +103,58 @@ function stage(look=save.look) {
   const r = scene.addRunner('me', look, '', true); r.x = 0; r.y = 0; r.z = 2.2; r.ry = Math.PI;
   showcase = {r, a: 0, view, key}; game = null;
 }
-function frame(now) {
-  const elapsed=Math.max(0,(now-last)/1000);
-  const dt=Math.min(.1,elapsed);last=now;
-  if(current==='twPick'&&ring){
-    if(!doc.hidden)ring.model(dt);
-    requestAnimationFrame(frame);return;
-  }
-  if(!game&&current==='twLobby'&&ring){
-    // The match renderer stays idle until a player opens a 3D activity.
-    requestAnimationFrame(frame);return;
-  }
-  if(ring?.active){if(!doc.hidden)ring.draw(Math.min(.25,elapsed));requestAnimationFrame(frame);return;}
-  if (doc.hidden || (game?.paused&&game.solo) || (!game&&current!=='twLobby'&&current!=='twWardrobe')) {
-    requestAnimationFrame(frame);return;
-  }
-  if (scene) {
-    if (game) game.tick(dt);
-    else if (showcase) { showcase.a += dt * 0.35; const t = now / 1000; scene.update(t, dt, null); const c = scene.camera; if (showcase.view === 'ward') { const wide=innerWidth>innerHeight&&innerHeight<=560;
-      c.position.set(0,1.2,wide?-1.35:c.aspect>.79?-3.7:-2.45);c.lookAt(0,wide?.91:-.68,2.2); } else { c.position.set(3.65 + Math.sin(showcase.a) * 0.45, 4.3, -5.8); c.lookAt(0.25, 1.75, 5.5); } showcase.r.ry = Math.PI + (showcase.view==='ward'?wardrobeTurn:0) + (scene.reduced?0:Math.sin(showcase.a * 1.7) * 0.38); showcase.r.anim = 'idle'; }
-    scene.render();
-  }
-  requestAnimationFrame(frame);
+// Render only an active 3D activity. Background tabs and the static lobby
+// never own an endless RAF. A renderer fault gets one bounded recovery; the
+// same run/room remains intact if the player has to retry the display.
+function paintWanted(){
+  return !doc.hidden&&!contextLost&&(current==='twPick'&&!!scene||ring?.active||
+    !!scene&&(game?!(game.paused&&game.solo):current==='twWardrobe'&&!!showcase));
 }
-requestAnimationFrame(frame);
+function frame(now) {
+  const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.1,elapsed);last=now;
+  if(current==='twPick'&&ring){ring.model(dt);return;}
+  if(ring?.active){ring.draw(Math.min(.25,elapsed));return;}
+  if (!scene) return;
+  if (game) game.tick(dt);
+  else if (showcase) { showcase.a += dt * 0.35; const t = now / 1000; scene.update(t, dt, null); const c = scene.camera; if (showcase.view === 'ward') { const wide=innerWidth>innerHeight&&innerHeight<=560;
+    c.position.set(0,1.2,wide?-1.35:c.aspect>.79?-3.7:-2.45);c.lookAt(0,wide?.91:-.68,2.2); } else { c.position.set(3.65 + Math.sin(showcase.a) * 0.45, 4.3, -5.8); c.lookAt(0.25, 1.75, 5.5); } showcase.r.ry = Math.PI + (showcase.view==='ward'?wardrobeTurn:0) + (scene.reduced?0:Math.sin(showcase.a * 1.7) * 0.38); showcase.r.anim = 'idle'; }
+  scene.render();
+}
+const renderSheet=el('div','tw-modal');renderSheet.id='twRenderRecovery';renderSheet.hidden=true;renderSheet.setAttribute('role','dialog');renderSheet.setAttribute('aria-modal','true');renderSheet.setAttribute('aria-labelledby','twRenderTitle');
+const renderCard=el('div','tw-modal-card'),renderTitle=el('h2','','تعذّر عرض اللعبة'),renderNote=el('p','','يمكنك إعادة تجهيز الرسومات دون بدء مباراة جديدة.'),renderRetry=el('button','tw-cta','إعادة العرض'),renderBack=el('button','tw-btn tw-ghost','الرجوع للقائمة');
+renderTitle.id='twRenderTitle';renderRetry.id='twRenderRetry';renderRetry.type=renderBack.type='button';renderCard.append(renderTitle,renderNote,renderRetry,renderBack);renderSheet.append(renderCard);body.append(renderSheet);
+function releaseRenderInput(){input.x=input.z=0;input.keys.clear();input.jump=input.dash=false;try{ring?.releaseInput?.();}catch{}}
+function reportPaintFault(error,lost=false){
+  releaseRenderInput();renderSheet.hidden=false;renderTitle.textContent=lost?'تعطّلت الرسومات مؤقتًا':'تعذّر عرض اللعبة';
+  renderNote.textContent=lost?'بانتظار استعادة جهازك للرسومات. لا نبدأ جولة جديدة ولا نغادر الغرفة.':'أعد تجهيز العرض لنفس الجولة، أو ارجع للقائمة.';
+  renderRetry.disabled=lost;renderRetry.focus({preventScroll:true});if(error)console.warn('Tower render recovery',error);
+}
+function restorePaint(){
+  if(contextLost)return;
+  last=performance.now();
+  try{scene?.resize();fitPreview();ring?.invalidate();}catch(error){reportPaintFault(error);return;}
+  renderSheet.hidden=true;paintLoop.restart();
+}
+paintLoop=renderLoop({wanted:paintWanted,draw:frame,
+  recover(error){console.warn('Tower render retry',error);releaseRenderInput();last=performance.now();ring?.invalidate();},
+  failed:error=>reportPaintFault(error)});
+renderRetry.onclick=restorePaint;
+renderBack.onclick=()=>{
+  renderSheet.hidden=true;
+  if(online){leaveOnline();}else{ring?.stop();ring?.releasePreview();game?.end();show('twLobby');lobby();}
+  paintLoop.restart();
+};
+$('twCanvas').addEventListener('webglcontextlost',event=>{
+  event.preventDefault();contextLost=true;paintLoop.suspend();reportPaintFault(null,true);
+});
+$('twCanvas').addEventListener('webglcontextrestored',()=>{
+  contextLost=false;
+  // PMREM is a GPU-generated render target; textures need regeneration after restore.
+  if(scene){scene.reflections?.dispose();scene.reflections=scene.envMap=scene.scene.environment=null;}
+  restorePaint();
+});
+doc.addEventListener('visibilitychange',reconcilePaint);
+addEventListener('pageshow',reconcilePaint);
 
 /* ------------------------------------------------------------------ input */
 const input = { x: 0, z: 0, jump: false, dash: false, keys: new Set() };
@@ -274,9 +306,9 @@ class Run {
 function count(text, go = false) { const c = $('twCount'); c.textContent = text; c.className = 'tw-count on' + (go ? ' go' : ''); clearTimeout(count.timer); count.timer = setTimeout(() => { c.className = 'tw-count'; }, go ? 700 : 850); }
 
 function startRun(opts, firstTip) {
-  if (!scene) { toast('الرسومات ثلاثية الأبعاد غير متاحة. فعّل WebGL أو افتح اللعبة من متصفح آخر.',6000); return; }
+  if (!scene || contextLost) { toast('الرسومات ثلاثية الأبعاد غير متاحة. انتظر استعادتها أو افتح اللعبة من متصفح آخر.',6000); return; }
   $('twResult').hidden = true; show('twHud'); body.dataset.world = opts.course.world;
-  game = new Run(opts);
+  game = new Run(opts);reconcilePaint();
   const first = opts.course.challenges[0]; toast(firstTip || sectionName(first, opts.course.world) + ': ' + sectionTip(first, opts.course.world), 3200);
 }
 function play(n) {
@@ -284,8 +316,8 @@ function play(n) {
   save.last = L.n; persist();
   startRun({ course: levelCourse(L.n), level: L, kind: 'level', key: 'summit2:' + L.n });
 }
-function pause() { if (!game?.solo || game.done) return; game.paused = true; settingsView(true); $('twPause').hidden = false; }
-function resume() { if (game) game.paused = false; $('twPause').hidden = true; }
+function pause() { if (!game?.solo || game.done) return; game.paused = true; settingsView(true); $('twPause').hidden = false; reconcilePaint(); }
+function resume() { if (game) game.paused = false; $('twPause').hidden = true; reconcilePaint(); }
 
 function result({ stars, time, earned, best, level, gems, newChars, record, beat = null, title = '', extra = '', next = null, again = null, back = null }) {
   const box = $('twResult'); box.hidden = false;
@@ -446,7 +478,7 @@ function face(user, look, name = '') {
 const guestName = () => { try { return localStorage.getItem('bs-player-name-v33') || ''; } catch { return ''; } };
 const MODES = { ring:'صراع السلايم', race: 'سباق', sprint: 'اندفاع القمة', elim: 'إقصاء', teams: 'فرق' };
 class TowerOnline {
-  constructor() { this.ws = null; this.state = null; this.offset = 0; this.code = ''; this.hostKey = ''; this.token = ''; this.run = null; this.snaps = new Map(); }
+  constructor() { this.ws = null; this.state = null; this.offset = 0; this.code = ''; this.hostKey = ''; this.token = ''; this.run = null; this.snaps = new Map(); this.terminal=false; this.epoch=0; }
   // 33.18.1: every failure says what failed and its code, and the room's socket is tried twice
   async api(path, body, what) {
     let res; try { res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' }); }
@@ -465,7 +497,7 @@ class TowerOnline {
     return this.join(d.code);
   }
   connect(code) {
-    this.detachSocket(); this.code = normalizeRoomCode(code); this.closed = false;
+    if(this.closed||this.terminal)return Promise.reject(Error('الغرفة مغلقة'));this.detachSocket(); this.code = normalizeRoomCode(code); this.ready=false;
     if (!/^04\d{4}$/.test(this.code)) return Promise.reject(Error('هذا الرمز لا يخص برج التحديات'));
     try { this.hostKey ||= sessionStorage.getItem('bs_tower_host:' + this.code) || ''; } catch { /* private */ }
     try { this.token = sessionStorage.getItem('bs_tower_room:' + this.code) || ''; } catch { this.token = ''; }
@@ -475,8 +507,8 @@ class TowerOnline {
       let ok = false, ws;
       try { ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/tower/rooms/' + this.code + '/ws?course=2&name=' + encodeURIComponent(name) + '&look=' + encodeURIComponent(JSON.stringify(save.look)) + '&slime=' + (ring?.skin??0) + '&brawl=1&gel=1&tide=1&gelPhysics=2&event='+(ring?.event??-1)+'&arena=' + (ring?.opening??-1)+'&cup=1'+(this.leaguePrefs?'&first='+this.leaguePrefs.first+'&split='+Number(this.leaguePrefs.split):''), protocols); }
       catch { reject(Error('المتصفح ما قبل الاتصال بالغرفة (ws)')); return; }
-      const timer = setTimeout(() => { if (!ok) { try { ws.close(); } catch { /* gone */ } reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
-      ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume;
+      const timer = setTimeout(() => { if (!ok) { if(this.ws===ws)this.detachSocket(); reject(Error('الغرفة ما ردت، جرّب مرة ثانية (مهلة)')); } }, 12000);
+      ws.onmessage = (ev) => { if(this.ws!==ws)return; let m; try { m = JSON.parse(ev.data); } catch { return; } this.lastPacket = Date.now(); if (m.type === 'hello') { ok = true; this.ready=true; clearTimeout(timer); this.me = m.id; this.offset = m.now - Date.now(); this.reconnecting = false; this.resumeData = m.resume; this.token=m.token||this.token;
         clearInterval(this.heartbeat);
         this.heartbeat = setInterval(() => {
           if (this.ws !== ws || doc.hidden) return;
@@ -485,25 +517,26 @@ class TowerOnline {
         }, 2500);
         if (!LINK?.embedded) { const roomUrl = new URL(location.href); roomUrl.searchParams.set('room',this.code); history.replaceState(null,'',roomUrl); }
         $('twConnection').hidden = true; try { sessionStorage.setItem('bs_tower_room:' + this.code, m.token); } catch { /* private */ } resolve(this); } this.message(m); };
-      ws.onclose = (ev) => { clearTimeout(timer); if (!ok) reject(Error((ev.reason || 'الغرفة ما فتحت') + ' (' + (ev.code || 0) + ')')); else if (!this.closed && this.ws === ws) { if(ev.code===4001){toast('تم فتح الغرفة في تبويب آخر'); leaveOnline(false);}else this.lost(); } };
+      ws.onclose = (ev) => { clearTimeout(timer); if(this.ws===ws&&[4000,4001,4002,4003,1008].includes(ev.code)){this.terminal=true;this.reconnecting=false;this.ready=false;$('twConnection').hidden=true;toast(ev.code===4001?'تم فتح الغرفة في تبويب آخر':'انتهت جلسة الغرفة؛ ارجع للقائمة لفتح غرفة جديدة',6000);}if (!ok) reject(Error((ev.reason || 'الغرفة ما فتحت') + ' (' + (ev.code || 0) + ')')); else if (!this.closed && this.ws === ws) { if(!this.terminal)this.lost(); } };
       ws.onerror = () => {};
     });
   }
   async lost() {
-    if (this.closed || this.reconnecting) return;
-    this.reconnecting = true;
+    if (this.closed || this.terminal || this.reconnecting || this.suspended) return;
+    this.reconnecting = true; const epoch=++this.epoch; this.detachSocket();
     $('twConnection').hidden = false;
     this.snaps.clear();
-    for (const wait of [600,1500,3200]) {
-      await new Promise(resolve => setTimeout(resolve,wait));
-      if (this.closed || online !== this) return;
-      try { await this.connect(this.code); return; } catch { /* next attempt */ }
+    for (let attempt=0;!this.closed&&!this.terminal&&online===this&&epoch===this.epoch;attempt++) {
+      await new Promise(resolve => setTimeout(resolve,Math.min(8000,600*2**Math.min(attempt,4))));
+      if (this.closed||this.terminal||this.suspended||online!==this||epoch!==this.epoch) return;
+      try { await this.connect(this.code); return; } catch { if(this.terminal)return;const r=await fetch('/api/tower/rooms/'+this.code+'/status',{cache:'no-store',signal:AbortSignal.timeout(5000)}).catch(()=>null);if(r&&(r.status===404||r.status===410)){this.terminal=true;this.reconnecting=false;$('twConnection').hidden=true;toast('انتهت الغرفة؛ ارجع للقائمة',6000);return;} }
     }
-    if (!this.closed && online === this) { toast('انقطع الاتصال. تقدر ترجع بالكود.',6000); leaveOnline(false); }
   }
-  send(m) { try { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); } catch { /* closed */ } }
-  detachSocket() { clearInterval(this.heartbeat); const ws = this.ws; this.ws = null; try { ws?.close(1000,'bye'); } catch { /* gone */ } }
-  close() { this.closed = true; this.reconnecting = false; this.detachSocket(); $('twConnection').hidden = true; }
+  send(m) { try { if (this.ready&&this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); } catch { /* closed */ } }
+  detachSocket() { this.ready=false; clearInterval(this.heartbeat); const ws = this.ws; this.ws = null; try { ws?.close(1000,'bye'); } catch { /* gone */ } }
+  suspend(){this.suspended=true;this.epoch++;this.reconnecting=false;this.detachSocket();}
+  wake(){if(this.closed||this.terminal||!this.code||this.suspended||this.reconnecting||this.ws?.readyState===0)return;if(!this.ready||this.ws?.readyState!==1||Date.now()-this.lastPacket>8500)this.lost();else this.send({type:'ping'});}
+  close() { this.closed = true; this.epoch++; this.reconnecting = false; this.detachSocket(); $('twConnection').hidden = true; }
   now() { return Date.now() + this.offset; }
   raceTime() { return this.state?.startAt ? (this.now() - this.state.startAt) / 1000 : -3; }
   get myTeam() { const p = this.state?.players?.find((x) => x.id === this.me); return this.state?.mode === 'teams' ? p?.team ?? null : null; }
@@ -532,7 +565,7 @@ class TowerOnline {
     const s = this.state; if (!s) return;
     if(s.mode==='ring'&&s.ring&&s.status!=='lobby'){
       if(s.ended==='abandoned'){leaveOnline();return;}
-      if(ring?.active||openRing(s.ring.league))ring.sync(this,s);
+      if(ring?.active||openRing(s.ring.league)){ring.sync(this,s);paintLoop.wake();}
       return;
     }
     const restored = this.resumeData?.match === s.match && this.resumeData.round === s.round && !this.run?.finishPending;
@@ -557,7 +590,7 @@ class TowerOnline {
   begin() {
     const s = this.state, seats = s.seats || s.players.length, course = roundCourse(s.seed, s.round, seats, s), slot = Math.max(0, s.players.findIndex((p) => p.id === this.me)) % Math.max(1, seats);
     $('twResult').hidden = true; $('twRound').hidden = true; show('twHud'); body.dataset.world = course.world; body.classList.add('tw-online');
-    game?.end?.(); this.paid = false; game = new Run({ course, solo: false, online: this, slot }); this.snaps.clear();
+    game?.end?.(); this.paid = false; game = new Run({ course, solo: false, online: this, slot }); reconcilePaint();this.snaps.clear();
     const me = s.players.find((p) => p.id === this.me);
     if (me?.out) { game.out = true; game.spectate = true; }
     for (const p of s.players) if (p.id !== this.me && !p.out) scene?.addRunner(p.id, p.look || {}, p.name, false, s.mode === 'teams' ? p.team : null);
@@ -765,7 +798,7 @@ $('twRoomReady').onclick = () => {
 };
 $('twRoomShare').onclick = async () => { const url = location.origin + '/tower?room=' + online?.code; try { if (navigator.share) await navigator.share({ title: 'برج التحديات', text: (online?.state?.cup?'تعال نلعب كأس السلايم! الكود ':'تعال سابقني في برج التحديات! الكود ') + online?.code, url }); else { await navigator.clipboard.writeText(url); toast('نسخنا الرابط'); } } catch { /* cancelled */ } };
 // 33.18.1: a direct invitation to a friend (it pops up on their screen), beside the shareable link
-$('twRoomFriend').onclick = () => { const code = online?.code; if (!code) return; if (window.BS_SOCIAL?.openInvitePicker) window.BS_SOCIAL.openInvitePicker({ game: 'tower', roomCode: code, title: 'برج التحديات' }); else $('twRoomShare').click(); };
+$('twRoomFriend').onclick = () => { const code = online?.code; if (!code) return; if (window.BS_SOCIAL?.openInvitePicker) window.BS_SOCIAL.openInvitePicker({ game: 'tower', roomCode: code, title: 'برج التحديات', isCurrent:()=>online?.code===code&&online.state?.status==='lobby' }); else $('twRoomShare').click(); };
 $('twRoomLeave').onclick = leaveOnline;
 $('twRoundLeave').onclick = leaveOnline;
 $('twRoundAgain').onclick = () => { if (online?.state && !online.state.quick) { online.send({ type: 'start' }); return; } leaveOnline(); goQuick(); };
@@ -781,6 +814,7 @@ $('twQuit').onclick = () => { resume(); game?.end(); show('twLobby'); lobby(); }
 $('twSound').onclick = () => { save.sound = save.sound === false; persist(); audio.sfx = save.sound; settingsView(Boolean(game)); };
 $('twResClose').onclick = () => { $('twResult').hidden = true; game?.end(); show('twLobby'); lobby(); };
 doc.addEventListener('visibilitychange', () => { if (doc.hidden && game?.solo && !game.done) pause(); });
+doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)online?.wake();});window.addEventListener('online',()=>online?.wake());window.addEventListener('pagehide',()=>online?.suspend());window.addEventListener('pageshow',e=>{if(e.persisted&&online){online.suspended=false;online.wake();}});
 
 // an invite link (or the friends' room) opens its room straight away
 const PARTY = (new URLSearchParams(location.search).get('party') || '').replace(/\D/g, '').slice(0, 6);

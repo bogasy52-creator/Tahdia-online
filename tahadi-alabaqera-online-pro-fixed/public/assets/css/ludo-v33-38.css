@@ -117,14 +117,14 @@ html body#ludoPage.ludo-page #game .ldt-die:not(.is-dead):not(.is-kept):not(.is-
 @keyframes ldtNext{50%{transform:rotate(-14deg) scale(1.12)}}
 /* «ارمِ مرة ثانية» after a 6 */
 html body#ludoPage.ludo-page #game .ludo-roll.is-again:not(:disabled){background:linear-gradient(180deg,#9df07a,#3fb64a)!important;color:#08310c!important;box-shadow:0 4px 0 #1f6e27!important}
-/* a throw that cannot move, with a gem in reach: «أعد الرمية» waits three seconds, counting down, then the turn goes on */
-html body#ludoPage.ludo-page #game .ludo-reroll.is-offer{position:relative;overflow:visible;animation:ldtOffer .9s ease-in-out infinite;box-shadow:0 0 0 3px #7fd8ff,0 0 22px #7fd8ffaa}
-html body#ludoPage.ludo-page #game .ludo-reroll.is-offer::before{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:4px;background:linear-gradient(90deg,#fff 0 calc(var(--left,1)*100%),#ffffff33 0);pointer-events:none}
-html body#ludoPage.ludo-page #game .ludo-reroll.is-offer::after{content:attr(data-left);position:absolute;top:-10px;inset-inline-start:-6px;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:#ffcc3e;color:#3a1d00;font-size:12px;font-weight:900;box-shadow:0 2px 6px #0007}
-@keyframes ldtOffer{50%{transform:scale(1.04)}}
-@media(prefers-reduced-motion:reduce){html body#ludoPage.ludo-page #game .ldt-next,html body#ludoPage.ludo-page #game .ludo-reroll.is-offer{animation:none}}
+/* The optional one-shot pre-roll reservation is a fixed-height toggle, with no countdown. */
+html body#ludoPage.ludo-page #game .ludo-reroll.is-prehold{gap:3px;padding-inline:4px}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-prehold .lr-have{display:none}
+html body#ludoPage.ludo-page #game .ludo-reroll .lr-text{display:inline!important;font-size:clamp(10px,3vw,13px)}
+@media(max-width:370px){html body#ludoPage.ludo-page #game .ludo-reroll{gap:2px;padding-inline:3px}html body#ludoPage.ludo-page #game .ludo-reroll .lr-icon{display:none!important}}
+html body#ludoPage.ludo-page #game .ludo-reroll.is-prehold.is-selected{background:linear-gradient(145deg,#086483,#183064);border-color:#adf8ff}
+@media(prefers-reduced-motion:reduce){html body#ludoPage.ludo-page #game .ldt-next{animation:none}}
 @media(max-width:370px){html body#ludoPage.ludo-page #game .ldt-die{width:33px;height:33px}html body#ludoPage.ludo-page #game .ludo-dice-tray{gap:6px}}
-html body#ludoPage.ludo-page #game .ludo-reroll.is-offer .lr-have{display:none}
 /* 33.39.1: the button row is one fixed height whether «أعد الرمية» shows or not (it was 2px taller than the roll button) */
 html body#ludoPage.ludo-page #game .ludo-dock{grid-template-rows:auto 48px!important}
 html body#ludoPage.ludo-page #game .ludo-dock :is(.ludo-roll,.ludo-reroll){height:48px!important;min-height:48px!important;max-height:48px!important;box-sizing:border-box!important}
@@ -218,3 +218,14 @@ html body#ludoPage #game .ludo-plate[data-team="2"] .lp-card{box-shadow:inset 3p
 #ludoPage .gm33-mode-help{font-size:12px;color:#e4d8ff}
 #ludoPage .gm33-mode-help summary{cursor:pointer;min-height:28px;line-height:28px}
 #ludoPage .gm33-mode-help p{margin:0;line-height:1.6}
+
+/* Room entry labels: use the server's entry fee, never the wallet or total prize. */
+html body#ludoPage.ludo-page #game .ludo-entry-tag{display:inline-flex;align-items:center;flex:none;white-space:nowrap;line-height:1.2;padding:4px 8px;border:1px solid #5e9f8b80;border-radius:999px;color:#caeed8;background:#173a31;font-size:11px;font-weight:800;direction:rtl}
+html body#ludoPage.ludo-page #game .ludo-entry-tag[data-paid="true"]{border-color:#d9a14799;background:#432f13;color:#ffe8a3}
+html body#ludoPage.ludo-page .ludo-entry-result{color:#ffe5a8;font-size:12px;text-align:center}
+html body#ludoPage.ludo-page #game .ludo-title .ludo-entry-tag{align-self:center;font-size:10px;padding:3px 5px}
+@media(orientation:landscape) and (max-height:620px){
+html body#ludoPage.ludo-page #game .ludo-title h1 small{display:none}
+html body#ludoPage.ludo-page #game .ludo-title .ludo-quick-tag{max-width:19vw;min-width:0}
+}
+@media(max-width:390px){html body#ludoPage.ludo-page #game .ludo-entry-tag{font-size:10px;padding:3px 6px}}

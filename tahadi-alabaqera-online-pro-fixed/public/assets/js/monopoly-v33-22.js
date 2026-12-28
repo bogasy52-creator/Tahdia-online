@@ -5,7 +5,7 @@
 import { outlook } from './engines/market-outlook.js?v=33.39.1-plus';
 import * as M from './engines/monopoly-engine.js?v=33.35.0-mp4';
 import * as People from './bot-people-v33-35.js?v=33.35.0';
-import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.59.6-gifts';
+import { skinDie, createTable, photoSrc } from './board-table-v33.js?v=33.59.9';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');

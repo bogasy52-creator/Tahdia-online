@@ -26,7 +26,7 @@ import {createPegsRace,playPegsRace,advancePegsRace,choosePegsRaceMove} from '..
 import {PEG_VARIANTS,pegsOptions} from '../../public/assets/js/engines/pegs-engine.js';
 import { createPegsGame, rollPegs, pickPegs, peekPegs, pegsTimeout, choosePegsMove, pegsProgress } from '../../public/assets/js/engines/pegs-engine.js';
 import { createJewelsDuel, playJewelsSwap, playJewelsBooster, playJewelsAuto, jewelsTimeout, jewelsProgress, jewelsMoveMs } from '../../public/assets/js/engines/jewels-duel-engine.js';
-import {createJewelsRace,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace,advanceJewelsRace,chooseJewelsRaceMove} from '../../public/assets/js/engines/jewels-race-engine.js';
+import {createJewelsRace,normalizeJewelsVariant,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace,advanceJewelsRace,chooseJewelsRaceMove} from '../../public/assets/js/engines/jewels-race-engine.js';
 import { chooseJackarooMove, chooseLudoMove, chooseLudoDie, chooseSnakePower, shouldBankDice } from '../../public/assets/js/engines/bot-strategy.js';
 import { Career } from '../career/core.js';
 
@@ -127,6 +127,7 @@ function makeBot(seat, rng, taken) {
 /** 33.10.4: the ways a table can be played. Snakes keep theirs; جاكارو and الزهرة have «سريع»
     (the first marble or stone home wins); every other game plays its one way. */
 export function tableVariant(game, variant) {
+  if(game==='jewels')return normalizeJewelsVariant(variant);
   if(game==='domino')return dominoVariant(variant);
   if(game==='pegs')return PEG_VARIANTS.includes(variant)?variant:'classic';
   if (game === 'snakes') { try { return normalizeSnakesVariant(variant || 'classic'); } catch { return 'classic'; } }
@@ -141,14 +142,14 @@ export function seatLimit(game, variant, limit) {
   return limit;
 }
 
-function createState(game, names, variant, rng, now=Date.now()) {
+function createState(game, names, variant, rng, now=Date.now(),loadouts=null) {
   if(game==='domino')return createDomino(names,variant,rng);
   if (game === 'snakes') return createSnakesServerGame(names, { variant: variant || 'classic',rng });
   if (game === 'zahra') return createLudoGame(names, { quick: variant === 'quick' || ludoQuickVariant(variant), chaos:ludoChaosVariant(variant), teams:ludoTeamVariant(variant), ...(isLudoVariant(variant) ? { layout: 'classic' } : {}) });
   // 33.7.0: four seats play on the board of the picture: 19 places a seat, the home lane filled
   if (game === 'jackaroo') return createJackarooGame(names, { rng, arm: jackarooArm(names.length), home: 'fill', quick: variant === 'quick' });
   if (game === 'billiards') return createPoolGame(names, { rng, first: rng() < 0.5 ? 0 : 1 });
-  if (game === 'jewels') return createJewelsRace(names, { rng,now });
+  if (game === 'jewels') return createJewelsRace(names, { rng,now,loadouts,variant });
   if (game === 'carrom') return createCarromDuel(names, { rng, first: rng() < 0.5 ? 0 : 1 });
   if (game === 'monopoly') return Mono.createGame({ names, rounds: variant === 'classic' ? 0 : 20, rng });
   if (game === 'pegs') { if(['bluff','vault'].includes(variant))return createColorTable(names,{mode:variant,rng,now});if(variant==='race'||variant==='race-large')return createPegsRace(names,{rng,now,...pegsOptions(variant)});const g = createPegsGame(names, { rng, now,...pegsOptions(variant) }); g.salt = Math.floor(rng() * 1e6); return g; }
@@ -201,7 +202,7 @@ export function startTable(room, { quick = false, rng = Math.random, roll = roll
   }
   // a player beyond the table's seats (never more than the room allows) waits out this match
   room.order = plan;
-  room.state = createState(room.game, plan.map((id) => room.players[id].name), room.variant, rng, now);
+  room.state = createState(room.game, plan.map((id) => room.players[id].name), room.variant, rng, now,room.game==='jewels'?plan.map(id=>room.players[id].jewelsTools||['hammer','cross']):null);
   if (room.game === 'monopoly') monoSeats(room, rng);
   room.status = 'playing';
   room.startedAt = now;
