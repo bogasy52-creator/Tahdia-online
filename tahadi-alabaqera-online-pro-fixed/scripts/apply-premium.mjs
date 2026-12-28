@@ -19,7 +19,7 @@ for(const name of await readdir(root)){
  }
  next=next.replace(/(admin-workspace\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-signatures1-visits1');
  // Keep the shop's worker-capable dice renderer on its own numeric cache revision.
- if(name==='shop.html')next=next.replace(/(dice-3d-v31-1\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'.3');
+ if(name==='shop.html')next=next.replace(/(dice-3d-v31-1\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'.5');
  if(name!=='shop.html')next=next.replace(/(dice-3d-v31-1\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'.4');
  // Force a new immutable URL for the shared lobby, without bumping the game version.
  next=next.replace(/(instant-play-v33-12\.js\?v=)[^"']+/g,(_m,prefix)=>prefix+release+'-lobby4-current4');

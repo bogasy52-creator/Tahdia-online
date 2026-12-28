@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 
 const code=readFileSync(new URL('../public/assets/js/dice-3d-v31-1.js',import.meta.url),'utf8');
-function table() {
+function table(options={}) {
   const workers=[],posted=[],painted=[],closed=[];
   class Worker {
     constructor(){workers.push(this);}
@@ -29,6 +29,16 @@ function table() {
     }
   })};
   const ctx={document,Worker,ResizeObserver,OffscreenCanvas:class{},setTimeout,clearTimeout};
+  if(options.shop){
+    document.body={classList:{contains:key=>key==='shop31'}};
+    const pending=new Map();
+    let serial=0;
+    ctx.setTimeout=(fn,delay)=>{pending.set(++serial,{fn,delay});return serial;};
+    ctx.clearTimeout=id=>pending.delete(id);
+    options.fire=delay=>{
+      for(const [id,t] of [...pending])if(t.delay===delay&&pending.delete(id))t.fn();
+    };
+  }
   ctx.window=ctx;
   vm.runInNewContext(code,ctx);
   return {gpu:ctx.BS_DIE3D,workers,posted,painted,closed,die};
@@ -68,4 +78,30 @@ test('losing the shared worker puts every die back on the playable CSS cube',()=
   }
   assert.ok(workers[0].terminated);
   assert.equal(gpu.attach(die()),null);
+});
+
+test('fast shop browsing skips WebGL and a late frame cannot replace a different skin',()=>{
+  const clock={shop:true};
+  const {gpu,workers,posted,painted,closed,die}=table(clock);
+  const preview=()=>gpu.attach({...die(),closest:key=>key==='#previewArt'});
+  const skip=preview();
+  skip.fallback();clock.fire(850);
+  assert.equal(workers.length,0);
+  const first=preview();
+  first.el.classList.add('is-rolling');clock.fire(850);
+  assert.equal(posted.length,0);
+  first.el.classList.remove('is-rolling');clock.fire(100);
+  assert.equal(posted[0].elevation,.78);
+  first.fallback();
+  const next=preview();clock.fire(120);
+  assert.equal(workers.length,1);
+  assert.equal(posted.length,1);
+  workers[0].reply(1);workers[0].reply(2);
+  assert.deepEqual(painted,[2]);assert.deepEqual(closed,[1,2]);
+  clock.fire(30000);
+  assert.ok(!workers[0].terminated);
+  next.fallback();clock.fire(30000);
+  assert.ok(workers[0].terminated);
+  const fresh=preview();clock.fire(850);
+  assert.equal(workers.length,2);fresh.fallback();
 });

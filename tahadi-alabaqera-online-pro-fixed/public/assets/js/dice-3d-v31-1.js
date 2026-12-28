@@ -423,41 +423,21 @@ void main(){
     };
     return;
   }
-  function streamPreview(view,worker){
-    const {el,canvas:cv,ctx}=view;
-    // One draw in flight, plus just the latest pose. A slow GPU cannot queue a whole roll.
-    let drawing=false,next=null;
-    view.warming=true;
-    const send=packet=>{
-      drawing=true;
-      try{worker.postMessage(packet);}catch{view.fallback();}
-    };
-    view.paint=()=>{
-      const packet={canvas:{width:cv.width,height:cv.height},skin:view.skin,dist:view.dist,shadow:view.shadow,state:view.state};
-      if(drawing)next=packet;else send(packet);
-    };
-    worker.onerror=()=>view.fallback();
-    worker.onmessageerror=()=>view.fallback();
-    worker.onmessage=({data:frame})=>{
-      if(!frame){view.fallback();return;}
-      if(view.disposed){frame.close();return;}
-      drawing=false;
-      try{
-        // Until a complete frame arrives, the CSS die is both visible and playable.
-        if(!(view.warming&&el.classList.contains('is-rolling'))&&(!view.warming||!next)){
-          ctx.clearRect(0,0,cv.width,cv.height);
-          ctx.drawImage(frame,0,0,cv.width,cv.height);
-          if(view.warming){view.warming=false;el.appendChild(cv);el.classList.add('die3d');}
-        }
-      }catch{view.fallback();}
-      finally{frame.close();}
-      if(next&&!view.disposed){const packet=next;next=null;send(packet);}
-    };
-  }
-  // Game dice share a single off-thread WebGL context. Limit the queue to
+  // All dice on a page share one off-thread WebGL context. Limit the queue to
   // one frame per die. A slow draw can never hold up a turn or input.
   const pending = new Map();
   let tableWorker, painting, tableFailed = false, paintDeadline;
+  let idleTimer;
+  function retirePreviewWorker() {
+    clearTimeout(idleTimer);
+    if (!tableWorker || [...views].some(v=>v.inspector)) return;
+    idleTimer = setTimeout(() => {
+      if ([...views].some(v=>v.inspector)) return;
+      clearTimeout(paintDeadline);
+      tableWorker?.terminate();
+      tableWorker = painting = null;
+    },30000);
+  }
   function failTable() {
     clearTimeout(paintDeadline);
     tableWorker?.terminate();
@@ -507,28 +487,30 @@ void main(){
     const inspector=el.closest?.('#previewArt')&&doc.body?.classList?.contains('shop31');
     const table = !inspector && !doc.body?.classList?.contains('shop31') && rendererURL &&
       typeof root.Worker === 'function' && !!root.OffscreenCanvas && typeof ResizeObserver === 'function';
-    if (table && (tableFailed || root.BS_DIE3D_DISABLED)) return null;
-    let worker=null,warmTimer;
+    if ((table || inspector) && (tableFailed || root.BS_DIE3D_DISABLED)) return null;
+    let warmTimer, deferred=Boolean(inspector);
     if(inspector){
-      if(!rendererURL||typeof root.Worker!=='function'||!root.OffscreenCanvas||root.BS_DIE3D_DISABLED)return null;
+      if(!rendererURL||typeof root.Worker!=='function'||!root.OffscreenCanvas)return null;
+      clearTimeout(idleTimer);
 
     }else if(!table&&!supported())return null;
     const cv=doc.createElement('canvas');cv.className='die3d-canvas';cv.setAttribute('aria-hidden','true');
-    const ctx=cv.getContext('2d');if(!ctx){worker?.terminate();return null;}
+    const ctx=cv.getContext('2d');if(!ctx){if(inspector)retirePreviewWorker();return null;}
     const view={el,canvas:cv,ctx,skin:skinFor(el),shadow,dist:4.0,state:{q:faceUp(Number(el.dataset.value)||1,.69),h:0,x:0,z:0},value:Number(el.dataset.value)||1,yaw:.69,raf:0,disposed:false};
-    if (table) {
+    if (table || inspector) {
+      view.inspector=Boolean(inspector);
       view.table = view.warming = true;
       view.paint = () => {
         pending.set(view, {canvas:{width:cv.width,height:cv.height}, skin:view.skin, dist:view.dist,
-          shadow:view.shadow, state:view.state, elevation:.98});
+          shadow:view.shadow, state:view.state, elevation:inspector ? .78 : .98});
         drawNext();
       };
-    } else if(!inspector){el.appendChild(cv);el.classList.add('die3d');}
+    } else {el.appendChild(cv);el.classList.add('die3d');}
     const size=()=>{const r=el.getBoundingClientRect(),dpr=Math.min(Math.max(root.devicePixelRatio||1,1.55),2.25),css=Math.max(24,r.width||64)*1.6;const px=Math.round(css*dpr);if(cv.width!==px){cv.width=cv.height=px;}};
     view.render=()=>{
-      if(view.disposed || (inspector && !worker)) return;
+      if(view.disposed || deferred) return;
       if ((inspector || table) && !view.raf && !el.getClientRects().length) {
-        if (table) { pending.delete(view); view.last = null; }
+        if (view.table) { pending.delete(view); view.last = null; }
         return;
       }
       if(!view.raf||!view.pixels)size();
@@ -564,17 +546,18 @@ void main(){
       };
       view.raf=requestAnimationFrame(frame);
     });
-    view.fallback=()=>{if(view.disposed)return;view.disposed=true;pending.delete(view);clearTimeout(warmTimer);worker?.terminate();view.finish?.();view.observer?.disconnect?.();cv.remove();el.classList.remove('die3d');views.delete(view);delete el.__die3d;};
+    view.fallback=()=>{if(view.disposed)return;view.disposed=true;pending.delete(view);clearTimeout(warmTimer);view.finish?.();view.observer?.disconnect?.();cv.remove();el.classList.remove('die3d');views.delete(view);delete el.__die3d;if(inspector)retirePreviewWorker();};
     views.add(view);el.__die3d=view;
     if(inspector){
-      // Skip shader compilation for finishes the shopper flicks past.
-      view.warming=true;
-      warmTimer=setTimeout(()=>{
+      // The CSS cube responds immediately. Do not compile a shader for a
+      // preview the player has already closed, or interrupt a roll in progress.
+      const warm = () => {
         if(view.disposed||!el.isConnected)return view.fallback();
-        try{worker=new root.Worker(rendererURL);}catch{return view.fallback();}
-        streamPreview(view,worker);
+        if(el.classList.contains('is-rolling')){warmTimer=setTimeout(warm,100);return;}
+        deferred=false;
         view.render();
-      },190);
+      };
+      warmTimer=setTimeout(warm,tableWorker?120:850);
     }else view.render();
     // keep the picture sharp when the layout or the equipped skin changes
     if(typeof ResizeObserver==='function'){view.observer=new ResizeObserver(()=>{if(!view.raf)view.render();});view.observer.observe(el);}

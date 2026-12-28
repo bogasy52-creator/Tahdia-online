@@ -764,7 +764,7 @@ a2220c195c5c4e90c6e8366f9cc185c1779b12f4a1f62e5ea2a102ab6670583a  ./public/asset
 9c959b71e68e149aa40e32b79e72681b2dd4f6b1a6c543a7fb2e8867c2a2452d  ./public/assets/js/crowd/main.js
 b48769e8ff0b137c92e2c2c4e273b8c5a95922b838e608bc2b784e307b927947  ./public/assets/js/crowd/render.js
 4d6fa6858f2ad793374d0285dcac3d93298471bf57bbbee336ae0715730609e2  ./public/assets/js/cue-controls-v33-10-3.js
-78869369c13cc893cbf966436faaaa654747ad607c934af991d6583462820b48  ./public/assets/js/dice-3d-v31-1.js
+9b52d5887ef39ac2c841aa86e96188e753298110b287693971e3e74c59e3658f  ./public/assets/js/dice-3d-v31-1.js
 51798f68581761787f42fc95117ea1216ea19464744a44f32882a682dedbaf69  ./public/assets/js/dice-leaderboard-v33-11-5.js
 d2a7ade0b63a7f70ef94a3fdc5da3e464bd09eb21fcc75ee4f6db33c2e19426b  ./public/assets/js/domino-live.js
 59ce4d9d16eda95403bd4235fd16e0c6076372f6eff2864ac570b3c9f28a4b01  ./public/assets/js/domino-v33-46.js
@@ -1947,8 +1947,8 @@ f2a0d9443f51fa0940367c8fae42c1133f794136a5a730d75cc5ae1a8f85243d  ./public/race.
 44b61583859775ce1e2d12421cb210d87017f4346fca4ac9a2e5e4de36f9f80e  ./public/reaction-classic.html
 77a000366d2dad21e4b53e3fe98b049faa7e84a4c1a3bfee569f77494ca7cf64  ./public/reaction.html
 0a3e6bd7f3c0cde3fc09f35d081c80bbc7958801b0650b4e711b1bfbcc6c7ba5  ./public/serpent.html
-b893fab5d4b0a64940c93057291b0ab22f002e4c5d1d66e1d959ff9cae6d98d0  ./public/service-worker.js
-6f7771f964bdfc63952af60301594b3b69db01fa3bb283d1037ef17f916e8b8c  ./public/shop.html
+9b194b511c49ae6696991264c33dd308f9965b7b5b21dfab5496850a486c6896  ./public/service-worker.js
+95bc8cbfb7c49cb83e6356d23942e4974cb7250e52ef8db226a641e234001f54  ./public/shop.html
 358d2c94dbad3e638c42c3ae1a5b591a145f3ae6bfe7948738439697f238da3f  ./public/snakes.html
 6c2878187f614cd2043715656b841572cadc407cb4c124f3328c7578891ab422  ./public/social.html
 a54728a1bfec103abebbf4053b7a2913aea87950e5a5ab28b360f6f9d2305f37  ./public/sudoku.html
@@ -2095,7 +2095,7 @@ cf1550abe165c1692e31d66e1302e11914daa86709c0ffb546eb111bc710a0f1  ./RELEASE-CHEC
 7045ea213397860fec788e33136740190f4b49638684f0889a025c9f4f676b3b  ./RELEASE-CHECKS-IVORY-AR.txt
 300c5729486948bd1dc8347c921daf190e322b47b66d53cc0920be40a3a10a94  ./RELEASE-CHECKS-LUXURY-AR.txt
 7c96271a38fa5542099946a9854e13aadb6810c866483e35e376b5043b109f7c  ./REMOVE_INCOMPLETE_CHARACTERS_AR.md
-d6642280b235c04beb5fda94dcdc29fe44a94c2852678a2e5057a13183136b53  ./scripts/apply-premium.mjs
+155deb57bc20d2b9238740eab3a90739c818f24cc37bedf303dd28f43fa6afd5  ./scripts/apply-premium.mjs
 1299900dbbb5239a4d127b158a6805b67f007915c9d8d5347516286e9efa5394  ./scripts/benchmark-long-serpent-v29.mjs
 9bf1560359d0f25d0b26dc9947cc86874742ce606485450358deb00c3f28f338  ./scripts/build-character-foley.py
 9b6842623d15c30c06ee17d9cf01655cb4247675705aef52e3e02e409b5fcb0c  ./scripts/build-character-sounds.mjs
@@ -2400,7 +2400,7 @@ b119f88f34fab12bc4205e5754a4c8177ad7db32c6048c13231756b38432269a  ./test/current
 cb062cbefba49eac2689f1872cdc342e1528b57de69b39eb647c7c51c320e75b  ./test/dice-ranking-v33-11-5.test.js
 99d06198918e8567561cf09f51c46ca3fed8e0bc7beb20459b624fb5121a8bd3  ./test/dice-single-lobby-33-44.test.js
 fa0596f1477b873db41c66c69b119ad53991a580d88948b9a2182a1e54457dae  ./test/dice-studio-33-44.test.js
-d294fc007e4ac337185bb17d6ce00789168d4da9023793a62e0e73ce89b2b54c  ./test/dice-table-worker.test.js
+d5b2feda6e38423229e37aee730d8182833897376e7b05d2b39c94289cf8e14e  ./test/dice-table-worker.test.js
 9078dfe89cd3cfaa2254013ad5524e6238022e46b259c605a2a0cb7f3f3a0624  ./test/direct-invites-v27.test.js
 a43076c686029f3546b88c37bb093a8a2fa7f3810ccc5291c1a6d46cb801713e  ./test/direct-steering.test.js
 61adb3837c767d4eac76846447a49790b3f97cf4bf02aec5b3fa722b3b1731be  ./test/dom-harness.mjs
