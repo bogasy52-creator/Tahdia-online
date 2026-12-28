@@ -98,5 +98,18 @@ try {
   const ids=await row.evaluate(el=>Array.from(el.children,c=>c.dataset.item));
   console.log('Shop',JSON.stringify({mounted,total,reached:ids.length}));
   assert.equal(ids.length,total);assert.equal(new Set(ids).size,total);
+  // Tool selection precedes joining. Waiting past the nine-second connection
+  // deadline must not report a broken invite or trap the guest on cancellation.
+  await page.goto(runtime.url+'jewels?room=012345');
+  const cancel=page.locator('.jw-tool-dialog[open] .jw-tool-cancel');
+  await cancel.waitFor();
+  await page.locator('.lb-connect').waitFor({state:'attached'});
+  await page.waitForTimeout(10000);
+  assert.equal(await page.locator('.lb-connect.is-failed').count(),0);
+  await cancel.tap();
+  await page.locator('.ip-sheet .lb-invite-open').first().waitFor();
+  assert.equal(new URL(page.url()).searchParams.has('room'),false);
+  assert.equal(await page.locator('.lb-connect, .jw-tool-dialog').count(),0);
+  console.log('Jewels: delayed tool choice and return to lobby PASS');
   assert.deepEqual(errors,[]);
 }finally{await browser?.close();await runtime.dispose();}

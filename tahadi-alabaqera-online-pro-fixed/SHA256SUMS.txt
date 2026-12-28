@@ -837,7 +837,7 @@ b403a0fac8e0d015ff703d4dc821752516cd22f6cdcc8c4db4fd5cf77446eeef  ./public/asset
 eb7224b1d3c44c2ac75243944ebc20912465ae3329811ae4659df2d9c6344e64  ./public/assets/js/home-v33-10-3.js
 52cea484ac007f80b2cd5d2f550d2a0929d500c7e12d3a516b86f0edb0163831  ./public/assets/js/home-v33-23.js
 ca83e526bffffb1a8cd7fef42ee92b87be090740dbe9de6f4b47735f30fa27a1  ./public/assets/js/home-v34.js
-261dc379605d1fb6dfa0f72e75b8fae8ee956d6d852c6dec752d4e41fd9000ee  ./public/assets/js/instant-play-v33-12.js
+aa315b7114443de30db2903a69ba5fa350ca1a9380337bd3d4b2f91bcdfecbc7  ./public/assets/js/instant-play-v33-12.js
 808e03eabfd56e4cd82fe3044404d911533353b1d1acab86aaf579829612e6b6  ./public/assets/js/invite-v34.js
 bc14453fe5bf69dd16898e57184d8ccd91c39df423f06a032809f4eb59b340ec  ./public/assets/js/jackaroo-cards.js
 f4ee3b2dd6a4dfe5bac82440b72c08640a6cc9491907257bb5bbed579a608a5f  ./public/assets/js/jackaroo-play-v33-8.js
@@ -1923,7 +1923,7 @@ e7d4985ee0c1f94a7866bb3c95697cf03768283f7914d0e31000a13a37089009  ./public/icon-
 0f09398d082c69f54b4d898ded431ccd72d2a52f2489196b254bd7b638c7fb24  ./public/icon-maskable-512.png
 3003a91ec16deedabcbb411f1dd0a46b55cb933ce87a2af37be4784e4e402878  ./public/index.html
 fddd07565b8603ffe63fa6752c9e6bc1caf1fbe3949a900779911cf9fed7daa8  ./public/jackaroo.html
-22785f8f607b390fad0252cad42339d7e5489e636558deeb471d579cec22477c  ./public/jewels.html
+320df7666f623321c932b5cf90e367e5dad84fd16014a9de822e70e75cb139f5  ./public/jewels.html
 1920770e7cb1aa8edf36c3b1dd441d38c6fb35cbbc6e6775905caecaa4a27bfa  ./public/journey.html
 d85d14c32613deb8b18ae882e4a9ac326a5c9534662cfcbeb30dd1b2e0ebc9d5  ./public/labyrinth.html
 cf15da65365de415d4941c6c70a1a1a9589f78af2881c2ca40e38fa8cf6333b2  ./public/leaderboard.html
@@ -1947,7 +1947,7 @@ f2a0d9443f51fa0940367c8fae42c1133f794136a5a730d75cc5ae1a8f85243d  ./public/race.
 44b61583859775ce1e2d12421cb210d87017f4346fca4ac9a2e5e4de36f9f80e  ./public/reaction-classic.html
 77a000366d2dad21e4b53e3fe98b049faa7e84a4c1a3bfee569f77494ca7cf64  ./public/reaction.html
 0a3e6bd7f3c0cde3fc09f35d081c80bbc7958801b0650b4e711b1bfbcc6c7ba5  ./public/serpent.html
-9b194b511c49ae6696991264c33dd308f9965b7b5b21dfab5496850a486c6896  ./public/service-worker.js
+77bfb9f79c7b681234e2bfca18aa26040e7c0e5a8645667655a357d55a0ece7f  ./public/service-worker.js
 95bc8cbfb7c49cb83e6356d23942e4974cb7250e52ef8db226a641e234001f54  ./public/shop.html
 358d2c94dbad3e638c42c3ae1a5b591a145f3ae6bfe7948738439697f238da3f  ./public/snakes.html
 6c2878187f614cd2043715656b841572cadc407cb4c124f3328c7578891ab422  ./public/social.html
@@ -2095,7 +2095,7 @@ cf1550abe165c1692e31d66e1302e11914daa86709c0ffb546eb111bc710a0f1  ./RELEASE-CHEC
 7045ea213397860fec788e33136740190f4b49638684f0889a025c9f4f676b3b  ./RELEASE-CHECKS-IVORY-AR.txt
 300c5729486948bd1dc8347c921daf190e322b47b66d53cc0920be40a3a10a94  ./RELEASE-CHECKS-LUXURY-AR.txt
 7c96271a38fa5542099946a9854e13aadb6810c866483e35e376b5043b109f7c  ./REMOVE_INCOMPLETE_CHARACTERS_AR.md
-155deb57bc20d2b9238740eab3a90739c818f24cc37bedf303dd28f43fa6afd5  ./scripts/apply-premium.mjs
+8eed8f29fa0defde8902d09aaef5de870b6c741a4450154a812194d234a918c7  ./scripts/apply-premium.mjs
 1299900dbbb5239a4d127b158a6805b67f007915c9d8d5347516286e9efa5394  ./scripts/benchmark-long-serpent-v29.mjs
 9bf1560359d0f25d0b26dc9947cc86874742ce606485450358deb00c3f28f338  ./scripts/build-character-foley.py
 9b6842623d15c30c06ee17d9cf01655cb4247675705aef52e3e02e409b5fcb0c  ./scripts/build-character-sounds.mjs
@@ -2203,7 +2203,7 @@ f4dacbd84954db53544a830f1f17d71beef33b84c4462404076f586c6fd4cc38  ./scripts/veri
 1607a01488b9c2d65ec4856a44a108eb5108d8a4a9e3c49cac3cc232c536c411  ./scripts/verify-ludo-turn-flow-worker.mjs
 fec72dd2710793da87d78fec336014822894c8e7d848deb11e3497d5c11d23f7  ./scripts/verify-mobile-club-v33-7.mjs
 1e930f1d0c447aa1647996fadd41f23bc043c6c2bc7f6ecc63289d24ec137050  ./scripts/verify-mobile-invite-touch.mjs
-75edbaa6e7d379aa672c4079be7566cc5b54848e0d0d98d7f9961b116e6b245f  ./scripts/verify-mobile-redraws.mjs
+58bb964e0aa09579ac4edeeacb79beb98340233ec7e9207800bb5f1d9e5a463d  ./scripts/verify-mobile-redraws.mjs
 894527c393f185f9a86055459f3ae7d31b7d813805b94da93b0f98936c9e7d75  ./scripts/verify-mobile-release.mjs
 e18697a65f950fa01903f8b75a44838f4777afe70ce35fe331cc7ec3c8425e11  ./scripts/verify-online-v26.mjs
 7d377ae8b9348fc4a25633e773cb419d72b9aeeac7f50aecc1803d2b83f39cc8  ./scripts/verify-owner-gift-ui.mjs

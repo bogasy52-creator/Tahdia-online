@@ -339,6 +339,22 @@
     let failure = '';
     for (let i = 0; i < 300; i++) {
       if (!card.box.isConnected) return false;
+      if (direct && key === 'jewels') {
+        // BoardRoom only starts joining after the guest confirms their tools.
+        const picker = doc.querySelector('.jw-tool-dialog[open]');
+        if (picker) {
+          while (picker.open && picker.isConnected && card.box.isConnected) await wait(200);
+          if (!card.box.isConnected) return false;
+          i = 0;
+        }
+        // Cancelling clears the room via replaceState, so the direct-entry
+        // page has no running lobby to reveal underneath the connecting card.
+        if (!html.classList.contains('lb-connecting') && !new URLSearchParams(loc.search).has('room')) {
+          card.box.remove();
+          toLobby();
+          return false;
+        }
+      }
       if (arrivedNow()) { await wait(250); card.box.remove(); html.classList.remove('lb-connecting'); inviteWhenRoomReady(); return true; }
       const err = i > 2 && doc.querySelector('.gm33-status.is-error, [role="alert"].is-error')?.textContent?.trim();
       if (err) { failure = err; break; }
