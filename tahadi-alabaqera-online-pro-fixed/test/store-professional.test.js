@@ -25,3 +25,37 @@ test('table preview changes the actual game geometry and seat count without purc
 test('loadout opens an exact preview even when collection search has no results',async()=>{
  const h=await store(),search=h.doc.getElementById('collectionSearch');search.oninput({target:{value:'غير موجود'}});assert.equal(h.doc.querySelectorAll('.atelier-product').length,0);h.doc.querySelector('[data-loadout="pawn"]').onclick();assert.equal(h.doc.getElementById('previewName').textContent,'الحجر الكلاسيكي');assert.equal(h.doc.getElementById('previewDialog').open,true);assert.ok(h.doc.getElementById('previewArt').querySelector('[data-piece-design="classic"]'));
 });
+
+test('shop tab and filter changes reuse the loadout and bundles, but never reuse a stale price or account',async()=>{
+ const h=await store(),q=s=>h.doc.querySelector(s),id=k=>h.doc.getElementById(k);
+ const slot=()=>q('[data-loadout="pawn"]'),set=()=>q('#setsGrid [data-bundle]');
+ const initialSlot=slot(),initialSet=set();
+ assert.ok(initialSlot&&initialSet);
+ q('[data-shelf="sandals"]').click();
+ assert.equal(h.doc.querySelectorAll('#collectionGrid [data-item]').length,5);
+ id('removePicks').click();
+ assert.equal(slot(),initialSlot);
+ assert.equal(set(),initialSet);
+ q('[data-view="inventory"]').click();
+ assert.ok(id('setsSection').hidden);
+ q('[data-view="shop"]').click();
+ assert.equal(id('setsSection').hidden,false);
+ assert.equal(slot(),initialSlot);
+ assert.equal(set(),initialSet);
+ h.profile.coins+=500;
+ h.context.dispatchEvent({type:'bs-career-change'});
+ assert.notEqual(set(),initialSet);
+ assert.equal(slot(),initialSlot);
+ const afterCredit=set();
+ h.account('second');
+ assert.notEqual(slot(),initialSlot);
+ assert.notEqual(set(),afterCredit);
+ const second=slot();
+ h.profile.owned.push('pawn-rook');
+ h.profile.equipped.pawn='pawn-rook';
+ h.context.dispatchEvent({type:'bs-career-change'});
+ assert.notEqual(slot(),second);
+ slot().click();
+ assert.equal(q('#previewArt [data-collectible]').dataset.collectible,'pawn-rook');
+ assert.equal(h.calls(),0);
+});

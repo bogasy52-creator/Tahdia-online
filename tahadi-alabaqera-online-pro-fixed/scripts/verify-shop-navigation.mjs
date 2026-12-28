@@ -22,6 +22,19 @@ async function test(width,height){
   await check('shop');await shot('shop');
   const info=await page.evaluate(()=>[document.querySelectorAll('.atelier-product').length,document.getElementById('collectionCount').innerText,Math.round(document.querySelector('#collectionSearch').getBoundingClientRect().top)]);
   console.log(width,'initial',info);assert.ok(info[0]<Number.parseInt(info[1]));
+  // A long flick can jump past several unbuilt shelves. Art should still
+  // appear in the destination row without the row collapsing during layout.
+  for(const name of ['emote','title']){
+   const row=loc('[data-section="'+name+'"]');
+   await row.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await row.locator('.sx-card .sx-art').first().waitFor({timeout:8000});
+   const visible=await row.evaluate(el=>{
+    const box=el.querySelector('.sx-row').getBoundingClientRect();
+    return box.height>150&&box.top<innerHeight&&box.bottom>0;
+   });
+   assert.ok(visible,name+' shelf shifted out of view at '+width);
+  }
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await tap('#browseCatalog');await check('categories');await shot('browse');
   await loc('#shopTier').selectOption('legendary');await tap('#catalogDone');
   await loc('#collectionGrid .sx-card').waitFor();

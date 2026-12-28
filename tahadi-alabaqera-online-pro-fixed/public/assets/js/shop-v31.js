@@ -88,7 +88,27 @@ function readList(name){try{const owned=new Set(profile().owned),rows=JSON.parse
  return owned.has(id)||(onShelf.has(id)&&!item.retired&&item.source!=='owner');
  }).slice(0,name==='bag'?12:core.CATALOG.length):[];}catch{return [];}}
 function saveLists(){try{localStorage.setItem('atelier30:bag:'+key(),JSON.stringify(bag));localStorage.setItem('atelier30:favorites:'+key(),JSON.stringify(favorites));}catch{message('تعذّر حفظ السلة على هذا الجهاز؛ تستطيع الشراء مباشرة.');}}
-function message(text,error=false){$('shopMessage').textContent=text;$('shopMessage').dataset.error=String(error);$('shopMessage').classList.toggle('show',Boolean(text));if($('bagDialog').open)$('bagMessage').textContent=text;if($('previewDialog').open)$('previewMessage').textContent=text;}
+let noticeTimer;
+function dismissNotice(){
+ clearTimeout(noticeTimer);
+ const notice=$('shopMessage');
+ notice.classList.remove('show');
+ notice.replaceChildren();
+}
+function message(text,error=false){
+ dismissNotice();
+ const notice=$('shopMessage');
+ if(text){
+  const close=make('button','sx-dismiss-notice');
+  close.type='button';close.setAttribute('aria-label','إغلاق التنبيه');close.onclick=dismissNotice;
+  notice.dataset.error=String(error);
+  notice.append(make('span',null,text),close);notice.classList.add('show');
+  // Keep errors until read. An earlier success must never clear a newer notice.
+  if(!error)noticeTimer=setTimeout(dismissNotice,4000);
+ }
+ if($('bagDialog').open)$('bagMessage').textContent=text;
+ if($('previewDialog').open)$('previewMessage').textContent=text;
+}
 
 /* ---------- art ---------- */
 function svgGradient(defs,id,stops,x2=0,y2=1){const g=svgNode('linearGradient',{id,x1:0,y1:0,x2,y2});stops.forEach(([o,c,a])=>g.append(svgNode('stop',{offset:o,'stop-color':c,'stop-opacity':a??1})));defs.append(g);return 'url(#'+id+')';}
@@ -162,7 +182,7 @@ export function mountCollectible(target,item,{live=false,playerColor,boardGame,s
   boardGame='zahra';
   const state={turn:0,players:Array.from({length:seats},(_,i)=>({name:['أنت','سارة','محمد','ريم','خالد','نور'][i],tokens:[i===0?3:-1,i===1?9:-1,-1,-1],marbles:[i===0?3:-1,i===1?9:-1,-1,-1]}))};
   renderPetalBoard(stage,state,{game:boardGame,material:TABLE_MATERIAL[item.id]||item.design||'walnut',preview:true,active:-1});
- }else if(item.type==='jboard'&&!live&&target.dataset.art&&boardTiles.includes(item.id)){
+ }else if(item.type==='jboard'&&!live&&target.dataset.art&&!target.classList.contains('sx-slot-art')&&boardTiles.includes(item.id)){
   const pos=boardTiles.indexOf(item.id),tile=make('span','board-tile');
   tile.style.backgroundPosition=(pos%4)*100/3+'% '+(pos>3?100:0)+'%';stage.append(tile);
  }else if(item.type==='jboard'){
@@ -464,7 +484,7 @@ function renderRail(p){
 // previous observer along with its snapshots, including callbacks already queued.
 let rowObserver=null;
 const rowBuilders=new WeakMap();
-function deferRow(list,fill){
+function deferRow(section,list,fill){
  if(typeof IntersectionObserver!=='function'){fill();return;}
  if(!rowObserver)rowObserver=new IntersectionObserver((entries,watcher)=>{
   if(watcher!==rowObserver)return;
@@ -474,10 +494,12 @@ function deferRow(list,fill){
    const build=rowBuilders.get(target);
    rowBuilders.delete(target);build?.();
   }
- },{rootMargin:'550px 0px'});
+ },{rootMargin:'360px 0px'});
  list.classList.add('awaiting-row');
- rowBuilders.set(list,()=>{list.classList.remove('awaiting-row');fill();});
- rowObserver.observe(list);
+ // Observe the sized section itself. Measuring its children can force layout
+ // inside a content-visibility:auto subtree before it is near the screen.
+ rowBuilders.set(section,()=>{list.classList.remove('awaiting-row');fill();});
+ rowObserver.observe(section);
 }
 function renderCollection(p){
  const grid=$('collectionGrid');
@@ -503,7 +525,7 @@ function renderCollection(p){
   const list=make('div',rows?'sx-row':'sx-grid');
   section.append(head,list);grid.append(section);
   const fill=()=>{for(const item of g.items)list.append(card(item,p));};
-  if(rows&&g!==groups[0])deferRow(list,fill);else fill();
+  if(rows&&g!==groups[0])deferRow(section,list,fill);else fill();
  }
  grid.shelfVersion=version;$('collectionCount').textContent=items.length+' قطعة';$('collectionEmpty').hidden=items.length>0;
 }
@@ -655,7 +677,14 @@ function renderGems(p){
 }
 function renderSets(p){
  renderGems(p);
- const target=$('setsGrid'),royal=$('royalGrid');clearArt(target);clearArt(royal);const shelf=new Set(core.STOREFRONT||[]);
+ const target=$('setsGrid'),royal=$('royalGrid'),me=window.BS_SOCIAL?.profile?.();
+ const version=JSON.stringify([accountKey,p.coins,p.owned,p.equipped,p.name,me?.username,me?.displayName,me?.photo,core.riyadhDay(now()),pending]);
+ if(target.shelfVersion===version){
+  $('setsSection').hidden=!target.children.length;
+  $('royalSets').hidden=!royal.children.length;
+  return;
+ }
+ clearArt(target);clearArt(royal);const shelf=new Set(core.STOREFRONT||[]);
  for(const set of [...core.BUNDLES,...(core.REGALIA||[])].filter(row=>row.items.every(id=>shelf.has(id)))){
   const quote=core.bundleQuote(p,set.id,{now:now()}),card=make('article',set.collection==='regalia'?'royal-look sx-set':'atelier-set sx-set');card.dataset.bundle=set.id;if(set.collection==='studio')card.classList.add('studio-set');card.style.setProperty('--set-color',set.color);
   const art=make('div','sx-set-art');for(const id of set.items.slice(0,3)){const item=core.CATALOG.find(i=>i.id===id);const cell=make('div','sx-set-cell');art.append(cell);lazyArt(cell,item);}
@@ -668,6 +697,7 @@ function renderSets(p){
   const copy=make('div','sx-set-copy');copy.append(make('span','sx-eyebrow',(set.collection==='regalia'?'طقم ملكي · ':set.collection==='studio'?'جديد · ':'')+set.items.length+' قطع · خصم 25%'),make('h3',null,set.name),make('p',null,set.description));
   card.append(art,copy,footer);(set.collection==='regalia'?royal:target).append(card);
  }
+ target.shelfVersion=version;
  $('setsSection').hidden=view!=='shop'||!target.children.length;
  $('royalSets').hidden=view!=='shop'||!royal.children.length;
 }
@@ -693,12 +723,18 @@ function renderRewards(p){
  }
 }
 function renderLoadout(p){
- const target=$('atelierLoadout');clearArt(target);
+ const target=$('atelierLoadout'),me=window.BS_SOCIAL?.profile?.();
+ // Keep the equipped shelf across tab changes. Its player portrait and art
+ // must still refresh on an account, outfit, display name or photo change.
+ const version=JSON.stringify([accountKey,p.equipped,p.name,me?.username,me?.displayName,me?.photo]);
+ if(target.shelfVersion===version)return;
+ clearArt(target);
  for(const type of SLOTS){
   const id=p.equipped[type],item=core.CATALOG.find(i=>i.id===id);if(!item)continue;
-  const button=make('button','sx-slot-card');button.type='button';button.dataset.loadout=type;const art=make('div','sx-slot-art');mountCollectible(art,item);
+  const button=make('button','sx-slot-card');button.type='button';button.dataset.loadout=type;const art=make('div','sx-slot-art');lazyArt(art,item);
   const text=make('span');text.append(make('small',null,TYPE_LABEL[type]),make('b',null,item.name));button.append(art,text);button.onclick=()=>openPreview(item);target.append(button);
  }
+ target.shelfVersion=version;
 }
 
 /* ---------- render ---------- */
@@ -882,6 +918,7 @@ function clearExpired(){
 
 function render(){
  if(key()!==accountKey){
+  dismissNotice();
   closePanel('storeServices');closePanel('catalogMenu');
   $('fitRoom')?.close();if($('giftRoom')?.dataset.owner!==key())$('giftRoom')?.close();
   for(const id of ['previewDialog','priceDialog','bagDialog','coinRoom','banterRoom'])if($(id)?.open)$(id).close();
@@ -1509,7 +1546,7 @@ $('collectionSearch').addEventListener('keydown',e=>{
  if(e.key==='Enter'){searchNow();$('collectionSearch').blur?.();}
 });
 $('shopTier').onchange=e=>{rarity=e.target.value;renderCollection(profile());};
-$('removePicks').onclick=()=>{filter='all';query='';resetTools();updateFilterUrl();$('collectionSearch').value='';render();jump('collection');};
+$('removePicks').onclick=()=>selectShelf('all');
 function closePanel(id){
  const panel=$(id);if(panel.open)panel.close();
 }
@@ -1541,7 +1578,7 @@ for(const pick of document.querySelectorAll('#quickPicks [data-pick]'))pick.oncl
  $(pick.dataset.pick).click();
  jump('collection');
 };
-$('clearFilters').onclick=()=>{filter='all';query='';resetTools();updateFilterUrl();$('collectionSearch').value='';render();$('collectionSearch').focus();};
+$('clearFilters').onclick=()=>{selectShelf('all');$('collectionSearch').focus();};
 function jump(id){
  const section=$(id);
  if(!section||section.hidden)return;

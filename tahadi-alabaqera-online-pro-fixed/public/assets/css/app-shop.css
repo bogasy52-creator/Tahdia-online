@@ -1479,7 +1479,12 @@ body:is(.home-v34,.shop31[data-club],.domino-page){
 html body.shop31[data-club]:has(#treasury){
  --club-card:var(--v34-panel);--club-line:var(--v34-line-soft);--club-warm:var(--v34-gold);
  --club-sub:var(--v34-muted);--club-text:var(--v34-ink);--sx-ink:var(--club-text);
+ /* Rasterize the two glows only at the edges. The catalogue can span
+    thousands of pixels and changes height on every filter or tab change. */
  background:var(--v34-sky)!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 380px,100% 680px!important;
+ background-position:top center,bottom center!important;
  color:var(--club-text);font-family:Tajawal,system-ui,sans-serif
 }
 html body.shop31[data-club]:before,html body.shop31[data-club]:after{display:none!important}
@@ -1690,6 +1695,16 @@ html body.shop31[data-club] .sx-card.is-seal .rx-face{margin:0 auto}
  #previewDialog .reaction-step[data-step="1"]{left:3px}
  #previewDialog .reaction-step[data-step="-1"]{right:3px}
 }
+
+/* Reserve the shelf's measured height before and after lazy cards arrive.
+   Without this, skipped cards can shrink a whole rail to a single pixel. */
+body.shop31 #collectionGrid .sx-row{min-height:306px}
+body.shop31 #collectionGrid .sx-section:has(>.sx-row){contain-intrinsic-height:auto 356px}
+
+/* Feedback never pushes the catalogue or its scroll anchor down. */
+body.shop31 #shopMessage.show{position:fixed;inset-inline:12px;padding-inline-end:46px;min-height:44px}
+#shopMessage .sx-dismiss-notice{position:absolute;top:50%;inset-inline-end:0;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;cursor:pointer}
+#shopMessage .sx-dismiss-notice::before{content:"×";font:22px/1 system-ui}
 
 /* assets/css/smooth-v33-40.css */
 /* تحدي العباقرة 33.40.0 — a lighter page for phones.

@@ -33,6 +33,11 @@ test('reactions are sold in their own shelves and stay owned without taking a sl
  assert.equal(h.calls(),1);assert.equal(h.get().coins,30000-Career.itemPrice('emote-crown',now));assert.ok(h.get().owned.includes('emote-crown'));assert.deepEqual(h.get().equipped,before);
  const after=h.doc.querySelector('[data-item="emote-crown"] [data-control="buy"]');assert.equal(after.textContent,'مملوك');assert.equal(after.disabled,true);
  assert.match(h.$('shopMessage').textContent,/زر التفاعل/);
+ const notice=h.$('shopMessage'),timeout=[...h.timers.values()].find(t=>t.ms===4000&&t.fn.name==='dismissNotice');
+ assert.ok(notice.querySelector('.sx-dismiss-notice')&&timeout);
+ timeout.fn();
+ assert.equal(notice.textContent,'');
+ assert.equal(notice.classList.contains('show'),false);
 });
 
 test('a link from the game opens the matching shelf and the rail shows each count',async()=>{
