@@ -13,7 +13,7 @@ test('every selected power is free once, never recharges and cannot change mid-r
    assert.throws(()=>playJewelsRaceBooster(next,0,id,27,{expectedSeq:0}),/stale_move/);
    assert.throws(()=>playJewelsRaceBooster(next,0,id,27,{expectedSeq:1}),/tool_used/);
    let after=playJewelsRaceBooster(next,0,p.loadout[1],26,{expectedSeq:1});assert.equal(after.players[0].used,0);assert.throws(()=>playJewelsRaceBooster(after,0,p.loadout[1],27),/tool_used/);for(let i=0;i<5;i++)after=playJewelsRaceSwap(after,0,...legalRaceSwaps(after,0)[0]);
-   assert.equal(after.players[0].used,5);assert.ok(after.players[0].charge.every(x=>x===0));
+   assert.equal(after.players[0].actions,7);assert.equal(after.players[0].used+after.players[0].extraMoves,5);assert.ok(after.players[0].charge.every(x=>x===0));
    assert.deepEqual(after.players[1].usedTools,[]);assert.equal(publicJewelsRace(after,0).players[1].board,undefined);
  }
 });

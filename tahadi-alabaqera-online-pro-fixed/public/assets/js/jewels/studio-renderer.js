@@ -49,18 +49,30 @@ function paintPower(ctx,x,y,size,color,special){
  ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
  const gradient=(x1,y1,x2,y2,stops)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(([at,c])=>g.addColorStop(at,c));return g;};
  if(special==='rh'||special==='rv'){
-   // A sculpted, opposing arrow: the narrow waist and four exposed shoulders
-   // remain readable even on a 320px phone, and the shape rotates as a unit.
+   // B — a single cut-crystal arrow, no surrounding square or metal cuff.
+   // A single coherent silhouette, rich color and visible polished facets.
    if(special==='rv')ctx.rotate(Math.PI/2);
-   const arrow=[[-1,0],[-.42,-.67],[-.42,-.30],[.42,-.30],[.42,-.67],[1,0],[.42,.67],[.42,.30],[-.42,.30],[-.42,.67]].map(([x,y])=>[x*r,y*r]);
-   ctx.save();ctx.translate(0,r*.11);roundedToken(ctx,arrow,.1);ctx.fillStyle=p.rim;ctx.strokeStyle=p.rim;ctx.lineWidth=r*.08;ctx.fill();ctx.stroke();ctx.restore();
-   roundedToken(ctx,arrow,.1);ctx.fillStyle=gradient(0,-r*.65,0,r*.7,[[0,'#fff8de'],[.19,p.light],[.48,p.base],[.77,p.dark],[1,p.rim]]);ctx.fill();ctx.strokeStyle=p.rim;ctx.lineWidth=r*.055;ctx.stroke();
-   const bevel=arrow.map(([x,y])=>[x*.82,y*.72-r*.025]);roundedToken(ctx,bevel,.12);
-   ctx.fillStyle=gradient(0,-r*.5,0,r*.45,[[0,p.light],[.42,p.base],[.51,p.dark],[1,p.base]]);ctx.fill();ctx.strokeStyle=p.light;ctx.lineWidth=r*.035;ctx.stroke();
-   // Small metallic waist, not a surrounding tile.
-   studioRound(ctx,-r*.19,-r*.30,r*.38,r*.60,r*.09);
-   ctx.fillStyle=gradient(-r*.2,-r*.3,r*.2,r*.3,[[0,'#fff6c7'],[.38,'#efbd64'],[.64,'#a86523'],[1,'#ffdf9b']]);ctx.fill();ctx.strokeStyle='#7f462b';ctx.stroke();
-   ctx.strokeStyle='#ffffffb9';ctx.lineWidth=r*.055;ctx.beginPath();ctx.moveTo(-r*.87,-r*.045);ctx.lineTo(-r*.48,-r*.48);ctx.moveTo(r*.48,-r*.48);ctx.lineTo(r*.87,-r*.045);ctx.stroke();
+   const energy=energyFor(color),point=([x,y])=>[x*r,y*r];
+   const outline=[[-1,-.24],[-.80,-.41],[-.08,-.41],[-.08,-.78],[1,0],[-.08,.78],[-.08,.41],[-.80,.41],[-1,.24]];
+   const path=points=>studioPath(ctx,points.map(point));
+   ctx.save();ctx.translate(0,r*.10);path(outline);
+   ctx.fillStyle=p.rim;ctx.strokeStyle=p.rim;ctx.lineWidth=r*.095;
+   ctx.shadowColor='#020d28bb';ctx.shadowBlur=r*.13;ctx.fill();ctx.stroke();ctx.restore();
+   path(outline);ctx.fillStyle=gradient(-r*.8,-r*.8,r*.5,r*.72,[[0,p.light],[.22,energy.light],[.43,p.base],[.74,p.dark],[1,p.rim]]);
+   ctx.fill();ctx.strokeStyle=p.rim;ctx.lineWidth=r*.045;ctx.stroke();
+   // Facets meet along a raised longitudinal ridge; the tip remains one crystal.
+   const facet=(points,fill)=>{path(points);ctx.fillStyle=fill;ctx.fill();};
+   facet([[-1,-.24],[-.8,-.41],[-.08,-.41],[.04,-.24],[-.78,-.10]],gradient(-r,-r*.4,0,r*.04,[[0,p.light],[.62,energy.light],[1,p.base]]));
+   facet([[-1,-.24],[-.78,-.10],[-.78,.10],[-1,.24]],gradient(-r,0,-r*.7,0,[[0,p.dark],[1,p.light]]));
+   facet([[-.78,-.10],[.04,-.24],[.45,0],[.04,.24],[-.78,.10]],gradient(-r*.6,-r*.15,r*.55,r*.24,[[0,p.light],[.34,energy.core],[.76,p.base],[1,p.dark]]));
+   facet([[-1,.24],[-.78,.10],[.04,.24],[-.08,.41],[-.80,.41]],gradient(0,0,0,r*.5,[[0,p.base],[1,p.rim]]));
+   facet([[-.08,-.78],[1,0],[.45,0],[.04,-.24]],gradient(0,-r*.7,r*.82,r*.12,[[0,'#ffffff'],[.23,energy.light],[.66,energy.core],[1,p.base]]));
+   facet([[-.08,-.78],[.04,-.24],[-.08,-.41]],gradient(-r*.08,-r*.78,r*.08,-r*.14,[[0,p.light],[1,p.dark]]));
+   facet([[.45,0],[1,0],[-.08,.78],[.04,.24]],gradient(r*.66,-r*.1,0,r*.7,[[0,p.light],[.35,p.base],[1,p.rim]]));
+   facet([[-.08,.78],[.04,.24],[-.08,.41]],p.dark);
+   ctx.strokeStyle='#ffffffc2';ctx.lineWidth=r*.032;ctx.beginPath();ctx.moveTo(-r*.79,-r*.40);ctx.lineTo(-r*.10,-r*.40);ctx.lineTo(-r*.08,-r*.76);ctx.lineTo(r*.94,-r*.015);ctx.stroke();
+   ctx.strokeStyle=energy.light+'aa';ctx.lineWidth=r*.025;ctx.beginPath();ctx.moveTo(-r*.77,-r*.10);ctx.lineTo(r*.04,-r*.23);ctx.lineTo(r*.45,0);ctx.lineTo(r*.96,0);ctx.stroke();
+   studioSpark(ctx,-r*.30,-r*.36,r*.095,.92);
  }else if(special==='bomb'){
    const bodyR=r*.82,cy=r*.12;
    // Separate sculpted round body and raised fuse/cap, with negative space.
@@ -144,7 +156,7 @@ function drawJoyfulSprite(ctx,k,x,y,size){
 }
 const crystalAtlas=new Map();
 export function drawStudioGem(ctx,x,y,size,color=0,special='',time=0){
-  if(joyfulArt&&(!['crystal','bolt'].includes(special)||powerArt)){
+  if(joyfulArt&&!['rh','rv'].includes(special)&&(!['crystal','bolt'].includes(special)||powerArt)){
    if(special){const pal=GEM_COLORS[color]||GEM_COLORS[1],glow=ctx.createRadialGradient(x,y,size*.05,x,y,size*.52);glow.addColorStop(0,pal.glow+'66');glow.addColorStop(.7,pal.glow+'22');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(x-size*.52,y-size*.52,size*1.04,size*1.04);}
    drawJoyfulSprite(ctx,spriteIndex(color,special),x,y,size*(special?1:.94));
    if(special&&time)studioSpark(ctx,x+size*.26,y-size*.25,size*.06,.6+Math.sin(time*.004)*.2);return;
@@ -170,7 +182,7 @@ export function drawBoosterIcon(canvas,index,size=112) {
   ctx.restore();
 }
 export const jewelBoardPadding=size=>Math.max(4,Math.round(size*.021));
-const VAULT_DEFAULT=Object.freeze({edge:'#3d56bb',light:'#879bfc',surface:'#1b2978',well:'#0a1031',tile:'#1b2858',alternate:'#111939',pattern:'arcade'});
+const VAULT_DEFAULT=Object.freeze({edge:'#406f77',light:'#a3e2d5',surface:'#14323e',well:'#091923',tile:'#1a3542',alternate:'#112630',pattern:'arcade'});
 const vaultBackdrops=new Map();
 function vaultPalette(p){return !p||p.id==='royal'?VAULT_DEFAULT:p;}
 function paintVaultBed(ctx,size,p){

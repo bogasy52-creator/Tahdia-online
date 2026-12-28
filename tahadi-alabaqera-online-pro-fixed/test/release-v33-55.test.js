@@ -40,5 +40,5 @@ test('33.55.0 البلوت: on a short phone nobody covers the card on sale',()=
  assert.match(css,/@media \(orientation:portrait\) and \(max-height:600px\)\{[^@]*\.bl-seat\.me \.bl-avatar\{display:none\}/);
  const bundles=JSON.parse(read('scripts/style-bundles.json'));
  assert.ok(bundles['baloot.html'].includes('assets/css/baloot-v33-9.css'));
- assert.ok(['33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18'].includes(JSON.parse(read('package.json')).version));
+ assert.ok(['33.55.0', '33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20', '33.59.21', '33.59.22'].includes(JSON.parse(read('package.json')).version));
 });

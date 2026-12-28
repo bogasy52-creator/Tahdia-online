@@ -97,10 +97,10 @@ const isSpecial = (t) => Boolean(t && t.s);
 const directPower = t => ['ball','crystal','bolt'].includes(t?.s);
 /** Every swap that does something: a match, a light gem, or two special gems. */
 export function legalSwaps(stateOrBoard) {
-  const b = Array.isArray(stateOrBoard) ? stateOrBoard : stateOrBoard.board, out = [];
+  const b = Array.isArray(stateOrBoard) ? stateOrBoard : stateOrBoard.board, out = [], quickPower=stateOrBoard?.extraRules===1;
   for (let i = 0; i < N; i++) for (const j of [i + 1, i + W]) {
     if (j >= N || (j === i + 1 && xOf(j) === 0) || !b[i] || !b[j]) continue;
-    if (directPower(b[i]) || directPower(b[j]) || (isSpecial(b[i]) && isSpecial(b[j]))) { out.push([i, j]); continue; }
+    if (directPower(b[i]) || directPower(b[j]) || (isSpecial(b[i]) && isSpecial(b[j])) || (quickPower&&(isSpecial(b[i])||isSpecial(b[j])))) { out.push([i, j]); continue; }
     const t = b[i]; b[i] = b[j]; b[j] = t;
     const ok = hasMatchAt(b, i) || hasMatchAt(b, j);
     b[j] = b[i]; b[i] = t;
@@ -257,7 +257,7 @@ export function playJewelsSwap(state, seat, a, b) {
   const s = clone(state), B = s.board, ta = B[a], tb = B[b];
   if (!ta || !tb) throw new Error('empty');
   const before = clone(B);
-  let first;
+  let first, matchSize=0;
   B[a] = tb; B[b] = ta;
   // special swaps fire at once
   const A = B[b], Bt = B[a]; // A: the gem that moved to b (the one dragged), Bt: the gem now at a
@@ -296,7 +296,11 @@ export function playJewelsSwap(state, seat, a, b) {
     first = { clear: [...clear], fx };
   } else {
     const groups = findGroups(B);
-    if (!groups.length) throw new Error('no_match');
+    if (!groups.length) {
+      if(s.extraRules===1&&(A.s||Bt.s)) first={clear:[A.s?b:a],fx:[]};
+      else throw new Error('no_match');
+    } else {
+    matchSize=Math.max(0,...groups.filter(g=>g.cells.includes(a)||g.cells.includes(b)).map(g=>g.cells.length));
     const clear = [], make = [];
     for (const g of groups) {
       const sp = specialFor(g,s.powerRules);
@@ -309,9 +313,10 @@ export function playJewelsSwap(state, seat, a, b) {
       } else clear.push(...g.cells);
     }
     first = { clear, make };
+    }
   }
   s.seq += 1;
-  s.last = { seq: s.seq, seat, kind: 'swap', a, b, before, round: s.round, extra: false };
+  s.last = { seq: s.seq, seat, kind: 'swap', a, b, before, round: s.round, extra: false, ...(s.extraRules===1?{matchSize}:{}) };
   const result = settle(s, seat, first, {});
   Object.assign(s.last, { phases: result.phases, total: result.total, made: result.made });
   finishMove(s, seat, result, { usedMove: true });
@@ -368,10 +373,15 @@ function scoreSwap(state, seat, a, b, deep) {
       if (directPower(B[a]) || directPower(B[b])) return 18;
       let pts = 0, bonus = 0;
       for (const g of findGroups(B)) { pts += g.cells.length; const sp = specialFor(g,state.powerRules); bonus += sp === 'bolt' ? 16 : sp === 'crystal'||sp==='ball' ? 12 : sp === 'bomb' ? 8 : sp ? 6 : 0; for (const i of g.cells) if (B[i].s) bonus += 6; }
+      if(state.extraRules===1){
+        const matchSize=Math.max(0,...findGroups(B).filter(g=>g.cells.includes(a)||g.cells.includes(b)).map(g=>g.cells.length));
+        if(matchSize>=4)bonus+=20;
+        if(!pts&&(B[a].s||B[b].s))bonus+=B[a].s==='bomb'||B[b].s==='bomb'?10:8;
+      }
       return pts + bonus;
     }
     const after = playJewelsSwap(state, seat, a, b);
-    return after.players[seat].score - state.players[seat].score + (after.turn === seat && state.moves === 1 ? 8 : 0) + after.last.made * 3;
+    return after.players[seat].score - state.players[seat].score + (after.turn === seat && state.moves === 1 ? 8 : 0) + after.last.made * 3 + (after.last.matchSize>=4?20:0);
   } catch { return -1; }
 }
 function bestBoosterCell(state, k) {

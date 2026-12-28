@@ -12,7 +12,7 @@ test('one tap selects only an existing matching adjacent pair; all seats and 50 
     if(to===-1){assert.ok(!pairs.some(p=>p.includes(from)));continue;}
     assert.ok(pairs.some(([a,b])=>(a===from&&b===to)||(b===from&&a===to)));
     const next=playJewelsRaceSwap(state,seat,from,to,{expectedSeq:0});
-    assert.equal(next.players[seat].seq,1);assert.equal(next.players[seat].used,1);assert.ok(next.players[seat].score>0);
+    assert.equal(next.players[seat].seq,1);assert.equal(next.players[seat].used+next.players[seat].extraMoves,1);assert.ok(next.players[seat].score>0);
    }
   }
  }

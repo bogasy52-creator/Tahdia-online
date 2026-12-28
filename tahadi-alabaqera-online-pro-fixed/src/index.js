@@ -36,7 +36,7 @@ import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from "
 import { createJackarooGame, getJackarooActions, playJackarooAction } from "../public/assets/js/engines/jackaroo-engine.js";
 import {rivals,duelResult,canRevenge} from './rooms/rivals.js';
 import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, botTurnMs, startTable, resetTable, playerMove, timeoutMove, actingSeat, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
-import { publicJewelsRace, finishJewelsRace } from '../public/assets/js/engines/jewels-race-engine.js';
+import { publicJewelsRace, finishJewelsRace, jewelsRaceDeadline } from '../public/assets/js/engines/jewels-race-engine.js';
 import { BALOOT_LOBBY_MS, freeBalootSeat, startBalootRoom, applyBalootMove, balootAlarm, balootPlayers, balootRoomView, balootWinFor } from "./games/baloot-server.js";
 import { validTalk } from "../public/assets/js/engines/baloot-talk.js";
 import { handleSocialRequest, authenticate, getSocialStub } from "./social/social-api.js";
@@ -62,7 +62,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.59.18';
+const RELEASE='33.59.22';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -2351,7 +2351,7 @@ export class BoardRoom extends DurableObject {
     else if(isPegsRaceTable(this.room)){this.room.turnTotal=this.room.state.endsAt-this.room.state.startedAt;this.room.turnDeadline=this.room.state.endsAt;}
     else if (isJewelsRaceTable(this.room)) {
       this.room.turnTotal = this.room.state.durationMs;
-      this.room.turnDeadline = this.room.state.endsAt;
+      this.room.turnDeadline = jewelsRaceDeadline(this.room.state);
     }
     else {
       const seat = actingSeat(this.room), id = this.room.order[seat], person = this.room.players[id];
@@ -2731,7 +2731,7 @@ export class BoardRoom extends DurableObject {
         catch (error) {
           const code = String(error?.message || error);
           const messages = { hand_can_move: 'عندك ورقة تقدر تلعبها، ما تقدر تحرق الكل', wrong_turn: 'مو دورك الآن', move_first: 'اختر الحجر أولًا', choose_first:'اختر إحدى الرميتين أولًا', invalid_choice:'اختر رمية من المعروضتين', roll_first: 'ارمِ النرد أولًا', power_unavailable: 'القدرة غير متاحة الآن', illegal_move: 'الحركة غير صالحة', illegal_ludo_move: 'الحركة غير صالحة', invalid_action: 'أمر غير معروف', match_not_playing: 'المباراة غير نشطة', bad_place: 'ما تقدر تحط البيضاء هنا', place_first: 'حط الكرة البيضاء أول', invalid_shot: 'الضربة غير صالحة', match_over: 'المباراة خلصت', not_roll: 'اختر حجرًا أولًا', not_pick: 'ارمِ نرد الألوان أولًا', invalid_peg: 'اختر حجرًا من اللي على اللوحة', no_peeks: 'استخدمت عين الصقر في هذي الجولة', look_phase: 'احفظ الألوان، اللعب يبدأ بعد شوي' };
-          const jewelsMessages = { stale_move:'وصلت حركتك سابقًا؛ تم تحديث لوحتك', invalid_sequence:'حدّث اللوحة ثم حاول الحركة مجددًا', run_finished:'اكتملت جولتك؛ ننتظر النتيجة', match_expired:'انتهى وقت التحدي', no_match:'اختر تبديلًا يصنع تطابقًا', not_charged:'القدرة لم تكتمل بعد',tool_used:'استخدمت هذه الأداة لهذه الجولة',tool_not_selected:'هذه ليست الأداة التي اخترتها قبل المباراة', not_adjacent:'اختر جوهرتين متجاورتين', bad_cell:'اختر جوهرة داخل اللوحة' };
+          const jewelsMessages = { stale_move:'وصلت حركتك سابقًا؛ تم تحديث لوحتك', invalid_sequence:'حدّث اللوحة ثم حاول الحركة مجددًا', run_finished:'اكتملت جولتك؛ ننتظر النتيجة', match_expired:'انتهى وقت التحدي',turn_expired:'انتهى دورك', no_match:'اختر تبديلًا يصنع تطابقًا', not_charged:'القدرة لم تكتمل بعد',tool_used:'استخدمت هذه الأداة لهذه الجولة',tool_not_selected:'هذه ليست الأداة التي اخترتها قبل المباراة', not_adjacent:'اختر جوهرتين متجاورتين', bad_cell:'اختر جوهرة داخل اللوحة' };
           this.sendError(ws, messages[code] || jewelsMessages[code] || 'تعذر تنفيذ الحركة');
           if (independentJewels) { try { ws.send(JSON.stringify({type:'state',state:this.publicState(player.id)})); } catch {} }
           return;

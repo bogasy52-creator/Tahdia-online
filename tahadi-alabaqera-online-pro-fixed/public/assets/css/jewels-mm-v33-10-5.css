@@ -731,3 +731,72 @@ html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner.spectacular{
  html body.jewels-page .lb-v34 .lb-play .jw-loadout-sprite{width:20px!important;height:20px!important}
  html body.jewels-page .ip-sheet.lb-v34 .lb-pane:not([hidden]){gap:3px;justify-content:center}
 }
+
+/* 33.59.20: a dedicated reward indicator, never over the playable cells. */
+html body.jewels-vault.jw-studio.mm5 #game .jw-extra-badge{direction:ltr;flex:none;white-space:nowrap;font:900 10px/1.1 system-ui,sans-serif;letter-spacing:.25px;color:#c3f9ff;background:#081c5d;border:1px solid #58c5ff8c;border-radius:6px;padding:4px 5px;box-shadow:inset 0 1px #ffffff22;transition:filter .2s}
+html body.jewels-vault.jw-studio.mm5 #game .jw-extra-badge[hidden]{display:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-extra-badge.hit{background:linear-gradient(135deg,#0dffd1,#b6ffd5 48%,#f7e36b);color:#062a43;border-color:#eaffde;box-shadow:0 0 15px #18efca99,inset 0 1px white;font-size:10px;animation:jw-extra-hit20 .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes jw-extra-hit20{0%{filter:brightness(1.8);transform:scale(.94)}45%{filter:brightness(1.1);transform:scale(1.08)}100%{filter:none;transform:none}}
+@media(max-width:390px){html body.jewels-vault.jw-studio.mm5 #game .jw-extra-badge{font-size:9px;padding:3px 3px}html body.jewels-vault.jw-studio.mm5 #game .jw-move-track{display:none}}
+@media(prefers-reduced-motion:reduce){html body.jewels-vault.jw-studio.mm5 #game .jw-extra-badge.hit{animation:none}}
+@media(prefers-reduced-motion:no-preference){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-wrap.jw-extra-energy{animation:jw-extra-energy20 .8s ease-out both}
+ @keyframes jw-extra-energy20{0%{outline:2px solid #fff4af;outline-offset:-1px}25%{outline:3px solid #2bffe0;outline-offset:1px}100%{outline:0 solid #2bffe000;outline-offset:6px}}
+}
+
+/* 33.59.21 — ARENA: a cohesive broadcast-style contrast system, not a recolor
+   of the old candy panel. Native geometry/focus/touch targets are unchanged. */
+html body.jewels-vault.jw-studio.mm5.game-running{
+ background:radial-gradient(ellipse at 94% 1%,#136d7288,transparent 38%),radial-gradient(ellipse at 4% 18%,#99572e48,transparent 31%),linear-gradient(155deg,#08191f,#0b1325 44%,#07101d)!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hud::before{
+ background:
+ linear-gradient(112deg,transparent 15%,#ffa96517 15.3%,transparent 29%),
+ linear-gradient(248deg,transparent 15%,#5bffec22 15.3%,transparent 29%),
+ repeating-linear-gradient(0deg,transparent 0 15px,#91d9da09 15px 16px),
+ radial-gradient(ellipse at 90% 32%,#087a8266,transparent 55%),
+ radial-gradient(ellipse at 9% 40%,#a6562f55,transparent 55%),
+ linear-gradient(100deg,#241a1d,#0b1f2d 48%,#0a292e)!important;
+ border:1px solid #35596c!important;border-radius:13px!important;box-shadow:inset 0 0 20px #07141a,0 4px 16px #030a12c2!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate:is(.me,.foe){border-radius:11px!important;isolation:isolate}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe{--arena-accent:#ffae65}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.me{--arena-accent:#45f1dc}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.on-turn{box-shadow:inset 0 0 0 2px var(--arena-accent),inset 0 -9px 28px color-mix(in srgb,var(--arena-accent) 16%,transparent),0 0 13px color-mix(in srgb,var(--arena-accent) 30%,transparent)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-arena-mascot{filter:drop-shadow(0 5px 8px #000a) drop-shadow(0 0 7px color-mix(in srgb,var(--arena-accent) 36%,transparent))}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-scorebox{
+ border:1px solid var(--arena-accent)!important;border-radius:8px 14px 8px 14px!important;
+ background:linear-gradient(153deg,#593324dc,#1a1c29 55%,#2e1b1a)!important;box-shadow:inset 0 1px #ffd0a66a,0 3px 0 #080d14,0 0 12px #f89e4638!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.me .jw-scorebox{background:linear-gradient(153deg,#176b68dc,#0d2636 55%,#063132)!important;box-shadow:inset 0 1px #a9fff46a,0 3px 0 #080d14,0 0 12px #45f1dc38!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-score{font-variant-numeric:tabular-nums;letter-spacing:-.5px;-webkit-text-stroke:0!important;text-shadow:0 2px 3px #000b!important;color:#fff9ef!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{color:#aad0d4!important}
+html body.jewels-vault.jw-studio.mm5 #game .mm-crown{filter:drop-shadow(0 0 5px #b9f5e04f);opacity:.93}
+html body.jewels-vault.jw-studio.mm5 #game .mm-vs-word{color:#d8f5ef!important;text-shadow:0 1px 5px #06c1bd66!important;font-style:italic}
+html body.jewels-vault.jw-studio.mm5 #game .jw-clock{background:#0b1d2c!important;border-color:#5d9ca7!important;box-shadow:0 2px 0 #030d16!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline{background:linear-gradient(110deg,#193746,#102734 55%,#183f44)!important;border-color:#477d8b!important;box-shadow:0 2px 0 #040b11,inset 0 1px #a6f5ef20!important;border-radius:7px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap{background:#071921!important;box-shadow:0 0 0 1px #427b83,0 3px 0 #030c13,0 0 14px #1b8d8b31!important;border-radius:10px!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwModeLabel{background:#153943!important;border:1px solid #6bc8b9!important;color:#d0fff4!important;white-space:nowrap}
+html body.jewels-vault.jw-studio.mm5 #game.jw-away-turn #jwModeLabel{background:#3c291c!important;color:#ffdbac!important;border-color:#cf9354!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwModeLabel.urgent{border-color:#ffb36b!important;color:#fff1c4!important}
+html body.jewels-vault.jw-studio.mm5 #game :is(.jw-icon,.ts-trigger,.mm-round,.jw-tool){background:linear-gradient(150deg,#225563,#112c3b)!important;border-color:#5e9ea5!important;box-shadow:0 2px 0 #061018,inset 0 1px #c5fff428!important;border-radius:9px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-two-tools .jw-boost{background:linear-gradient(130deg,#173840,#0d2231 75%)!important;border-color:#497a83!important;border-radius:10px!important;box-shadow:0 3px 0 #050c13,inset 0 1px #bdffff26!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-two-tools .jw-boost.ready{border-color:#c6c18a!important;box-shadow:0 2px 0 #05141c,0 0 8px #61e1bf33,inset 0 1px #f1f1c033!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner.spectacular{background:linear-gradient(110deg,#102b35f5,#225d5df5,#142739f5)!important;border-color:#a6fbe0!important;color:#fff!important;box-shadow:0 0 17px #30e2c355,0 5px 12px #060f1b88!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-shadow:0 0 0 2px #48e3dc,0 0 24px #2aabbd8a,0 3px 0 #06151d!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="high"]{box-shadow:0 0 0 2px #ffe39b,0 0 26px #f5b76e86,0 3px 0 #06151d!important}
+html body.jewels-vault.jw-studio.mm5 #game.jw-showdown.jw-away-turn .jw-wrap{box-shadow:0 0 0 1px #dc985c,0 3px 0 #071018,0 0 12px #d78e3833!important}
+/* Keep the fifth slot without changing the approved purple lobby. */
+html body.jewels-page .jw-variant-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+html body.jewels-page .jw-variant-options button[data-jw-variant="duel"]{font-weight:950}
+@media(prefers-reduced-motion:no-preference){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate.on-turn .jw-arena-mascot img{animation:jw-arena-breath21 2.5s ease-in-out infinite}
+ @keyframes jw-arena-breath21{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+}
+html body.jewels-page.jw-light-effects #game .jw-plate.on-turn .jw-arena-mascot img{animation:none}
+@media(max-width:350px){html body.jewels-page .jw-variant-options button{font-size:9px!important;padding-inline:1px!important}}
+
+@media(prefers-reduced-motion:no-preference){
+ html body.jewels-vault.jw-studio.mm5 #game.jw-turn-surge .jw-plate.on-turn{animation:jw-turn-enter21 .65s cubic-bezier(.16,.7,.3,1) both}
+ @keyframes jw-turn-enter21{0%{filter:brightness(1.5);outline:2px solid var(--arena-accent);outline-offset:-1px}100%{filter:none;outline:0 solid transparent;outline-offset:4px}}
+}

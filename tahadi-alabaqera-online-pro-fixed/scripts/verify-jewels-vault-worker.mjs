@@ -16,8 +16,8 @@ try{
  peers[0].socket.send(JSON.stringify({type:'start'}));const playing=await Promise.all(peers.map(p=>p.next('state',m=>m.state.status==='playing')));
  const initial=playing.map(f=>f.state.state.players[f.state.me.index].board);assert.equal(initial[0].length,64);assert.deepEqual(initial[0],initial[1]);for(const f of playing)assert.ok(!Array.isArray(f.state.state.players[1-f.state.me.index].board));
  for(let s=0;s<2;s++){const f=playing[s],seat=f.state.me.index,[a,b]=legalRaceSwaps(f.state.state,seat)[0];peers[s].socket.send(JSON.stringify({type:'jewels_swap',a,b,seq:0,expectedVersion:f.state.version}));}
- const moved=await Promise.all(peers.map(p=>p.next('state',m=>m.state.state?.players?.every(p=>p.used===1))));
- for(const f of moved){const seat=f.state.me.index;assert.equal(f.state.state.players[seat].board.length,64);assert.ok(f.state.state.players[seat].score>0);assert.equal(f.state.state.players[seat].remaining,24);assert.ok(!Array.isArray(f.state.state.players[1-seat].board));}
+ const moved=await Promise.all(peers.map(p=>p.next('state',m=>m.state.state?.players?.every(p=>p.actions===1))));
+ for(const f of moved){const seat=f.state.me.index;assert.equal(f.state.state.players[seat].board.length,64);assert.ok(f.state.state.players[seat].score>0);assert.equal(f.state.state.players[seat].remaining,25-f.state.state.players[seat].used);assert.ok(!Array.isArray(f.state.state.players[1-seat].board));}
  assert.equal(moved[0].state.state.endsAt,moved[1].state.state.endsAt);
- console.log('Actual workerd: two guests, identical opening, simultaneous independent legal swaps, 24 movements remaining each, masked opponent board and same deadline PASS.');
+ console.log('Actual workerd: two guests, identical opening, simultaneous independent legal swaps, authoritative remaining moves, masked opponent board and same deadline PASS.');
 }finally{for(const s of sockets)try{s.close(1000,'test_complete');}catch{}if(mf)await mf.dispose();await rm(dir,{recursive:true,force:true});}

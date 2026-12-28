@@ -22,8 +22,8 @@ test('duplicate or missing own sequence spends no action and returns a recovery 
  for(const seq of[0,undefined])await board.webSocketMessage(sockets[0].ws,JSON.stringify({type:'jewels_swap',a,b,seq,expectedVersion:board.room.version}));assert.deepEqual(board.room.state,before);assert.equal(sockets[0].sent.filter(m=>m.type==='error').length,2);assert.equal(sockets[0].sent.at(-1).type,'state');
 });
 test('bot alarms progress alone and expiry closes actual scores without spending human moves',async()=>{
- const{board,entry}=await setup(1),end=board.room.state.endsAt;assert.equal(entry.ctx.storage.alarm,board.room.jewelsBotAt);board.room.jewelsBotAt=Date.now()-1;await board.alarm();assert.deepEqual(board.room.state.players.map(p=>p.used),[0,1]);assert.equal(board.room.turnDeadline,end);
- board.room.state.endsAt=Date.now()-1;board.room.turnDeadline=board.room.state.endsAt;await board.alarm();assert.equal(board.room.status,'finished');assert.equal(board.room.state.finished,true);assert.deepEqual(board.room.state.players.map(p=>p.used),[0,1]);assert.equal(board.room.jewelsBotAt,null);
+ const{board,entry}=await setup(1),end=board.room.state.endsAt;assert.equal(entry.ctx.storage.alarm,board.room.jewelsBotAt);board.room.jewelsBotAt=Date.now()-1;await board.alarm();assert.deepEqual(board.room.state.players.map(p=>p.actions),[0,1]);assert.equal(board.room.turnDeadline,end);
+ board.room.state.endsAt=Date.now()-1;board.room.turnDeadline=board.room.state.endsAt;await board.alarm();assert.equal(board.room.status,'finished');assert.equal(board.room.state.finished,true);assert.deepEqual(board.room.state.players.map(p=>p.actions),[0,1]);assert.equal(board.room.jewelsBotAt,null);
 });
 test('disconnecting a player leaves the common deadline intact',async()=>{const{board,sockets}=await setup(),end=board.room.state.endsAt;await board.webSocketClose(sockets[0].ws);assert.equal(board.room.turnDeadline,end);});
 test('a tied online room records both accounts without losses',async()=>{

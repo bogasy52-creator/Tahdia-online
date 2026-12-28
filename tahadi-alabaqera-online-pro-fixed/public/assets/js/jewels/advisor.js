@@ -1,6 +1,6 @@
 /* Visible-board advice only: no refill seed, rival state or hidden future tiles. */
-import { adjacent, findGroups, legalSwaps, specialFor } from '../engines/jewels-duel-engine.js?v=33.59.17';
-export function analyzeJewelsSwap(board,a,b,powerRules=2){
+import { adjacent, findGroups, legalSwaps, specialFor } from '../engines/jewels-duel-engine.js?v=33.59.22';
+export function analyzeJewelsSwap(board,a,b,powerRules=2,extraRules=0){
   if(!Array.isArray(board)||board.length!==64||!adjacent(a,b)||!board[a]||!board[b])return null;
   const first=board[a],second=board[b];
   if(first.s&&second.s)return {pair:[a,b],rank:1000,label:'اجمع الجوهرتين الخاصتين لضربة مشتركة'};
@@ -11,13 +11,17 @@ export function analyzeJewelsSwap(board,a,b,powerRules=2){
     return {pair:[a,b],rank:650+count,label:'فعّل جوهرة النور لمسح لون كامل'};
   }
   const swapped=board.slice();[swapped[a],swapped[b]]=[swapped[b],swapped[a]];
-  const groups=findGroups(swapped);if(!groups.some(g=>g.cells.includes(a)||g.cells.includes(b)))return null;
+  const groups=findGroups(swapped);if(!groups.some(g=>g.cells.includes(a)||g.cells.includes(b))){
+    if(extraRules===1&&(first.s||second.s))return {pair:[a,b],rank:90,label:'بدّل القوة لتفعيلها مباشرة'};
+    return null;
+  }
   const clear=new Set(groups.flatMap(g=>g.cells)).size;let rank=clear,label='طابق '+clear+' جواهر لبدء سلسلة';
   for(const group of groups){const sp=specialFor(group,powerRules),weights={bolt:700,crystal:500,ball:500,bomb:300,rh:100,rv:100},labels={bolt:'اصنع صاعقة بسبع جواهر متصلة',crystal:'اصنع بلورة بست جواهر متصلة',ball:'طابق خمس جواهر لصنع جوهرة نور',bomb:powerRules===2?'اصنع قنبلة بخمس جواهر':'اصنع قنبلة بتطابق على شكل L أو T',rh:'طابق أربع جواهر لصنع سهم',rv:'طابق أربع جواهر لصنع سهم'};if(sp&&rank<weights[sp]+clear){rank=weights[sp]+clear;label=labels[sp];}}
+  if(extraRules===1&&groups.some(g=>g.cells.length>=4&&(g.cells.includes(a)||g.cells.includes(b)))){rank+=800;label+=" · حركة إضافية";}
   return {pair:[a,b],rank,clear,label};
 }
-export function suggestJewelsSwap(board,powerRules=2){
+export function suggestJewelsSwap(board,powerRules=2,extraRules=0){
   if(!Array.isArray(board)||board.length!==64)return null;let best=null;
-  for(const[a,b]of legalSwaps(board.slice())){const hint=analyzeJewelsSwap(board,a,b,powerRules);if(hint&&(!best||hint.rank>best.rank))best=hint;}
+  for(const[a,b]of legalSwaps({board:board.slice(),extraRules})){const hint=analyzeJewelsSwap(board,a,b,powerRules,extraRules);if(hint&&(!best||hint.rank>best.rank))best=hint;}
   return best;
 }

@@ -43,5 +43,5 @@ test('33.59.0 هدفي: a player can save up for one piece and watch the bar fil
   assert.ok(shop.includes("goal.textContent=aimed?'هدفك 🎯 · إلغاء':'حطه هدفي 🎯'"));
   assert.ok(shop.includes("if(goalId()&&(!item||p.owned.includes(item.id)||locked(item)))setGoal('');"), 'a bought goal clears itself');
   assert.ok(read('public/assets/css/shop-v33-55.css').includes('.sx-goal.ready'));
-  assert.ok(['33.59.4','33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.59.4','33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20', '33.59.21', '33.59.22'].includes(JSON.parse(read('package.json')).version));
 });

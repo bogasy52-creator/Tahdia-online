@@ -8,7 +8,7 @@
     ['storm','العاصفة','امسح لونًا بالكامل',27]
   ];
   const key='bs-jewels-tools',modeKey='bs-jewels-variant';
-  const modes=[['classic','كلاسيك','25 حركة · 3 دقائق'],['rush','برق','12 حركة · 75 ثانية'],['power','انفجارات','18 حركة · قوى جاهزة من البداية'],['chain','السلاسل','20 حركة · مضاعف سلاسل ×3']];
+  const modes=[['classic','كلاسيك','25 حركة · 3 دقائق'],['rush','برق','12 حركة · 75 ثانية'],['power','انفجارات','18 حركة · قوى جاهزة من البداية'],['chain','السلاسل','20 حركة · مضاعف سلاسل ×3'],['duel','المواجهة','لوحة مشتركة · حركتان لكل دور · 18 ثانية']];
   let selected=['hammer','cross'],variant='classic';
   try{const saved=localStorage.getItem(modeKey);if(modes.some(m=>m[0]===saved))variant=saved;}catch{}
   try{const value=(localStorage.getItem(key)||'').split(',').filter(id=>tools.some(t=>t[0]===id));selected=[...new Set([...value,'hammer','cross'])].slice(0,2);}catch{}

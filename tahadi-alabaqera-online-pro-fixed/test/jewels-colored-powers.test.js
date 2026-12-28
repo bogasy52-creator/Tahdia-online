@@ -22,7 +22,7 @@ test('real swaps forge exact matching colors: four arrows, five bombs, six cryst
  for(let c=0;c<6;c++)for(const [n,type,vertical] of [[4,'rh',false],[4,'rv',true],[5,'bomb',false],[6,'crystal',false],[7,'bolt',false]]){
   const {s,from,to}=fixture(c,n,vertical),before=structuredClone(s),next=playJewelsRaceSwap(s,0,from,to),phase=next.players[0].last.phases[0];
   assert.equal(phase.made.length,1);assert.equal(phase.made[0][1],type);assert.ok(phase.board.some(t=>t.s===type&&t.c===c),JSON.stringify({c,n,type,made:phase.made}));
-  assert.equal(next.players[0].used,1);assert.deepEqual(s,before);assert.deepEqual(next.players[1],s.players[1]);
+  assert.equal(next.players[0].used,0);assert.equal(next.players[0].last.extra,true);assert.equal(next.players[0].remaining,s.moves);assert.equal(next.players[0].last.matchSize,n);assert.deepEqual(s,before);assert.deepEqual(next.players[1],s.players[1]);
  }
 });
 test('opening lightning is identical and balanced across all modes, no starting free match',()=>{

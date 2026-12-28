@@ -176,7 +176,7 @@ test('opponent progress during an own cascade preserves the replay and its final
 });
 
 function finishPracticeComputation(h) {
-  for (let step = 0; step < 40; step++) {
+  for (let step = 0; step < 200; step++) {
     const entry = [...h.timers.entries()].find(([, timer]) => timer.ms === 30 || timer.ms === 90);
     if (!entry) return;
     h.timers.delete(entry[0]); entry[1].fn();

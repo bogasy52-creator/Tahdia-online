@@ -26,7 +26,7 @@ import {createPegsRace,playPegsRace,advancePegsRace,choosePegsRaceMove} from '..
 import {PEG_VARIANTS,pegsOptions} from '../../public/assets/js/engines/pegs-engine.js';
 import { createPegsGame, rollPegs, pickPegs, peekPegs, pegsTimeout, choosePegsMove, pegsProgress } from '../../public/assets/js/engines/pegs-engine.js';
 import { createJewelsDuel, playJewelsSwap, playJewelsBooster, playJewelsAuto, jewelsTimeout, jewelsProgress, jewelsMoveMs } from '../../public/assets/js/engines/jewels-duel-engine.js';
-import {createJewelsRace,normalizeJewelsVariant,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace,advanceJewelsRace,chooseJewelsRaceMove} from '../../public/assets/js/engines/jewels-race-engine.js';
+import {createJewelsRace,normalizeJewelsVariant,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace,advanceJewelsRace,chooseJewelsRaceMove,isJewelsShowdown,jewelsRaceDeadline} from '../../public/assets/js/engines/jewels-race-engine.js';
 import { chooseJackarooMove, chooseLudoMove, chooseLudoDie, chooseSnakePower, shouldBankDice } from '../../public/assets/js/engines/bot-strategy.js';
 import { Career } from '../career/core.js';
 
@@ -162,6 +162,10 @@ const rollWith = (rng) => () => 1 + Math.floor(rng() * 6);
 const unitOf = (roll) => () => (roll() - 1) / 6;
 export const isPegsRaceTable=room=>room?.game==='pegs'&&room.state?.mode==='race';
 export const isJewelsRaceTable=room=>room?.game==='jewels'&&room.state?.mode==='race';
+function scheduleJewelsBot(room,now){
+ const active=room.order.some((id,i)=>room.players[id]?.bot&&!room.state.players[i].done&&(!isJewelsShowdown(room.state)||room.state.turn===i));
+ room.jewelsBotAt=!room.state.finished&&active?now+1400:null;
+}
 export const tableOver = (room) => {
   const s = room.state;
   if (!s) return true;
@@ -213,8 +217,8 @@ export function startTable(room, { quick = false, rng = Math.random, roll = roll
   const steps = beginSteps(room);
   recordStep(room, steps); // the starting position
   if(isJewelsRaceTable(room)){
-    room.jewelsBotAt=plan.some((id,i)=>room.players[id]?.bot&&!room.state.players[i].done)?now+1500:null;
-    room.turnDeadline=room.state.endsAt;room.turnTotal=room.state.durationMs;
+    scheduleJewelsBot(room,now);
+    room.turnDeadline=jewelsRaceDeadline(room.state);room.turnTotal=room.state.durationMs;
     return steps;
   }
   if(isPegsRaceTable(room)){room.pegsBotAt=plan.some(id=>room.players[id]?.bot)?now+room.state.runs[0].showMs+1000:null;room.turnDeadline=room.state.endsAt;room.turnTotal=room.state.endsAt-now;return steps;}
@@ -510,13 +514,14 @@ export function playerMove(room, seat, msg, rng, roll = rollWith(rng), now=Date.
   if(isPegsRaceTable(room)){const steps=beginSteps(room);room.state=playPegsRace(room.state,seat,msg,{now,rng});recordStep(room,steps);return steps;}
   if(isJewelsRaceTable(room)){
     const steps=beginSteps(room),advanced=advanceJewelsRace(room.state,now);
-    if(advanced!==room.state){room.state=advanced;room.jewelsBotAt=null;recordStep(room,steps);return steps;}
+    if(advanced!==room.state){room.state=advanced;scheduleJewelsBot(room,now);recordStep(room,steps);return steps;}
     if(!Number.isSafeInteger(msg.seq))throw Error('invalid_sequence');
     const options={expectedSeq:msg.seq,now};
     if(msg.type==='jewels_swap')room.state=playJewelsRaceSwap(room.state,seat,msg.a,msg.b,options);
     else if(msg.type==='jewels_booster')room.state=playJewelsRaceBooster(room.state,seat,String(msg.id||''),msg.cell,options);
     else if(msg.type==='jewels_finish')room.state=finishJewelsRace(room.state,{seat,...options});
     else throw Error('invalid_action');
+    if(isJewelsShowdown(room.state))scheduleJewelsBot(room,now);
     recordStep(room,steps);return steps;
   }
   if (room.game === 'monopoly') { const steps = monoPlayer(room, seat, msg, rng); runBots(room, steps, rng, roll); return steps; }
@@ -594,17 +599,17 @@ export function timeoutMove(room, rng, roll = rollWith(rng), now=Date.now()) {
   }
   if(isJewelsRaceTable(room)){
     const steps=beginSteps(room),advanced=advanceJewelsRace(room.state,now);
-    if(advanced!==room.state){room.state=advanced;room.jewelsBotAt=null;recordStep(room,steps);return steps;}
+    if(advanced!==room.state){room.state=advanced;scheduleJewelsBot(room,now);recordStep(room,steps);return steps;}
     if(!room.jewelsBotAt||now<room.jewelsBotAt)return null;
     for(let seat=0;seat<room.order.length;seat++){
-      if(!seatIsBot(room,seat)||room.state.players[seat].done)continue;
+      if(!seatIsBot(room,seat)||room.state.players[seat].done||(isJewelsShowdown(room.state)&&room.state.turn!==seat))continue;
       const move=chooseJewelsRaceMove(room.state,seat,room.players[room.order[seat]]?.level||'medium',rng);
-      if(!move)room.state=finishJewelsRace(room.state,{seat,now});
+      if(!move)room.state=isJewelsShowdown(room.state)?advanceJewelsRace(room.state,room.state.turnEndsAt):finishJewelsRace(room.state,{seat,now});
       else if(move.type==='booster')room.state=playJewelsRaceBooster(room.state,seat,move.id,move.cell,{now});
       else room.state=playJewelsRaceSwap(room.state,seat,move.a,move.b,{now});
       recordStep(room,steps);
     }
-    room.jewelsBotAt=room.order.some((id,i)=>room.players[id]?.bot&&!room.state.players[i].done)?now+1400:null;
+    scheduleJewelsBot(room,now);
     return steps.list.length?steps:null;
   }
   const seat = seatOf(room), steps = beginSteps(room), s = room.state;

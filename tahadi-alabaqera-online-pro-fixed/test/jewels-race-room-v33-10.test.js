@@ -24,9 +24,9 @@ test('a duplicated own sequence is rejected after an opponent update without spe
 });
 test('one run finishing does not finish the room; a score tie has no fictitious winner seat',()=>{
  const r=room();
- for(let n=0;n<25;n++)play(r,0);
+ for(let n=0;!r.state.players[0].done&&n<200;n++)play(r,0);
  assert.equal(tableOver(r),false);
- for(let n=0;n<25;n++)play(r,1);
+ for(let n=0;!r.state.players[1].done&&n<200;n++)play(r,1);
  assert.equal(tableOver(r),true);assert.equal(r.state.winner,-1);assert.deepEqual(winnerSeats(r),[]);
 });
 test('bots progress on their own schedule and never spend a human action',()=>{
@@ -43,8 +43,8 @@ test('the match deadline stops unfinished runs rather than auto-playing human mo
  assert.equal(r.state.players[0].used,1);assert.equal(r.state.players[1].used,0);
 });
 test('human and bot each finish 25 actions without a shared turn or an extended deadline',()=>{
- const r=room(1),end=r.state.endsAt;for(let n=0;n<25;n++)play(r,0);assert.equal(r.state.players[1].used,0);
- let alarms=0;while(!tableOver(r)&&alarms++<40){assert.ok(r.jewelsBotAt<end);timeoutMove(r,()=>.4,undefined,r.jewelsBotAt);}
+ const r=room(1),end=r.state.endsAt;for(let n=0;!r.state.players[0].done&&n<200;n++)play(r,0);assert.equal(r.state.players[1].used,0);
+ let alarms=0;while(!tableOver(r)&&alarms++<200){assert.ok(r.jewelsBotAt<end);timeoutMove(r,()=>.4,undefined,r.jewelsBotAt);}
  // 33.10.5: «المنقار» breaks a gem without a move, so a run can take a few more actions than 25
- assert.ok(alarms>=25&&alarms<30,String(alarms));assert.equal(tableOver(r),true);assert.deepEqual(r.state.players.map(p=>p.used),[25,25]);assert.equal(r.jewelsBotAt,null);
+ assert.ok(alarms>=25&&alarms<200,String(alarms));assert.equal(tableOver(r),true);assert.deepEqual(r.state.players.map(p=>p.used),[25,25]);assert.equal(r.jewelsBotAt,null);assert.ok(r.state.players.every(p=>p.actions===p.used+p.extraMoves+(p.usedTools?.length||0)));
 });

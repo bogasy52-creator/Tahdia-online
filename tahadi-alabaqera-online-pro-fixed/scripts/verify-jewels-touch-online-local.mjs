@@ -54,7 +54,7 @@ try{
  }
  await Promise.all([tap(h),tap(g)]);
  await Promise.all([h.waitForTimeout(2200),g.waitForTimeout(2200)]);for(const p of [h,g])console.log('after',await p.evaluate(()=>({seat:window.BS_JEWELS.seat,used:window.BS_JEWELS.state.players.map(q=>q.used),busy:window.BS_JEWELS.busy,status:document.querySelector('#status').textContent,room:window.BS_BOARD_ROOM.state.state.players.map(q=>q.used)})));
- for(const p of [h,g])await p.waitForFunction(()=>!window.BS_JEWELS.busy&&window.BS_JEWELS.state.players.every(q=>q.used===1));
- for(const p of [h,g])assert.equal(await p.evaluate(()=>window.BS_JEWELS.state.players[window.BS_JEWELS.seat].remaining),({classic:25,rush:12,power:18,chain:20}[process.env.JEWELS_MODE||'classic'])-1);
+ for(const p of [h,g])await p.waitForFunction(()=>!window.BS_JEWELS.busy&&window.BS_JEWELS.state.players.every(q=>q.used+q.extraMoves===1));
+ for(const p of [h,g])assert.ok(await p.evaluate(()=>{const w=window.BS_JEWELS,p=w.state.players[w.seat];return p.remaining===w.state.moves-p.used&&p.used+p.extraMoves===1;}));
  console.log('PASS two real authenticated Chromium mobile contexts: one touch each, simultaneous server-confirmed moves, correct mode-specific remaining moves, input unlocked');
 }finally{for(const c of contexts)await c.close();await browser?.close();await runtime.dispose();}

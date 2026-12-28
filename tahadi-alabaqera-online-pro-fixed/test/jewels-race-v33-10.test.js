@@ -14,11 +14,11 @@ test('both players receive identical independent starting boards and random stre
  assert.deepEqual(s,before);assert.deepEqual(next.players[0],s.players[0]);assert.equal(next.players[1].used,1);
 });
 test('a player completes the whole move budget without waiting for the other player',()=>{
- let s=create({moves:4});for(let n=0;n<4;n++)s=move(s,0);
+ let s=create({moves:4});for(let n=0;!s.players[0].done&&n<100;n++)s=move(s,0);
  assert.equal(s.players[0].done,true);assert.equal(s.players[0].remaining,0);
  assert.equal(s.players[1].used,0);assert.equal(s.finished,false);assert.equal(s.winner,null);
  assert.throws(()=>E.playJewelsRaceSwap(s,0,0,1,{now:1100}),/run_finished/);
- for(let n=0;n<4;n++)s=move(s,1);
+ for(let n=0;!s.players[1].done&&n<100;n++)s=move(s,1);
  assert.equal(s.finished,true);assert.equal(s.winner,-1,'identical choices produce an honest draw');
 });
 test('interleaving identical moves produces identical scores, boards and future refills',()=>{
@@ -65,5 +65,5 @@ test('public snapshots keep the opponent board and replay private',()=>{
  assert.notEqual(view.players[0].board,s.players[0].board);
 });
 test('every AI strength completes valid independent boards within the same action budget',()=>{
- for(const level of['easy','medium','hard'])for(const seed of[1,17,713,9001]){let s=create({seed});for(let used=0;used<25;){const m=E.chooseJewelsRaceMove(s,1,level,()=>.4);assert.ok(m);s=m.type==='booster'?E.playJewelsRaceBooster(s,1,m.id,m.cell,{now:1100}):E.playJewelsRaceSwap(s,1,m.a,m.b,{now:1100});if(!s.players[1].last.free)used++;assert.equal(s.players[1].used,used,'only «المنقار» is free');assert.equal(s.players[1].board.length,64);assert.ok(s.players[1].board.every(Boolean));}assert.equal(s.players[1].done,true);assert.equal(s.players[0].used,0);assert.equal(s.finished,false);}
+ for(const level of['easy','medium','hard'])for(const seed of[1,17,713,9001]){let s=create({seed});for(let used=0;used<25;){const m=E.chooseJewelsRaceMove(s,1,level,()=>.4);assert.ok(m);s=m.type==='booster'?E.playJewelsRaceBooster(s,1,m.id,m.cell,{now:1100}):E.playJewelsRaceSwap(s,1,m.a,m.b,{now:1100});if(!s.players[1].last.free)used++;assert.equal(s.players[1].used,used,'tools or qualifying matches do not spend the base budget');assert.equal(s.players[1].board.length,64);assert.ok(s.players[1].board.every(Boolean));}assert.equal(s.players[1].done,true);assert.equal(s.players[0].used,0);assert.equal(s.finished,false);}
 });
