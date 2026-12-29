@@ -15,7 +15,7 @@ test('Jewels explains equal independent runs and provides a private device hando
   assert.doesNotMatch(html, /حركتين في دوره|لوحة وحدة|النقاط دبل|حركة زيادة/);
 });
 
-async function setup({ motion = false, network = false } = {}) {
+async function setup({ motion = false, network = false, seed = 1 } = {}) {
   const engine = await import('../public/assets/js/engines/jewels-race-engine.js');
   const duel = await import('../public/assets/js/engines/jewels-duel-engine.js');
   const advisor = await import('../public/assets/js/jewels/advisor.js');
@@ -31,6 +31,8 @@ async function setup({ motion = false, network = false } = {}) {
   MiniElement.prototype.getContext = () => drawing;
   const h = await createDOM('jewels.html', {
     ...engine, ...duel, ...advisor, ...touch, innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
+    // Give each local practice fixture a known board. Respect explicit replay seeds.
+    createJewelsRace: (names, options) => engine.createJewelsRace(names, {seed, ...options}),
     matchMedia: () => ({ matches: !motion }),
     requestAnimationFrame: fn => { frames.set(++frameId, fn); return frameId; },
     cancelAnimationFrame: id => frames.delete(id),
@@ -66,15 +68,21 @@ async function setup({ motion = false, network = false } = {}) {
 }
 const flush = async () => { for (let i = 0; i < 180; i++) await Promise.resolve(); };
 
-test('independent run keeps the first player active and exposes keyboard cell selection', async () => {
-  const h = await setup(); h.start('two');
+// Board 1 consumes all three moves. Board 29 starts with a four-match.
+for (const [seed, paid] of [[1,3],[29,2]]) test('independent run keeps the first player active and exposes keyboard cell selection, board '+seed, async () => {
+  const h = await setup({seed}); h.start('two');
   h.grid.focus(); h.key('ArrowRight'); h.key('Enter');
   assert.equal(h.grid.getAttribute('aria-activedescendant'), 'jwCell-1');
   assert.equal(h.doc.getElementById('jwCell-1').getAttribute('aria-selected'), 'true');
   h.key('Escape');
   for (let i = 0; i < 3; i++) { const [a, b] = h.api.legal()[0]; await h.api.swap(a, b); await flush(); }
   assert.equal(h.api.seat, 0);
-  assert.equal(h.api.state.players[0].used, 3);
+  const player = h.api.state.players[0];
+  assert.equal(player.seq, 3);
+  assert.equal(player.actions, 3);
+  assert.equal(player.extraMoves, 3 - paid);
+  assert.equal(player.used, paid);
+  assert.equal(player.remaining, h.api.state.moves - paid);
   assert.equal(h.api.state.players[1].used, 0);
   assert.equal(h.doc.querySelectorAll('[role="gridcell"]').length, 64);
   assert.equal(h.grid.getAttribute('aria-busy'), 'false');

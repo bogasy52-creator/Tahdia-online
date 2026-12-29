@@ -28,6 +28,27 @@ export class Lounge {
   async fetch(request) {
     await this.ready;
     const url = new URL(request.url);
+    // Internal call from SocialUser after the password and session checks.
+    if (url.pathname === '/purge-author' && request.method === 'POST') {
+      const { username } = await request.json();
+      if (!/^[a-z0-9_]{3,20}$/.test(username || '')) return json({ok:false},400);
+      for (const ws of this.sockets()) if (ws.deserializeAttachment().username === username) {
+        ws.serializeAttachment({ lounge: 0 });
+        try { ws.close(4003, 'account_deleted'); } catch {}
+      }
+      const removed = this.messages.filter(m => m.u === username);
+      this.messages = this.messages.filter(m => m.u !== username);
+      for (const m of removed) delete this.reports[m.id];
+      for (const [id,authors] of Object.entries(this.reports)) {
+        this.reports[id] = authors.filter(u => u !== username);
+        if (!this.reports[id].length) delete this.reports[id];
+      }
+      this.rates.delete(username);
+      await this.ctx.storage.put({'lounge:messages':this.messages, 'lounge:reports':this.reports});
+      for (const m of removed) this.broadcast({type:'lounge_remove',id:m.id});
+      this.broadcast({type:'lounge_online',online:this.online()});
+      return json({ok:true});
+    }
     if (url.pathname === '/ws') {
       if (request.headers.get('Upgrade') !== 'websocket') return json({ ok: false, error: 'WebSocket required' }, 426);
       const username = String(request.headers.get('x-lounge-user') || '');
@@ -67,6 +88,7 @@ export class Lounge {
     await this.ready;
     let data; try { data = JSON.parse(String(raw)); } catch { return; }
     const me = ws.deserializeAttachment() || {};
+    if (me.lounge === 0) return;
     if (data.type === 'ping') return this.send(ws, { type: 'pong', at: Date.now() });
     if (data.type === 'say') {
       const until = this.mutedUntil(me.username);

@@ -1,7 +1,26 @@
 /* One navigation system and one feedback engine. No polling or duplicate FX. */
 // 33.54.0: the Google Play app opens /?app=android (or arrives with an android-app:// referrer).
-// Inside it, buying with real money stays hidden: Play allows only Play Billing for digital goods.
-(function(){try{const q=new URLSearchParams(location.search),r=document.referrer||'';if(q.get('app')==='android'||r.startsWith('android-app://')){sessionStorage.setItem('bs-play-app','1');if(q.has('app')){q.delete('app');const s=q.toString();history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash);}}window.BS_PLAY_APP=sessionStorage.getItem('bs-play-app')==='1';}catch{window.BS_PLAY_APP=false;}})();
+// This release offers earned currency only on Android, including unmarked deep links.
+(function(){
+  // Keep the restriction across internal links and Play launches from notifications.
+  // If app storage is unavailable, never fall back to a web checkout.
+  try {
+    const q=new URLSearchParams(location.search);
+    const app=window.BS_PLAY_APP===true || q.getAll('app').includes('android') ||
+      (document.referrer||'').startsWith('android-app://') ||
+      /Android/i.test(window.navigator?.userAgent||'') ||
+      window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)')?.matches ||
+      sessionStorage.getItem('bs-play-app')==='1';
+    window.BS_PLAY_APP=!!app;
+    if(app){
+      sessionStorage.setItem('bs-play-app','1');
+      if(q.get('app')==='android'){
+        q.delete('app');const s=q.toString();
+        history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash);
+      }
+    }
+  } catch {window.BS_PLAY_APP=true;}
+})();
 (() => {
   'use strict';
   if (window.__TAHDIA_INTERFACE_25_1__) return;

@@ -263,7 +263,7 @@
   async function requestFriend(username) { const data = await api('/api/social/friends/request', { method: 'POST', body: JSON.stringify({ username }) }); state.dashboard = null; return data; }
   async function respondFriend(username, accept) { const data = await api('/api/social/friends/respond', { method: 'POST', body: JSON.stringify({ username, accept }) }); state.dashboard = null; return data; }
   async function removeFriend(username) { const data = await api(`/api/social/friends/${encodeURIComponent(username)}`, { method: 'DELETE' }); state.dashboard = null; return data; }
-  async function block(username) { const data = await api('/api/social/block', { method: 'POST', body: JSON.stringify({ username }) }); state.dashboard = null; return data; }
+  async function block(username) { const data = await api('/api/social/block', { method: 'POST', body: JSON.stringify({ username }) }); state.dashboard = null; window.dispatchEvent(new CustomEvent('bs-player-blocked')); return data; }
   async function unblock(username) { const data = await api('/api/social/unblock', { method: 'POST', body: JSON.stringify({ username }) }); state.dashboard = null; return data; }
   async function settings(values) { const data = await api('/api/social/settings', { method: 'POST', body: JSON.stringify(values) }); state.dashboard = null; return data; }
   // 33.46.0: an invite card in «الساحة»: anyone there can press «انضم»
@@ -401,7 +401,13 @@
     return chatLoad ??= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = '/assets/js/chat-v33-33.js?v=' + CHAT_V; s.onload = () => resolve(window.BS_CHAT); s.onerror = () => { chatLoad = null; reject(new Error('تعذر فتح الساحة، تأكد من الاتصال')); }; document.head.append(s); });
   }
   async function openLounge() { try { (await loadChat())?.openLounge(); } catch (e) { toast(e.message); } }
-  async function loungeRecent() { return api('/api/social/lounge/recent'); }
+  async function loungeRecent() {
+    const current = token();
+    const [snapshot,recent] = await Promise.all([me(),api('/api/social/lounge/recent')]);
+    if (!snapshot || !current || token() !== current) return {messages:[]};
+    const blocked = new Set((snapshot.blocks||[]).map(b=>b.username));
+    return {...recent,messages:(recent.messages||[]).filter(m=>!blocked.has(m.u))};
+  }
   async function dmThread(username) { return api('/api/social/dm/thread?username=' + encodeURIComponent(username)); }
 
   function clearSocketTimers(){clearInterval(state.heartbeat);clearTimeout(state.welcomeTimer);state.heartbeat=null;state.welcomeTimer=null;}
@@ -588,14 +594,21 @@
   // 33.9.4: pictures and reports
   async function setPhoto(photo) { const owner=token(); const data = await api('/api/social/photo', { method: 'POST', body: JSON.stringify({ photo }) }); if(!owner||owner!==token()||signedOutElsewhere(owner))throw new Error('تغيّر الحساب.'); state.dashboard = null; try { const p = cachedProfile(); if (p) { p.photo = data.photo || null; writeStorage(PROFILE_KEY, JSON.stringify(p)); } } catch {} window.dispatchEvent(new CustomEvent('bs-photo-change', { detail: data.photo || null })); if (data.paid) window.BS_CAREER?.refresh?.()?.catch?.(() => {}); return data; }
   async function reportPhoto(username) { return api('/api/social/report', { method: 'POST', body: JSON.stringify({ username }) }); }
-  async function moderation(username, action) { return username ? api('/api/social/moderation', { method: 'POST', body: JSON.stringify({ username, action }) }) : api('/api/social/moderation'); }
+  async function reportPlayer(username, origin) {
+    if (!window.confirm('إرسال بلاغ عن @'+username+' إلى الإدارة؟ نسجّل اسمك لمنع التكرار، ونرسل اسم اللاعب ومكان البلاغ بدون نص المحادثة.')) return;
+    try {
+      await api('/api/social/report',{method:'POST', body:JSON.stringify({username,kind:'player',origin})});
+      toast('وصل بلاغك للإدارة');
+    } catch (e) { toast(e.message || 'تعذّر إرسال البلاغ'); }
+  }
+  async function moderation(username, action, at) { return username ? api('/api/social/moderation', { method: 'POST', body: JSON.stringify({ username, action, at }) }) : api('/api/social/moderation'); }
   const apiPublic = {
     version: '25.3.0',
     recoveryCodes:password=>api('/api/social/recovery/codes',{method:'POST',body:JSON.stringify({password})}),recoveryStatus:()=>api('/api/social/recovery/status',{method:'POST',body:'{}'}),recover:body=>api('/api/social/recovery/reset',{method:'POST',body:JSON.stringify(body)}),
     signup, login, logout, me, user, requestFriend, respondFriend, removeFriend, block, unblock,
     settings, invite, loungeInvite, readNotifications, connectRealtime, closeRealtime, openInvitePicker,
     invites: () => openInvites(), isLoggedIn: () => Boolean(token()), profile: () => (token() ? cachedProfile() : null), events,
-    accountName: () => accountName(), gameLabel, bindInviteLink, setPhoto, reportPhoto, moderation,
+    accountName: () => accountName(), gameLabel, bindInviteLink, setPhoto, reportPhoto, reportPlayer, moderation,
     dmSend, dmList, dmThread, sessionToken: () => token() || '', openLounge, loungeRecent,
     // 33.56.0: phone notifications
     pushKey: () => api('/api/social/push/key'),

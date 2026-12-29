@@ -13,7 +13,7 @@ export class HockeyOnline{
  loadToken(code){try{const saved=JSON.parse(this.storage()?.getItem('hockey:'+code)||'null');return saved?.account===session()?saved.token||'':'';}catch{return '';}}
  remember(token){this.token=token||this.token;try{this.storage()?.setItem('hockey:'+this.code,JSON.stringify({token:this.token,account:session()}));}catch{}}
  async enter(kind,{name,target,code}={}){
-  this.close();this.closed=false;this.code='';this.token='';const epoch=++this.epoch;this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';this.retry=0;this.state=null;this.seq=0;this.lastInput=0;this.seatTicket='';
+  this.close();this.closed=false;this.code='';this.token='';this.networkLost=false;const epoch=++this.epoch;this.name=String(name||'لاعب').trim().slice(0,20)||'لاعب';this.retry=0;this.state=null;this.seq=0;this.lastInput=0;this.seatTicket='';
   if(kind!=='join'){
    const response=await fetch('/api/hockey/'+(kind==='quick'?'quick?seat=1':'rooms'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target}),signal:AbortSignal.timeout(10000),cache:'no-store'});
    const data=await response.json().catch(()=>null);if(this.closed||epoch!==this.epoch)throw abort();
@@ -131,12 +131,30 @@ export class HockeyOnline{
  input(x,y){const now=performance.now();if(!this.canPlay()||!Number.isFinite(x)||!Number.isFinite(y)||now-this.lastInput<16)return;
   // 33.9.0: a hand that has not moved says nothing (a word every half second keeps the round trip known)
   if(Math.abs(x-(this.lastX??-1e9))<.5&&Math.abs(y-(this.lastY??-1e9))<.5&&now-this.lastInput<500)return;
-  if(this.ws?.bufferedAmount>4096)return;
+  // Never queue a long trail of obsolete coordinates. The render loop
+  // retries the current target each frame, so the newest position wins.
+  if(this.ws?.bufferedAmount>512)return;
   const seq=++this.seq;if(this.send({type:'input',seq,x:this.seat===1?W-x:x,y:this.seat===1?L-y:y})){this.lastInput=now;this.lastX=x;this.lastY=y;this.sentAt.set(seq,now);if(this.sentAt.size>40)this.sentAt.delete(this.sentAt.keys().next().value);}}
  /** 33.9.8: your striker sent the puck — the room plays it on from what this page saw. */
  hit(p,strike=false){if(!this.canPlay()||!p)return 0;const f=this.seat===1,id=(this.hitId=(this.hitId||0)+1);
   return this.send({type:'hit',id,strike:!!strike,x:f?W-p.x:p.x,y:f?L-p.y:p.y,vx:f?-p.vx:p.vx,vy:f?-p.vy:p.vy,spin:p.spin||0,lag:Math.round(Math.min(300,(this.rtt||110)/2+8))})?id:0;}
+ networkDown(){
+  // Only replace an established seat. No retry storm while the radio is offline.
+  if(this.closed||!this.token||this.networkLost)return;
+  this.networkLost=true;this.recovering=true;
+  this.epoch++;this.clearRetry();this.drop();
+  this.statusOf('انقطع الاتصال. ننتظر رجوع الشبكة…');
+ }
+ networkUp(){
+  if(!this.networkLost)return this.resume();
+  this.networkLost=false;
+  if(!this.closed)return this.resume({force:true});
+ }
  resume({force=false}={}){
+  if(this.networkLost){
+   if(globalThis.navigator?.onLine===false)return;
+   this.networkLost=false;force=true;
+  }
   if(!this.code||!this.token||(!force&&this.closed&&!this.suspended))return;
   if(this.cancelOpening)return;
   const stale=Date.now()-this.lastMessage>(this.state?.status==='playing'?PLAY_STALE:LOBBY_DEAD);
@@ -146,6 +164,7 @@ export class HockeyOnline{
  }
  close({leave=true}={}){
   if(leave)this.send({type:'leave'});
+  this.networkLost=false;
   this.closed=true;this.suspended=!leave;this.recovering=false;this.epoch++;this.clearRetry();this.drop();
   window.dispatchEvent(new CustomEvent('bs-board-room',{detail:null}));
  }

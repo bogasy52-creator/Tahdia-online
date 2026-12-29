@@ -335,7 +335,8 @@ if($('hkInvite'))$('hkInvite').onclick=()=>{const code=online?.code;if(code)wind
 window.addEventListener('pagehide',()=>online?.close({leave:false}));
 const resumeHockey=()=>online?.resume?.()?.catch?.(()=>{});
 window.addEventListener('pageshow',resumeHockey);
-window.addEventListener('online',resumeHockey);
+window.addEventListener('offline',()=>online?.networkDown?.());
+window.addEventListener('online',()=>online?.networkUp?.()?.catch?.(()=>{}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeHockey();});
 renderMenu();
 const invited=new URLSearchParams(location.search).get('room');if(/^95[0-9]{4}$/.test(invited||'')){prefs.mode='online';$('hkCode').value=invited;renderMenu();enterOnline('join');}

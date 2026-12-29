@@ -8,16 +8,16 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const PRINT='AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89';
 
 function storage(){const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
-function shop({search='',referrer='',session=storage()}={}){
- const calls=[];
+function shop({search='',referrer='',session=storage(),userAgent='',standalone=false}={}){
+ const calls=[],requests=[];
  const doc={referrer,getElementById:()=>null,createElement:()=>({}),querySelector:()=>null};
- const win={document:doc,location:{search,pathname:'/shop',hash:'',href:'https://x/shop'+search,assign:u=>calls.push(u)},sessionStorage:session,localStorage:storage(),
+ const win={document:doc,navigator:{userAgent},matchMedia:()=>({matches:standalone}),location:{search,pathname:'/shop',hash:'',href:'https://x/shop'+search,assign:u=>calls.push(u)},sessionStorage:session,localStorage:storage(),
   history:{state:null,replaceState:(s,t,u)=>{calls.push(u);win.location.search=u.includes('?')?u.slice(u.indexOf('?')):'';}},
   addEventListener(){},crypto:{randomUUID:()=>'00000000-0000-4000-8000-000000000000'},URL,URLSearchParams,AbortSignal,
-  fetch:async()=>({ok:true,json:async()=>({enabled:true,mode:'live',items:[],coinPacks:[{id:'coins-500',amount:999,coins:500}]})})};
+  fetch:async url=>(requests.push(url),{ok:true,json:async()=>({enabled:true,mode:'live',items:[],coinPacks:[{id:'coins-500',amount:999,coins:500}]})})};
  win.window=win;
  vm.runInNewContext(read('public/assets/js/character-commerce.js'),Object.assign(win,{globalThis:win,sessionStorage:session,localStorage:win.localStorage,location:win.location,history:win.history,document:doc,fetch:win.fetch,crypto:win.crypto}));
- return {win,calls};
+ return {win,calls,requests};
 }
 const settle=()=>new Promise(r=>setTimeout(r,5));
 
@@ -73,4 +73,17 @@ test('33.54.1 Google Play: the privacy policy covers the chat that Data safety d
  const lounge=read('src/social/lounge.js'),user=read('src/social/social-user.js');
  assert.match(lounge,/KEEP = 100/);
  assert.match(user,/all\.size > 200/);
+});
+
+test('Android deep links, installed visits or blocked storage never contact web billing',async()=>{
+ const denied=()=>{throw new Error('storage unavailable');};
+ for(const config of [{session:{getItem:denied,setItem:denied}},{standalone:true},{userAgent:'Mozilla/5.0 (Linux; Android 14)'},{referrer:'android-app://com.bosrag.alabaqera/'},{search:'?app=x&app=android'}]){
+  const {win,requests,calls}=shop({search:'?payment=016652ff-2101-496f-a891-a269876fedf6',...config});
+  await settle();
+  assert.equal(win.BS_PLAY_APP,true);
+  assert.equal(win.BS_COIN_STORE.catalog(),null);
+  assert.match(await win.BS_COIN_STORE.start({id:'coins-500',amount:999}),/غير متاح داخل التطبيق/);
+  assert.deepEqual(requests,[]);
+  assert.ok(!calls.some(url=>url.startsWith('http')));
+ }
 });

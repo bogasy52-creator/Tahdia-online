@@ -655,7 +655,7 @@ function openWallet(price=0,label=''){
   setView('rewards');
  });
  body.append(rewards);
- const info=store?.catalog?.(),packs=info?.coinPacks||[];
+ const info=window.BS_PLAY_APP?null:store?.catalog?.(),packs=info?.enabled?info.coinPacks||[]:[];
  if(!packs.length){body.append(make('p',null,window.BS_PLAY_APP?'تجمع العملات من هديتك اليومية ومهام الألعاب والفوز.':'الشحن بالريال غير مفعّل حاليًا. تقدر تجمع عملات من هديتك اليومية ومهام الألعاب.'));return;}
  body.append(make('h3',null,info.mode==='test'?'شحن العملات · وضع تجريبي':'شحن العملات'),make('p',null,'الشحن يضيف عملات فقط. شراء القطع والجواهر خطوة منفصلة.'));
  const choices=make('div','cash-list'),review=make('div','cash-review');

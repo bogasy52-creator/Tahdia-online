@@ -1,4 +1,5 @@
 import {coinSale,storeSale} from '../diagnostics/store-ledger.js';
+import {LOUNGE_OBJECT} from './lounge.js';
 import {giftStep} from './gifts.js';
 import {poolLedger} from '../billiards/stakes.js';
 import {issueRecovery,recoveryStatus,resetWithRecovery} from './account-recovery.js';
@@ -466,6 +467,14 @@ export function createSocialUserClass(DurableObject) {
     if (isOwner(this.profile)) return json({ ok: false, error: "حساب المدير ما ينحذف من التطبيق" }, 403);
     if (!(await verifyPassword(String(body.password || ""), this.profile.password))) return json({ ok: false, error: "كلمة المرور غير صحيحة" }, 401);
     const me = this.profile.username;
+    if (this.env.BOARD_ROOMS) {
+      const rooms = this.env.BOARD_ROOMS;
+      const lounge = rooms.get(rooms.idFromName(LOUNGE_OBJECT));
+      const purge = await lounge.fetch(new Request('https://lounge.internal/purge-author', {
+        method:'POST', body:JSON.stringify({username:me}), headers:{'content-type':'application/json'}
+      }));
+      if (!purge.ok || !(await purge.json()).ok) return json({ok:false,error:'تعذّر حذف رسائل الساحة. حاول مجددًا.'},503);
+    }
     const friends = [...(await this.ctx.storage.list({ prefix: "friend:" })).keys()].map((key) => key.slice(7));
     const requests = [];
     for (const prefix of ["incoming:", "outgoing:"]) for (const key of (await this.ctx.storage.list({ prefix })).keys()) requests.push(key.slice(prefix.length));
@@ -577,6 +586,29 @@ export function createSocialUserClass(DurableObject) {
   // kept by the owner's account: the photos players reported
   async moderationQueue(action, body) {
     if (!isOwner(this.profile)) return json({ ok: false, error: "forbidden" }, 403);
+    // Account reports are separate from photos. Do not copy private messages
+    // or expose reporters to the dashboard, even when the same player is reported twice.
+    const key = 'moderation:players';
+    if (action === 'player' || action === 'reviewed') {
+      const username = normalizeUsername(body.username);
+      if (!validUsername(username)) return json({ok:false},400);
+      const rows = (await this.ctx.storage.get(key)) || [];
+      const row = rows.find(r=>r.username===username);
+      if (action === 'reviewed') {
+        if (!(await this.sessionValid(body.secret))) return json({ok:false},401);
+        if (row && row.at !== body.at) return json({ok:false,error:'تحدّث البلاغ، افتح القائمة مجددًا'},409);
+        await this.ctx.storage.put(key, rows.filter(r=>r.username!==username));
+      } else {
+        const reporter = normalizeUsername(body.reporter);
+        if (!validUsername(reporter) || username===reporter) return json({ok:false},400);
+        const reporters = row?.reporters || [];
+        if (!reporters.includes(reporter) && reporters.length < 10) {
+          const entry = {username, origin:body.origin, reporters:[...reporters,reporter], at:Math.max(Date.now(),(row?.at||0)+1)};
+          await this.ctx.storage.put(key,[entry,...rows.filter(r=>r!==row)].slice(0,200));
+        }
+      }
+      return json({ok:true});
+    }
     const list = (await this.ctx.storage.get("moderation")) || [];
     const who = normalizeUsername(body.username);
     if (action === "add" && validUsername(who)) {
@@ -588,7 +620,8 @@ export function createSocialUserClass(DurableObject) {
     if (action === "done") await this.ctx.storage.put("moderation", list.filter((x) => x.username !== who));
     if (action === "list") {
       if (!(await this.sessionValid(body.secret))) return json({ ok: false, error: "unauthorized" }, 401);
-      return json({ ok: true, reports: list });
+      const players = ((await this.ctx.storage.get(key)) || []).map(({username,origin,at,reporters})=>({username,origin,at,reports:reporters.length}));
+      return json({ ok: true, reports: list, players });
     }
     return json({ ok: true });
   }

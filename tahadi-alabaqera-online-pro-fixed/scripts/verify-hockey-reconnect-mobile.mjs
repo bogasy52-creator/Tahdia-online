@@ -26,7 +26,8 @@ try{
      if(n===1)initial=packet;
      else rejoined=packet;
     }
-    if(n!==1||!muted)ws.send(data);
+    if(n>=4) setTimeout(()=>{if(attempt===n)ws.send(data);},120);
+    else if(n!==1||!muted)ws.send(data);
    });
   });
   const host=await a.newPage(), guest=await b.newPage();
@@ -58,6 +59,18 @@ try{
   assert.equal(await host.evaluate(()=>window.__hockey.g.target),round);
   assert.equal(await host.locator('#result').isVisible(),false);
   assert.equal(await guest.locator('#result').isVisible(),false);
+  // A radio switch during the round must keep the old token and not
+  // consume the retry budget before connectivity actually returns.
+  await host.evaluate(()=>window.dispatchEvent(new Event('offline')));
+  await panel.waitFor({state:'visible'});
+  await host.waitForTimeout(700);
+  assert.equal(attempt,3);
+  await host.evaluate(()=>{window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('online'));});
+  await panel.waitFor({state:'hidden',timeout:10000});
+  assert.equal(attempt,4);
+  assert.equal(rejoined.token,initial.token);
+  assert.equal(rejoined.state.round,1);
+  assert.equal(rejoined.state.players[rejoined.state.me].id,initial.state.players[initial.state.me].id);
   assert.deepEqual(errors,[]);
   console.log(`${width}×${height}: recovery notice fits; silent retry recovered the same round and seat`);
   await a.close();await b.close();

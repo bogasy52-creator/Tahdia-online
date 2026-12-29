@@ -235,10 +235,21 @@ export class TowerScene {
   /** 33.19.0: «خفيفة» drops shadows, reflections, half the particles and far scenery, and draws at 1x. */
   setQuality(mode) {
     this.low = mode === 'low';
+    // For phone auto mode the three direct lights give the pieces their
+    // highlights without a six-face environment bake on the first frame.
+    this.compactAuto = this.autoQuality && Math.min(innerWidth,innerHeight) <= 600;
+    if (this.W) this.hemi.intensity = (this.W.stars || this.W.lava ? .55 : .8) * (this.compactAuto ? 1.15 : 1);
     if(this.dust)this.dust.pts.geometry.setDrawRange(0,this.low?Math.floor(this.dust.n/2):this.dust.n);
     if(this.landmarks?.distant)for(const object of this.landmarks.distant)object.visible=!this.low;
-    this.quality = this.low ? 1 : (globalThis.devicePixelRatio || 1) > 2.5 ? 1.5 : 1.75;
-    this.renderer.shadowMap.enabled = !this.low; this.sun.castShadow = !this.low; this.scene.environment = this.low ? null : this.envMap;
+    this.quality = this.low ? 1 : this.compactAuto ? 1.25 : (globalThis.devicePixelRatio || 1) > 2.5 ? 1.5 : 1.75;
+    // Preserve a landing shadow on phones with one quarter of the shadow pixels.
+    const size = this.compactAuto ? 512 : 1024, shadow = this.sun.shadow;
+    if (shadow.mapSize.x !== size) {
+      shadow.map?.dispose(); shadow.map = null;
+      shadow.mapSize.set(size,size);
+    }
+    this.renderer.shadowMap.enabled = !this.low; this.sun.castShadow = !this.low;
+    this.scene.environment = (this.low || this.compactAuto) ? null : this.envMap;
     this.renderer.toneMappingExposure = this.low ? 1.08 : 0.98; this.resize();
     this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
   }
@@ -261,7 +272,7 @@ export class TowerScene {
     this.clear(); this.course = course; this.visibilityBlocks=[];
     const W = this.W = worldById(course.world), g = this.group = new T.Group(); this.scene.add(g); this.dyn = [];
     this.scene.fog = { isFog: true, color: col(worldArt(W.id).base), near: 38, far: W.stars ? 180 : 128, name: '', clone() { return this; }, toJSON() { return {}; } };
-    this.hemi.color.set(W.sky[1]); this.hemi.groundColor.set(shade(W.floor, 0.4)); this.hemi.intensity = W.stars || W.lava ? 0.55 : 0.8;
+    this.hemi.color.set(W.sky[1]); this.hemi.groundColor.set(shade(W.floor, 0.4)); this.hemi.intensity = (W.stars || W.lava ? 0.55 : 0.8) * (this.compactAuto ? 1.15 : 1);
     this.sun.color.set(W.lava ? '#ffb27a' : W.stars ? '#c9d3ff' : '#fff4dd'); this.sun.intensity = W.lava ? 1.5 : W.stars ? 1.6 : 2.1;
     this.scene.background=panorama(W,this.low);frameScenery(this);this.materials(W);
     inlay(this.M.top,W);inlay(this.M.side,W,true);inlay(this.M.start,W);
@@ -531,13 +542,10 @@ export class TowerScene {
   snapCamera(x, y, z) { this.camPos.set(x * 0.6, y + 11, z - 19); this.look.set(x, y + 1.3, z + 5); }
   render() {
     // Only the course and wardrobe need reflections. The arena has its own lighting.
-    if (!this.low && !this.reflections) {
+    if (!this.low && !this.compactAuto && !this.reflections) {
       const pm = new T.PMREMGenerator(this.renderer), studio = new T.RoomEnvironment();
       try {
-        // The room texture only feeds blurred reflections. Bound its six
-        // offscreen passes on phones without softening the actual canvas.
-        const compact = this.autoQuality && Math.min(innerWidth,innerHeight) <= 600;
-        this.reflections = pm.fromScene(studio,.04,.1,100,{size:compact?128:256});
+        this.reflections = pm.fromScene(studio,.04,.1,100,{size:256});
         this.envMap = this.scene.environment = this.reflections.texture;
       } finally { studio.dispose();pm.dispose(); }
     }

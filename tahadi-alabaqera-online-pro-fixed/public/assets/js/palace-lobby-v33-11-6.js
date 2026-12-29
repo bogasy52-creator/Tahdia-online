@@ -43,9 +43,22 @@
   const side=document.createElement('div');side.className='pl-side';const online=document.createElement('span');online.className='pl-online';const go=document.createElement('span');go.className='pl-go';go.textContent='ادخل';side.append(online,go);
   card.append(icon,copy,side);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}});
   (document.querySelector('.h23-hero')||games).after(card); // 33.42.0: right under the showcase, where it is seen first
-  let lines=[],k=0,timer=0;
-  const rotate=()=>{if(!lines.length)return;line.style.opacity='0';setTimeout(()=>{line.textContent=lines[k++%lines.length];line.style.opacity='1';},300);};
-  const load=()=>{if(!window.BS_SOCIAL?.isLoggedIn?.()||document.hidden)return;window.BS_SOCIAL.loungeRecent?.().then(d=>{online.textContent=d.online?'● '+d.online+' متواجد':'';lines=(d.messages||[]).map(m=>(m.n||m.u)+': '+m.t);k=0;rotate();clearInterval(timer);if(lines.length>1)timer=setInterval(rotate,4500);}).catch(()=>{});};
+  let lines=[],k=0,timer=0,fade=0,revision=0;
+  const empty=line.textContent;
+  const reset=()=>{revision++;clearInterval(timer);clearTimeout(fade);lines=[];k=0;online.textContent='';line.textContent=empty;line.style.opacity='1';};
+  const rotate=()=>{if(!lines.length)return;line.style.opacity='0';fade=setTimeout(()=>{line.textContent=lines[k++%lines.length];line.style.opacity='1';},300);};
+  const load=()=>{
+    if(!window.BS_SOCIAL?.isLoggedIn?.()||document.hidden)return;
+    const current=++revision;
+    window.BS_SOCIAL.loungeRecent?.().then(d=>{
+      if(current!==revision)return;
+      reset();online.textContent=d.online?'● '+d.online+' متواجد':'';
+      lines=(d.messages||[]).map(m=>(m.n||m.u)+': '+m.t);
+      rotate();if(lines.length>1)timer=setInterval(rotate,4500);
+    }).catch(()=>{});
+  };
+  window.addEventListener('bs-player-blocked',reset);
+  window.addEventListener('bs-social-session',reset);
   load();setInterval(load,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
  })();}catch{}
  document.querySelectorAll('.palace-game,.palace-shortcut,.palace-minis a').forEach(link=>link.addEventListener('pointerdown',()=>window.BS_AUDIO?.unlock?.(),{passive:true}));

@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-22';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-fe97c188a6b8';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-99e50fb4e547';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.22",

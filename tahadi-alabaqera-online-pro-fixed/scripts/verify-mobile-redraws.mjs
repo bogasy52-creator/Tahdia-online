@@ -22,6 +22,7 @@ try {
       const options={viewer:0,active:0,sapphire:true};
       await renderLudoBoard(host,state,options);
       const svg=host.firstChild,defs=svg.querySelector('defs');
+      const firstDisc=host.querySelector('[data-seat="0"][data-token="0"] .ludo-disc');
       let builds=0,wrongSeat=0,picks=0,allocated=0;
       const make=document.createElementNS;
       document.createElementNS=function(...args){allocated++;return make.apply(this,args);};
@@ -31,6 +32,7 @@ try {
           const active=i%players;
           await renderLudoBoard(host,state,{...options,active,legal:[0],onPick:()=>picks++});
           if(host.firstChild!==svg||host.querySelector('defs')!==defs)builds++;
+          if(!firstDisc || !host.contains(firstDisc))throw Error('Stationary Ludo disc replaced');
           const yard=host.querySelector('.ludo-yard.on');
           if(!yard||Number(yard.getAttribute('data-yard'))!==ludoGeometry(state).corners[active]||
             yard.querySelector('.lw-yard-glow')?.getAttribute('display')==='none')wrongSeat++;

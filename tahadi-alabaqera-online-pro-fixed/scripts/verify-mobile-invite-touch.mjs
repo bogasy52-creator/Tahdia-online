@@ -30,7 +30,13 @@ try{
    await p.locator('.lb-invite').waitFor({state:'hidden',timeout:5000});
    await p.locator('#bsInviteFriendsModal.open').waitFor({state:'hidden',timeout:5000});
    // Close and open again on the same room; the first dismissal must leave no blocking backdrop.
-   await p.evaluate(()=>window.BS_LB_INVITE('960124'));
+   const code=invites[0].roomCode;
+   assert.match(code,/^\d{6}$/);
+   const stale=code==='960124'?'960125':'960124';
+   await p.evaluate(old=>window.BS_LB_INVITE(old),stale);
+   assert.equal(await p.locator('.lb-invite').count(),0,'a stale room must not be shared');
+   await p.evaluate(current=>window.BS_LB_INVITE(current),code);
+   assert.equal(await p.locator('.lb-invite-code b').textContent({timeout:5000}),code);
    const done=p.locator('.lb-invite .lb-invite-done');
    await done.tap({timeout:5000});
    await p.locator('.lb-invite').waitFor({state:'hidden',timeout:5000});

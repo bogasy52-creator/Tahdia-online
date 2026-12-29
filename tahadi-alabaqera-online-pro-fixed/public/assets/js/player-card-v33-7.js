@@ -136,6 +136,11 @@
     const set = (text, done = true) => { add.textContent = text; add.disabled = done; };
     if (rel === 'self') { const a = node('a', 'bs-btn', 'هذا ملفك · افتحه'); a.href = '/social'; actions.append(a); if (P) { const ch = button('غيّر صورتك', 'bs-btn'); ch.addEventListener('click', () => { close(); P.openPicker(); }); actions.append(ch); } return; }
     if (rel === 'guest') { const a = node('a', 'bs-btn primary', 'سجّل دخولك عشان تضيفه'); a.href = '/social?next=' + encodeURIComponent(location.pathname + location.search); actions.append(a); return; }
+    if (profile && window.BS_SOCIAL?.reportPlayer) {
+      const report = button('بلّغ عن اللاعب','bs-pcard-report');
+      report.onclick=()=>window.BS_SOCIAL.reportPlayer(profile.username,'profile');
+      actions.after(report);
+    }
     if (rel === 'friend') set('صديقك ✓');
     else if (rel === 'sent') set('طلبك مرسل ✓');
     else if (rel === 'received') set('اقبل طلب صداقته', false);

@@ -382,6 +382,25 @@
     const wrap = node('div', 'bs-pp-mod'); wrap.append(node('h3', 'bs-pp-title', 'صور مبلغ عنها'));
     box.append(wrap);
     let data; try { data = await window.BS_SOCIAL.moderation(); } catch { wrap.append(node('p', 'bs-pp-note', 'ما قدرنا نجيب البلاغات الحين.')); return; }
+    if (data.players?.length) {
+      const section = node('div','bs-pp-mod');
+      section.append(node('h3','bs-pp-title','بلاغات اللاعبين'));
+      wrap.before(section);
+      for (const r of data.players) {
+        const row=node('div','bs-pp-modrow'), copy=node('div');
+        const source={profile:'الملف',lounge:'الساحة',dm:'الخاص'}[r.origin]||'الحساب';
+        copy.append(node('b','','@'+r.username),node('small','',source+' · '+fmt.format(r.reports)+' بلاغ'));
+        const view=node('button','bs-btn','الملف'),done=node('button','bs-btn','تمت المراجعة');
+        view.type=done.type='button';
+        view.onclick=async()=>{const card=await needCard();card?.open({username:r.username});};
+        done.onclick=async()=>{
+          done.disabled=true;
+          try{await window.BS_SOCIAL.moderation(r.username,'reviewed',r.at);row.remove();}
+          catch(e){done.disabled=false;done.textContent=e.message||'حاول مجددًا';}
+        };
+        row.append(copy,view,done);section.append(row);
+      }
+    }
     const list = data.reports || [];
     if (!list.length) { wrap.append(node('p', 'bs-pp-note', 'ما فيه بلاغات ✓')); return; }
     for (const r of list) {

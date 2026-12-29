@@ -65,6 +65,11 @@ async function check(route, width, height) {
       (!room || u.searchParams.get('room')===data.roomCode));
     await guest.waitForLoadState('domcontentloaded');
     if (room) {
+      if (route === 'jewels') {
+        // A friend explicitly confirms their two tools before the room can join.
+        await guest.locator('.jw-tool-dialog[open] .jw-tool-confirm').tap();
+        await guest.locator('.jw-tool-dialog').waitFor({state:'detached'});
+      }
       await guest.locator('.lb-connect').waitFor({state:'detached'});
       assert.equal(await guest.locator('.ip-sheet').count(),0);
       const ready = {cipher:'#chLobby',reaction:'#chLobby',wordbomb:'#chLobby',focus:'#chLobby',

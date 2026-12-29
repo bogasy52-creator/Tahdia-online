@@ -391,12 +391,12 @@ function openSeason() {
 }
 
 /* ------------------------------------------------------------------ 33.19.0: settings, sound and the light mode */
-function applyQuality() { fpsSum = fpsN = fpsSlow = 0; if(scene)scene.autoQuality = save.gfx === 'auto'; const cores = navigator.hardwareConcurrency || 8, weak = (navigator.deviceMemory || 8) <= 2 || cores <= 2 || (/Android/i.test(navigator.userAgent) && cores <= 4); scene?.setQuality(save.gfx === 'low' || (save.gfx !== 'high' && weak) ? 'low' : 'high'); }
+function applyQuality() { fpsSum = fpsN = fpsSlow = 0; if(scene)scene.autoQuality = (save.gfx || 'auto') === 'auto'; const cores = navigator.hardwareConcurrency || 8, weak = (navigator.deviceMemory || 8) <= 2 || cores <= 2 || (/Android/i.test(navigator.userAgent) && cores <= 4); scene?.setQuality(save.gfx === 'low' || (save.gfx !== 'high' && weak) ? 'low' : 'high'); }
 let fpsSum = 0, fpsN = 0, fpsSlow = 0;
 // Two sustained slow windows first lower pixel cost. Only switch off the
 // expensive lighting if the smaller draw buffer is still too slow.
 function watchFps(dt) {
-  if (!scene || save.gfx !== 'auto' || scene.low || dt <= 0 || dt > .25) return;
+  if (!scene || !scene.autoQuality || scene.low || dt <= 0 || dt > .25) return;
   fpsSum += dt; fpsN++;
   if (fpsSum < 1.5 || fpsN < 12) return;
   fpsSlow = fpsN / fpsSum < 29 ? fpsSlow + 1 : 0;

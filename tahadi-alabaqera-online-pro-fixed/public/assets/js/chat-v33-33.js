@@ -54,6 +54,18 @@
     const top = el('header', 'ch-top'), back = el('button', 'ch-back', '→'), who = el('div', 'ch-who'), names = el('div');
     back.type = 'button'; back.setAttribute('aria-label', 'رجوع'); back.onclick = () => close();
     names.append(el('b', null, name || peer), el('span', null, '@' + peer)); who.append(face(peer, name), names); top.append(back, who);
+    const block = el('button','ch-back','حظر'); block.type='button';
+    block.setAttribute('aria-label','حظر اللاعب'); block.style.cssText='width:auto;padding-inline:10px;font-size:14px';
+    block.onclick=async()=>{
+      if (!window.confirm('حظر اللاعب وإزالة الصداقة؟')) return;
+      block.disabled=true;
+      try {await S().block(peer); if(openPeer===peer)close(); toast('تم حظر اللاعب');}
+      catch(error){block.disabled=false;toast(error.message);}
+    };
+    const report=el('button','ch-back','بلاغ'); report.type='button';
+    report.setAttribute('aria-label','بلّغ عن اللاعب');report.style.cssText=block.style.cssText;
+    report.onclick=()=>S().reportPlayer(peer,'dm');
+    top.append(report,block);
     const list = el('div', 'ch-list'); list.setAttribute('aria-live', 'polite');
     const { form, input, send } = composer(300, 'اكتب رسالة…');
     sheet.append(top, list, form); document.body.append(sheet); document.documentElement.classList.add('ch-lock');
@@ -100,7 +112,7 @@
     const list = el('div', 'ch-list ch-lounge-list'); list.setAttribute('aria-live', 'polite');
     const { form, input, send } = composer(200, 'قل شي للساحة…');
     wrap.append(head, list, form); box.replaceChildren(wrap);
-    const st = { list, online, input, send, me: S().profile?.()?.username || '', owner: false, tries: 0, closed: false, ws: null };
+    const st = { list, online, input, send, me: S().profile?.()?.username || '', owner: false, blocked: new Set(), tries: 0, closed: false, ws: null };
     lounge = st; list.append(el('div', 'ch-hint', 'نتصل بالساحة…')); connect(st);
     form.onsubmit = (e) => {
       e.preventDefault(); const text = input.value.trim(); if (!text) return;
@@ -108,9 +120,16 @@
       st.ws.send(JSON.stringify({ type: 'say', text })); input.value = ''; input.style.height = 'auto';
     };
   }
-  function connect(st) {
+  async function connect(st) {
     if (st.closed) return;
     const token = S()?.sessionToken?.(); if (!token) { st.list.replaceChildren(el('div', 'ch-hint', 'سجّل دخولك عشان تدخل الساحة')); return; }
+    // Load blocks before any message or avatar can show, including on rejoin.
+    try {
+      const dashboard = await S().me(true);
+      if(st.closed || S().sessionToken() !== token) return;
+      st.me = dashboard.profile?.username || S().profile?.()?.username || st.me;
+      st.blocked = new Set((dashboard.blocks || []).map(b => b.username));
+    } catch { return retry(st); }
     let ws; try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/social/lounge/ws', ['busraj-lounge-v1', 'st.' + token]); } catch { return retry(st); }
     st.ws = ws;
     ws.onmessage = (e) => {
@@ -133,9 +152,10 @@
   function setOnline(st, n) { st.online.textContent = n == null ? 'غير متصل…' : '● ' + n + ' في الساحة'; st.online.classList.toggle('is-live', n != null); }
   function muted(st, until) { st.input.disabled = true; st.send.disabled = true; st.input.placeholder = 'موقوف عن الكتابة لين ' + when(until); }
   function addLine(st, m, fresh) {
+    if(st.closed || st.blocked.has(m.u))return;
     st.list.querySelector('.ch-hint')?.remove();
     const stick = nearBottom(st.list), mine = m.u === st.me;
-    const row = el('div', 'ch-lmsg' + (mine ? ' is-mine' : '') + (m.o ? ' is-owner' : '') + (fresh ? ' is-new' : '')); row.dataset.id = m.id;
+    const row = el('div', 'ch-lmsg' + (mine ? ' is-mine' : '') + (m.o ? ' is-owner' : '') + (fresh ? ' is-new' : '')); row.dataset.id = m.id; row.dataset.author = m.u;
     const body = el('div', 'ch-lbody'), name = el('b', null, m.n || m.u);
     if (m.o) name.append(el('i', 'ch-crown', '👑 المدير'));
     if (m.inv && /^\/[a-z0-9-]{2,24}(\?(room=\d{6}|game=(paths|jewels)))?$/.test(String(m.inv.p || ''))) {
@@ -162,6 +182,16 @@
     const sendWs = (data) => { if (st.ws?.readyState === 1) st.ws.send(JSON.stringify(data)); };
     if (m.u !== st.me) {
       act('👥 أرسل طلب صداقة', () => S().requestFriend(m.u).then(() => toast('أرسلنا طلب الصداقة')).catch((e) => toast(e.message)));
+      act('بلّغ عن اللاعب', () => S().reportPlayer(m.u,'lounge'), 'is-warn');
+      act('حظر اللاعب وإخفاء رسائله', async () => {
+        if (st.closed || st.me !== S().profile?.()?.username) return;
+        try {
+          await S().block(m.u);
+          st.blocked.add(m.u);
+          for (const row of st.list.querySelectorAll('.ch-lmsg')) if (row.dataset.author === m.u) row.remove();
+          toast('تم الحظر. تقدر تفكّه من إعدادات الأصدقاء.');
+        } catch (error) {toast(error.message);}
+      }, 'is-warn');
       act('🚩 بلّغ عن الرسالة', () => sendWs({ type: 'report', id: m.id }), 'is-warn');
     }
     if (st.owner) {

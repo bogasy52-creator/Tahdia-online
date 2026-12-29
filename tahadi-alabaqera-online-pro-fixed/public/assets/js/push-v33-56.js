@@ -34,11 +34,16 @@
     const reg = await navigator.serviceWorker.getRegistration('/');
     return reg?.pushManager?.getSubscription() || null;
   }
+  const live = sub => !!sub && (!sub.expirationTime || Number(sub.expirationTime) > Date.now());
   async function state() {
     if (!supported()) return iphone() ? 'iphone' : 'unsupported';
     if (Notification.permission === 'denied') return 'denied';
     if (Notification.permission !== 'granted' || !account() || read(OWNER) !== account() || read(ON) !== '1') return 'off';
-    try { return await bounded(current()) ? 'on' : 'off'; } catch { return 'off'; }
+    try {
+      const owner = account(), sub = await bounded(current());
+      return owner === account() && live(sub) && Notification.permission === 'granted' &&
+        read(OWNER) === owner && read(ON) === '1' ? 'on' : 'off';
+    } catch { return 'off'; }
   }
   let changing = false, paintRow;
   async function enable() {
@@ -53,20 +58,22 @@
       // Keep the native permission dialog directly in the player's tap handler.
       const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
       if (permission !== 'granted') throw new Error(permission === 'denied' ? guidance.denied : 'ما تم السماح بالإشعارات. تقدر تحاول من إعدادات الأصدقاء.');
-      const [{ publicKey }, reg] = await Promise.all([social.pushKey(), bounded(registration())]);
+      const [{ publicKey }, reg] = await Promise.all([bounded(social.pushKey()), bounded(registration())]);
       if (changed()) throw new Error('تغيّر الحساب. حاول مرة ثانية.');
       const key = bytes(publicKey);
       let sub = await bounded(reg.pushManager.getSubscription());
-      if (sub && (read(OWNER) !== owner || !same(sub.options?.applicationServerKey, key))) {
+      if (changed()) throw new Error('تغيّر الحساب. حاول مرة ثانية.');
+      if (sub && (!live(sub) || read(OWNER) !== owner || !same(sub.options?.applicationServerKey, key))) {
         if (!await bounded(sub.unsubscribe())) throw new Error('تعذّر تجديد اشتراك الجهاز. حاول مرة ثانية.');
         sub = null;
       }
+      if (changed()) throw new Error('تغيّر الحساب. حاول مرة ثانية.');
       if (!sub) sub = await bounded(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
       try {
-        if (!changed()) await social.pushSubscribe(sub.toJSON());
+        if (!changed()) await bounded(social.pushSubscribe(sub.toJSON()));
         if (changed()) throw new Error('تغيّر الحساب. أعد التفعيل.');
       } catch (error) {
-        if (changed() || read(OWNER) !== owner) await sub.unsubscribe().catch(() => {});
+        if (changed() || read(OWNER) !== owner) await bounded(sub.unsubscribe()).catch(() => {});
         throw error;
       }
       write(OWNER, owner); write(ON, '1');
@@ -80,7 +87,7 @@
     try {
       const sub = await bounded(current());
       if (sub) {
-        const [server, browser] = await Promise.allSettled([window.BS_SOCIAL.pushUnsubscribe(sub.endpoint), bounded(sub.unsubscribe())]);
+        const [server, browser] = await Promise.allSettled([bounded(window.BS_SOCIAL.pushUnsubscribe(sub.endpoint)), bounded(sub.unsubscribe())]);
         if (server.status === 'rejected' && !browser.value) throw new Error('تعذّر إيقاف الإشعارات. حاول مرة ثانية.');
       }
       write(ON, ''); write(OWNER, ''); later();
@@ -151,6 +158,8 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintRow?.(); });
   window.addEventListener('pageshow', () => paintRow?.());
+  window.addEventListener('online', () => paintRow?.());
+  window.addEventListener('bs-social-session', () => {document.getElementById('pushOffer')?.remove();paintRow?.();});
   window.addEventListener('storage', e => { if ([ON, OWNER].includes(e.key)) paintRow?.(); });
   window.BS_PUSH = { supported, state, enable, disable, offer, settingsRow };
 })();

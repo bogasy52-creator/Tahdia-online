@@ -101,3 +101,23 @@ test('the release is 33.9.4 or later with its notes', async () => {
   assert.doesNotMatch(notes, /السلم والثعبان/);
   assert.match(await read('README-AR.md'), /RELEASE_V33_9_4_AR\.md/);
 });
+test('Player reports are distinct from photo moderation, deduplicated and private',async()=>{
+ const env=environment(), owner=await signup(env,'bosrag'), target=await signup(env,'other_user');
+ const a=await signup(env,'first_user'), b=await signup(env,'next_user');
+ const report=token=>api(env,'/api/social/report',{method:'POST',token,body:{kind:'player',origin:'dm',username:'other_user',text:'do not store'}});
+ const list=async()=> (await api(env,'/api/social/moderation',{token:owner.data.token})).data;
+ const close=at=>api(env,'/api/social/moderation',{method:'POST',token:owner.data.token,body:{username:'other_user',action:'reviewed',at}});
+ assert.equal((await report(target.data.token)).response.status,400);
+ for(let i=0;i<2;i++)assert.equal((await report(a.data.token)).response.status,200);
+ const first=await list();
+ assert.equal(first.players.length,1);
+ assert.equal(first.players[0].reports,1);
+ assert.equal(first.reports.length,0);
+ assert.equal((await api(env,'/api/social/moderation',{token:a.data.token})).response.status,403);
+ assert.equal((await report(b.data.token)).response.status,200);
+ assert.equal((await close(first.players[0].at)).response.status,409);
+ const {players}=await list();
+ assert.deepEqual(players,[{username:'other_user',origin:'dm',reports:2,at:players[0].at}]);
+ assert.equal((await close(players[0].at)).response.status,200);
+ assert.deepEqual((await list()).players,[]);
+});

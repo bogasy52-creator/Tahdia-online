@@ -281,6 +281,14 @@ export async function handleSocialRequest(request, env, options = {}) {
     const other = normalizeUsername(body.username);
     const stub = validUsername(other) && other !== auth.username ? stubFor(env, other) : null;
     if (!stub) return json({ ok: false, error: "اسم المستخدم غير صالح" }, 400);
+    if (body.kind === 'player') {
+      const origin = ['profile','lounge','dm'].includes(body.origin) ? body.origin : 'profile';
+      const target = await publicProfile(env,other);
+      if (!target) return json({ok:false,error:'الحساب غير موجود'},404);
+      const owner = stubFor(env, OWNER_USERNAME);
+      const result = await call(owner, '/moderation/player', {username:other, origin, reporter:auth.username});
+      return json(result.response.ok ? {ok:true} : {ok:false,error:'تعذّر تسليم البلاغ. حاول مرة ثانية.'}, result.response.status);
+    }
     const result = await call(stub, "/photo/report", { reporter: auth.username });
     if (result.response.ok && result.data.first) {
       const owner = stubFor(env, OWNER_USERNAME);
@@ -296,6 +304,10 @@ export async function handleSocialRequest(request, env, options = {}) {
     if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
     const body = await request.json().catch(() => ({}));
     const other = normalizeUsername(body.username), stub = validUsername(other) ? stubFor(env, other) : null;
+    if (stub && body.action === 'reviewed') {
+      const result = await call(auth.stub,'/moderation/reviewed',{username:other,at:body.at,secret:auth.secret});
+      return json(result.data,result.response.status);
+    }
     if (!stub || !["remove", "keep"].includes(body.action)) return json({ ok: false, error: "invalid" }, 400);
     await call(stub, "/photo/moderate", { actor: OWNER_USERNAME, action: body.action });
     await call(auth.stub, "/moderation/done", { username: other });
@@ -399,7 +411,8 @@ export async function handleSocialRequest(request, env, options = {}) {
     const other = normalizeUsername(body.username);
     if (!validUsername(other) || other === auth.username) return json({ ok: false, error: "اسم المستخدم غير صالح" }, 400);
     const otherStub = stubFor(env, other);
-    await call(auth.stub, "/friend/block", { username: other });
+    const result = await call(auth.stub, "/friend/block", { username: other });
+    if (!result.response.ok || !result.data?.ok) return json({ ok: false, error: "تعذّر حظر اللاعب. حاول مرة ثانية." }, result.response.ok ? 502 : result.response.status);
     if (otherStub) {
       await Promise.allSettled([
         call(otherStub, "/friend/remove", { username: auth.username }),

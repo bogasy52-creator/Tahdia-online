@@ -120,9 +120,11 @@ function buildBoard() {
 }
 // side streets read along the board's edge: their text box is the cell turned on its side
 function sizeSides() {
-  for (const el of cells) if (el.classList.contains('side-left') || el.classList.contains('side-right')) {
-    if (el.classList.contains('corner')) continue;
-    el.style.setProperty('--h', el.offsetHeight + 'px'); el.style.setProperty('--w', el.offsetWidth + 'px');
+  const sides = cells.filter(el => !el.classList.contains('corner') && (el.classList.contains('side-left') || el.classList.contains('side-right')));
+  const bounds = sides.map(el => [el, el.offsetHeight, el.offsetWidth]);
+  for (const [el, height, width] of bounds) {
+    el.style.setProperty('--h', height + 'px');
+    el.style.setProperty('--w', width + 'px');
   }
   fitNames(); placeTray();
 }
@@ -139,12 +141,19 @@ function placeTray() {
 }
 // 33.35.0: no word is ever cut on a square — a long name (الكورنيش، الظهران) gets a slightly smaller type instead
 function fitNames() {
-  for (const el of cells) for (const t of el.querySelectorAll('.mp-in > b, .mp-in > small')) {
-    t.style.fontSize = '';
-    if (!t.clientWidth) continue;
-    let size = parseFloat(getComputedStyle(t).fontSize), guard = 0;
-    const min = t.tagName === 'B' ? 5.6 : 5.2;
-    while ((t.scrollWidth > t.clientWidth + 0.5 || t.scrollHeight > t.clientHeight + 1) && size > min && guard++ < 14) { size -= 0.5; t.style.fontSize = size + 'px'; }
+  // Read all labels before writing any sizes. A pass now incurs a single
+  // layout, regardless of how many street names need shrinking.
+  const labels = cells.flatMap(el => [...el.querySelectorAll('.mp-in > b, .mp-in > small')]);
+  for (const t of labels) t.style.fontSize = '';
+  let items = labels.filter(t => t.clientWidth).map(t => ({
+    t, size: parseFloat(getComputedStyle(t).fontSize), min: t.tagName === 'B' ? 5.6 : 5.2
+  }));
+  for (let pass = 0; pass < 14 && items.length; pass++) {
+    items = items.filter(({t,size,min}) => size > min && (t.scrollWidth > t.clientWidth + 0.5 || t.scrollHeight > t.clientHeight + 1));
+    for (const item of items) {
+      item.size -= .5;
+      item.t.style.fontSize = item.size + 'px';
+    }
   }
 }
 // The centre label opens the same deed as the physical tile, even on narrow screens.
@@ -174,7 +183,11 @@ function paintBoard() {
     el.classList.toggle('mortgaged', Boolean(game.mortgaged[sq.index]));
     el.classList.toggle('monopoly', Boolean(sq.group && owner !== null && M.ownsGroup(game, owner, sq.group)));
     el.style.setProperty('--owner', owner !== null ? game.players[owner].color : 'transparent');
-    const houses = el.querySelector('.houses'); if (houses) houses.innerHTML = h === 5 ? HOTEL : HOUSE.repeat(h);
+    const houses = el.querySelector('.houses');
+    if (houses && houses.dataset.count !== String(h)) {
+      houses.innerHTML = h === 5 ? HOTEL : HOUSE.repeat(h);
+      houses.dataset.count = String(h);
+    }
     el.classList.toggle('here', sq.index === turnPos && game.winner === null);
   }
 }
@@ -959,7 +972,14 @@ function focusToken(jump = false) {
 }
 $('mpZoom').addEventListener('click', () => setZoom(!zoomed));
 { let last = 0; $('mpBoard').addEventListener('pointerup', (e) => { if (e.target.closest('.mp-cell')) { const now = Date.now(); if (now - last < 320) { setZoom(!zoomed); last = 0; } else last = now; } }); }
-addEventListener('resize', () => { if (game && !$('mpGame').hidden) { sizeSides(); placeTokens(); } });
+let resizeFrame = 0;
+addEventListener('resize', () => {
+  if (resizeFrame || !game || $('mpGame').hidden) return;
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = 0;
+    if (game && !$('mpGame').hidden) { sizeSides(); placeTokens(); }
+  });
+});
 // the web font arrives after the first paint: measure the names again with the real letters
 try { document.fonts?.ready?.then(() => { if (game && !$('mpGame').hidden) { fitNames(); placeTokens(); placeTray(); } }); } catch {}
 // the middle of the board changes as messages come and go: keep the dice on their spot

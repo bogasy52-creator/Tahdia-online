@@ -397,7 +397,7 @@ export function renderLudoBoard(host, state, options = {}) {
     svg.append(layer);
     host.replaceChildren(svg);
     host.dataset.turns = String(k);
-    table = {key, id:ID, svg, layer, active};
+    table = {key, id:ID, svg, layer, active, discs:new Map()};
     tables.set(host,table);
   } else {
     ID = table.id;
@@ -443,7 +443,21 @@ export function renderLudoBoard(host, state, options = {}) {
     const node = el('g', { class: 'ludo-pawn-at', 'data-seat': s.seat, 'data-token': s.token, transform: `translate(${s.at.x.toFixed(1)} ${s.at.y.toFixed(1)})` });
     const canPick = s.seat === options.active && legal.has(s.token);
     if (canPick) { node.classList.add('can-pick'); node.append(el('circle', { r: six?15:s.where==='yard'?26:21, class: 'ludo-pick-ring', fill: 'none', stroke: '#ffffff', 'stroke-width': 3 })); }
-    node.append(el('g', { class: 'ludo-bob' }, [disc(g0.corners[s.seat] ?? s.seat, s.token + 1, s.where === 'yard' ? (six ? 1.05 : 1.7) : six && s.stackScale ? s.stackScale : s.small || s.squeeze || six ? .8 : 1.12, s.seat === viewer ? mine : 'royal')]));
+    // Reuse only the decorative subtree. The moving wrapper, hit target
+    // and its handlers still belong to this exact room snapshot.
+    const colour = g0.corners[s.seat] ?? s.seat, design = s.seat === viewer ? mine : 'royal';
+    const size = s.where === 'yard' ? (six ? 1.05 : 1.7) : six && s.stackScale ? s.stackScale : s.small || s.squeeze || six ? .8 : 1.12;
+    const slot = s.seat * 4 + s.token;
+    let art = table.discs.get(slot);
+    if (!art || art.design !== design || art.colour !== colour) {
+      const pieces = [disc(g0.corners[s.seat] ?? s.seat, s.token + 1, size, design)];
+      art = {design, colour, size, shape:pieces[0], bob:el('g', {class:'ludo-bob'}, pieces)};
+      table.discs.set(slot, art);
+    } else if (art.size !== size) {
+      art.shape.setAttribute('transform', 'scale(' + size + ')');
+      art.size = size;
+    }
+    node.append(art.bob);
     if (canPick) {
       const hit = el('circle', { r: six?18:s.where==='yard'?32:26, fill: 'transparent', class: 'ludo-hit', tabindex: 0, role: 'button', 'aria-label': `حرّك الحجر ${s.token + 1}` });
       hit.addEventListener('click', (e) => { if (six && e.detail!==0 && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) return; e.stopPropagation(); options.onPick?.(s.token); });
