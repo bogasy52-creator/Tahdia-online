@@ -2400,7 +2400,7 @@ html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-sh
 html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="high"]{box-shadow:0 0 0 2px #ffe39b,0 0 26px #f5b76e86,0 3px 0 #06151d!important}
 html body.jewels-vault.jw-studio.mm5 #game.jw-showdown.jw-away-turn .jw-wrap{box-shadow:0 0 0 1px #dc985c,0 3px 0 #071018,0 0 12px #d78e3833!important}
 /* Keep the fifth slot without changing the approved purple lobby. */
-html body.jewels-page .jw-variant-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+html body.jewels-page .jw-variant-options{grid-template-columns:repeat(4,minmax(0,1fr))}
 html body.jewels-page .jw-variant-options button[data-jw-variant="duel"]{font-weight:950}
 @media(prefers-reduced-motion:no-preference){
  html body.jewels-vault.jw-studio.mm5 #game .jw-plate.on-turn .jw-arena-mascot img{animation:jw-arena-breath21 2.5s ease-in-out infinite}
@@ -2413,6 +2413,153 @@ html body.jewels-page.jw-light-effects #game .jw-plate.on-turn .jw-arena-mascot 
  html body.jewels-vault.jw-studio.mm5 #game.jw-turn-surge .jw-plate.on-turn{animation:jw-turn-enter21 .65s cubic-bezier(.16,.7,.3,1) both}
  @keyframes jw-turn-enter21{0%{filter:brightness(1.5);outline:2px solid var(--arena-accent);outline-offset:-1px}100%{filter:none;outline:0 solid transparent;outline-offset:4px}}
 }
+
+/* LEGENDS: compact original-purple roster, character cards and real skill cues. */
+.jw-hero-select{display:grid;gap:3px;min-width:0;width:100%;padding:3px 5px 4px;border-radius:10px;background:linear-gradient(120deg,#251745bb,#10162bbb);border:1px solid #8c65d84d}
+.jw-hero-h{font-size:11px;color:#ffe7ad;line-height:1.1}
+.jw-hero-roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.jw-hero-choice{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:31px 13px;align-items:center;justify-items:center;padding:1px!important;border:1px solid #68529899!important;background:linear-gradient(140deg,#22213b,#10101d)!important;min-width:0!important;min-height:0!important;height:47px!important;overflow:hidden;border-radius:7px!important;color:white!important;isolation:isolate;line-height:1.05!important}
+.jw-hero-choice img{width:100%;height:33px;object-fit:cover;object-position:50% 32%;transition:transform 160ms ease;border-radius:5px}
+.jw-hero-choice span{position:relative;font-size:9px;font-weight:900;white-space:nowrap;z-index:1}
+.jw-hero-choice[aria-checked="true"]{border-color:var(--hero-color)!important;box-shadow:0 0 8px color-mix(in srgb,var(--hero-color) 55%,transparent),inset 0 0 0 1px var(--hero-color)}
+.jw-hero-choice[aria-checked="true"] img{transform:scale(1.08)}
+.jw-hero-note{font-size:9px!important;margin:0!important;line-height:1.15!important;color:#e8d9ff;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jw-tool-dialog .jw-hero-choice{height:68px!important;grid-template-rows:47px 15px}
+.jw-tool-dialog .jw-hero-choice img{height:49px}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait{border-radius:10px 10px 4px 4px;border:1px solid var(--hero-color);box-shadow:0 0 10px color-mix(in srgb,var(--hero-color) 30%,transparent);overflow:hidden;background:#11182f}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait img{object-fit:cover!important;object-position:50% 30%;filter:none!important;transform-origin:50% 43%}
+html body.jewels-vault.jw-studio.mm5 #game .jw-two-tools.jw-with-hero{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1fr)!important;gap:4px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost{grid-template-columns:31px minmax(0,1fr)!important;min-height:42px!important;padding:3px 4px!important;gap:3px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost-art,html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost.ready .jw-boost-art{width:31px!important;height:31px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost-copy{gap:1px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost-copy b{font-size:10px!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-tool-description{display:none!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-power{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px;min-width:0;min-height:42px;padding:3px 4px;border-radius:10px;background:linear-gradient(120deg,#26324b,#111e32);border:1px solid color-mix(in srgb,var(--hero-color) 54%,#334358);color:#fff;box-shadow:0 3px #07131f;align-self:stretch;align-items:center;order:100;overflow:hidden;text-align:start}
+.jw-hero-power img{width:32px;height:35px;border-radius:5px;object-fit:cover;object-position:center 28%;border:1px solid var(--hero-color)}
+.jw-hero-power div{display:grid;gap:3px;min-width:0}.jw-hero-power b{font-size:10px;white-space:nowrap}.jw-hero-power small{font-size:9px;color:#e5dcff;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.jw-hero-power i{height:4px;background:#050817;display:block;border-radius:6px;overflow:hidden}.jw-hero-power i em{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--hero-color),#fff);box-shadow:0 0 7px var(--hero-color);transition:width .16s}
+.jw-hero-power.ready{border-color:var(--hero-color)!important;box-shadow:0 0 13px color-mix(in srgb,var(--hero-color) 70%,transparent),0 3px #07131f!important}
+.jw-hero-power.aim{outline:2px solid var(--hero-color);outline-offset:1px}
+.jw-hero-power:disabled{opacity:.76}
+@media(max-height:650px) and (orientation:portrait){.jw-hero-choice{height:38px!important;grid-template-rows:23px 12px}.jw-hero-choice img{height:25px}.jw-hero-select{padding:2px 3px;gap:2px}.jw-hero-note{font-size:8px!important}}
+@media(max-width:360px){html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost{grid-template-columns:25px minmax(0,1fr)!important;padding:2px 3px!important}.jw-hero-power{grid-template-columns:25px minmax(0,1fr)!important}.jw-hero-power img{width:25px;height:30px}html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost-art,html body.jewels-vault.jw-studio.mm5 #game .jw-with-hero .jw-boost.ready .jw-boost-art{width:25px!important;height:25px!important}}
+/* The hero card stays in the existing heading row; no extra lobby height. */
+.jw-loadout-head{display:flex!important;align-items:center;justify-content:space-between;gap:3px;line-height:1;min-height:0!important}
+.jw-hero-chip{display:flex!important;align-items:center;gap:3px;font-size:9px!important;color:#fff!important;line-height:1!important;border:1px solid var(--hero-color)!important;border-radius:5px!important;background:#19132b!important;padding:1px 4px!important;height:17px!important;min-height:0!important;max-width:55%;white-space:nowrap}
+.jw-hero-chip img{width:14px;height:14px;border-radius:3px;object-fit:cover;object-position:50% 20%}.jw-hero-chip i{font-style:normal;color:var(--hero-color);font-size:10px}
+.jw-hero-gallery{position:fixed!important;inset:0!important;margin:auto!important;width:min(94vw,660px)!important;max-height:94dvh!important;padding:12px!important;overflow:auto!important;background:linear-gradient(135deg,#1c103e,#0b1325)!important;color:#fff!important;border:1px solid #a489e5!important;border-radius:18px!important;box-shadow:0 24px 80px #02040be0!important;z-index:30000!important;direction:rtl}
+.jw-hero-gallery::backdrop{background:#070612d9;backdrop-filter:blur(6px)}
+.jw-hero-gallery .jw-hero-select{background:none;border:0;gap:8px;padding:0}
+.jw-hero-gallery .jw-hero-h{font-size:20px;font-weight:1000;text-align:center;color:#fff0c8}
+.jw-hero-gallery .jw-hero-roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.jw-hero-gallery .jw-hero-choice{height:clamp(145px,35vh,245px)!important;grid-template-rows:minmax(0,1fr) 22px 29px;grid-template-columns:1fr;gap:1px;align-items:stretch;padding:0 0 5px!important;background:linear-gradient(30deg,#090c1b,#281c43)!important;border:1px solid color-mix(in srgb,var(--hero-color) 55%,#313957)!important}
+.jw-hero-gallery .jw-hero-choice img{height:100%!important;width:100%;object-fit:cover;object-position:center 27%;border-radius:0}
+.jw-hero-gallery .jw-hero-choice span{font-size:15px;color:white}
+.jw-hero-gallery .jw-hero-choice small{font-size:9px;font-weight:750;color:#e9dbff;line-height:1.2;white-space:normal;padding:1px 5px}
+.jw-hero-gallery .jw-hero-choice[aria-checked=true]{border:2px solid var(--hero-color)!important}
+.jw-hero-gallery .jw-hero-note{font-size:11px!important;white-space:normal}
+.jw-gallery-close{width:100%;margin-top:8px;min-height:33px;border-radius:8px;background:#36245b;color:#fff3cc;border:1px solid #8c70bb;font-weight:800}
+@media(orientation:landscape){.jw-hero-gallery .jw-hero-roster{grid-template-columns:repeat(4,minmax(0,1fr))}.jw-hero-gallery .jw-hero-choice{height:clamp(130px,58dvh,315px)!important}.jw-hero-gallery .jw-hero-h{font-size:16px}}
+@media(max-height:620px) and (orientation:portrait){.jw-hero-gallery .jw-hero-choice{height:32dvh!important}.jw-hero-chip{height:14px!important}.jw-hero-chip img{width:11px;height:11px}.jw-hero-gallery .jw-hero-h{font-size:16px}}
+@media(max-height:390px) and (orientation:landscape){.jw-hero-chip{height:13px!important}.jw-hero-chip img{width:10px;height:10px}.jw-hero-gallery .jw-hero-choice{height:56dvh!important}}
+.jw-winner-hero{position:relative;isolation:isolate;overflow:hidden;border-color:var(--hero-color)!important;box-shadow:0 0 18px color-mix(in srgb,var(--hero-color) 43%,transparent)!important}
+.jw-winner-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#090c24f5,#090c2480 60%,#090c2440),var(--hero-art) center 20%/cover;opacity:.8}
+.jw-hero-gallery .jw-hero-choice img{object-position:center top!important}
+.jw-hero-gallery .jw-hero-choice[aria-checked=true] img{transform:none}
+
+/* 33.59.30: the heroes act inside their arena. All 64 board cells stay visible. */
+#jwHeroTrail{position:fixed;inset:0;width:100vw;height:100dvh;z-index:59;pointer-events:none;background:transparent!important;opacity:1;contain:strict}
+#jwHeroTrail[hidden]{display:none!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;filter:drop-shadow(0 5px 5px #0009);isolation:isolate}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait::before{content:'';position:absolute;z-index:-1;inset:12% 1% 1%;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--hero-color) 24%,transparent),transparent 69%);opacity:.7;pointer-events:none}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait img.jw-hero-sprite{object-fit:contain!important;object-position:center bottom!important;width:100%!important;height:100%!important;animation:none!important;filter:none!important;transform-origin:center bottom;transform:scaleX(var(--hero-facing,1));will-change:auto}
+.jw-hero-portrait[data-facing="flip"]{--hero-facing:-1}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.jw-has-legend .jw-scorebox{z-index:2}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait.jw-hero-prep::before,html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait.jw-hero-cast::before{opacity:1;filter:brightness(1.6)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait.jw-hero-prep img{animation:heroWind24 .15s both ease-in!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait.jw-hero-cast img{animation:heroRelease24 .37s both cubic-bezier(.14,.8,.22,1)!important;filter:drop-shadow(0 0 4px var(--hero-color))!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait.jw-hero-victory img{animation:heroWin24 .43s both ease-in-out!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait.jw-hero-enter img{animation:heroEnter24 .55s both cubic-bezier(.13,.83,.22,1)!important}
+@keyframes heroWind24{from{transform:scaleX(var(--hero-facing,1)) translateY(0)}to{transform:scale(var(--hero-facing,1),.94) translateY(3px) rotate(-3deg)}}
+@keyframes heroRelease24{0%{transform:scale(var(--hero-facing,1),.94) translateY(2px)}35%{transform:scale(calc(var(--hero-facing,1)*1.10),1.07) translateY(-3px) rotate(2deg)}100%{transform:scaleX(var(--hero-facing,1)) translateY(0)}}
+@keyframes heroWin24{0%{transform:scaleX(var(--hero-facing,1)) translateY(0)}40%{transform:scale(calc(var(--hero-facing,1)*1.06),1.04) translateY(-4px)}100%{transform:scaleX(var(--hero-facing,1)) translateY(0)}}
+@keyframes heroEnter24{0%{opacity:.2;transform:scale(calc(var(--hero-facing,1)*.82),.82) translateY(10px)}68%{opacity:1;transform:scale(calc(var(--hero-facing,1)*1.04),1.04) translateY(-2px)}100%{transform:scaleX(var(--hero-facing,1)) translateY(0)}}
+@media(orientation:portrait) and (min-height:700px){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait{width:clamp(60px,calc(65px + var(--jw-hud-extra)*.58),150px)!important;height:clamp(60px,calc(65px + var(--jw-hud-extra)*.58),150px)!important;bottom:9px!important}
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate.jw-has-legend .jw-scorebox{top:35px!important}
+}
+@media(orientation:portrait) and (max-height:699px){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-portrait{width:clamp(44px,calc(44px + var(--jw-hud-extra)*.30),76px)!important;height:clamp(44px,calc(44px + var(--jw-hud-extra)*.30),76px)!important;bottom:4px!important}
+}
+@media(prefers-reduced-motion:reduce){#jwHeroTrail{display:none!important}.jw-hero-sprite{animation:none!important}}
+html body.jw-light-effects #jwHeroTrail{display:none!important}
+
+/* 33.59.30: collectible color energy and distinct character choreography. */
+.jw-hero-power .jw-energy-pips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;direction:ltr;height:5px;min-width:0}
+.jw-hero-power .jw-energy-pips span{background:#080e1d;border:1px solid #78829a66;clip-path:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%)}
+.jw-hero-power .jw-energy-pips span.filled{background:var(--energy-color);border-color:#ffffffe0;box-shadow:0 0 6px var(--hero-color)}
+.jw-hero-power div>i{display:none!important}
+.jw-hero-power.ready{background:linear-gradient(110deg,color-mix(in srgb,var(--hero-color) 40%,#101930),#131d37)!important;opacity:1!important}
+.jw-hero-power.ready b{color:#fff6d1;font-size:9px;overflow:hidden;text-overflow:ellipsis}
+.jw-hero-power.ready small{color:#fff8ca;font-weight:900}
+.jw-hero-power.spent{filter:saturate(.45);opacity:.6!important}
+.jw-power-collect{animation:heroCollect25 .36s ease-out}
+.jw-power-awaken{animation:heroMeterAwaken25 .8s ease-out}
+@keyframes heroCollect25{35%{filter:brightness(1.65)}100%{filter:none}}
+@keyframes heroMeterAwaken25{0%{filter:brightness(1)}30%{filter:brightness(1.9);box-shadow:0 0 22px var(--hero-color)}100%{filter:brightness(1)}}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.hero-charged .jw-hero-portrait::before{opacity:1;background:radial-gradient(ellipse at 50% 76%,color-mix(in srgb,var(--hero-color) 62%,transparent),transparent 70%);filter:brightness(1.2)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-hero-awaken img{animation:heroAwaken25 .85s ease-out!important;filter:drop-shadow(0 0 8px var(--hero-color))!important}
+@keyframes heroAwaken25{0%{transform:scaleX(var(--hero-facing,1))}35%{transform:scale(calc(var(--hero-facing,1)*1.09),1.13) translateY(-4px)}75%{transform:scale(calc(var(--hero-facing,1)*1.03),1.06)}100%{transform:scaleX(var(--hero-facing,1))}}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait.jw-hero-prep img{animation-duration:var(--wind-ms,.2s)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait.jw-hero-cast img{animation-duration:var(--cast-ms,.4s)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait[data-hero=phantom].jw-hero-cast img{animation-name:phantomSlash25!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait[data-hero=titan].jw-hero-cast img{animation-name:titanSlam25!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait[data-hero=shadow].jw-hero-cast img{animation-name:shadowPhase25!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait[data-hero=volt].jw-hero-cast img{animation-name:voltSurge25!important}
+@keyframes phantomSlash25{0%{transform:scaleX(var(--hero-facing,1)) translateX(-5px) rotate(-8deg)}40%{transform:scale(calc(var(--hero-facing,1)*1.12),1.02) translateX(6px) rotate(6deg)}100%{transform:scaleX(var(--hero-facing,1))}}
+@keyframes titanSlam25{0%{transform:scale(var(--hero-facing,1),1.07) translateY(-6px)}45%{transform:scale(calc(var(--hero-facing,1)*1.12),.85) translateY(5px)}75%{transform:scale(var(--hero-facing,1),1.04)}100%{transform:scaleX(var(--hero-facing,1))}}
+@keyframes shadowPhase25{0%{opacity:.5;transform:scale(var(--hero-facing,1),.89) rotate(8deg)}50%{opacity:1;transform:scale(calc(var(--hero-facing,1)*1.02),1.12) translateY(-6px) rotate(-5deg)}100%{opacity:1;transform:scaleX(var(--hero-facing,1))}}
+@keyframes voltSurge25{0%{transform:scaleX(var(--hero-facing,1)) translateX(-2px)}22%{transform:scale(calc(var(--hero-facing,1)*1.06),1.08) translateX(4px)}43%{transform:scale(calc(var(--hero-facing,1)*1.08),1.03) translateX(-3px)}68%{transform:scaleX(var(--hero-facing,1)) translateX(2px)}100%{transform:scaleX(var(--hero-facing,1))}}
+@media(prefers-reduced-motion:reduce){.jw-power-collect,.jw-power-awaken,.jw-hero-awaken img{animation:none!important}}
+.jw-arena-energy{display:none!important}
+@media(orientation:portrait) and (min-height:700px){
+ html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-arena-energy{display:grid!important;grid-template-columns:repeat(7,1fr);width:83%;height:8px;gap:3px;direction:ltr;margin:1px auto 2px;pointer-events:none}
+ .jw-arena-energy>span{clip-path:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%);border:1px solid #a4bace66;background:#060c18}
+ .jw-arena-energy>span.filled{border:1px solid #f0fff1;background:linear-gradient(135deg,#fff,var(--energy-color) 60%,#334658)}
+ .jw-arena-energy.full{filter:drop-shadow(0 0 4px var(--energy-color))}
+ .jw-arena-energy.spent{opacity:.5}
+}
+/* 33.59.30: two sides compete for their own energy on one board. */
+.jw-hero-power[data-energy=star] .jw-energy-pips>span,.jw-arena-energy[data-energy=star]>span{clip-path:polygon(50% 0,64% 31%,100% 36%,75% 61%,81% 100%,50% 80%,19% 100%,25% 61%,0 36%,36% 31%)}
+.jw-hero-power[data-energy=circle] .jw-energy-pips>span,.jw-arena-energy[data-energy=circle]>span{clip-path:circle(46%)}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-power.ready{border:2px solid #ffe294!important;box-shadow:0 0 9px var(--hero-color),inset 0 0 9px color-mix(in srgb,var(--hero-color) 30%,transparent)!important}
+.jw-hero-power.ready .jw-energy-pips span{background:var(--energy-color)}
+
+/* 33.59.30: each confirmed booster wave earns its own compact cinematic cue. */
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-wave-badge{position:absolute;z-index:7;bottom:8px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 4px;align-items:center;max-width:95%;padding:4px 6px 3px;border-radius:8px;background:linear-gradient(135deg,#071423ee,#19273fee);border:1px solid var(--hero-color);box-shadow:0 0 10px color-mix(in srgb,var(--hero-color) 55%,transparent);pointer-events:none;white-space:nowrap;isolation:isolate}
+.jw-wave-badge b{font-size:11px;color:#fff3ca;font-variant-numeric:tabular-nums}.jw-wave-badge span{font-size:9px;text-overflow:ellipsis;overflow:hidden;color:#fff;font-weight:800}.jw-wave-badge i{grid-column:1/-1;height:2px;border-radius:4px;background:linear-gradient(90deg,var(--hero-color),#fff);transform-origin:left;animation:jwWaveMeter27 .42s ease-out both}
+.jw-wave-badge.finished{border-color:#ffdc82}
+@keyframes jwWaveMeter27{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-height:699px){html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-wave-badge{bottom:4px;padding:2px 4px;gap:1px 3px}.jw-wave-badge b{font-size:9px}.jw-wave-badge span{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.jw-wave-badge i{animation:none}}
+
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait[data-wave="3"].jw-hero-cast img{filter:drop-shadow(0 0 9px var(--hero-color)) drop-shadow(0 0 4px #fff5cb)!important}
+.jw-wave-badge[data-wave="3"]{border-color:#ffdf91!important;box-shadow:0 0 14px var(--hero-color)!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-wave-badge{width:max-content;max-width:95%}
+
+/* Seven modes fit one row on short phones; accessible labels retain the full mode name. */
+@media (orientation:portrait) and (max-height:680px),(orientation:landscape) and (max-height:700px){
+ html body.jewels-page .jw-variant-options{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important}
+ html body.jewels-page .jw-variant-options button{font-size:9px!important;padding-inline:0!important;min-width:0!important;white-space:nowrap!important}
+}
+
+/* Articulated frame atlas, confined to character panel. The original image is a progressive fallback. */
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait .jw-rig-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;object-fit:contain;transform:scaleX(var(--hero-facing,1));transform-origin:center bottom;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px #03071488);}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait.jw-rigged img.jw-hero-sprite{visibility:hidden!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait .jw-rig-canvas{display:none!important}html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait.jw-rigged img.jw-hero-sprite{visibility:visible!important;animation:none!important}}
+
+/* Single texture live mesh: stable planted body, no sprite swaps or CSS bounce. */
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait img.jw-hero-sprite{animation:none!important;transform:scaleX(var(--hero-facing,1))!important;filter:none!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait .jw-rig-canvas{animation:none!important;transform:scaleX(var(--hero-facing,1))!important;filter:none!important}
 
 /* assets/css/table-studio-v33-16.css */
 /* Material finishes and the same responsive picker across the game screens. */

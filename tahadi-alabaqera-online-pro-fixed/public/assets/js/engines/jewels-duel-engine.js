@@ -196,7 +196,7 @@ function settle(s, seat, first, opts) {
       for (let y = H - 1; y >= 0; y--) { const t = b[at(x, y)]; if (t) { b[at(x, y)] = null; b[at(x, write)] = t; write--; } }
       for (let y = write; y >= 0; y--) b[at(x, y)] = gem(s, Math.floor(rnd(s) * JD.COLORS));
     }
-    phases.push({ clear: broken, made: makeList.map(([i, sp]) => [i, sp]), fx, pts: points, board: clone(b) });
+    phases.push({ clear: broken, colors, made: makeList.map(([i, sp]) => [i, sp]), fx, pts: points, ...(Number.isInteger(s.heroEnergyColor)?{heroEnergy:colors[s.heroEnergyColor]+makeList.filter(m=>m[2]===s.heroEnergyColor).length}:{}), board: clone(b) });
     // the next cascade
     const groups = findGroups(b);
     if (!groups.length) break;
@@ -362,6 +362,108 @@ export function playJewelsBooster(state, seat, id, cell) {
   Object.assign(s.last, { phases: result.phases, total: result.total, made: result.made });
   finishMove(s, seat, result, { usedMove: false });
   return s;
+}
+
+/** Hero strikes are separate from the two workshop tools. All targets and
+    refills are resolved by the same seeded board engine on server and client. */
+export const JEWELS_HEROES=Object.freeze({
+ phantom:Object.freeze({id:'phantom',name:'فانتوم',power:'صائد الكنوز',description:'يسحب الجواهر من اللوحة إلى حقيبته ثم يجمع دفعة جديدة',color:'#ff4266',need:7,waves:2}),
+ titan:Object.freeze({id:'titan',name:'تيتان',power:'مطر القنابل',description:'يرمي ثلاث قنابل حقيقية بألوان الأحجار ثم يفجّرها معًا',color:'#45baff',need:7,waves:2}),
+ shadow:Object.freeze({id:'shadow',name:'شادو',power:'خدع الألوان',description:'يحوّل صفّين إلى مجموعات متطابقة ويصنع قوى جديدة',color:'#b969ff',need:7,waves:2}),
+ volt:Object.freeze({id:'volt',name:'فولت',power:'مفاعل السلاسل',description:'يلتقط القوى الموجودة ويشغّلها في سلسلة؛ يزرع صواعق إن لم يجدها',color:'#50f0ad',need:7,waves:1})
+});
+export const normalizeJewelsHero=(id,fallback='phantom')=>Object.hasOwn(JEWELS_HEROES,id)?id:fallback;
+export const heroChargeColor=seat=>seat===0?3:0;
+const regular=(b,i)=>b[i]&&!b[i].s&&b[i].c>=0;
+export const HERO_WAVE_NAMES=Object.freeze({
+ phantom:Object.freeze(['سحب الكنوز','غنيمة ثانية']),
+ titan:Object.freeze(['إسقاط القنابل','تفجير متزامن']),
+ shadow:Object.freeze(['تحويل اللون','تشكيل تطابق جديد']),
+ volt:Object.freeze(['ربط القوى'])
+});
+// Four different rules, not four versions of a blast. All positions
+// are determined by the real board and the server seed.
+export function heroWavePlan(board,id,chargeColor=3,wave=0,previous=[]){
+ const empty={origins:[],clear:[],forge:[],recolor:[],fx:[],mechanic:'none'};
+ if(!Array.isArray(board)||board.length!==N||!Object.hasOwn(JEWELS_HEROES,id)||!Number.isInteger(wave)||wave<0||wave>=JEWELS_HEROES[id].waves)return empty;
+ const all=Array.from({length:N},(_,i)=>i),regulars=all.filter(i=>regular(board,i));
+ const distance=(a,b)=>Math.abs(xOf(a)-xOf(b))+Math.abs(yOf(a)-yOf(b));
+ const away=i=>previous.length?Math.min(...previous.map(x=>distance(i,x))):0;
+ const energy=i=>(board[i]?.c===chargeColor?3:0)+(board[i]?.s?2:0);
+ if(id==='phantom'){
+   const color=wave===0?chargeColor:mostColor(board,chargeColor);
+   const candidates=all.filter(i=>board[i].c===color&&board[i].s!=='ball').sort((a,b)=>away(b)-away(a)||a-b);
+   const clear=(candidates.length?candidates:regulars.length?regulars:all).slice(0,wave===0?6:8);
+   return {...empty,mechanic:'collect',origins:clear,clear};
+ }
+ if(id==='titan'){
+   if(wave===0){
+     const centers=regulars.filter(i=>xOf(i)>0&&xOf(i)<7&&yOf(i)>0&&yOf(i)<7),chosen=[];
+     const pool=centers.length>=3?centers:regulars.length>=3?regulars:all;
+     for(let n=0;n<3;n++){
+       const i=pool.filter(i=>!chosen.includes(i)).sort((a,b)=>{
+         const value=k=>area(xOf(k),yOf(k),1).reduce((sum,j)=>sum+energy(j),0)+(chosen.length?Math.min(...chosen.map(j=>distance(j,k)))*7:0);
+         return value(b)-value(a)||a-b;
+       })[0];chosen.push(i);
+     }
+     return {...empty,mechanic:'drop',origins:chosen,forge:chosen.map(i=>[i,'bomb',board[i].c<0?chargeColor:board[i].c])};
+   }
+   const bombs=previous.filter(i=>board[i]?.s==='bomb');return {...empty,mechanic:'detonate',origins:bombs,clear:bombs};
+ }
+ if(id==='shadow'){
+   // A real conversion builds a connected five-gem match. Existing
+   // specials are preserved and participate in the normal resolver.
+   const candidates=[];for(let y=0;y<H;y++)for(let x=0;x<=W-5;x++)candidates.push(Array.from({length:5},(_,k)=>at(x+k,y)));
+   const value=g=>g.filter(i=>regular(board,i)).length*10+g.reduce((s,i)=>s+away(i),0)+g.filter(i=>board[i].c===chargeColor).length*2;
+   const cells=candidates.sort((a,b)=>value(b)-value(a)||a[0]-b[0])[0];
+   const c=wave===0?chargeColor:mostColor(board,chargeColor);
+   const second=wave===1?candidates.filter(g=>Math.abs(yOf(g[0])-yOf(cells[0]))>=2)[0]||[]:[];
+   const allCells=[...cells,...second];
+   return {...empty,mechanic:'convert',origins:allCells,clear:allCells,recolor:allCells.filter(i=>board[i].s!=='ball').map(i=>[i,cells.includes(i)?c:chargeColor])};
+ }
+ const existing=all.filter(i=>board[i].s).sort((a,b)=>energy(b)-energy(a)||a-b).slice(0,4);
+ const seeds=existing.length>=3?[]:regulars.sort((a,b)=>energy(b)-energy(a)||a-b).slice(0,3-existing.length);
+ const targets=[...existing,...seeds];
+ return {...empty,mechanic:'relay',origins:targets,clear:targets,forge:seeds.map(i=>[i,'bolt',board[i].c])};
+}
+export const heroPlan=(board,id,chargeColor=3)=>heroWavePlan(board,id,chargeColor,0);
+export function heroTargets(board,id,cell,chargeColor=3){const p=heroPlan(board,id,chargeColor);return p.clear.length?p.clear:p.origins;}
+export function playJewelsHero(state,seat,id,cell){
+ if(state.winner!==null)throw Error('match_over');
+ if(seat!==state.turn)throw Error('wrong_turn');
+ if(!Object.hasOwn(JEWELS_HEROES,id))throw Error('unknown_hero');
+ if(!Number.isInteger(cell)||cell<0||cell>=N)throw Error('bad_cell');
+ const s=clone(state),color=s.heroEnergyColor??heroChargeColor(seat),waves=[],phases=[];
+ let total=0,made=0,previous=[];
+ s.seq++;
+ s.last={seq:s.seq,seat,kind:'booster',booster:'hero',hero:id,cell:27,heroOrigins:[],heroTargets:[],heroWaves:waves,before:clone(s.board),round:s.round,extra:false};
+ for(let n=0;n<JEWELS_HEROES[id].waves;n++){
+   const B=s.board,plan=heroWavePlan(B,id,color,n,previous),firstPhase=phases.length;
+   const wave={index:n+1,name:HERO_WAVE_NAMES[id][n],mechanic:plan.mechanic,origins:plan.origins,targets:plan.clear,firstPhase};
+   previous.push(...plan.origins);
+   let prepared=false;
+   if(plan.forge.length||plan.recolor.length){
+     for(const [i,sp,c] of plan.forge)B[i]=gem(s,c,sp);
+     for(const [i,c] of plan.recolor)B[i]={...B[i],c};
+     phases.push({heroForge:true,heroMechanic:plan.mechanic,clear:[],made:plan.forge.map(([i,sp])=>[i,sp]),recolored:plan.recolor.map(([i])=>i),fx:[],pts:0,board:clone(B),heroWave:n+1,heroWaveStart:true,heroDepth:0});
+     s.players[seat].specials+=plan.forge.length;prepared=true;
+   }
+   let clear=plan.clear,make=[];
+   if(plan.mechanic==='convert'){
+     const groups=findGroups(B),keep=new Set();
+     clear=[];
+     for(const g of groups){const sp=specialFor(g,s.powerRules),spot=g.cells.find(i=>regular(B,i));
+       if(sp&&Number.isInteger(spot)){make.push([spot,sp,sp==='ball'?-1:g.c]);keep.add(spot);}clear.push(...g.cells.filter(i=>!keep.has(i)));
+     }
+     if(!clear.length){clear=plan.clear.slice(0,3);}
+   }
+   const result=(clear.length||make.length)?settle(s,seat,{clear,make,fx:plan.fx},{charge:-1}):{phases:[],total:0,made:0};
+   for(const [j,phase] of result.phases.entries())phases.push({...phase,heroMechanic:j===0?plan.mechanic:'cascade',heroWave:n+1,heroWaveStart:!prepared&&j===0,heroDepth:j});
+   wave.lastPhase=phases.length-1;wave.points=result.total;wave.cleared=result.phases.reduce((sum,p)=>sum+(p.clear?.length||0),0);made+=result.made+plan.forge.length;total+=result.total;waves.push(wave);
+ }
+ s.last.cell=waves[0].origins[0]??27;s.last.heroOrigins=waves[0].origins;s.last.heroTargets=waves[0].targets;
+ Object.assign(s.last,{phases,total,made});
+ finishMove(s,seat,{phases,total,made},{usedMove:false});return s;
 }
 
 /* ---------- the computer player ---------- */

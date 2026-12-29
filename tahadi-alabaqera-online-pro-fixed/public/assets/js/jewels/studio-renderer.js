@@ -274,7 +274,7 @@ function boltBranches(path,seed){
  return branches;
 }
 
-export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects=()=>false,onScore=()=>{},onCascade=()=>{},onSound=()=>{},onPhase=()=>{},onFrame=()=>{},raf=fn=>requestAnimationFrame(fn),caf=id=>globalThis.cancelAnimationFrame?.(id),now=()=>performance.now()}={}) {
+export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects=()=>false,onScore=()=>{},onCascade=()=>{},onSound=()=>{},onPhase=()=>{},onHeroWave=()=>{},onFrame=()=>{},raf=fn=>requestAnimationFrame(fn),caf=id=>globalThis.cancelAnimationFrame?.(id),now=()=>performance.now()}={}) {
   const ctx=canvas.getContext('2d');
   const scene={board:[],tiles:new Map(),grid:[],size:400,dpr:1,pad:15,cell:46,selection:-1,cursor:0,hint:null,aim:[],focus:false,fx:[],parts:[],floaters:[],frame:0,shake:0};
   let epoch=0,animations=0,slowFrames=0,lastPaint=-Infinity;const pending=new Set();
@@ -508,10 +508,18 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     for(const floater of scene.floaters){const t=(time-floater.t0)/950;ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.translate(floater.x,floater.y-scene.cell*t*.8);ctx.scale(1+Math.sin(Math.min(1,t*3)*Math.PI)*.14,1+Math.sin(Math.min(1,t*3)*Math.PI)*.14);ctx.textAlign='center';ctx.direction='ltr';ctx.font=`800 ${Math.round(scene.cell*(floater.big?.71:.50))}px system-ui,sans-serif`;ctx.lineWidth=3.2;ctx.strokeStyle='#0c143d';ctx.strokeText(floater.text,0,0);ctx.fillStyle='#fff5d4';ctx.shadowColor='#f8bb5770';ctx.shadowBlur=5;ctx.fillText(floater.text,0,0);ctx.restore();}
   }
   async function animate(last,{skipSwap=false}={}){
-    const token=epoch;if(!last?.before)return false;scene.fx=[];scene.parts=[];scene.floaters=[];scene.shake=0;scene.pull=null;scene.selection=-1;scene.hint=null;scene.aim=[];setBoard(last.before);
+    const token=epoch;if(!last?.before)return false;const multi=Array.isArray(last.heroWaves),speed=multi?(last.phases.length>15?.48:last.phases.length>10?.65:.86):1;scene.fx=[];scene.parts=[];scene.floaters=[];scene.shake=0;scene.pull=null;scene.selection=-1;scene.hint=null;scene.aim=[];setBoard(last.before);
     if(last.kind==='swap'){if(skipSwap){const a=scene.tiles.get(scene.grid[last.a]),b=scene.tiles.get(scene.grid[last.b]);if(a&&b){[a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];[scene.grid[last.a],scene.grid[last.b]]=[scene.grid[last.b],scene.grid[last.a]];}}else if(!await swap(last.a,last.b,false,token))return false;}
     for(let k=0;k<(last.phases?.length||0);k++){
-      if(!active(token))return false;const phase=last.phases[k];if(k===0&&last.kind==='booster')launchTool(last.booster,last.cell??27);if(phase.shuffle){onCascade(phase.booster?'خلطة سحرية! ✨':'نرتّب فرصة جديدة',true);if(phase.booster)onSound('special',0,'shuffle');if(!await tween(phase.booster?260:180,t=>{for(const tile of scene.tiles.values()){tile.scale=1-t*.7;if(phase.booster)tile.alpha=1-t*.6;}},token))return false;setBoard(phase.board);
+      if(!active(token))return false;const phase=last.phases[k];if(phase.heroWaveStart){const wave=last.heroWaves?.[phase.heroWave-1];if(wave){if(wave.mechanic==='collect'){for(const i of wave.origins){const tile=scene.tiles.get(scene.grid[i]);if(tile)tile.alpha=0;}invalidate();}await onHeroWave({last,wave,board:scene.board});if(!active(token))return false;}}if(k===0&&last.kind==='booster'&&!multi)launchTool(last.booster,last.cell??27);if(phase.heroForge){
+        const ids=[...(phase.made||[]).map(([i])=>i),...(phase.recolored||[])],tiles=ids.map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
+        for(const tile of tiles){forge(tile.y*8+tile.x,tile.c);burst(tile,5);}
+        onSound('made',0);if(!await tween(220*speed,t=>{for(const tile of tiles){tile.scale=1+.16*Math.sin(t*Math.PI);tile.alpha=1-t*.5;}},token))return false;
+        setBoard(phase.board);const forged=ids.map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
+        for(const tile of forged){forge(tile.y*8+tile.x,tile.c);tile.scale=.4;}
+        if(!await tween(240*speed,t=>{for(const tile of forged)tile.scale=.4+.6*t+.18*Math.sin(t*Math.PI);},token))return false;
+        for(const tile of forged)tile.scale=1;continue;
+      }if(phase.shuffle){onCascade(phase.booster?'خلطة سحرية! ✨':'نرتّب فرصة جديدة',true);if(phase.booster)onSound('special',0,'shuffle');if(!await tween(phase.booster?260:180,t=>{for(const tile of scene.tiles.values()){tile.scale=1-t*.7;if(phase.booster)tile.alpha=1-t*.6;}},token))return false;setBoard(phase.board);
         // 33.10.5: «الخلطة» — the three gems it turns special pop in
         const grown=(phase.made||[]).map(([i])=>scene.tiles.get(scene.grid[i])).filter(Boolean);if(grown.length){grown.forEach(t=>{t.scale=0;burst(t,7);forge(t.y*8+t.x,t.c);});onSound('made',0);if(!await tween(320,t=>{for(const tile of grown)tile.scale=Math.min(1.25,t*1.5)-Math.max(0,t-.7)*.8;},token))return false;grown.forEach(t=>{t.scale=1;});}continue;}
       const gone=(phase.clear||[]).map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
@@ -526,19 +534,19 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
         onSound(effect?'special':'match',k,effect);
         if(phase.made?.length)onSound('made',k);
       }
-      onPhase({depth:k,phase,effect,gone,seat:last.seat});
+      onPhase({depth:phase.heroDepth??k,phase,effect,gone,seat:last.seat});
       if (phase.pts && !reduceMotion()) {
         const sum=(phase.clear||[]).reduce((v,i)=>[v[0]+i%8,v[1]+Math.floor(i/8)],[0,0]),count=Math.max(1,phase.clear.length);
         const x=scene.pad+(sum[0]/count+.5)*scene.cell, y=scene.pad+(sum[1]/count+.5)*scene.cell;
         scene.floaters.length=0;scene.floaters.push({text:'+'+phase.pts,x:Math.max(scene.cell,Math.min(x,scene.size-scene.cell)),y:Math.max(y,scene.cell*1.42),t0:now(),big:phase.pts>=15||k>=2});
       }
-      if(!await tween(175,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,delay=effect?Math.min(.33,Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8))*.046):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.085*Math.sin(local*Math.PI)-.19*local;tile.alpha=1-local;}},token))return false;
+      if(!await tween(175*speed,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,delay=effect?Math.min(.33,Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8))*.046):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.085*Math.sin(local*Math.PI)-.19*local;tile.alpha=phase.heroMechanic==='collect'?0:1-local;}},token))return false;
       for (const [i] of phase.made||[]) { const color=scene.tiles.get(scene.grid[i])?.c;scene.tiles.delete(scene.grid[i]); forge(i,color); }
       gone.forEach(tile=>scene.tiles.delete(tile.id));onScore(last.seat,phase.pts||0);
       const changes=[],made=new Set((phase.made||[]).map(([index])=>index)),fresh=Array(8).fill(0);phase.board.forEach((t,i)=>{if(!scene.tiles.has(t.i)&&!made.has(i))fresh[i%8]++;});
       phase.board.forEach((t,i)=>{const x=i%8,y=Math.floor(i/8);let tile=scene.tiles.get(t.i);if(!tile){tile={id:t.i,c:t.c,s:t.s,x,y:made.has(i)?y:y-fresh[x]-.4,scale:made.has(i)?0:1,alpha:1};scene.tiles.set(t.i,tile);}tile.c=t.c;tile.s=t.s;changes.push({tile,x0:tile.x,y0:tile.y,x,y,made:made.has(i)});});
       const distance=Math.max(1,...changes.map(m=>m.y-m.y0));scene.board=phase.board;
-      if(!await tween(Math.min(390,170+distance*28),t=>{for(const m of changes){const e=t<.83?(t/.83)**2:1-Math.sin((t-.83)/.17*Math.PI)*.045;m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;if(m.made)m.tile.scale=Math.min(1,t*2)*(1+Math.sin(t*Math.PI)*.13);}},token))return false;
+      if(!await tween(Math.min(390,170+distance*28)*speed,t=>{for(const m of changes){const e=t<.83?(t/.83)**2:1-Math.sin((t-.83)/.17*Math.PI)*.045;m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;if(m.made)m.tile.scale=Math.min(1,t*2)*(1+Math.sin(t*Math.PI)*.13);}},token))return false;
       changes.forEach(m=>{m.tile.x=m.x;m.tile.y=m.y;m.tile.scale=1;m.tile.alpha=1;});scene.grid=phase.board.map(t=>t.i);
     }
     invalidate();return active(token);

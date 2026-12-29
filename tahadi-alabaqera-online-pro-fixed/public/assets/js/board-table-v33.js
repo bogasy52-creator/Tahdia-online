@@ -5,7 +5,7 @@
    This module owns the room: the menu, the lobby, the connection, the steps to
    play one by one, and what happens after the match. The page only draws the
    game (`apply`) and sends its moves (`send`). */
-import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.59.13';
+import {BoardOnlineClient,createStepPlayer,bindRoomCountdown} from './board-online.js?v=33.59.30';
 import {ludoProgressValue} from './engines/ludo-engine.js?v=33.59.6-route';
 
 const QUICK_SEATS={snakes:4,zahra:6,jackaroo:6,dice:3,billiards:2,carrom:2,pegs:2,monopoly:4};

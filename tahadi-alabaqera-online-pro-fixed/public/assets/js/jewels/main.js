@@ -1,16 +1,18 @@
 import { playBoardCue, crystalNotes, stopBoardCues } from '../board-instruments.js?v=33.53.0';
 /* Jewels Studio: independent, equal-opening score runs. The engine owns results;
    the local Canvas replay owns animation. Opponent progress never redraws this board. */
-import { JR, BOOSTERS, jewelsModeRules, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf, isJewelsShowdown } from '../engines/jewels-race-engine.js?v=33.59.22';
-import { createTable } from '../board-table-v33.js?v=33.59.22';
-import { createJewelsRenderer, drawStudioHero, drawBoosterIcon, GEM_COLORS, loadJewelsArt, jewelsArtReady, jewelsPowerArtReady } from './studio-renderer.js?v=33.59.22';
+import { JR, BOOSTERS, jewelsModeRules, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf, isJewelsShowdown, JEWELS_HEROES, normalizeJewelsHero, heroTargets, heroChargeColor, heroPlan } from '../engines/jewels-race-engine.js?v=33.59.30';
+import { createTable } from '../board-table-v33.js?v=33.59.30';
+import { createJewelsRenderer, drawStudioGem, drawStudioHero, drawBoosterIcon, GEM_COLORS, loadJewelsArt, jewelsArtReady, jewelsPowerArtReady } from './studio-renderer.js?v=33.59.30';
 
-import { tapDestination, gestureDestination } from './touch-input.js?v=33.59.22';
-import { suggestJewelsSwap, analyzeJewelsSwap } from './advisor.js?v=33.59.22';
+import { tapDestination, gestureDestination } from './touch-input.js?v=33.59.30';
+import { createHeroMotion, heroSprite } from './hero-motion.js?v=33.59.30';
+import { suggestJewelsSwap, analyzeJewelsSwap } from './advisor.js?v=33.59.30';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 
 const $=selector=>document.querySelector(selector);
 const selectedTool=()=>window.BS_JEWELS_LOADOUT?.get?.()||['hammer','cross'];
+const selectedHero=()=>normalizeJewelsHero(window.BS_JEWELS_LOADOUT?.hero?.());
 const selectedVariant=()=>window.BS_JEWELS_LOADOUT?.mode?.()||'classic';
 let lightEffects=false;try{lightEffects=localStorage.getItem('bs_jewels_light_effects')==='1';}catch{}
 const W=JR.W,H=JR.H,N=W*H;
@@ -25,7 +27,7 @@ function ownLegal(){const p=player(),seat=mySeat();if(!p?.board||p.done||ctl.sta
 // long animation must never keep input locked or roll back accepted points.
 let stopReplay=null;
 async function replaySafely(task,limit=1700){
-  let timer,stop;const interruption=new Promise(resolve=>{stop=()=>{renderer.cancel();resolve(false);};timer=setTimeout(stop,limit);});
+  let timer,stop;const interruption=new Promise(resolve=>{stop=()=>{renderer.cancel();heroMotion.cancel();clearHeroWave();resolve(false);};timer=setTimeout(stop,limit);});
   stopReplay=stop;
   try{return await Promise.race([Promise.resolve(task()).catch(error=>{console.warn('jewels replay skipped',error);renderer.cancel();return false;}),interruption]);}catch(error){console.warn('jewels replay skipped',error);renderer.cancel();return false;}
   finally{clearTimeout(timer);if(stopReplay===stop)stopReplay=null;}
@@ -61,16 +63,35 @@ function gemSound(kind,cascade=0,effect=''){
 const effectName={rh:'صاروخ أفقي',rv:'صاروخ عمودي',bomb:'قنبلة',bomb2:'انفجار مزدوج',cross:'الصاروخان',storm:'العاصفة',hammer:'المطرقة',pick:'المنقار',ball:'جوهرة النور',crystal:'بلورة الطاقة',bolt:'ضربة البرق',bombline:'موجة صاروخية',all:'مسح كامل'};
 const flights=new Set();
 let extraTimer=0,turnPulseTimer=0;
-let replayCharge=null,charged=false,runPoints=0,chainTimer=0,previousBest=0;
+let replayCharge=null,replayHeroCharge=null,charged=false,runPoints=0,chainTimer=0,previousBest=0;
 // Three optional skill targets, derived from the actual score / special
 // counters on the current player's board. Never modify points or rewards.
 function vaultMission(p={}){
+ if(ctl.state?.variant==='hunt'){const color=['أحمر','أصفر','أخضر','أزرق','بنفسجي','برتقالي'][p.huntColor??0];return{short:'صيد '+color+' ×3',full:'جواهر '+color+' تعطي 3 نقاط؛ إجمالي المكافأة '+(p.huntBonus||0)};}
  const targets=[{key:'specials',target:3,label:'جواهر خاصة'},{key:'best',target:15,label:'ضربة قوية'},{key:'score',target:100,label:'نجمة'}];
  const i=targets.findIndex(t=>(Number(p[t.key])||0)<t.target);
  if(i<0)return{index:3,short:'الأهداف ✓',full:'أنجزت تحديات الجولة الثلاثة'};
  const t=targets[i],have=Math.max(0,Number(p[t.key])||0);return{index:i,short:t.key==='specials'?have+'/3 خاصة':t.key==='best'?'ضربة 15':'نجمة 100',full:t.label+' · '+have+' من '+t.target};
 }
 const boardTitle=()=>vaultMission(player()||{}).short;
+const HERO_INDEX=BOOSTERS.length;
+const heroOf=seat=>{const hero=JEWELS_HEROES[ctl.state?.players?.[seat]?.hero];return hero?{...hero,chargeColor:heroChargeColor(seat),chargeName:seat===0?'أزرق ★':'أحمر ●'}:null;};
+const heroArt=(id,face=false)=>'/assets/jewels-heroes/'+id+(face?'-face':'')+'.webp';
+function heroReady(p=player()){return Boolean(p?.hero&&p.heroCharge>=JEWELS_HEROES[p.hero].need);}
+const heroMotion=createHeroMotion({board:canvas,drawGem:drawStudioGem,geometry:()=>renderer.geometry(),lowMotion:()=>reduced()||lightEffects||document.hidden});
+let heroLead=Promise.resolve();
+function heroFx(id,seat,kind='strike',last=null){
+ const hero=JEWELS_HEROES[id];if(!hero)return Promise.resolve();
+ const actor=document.querySelector('.jw-plate[data-seat="'+seat+'"] .jw-hero-portrait');
+ if(kind==='strike'){
+   const notes={phantom:[['jet',-5,0,.20],['glass',8,190,.25],['glass',15,540,.23]],titan:[['thump',-11,0,.32],['air',-6,280,.26],['thump',-12,650,.49]],shadow:[['air',-2,0,.2],['glass',2,260,.22],['glass',14,570,.3]],volt:[['jet',5,0,.25],['glass',10,140,.19],['jet',12,240,.2],['glass',19,480,.30]]};const stage=Math.max(1,Math.min(3,last?.waveIndex||1));try{if(!playBoardCue(notes[id].map(([name,pitch,delay,vol])=>[name,pitch+(stage-1)*2,delay,Math.min(.55,vol*(stage===3?1.18:1))])))sound('combo',.5);}catch{sound('combo',.5);}window.BS_AUDIO?.vibrate?.(28);
+   // A small name cue in the HUD only. It never covers the playable board.
+   const who=actor?.closest('.jw-plate')?.querySelector('.jw-who small');if(who)who.textContent=hero.power;
+ }
+ const cells=last?.heroOrigins?.length?last.heroOrigins:[last?.cell];
+ return heroMotion.play(hero,actor,{kind,cells,stage:last?.waveIndex||1,mechanic:last?.heroMechanic,tiles:last?.heroTiles});
+}
+async function animateConfirmed(last){const lead=heroLead,epoch=ctl.epoch;if(last?.hero)await lead;if(!currentMatch(epoch)||document.hidden||(last?.hero&&lead!==heroLead))return false;try{return await renderer.animate(last);}finally{if(last?.hero&&currentMatch(epoch)){const actor=document.querySelector('.jw-plate[data-seat="'+last.seat+'"] .jw-hero-portrait');if(actor)heroMotion.finish(actor);}}}
 const MASCOTS=['astronaut','cat','fairy','fox','princess','robot'];
 function mascotFor(seat){const selected=String(ctl.users[seat]?.character||'').replace(/^character-/,'');return MASCOTS.includes(selected)?selected:ctl.bots[seat]?'robot':seat===0?'fox':'cat';}
 function clearChain() {
@@ -86,10 +107,12 @@ function clearFeedback() {
   for(const mote of flights)mote.remove();
   flights.clear();
   if (typeof stopBoardCues==='function') stopBoardCues();
-  replayCharge=null;
+  replayCharge=null;replayHeroCharge=null;clearHeroWave();heroMotion.cancel();heroLead=Promise.resolve();
 }
 function beginReplay(previous,last) {
   clearChain();clearTimeout(extraTimer);$("#jwExtraBadge")?.classList.remove("hit");wrap.classList.remove("jw-extra-energy"); runPoints=0; charged=false;previousBest=Number(previous?.best)||0;
+  heroLead=last.hero&&!last.heroWaves?heroFx(last.hero,last.seat,'strike',last):Promise.resolve();
+  replayHeroCharge=last.seat===mySeat()&&previous?.hero&&(last.kind==='swap'||last.hero)?(last.hero?0:previous.heroCharge||0):null;
   replayCharge=last.seat===mySeat()?BOOSTERS.map((bo,i)=>bo.id===last.booster?0:previous?.charge?.[i]||0):null;
 }
 function sendCrystal(tile,button,delay) {
@@ -112,21 +135,31 @@ function sendCrystal(tile,button,delay) {
   const motion=mote.animate(path,{duration:385,delay,fill:'both',easing:'cubic-bezier(.32,0,.32,1)'});
   motion.onfinish=motion.oncancel=()=>{flights.delete(mote);mote.remove();};
 }
+let heroWaveActive=null,heroWaveTimer=0;
+function clearHeroWave(){clearTimeout(heroWaveTimer);heroWaveActive=null;document.querySelectorAll('.jw-wave-badge').forEach(x=>x.remove());}
+function onHeroWave({last,wave,board}){
+ const hero=heroOf(last.seat);if(!hero)return Promise.resolve();
+ clearHeroWave();heroWaveActive={seat:last.seat,index:wave.index,name:wave.name,total:last.heroWaves.length};
+ const plate=document.querySelector('.jw-plate[data-seat="'+last.seat+'"]');
+ if(plate){const badge=document.createElement('span');badge.className='jw-wave-badge';badge.dataset.wave=String(wave.index);badge.style.setProperty('--hero-color',hero.color);badge.innerHTML='<b>'+wave.index+'/'+last.heroWaves.length+'</b><span>'+wave.name+'</span><i></i>';plate.append(badge);}
+ const title=$('#jwBoardTitle');title.textContent=wave.name+' · '+wave.index+'/'+last.heroWaves.length;title.classList.add('jw-chain');
+ return heroFx(last.hero,last.seat,'strike',{...last,heroOrigins:wave.origins,heroTargets:wave.targets,cell:wave.origins[0],waveIndex:wave.index,heroMechanic:wave.mechanic,heroTiles:board});
+}
 function phaseFeedback({seat,gone,phase,depth,effect}) {
   if (seat!==mySeat() || !replayCharge) return;
   const made=phase.made?.[0]?.[1];
   runPoints+=phase.pts||0;
-  const label=phase.finale?'الحسم ×2':depth?'سلسلة ×'+(phase.multiplier||depth+1):effectName[effect]||(made?'صنعت '+effectName[made]:'تطابق');
+  const label=phase.heroWave?((heroWaveActive?.name||'قدرة البطل')+(depth?' · سلسلة ×'+(depth+1):'')):phase.finale?'الحسم ×2':depth?'سلسلة ×'+(phase.multiplier||depth+1):effectName[effect]||(made?'صنعت '+effectName[made]:'تطابق');
   // Announce only real, confirmed special/chain events; no simulated points.
   // A celebration never intercepts a tap or adds an animation wait.
   if(!reduced()&&!lightEffects&&!document.hidden){
     const combo=depth>=3?'سلسلة أسطورية ×'+(depth+1):depth>=2?'سلسلة مذهلة ×'+(depth+1):
       effect==='all'?'عاصفة المنشور':effect==='bomb2'?'انفجار مزدوج':effect==='bombline'?'موجة صواريخ':effect==='cross'?'ضربة متقاطعة':
       effect==='bolt'?'صاعقة متسلسلة':effect==='crystal'?'انفجار البلورة':effect==='ball'||effect==='storm'?'طيف الجواهر':effect==='bomb'||effect==='hammer'?'انفجار طاقة':effect==='rh'||effect==='rv'?'ضربة صاروخية':made?'قوة جديدة':null;
-    if(combo)banner(combo,false,2);
+    if(combo&&!phase.heroWave)banner(combo,false,2);
   }
   const title=$('#jwBoardTitle');
-  title.textContent=label+'  ·  \u2066+'+runPoints+'\u2069';
+  title.textContent=(phase.huntBonus?'صيد اللون +'+phase.huntBonus+' · ':label)+'  ·  \u2066+'+runPoints+'\u2069';
   title.classList.add('jw-chain');
   const best=$('#jwBestHit');if(best)best.textContent=String(Math.max(previousBest,runPoints));
   // Let the board's own localized VFX carry the impact; avoid whole-board
@@ -134,6 +167,15 @@ function phaseFeedback({seat,gone,phase,depth,effect}) {
   wrap.dataset.chain=depth>=2?'high':effect||made?'special':'match';
   clearTimeout(chainTimer);chainTimer=setTimeout(clearChain,1580);
   let delay=0;
+  const hero=heroOf(seat),heroButton=$('.jw-hero-power');
+  if(hero&&heroButton&&replayHeroCharge!==null&&(player()?.heroCharge||0)>replayHeroCharge&&(phase.heroEnergy||0)>0){
+    const before=replayHeroCharge;replayHeroCharge=Math.min(player().heroCharge,replayHeroCharge+phase.heroEnergy);
+    paintHeroMeter(heroButton,hero,replayHeroCharge,false,false);paintArenaEnergy(seat,hero,replayHeroCharge,false);
+    const crystals=gone.filter(t=>t.c===hero.chargeColor&&t.s!=='ball');
+    for(const [i,t] of crystals.slice(0,4).entries())sendCrystal(t,heroButton,35*i);
+    if(before<hero.need&&replayHeroCharge>=hero.need){charged=true;heroButton.classList.add('jw-power-awaken');if(!phase.heroWave){heroFx(hero.id,seat,'charged');banner(hero.power+' · جاهز!',false,2);}}
+    else if(!lightEffects&&!reduced()){heroButton.classList.remove('jw-power-collect');void heroButton.offsetWidth;heroButton.classList.add('jw-power-collect');}
+  }
   if(!player()?.loadout)for (const [i,bo] of BOOSTERS.entries()) {
     // A consumed booster never charges itself. The approved result remains
     // the upper bound if a reconnect skipped one or more moves.
@@ -157,7 +199,8 @@ function phaseFeedback({seat,gone,phase,depth,effect}) {
   }
 }
 function finishReplay() {
-  replayCharge=null;
+  if(heroWaveActive){const badge=document.querySelector('.jw-wave-badge');if(badge){badge.classList.add('finished');badge.querySelector('span').textContent='اكتملت القدرة';}heroWaveTimer=setTimeout(clearHeroWave,650);}
+  replayCharge=null;replayHeroCharge=null;
   const last=player()?.last;
   if(last?.extra){
     const badge=$('#jwExtraBadge');
@@ -165,9 +208,9 @@ function finishReplay() {
     badge.classList.remove('hit');void badge.offsetWidth;badge.classList.add('hit');if(!reduced()&&!lightEffects){wrap.classList.remove('jw-extra-energy');void wrap.offsetWidth;wrap.classList.add('jw-extra-energy');}
     badge.setAttribute('aria-label','حركة إضافية'+(last.streak>1?' · سلسلة '+last.streak:''));
     clearTimeout(extraTimer);extraTimer=setTimeout(()=>{badge.classList.remove('hit');badge.textContent='EXTRA ×'+(player()?.extraMoves||0);badge.setAttribute('aria-label',(player()?.extraMoves||0)+' حركة إضافية');wrap.classList.remove('jw-extra-energy');},1300);
-    gemSound('extra');if(!reduced()&&!lightEffects)window.BS_AUDIO?.vibrate?.(32);
+    const hero=heroOf(mySeat());if(hero)heroFx(hero.id,mySeat(),'celebrate');gemSound('extra');if(!reduced()&&!lightEffects)window.BS_AUDIO?.vibrate?.(32);
   }
-  if (charged) gemSound('ready');
+  if (charged) {gemSound('ready');if(player()?.last?.hero){const hero=heroOf(mySeat());if(hero){banner('البوستر جاهز من جديد!',false,2);}}const b=$('.jw-hero-power');b?.classList.remove('jw-power-awaken');if(b){void b.offsetWidth;b.classList.add('jw-power-awaken');}}
 }
 function paintCharge(button,index,amount) {
   const bo=BOOSTERS[index],have=Math.min(bo.need,amount),ready=have>=bo.need;
@@ -188,7 +231,7 @@ function bumpScore(seat,points){ctl.scores[seat]=(ctl.scores[seat]||0)+points;co
 /* 33.10.5: three stars on the score bar (100, 200 and 300 points); a new one is cheered */
 const STAR_WORDS=['','⭐ أول نجمة!','⭐⭐ النجمة الثانية!','⭐⭐⭐ ثلاث نجوم!'];
 function paintStars(seat,score,live=false){const plate=document.querySelector(`.jw-plate[data-seat="${seat}"]`);if(!plate)return;const hidden=ctl.mode==='two'&&!showdown()&&seat!==mySeat()&&!ctl.state?.finished,top=JR.STARS[JR.STARS.length-1],stars=hidden?0:starsOf(score);const fill=plate.querySelector('.mm-starbar>i');if(fill)fill.style.width=(hidden?0:Math.min(100,score/top*100))+'%';plate.querySelectorAll('.mm-starbar em').forEach((star,k)=>{const on=k<stars;if(on&&!star.classList.contains('on')&&live){star.classList.add('pop');setTimeout(()=>star.classList.remove('pop'),900);}star.classList.toggle('on',on);});const shown=ctl.starsShown[seat]||0;if(live&&stars>shown&&seat===mySeat()){banner(STAR_WORDS[stars],false,2);sound('levelUp',.42);}if(stars>shown||!live)ctl.starsShown[seat]=stars;}
-const renderer=createJewelsRenderer({canvas,reduceMotion:reduced,lightEffects:()=>lightEffects,onScore:bumpScore,onCascade:banner,onSound:gemSound,onPhase:phaseFeedback});
+const renderer=createJewelsRenderer({canvas,reduceMotion:reduced,lightEffects:()=>lightEffects,onScore:bumpScore,onCascade:banner,onSound:gemSound,onPhase:phaseFeedback,onHeroWave});
 window.addEventListener('bs:table-change',()=>renderer.invalidate());
 function refreshJewelsArt(){renderer.invalidate();for(const b of document.querySelectorAll('#jwBoostBar .jw-boost'))drawBoosterIcon(b.querySelector('canvas'),Number(b.dataset.k));}
 loadJewelsArt().then(ok=>{if(ok)refreshJewelsArt();});
@@ -197,9 +240,9 @@ canvas.addEventListener('contextlost',event=>{event.preventDefault();stopReplay?
 canvas.addEventListener('contextrestored',()=>{if(ctl.state)renderer.setBoard(player()?.board);else renderer.invalidate();});
 function chooseHint(){const advice=suggestJewelsSwap(player()?.board,ctl.state?.powerRules||1,ctl.state?.extraRules||0);ctl.hintLabel=advice?.label||'';return advice?.pair||null;}
 function paintSelection(){
-  const help=$('#jwBoardHelp'), bo=BOOSTERS[ctl.aim], aim=bo?aimCells(bo.id,ctl.aimCell):[];
+  const help=$('#jwBoardHelp'), bo=BOOSTERS[ctl.aim], hero=ctl.aim===HERO_INDEX?heroOf(mySeat()):null, aim=hero?heroTargets(player()?.board,hero.id,ctl.aimCell,hero.chargeColor):bo?aimCells(bo.id,ctl.aimCell):[];
   let message=ctl.hint?(ctl.hintLabel||'تبديل متاح على لوحتك'):ctl.selected>=0?'اسحب باتجاه الجوهرة المجاورة':'لمسة للتبديل تلقائيًا · اسحب لاختيار الاتجاه';
-  if(bo)message=bo.id==='shuffle'?'خلط و3 جواهر خاصة':aim.length?bo.name+' · '+aim.length+' '+(aim.length===1?'جوهرة':aim.length>10?'خانة':'خانات'):'أفلت خارج اللوحة للإلغاء';
+  if(hero)message=hero.power+' · '+hero.description+' · '+(aim.length||0)+' خانات';else if(bo)message=bo.id==='shuffle'?'خلط و3 جواهر خاصة':aim.length?bo.name+' · '+aim.length+' '+(aim.length===1?'جوهرة':aim.length>10?'خانة':'خانات'):'أفلت خارج اللوحة للإلغاء';
   if(help)help.textContent=message;
   renderer.configure({selection:ctl.selected,cursor:ctl.cursor,hint:ctl.hint,aim,focus:document.activeElement===wrap});
   syncGrid();
@@ -241,11 +284,29 @@ function faceOf(seat){
   if(profile?.avatar&&(user?.username||user?.photo||user?.fallback||self))return profile.avatar({username:user?.username||'',photo:user?.photo||null,name:ctl.names[seat],fallback:user?.fallback||'',self});
   const face=document.createElement('span');face.className='jw-letter'+(self&&profile?.frameClass?.()?' bs-avatar '+profile.frameClass():'');face.textContent=ctl.bots[seat]?'✦':String(ctl.names[seat]||'؟').trim().slice(0,1);return face;
 }
-function plateHTML(seat){return `<span class="jw-arena-mascot" aria-hidden="true"><img src="/assets/characters/${mascotFor(seat)}.webp" alt="" draggable="false"></span><span class="jw-face" data-player-tag="${seat}" role="button" tabindex="0" aria-label="ملف ${escapeText(ctl.names[seat])}"><span class="jw-pic"></span></span><span class="jw-who"><b></b><small></small></span><span class="jw-scorebox"><b class="jw-score">0</b><small>نقطة</small></span><span class="mm-starbar" aria-hidden="true"><i></i>${JR.STARS.map((n,k)=>`<em style="--at:${(k+1)/JR.STARS.length*100}%">★</em>`).join('')}</span><span class="jw-player-track" aria-hidden="true"><i></i></span>`;}
+function plateHTML(seat){const hero=heroOf(seat);if(hero)heroMotion.preload(hero.id);const flip=hero&&((seat===mySeat())===['phantom','titan'].includes(hero.id));return `<span class="jw-arena-mascot ${hero?'jw-hero-portrait':''}" ${hero?'data-hero="'+hero.id+'" data-facing="'+(flip?'flip':'normal')+'" style="--hero-color:'+hero.color+'"':''} aria-hidden="true"><img ${hero?'class="jw-hero-sprite" data-pose="idle"':''} src="${hero?heroSprite(hero.id,'charge'):'/assets/characters/'+mascotFor(seat)+'.webp'}" alt="" draggable="false"></span><span class="jw-face" data-player-tag="${seat}" role="button" tabindex="0" aria-label="ملف ${escapeText(ctl.names[seat])}"><span class="jw-pic"></span></span><span class="jw-who"><b></b><small></small></span><span class="jw-scorebox"><b class="jw-score">0</b><small>نقطة</small>${hero?'<span class="jw-arena-energy" data-energy="'+(hero.chargeColor===3?'star':'circle')+'" style="--energy-color:'+GEM_COLORS[hero.chargeColor].glow+'" aria-hidden="true">'+Array.from({length:hero.need},()=>'<span></span>').join('')+'</span>':''}</span><span class="mm-starbar" aria-hidden="true"><i></i>${JR.STARS.map((n,k)=>`<em style="--at:${(k+1)/JR.STARS.length*100}%">★</em>`).join('')}</span><span class="jw-player-track" aria-hidden="true"><i></i></span>`;}
+function paintArenaEnergy(seat,hero,charge,used){
+ const gauge=document.querySelector('.jw-plate[data-seat="'+seat+'"] .jw-arena-energy');
+ if(!gauge)return;
+ gauge.classList.toggle('full',!used&&charge>=hero.need);gauge.classList.toggle('spent',!!used);
+ gauge.querySelectorAll('span').forEach((pip,i)=>pip.classList.toggle('filled',!used&&i<charge));
+ gauge.title=used?'استُخدمت':hero.name+' · '+charge+'/'+hero.need+' '+hero.chargeName;
+}
+function paintHeroMeter(button,hero,charge,used,aim){
+  const n=Math.min(hero.need,Math.max(0,charge||0)),ready=!used&&n>=hero.need;
+  button.classList.toggle('ready',ready);button.classList.toggle('aim',aim);button.classList.toggle('spent',used);
+  button.querySelector('b').textContent=ready?hero.power:hero.name;
+  button.querySelector('small').textContent=used?'استُخدمت':aim?'اختر هدفًا':ready?'فعّل البوستر':n+'/'+hero.need+' '+hero.chargeName;
+  button.querySelector('em').style.width=(n/hero.need*100)+'%';
+  button.querySelectorAll('.jw-energy-pips span').forEach((pip,i)=>pip.classList.toggle('filled',i<n&&!used));
+  button.setAttribute('aria-label',hero.name+' · '+hero.power+' · '+button.querySelector('small').textContent);
+}
 function buildHud(){
-  const own=mySeat();for(const[id,seat]of[['#plateBottom',own],['#plateTop',1-own]]){const plate=$(id);plate.dataset.seat=seat;plate.innerHTML=plateHTML(seat);plate.querySelector('.jw-pic').replaceWith(faceOf(seat));}
+  const own=mySeat();for(const[id,seat]of[['#plateBottom',own],['#plateTop',1-own]]){const plate=$(id);plate.dataset.seat=seat;plate.classList.toggle('jw-has-legend',Boolean(heroOf(seat)));plate.innerHTML=plateHTML(seat);plate.querySelector('.jw-pic').replaceWith(faceOf(seat));const actor=plate.querySelector('.jw-hero-portrait');if(actor)heroMotion.idle(actor);}
   const bar=$('#jwBoostBar'),choice=player()?.loadout;bar.classList.toggle('jw-two-tools',Boolean(choice));bar.innerHTML=BOOSTERS.map((booster,index)=>choice&&!choice.includes(booster.id)?'':`<button type="button" class="jw-boost" data-k="${index}" data-id="${booster.id}" style="order:${booster.order??index};--boost:${GEM_COLORS[booster.color].base};--boost-light:${GEM_COLORS[booster.color].glow}" aria-label="${escapeText(booster.name)}: ${escapeText(booster.text)}. ${choice?'مرة واحدة دون خصم حركة':booster.id==='pick'?'ببلاش بدون حركة':'تستخدم حركة واحدة'}"><span class="jw-boost-art"><i></i><canvas aria-hidden="true"></canvas><span class="jw-boost-ready" aria-hidden="true">✓</span></span><span class="jw-boost-copy"><b>${booster.name}</b><em class="jw-tool-description">${choice?escapeText(booster.id==='cross'?'صف وعمود':booster.id==='storm'?'لون كامل':booster.id==='hammer'?'تفجير 3×3':booster.id==='shuffle'?'3 قوى جديدة':'كسر دقيق'):''}</em><small></small><span class="jw-charge-track" aria-hidden="true"><i></i></span></span></button>`).join('');
   bar.querySelectorAll('.jw-boost').forEach(b=>drawBoosterIcon(b.querySelector('canvas'),Number(b.dataset.k)));bar.querySelectorAll('.jw-boost').forEach(button=>button.addEventListener('click',()=>{unlock();boosterTap(Number(button.dataset.k));}));
+  const hero=heroOf(own);bar.classList.toggle('jw-with-hero',Boolean(hero));
+  if(hero){const button=document.createElement('button');button.type='button';button.className='jw-hero-power';button.style.setProperty('--hero-color',hero.color);button.dataset.hero=hero.id;button.dataset.energy=hero.chargeColor===3?'star':'circle';button.style.setProperty('--energy-color',GEM_COLORS[hero.chargeColor].glow);button.innerHTML='<img src="'+heroArt(hero.id,true)+'" alt=""><div><b>'+hero.name+'</b><small></small><i><em></em></i><span class="jw-energy-pips" aria-hidden="true">'+Array.from({length:hero.need},()=>'<span></span>').join('')+'</span></div>';button.addEventListener('click',()=>{unlock();boosterTap(HERO_INDEX);});bar.append(button);}
   ctl.scores=ctl.state?.players.map(p=>p.score)||[0,0];ctl.starsShown=ctl.scores.map(score=>starsOf(score));
   const help=$('#jwBoostHelp');if(help)help.innerHTML=[...BOOSTERS].sort((a,b)=>(a.order??0)-(b.order??0)).map(b=>`<li style="--boost:${GEM_COLORS[b.color].base}"><b>${escapeText(b.name)}</b> ${escapeText(b.text)}${choice?' · مرة واحدة':b.id==='pick'?' · ببلاش':''}</li>`).join('');
 }
@@ -255,11 +316,11 @@ function renderHud(){
   for(const plate of document.querySelectorAll('.jw-plate')){
     const seat=Number(plate.dataset.seat),summary=state.players[seat],hidden=ctl.mode==='two'&&!showdown()&&seat!==own&&!state.finished;
     plate.querySelector('.jw-who b').textContent=ctl.names[seat]||summary.name;
-    plate.querySelector('.jw-who small').textContent=hidden?'النتيجة عند النهاية':summary.done?'اكتملت الجولة':seat===own?(JR.STARS.find(n=>n>summary.score)?'النجمة بعد '+(JR.STARS.find(n=>n>summary.score)-summary.score):'ثلاث نجوم ✓'):`${summary.used||0} / ${state.moves} حركة`;
+    plate.querySelector('.jw-who small').textContent=heroOf(seat)?heroOf(seat).name+' · '+(summary.heroCharge>=heroOf(seat).need?'جاهز!':summary.heroCharge+'/'+heroOf(seat).need)+' · ×'+(summary.heroUses||0):hidden?'النتيجة عند النهاية':summary.done?'اكتملت الجولة':seat===own?(JR.STARS.find(n=>n>summary.score)?'النجمة بعد '+(JR.STARS.find(n=>n>summary.score)-summary.score):'ثلاث نجوم ✓'):`${summary.used||0} / ${state.moves} حركة`;
     if(!ctl.busy||seat!==(ctl.replaySeat??own)){ctl.scores[seat]=summary.score;plate.querySelector('.jw-score').textContent=hidden?'•••':summary.score;paintStars(seat,summary.score,seat!==own);}
     plate.querySelector('.jw-player-track i').style.width=(hidden?0:Math.min(100,(summary.used||0)/state.moves*100))+'%';
     plate.classList.toggle('on-turn',showdown()&&!state.finished&&state.turn===seat);
-    plate.classList.toggle('complete',summary.done);plate.classList.toggle('leading',!hidden&&summary.score>state.players[1-seat].score);
+    if(heroOf(seat))paintArenaEnergy(seat,heroOf(seat),seat===own?(replayHeroCharge??summary.heroCharge):summary.heroCharge,false);plate.classList.toggle('hero-charged',!!heroOf(seat)&&summary.heroCharge>=heroOf(seat).need);plate.classList.toggle('complete',summary.done);plate.classList.toggle('leading',!hidden&&summary.score>state.players[1-seat].score);
   }
   $('#jwMovesText').textContent=p.done?'اكتملت جولتك':p.remaining+' حركة متبقية';$('#jwMoves i').style.width=Math.max(0,p.remaining/state.moves*100)+'%';$('#jwMoves').classList.toggle('low',p.remaining<=5);const badge=$('#jwExtraBadge');badge.hidden=state.extraRules!==1;if(!badge.classList.contains('hit'))badge.textContent='EXTRA ×'+(p.extraMoves||0);if (!ctl.busy&&!$('#jwBoardTitle').classList.contains('jw-chain')) {const mission=vaultMission(p);$('#jwBoardTitle').textContent=showdown()&&p.remaining>0&&p.remaining<=2?'الحسم ×2':mission.short;$('#jwBoardTitle').title=showdown()&&p.remaining>0&&p.remaining<=2?'مضاعف نقاط آخر حركتين':mission.full;}
   $('#game').classList.toggle('jw-showdown',showdown());$('#game').classList.toggle('jw-away-turn',showdown()&&!myTurn());$('#jwRoundNote').textContent=jewelsModeRules(state.variant).name+' · '+state.moves+' حركة';$('#jwModeLabel').textContent=ctl.mode==='online'?'تحدٍ مباشر':ctl.mode==='two'?'جهاز واحد':'تدريب · '+({easy:'هادئ',medium:'منافس',hard:'محترف'}[ctl.level]);
@@ -267,11 +328,13 @@ function renderHud(){
     const index=Number(button.dataset.k);
     paintCharge(button,index,replayCharge?.[index]??p.charge?.[index]??0);
   }
+  const heroButton=$('.jw-hero-power'),hero=heroOf(own);
+  if(heroButton&&hero){const ready=heroReady(p),charge=replayHeroCharge??p.heroCharge??0;heroButton.disabled=!(ready&&canAct());paintHeroMeter(heroButton,hero,charge,false,ctl.aim===HERO_INDEX);}
   wrap.inert=ctl.handover||ctl.legacy;$('#jwBoostBar').inert=ctl.handover||ctl.legacy;syncGrid();
 }
 function renderStatus(){
   const state=ctl.state;if(!state)return;
-  let text=ctl.aim>=0?(BOOSTERS[ctl.aim].id==='shuffle'?'الخلطة · المس اللوحة أو الزر مرة ثانية':BOOSTERS[ctl.aim].name+' · اختر جوهرة لتحديد الضربة'):ctl.pending?'نؤكّد حركتك مع السيرفر…':timedOut()?'انتهى الوقت · نجهّز النتيجة':ctl.busy?'':showdown()&&!myTurn()?'دور '+ctl.names[ctl.state.turn]+' · راقب اللوحة':player()?.done?'جولتك محفوظة':player()?.last?.extra&&player().last.seat===mySeat()?('حركة إضافية! '+(player().last.streakBonus?'+'+player().last.streakBonus+' نقاط سلسلة':'نفس رصيد الحركات · تابع')):player()?.remaining<=5?'باقي القليل… اجعلها أقوى سلسلة!':state.extraRules===1?'طابق 4 أو أكثر لتحصل على حركة إضافية':'اصنع تطابقًا، وافتح سلسلة جديدة';
+  let text=ctl.aim===HERO_INDEX?(heroOf(mySeat())?.power+' · اختر جوهرة'):ctl.aim>=0?(BOOSTERS[ctl.aim].id==='shuffle'?'الخلطة · المس اللوحة أو الزر مرة ثانية':BOOSTERS[ctl.aim].name+' · اختر جوهرة لتحديد الضربة'):ctl.pending?'نؤكّد حركتك مع السيرفر…':timedOut()?'انتهى الوقت · نجهّز النتيجة':ctl.busy?'':showdown()&&!myTurn()?'دور '+ctl.names[ctl.state.turn]+' · راقب اللوحة':player()?.done?'جولتك محفوظة':player()?.last?.extra&&player().last.seat===mySeat()?('حركة إضافية! '+(player().last.streakBonus?'+'+player().last.streakBonus+' نقاط سلسلة':'نفس رصيد الحركات · تابع')):player()?.remaining<=5?'باقي القليل… اجعلها أقوى سلسلة!':state.extraRules===1?'طابق 4 أو أكثر لتحصل على حركة إضافية':'اصنع تطابقًا، وافتح سلسلة جديدة';
   let span=$('#status .jw-say');if(!span){span=document.createElement('span');span.className='jw-say';$('#status').prepend(span);}span.textContent=text;$('#status').classList.toggle('pending',Boolean(ctl.pending));$('#status').classList.toggle('aiming',ctl.aim>=0);syncGrid();
 }
 function scheduleHint(){clearTimeout(ctl.idleTimer);if(!canAct())return;const epoch=ctl.epoch;ctl.idleTimer=setTimeout(()=>{if(!currentMatch(epoch)||!canAct()||ctl.selected>=0||ctl.aim>=0)return;ctl.hint=chooseHint();paintSelection();},7500);}
@@ -281,7 +344,7 @@ function revealBot(){
   if(summary){ctl.state={...ctl.state,players:[own,cloneValue(summary)]};if(own.done&&ctl.botReady)ctl.state=finishJewelsRace(ctl.state);}
 }
 function prepareBot(){
-  const epoch=ctl.epoch;let work=createJewelsRace(ctl.names,{seed:ctl.state.initialSeed,durationMs:0,moves:ctl.state.moves,variant:ctl.state.variant,extraRules:ctl.state.extraRules||0,loadouts:ctl.state.players[0].loadout?ctl.state.players.map(p=>p.loadout):null});ctl.botHistory=[cloneValue(work.players[1])];ctl.botReady=false;
+  const epoch=ctl.epoch;let work=createJewelsRace(ctl.names,{seed:ctl.state.initialSeed,durationMs:0,moves:ctl.state.moves,variant:ctl.state.variant,extraRules:ctl.state.extraRules||0,loadouts:ctl.state.players[0].loadout?ctl.state.players.map(p=>p.loadout):null,heroes:ctl.state.players[0].hero?ctl.state.players.map(p=>p.hero):null});ctl.botHistory=[cloneValue(work.players[1])];ctl.botReady=false;
   const step=()=>{if(!currentMatch(epoch)||ctl.mode!=='ai'||ctl.state.finished)return;if(document.hidden||ctl.busy){ctl.botTimer=setTimeout(step,140);return;}try{const move=chooseJewelsRaceMove(work,1,ctl.level);work=move?.type==='booster'?playJewelsRaceBooster(work,1,move.id,move.cell):move?playJewelsRaceSwap(work,1,move.a,move.b):finishJewelsRace(work,{seat:1});ctl.botHistory.push(cloneValue(work.players[1]));ctl.botReady=work.players[1].done;const before=ctl.state.players[1];revealBot();const after=ctl.state.players[1];if(before.used!==after.used||before.score!==after.score||before.done!==after.done)renderHud();if(ctl.state.players[0].done)afterRun();if(!ctl.botReady)ctl.botTimer=setTimeout(step,90);}catch(error){console.error('jewels practice run',error);ctl.botReady=true;work=finishJewelsRace(work,{seat:1});ctl.botHistory.push(cloneValue(work.players[1]));revealBot();afterRun();}};
   ctl.botTimer=setTimeout(step,30);
 }
@@ -300,7 +363,7 @@ function scheduleShowdownBot(){
 }
 function renderClock(){
   if(!ctl.state)return;const end=deadline(),remaining=end?Math.max(0,Math.ceil((end-clockNow())/1000)):null,element=$('#jwMatchClock');element.textContent=remaining===null?ctl.state.moves+' حركة':Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');element.classList.toggle('urgent',remaining!==null&&remaining<=20&&!ctl.state.finished);element.setAttribute('aria-label',remaining===null?ctl.state.moves+' حركة لكل لاعب':remaining+' ثانية متبقية');
-  if(showdown()&&!ctl.state.finished){const seconds=Math.max(0,Math.ceil((ctl.state.turnEndsAt-clockNow())/1000));const label=$('#jwModeLabel');label.textContent=(myTurn()?'دورك':'دور الخصم')+' · '+seconds+'ث';label.classList.toggle('urgent',seconds<=5);$('#jwRoundNote').textContent='المواجهة · '+ctl.state.turnMoves+' حركة في الدور';}
+  if(showdown()&&!ctl.state.finished){const seconds=Math.max(0,Math.ceil((ctl.state.turnEndsAt-clockNow())/1000));const label=$('#jwModeLabel');label.textContent=(myTurn()?'دورك':'دور الخصم')+' · '+seconds+'ث';label.classList.toggle('urgent',seconds<=5);$('#jwRoundNote').textContent=jewelsModeRules(ctl.state.variant).name+' · '+ctl.state.turnMoves+' حركة في الدور';}
   else $('#jwModeLabel').classList.remove('urgent');
 }
 function tickClock(){
@@ -309,7 +372,7 @@ function tickClock(){
     if(clockNow()<ctl.state.turnEndsAt&&!timedOut())return;
     if(ctl.mode==='online'){renderHud();renderStatus();renderClock();return;}
     const next=advanceJewelsRace(ctl.state,clockNow());
-    if(next!==ctl.state){ctl.state=next;clearFeedback();renderer.cancel();ctl.busy=false;ctl.replaySeat=null;renderer.setBoard(player()?.board);afterRun();}
+    if(next!==ctl.state){ctl.state=next;clearFeedback();renderer.cancel();ctl.busy=false;replayHeroCharge=null;ctl.replaySeat=null;renderer.setBoard(player()?.board);afterRun();}
     return;
   }
   if(!timedOut())return;
@@ -346,10 +409,10 @@ async function runLocal(resolve,seat=mySeat()){
   try{next=resolve(ctl.state);}catch{return false;}
   beginReplay(ctl.state.players[seat],next.players[seat].last);
   ctl.state=next;ctl.busy=true;ctl.replaySeat=seat;ctl.aim=-1;ctl.selected=-1;ctl.aimCell=-1;ctl.hint=null;clearTimeout(ctl.idleTimer);paintSelection();renderHud();renderStatus();
-  try{await replaySafely(()=>renderer.animate(next.players[seat].last));}finally{if(currentMatch(epoch))ctl.busy=false;}
+  try{await replaySafely(()=>animateConfirmed(next.players[seat].last),next.players[seat].last?.hero?10500:1700);}finally{if(currentMatch(epoch))ctl.busy=false;}
   if(!currentMatch(epoch))return false;
-  if(seat===mySeat())finishReplay();else if(next.players[seat].last?.extra){banner('الخصم · EXTRA MOVE',false,2);gemSound('extra');}
-  ctl.replaySeat=null;renderer.setBoard(player()?.board);ctl.shownSeq=player()?.seq||0;afterRun();return true;
+  if(seat===mySeat())finishReplay();else if(next.players[seat].last?.hero){heroWaveTimer=setTimeout(clearHeroWave,650);}else if(next.players[seat].last?.extra){banner('الخصم · EXTRA MOVE',false,2);gemSound('extra');}
+  replayHeroCharge=null;ctl.replaySeat=null;renderer.setBoard(player()?.board);ctl.shownSeq=player()?.seq||0;afterRun();return true;
 }
 async function revertPending(message){
   const pending=ctl.pending;if(!pending)return;clearTimeout(pending.timer);ctl.pending=null;ctl.busy=false;if(!ctl.state)return;renderer.setBoard(player()?.board);ctl.selected=-1;ctl.aim=-1;paintSelection();renderHud();renderStatus();scheduleHint();if(message)window.BS_PLATFORM?.toast?.(message);
@@ -366,8 +429,8 @@ async function trySwap(a,b){
   if(ctl.mode==='online'){sendAction('jewels_swap',{a,b});return true;}
   return runLocal(state=>playJewelsRaceSwap(state,seat,a,b,{expectedSeq:state.players[seat].seq}));
 }
-function boosterTap(index){if(!canAct()||!BOOSTERS[index]||(player().charge?.[index]||0)<BOOSTERS[index].need||player().loadout&&(player().usedTools?.includes(BOOSTERS[index].id)||!player().loadout.includes(BOOSTERS[index].id)))return;if(ctl.aim===index&&BOOSTERS[index].id==='shuffle'){useBooster(ctl.cursor);return;}ctl.aim=ctl.aim===index?-1:index;ctl.selected=-1;ctl.aimCell=ctl.aim>=0?ctl.cursor:-1;ctl.hint=null;paintSelection();renderHud();renderStatus();if(ctl.aim>=0){sound('open',.25);wrap.focus({preventScroll:true});}}
-async function useBooster(cell){if(!canAct()||ctl.aim<0||cell<0||cell>=N)return false;const index=ctl.aim,id=BOOSTERS[index].id,seat=mySeat();if(ctl.mode==='online'){sendAction('jewels_booster',{id,cell});return true;}banner(BOOSTERS[index].name+'!');return runLocal(state=>playJewelsRaceBooster(state,seat,id,cell,{expectedSeq:state.players[seat].seq}));}
+function boosterTap(index){if(index===HERO_INDEX){if(!canAct()||!heroReady())return;ctl.aim=HERO_INDEX;ctl.selected=-1;ctl.aimCell=-1;ctl.hint=null;return useBooster(27);}if(!canAct()||!BOOSTERS[index]||(player().charge?.[index]||0)<BOOSTERS[index].need||player().loadout&&(player().usedTools?.includes(BOOSTERS[index].id)||!player().loadout.includes(BOOSTERS[index].id)))return;if(ctl.aim===index&&BOOSTERS[index].id==='shuffle'){useBooster(ctl.cursor);return;}ctl.aim=ctl.aim===index?-1:index;ctl.selected=-1;ctl.aimCell=ctl.aim>=0?ctl.cursor:-1;ctl.hint=null;paintSelection();renderHud();renderStatus();if(ctl.aim>=0){sound('open',.25);wrap.focus({preventScroll:true});}}
+async function useBooster(cell){if(!canAct()||ctl.aim<0||cell<0||cell>=N)return false;const index=ctl.aim,id=index===HERO_INDEX?'hero':BOOSTERS[index].id,seat=mySeat();if(ctl.mode==='online'){sendAction('jewels_booster',{id,cell});return true;}if(id!=='hero')banner(BOOSTERS[index].name+'!');return runLocal(state=>playJewelsRaceBooster(state,seat,id,cell,{expectedSeq:state.players[seat].seq}));}
 function cellAt(event){const rect=canvas.getBoundingClientRect(),geo=renderer.geometry(),scale=geo.size/rect.width,x=Math.floor(((event.clientX-rect.left)*scale-geo.pad)/geo.cell),y=Math.floor(((event.clientY-rect.top)*scale-geo.pad)/geo.cell);return x>=0&&y>=0&&x<W&&y<H?y*W+x:-1;}
 canvas.addEventListener('pointerdown',event=>{
   if(event.button!==0||event.isPrimary===false||drag)return;const index=cellAt(event);if(index<0||!canAct())return;event.preventDefault();unlock();$('#jwBanner').classList.remove('show');ctl.cursor=index;wrap.focus({preventScroll:true});
@@ -422,7 +485,7 @@ $('#jwCancel').addEventListener('click',clearSelection);
 $('#jwHint').addEventListener('click',()=>{if(!canAct())return;ctl.hint=chooseHint();if(ctl.hint)ctl.cursor=ctl.hint[0];paintSelection();wrap.focus({preventScroll:true});});
 function resetActivity(){ctl.epoch++;stopReplay?.();clearFeedback();renderer.cancel();for(const timer of [ctl.idleTimer,ctl.botTimer,ctl.pending?.timer,bannerTimer,endTimer])clearTimeout(timer);clearInterval(ctl.clockTimer);ctl.pending=null;ctl.busy=false;ctl.replaySeat=null;ctl.displayedTurn=null;ctl.aim=-1;ctl.selected=-1;ctl.cursor=0;ctl.hint=null;ctl.aimCell=-1;ctl.handover=false;ctl.legacy=false;ctl.endShown=false;ctl.deadline=null;ctl.botHistory=[];ctl.botReady=false;drag=null;$('#jwBanner').classList.remove('show');for(const id of ['#jwEnd','#jwHandover','#jwWait','#jwLegacy'])$(id).hidden=true;wrap.inert=false;$('#jwBoostBar').inert=false;}
 function showGame(){
-  $('#menu').hidden=true;$('#game').hidden=false;document.body.classList.add('game-running');buildHud();fitBoard();requestAnimationFrame(fitBoard);paintSelection();renderHud();renderStatus();renderClock();clearInterval(ctl.clockTimer);ctl.clockTimer=setInterval(tickClock,250);
+  $('#menu').hidden=true;$('#game').hidden=false;document.body.classList.add('game-running');buildHud();fitBoard();requestAnimationFrame(fitBoard);for(const seat of [0,1])if(heroOf(seat))heroFx(heroOf(seat).id,seat,'intro');paintSelection();renderHud();renderStatus();renderClock();clearInterval(ctl.clockTimer);ctl.clockTimer=setInterval(tickClock,250);
 }
 function showMenu(){$('#jwSettings')&&($('#jwSettings').hidden=true);resetActivity();ctl.state=null;$('#game').hidden=true;$('#menu').hidden=false;document.body.classList.remove('game-running');renderer.setBoard([]);$('#jwTitle').focus?.({preventScroll:true});paintHero();}
 function myUser(){const user=window.BS_SOCIAL?.isLoggedIn?.()?window.BS_SOCIAL.profile?.():null;const character=window.BS_CAREER?.get?.()?.equipped?.character||'';return user?{username:user.username,photo:user.photo||null,character}:{character};}
@@ -430,7 +493,7 @@ function startLocal(mode){
   table?.leave();
   resetActivity();ctl.mode=mode;ctl.me=0;ctl.seat=0;ctl.rewarded=false;ctl.receipt='jewels:'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);ctl.clockOffset=0;
   const name=window.BS_GAME_MENU?.playerName?.()||'أنت';ctl.names=mode==='ai'?[name,newRival(name)]:[$('#jwName1').value.trim()||'اللاعب الأول',$('#jwName2').value.trim()||'اللاعب الثاني'];ctl.bots=mode==='ai'?[false,true]:[false,false];ctl.users=mode==='ai'?[myUser(),{photo:{kind:'preset',id:'h-robot'}}]:[myUser(),null];
-  ctl.state=createJewelsRace(ctl.names,{variant:selectedVariant(),durationMs:mode==='two'&&selectedVariant()!=='duel'?0:undefined,loadouts:[selectedTool(),selectedTool()]});ctl.deadline=mode==='two'?(showdown()?ctl.state.endsAt:Date.now()+(ctl.state.roundDurationMs||JR.DURATION_MS)):null;if(showdown()&&mode==='two')ctl.seat=ctl.state.turn;ctl.shownSeq=0;renderer.setBoard(player().board);showGame();scheduleHint();sound('go',.38);if(showdown())afterRun();else if(mode==='ai')prepareBot();
+  ctl.state=createJewelsRace(ctl.names,{variant:selectedVariant(),durationMs:mode==='two'&&!['duel','heroes'].includes(selectedVariant())?0:undefined,loadouts:[selectedTool(),selectedTool()],heroes:[selectedHero(),Object.keys(JEWELS_HEROES).find(id=>id!==selectedHero())]});ctl.deadline=mode==='two'?(showdown()?ctl.state.endsAt:Date.now()+(ctl.state.roundDurationMs||JR.DURATION_MS)):null;if(showdown()&&mode==='two')ctl.seat=ctl.state.turn;ctl.shownSeq=0;renderer.setBoard(player().board);showGame();scheduleHint();sound('go',.38);if(showdown())afterRun();else if(mode==='ai')prepareBot();
 }
 function showHandover(){
   if(ctl.handover)return;ctl.handover=true;ctl.deadline=null;ctl.selected=-1;ctl.aim=-1;ctl.hint=null;clearFeedback();renderer.cancel();$('#jwHandoverTitle').textContent='سلّم الجهاز إلى '+ctl.names[1];$('#jwHandover').hidden=false;$('#jwWait').hidden=true;renderHud();paintSelection();$('#jwHandoverStart').focus({preventScroll:true});
@@ -440,6 +503,7 @@ function showEnd(){
   if(ctl.endShown||!ctl.state?.finished)return;ctl.endShown=true;clearInterval(ctl.clockTimer);clearTimeout(ctl.idleTimer);$('#jwWait').hidden=true;$('#jwHandover').hidden=true;const state=ctl.state,winner=state.winner,draw=winner===-1,own=mySeat(),won=winner===own,epoch=ctl.epoch;$('#jwEndTitle').textContent=draw?'تعادل جميل!':ctl.mode==='two'?ctl.names[winner]+' فاز!':won?'هذه لحظة فوزك!':'التحدّي القادم لك';$('#jwEndEyebrow').textContent=draw?'نفس النتيجة. نفس المهارة.':won||ctl.mode==='two'?'يا سلام على اللعب!':'كل سباق يعلّمك حركة';
   const result=(seat,side)=>{const element=document.createElement('div');element.className='jw-end-player '+side+(seat===winner?' winner':'');element.append(faceOf(seat));element.insertAdjacentHTML('beforeend',`<small>${escapeText(ctl.names[seat])}</small><b>${state.players[seat].score}</b><span>نقطة</span>`);return element;};
   const versus=document.createElement('i');versus.textContent='VS';$('#jwEndScores').replaceChildren(result(own,'me'),versus,result(1-own,'foe'));const diff=Math.abs(state.players[0].score-state.players[1].score);$('#jwEndText').textContent=draw?'تساوت النقاط؛ الفوز القادم ينتظر خطتك.':'حُسم السباق بفارق '+diff+' نقطة';const p=state.players[own];const earned=starsOf(p.score);$('#jwEndStats').innerHTML=`<span class="mm-end-stars"><b>${'★'.repeat(earned)}<i>${'★'.repeat(JR.STARS.length-earned)}</i></b><small>${earned?earned+' من 3 نجوم':'النجمة الأولى عند 100'}</small></span><span><b>${p.best||0}</b><small>أفضل ضربة</small></span><span><b>${p.specials||0}</b><small>جواهر خاصة</small></span><span><b>${p.used||0}/${state.moves}</b><small>${state.extraRules===1?(p.extraMoves||0)+' حركة إضافية':'حركة مستخدمة'}</small></span>`;
+  const winnerHero=winner>=0?heroOf(winner):null;if(winnerHero){const winnerCard=$('#jwEndScores .winner');if(winnerCard){winnerCard.classList.add('jw-winner-hero');winnerCard.style.setProperty('--hero-color',winnerHero.color);winnerCard.style.setProperty('--hero-art','url('+heroArt(winnerHero.id,true)+')');}heroFx(winnerHero.id,winner,'victory');}
   $('#jwEnd .jw-sheet-card').classList.toggle('won',won||ctl.mode==='two');$('#jwAgain').textContent=ctl.mode==='online'&&!room?.publicMatch?(room?.me?.role==='host'?'تحدٍ جديد':'بانتظار المضيف'):'تحدٍ جديد';$('#jwAgain').disabled=ctl.mode==='online'&&!room?.publicMatch&&room?.me?.role!=='host';
   const reveal=()=>{if(!currentMatch(epoch)||!ctl.endShown)return;$('#jwEnd').hidden=false;wrap.inert=true;$('#jwAgain').disabled?$('#jwToMenu').focus():$('#jwAgain').focus();};if(reduced())reveal();else endTimer=setTimeout(reveal,650);sound(draw?'levelUp':won||ctl.mode==='two'?'victory':'defeat',.55);
   if(!ctl.rewarded){ctl.rewarded=true;if(ctl.mode==='online')window.BS_CAREER?.refresh?.()?.catch?.(()=>{});else if(ctl.mode==='ai')window.BS_CAREER?.record?.({id:ctl.receipt,game:'jewels',win:winner===0,draw:winner===-1})?.catch?.(()=>{});window.BS_STAKE?.settle?.({win:won,draw:draw});}
@@ -462,9 +526,10 @@ async function apply(next,{animate=false,signal}={}){
   const previous=ctl.state,state=incomingState(incoming),own=state.players[seat],oldSeq=previous?.players[seat]?.seq??-1;ctl.state=state;
   if(fresh){ctl.shownSeq=own.seq||0;renderer.setBoard(own.board);showGame();afterRun();return;}
   if(ctl.pending&&(own.seq>ctl.pending.seq||state.finished)){clearTimeout(ctl.pending.timer);ctl.pending=null;}
+  if(!showdown()&&(state.players[1-seat]?.heroUses||0)>(previous?.players?.[1-seat]?.heroUses||0)){const other=heroOf(1-seat);if(other)heroFx(other.id,1-seat,'celebrate');}
   if(own.seq===oldSeq){renderHud();renderStatus();renderClock();if(state.finished&&!ctl.busy)afterRun();return;}
   const epoch=ctl.epoch;ctl.selected=-1;ctl.hint=null;ctl.aim=-1;ctl.aimCell=-1;paintSelection();
-  if(animate&&!document.hidden&&own.last&&own.last.seq>ctl.shownSeq){const actor=showdown()?own.last.seat:seat;beginReplay(previous.players[actor],own.last);ctl.scores[actor]=Math.max(0,state.players[actor].score-(own.last.total||0));const score=document.querySelector(`.jw-plate[data-seat="${actor}"] .jw-score`);if(score)score.textContent=ctl.scores[actor];ctl.busy=true;ctl.replaySeat=actor;renderHud();renderStatus();const abortReplay=()=>{if(!currentMatch(epoch))return;stopReplay?.();clearFeedback();renderer.cancel();renderer.setBoard(player()?.board);ctl.busy=false;ctl.shownSeq=Math.max(ctl.shownSeq,own.seq);renderHud();renderStatus();};signal?.addEventListener?.('abort',abortReplay,{once:true});try{await replaySafely(()=>renderer.animate(own.last));}finally{signal?.removeEventListener?.('abort',abortReplay);if(currentMatch(epoch))ctl.busy=false;}if(currentMatch(epoch)&&!signal?.aborted){if(actor===mySeat())finishReplay();else if(own.last.extra){banner('الخصم · EXTRA MOVE',false,2);gemSound('extra');}}ctl.replaySeat=null;}
+  if(animate&&!document.hidden&&own.last&&own.last.seq>ctl.shownSeq){const actor=showdown()?own.last.seat:seat;beginReplay(previous.players[actor],own.last);ctl.scores[actor]=Math.max(0,state.players[actor].score-(own.last.total||0));const score=document.querySelector(`.jw-plate[data-seat="${actor}"] .jw-score`);if(score)score.textContent=ctl.scores[actor];ctl.busy=true;ctl.replaySeat=actor;renderHud();renderStatus();const abortReplay=()=>{if(!currentMatch(epoch))return;stopReplay?.();clearFeedback();renderer.cancel();renderer.setBoard(player()?.board);ctl.busy=false;ctl.shownSeq=Math.max(ctl.shownSeq,own.seq);renderHud();renderStatus();};signal?.addEventListener?.('abort',abortReplay,{once:true});try{await replaySafely(()=>animateConfirmed(own.last),own.last?.hero?10500:1700);}finally{signal?.removeEventListener?.('abort',abortReplay);if(currentMatch(epoch))ctl.busy=false;}if(currentMatch(epoch)&&!signal?.aborted){if(actor===mySeat())finishReplay();else if(own.last.hero){heroWaveTimer=setTimeout(clearHeroWave,650);}else if(own.last.extra){banner('الخصم · EXTRA MOVE',false,2);gemSound('extra');}}replayHeroCharge=null;ctl.replaySeat=null;}
   if(!currentMatch(epoch)||signal?.aborted)return;ctl.shownSeq=Math.max(ctl.shownSeq,own.seq);renderer.setBoard(player().board);paintSelection();afterRun();
 }
 try{table=createTable({game:'jewels',roomOptions:()=>({variant:selectedVariant()}),quickNote:'نفس البداية والنتيجة الأعلى تفوز.',roomNote:'أنشئ غرفة وشارك رمزها. المواجهة بلوحة مشتركة؛ السباقات بلوحتين.',lobbyNote:(next,isPublic)=>jewelsModeRules(next.variant).name+' · '+jewelsModeRules(next.variant).moves+' حركة · '+(isPublic?'تبدأ عند اكتمال المقاعد.':'شارك الرمز مع صديقك.'),apply,onLobby:()=>{if(!$('#game').hidden)showMenu();setMode('online');},onMenu:()=>{if(!$('#game').hidden)showMenu();},onStatus:()=>{},onError:message=>{if(ctl.pending)revertPending(message);else window.BS_PLATFORM?.toast?.(message);}});}catch(error){console.error('jewels online unavailable',error);}
@@ -476,7 +541,7 @@ $('#jwStartAi').addEventListener('click',()=>{unlock();startLocal('ai');});$('#j
 function paintMute(){const muted=Boolean(window.BS_AUDIO?.getSettings?.().muted),icon=muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M16 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>';for(const id of ['#jwMute','#jwSound']){const button=$(id);button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/>'+icon+'</svg>';button.setAttribute('aria-pressed',String(muted));button.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت');}}
 for(const id of ['#jwMute','#jwSound'])$(id).addEventListener('click',()=>{unlock();window.BS_AUDIO?.toggleMuted?.();paintMute();});addEventListener('bs-audio-change',paintMute);paintMute();window.visualViewport?.addEventListener('resize',()=>{if(!$('#game').hidden)fitBoard();});
 document.fonts?.ready?.then(()=>{if(!$('#game').hidden)fitBoard();});
-addEventListener('resize',()=>{if(!$('#game').hidden)fitBoard();else paintHero();});addEventListener('visibilitychange',()=>{if(document.hidden){stopReplay?.();if(drag)clearSelection();}else{renderer.invalidate();tickClock();}});
+addEventListener('resize',()=>{if(!$('#game').hidden)fitBoard();else paintHero();});addEventListener('visibilitychange',()=>{if(document.hidden){stopReplay?.();if(drag)clearSelection();}else{renderer.invalidate();tickClock();if(!$('#game').hidden)document.querySelectorAll('.jw-hero-portrait').forEach(actor=>heroMotion.idle(actor));}});
 let heroFrame=0;
 function coverReady(){return Boolean($('#jwCover')?.complete&&$('#jwCover')?.naturalWidth>0);}
 function paintHero(){const cv=$('#jwHero');if(!cv||$('#menu').hidden||coverReady())return;drawStudioHero(cv.getContext('2d'),cv.width,cv.height,performance.now());}
@@ -495,4 +560,4 @@ $('#jwSettings')?.addEventListener('click',event=>{if(event.target.id==='jwSetti
 $('#jwSettings')?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();openSettings(false);}});
 // the reactions (the chat button) work against the computer too
 window.BS_TABLE=Object.freeze({get active(){return Boolean(ctl.state)&&!$('#game').hidden;},get mode(){return ctl.mode==='online'?'online':ctl.mode==='two'?'local':'ai';},get bots(){return ctl.mode==='ai'?[1]:[];},get players(){return ctl.names.map((name,index)=>({index,name:String(name||'لاعب')}));}});
-window.BS_JEWELS=Object.freeze({get state(){return ctl.state;},get busy(){return ctl.busy||Boolean(ctl.pending);},get seat(){return mySeat();},get geometry(){return renderer.geometry();},get lightEffects(){return lightEffects;},get artReady(){return jewelsArtReady();},get powerArtReady(){return jewelsPowerArtReady();},hint:()=>suggestJewelsSwap(player()?.board,ctl.state?.powerRules||1,ctl.state?.extraRules||0),swap:trySwap,booster:(index,cell)=>{boosterTap(index);return ctl.aim>=0?useBooster(cell):null;},legal:()=>ctl.state?.v===2?ownLegal().map(pair=>[...pair]):[]});
+window.BS_JEWELS=Object.freeze({get state(){return ctl.state;},get busy(){return ctl.busy||Boolean(ctl.pending);},get seat(){return mySeat();},get geometry(){return renderer.geometry();},get lightEffects(){return lightEffects;},get artReady(){return jewelsArtReady();},get powerArtReady(){return jewelsPowerArtReady();},hint:()=>suggestJewelsSwap(player()?.board,ctl.state?.powerRules||1,ctl.state?.extraRules||0),swap:trySwap,hero:()=>boosterTap(HERO_INDEX),booster:(index,cell)=>{boosterTap(index);return ctl.aim>=0?useBooster(cell):null;},legal:()=>ctl.state?.v===2?ownLegal().map(pair=>[...pair]):[]});

@@ -132,7 +132,7 @@ export class BoardOnlineClient {
       clearTimeout(this.reconnectTimer);this.reconnectTimer=null;
       const proto=location.protocol==='https:'?'wss:':'ws:',q=new URLSearchParams({name:this.name,game:this.game});
       if(this.game==='snakes'&&this.character)q.set('character',this.character);
-      if(this.game==='jewels')try{q.set('jewelsTools',localStorage.getItem('bs-jewels-tools')||'hammer,cross');}catch{}
+      if(this.game==='jewels')try{q.set('jewelsTools',localStorage.getItem('bs-jewels-tools')||'hammer,cross');q.set('jewelsHero',localStorage.getItem('bs-jewels-hero')||'phantom');}catch{}
       try{const equipped=globalThis.BS_CAREER?.get?.()?.equipped||{};if(equipped.dice)q.set('dice',equipped.dice);if(equipped.pawn)q.set('pawn',equipped.pawn);}catch{}
       const protocols=['busraj-v1'];if(this.token)protocols.push(`rt.${this.token}`);if(this.hostKey)protocols.push(`hk.${this.hostKey}`);if(this.seatTicket)protocols.push(`qr.${this.seatTicket}`);try{const account=localStorage.getItem('bs_social_session');if(account)protocols.push('st.'+account)}catch{}
       let ws,settled=false;

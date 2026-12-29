@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createJewelsRace,playJewelsRaceSwap,playJewelsRaceBooster,legalRaceSwaps,finishJewelsRace,jewelsModeRules,publicJewelsRace,normalizeJewelsVariant} from '../public/assets/js/engines/jewels-race-engine.js';
 import {tableVariant,startTable} from '../src/games/board-tables.js';
-test('four modes use true different budgets, equal private openings and bounded deadlines',()=>{
- for(const variant of ['classic','rush','power','chain']){
+test('seven modes use different budgets, equal private openings and bounded deadlines',()=>{
+ for(const variant of ['classic','rush','power','chain','hunt','heroes']){
   const rules=jewelsModeRules(variant),s=createJewelsRace(['A','B'],{seed:431,now:1000,variant,loadouts:[['hammer','cross'],['storm','pick']]});
   assert.equal(s.variant,variant);assert.equal(s.moves,rules.moves);assert.equal(s.endsAt,1000+rules.durationMs);
   assert.deepEqual(s.players[0].board,s.players[1].board);
   assert.notEqual(s.players[0].board,s.players[1].board);
-  assert.ok(legalRaceSwaps(s,0).length>0);assert.equal(publicJewelsRace(s,0).players[1].board,undefined);
+  assert.ok(legalRaceSwaps(s,s.sharedBoard?s.turn:0).length>0);assert.equal(publicJewelsRace(s,0).players[1].board,undefined);
   assert.equal(tableVariant('jewels',variant),variant);
   const end=finishJewelsRace(s,{now:s.endsAt});assert.equal(end.finished,true);
   if(variant==='power'){assert.deepEqual(s.players[0].board.filter(t=>t.s).map(t=>t.s).sort(),['bolt','bomb','crystal','rh','rv']);}
@@ -49,7 +49,7 @@ test('server table initializes mode from authoritative room settings, not player
 });
 test('actual API keeps each quick matchmaking pool separate and private rooms preserve mode',async()=>{
  const {environment,api}=await import('./worker-harness.mjs');const env=environment(),seen=new Set();
- for(const variant of ['classic','rush','power','chain']){
+ for(const variant of ['classic','rush','power','chain','hunt','heroes']){
    const q=await api(env,'/api/board/quick',{game:'jewels',variant,seats:2,humansOnly:true});
    assert.equal(q.data.ok,true);assert.equal(q.data.variant,variant);assert.ok(!seen.has(q.data.code));seen.add(q.data.code);
    const r=await api(env,'/api/board/rooms',{game:'jewels',variant,name:'Host'});

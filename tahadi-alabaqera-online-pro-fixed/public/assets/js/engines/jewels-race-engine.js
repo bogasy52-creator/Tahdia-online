@@ -1,7 +1,7 @@
 /* Independent score runs: the same opening and random stream, a separate board
    per player, and an equal action budget. The server resolves every action. */
-import {BOOSTERS,adjacent,createJewelsDuel,playJewelsSwap,playJewelsBooster,chooseJewelsMove,legalSwaps,findGroups,chargesOf} from './jewels-duel-engine.js?v=33.59.22';
-export {BOOSTERS,adjacent,chargesOf};
+import {BOOSTERS,adjacent,createJewelsDuel,playJewelsSwap,playJewelsBooster,chooseJewelsMove,legalSwaps,findGroups,chargesOf,JEWELS_HEROES,normalizeJewelsHero,heroTargets,heroChargeColor,heroPlan,playJewelsHero} from './jewels-duel-engine.js?v=33.59.30';
+export {BOOSTERS,adjacent,chargesOf,JEWELS_HEROES,normalizeJewelsHero,heroTargets,heroChargeColor,heroPlan};
 // 33.10.5: three stars on the way (a good run has 200), and the beak breaks a gem without a move
 export const JR=Object.freeze({W:8,H:8,MOVES:25,DURATION_MS:180000,STARS:Object.freeze([100,200,300])});
 // Four distinct modes share the same authoritative fair-start engine.
@@ -10,10 +10,12 @@ export const JEWELS_MODES=Object.freeze({
  rush:Object.freeze({id:'rush',name:'برق',moves:12,durationMs:75000}),
  power:Object.freeze({id:'power',name:'انفجارات',moves:18,durationMs:120000}),
  chain:Object.freeze({id:'chain',name:'السلاسل',moves:20,durationMs:150000}),
- duel:Object.freeze({id:'duel',name:'المواجهة',moves:12,durationMs:240000})
+ duel:Object.freeze({id:'duel',name:'المواجهة',moves:12,durationMs:240000}),
+ hunt:Object.freeze({id:'hunt',name:'صيد الألوان',moves:18,durationMs:150000}),
+ heroes:Object.freeze({id:'heroes',name:'صدام الأبطال',moves:10,durationMs:180000})
 });
 export const JEWELS_DUEL_TURN_MS=18000;
-export const isJewelsShowdown=s=>s?.variant==='duel'&&s?.sharedBoard===true;
+export const isJewelsShowdown=s=>['duel','heroes'].includes(s?.variant)&&s?.sharedBoard===true;
 export const jewelsRaceDeadline=s=>isJewelsShowdown(s)?Math.min(s.endsAt??Infinity,s.turnEndsAt??Infinity):s.endsAt;
 export const normalizeJewelsVariant=value=>Object.hasOwn(JEWELS_MODES,value)?value:'classic';
 export const jewelsModeRules=value=>JEWELS_MODES[normalizeJewelsVariant(value)];
@@ -34,7 +36,7 @@ function fourOpenings(board){
    return findGroups(copy).some(g=>g.cells.length>=4&&(g.cells.includes(a)||g.cells.includes(b)));
  });
 }
-export function createJewelsRace(names=['لاعب 1','لاعب 2'],{seed,rng=Math.random,now=Date.now(),durationMs,moves,loadouts=null,variant='classic',extraRules=1}={}){
+export function createJewelsRace(names=['لاعب 1','لاعب 2'],{seed,rng=Math.random,now=Date.now(),durationMs,moves,loadouts=null,variant='classic',extraRules=1,heroes=null}={}){
  const rule=jewelsModeRules(variant);variant=rule.id;durationMs=durationMs??rule.durationMs;moves=moves??rule.moves;
  if(!Array.isArray(names)||names.length!==2)throw Error('requires_two_players');
  if(!Number.isFinite(now)||!Number.isSafeInteger(durationMs)||durationMs<0||durationMs>900000||!Number.isSafeInteger(moves)||moves<1||moves>100)throw Error('invalid_race_options');
@@ -42,7 +44,7 @@ export function createJewelsRace(names=['لاعب 1','لاعب 2'],{seed,rng=Mat
  let opening=createJewelsDuel(names,{seed:initialSeed,first:0}),protect=[];
  // A real four-match opportunity is present at the start of an Arena duel,
  // with a deterministic opening seed and random/equal first-seat selection.
- if(variant==='duel'){
+ if(['duel','heroes'].includes(variant)){
    let choices=fourOpenings(opening.board);
    for(let attempt=1;choices.length<2&&attempt<=40;attempt++){
      const candidate=createJewelsDuel(names,{seed:(initialSeed+Math.imul(attempt,0x9e3779b9))>>>0||7,first:0});
@@ -65,9 +67,9 @@ export function createJewelsRace(names=['لاعب 1','لاعب 2'],{seed,rng=Mat
  // seeded combos so a Power round still opens with its optional bomb line.
  const positions=opening.board.map((t,i)=>!t.s&&!protect.includes(i)&&i%8>0&&i%8<7&&i>=8&&i<56&&!opening.board.some((q,k)=>q.s&&adjacent(i,k))?i:-1).filter(i=>i>=0);
  const openingBolt=positions[initialSeed%positions.length];opening.board[openingBolt]={...opening.board[openingBolt],s:'bolt'};
- const first=initialSeed%2;
- return{game:'jewels',v:2,mode:'race',powerRules:2,...(variant==='duel'?{sharedBoard:true,first,turn:first,turnMoves:Math.min(2,moves),turnEndsAt:Math.min(durationMs?now+durationMs:Infinity,now+JEWELS_DUEL_TURN_MS),turnNumber:1}:{}),...(extraRules===1?{extraRules:1}:{}),variant,roundDurationMs:rule.durationMs,initialSeed,moves,seq:0,startedAt:now,durationMs,endsAt:durationMs?now+durationMs:null,finished:false,winner:null,last:null,
-  players:opening.players.map((p,i)=>({...stats(p),...(Array.isArray(loadouts)?{loadout:normalizeJewelsLoadout(loadouts[i]),usedTools:[],charge:toolCharges({loadout:normalizeJewelsLoadout(loadouts[i]),usedTools:[]})}:{}),board:clone(opening.board),seed:opening.seed,serial:opening.serial,used:0,remaining:moves,...(extraRules===1?{extraMoves:0,streak:0,bestStreak:0,actions:0}:{}),done:false,seq:0,last:null}))};
+ const first=initialSeed%2;if(variant==='heroes'&&!Array.isArray(heroes))heroes=['phantom','titan'];
+ return{game:'jewels',v:2,mode:'race',powerRules:2,...(['duel','heroes'].includes(variant)?{sharedBoard:true,first,turn:first,turnMoves:Math.min(2,moves),turnEndsAt:Math.min(durationMs?now+durationMs:Infinity,now+JEWELS_DUEL_TURN_MS),turnNumber:1}:{}),...(extraRules===1?{extraRules:1}:{}),variant,roundDurationMs:rule.durationMs,initialSeed,moves,seq:0,startedAt:now,durationMs,endsAt:durationMs?now+durationMs:null,finished:false,winner:null,last:null,
+  players:opening.players.map((p,i)=>({...stats(p),...(Array.isArray(heroes)?{hero:normalizeJewelsHero(heroes[i],i===0?'phantom':'titan'),heroCharge:variant==='heroes'?7:0,heroUses:0,heroChain:0}:{}),...(Array.isArray(loadouts)?{loadout:normalizeJewelsLoadout(loadouts[i]),usedTools:[],charge:toolCharges({loadout:normalizeJewelsLoadout(loadouts[i]),usedTools:[]})}:{}),...(variant==='hunt'?{huntColor:initialSeed%6,huntCollected:0,huntBonus:0}:{}),board:clone(opening.board),seed:opening.seed,serial:opening.serial,used:0,remaining:moves,...(extraRules===1?{extraMoves:0,streak:0,bestStreak:0,actions:0}:{}),done:false,seq:0,last:null}))};
 }
 
 function player(state,seat){
@@ -88,7 +90,7 @@ function authorize(state,seat,{expectedSeq,now=Date.now()}={}){
 /** Adapt one run to the mature match/special-resolution implementation. */
 export function jewelsRaceSolo(state,seat){
  const p=player(state,seat);
- return{game:'jewels',v:1,powerRules:state.powerRules,extraRules:state.extraRules,seed:p.seed,serial:p.serial,players:state.players.map(p=>({...stats(p),...(p.loadout?{charge:toolCharges(p)}:{})})),first:seat,turn:seat,round:1,moves:Math.max(1,p.remaining),extras:2,winner:null,seq:p.seq,last:null,board:clone(p.board)};
+ return{game:'jewels',v:1,powerRules:state.powerRules,extraRules:state.extraRules,...(p.hero?{heroEnergyColor:heroChargeColor(seat)}:{}),seed:p.seed,serial:p.serial,players:state.players.map(p=>({...stats(p),...(p.loadout?{charge:toolCharges(p)}:{})})),first:seat,turn:seat,round:1,moves:Math.max(1,p.remaining),extras:2,winner:null,seq:p.seq,last:null,board:clone(p.board)};
 }
 export function legalRaceSwaps(state,seat){
  if(!state||state.finished)return[];
@@ -110,9 +112,14 @@ function nextDuelTurn(s,seat,now){
 }
 function accept(state,seat,resolved,now=Date.now()){
  const next=clone(state),previous=state.players[seat],p=resolved.players[seat];
+ if(state.variant==='hunt'){
+   let collected=0,bonus=0;const target=previous.huntColor??0;
+   for(const phase of resolved.last.phases||[]){const count=phase.colors?.[target]||0;collected+=count;phase.huntColor=target;phase.huntBonus=count*2;phase.pts+=phase.huntBonus;bonus+=phase.huntBonus;}
+   resolved.last.huntColor=target;resolved.last.huntCollected=collected;resolved.last.huntBonus=bonus;resolved.last.total+=bonus;p.score+=bonus;p.best=Math.max(previous.best||0,resolved.last.total);
+ }
  if(state.variant==='chain'&&resolved.last?.phases?.length){
    let bonus=0;
-   resolved.last.phases.forEach((phase,k)=>{const points=phase.pts||0,multiplier=Math.min(3,k+1);if(points>0){phase.multiplier=multiplier;phase.pts=points*multiplier;bonus+=phase.pts-points;}});
+   resolved.last.phases.forEach((phase,k)=>{const points=phase.pts||0,multiplier=Math.min(3,(phase.heroDepth??k)+1);if(points>0){phase.multiplier=multiplier;phase.pts=points*multiplier;bonus+=phase.pts-points;}});
    resolved.last.total=(resolved.last.total||0)+bonus;
    p.score+=bonus;p.best=Math.max(previous.best||0,resolved.last.total);
  }
@@ -123,8 +130,9 @@ function accept(state,seat,resolved,now=Date.now()){
    for(const phase of resolved.last.phases){const pts=phase.pts||0;phase.pts=pts*2;bonus+=pts;phase.finale=true;}
    resolved.last.total+=bonus;resolved.last.finale=true;p.score+=bonus;p.best=Math.max(previous.best||0,resolved.last.total);
  }
- const usedTool=resolved.last?.kind==='booster';
- const free=usedTool&&(Boolean(previous.loadout)||FREE_BOOSTERS.has(resolved.last.booster));
+ if(Array.isArray(resolved.last?.heroWaves))for(const w of resolved.last.heroWaves)w.points=resolved.last.phases.slice(w.firstPhase,w.lastPhase+1).reduce((n,phase)=>n+(phase.pts||0),0);
+ const usedTool=resolved.last?.kind==='booster',usedHero=usedTool&&resolved.last.booster==='hero';
+ const free=usedTool&&(usedHero||Boolean(previous.loadout)||FREE_BOOSTERS.has(resolved.last.booster));
  // Only an intentional connected match of at least four earns the refund.
  // Destruction by an existing power, tools and random cascades are not matches.
  const extra=state.extraRules===1&&!usedTool&&resolved.last.matchSize>=4;
@@ -137,7 +145,9 @@ function accept(state,seat,resolved,now=Date.now()){
  const remaining=previous.remaining-(free||extra?0:1);
  next.players[seat]={...previous,...stats(p),board:resolved.board,seed:resolved.seed,serial:resolved.serial,
   seq:previous.seq+1,used:previous.used+(free||extra?0:1),remaining,done:remaining===0,...(state.extraRules===1?{actions:(previous.actions||0)+1,extraMoves:(previous.extraMoves||0)+(extra?1:0),streak,bestStreak:Math.max(previous.bestStreak||0,streak)}:{}),last:{...resolved.last,extra,...(extra?{streak,streakBonus}:{}),...(free||extra?{free:true}:{})}};
- if(previous.loadout){const q=next.players[seat];q.usedTools=[...new Set([...(previous.usedTools||[]),...(usedTool?[resolved.last.booster]:[])])];q.charge=toolCharges(q);}
+ if(state.variant==='hunt'){const q=next.players[seat];q.huntCollected=(previous.huntCollected||0)+(resolved.last.huntCollected||0);q.huntBonus=(previous.huntBonus||0)+(resolved.last.huntBonus||0);q.huntColor=(previous.huntColor+(!free&&!extra?1:0))%6;}
+ if(previous.loadout){const q=next.players[seat];q.usedTools=[...new Set([...(previous.usedTools||[]),...(usedTool&&!usedHero?[resolved.last.booster]:[])])];q.charge=toolCharges(q);}
+ if(previous.hero){const q=next.players[seat];const need=JEWELS_HEROES[previous.hero].need,energy=(resolved.last.phases||[]).reduce((sum,phase)=>sum+(phase.heroEnergy||0),0);q.heroUses=(previous.heroUses||0)+(usedHero?1:0);q.heroChain=usedHero?(previous.heroChain||0)+1:usedTool?(previous.heroChain||0):0;q.heroCharge=usedHero?Math.min(q.heroChain>=2?need-1:need,energy):Math.min(need,(previous.heroCharge||0)+(!usedTool?energy:0));}
  next.seq++;next.last={seq:next.seq,seat,kind:resolved.last.kind};
  if(isJewelsShowdown(next)){
    const actor=next.players[seat],other=next.players[1-seat];
@@ -159,6 +169,7 @@ export function playJewelsRaceSwap(state,seat,a,b,options={}){
 export function playJewelsRaceBooster(state,seat,id,cell,options={}){
  const p=authorize(state,seat,options);
  if(!Number.isSafeInteger(cell))throw Error('bad_cell');
+ if(id==='hero'){if(!p.hero||p.heroCharge<JEWELS_HEROES[p.hero].need)throw Error('hero_not_ready');return accept(state,seat,playJewelsHero(jewelsRaceSolo(state,seat),seat,p.hero,cell),options.now??Date.now());}
  if(p.loadout&&(!p.loadout.includes(id)||p.usedTools?.includes(id)))throw Error(p.usedTools?.includes(id)?'tool_used':'tool_not_selected');
  return accept(state,seat,playJewelsBooster(jewelsRaceSolo(state,seat),seat,id,cell),options.now??Date.now());
 }
@@ -191,6 +202,7 @@ export function advanceJewelsRace(state,now=Date.now()){
 }
 export function chooseJewelsRaceMove(state,seat,level='medium',rng=Math.random){
  const p=player(state,seat);if(state.finished||p.done||(isJewelsShowdown(state)&&state.turn!==seat))return null;
+ if(p.hero&&p.heroCharge>=JEWELS_HEROES[p.hero].need){return{type:'booster',id:'hero',cell:heroPlan(p.board,p.hero,heroChargeColor(seat)).origins[0]??27};}
  const solo=jewelsRaceSolo(state,seat);
  // Reserve the one-shot tool until the board has developed; never use it as the opening move.
  if(p.loadout&&((p.actions??p.used)<3||(p.usedTools?.length===1&&(p.actions??p.used)<Math.min(10,Math.floor(state.moves*.5)))))solo.players[seat].charge=BOOSTERS.map(()=>0);

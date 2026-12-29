@@ -33,6 +33,7 @@ async function setup() {
   };
   const rendererSource = (await readFile(new URL('../public/assets/js/jewels/studio-renderer.js', import.meta.url), 'utf8')).replace(/\bexport /g, '');
   vm.runInContext(rendererSource, h.context);
+  vm.runInContext((await readFile(new URL('../public/assets/js/jewels/hero-motion.js', import.meta.url), 'utf8')).replace(/\bexport /g, ''), h.context);
   const source = (await readFile(new URL('../public/assets/js/jewels/main.js', import.meta.url), 'utf8')).replace(/^import[^\n]+\n/gm, '');
   vm.runInContext(source, h.context);
   function paint() { const jobs = [...frames.values()]; frames.clear(); for (const job of jobs) job(1000); }

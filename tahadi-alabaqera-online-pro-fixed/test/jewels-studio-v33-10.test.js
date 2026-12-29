@@ -54,6 +54,7 @@ async function setup({ motion = false, network = false, seed = 1 } = {}) {
     h.context.createTable = options => (table = actualTable(options));
   }
   vm.runInContext(strip(await readFile(new URL('../public/assets/js/jewels/studio-renderer.js', import.meta.url), 'utf8')), h.context);
+  vm.runInContext(strip(await readFile(new URL('../public/assets/js/jewels/hero-motion.js', import.meta.url), 'utf8')), h.context);
   vm.runInContext(strip(await readFile(new URL('../public/assets/js/jewels/main.js', import.meta.url), 'utf8')), h.context);
   const canvas = h.doc.getElementById('jwBoard'), grid = h.doc.getElementById('jwWrap');
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: parseFloat(canvas.style.width) || 320, height: parseFloat(canvas.style.height) || 320 });
@@ -83,6 +84,8 @@ for (const [seed, paid] of [[1,3],[29,2]]) test('independent run keeps the first
   assert.equal(player.extraMoves, 3 - paid);
   assert.equal(player.used, paid);
   assert.equal(player.remaining, h.api.state.moves - paid);
+  assert.equal(h.api.state.players[0].actions, 3);
+  assert.equal(h.api.state.players[0].used+h.api.state.players[0].extraMoves, 3, 'paid moves plus earned extra moves account for every actual action');
   assert.equal(h.api.state.players[1].used, 0);
   assert.equal(h.doc.querySelectorAll('[role="gridcell"]').length, 64);
   assert.equal(h.grid.getAttribute('aria-busy'), 'false');
@@ -139,7 +142,8 @@ test('secondary pointers cannot hijack a drag, and leaving cancels a pending cas
   h.pointer('pointerdown', a); h.pointer('pointermove', b, { pointerId: 2, isPrimary: false }); h.pointer('pointerup', b, { pointerId: 2, isPrimary: false });
   assert.equal(h.api.state.players[0].used, 0);
   h.pointer('pointermove', b); h.pointer('pointerup', b); await flush();
-  assert.equal(h.api.state.players[0].used, 1);
+  assert.equal(h.api.state.players[0].actions, 1);
+  assert.equal(h.api.state.players[0].used+h.api.state.players[0].extraMoves, 1, 'paid moves plus earned extra moves account for every actual action');
   const task = h.api.swap(...h.api.legal()[0]);
   h.doc.getElementById('jwExit').click(); h.doc.getElementById('jwExit').click();
   await assert.doesNotReject(task);
@@ -220,7 +224,8 @@ test('practice expiry after partial play chooses the winner from the final displ
   finishPracticeComputation(h);
   expirePractice(h); await flush();
   assertFinalScoreWinner(h);
-  assert.equal(h.api.state.players[0].used, 1);
+  assert.equal(h.api.state.players[0].actions, 1);
+  assert.equal(h.api.state.players[0].used+h.api.state.players[0].extraMoves, 1, 'paid moves plus earned extra moves account for every actual action');
 });
 
 test('practice expiry locks human input while an unfinished computer calculation completes', async () => {
@@ -258,7 +263,8 @@ for (const scenario of ['waiting lobby', 'pending quick request']) test(`startin
   } else h.releaseQuick();
   await flush();
   assert.equal(JSON.stringify(h.api.state), local, 'a late online result must not replace the practice run');
-  assert.equal(h.api.state.players[0].used, 1);
+  assert.equal(h.api.state.players[0].actions, 1);
+  assert.equal(h.api.state.players[0].used+h.api.state.players[0].extraMoves, 1, 'paid moves plus earned extra moves account for every actual action');
   assert.equal(h.doc.getElementById('game').hidden, false);
   if (scenario === 'pending quick request') assert.equal(h.sockets.length, 0);
 });

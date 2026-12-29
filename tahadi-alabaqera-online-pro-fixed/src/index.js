@@ -62,7 +62,7 @@ class SocialDelegateBase {
 const BoardSocialUser = createSocialUserClass(SocialDelegateBase);
 export const QuickArena = createQuickArenaClass(DurableObject);
 
-const RELEASE='33.59.22';
+const RELEASE='33.59.30';
 // 32.0.0: every hero in the catalogue (short ids: fox, samurai, …)
 const BOARD_CHARACTERS=Career.HEROES?.length?Career.HEROES.map(hero=>hero.id):['princess','fairy','astronaut','fox','cat','robot'],DEFAULT_BOARD_CHARACTERS=['fox','fox','fox','fox'];
 // Live reactions in board-game rooms: a fixed vocabulary, never free text.
@@ -2477,7 +2477,7 @@ export class BoardRoom extends DurableObject {
         let owned=[];try{owned=JSON.parse(request.headers.get('x-bs-characters')||'[]')}catch{}
         player.allowedCharacters=['fox',...(Array.isArray(owned)?owned:[])].filter((id,index,list)=>BOARD_CHARACTERS.includes(id)&&list.indexOf(id)===index);
         const requested=url.searchParams.get('character'),equipped=request.headers.get('x-bs-character');
-        if(this.room.game==='jewels'&&this.room.status==='lobby'){const allowed=new Set(['hammer','cross','storm','pick','shuffle']);const tools=(url.searchParams.get('jewelsTools')||'').split(',').filter(id=>allowed.has(id));player.jewelsTools=[...new Set([...tools,'hammer','cross'])].slice(0,2);}
+        if(this.room.game==='jewels'&&this.room.status==='lobby'){const allowed=new Set(['hammer','cross','storm','pick','shuffle']);const tools=(url.searchParams.get('jewelsTools')||'').split(',').filter(id=>allowed.has(id));player.jewelsTools=[...new Set([...tools,'hammer','cross'])].slice(0,2);const hero=url.searchParams.get('jewelsHero');if(['phantom','titan','shadow','volt'].includes(hero))player.jewelsHero=hero;}
         if(this.room.status==='lobby')player.character=player.allowedCharacters.includes(equipped)?equipped:player.allowedCharacters.includes(requested)?requested:'fox';
         // 33.0.0: the dice and stone a player equipped. An account's come from its career
         // (set by the Worker); a guest shows the free ones it picked.
