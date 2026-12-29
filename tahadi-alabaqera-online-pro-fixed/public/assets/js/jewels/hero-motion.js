@@ -6,8 +6,8 @@ export const heroSprite=(id,pose='idle')=>ROOT+id+'-'+pose+'.webp';
 const heroes=['phantom','titan','shadow','volt'];
 // One choreography per ability, not a shared projectile recolored four ways.
 export const HERO_TIMINGS=Object.freeze({
- phantom:{wind:190,impact:560,end:1140},titan:{wind:280,impact:650,end:1170},
- shadow:{wind:260,impact:570,end:1090},volt:{wind:140,impact:480,end:1000}
+ phantom:{wind:150,impact:440,end:870},titan:{wind:208,impact:510,end:920},
+ shadow:{wind:195,impact:450,end:850},volt:{wind:115,impact:385,end:790}
 });
 // Single-texture skeletal deformation. No switching photos, no interpolated
 // image atlas, no bounce/rewind between waves. The texture is the original
@@ -158,9 +158,9 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
    tgt[0]+=Math.sin(seconds*1.42)*.006;tgt[1]+=Math.sin(seconds*.91+.7)*.009;
    tgt[2]+=Math.sin(seconds*1.3)*.006;tgt[5]-=Math.sin(seconds*1.3)*.006;
    const step=stepHeroPose(rec.current,rec.filtered,tgt,dt);rec.current=step.current;rec.filtered=step.filtered;
-   const active=rec.inAbility||rec.action||rec.current.some((x,i)=>Math.abs(x-rec.rest[i])>.026),interval=rig.kind==='gpu'?(active?0:34):(active?28:65);
+   const active=rec.inAbility||rec.action||rec.current.some((x,i)=>Math.abs(x-rec.rest[i])>.026),interval=rig.kind==='gpu'?(active?27:92):(active?41:120);
    if(now-rec.drawn>=interval){rec.drawn=now;rec.points=skinHeroMesh(mesh,el.dataset.hero,rec.current);const ok=rig.draw(rec.points);if(!ok){stopActor(el);return;}layer.dataset.frame=active?String(++rec.frame):'idle';}
-   if(active){rec.raf=requestAnimationFrame(tick);rec.timer=0;}else{rec.raf=0;rec.timer=setTimeout(()=>tick(performance.now()),40);}
+   if(active){rec.raf=requestAnimationFrame(tick);rec.timer=0;}else{rec.raf=0;rec.timer=setTimeout(()=>tick(performance.now()),92);}
   }
   rec.raf=requestAnimationFrame(tick);return rec;
  }
@@ -225,9 +225,9 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
   pts.push(b);line(ctx,pts,color,7,alpha*.26,10);line(ctx,pts,color,2.8,alpha*.93,6);line(ctx,pts,'#f2fff4',1,alpha*.98);
  }
  function draw(now){
-  if(!fx||!layer)return;raf=0;const t=now-fx.started,{id,color,targets,timing,stage,mechanic}=fx,a=handPoint(fx.element,fx.a,mechanic);
+  if(!fx||!layer)return;raf=0;if(fx.lastDraw&&now-fx.lastDraw<24){raf=requestAnimationFrame(draw);return;}fx.lastDraw=now;const t=now-fx.started,{id,color,targets,timing,stage,mechanic}=fx,a=handPoint(fx.element,fx.a,mechanic);
   if(t>timing.end||lowMotion()||document.hidden){stopFx();return;}
-  const ctx=layer.getContext('2d');if(!ctx){stopFx();return;}const dpr=Math.min(1.5,devicePixelRatio||1);
+  const ctx=layer.getContext('2d');if(!ctx){stopFx();return;}const dpr=Math.min(1.15,devicePixelRatio||1);
   if(layer.width!==Math.round(innerWidth*dpr)||layer.height!==Math.round(innerHeight*dpr)){layer.width=Math.round(innerWidth*dpr);layer.height=Math.round(innerHeight*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
   const k=clamp(t/timing.wind),u=clamp((t-timing.wind)/(timing.impact-timing.wind)),v=clamp((t-timing.impact)/(timing.end-timing.impact)),b=targets[0],c=b.cell;

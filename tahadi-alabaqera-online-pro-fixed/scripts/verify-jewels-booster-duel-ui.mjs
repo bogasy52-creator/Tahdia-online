@@ -30,7 +30,7 @@ async function swipe(page,pair){
  const [a,b]=pair.map(point),cdp=await page.context().newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:(a.x+b.x)/2,y:(a.y+b.y)/2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
 }
-async function bestPair(p){return p.evaluate(async()=>{const w=window.BS_JEWELS,B=w.state.players[w.seat].board,color=w.seat===0?3:0,{findGroups}=await import('/assets/js/engines/jewels-duel-engine.js?v=33.59.30');
+async function bestPair(p){return p.evaluate(async()=>{const w=window.BS_JEWELS,B=w.state.players[w.seat].board,color=w.seat===0?3:0,{findGroups}=await import('/assets/js/engines/jewels-duel-engine.js?v=33.59.38');
  return w.legal().map(pair=>{const [a,b]=pair,q=B.slice();[q[a],q[b]]=[q[b],q[a]];const groups=findGroups(q),count=groups.filter(g=>g.c===color).reduce((n,g)=>n+g.cells.length,0);
  const power=Number(Boolean(B[a].s))+Number(Boolean(B[b].s));return{pair,value:count*7+power*4+groups.reduce((n,g)=>n+g.cells.length,0)};}).sort((a,b)=>b.value-a.value)[0]?.pair;
 });}

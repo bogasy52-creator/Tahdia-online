@@ -32,6 +32,7 @@ try{
  assert.equal((await stats(h)).hero,hostHero);assert.equal((await stats(g)).hero,guestHero);
  await h.waitForTimeout(1100);await h.screenshot({path:folder+'/match-'+hostHero+'.png'});await g.screenshot({path:folder+'/match-'+guestHero+'.png'});
  for(const p of [h,g]){
+  await p.bringToFront();
   const cdp=await p.context().newCDPSession(p);let frames=[],frame=0;
   if(true){await cdp.send('Page.enable');cdp.on('Page.screencastFrame',async packet=>{await cdp.send('Page.screencastFrameAck',{sessionId:packet.sessionId}).catch(()=>{});frames.push({index:++frame,data:packet.data,t:packet.metadata.timestamp})});await cdp.send('Page.startScreencast',{format:'jpeg',quality:82,maxWidth:390,maxHeight:844,everyNthFrame:1});await p.waitForTimeout(650);}
   for(let n=0;n<16&&(await stats(p)).charge<7;n++){
@@ -40,7 +41,7 @@ try{
   }
   const before=await stats(p);assert.equal(before.charge,7);assert.equal(await p.locator('.jw-hero-power').isEnabled(),true);
   await p.evaluate(()=>{window.__heroWavesSeen=[];const mo=new MutationObserver(()=>{const x=document.querySelector('.jw-plate.me .jw-wave-badge');if(x&&!window.__heroWavesSeen.includes(x.dataset.wave))window.__heroWavesSeen.push(x.dataset.wave);});mo.observe(document.querySelector('#game'),{childList:true,subtree:true});window.__heroWaveObserver=mo;});
-  await p.waitForFunction(()=>document.querySelector('.jw-plate.me .jw-rig-canvas')?.dataset.frame==='idle',{},{timeout:20000});
+  await p.bringToFront();await p.waitForFunction(()=>document.querySelector('.jw-plate.me .jw-rig-canvas')?.dataset.frame==='idle',{},{timeout:20000});
   await p.evaluate(()=>{window.__rigFrames=new Set();window.__rigPixels=new Set();window.__rigSamples=0;window.__rigElement=document.querySelector('.jw-plate.me .jw-rig-canvas');window.__rigReplaced=false;window.__rigEvents=[];const monitor=()=>{const canvas=document.querySelector('.jw-plate.me .jw-rig-canvas');if(canvas&&canvas.dataset.frame&&canvas.dataset.frame!=='idle'){if(canvas!==window.__rigElement)window.__rigReplaced=true;const actor=canvas.parentNode,e=actor.dataset.ability+':'+actor.dataset.abilityStage;if(!window.__rigEvents.includes(e))window.__rigEvents.push(e);window.__rigFrames.add(canvas.dataset.frame);if(window.__rigSamples++%3===0)window.__rigPixels.add(canvas.toDataURL());}window.__rigRAF=requestAnimationFrame(monitor);};window.__rigRAF=requestAnimationFrame(monitor);});
   await p.locator('.jw-hero-power').tap();
   await p.waitForFunction(()=>document.querySelector('.jw-plate.me .jw-hero-sprite')?.dataset.pose==='cast');

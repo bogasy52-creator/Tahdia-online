@@ -11,7 +11,7 @@ async function setup(humans=2){
 async function play(board,socket,seat,expectedVersion=board.room.version){const[a,b]=legalRaceSwaps(board.room.state,seat)[0];await board.webSocketMessage(socket.ws,JSON.stringify({type:'jewels_swap',a,b,seq:board.room.state.players[seat].seq,expectedVersion}));}
 test('independent socket sequences accept both players despite stale global versions, without extending time',async()=>{
  const{board,sockets}=await setup(),v=board.room.version,end=board.room.state.endsAt;await play(board,sockets[0],0,v);await play(board,sockets[1],1,v);await play(board,sockets[0],0,v);
- assert.deepEqual(board.room.state.players.map(p=>p.used),[2,1]);assert.equal(board.room.turnDeadline,end);assert.equal(sockets.flatMap(s=>s.sent).filter(m=>m.type==='error').length,0);
+ assert.deepEqual(board.room.state.players.map(p=>p.actions),[2,1]);assert.deepEqual(board.room.state.players.map(p=>p.seq),[2,1]);for(const p of board.room.state.players){assert.equal(p.used+p.extraMoves,p.actions);assert.equal(p.remaining,board.room.state.moves-p.used);}assert.equal(board.room.turnDeadline,end);assert.equal(sockets.flatMap(s=>s.sent).filter(m=>m.type==='error').length,0);
 });
 test('snapshots expose own board only, hide refill RNG and omit opponent animation steps',async()=>{
  const{board,sockets}=await setup();await play(board,sockets[0],0);

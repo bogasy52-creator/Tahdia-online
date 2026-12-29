@@ -3,13 +3,14 @@
 // 33.16: faceted ruby, star, emerald, sapphire, amethyst and amber stones.
 // Crystal Vault — distinct, saturated stone cuts with restrained reflected metal light.
 // Original arcade pieces: rounded, glossy dimensional game tokens.
+// Arcade jewel color system: bright chroma, shaded edges, glass highlights.
 export const GEM_COLORS = Object.freeze([
- {base:'#b75970',light:'#efa3b1',dark:'#8c4054',rim:'#622d3d',glow:'#ff9caf'},
- {base:'#e4cb64',light:'#fff4a1',dark:'#b49539',rim:'#84692a',glow:'#fff1a3'},
- {base:'#73af76',light:'#c4e7a0',dark:'#46794d',rim:'#385d36',glow:'#befca9'},
- {base:'#6ab6db',light:'#b4e5fa',dark:'#397d9c',rim:'#305a77',glow:'#abecff'},
- {base:'#ae80c6',light:'#e4beed',dark:'#795894',rim:'#5d3f76',glow:'#e7b8ff'},
- {base:'#c99a65',light:'#f4d2a3',dark:'#a07549',rim:'#765131',glow:'#ffd7a9'},
+ {base:'#e44362',light:'#ffb2bd',dark:'#a41e42',rim:'#68152f',glow:'#ff6c87'},
+ {base:'#ffc72f',light:'#fff4a5',dark:'#bc8415',rim:'#7c4d0a',glow:'#ffe170'},
+ {base:'#38cc73',light:'#b2ffbc',dark:'#1d8a50',rim:'#145633',glow:'#83ffa1'},
+ {base:'#28b8e9',light:'#c0f3ff',dark:'#167cae',rim:'#16466f',glow:'#73e2ff'},
+ {base:'#b968ee',light:'#e8c5ff',dark:'#7838ad',rim:'#482176',glow:'#d792ff'},
+ {base:'#f28e36',light:'#ffd5a1',dark:'#ad551d',rim:'#74361d',glow:'#ffb45f'},
 ]);
 const FX_ENERGY=Object.freeze([
  {core:'#ff345c',light:'#ff91a8'},{core:'#ffcf16',light:'#fff5a2'},{core:'#39ee72',light:'#afffc1'},
@@ -49,30 +50,26 @@ function paintPower(ctx,x,y,size,color,special){
  ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
  const gradient=(x1,y1,x2,y2,stops)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(([at,c])=>g.addColorStop(at,c));return g;};
  if(special==='rh'||special==='rv'){
-   // B — a single cut-crystal arrow, no surrounding square or metal cuff.
-   // A single coherent silhouette, rich color and visible polished facets.
+   // Each colored arrow is a single faceted, DOUBLE-HEADED crystal.
+   // Horizontal clears left + right, vertical clears up + down.
    if(special==='rv')ctx.rotate(Math.PI/2);
    const energy=energyFor(color),point=([x,y])=>[x*r,y*r];
-   const outline=[[-1,-.24],[-.80,-.41],[-.08,-.41],[-.08,-.78],[1,0],[-.08,.78],[-.08,.41],[-.80,.41],[-1,.24]];
+   const outline=[[-1,0],[-.39,-.67],[-.39,-.30],[.39,-.30],[.39,-.67],[1,0],[.39,.67],[.39,.30],[-.39,.30],[-.39,.67]];
    const path=points=>studioPath(ctx,points.map(point));
-   ctx.save();ctx.translate(0,r*.10);path(outline);
-   ctx.fillStyle=p.rim;ctx.strokeStyle=p.rim;ctx.lineWidth=r*.095;
-   ctx.shadowColor='#020d28bb';ctx.shadowBlur=r*.13;ctx.fill();ctx.stroke();ctx.restore();
-   path(outline);ctx.fillStyle=gradient(-r*.8,-r*.8,r*.5,r*.72,[[0,p.light],[.22,energy.light],[.43,p.base],[.74,p.dark],[1,p.rim]]);
-   ctx.fill();ctx.strokeStyle=p.rim;ctx.lineWidth=r*.045;ctx.stroke();
-   // Facets meet along a raised longitudinal ridge; the tip remains one crystal.
    const facet=(points,fill)=>{path(points);ctx.fillStyle=fill;ctx.fill();};
-   facet([[-1,-.24],[-.8,-.41],[-.08,-.41],[.04,-.24],[-.78,-.10]],gradient(-r,-r*.4,0,r*.04,[[0,p.light],[.62,energy.light],[1,p.base]]));
-   facet([[-1,-.24],[-.78,-.10],[-.78,.10],[-1,.24]],gradient(-r,0,-r*.7,0,[[0,p.dark],[1,p.light]]));
-   facet([[-.78,-.10],[.04,-.24],[.45,0],[.04,.24],[-.78,.10]],gradient(-r*.6,-r*.15,r*.55,r*.24,[[0,p.light],[.34,energy.core],[.76,p.base],[1,p.dark]]));
-   facet([[-1,.24],[-.78,.10],[.04,.24],[-.08,.41],[-.80,.41]],gradient(0,0,0,r*.5,[[0,p.base],[1,p.rim]]));
-   facet([[-.08,-.78],[1,0],[.45,0],[.04,-.24]],gradient(0,-r*.7,r*.82,r*.12,[[0,'#ffffff'],[.23,energy.light],[.66,energy.core],[1,p.base]]));
-   facet([[-.08,-.78],[.04,-.24],[-.08,-.41]],gradient(-r*.08,-r*.78,r*.08,-r*.14,[[0,p.light],[1,p.dark]]));
-   facet([[.45,0],[1,0],[-.08,.78],[.04,.24]],gradient(r*.66,-r*.1,0,r*.7,[[0,p.light],[.35,p.base],[1,p.rim]]));
-   facet([[-.08,.78],[.04,.24],[-.08,.41]],p.dark);
-   ctx.strokeStyle='#ffffffc2';ctx.lineWidth=r*.032;ctx.beginPath();ctx.moveTo(-r*.79,-r*.40);ctx.lineTo(-r*.10,-r*.40);ctx.lineTo(-r*.08,-r*.76);ctx.lineTo(r*.94,-r*.015);ctx.stroke();
-   ctx.strokeStyle=energy.light+'aa';ctx.lineWidth=r*.025;ctx.beginPath();ctx.moveTo(-r*.77,-r*.10);ctx.lineTo(r*.04,-r*.23);ctx.lineTo(r*.45,0);ctx.lineTo(r*.96,0);ctx.stroke();
-   studioSpark(ctx,-r*.30,-r*.36,r*.095,.92);
+   ctx.save();ctx.translate(0,r*.105);path(outline);ctx.fillStyle=p.rim;ctx.strokeStyle=p.rim;ctx.lineWidth=r*.09;ctx.shadowColor='#020d28cc';ctx.shadowBlur=r*.12;ctx.fill();ctx.stroke();ctx.restore();
+   path(outline);ctx.fillStyle=gradient(0,-r*.72,0,r*.72,[[0,p.light],[.28,energy.light],[.48,energy.core],[.76,p.dark],[1,p.rim]]);ctx.fill();ctx.strokeStyle=p.rim;ctx.lineWidth=r*.055;ctx.stroke();
+   facet([[-.39,-.30],[.39,-.30],[.28,0],[-.28,0]],gradient(0,-r*.3,0,r*.08,[[0,p.light],[.5,energy.light],[1,energy.core]]));
+   facet([[-.28,0],[.28,0],[.39,.30],[-.39,.30]],gradient(0,0,0,r*.35,[[0,energy.core],[1,p.dark]]));
+   for(const d of [-1,1]){
+     ctx.save();ctx.scale(d,1);
+     facet([[.39,-.67],[1,0],[.50,-.11],[.28,0],[.39,-.30]],gradient(r*.37,-r*.65,r*.87,0,[[0,'#ffffff'],[.23,energy.light],[.75,energy.core],[1,p.base]]));
+     facet([[.28,0],[.50,-.11],[1,0],[.50,.11]],gradient(r*.28,0,r,0,[[0,p.light],[.4,energy.core],[1,p.light]]));
+     facet([[.28,0],[.50,.11],[1,0],[.39,.67],[.39,.30]],gradient(r*.5,0,r*.43,r*.68,[[0,p.base],[1,p.rim]]));
+     ctx.strokeStyle='#ffffffd0';ctx.lineWidth=r*.031;ctx.beginPath();ctx.moveTo(r*.40,-r*.64);ctx.lineTo(r*.96,0);ctx.stroke();
+     ctx.strokeStyle=energy.light+'aa';ctx.lineWidth=r*.03;ctx.beginPath();ctx.moveTo(r*.28,0);ctx.lineTo(r*.96,0);ctx.stroke();ctx.restore();
+   }
+   ctx.strokeStyle='#ffffffa0';ctx.lineWidth=r*.032;ctx.beginPath();ctx.moveTo(-r*.37,-r*.29);ctx.lineTo(r*.37,-r*.29);ctx.stroke();studioSpark(ctx,-r*.18,-r*.25,r*.085,.92);
  }else if(special==='bomb'){
    const bodyR=r*.82,cy=r*.12;
    // Separate sculpted round body and raised fuse/cap, with negative space.
@@ -127,19 +124,37 @@ function paintCrystal(ctx,x,y,size,color=0,special=''){
 }
 // Original 30-piece sprite atlas (six colors, 18 colored powers, prism,
 // and five tools). Loaded once, drawn directly from the same immutable image.
-export const JEWELS_ART_URL='/assets/jewels/arena-jewels-v33-59-12.webp';
-export const JEWELS_POWER_ART_URL='/assets/jewels/arena-powers-v33-59-17.webp';
+export const JEWELS_ART_URL='/assets/jewels/arena-jewels-v33-59-38.webp';
+const LEGACY_JEWELS_ART_URL='/assets/jewels/arena-jewels-v33-59-12.webp';
+export const JEWELS_POWER_ART_URL='/assets/jewels/arena-powers-v33-59-38.webp';
+const LEGACY_POWER_ART_URL='/assets/jewels/arena-powers-v33-59-17.webp';
 let joyfulArt=null,joyfulLoading=null,toolBadges=null,powerArt=null;
+// Grade texture pixels once at load. This is not a tile redraw or a
+// per-frame CSS filter: all subsequent Canvas draws use a cached bitmap.
+export function jewelGradePixel(r,g,b,strength=1){
+ const l=.2126*r+.7152*g+.0722*b,hi=Math.max(r,g,b),lo=Math.min(r,g,b),spread=hi-lo;
+ // Do not tint specular whites or the nearly-neutral outline. Emphasize
+ // chromatic midtones while keeping highlights and bevels three-dimensional.
+ const chroma=Math.min(1,spread/70),q=l/255,mid=4*q*(1-q);
+ const sat=1+strength*chroma*(.27+.30*mid),lift=1+strength*.09*mid;
+ return [r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,(l+(v-l)*sat)*lift))));
+}
+// The color grade is baked into the transparent WebP atlas at build time.
+// Mobile devices only decode these images: no expensive pixel readback.
 export function loadJewelsArt(){
  if(joyfulArt)return Promise.resolve(true);
  if(joyfulLoading)return joyfulLoading;
  if(typeof Image!=='function')return Promise.resolve(false);
- const tools=new Promise(resolve=>{const badges=new Image();badges.onload=()=>{if(badges.naturalWidth===800&&badges.naturalHeight===160)toolBadges=badges;resolve(Boolean(toolBadges));};badges.onerror=()=>resolve(false);badges.src='/assets/jewels/arena-tools-v33-59-13.webp';});
- const gems=new Promise(resolve=>{
-   const art=new Image();const finish=ok=>{if(ok&&art.naturalWidth===960&&art.naturalHeight===800){joyfulArt=art;resolve(true);}else resolve(false);};
-   art.onload=()=>finish(true);art.onerror=()=>finish(false);art.src=JEWELS_ART_URL;
- });
- const powers=new Promise(resolve=>{const img=new Image();img.onload=()=>{if(img.naturalWidth===960&&img.naturalHeight===960)powerArt=img;resolve(Boolean(powerArt));};img.onerror=()=>resolve(false);img.src=JEWELS_POWER_ART_URL;});
+ function load(src,fallback,w,h,assign){
+   return new Promise(resolve=>{
+     const img=new Image();let retried=false;
+     img.onload=()=>{const ok=img.naturalWidth===w&&img.naturalHeight===h;if(ok)assign(img);resolve(ok);};
+     img.onerror=()=>{if(!retried){retried=true;img.src=fallback;}else resolve(false);};img.src=src;
+   });
+ }
+ const tools=load('/assets/jewels/arena-tools-v33-59-38.webp','/assets/jewels/arena-tools-v33-59-13.webp',800,160,x=>toolBadges=x);
+ const gems=load(JEWELS_ART_URL,LEGACY_JEWELS_ART_URL,960,800,x=>joyfulArt=x);
+ const powers=load(JEWELS_POWER_ART_URL,LEGACY_POWER_ART_URL,960,960,x=>powerArt=x);
  joyfulLoading=Promise.all([gems,tools,powers]).then(([ok])=>ok);
  return joyfulLoading;
 }
@@ -154,10 +169,13 @@ function drawJoyfulSprite(ctx,k,x,y,size){
  const special=(k>=6&&k<=24||k>=30&&k<=41)&&powerArt;const sheet=special?powerArt:joyfulArt;const i=special?(k>=30?k-11:k-6):k>=30?24:k;
  ctx.drawImage(sheet,i%6*160,Math.floor(i/6)*160,160,160,x-size/2,y-size/2,size,size);return true;
 }
-const crystalAtlas=new Map();
+const crystalAtlas=new Map(),glowAtlas=new Map();
+function drawPowerGlow(ctx,x,y,size,color){
+ let c=glowAtlas.get(color);if(!c){try{c=globalThis.document?.createElement?.('canvas');if(!c)return;c.width=c.height=96;const cg=c.getContext('2d'),pal=GEM_COLORS[color]||GEM_COLORS[1],glow=cg.createRadialGradient(48,48,4,48,48,48);glow.addColorStop(0,pal.glow+'66');glow.addColorStop(.7,pal.glow+'22');glow.addColorStop(1,'#ffffff00');cg.fillStyle=glow;cg.fillRect(0,0,96,96);glowAtlas.set(color,c);}catch{return;}}if(c)ctx.drawImage(c,x-size*.52,y-size*.52,size*1.04,size*1.04);
+}
 export function drawStudioGem(ctx,x,y,size,color=0,special='',time=0){
   if(joyfulArt&&!['rh','rv'].includes(special)&&(!['crystal','bolt'].includes(special)||powerArt)){
-   if(special){const pal=GEM_COLORS[color]||GEM_COLORS[1],glow=ctx.createRadialGradient(x,y,size*.05,x,y,size*.52);glow.addColorStop(0,pal.glow+'66');glow.addColorStop(.7,pal.glow+'22');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(x-size*.52,y-size*.52,size*1.04,size*1.04);}
+   if(special)drawPowerGlow(ctx,x,y,size,color);
    drawJoyfulSprite(ctx,spriteIndex(color,special),x,y,size*(special?1:.94));
    if(special&&time)studioSpark(ctx,x+size*.26,y-size*.25,size*.06,.6+Math.sin(time*.004)*.2);return;
  }
@@ -182,7 +200,7 @@ export function drawBoosterIcon(canvas,index,size=112) {
   ctx.restore();
 }
 export const jewelBoardPadding=size=>Math.max(4,Math.round(size*.021));
-const VAULT_DEFAULT=Object.freeze({edge:'#406f77',light:'#a3e2d5',surface:'#14323e',well:'#091923',tile:'#1a3542',alternate:'#112630',pattern:'arcade'});
+const VAULT_DEFAULT=Object.freeze({edge:'#5658bd',light:'#9cbbff',surface:'#27265c',well:'#101329',tile:'#252957',alternate:'#171d40',pattern:'arcade'});
 const vaultBackdrops=new Map();
 function vaultPalette(p){return !p||p.id==='royal'?VAULT_DEFAULT:p;}
 function paintVaultBed(ctx,size,p){
@@ -274,20 +292,24 @@ function boltBranches(path,seed){
  return branches;
 }
 
-export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects=()=>false,onScore=()=>{},onCascade=()=>{},onSound=()=>{},onPhase=()=>{},onHeroWave=()=>{},onFrame=()=>{},raf=fn=>requestAnimationFrame(fn),caf=id=>globalThis.cancelAnimationFrame?.(id),now=()=>performance.now()}={}) {
+export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects=()=>false,onScore=()=>{},onCascade=()=>{},onSound=()=>{},onPhase=()=>{},onExtra=()=>{},onHeroWave=()=>{},onFrame=()=>{},raf=fn=>requestAnimationFrame(fn),caf=id=>globalThis.cancelAnimationFrame?.(id),now=()=>performance.now()}={}) {
   const ctx=canvas.getContext('2d');
   const scene={board:[],tiles:new Map(),grid:[],size:400,dpr:1,pad:15,cell:46,selection:-1,cursor:0,hint:null,aim:[],focus:false,fx:[],parts:[],floaters:[],frame:0,shake:0};
-  let epoch=0,animations=0,slowFrames=0,lastPaint=-Infinity;const pending=new Set();
+  let epoch=0,animations=0,slowFrames=0,lastPaint=-Infinity,lastFrame=0,fastFrames=0;const pending=new Set();
+  let desiredDpr=1,pendingDpr=0;
+  function pixelResolution(dpr){scene.dpr=dpr;const pixels=Math.round(scene.size*dpr);if(canvas.width!==pixels||canvas.height!==pixels){canvas.width=pixels;canvas.height=pixels;}}
   const active=token=>token===epoch;
   function setBoard(board){if(scene.frame){caf(scene.frame);scene.frame=0;}scene.pull=null;scene.board=board||[];scene.tiles.clear();scene.grid=[];scene.board.forEach((t,i)=>{if(!t)return;scene.tiles.set(t.i,{id:t.i,c:t.c,s:t.s,x:i%8,y:Math.floor(i/8),scale:1,alpha:1});scene.grid[i]=t.i;});invalidate();}
-  function resize(size,dpr=1){scene.size=Math.max(200,Math.round(size));scene.dpr=Math.max(1,Math.min(lightEffects()?1.25:1.75,dpr));const pixels=Math.round(scene.size*scene.dpr);if(canvas.width!==pixels||canvas.height!==pixels){canvas.width=pixels;canvas.height=pixels;}canvas.style.width=scene.size+'px';canvas.style.height=scene.size+'px';scene.pad=jewelBoardPadding(scene.size);scene.cell=(scene.size-2*scene.pad)/8;invalidate();return geometry();}
+  function resize(size,dpr=1){scene.size=Math.max(200,Math.round(size));desiredDpr=Math.max(1,Math.min(lightEffects()?1.25:1.75,dpr));pendingDpr=0;pixelResolution(slowFrames>=3?Math.min(desiredDpr,1.25):desiredDpr);canvas.style.width=scene.size+'px';canvas.style.height=scene.size+'px';scene.pad=jewelBoardPadding(scene.size);scene.cell=(scene.size-2*scene.pad)/8;invalidate();return geometry();}
   function geometry(){return {size:scene.size,pad:scene.pad,cell:scene.cell};}
   function invalidate(){if(!scene.frame&&!globalThis.document?.hidden)scene.frame=raf(frame);}
   function frame(time){scene.frame=0;if(globalThis.document?.hidden)return;const t=Number.isFinite(time)?time:now();
     if(slowFrames>=3&&t-lastPaint<30){invalidate();return;}
-    const start=now();try{render(t);}catch(error){console.warn('jewels frame skipped',error);cancel(false);return;}
-    lastPaint=t;slowFrames=now()-start>18?Math.min(8,slowFrames+1):Math.max(0,slowFrames-1);
-    if(animations||scene.fx.length||scene.parts.length||scene.floaters.length)invalidate();
+    const start=now(),gap=lastFrame?t-lastFrame:0;lastFrame=t;try{if(pendingDpr){pixelResolution(pendingDpr);pendingDpr=0;}render(t);}catch(error){console.warn('jewels frame skipped',error);cancel(false);return;}
+    lastPaint=t;const slow=now()-start>16||(animations&&gap>36&&gap<160);slowFrames=slow?Math.min(8,slowFrames+1):Math.max(0,slowFrames-1);fastFrames=slow?0:fastFrames+1;
+    // Lower only backing-store resolution, never change logical cell geometry.
+    if(slowFrames>=3&&scene.dpr>1.25){pendingDpr=Math.min(desiredDpr,1.25);fastFrames=0;}else if(fastFrames>=80&&scene.dpr<desiredDpr&&!animations){pendingDpr=desiredDpr;fastFrames=0;}
+    if(pendingDpr||animations||scene.fx.length||scene.parts.length||scene.floaters.length)invalidate();
   }
   function render(time=now()){
     const d=scene.dpr;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,scene.size,scene.size);ctx.save();
@@ -307,7 +329,7 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     });
   }
   const ease=t=>1-Math.pow(1-t,3);
-  async function swap(a,b,back=false,token=epoch){const first=scene.tiles.get(scene.grid[a]),second=scene.tiles.get(scene.grid[b]);if(!first||!second)return false;const ax=a%8,ay=Math.floor(a/8),bx=b%8,by=Math.floor(b/8);onSound('swap');if(!await tween(150,t=>{const e=ease(t);first.x=ax+(bx-ax)*e;first.y=ay+(by-ay)*e;second.x=bx+(ax-bx)*e;second.y=by+(ay-by)*e;},token))return false;if(back){await tween(180,t=>{const e=ease(t);first.x=bx+(ax-bx)*e;first.y=by+(ay-by)*e;second.x=ax+(bx-ax)*e;second.y=ay+(by-ay)*e;},token);return active(token);}scene.grid[a]=second.id;scene.grid[b]=first.id;return true;}
+  async function swap(a,b,back=false,token=epoch){const first=scene.tiles.get(scene.grid[a]),second=scene.tiles.get(scene.grid[b]);if(!first||!second)return false;const ax=a%8,ay=Math.floor(a/8),bx=b%8,by=Math.floor(b/8);onSound('swap');if(!await tween(125,t=>{const e=ease(t);first.x=ax+(bx-ax)*e;first.y=ay+(by-ay)*e;second.x=bx+(ax-bx)*e;second.y=by+(ay-by)*e;},token))return false;if(back){await tween(130,t=>{const e=ease(t);first.x=bx+(ax-bx)*e;first.y=by+(ay-by)*e;second.x=ax+(bx-ax)*e;second.y=ay+(by-ay)*e;},token);return active(token);}scene.grid[a]=second.id;scene.grid[b]=first.id;return true;}
   const center=index=>[scene.pad+(index%8+.5)*scene.cell,scene.pad+(Math.floor(index/8)+.5)*scene.cell];
   // Keep the preview outside scene.tiles. Cancelling a drag must not change
   // either grid, especially while waiting for a server to accept the swap.
@@ -346,24 +368,24 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
   }
   function burst(tile,count=4){
     if(reduceMotion())return;
-    const lite=lightEffects()||slowFrames>=3,cap=lite?28:90;
+    const lite=lightEffects()||slowFrames>=3,cap=lite?20:82;
     count=Math.min(lite?2:count,Math.max(0,cap-scene.parts.length));
     if(!count)return;
     const [x,y]=center(Math.round(tile.y)*8+Math.round(tile.x)),u=scene.cell,pal=GEM_COLORS[tile.c]||GEM_COLORS[1],seed=tile.id||Math.round(x+y);
     // Uneven shard shapes and velocities, not confetti/stars. The cap is
     // enforced before allocating so a full-board clear cannot flood memory.
     for(let j=0;j<count;j++){
-      const n=seed*97+j*61,angle=j/count*studioTAU+noise01(n)*.75,speed=u*(1.65+noise01(n+19)*3.4);
-      scene.parts.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-u*.75,color:energyFor(tile.c).core,edge:energyFor(tile.c).light,shadow:pal.dark,size:u*(.038+noise01(n+7)*.088),born:now(),life:300+noise01(n+9)*230,spin:(noise01(n+12)-.5)*12,angle:noise01(n+33)*studioTAU,facet:noise01(n+55)});
+      const n=seed*97+j*61,angle=j/count*studioTAU+noise01(n)*.75,speed=u*(2.25+noise01(n+19)*4.0);
+      scene.parts.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-u*.75,color:energyFor(tile.c).core,edge:energyFor(tile.c).light,shadow:pal.dark,size:u*(.045+noise01(n+7)*.103),born:now(),life:320+noise01(n+9)*260,spin:(noise01(n+12)-.5)*12,angle:noise01(n+33)*studioTAU,facet:noise01(n+55)});
     }
   }
   const unitCenter=i=>[(i%8)+.5,Math.floor(i/8)+.5];
   function addFx([kind,index,color,struck],cleared){
     if(reduceMotion())return;
-    const light=lightEffects()||slowFrames>=3,cap=light?4:10;
+    const light=lightEffects()||slowFrames>=3,cap=light?4:8;
     if(scene.fx.length>=cap)return;
     const tile=scene.tiles.get(scene.grid[index]),pal=energyFor(Number.isInteger(color)?color:tile?.c);
-    const base={index,t0:now(),ms:light?260:500,color:pal.light,core:pal.core};
+    const base={index,t0:now(),ms:light?260:530,color:pal.light,core:pal.core};
     const push=fx=>{if(scene.fx.length<cap)scene.fx.push({...base,...fx});};
     if(kind==='rh'||kind==='rv')push({kind:'volley',lines:[{index,vertical:kind==='rv',offset:0}]});
     else if(kind==='cross'||kind==='bombline'){
@@ -372,9 +394,9 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
         if(index+d*8>=0&&index+d*8<64)lines.push({index:index+d*8,vertical:false,offset:Math.abs(d)*.10});
         if(index%8+d>=0&&index%8+d<8)lines.push({index:index+d,vertical:true,offset:Math.abs(d)*.10+.045});
       }
-      push({kind:'volley',lines,ms:light?300:535,combo:kind==='bombline'});
+      push({kind:'volley',lines,ms:light?300:580,combo:kind==='bombline'});
     }else if(kind==='pick')push({kind:'blast',radius:.80,ms:300});
-    else if(/bomb|hammer/.test(kind))push({kind:'blast',radius:kind==='bomb2'?3.05:1.75,ms:light?300:535});
+    else if(/bomb|hammer/.test(kind))push({kind:'blast',radius:kind==='bomb2'?3.05:1.75,ms:light?300:580});
     else if(kind==='ball'||kind==='storm'||kind==='crystal'||kind==='bolt'){
       const counts=Array(6).fill(0);if(kind==='storm'&&tile?.s==='ball')for(const id of scene.grid){const q=scene.tiles.get(id);if(q&&q.s!=='ball'&&q.c>=0&&q.c<6)counts[q.c]++;}
       const col=kind==='storm'?(tile?.s==='ball'?counts.indexOf(Math.max(...counts)):tile?.c):color,from=unitCenter(index);
@@ -410,9 +432,9 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
       const local=Math.max(0,Math.min(1,(t-bolt.offset)/(1-bolt.offset)));if(t<bolt.offset)continue;
       const reach=ease(Math.min(1,local*3.9)),fade=impactEnvelope(local);
       traceBolt(bolt.path,reach);
-      ctx.globalAlpha=fade*.40;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.31;ctx.stroke();
-      ctx.globalAlpha=fade*.76;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.15;ctx.stroke();
-      ctx.globalAlpha=fade;ctx.strokeStyle=fx.color;ctx.lineWidth=u*.083;ctx.stroke();
+      ctx.globalAlpha=fade*.35;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.46;ctx.stroke();
+      ctx.globalAlpha=fade*.85;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.20;ctx.stroke();
+      ctx.globalAlpha=fade;ctx.strokeStyle=fx.color;ctx.lineWidth=u*.105;ctx.stroke();
       ctx.globalAlpha=fade;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.2,u*.043);ctx.stroke();
       if(!lite)for(const branch of bolt.branch){if(reach<branch.at)continue;traceBolt(branch.path,Math.min(1,(reach-branch.at)*5));ctx.globalAlpha=fade*.75;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.075;ctx.stroke();ctx.globalAlpha=fade*.92;ctx.strokeStyle=fx.color;ctx.lineWidth=Math.max(.75,u*.030);ctx.stroke();}
       if(reach>.85){
@@ -431,14 +453,18 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
       const a=impactEnvelope(local);
       for(const d of [-1,1]){
         const limit=line.vertical?(d>0?span-y:y-scene.pad):(d>0?span-x:x-scene.pad);
-        const head=limit*ease(Math.min(1,local*2.4)),tail=Math.max(0,head-u*(fx.combo?4.2:3.8));
+        const travel=Math.min(1,local*2.85),head=Math.min(limit,travel*u*8),tail=Math.max(0,head-u*(fx.combo?3.8:2.8));
         ctx.save();ctx.translate(x,y);if(line.vertical)ctx.rotate(Math.PI/2);ctx.scale(d,1);
         // A travelling packet and tapered wake, leaving a narrow, fading trail.
         const g=ctx.createLinearGradient(tail,0,Math.max(tail+.01,head),0);g.addColorStop(0,'#ffffff00');g.addColorStop(.70,fx.color+'bb');g.addColorStop(1,'#f7ffff');
-        ctx.globalAlpha=a*.48;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.40;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(head,0);ctx.stroke();
+        ctx.globalAlpha=a*.24;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.90;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(head,0);ctx.stroke();
+        ctx.globalAlpha=a*.78;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.40;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(head,0);ctx.stroke();
         ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(tail,0);ctx.quadraticCurveTo(head-u*.80,-u*.37,head+u*.22,0);ctx.quadraticCurveTo(head-u*.80,u*.37,tail,0);ctx.closePath();ctx.fill();
-        ctx.globalAlpha=a;ctx.strokeStyle='#f1faff';ctx.lineWidth=Math.max(1.2,u*.054);ctx.beginPath();ctx.moveTo(tail,0);ctx.lineTo(head,0);ctx.stroke();
-        if(!lite){ctx.globalAlpha=a*.80;ctx.strokeStyle=fx.color;ctx.lineWidth=u*.038;ctx.beginPath();ctx.moveTo(tail,.18*u);ctx.lineTo(head-.2*u,0);ctx.lineTo(tail,-.18*u);ctx.stroke();const hit=ctx.createRadialGradient(head,0,0,head,0,u*.47);hit.addColorStop(0,'#ffffff');hit.addColorStop(.32,fx.light||fx.color);hit.addColorStop(1,'#ffffff00');ctx.globalAlpha=a*.88;ctx.fillStyle=hit;ctx.fillRect(head-u*.47,-u*.47,u*.94,u*.94);}
+        ctx.globalAlpha=a;ctx.strokeStyle='#f1faff';ctx.lineWidth=Math.max(1.2,u*.075);ctx.beginPath();ctx.moveTo(tail,0);ctx.lineTo(head,0);ctx.stroke();
+        if(!lite){
+          // The crystal tip is a moving solid projectile, with a separate hot wake.
+          ctx.globalAlpha=a;const tip=ctx.createLinearGradient(head-u*.62,-u*.25,head,u*.25);tip.addColorStop(0,fx.core);tip.addColorStop(.45,fx.color);tip.addColorStop(1,'#fff');ctx.fillStyle=tip;studioPath(ctx,[[head+u*.18,0],[head-u*.36,-u*.29],[head-u*.17,0],[head-u*.36,u*.29]]);ctx.fill();
+          ctx.globalAlpha=a*.80;ctx.strokeStyle=fx.color;ctx.lineWidth=u*.038;ctx.beginPath();ctx.moveTo(tail,.18*u);ctx.lineTo(head-.2*u,0);ctx.lineTo(tail,-.18*u);ctx.stroke();const hit=ctx.createRadialGradient(head,0,0,head,0,u*.47);hit.addColorStop(0,'#ffffff');hit.addColorStop(.32,fx.light||fx.color);hit.addColorStop(1,'#ffffff00');ctx.globalAlpha=a*.88;ctx.fillStyle=hit;ctx.fillRect(head-u*.47,-u*.47,u*.94,u*.94);}
         ctx.restore();
       }
     }
@@ -455,7 +481,7 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     if(!lite){
       const inner=r*(.50+.16*ease(t));ctx.globalAlpha=a*.64;ctx.strokeStyle=fx.core;ctx.lineWidth=u*.07;ctx.beginPath();ctx.arc(0,0,inner,0,studioTAU);ctx.stroke();
       for(let n=0;n<12;n++){const angle=n*studioTAU/12+noise01(fx.index*13+n)*.33,len=r*(.76+.25*noise01(n*17+fx.index));ctx.globalAlpha=a*.80;ctx.strokeStyle=n%3?'#fff5dc':fx.color;ctx.lineWidth=u*(.018+.025*noise01(n+fx.index));ctx.beginPath();ctx.moveTo(Math.cos(angle)*r*.18,Math.sin(angle)*r*.18);ctx.lineTo(Math.cos(angle)*len,Math.sin(angle)*len);ctx.stroke();}
-      const c=ctx.createRadialGradient(0,0,0,0,0,core);c.addColorStop(0,'#ffffff');c.addColorStop(.28,fx.color+'ef');c.addColorStop(1,'#ffffff00');ctx.globalAlpha=Math.max(0,1-t*2)*.9;ctx.fillStyle=c;ctx.fillRect(-core,-core,core*2,core*2);
+      const c=ctx.createRadialGradient(0,0,0,0,0,core*1.25);c.addColorStop(0,'#ffffff');c.addColorStop(.28,fx.color+'ef');c.addColorStop(1,'#ffffff00');ctx.globalAlpha=Math.max(0,1-t*2)*.9;ctx.fillStyle=c;ctx.fillRect(-core,-core,core*2,core*2);
     }
     ctx.restore();
   }
@@ -508,10 +534,10 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     for(const floater of scene.floaters){const t=(time-floater.t0)/950;ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.translate(floater.x,floater.y-scene.cell*t*.8);ctx.scale(1+Math.sin(Math.min(1,t*3)*Math.PI)*.14,1+Math.sin(Math.min(1,t*3)*Math.PI)*.14);ctx.textAlign='center';ctx.direction='ltr';ctx.font=`800 ${Math.round(scene.cell*(floater.big?.71:.50))}px system-ui,sans-serif`;ctx.lineWidth=3.2;ctx.strokeStyle='#0c143d';ctx.strokeText(floater.text,0,0);ctx.fillStyle='#fff5d4';ctx.shadowColor='#f8bb5770';ctx.shadowBlur=5;ctx.fillText(floater.text,0,0);ctx.restore();}
   }
   async function animate(last,{skipSwap=false}={}){
-    const token=epoch;if(!last?.before)return false;const multi=Array.isArray(last.heroWaves),speed=multi?(last.phases.length>15?.48:last.phases.length>10?.65:.86):1;scene.fx=[];scene.parts=[];scene.floaters=[];scene.shake=0;scene.pull=null;scene.selection=-1;scene.hint=null;scene.aim=[];setBoard(last.before);
+    const token=epoch;if(!last?.before)return false;let extraShown=false;const multi=Array.isArray(last.heroWaves),speed=multi?(last.phases.length>15?.48:last.phases.length>10?.65:.86):1;scene.fx=[];scene.parts=[];scene.floaters=[];scene.shake=0;scene.pull=null;scene.selection=-1;scene.hint=null;scene.aim=[];setBoard(last.before);
     if(last.kind==='swap'){if(skipSwap){const a=scene.tiles.get(scene.grid[last.a]),b=scene.tiles.get(scene.grid[last.b]);if(a&&b){[a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];[scene.grid[last.a],scene.grid[last.b]]=[scene.grid[last.b],scene.grid[last.a]];}}else if(!await swap(last.a,last.b,false,token))return false;}
     for(let k=0;k<(last.phases?.length||0);k++){
-      if(!active(token))return false;const phase=last.phases[k];if(phase.heroWaveStart){const wave=last.heroWaves?.[phase.heroWave-1];if(wave){if(wave.mechanic==='collect'){for(const i of wave.origins){const tile=scene.tiles.get(scene.grid[i]);if(tile)tile.alpha=0;}invalidate();}await onHeroWave({last,wave,board:scene.board});if(!active(token))return false;}}if(k===0&&last.kind==='booster'&&!multi)launchTool(last.booster,last.cell??27);if(phase.heroForge){
+      if(!active(token))return false;const phase=last.phases[k],pace=multi?speed:k===0?.90:k===1?.65:k===2?.46:.34,instant=!multi&&k>=4&&last.phases.length>5;if(phase.heroWaveStart){const wave=last.heroWaves?.[phase.heroWave-1];if(wave){if(wave.mechanic==='collect'){for(const i of wave.origins){const tile=scene.tiles.get(scene.grid[i]);if(tile)tile.alpha=0;}invalidate();}await onHeroWave({last,wave,board:scene.board});if(!active(token))return false;}}if(k===0&&last.kind==='booster'&&!multi)launchTool(last.booster,last.cell??27);if(phase.heroForge){
         const ids=[...(phase.made||[]).map(([i])=>i),...(phase.recolored||[])],tiles=ids.map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
         for(const tile of tiles){forge(tile.y*8+tile.x,tile.c);burst(tile,5);}
         onSound('made',0);if(!await tween(220*speed,t=>{for(const tile of tiles){tile.scale=1+.16*Math.sin(t*Math.PI);tile.alpha=1-t*.5;}},token))return false;
@@ -523,15 +549,25 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
         // 33.10.5: «الخلطة» — the three gems it turns special pop in
         const grown=(phase.made||[]).map(([i])=>scene.tiles.get(scene.grid[i])).filter(Boolean);if(grown.length){grown.forEach(t=>{t.scale=0;burst(t,7);forge(t.y*8+t.x,t.c);});onSound('made',0);if(!await tween(320,t=>{for(const tile of grown)tile.scale=Math.min(1.25,t*1.5)-Math.max(0,t-.7)*.8;},token))return false;grown.forEach(t=>{t.scale=1;});}continue;}
       const gone=(phase.clear||[]).map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
+      // The engine confirmed a qualifying direct match. Announce at the
+      // first impact, prior to every clear/refill/cascade, once per replay.
+      if(last.extra===true&&!extraShown&&gone.length){extraShown=true;onExtra(last);}
       const effect=phase.fx?.[0]?.[0] || '';
+      if(instant){
+        // Entire authoritative score/charge phases still apply; only long
+        // cosmetic tails beyond the first four cascades are compressed.
+        onPhase({depth:k,phase,effect,gone,seat:last.seat,instant:true});onScore(last.seat,phase.pts||0);setBoard(phase.board);continue;
+      }
       const cleared=new Set(phase.clear||[]);(phase.fx||[]).forEach(fx=>addFx(fx,cleared));
       if(!effect)impactLight(gone,k);
       if(k>=2&&!reduceMotion()&&!lightEffects()&&slowFrames<3&&scene.fx.length<10)scene.fx.push({kind:'rim',index:0,depth:k,t0:now(),ms:340});
-      const step=Math.max(1,Math.ceil(gone.length/18));for(let j=0;j<gone.length;j+=step)burst(gone[j],effect?6:4);
+      const step=Math.max(1,Math.ceil(gone.length/18));for(let j=0;j<gone.length;j+=step)burst(gone[j],effect?7:4);
       // Reduced-motion replays settle synchronously. Play only a single chord,
       // even if the engine resolved many phases on the very same frame.
       if (!reduceMotion() || k===0) {
         onSound(effect?'special':'match',k,effect);
+        // A chained rocket or lightning still has its own audible impact.
+        if(effect&&!lightEffects()&&!reduceMotion()){const family=name=>['rh','rv','cross','bombline'].includes(name)?'arrow':name==='bolt'?'bolt':/bomb|hammer/.test(name)?'bomb':['crystal','all','storm','ball'].includes(name)?'crystal':name;const found=new Set([family(effect)]);for(const [secondary] of phase.fx||[]){const id=family(secondary);if(found.has(id)||found.size>=3)continue;found.add(id);onSound('special',k,secondary,1);}}
         if(phase.made?.length)onSound('made',k);
       }
       onPhase({depth:phase.heroDepth??k,phase,effect,gone,seat:last.seat});
@@ -540,13 +576,15 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
         const x=scene.pad+(sum[0]/count+.5)*scene.cell, y=scene.pad+(sum[1]/count+.5)*scene.cell;
         scene.floaters.length=0;scene.floaters.push({text:'+'+phase.pts,x:Math.max(scene.cell,Math.min(x,scene.size-scene.cell)),y:Math.max(y,scene.cell*1.42),t0:now(),big:phase.pts>=15||k>=2});
       }
-      if(!await tween(175*speed,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,delay=effect?Math.min(.33,Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8))*.046):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.085*Math.sin(local*Math.PI)-.19*local;tile.alpha=phase.heroMechanic==='collect'?0:1-local;}},token))return false;
+      const lineStrike=['rh','rv','cross','bombline'].includes(effect);
+      const clearTime=(lineStrike?230:effect?195:150)*pace;
+      if(!await tween(clearTime,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,dist=Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8)),delay=effect?Math.min(lineStrike?.68:.44,dist*(lineStrike?.093:.060)):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.12*Math.sin(local*Math.PI)-.24*local;tile.alpha=phase.heroMechanic==='collect'?0:1-local;}},token))return false;
       for (const [i] of phase.made||[]) { const color=scene.tiles.get(scene.grid[i])?.c;scene.tiles.delete(scene.grid[i]); forge(i,color); }
       gone.forEach(tile=>scene.tiles.delete(tile.id));onScore(last.seat,phase.pts||0);
       const changes=[],made=new Set((phase.made||[]).map(([index])=>index)),fresh=Array(8).fill(0);phase.board.forEach((t,i)=>{if(!scene.tiles.has(t.i)&&!made.has(i))fresh[i%8]++;});
       phase.board.forEach((t,i)=>{const x=i%8,y=Math.floor(i/8);let tile=scene.tiles.get(t.i);if(!tile){tile={id:t.i,c:t.c,s:t.s,x,y:made.has(i)?y:y-fresh[x]-.4,scale:made.has(i)?0:1,alpha:1};scene.tiles.set(t.i,tile);}tile.c=t.c;tile.s=t.s;changes.push({tile,x0:tile.x,y0:tile.y,x,y,made:made.has(i)});});
       const distance=Math.max(1,...changes.map(m=>m.y-m.y0));scene.board=phase.board;
-      if(!await tween(Math.min(390,170+distance*28)*speed,t=>{for(const m of changes){const e=t<.83?(t/.83)**2:1-Math.sin((t-.83)/.17*Math.PI)*.045;m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;if(m.made)m.tile.scale=Math.min(1,t*2)*(1+Math.sin(t*Math.PI)*.13);}},token))return false;
+      if(!await tween(Math.min(330,135+distance*25)*pace,t=>{for(const m of changes){const e=t<.83?(t/.83)**2:1-Math.sin((t-.83)/.17*Math.PI)*.045;m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;if(m.made)m.tile.scale=Math.min(1,t*2)*(1+Math.sin(t*Math.PI)*.13);}},token))return false;
       changes.forEach(m=>{m.tile.x=m.x;m.tile.y=m.y;m.tile.scale=1;m.tile.alpha=1;});scene.grid=phase.board.map(t=>t.i);
     }
     invalidate();return active(token);

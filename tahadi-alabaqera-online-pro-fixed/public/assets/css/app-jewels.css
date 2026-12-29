@@ -2591,6 +2591,62 @@ html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait.jw-rigged img.jw-he
 html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait img.jw-hero-sprite{animation:none!important;transform:scaleX(var(--hero-facing,1))!important;filter:none!important}
 html body.jewels-vault.jw-studio.mm5 #game .jw-hero-portrait .jw-rig-canvas{animation:none!important;transform:scaleX(var(--hero-facing,1))!important;filter:none!important}
 
+/* 33.59.31 — reward surge: keep the original purple arena layout. */
+html body.jewels-vault.jw-studio.mm5 #game .jw-extra-badge.hit {
+ background:linear-gradient(125deg,#ffcb4f,#fff6be 46%,#ffb835 83%);
+ color:#301653;border-color:#fff1b0;box-shadow:0 0 21px #ffce5288,inset 0 1px 0 #fff;
+}
+@media(prefers-reduced-motion:no-preference) {
+ html body.jewels-vault.jw-studio.mm5 #game .jw-wrap.jw-extra-energy {animation:jw-extra-surge31 .75s cubic-bezier(.25,.7,.3,1) both}
+ @keyframes jw-extra-surge31 {
+  0% {box-shadow:0 0 0 2px #fff4aa,0 0 6px #ffc54f}
+  20% {box-shadow:0 0 0 3px #ffda70,0 0 22px #ffbc529c,0 0 40px #b765ff90}
+  100% {box-shadow:0 0 0 5px #ffc54f00,0 0 0 #9c4cff00}
+ }
+}
+
+/* 33.59.36 — Prism Arena, only while the Jewel match is running.
+   The approved purple lobby, dimensions and touch targets stay untouched. */
+html body.jewels-vault.jw-studio.mm5.game-running{
+ background:radial-gradient(ellipse at 88% 12%,#1e4cbe70,transparent 49%),
+ radial-gradient(ellipse at 9% 16%,#9e2d9a58,transparent 45%),
+ linear-gradient(160deg,#1b1646 0%,#161e45 45%,#100d2e 100%)!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hud::before{
+ background:
+ linear-gradient(112deg,transparent 15%,#ffb6ea1b 15.4%,transparent 31%),
+ linear-gradient(248deg,transparent 15%,#96ddff24 15.4%,transparent 31%),
+ repeating-linear-gradient(0deg,transparent 0 16px,#b8cbff0a 16px 17px),
+ radial-gradient(ellipse at 85% 35%,#2059c699,transparent 58%),
+ radial-gradient(ellipse at 12% 38%,#a027896a,transparent 55%),
+ linear-gradient(105deg,#431b5f,#242458 47%,#123271)!important;
+ border-color:#7e90d8!important;
+ box-shadow:inset 0 0 18px #130c3650,0 5px 15px #06071fc4!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.me{--arena-accent:#63caff}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.foe{--arena-accent:#ff87b7}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-scorebox{
+ background:linear-gradient(150deg,#a52a8b,#59205c 55%,#35184f)!important;
+ border-color:#ffa7d0!important;box-shadow:inset 0 1px #ffd5e877,0 3px 0 #160d38,0 0 13px #f146a45a!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate.me .jw-scorebox{
+ background:linear-gradient(150deg,#1e8ee1,#2255a9 57%,#183472)!important;
+ border-color:#a5e9ff!important;box-shadow:inset 0 1px #e1f7ff88,0 3px 0 #101c4c,0 0 13px #42c6ff60!important;
+}
+html body.jewels-vault.jw-studio.mm5 #game .jw-plate .jw-who small{color:#ede2ff!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-clock{background:#1e2857!important;border-color:#91b7ff!important;box-shadow:0 2px 0 #110b32!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-runline{background:linear-gradient(110deg,#433281,#303064 60%,#22408a)!important;border-color:#8899e3!important;box-shadow:0 2px 0 #110d33,inset 0 1px #d2c4ff30!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap{background:#121633!important;box-shadow:0 0 0 1px #9697ef,0 4px 0 #100c32,0 0 14px #7862e95b!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwModeLabel{background:#233e8d!important;border-color:#81c5ff!important;color:#f3f7ff!important}
+html body.jewels-vault.jw-studio.mm5 #game.jw-away-turn #jwModeLabel{background:#75296b!important;border-color:#ff9ecb!important;color:#fff0f6!important}
+html body.jewels-vault.jw-studio.mm5 #game :is(.jw-icon,.ts-trigger,.mm-round,.jw-tool){background:linear-gradient(145deg,#424a94,#262a64)!important;border-color:#879ae5!important;box-shadow:0 2px 0 #151037,inset 0 1px #d4d9ff30!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-two-tools .jw-boost{background:linear-gradient(135deg,#383675,#1c254c 75%)!important;border-color:#7d8edf!important;box-shadow:0 3px 0 #10102d,inset 0 1px #dadfff26!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-two-tools .jw-boost.ready{border-color:#ffdb84!important;box-shadow:0 2px 0 #110d2c,0 0 9px #ffd96d52,inset 0 1px #fff0bd40!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-hero-power{background:linear-gradient(120deg,#423778,#25295b)!important}
+html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner.spectacular{background:linear-gradient(110deg,#2b1957f5,#4e3bacf5,#203978f5)!important;border-color:#d7bbff!important;box-shadow:0 0 18px #b18aff66,0 5px 12px #0c072b88!important}
+html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-shadow:0 0 0 2px #84dfff,0 0 25px #719dff75,0 3px 0 #130b37!important}
+html body.jewels-vault.jw-studio.mm5 #game.jw-showdown.jw-away-turn .jw-wrap{box-shadow:0 0 0 1px #ff99c5,0 3px 0 #190f38,0 0 12px #d953b44b!important}
+
 /* assets/css/table-studio-v33-16.css */
 /* Material finishes and the same responsive picker across the game screens. */
 :root{--ts-surface:#24133e;--ts-well:#100b21;--ts-tile:#302344;--ts-alternate:#3a2a53;--ts-edge:#bd995c;--ts-light:#f7e0a0;--ts-accent:#c7a1f5;--ts-room:#160e28}

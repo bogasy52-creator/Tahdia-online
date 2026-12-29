@@ -51,9 +51,9 @@ test('33.57.0 الأجهزة الضعيفة: billiards drops its resolution only
   assert.ok(/style\.transform\s*=\s*['`]translate\(/.test(mono), 'tokens move with transform, not left/top');
   assert.ok(read('public/assets/css/monopoly-v33-22.css').includes('transition:transform .15s ease-out'));
   for (const f of ['billiards/main.js', 'carrom/main.js', 'pegs/main.js', 'jewels/main.js', 'ludo/main.js', 'monopoly-v33-22.js', 'color-table-page-v33-14.js'])
-    assert.ok(/board-table-v33\.js\?v=33\.59\.(?:9|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)/.test(read('public/assets/js/' + f)), f + ' loads the new table');
+    assert.ok(/board-table-v33\.js\?v=33\.59\.(?:9|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38)/.test(read('public/assets/js/' + f)), f + ' loads the new table');
 });
 
 test('33.57.0 الإصدار', () => {
-  assert.ok(['33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20','33.59.21', '33.59.22', '33.59.23', '33.59.27', '33.59.28', '33.59.29', '33.59.30'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20','33.59.21', '33.59.22', '33.59.23', '33.59.27', '33.59.28', '33.59.29', '33.59.30', '33.59.37', '33.59.38'].includes(JSON.parse(read('package.json')).version));
 });

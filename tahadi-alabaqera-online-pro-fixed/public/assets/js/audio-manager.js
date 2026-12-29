@@ -16,6 +16,8 @@
   for(const [name,file] of Object.entries({balootDeal:'deal',balootPlay:'play',balootTrick:'trick',balootShuffle:'shuffle',balootFlip:'flip',balootBid:'bid',balootBuy:'buy',balootDouble:'double',balootChime:'chime'}))samples[name]='assets/sounds/baloot-v32/'+file+'.wav';
   // 33.9.3: a richer effects kit for every game (turns, start, win, coins, taps).
   for(const name of ['tap','open','yourTurn','count','go','victory','defeat','coin','combo','whoosh','hit','send','levelUp'])samples[name]='assets/sounds/fx-v33-9-3/'+name+'.wav';
+  // Distinct original Jewels impact and announcer assets, primed only by Jewels.
+  for(const cue of ['match-1','match-2','match-3','arrow','bomb','crystal','lightning','forge','extra-move','phantom','titan','shadow','volt'])samples['jewels-'+cue]='assets/sounds/jewels-v33-59-35/'+cue+'.wav';
   samples.win=samples.victory;
   for(const id of ['regent','soar','diwan','steed','rose','iris','swan','lulu'])samples['entry-'+id]='assets/sounds/court-v2/entry-'+id+'.wav';
   // 33.9.7: a softer «your turn»
