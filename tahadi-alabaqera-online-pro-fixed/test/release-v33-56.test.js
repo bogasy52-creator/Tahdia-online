@@ -30,8 +30,8 @@ test('33.56.0 الأجهزة الضعيفة: tanks lighten by themselves, tread 
   assert.match(main, /if\(autoLight\.ema>26&&chosen===null\)\{light=true;/, 'only when slow, and never against the player\'s own choice');
   assert.ok(scene.includes("if(tracks.length){c.fillStyle='#bfd0bb12';c.beginPath();for(const t of tracks)treads(c,t);c.fill();}"));
   assert.ok(scene.includes('edges=!light;') && scene.includes("edges?'#ffffff15':null"));
-  assert.ok(/main\.js\?v=33\.59\.30-royal/.test(read('public/assets/js/tanks/boot.js')));
-  assert.ok(main.includes("from './render.js?v=33.59.30-royal'") && read('public/assets/js/tanks/render.js').includes("from './scene.js?v=33.59.30-royal'"));
+  assert.ok(/main\.js\?v=33\.59\.41-showroom/.test(read('public/assets/js/tanks/boot.js')));
+  assert.ok(main.includes("from './render.js?v=33.59.41-showroom'") && read('public/assets/js/tanks/render.js').includes("from './scene.js?v=33.59.41-showroom'"));
   const mono = read('public/assets/js/monopoly-v33-22.js');
   assert.ok(mono.includes('if (!boxMemo) { boxMemo = new Map(); queueMicrotask(() => { boxMemo = null; }); }'));
 });
@@ -47,5 +47,5 @@ test('33.56.0 البطولات: leaving a match on purpose gives it away (after 
   const cup = read('public/assets/js/tournament.js');
   assert.ok(cup.includes("$('cupInvite').hidden=$('cupCopy').hidden=data.status!=='lobby';"));
   assert.ok(cup.includes("go=node('a','bs-btn primary cup-my-match','ادخل مواجهتك ⚔️')"));
-  assert.ok(['33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20', '33.59.21', '33.59.22', '33.59.23', '33.59.27', '33.59.28', '33.59.29', '33.59.30', '33.59.37', '33.59.38', '33.59.39', '33.59.40'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.56.0', '33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20', '33.59.21', '33.59.22', '33.59.23', '33.59.27', '33.59.28', '33.59.29', '33.59.30', '33.59.37', '33.59.38', '33.59.39', '33.59.40','33.59.41'].includes(JSON.parse(read('package.json')).version));
 });

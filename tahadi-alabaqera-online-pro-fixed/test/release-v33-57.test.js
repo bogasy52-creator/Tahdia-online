@@ -20,7 +20,7 @@ test('33.57.0 البطولات: every cup game can be made, a no-show loses afte
   assert.ok(tanks.includes('Number(env?.CUP_NO_SHOW_MS)||300000') && tanks.includes('cupNoShowWinner(this.r,') && tanks.includes('this.r.noShowWinner=winner'), 'tanks cups have the same five-minute rule');
   assert.ok(tanks.includes("r.noShowWinner||r.result?.winnerUsername"));
   assert.ok(read('public/assets/js/tanks/main.js').includes('if(n.noShow&&n.tournament&&!cupLeft)'));
-  assert.ok(read('public/assets/js/tanks/boot.js').includes('main.js?v=33.59.30-royal'));
+  assert.ok(read('public/assets/js/tanks/boot.js').includes('main.js?v=33.59.41-showroom'));
 });
 
 test('33.57.0 الفوز: every table game wins with a shower once per match, monopoly keeps its own', () => {
@@ -55,5 +55,5 @@ test('33.57.0 الأجهزة الضعيفة: billiards drops its resolution only
 });
 
 test('33.57.0 الإصدار', () => {
-  assert.ok(['33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20','33.59.21', '33.59.22', '33.59.23', '33.59.27', '33.59.28', '33.59.29', '33.59.30', '33.59.37', '33.59.38', '33.59.39', '33.59.40'].includes(JSON.parse(read('package.json')).version));
+  assert.ok(['33.57.0', '33.58.0', '33.59.0', '33.59.2', '33.59.3', '33.59.4', '33.59.5', '33.59.6', '33.59.7', '33.59.8', '33.59.9', '33.59.10', '33.59.11', '33.59.12', '33.59.13', '33.59.14', '33.59.15', '33.59.16', '33.59.17', '33.59.18', '33.59.20','33.59.21', '33.59.22', '33.59.23', '33.59.27', '33.59.28', '33.59.29', '33.59.30', '33.59.37', '33.59.38', '33.59.39', '33.59.40','33.59.41'].includes(JSON.parse(read('package.json')).version));
 });

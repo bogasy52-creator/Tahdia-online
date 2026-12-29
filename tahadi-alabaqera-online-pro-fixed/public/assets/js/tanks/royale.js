@@ -1,3 +1,4 @@
+import {SHOP_ITEMS,cleanOwned} from './cosmetics.js?v=41';
 // Specs are shared by the showroom and the authoritative simulation.
 export const MODELS = [
   {name:'شاهين',skill:'اعتراض',desc:'موجة تمحو قذائف الخصم ضمن ٢١٠ وحدات',hp:145,speed:1.16,cd:10},
@@ -13,22 +14,64 @@ export const MARKS=[
  'M8 0L0 10L-8 0L0 -10ZM4 0L0 -5L-4 0L0 5Z',
  'M-8 -9L7 -10L0 -5L10 0L0 5L7 10L-8 9ZM-4 -6L-4 6L-2 6L-2 -6Z'
 ];
+// Fictional arcade loadouts are fixed sidegrades, never caller-supplied stats.
+export const GUNS=Object.freeze([
+ {id:'shell',name:'نبض',desc:'متوازن · سرعة وتلقيم متوسط',rate:1,damage:1},
+ {id:'rapid',name:'فولتيك',desc:'سلسلة طاقة سريعة · ضربة خفيفة',rate:1.15,damage:.86},
+ {id:'triple',name:'شظايا',desc:'ثلاث دفعات متباعدة · يضعف عند البعد',rate:1.14,damage:.88},
+ {id:'heavy',name:'إكليبس',desc:'شحنة ثقيلة · انتظار أطول',rate:1.08,damage:.94},
+ {id:'homing',name:'أوربت',desc:'نبضة تتبع · قوة معتدلة',rate:1.16,damage:.82},
+ {id:'prism',name:'بريزم',desc:'بلورة طيفية ترتد مرتين داخل الساحة',rate:1,damage:1},
+ {id:'nova',name:'نوفا',desc:'كرة طاقة تترك موجة دائرية عند الاصطدام',rate:1,damage:1}
+]);
+export const ENGINES=Object.freeze([
+ {name:'قياسي',desc:'توازن السرعة والصحة',speed:1,hp:0},
+ {name:'تيربو',desc:'سرعة +14٪ · صحة −18',speed:1.14,hp:-18},
+ {name:'تايتن',desc:'صحة +24 · سرعة −12٪',speed:.88,hp:24},
+ {name:'فلاش',desc:'سرعة +7٪ · اندفاع أطول · صحة −12',speed:1.07,hp:-12,dash:1.24}
+]);
+export const SKINS=Object.freeze([
+ {name:'كلاسيك',rank:1,accent:'#d9fffc',desc:'هيكل نظيف'},
+ {name:'نيون',rank:2,accent:'#68e6ff',desc:'خطوط مضيئة'},
+ {name:'لافا',rank:3,accent:'#ffa33a',desc:'شقوق بركانية'},
+ {name:'أركتيك',rank:4,accent:'#e3f4ff',desc:'تمويه جليدي'},
+ {name:'فانتوم',rank:6,accent:'#d19aff',desc:'هندسة طيفية'},
+ {name:'رويال',rank:9,accent:'#ffd472',desc:'زخرفة ذهبية'}
+]);
 export function cleanKit(k){
  const pick=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length?n:0;
- return {model:pick(k?.model,MODELS),paint:pick(k?.paint,PAINTS),mark:pick(k?.mark,MARKS)};
+ const base={model:pick(k?.model,MODELS),paint:pick(k?.paint,PAINTS),mark:pick(k?.mark,MARKS)};
+ // Absent/default attributes retain compatibility with ongoing old rooms.
+ for(const [id,list] of [['gun',GUNS],['engine',ENGINES],['skin',SKINS],['trim',SHOP_ITEMS.trim],['trail',SHOP_ITEMS.trail]]){const v=pick(k?.[id],list);if(v)base[id]=v;}
+ return base;
+}
+// Local saved arcade configurations, not currency, rank or tuning. Locked/unowned looks cannot be restored through a preset.
+export function garageKit(input,rank,owned){
+ const kit=cleanKit(input), gates=[1,1,2,4,6,9],safe=cleanOwned(owned);
+ for(const field of ['paint','mark'])if(gates[kit[field]]>rank)kit[field]=0;
+ if(SKINS[kit.skin||0].rank>rank)delete kit.skin;
+ for(const field of ['trim','trail'])if(!safe[field].includes(kit[field]||0))delete kit[field];
+ return kit;
+}
+const fleetDefaults=[{model:0,gun:1,engine:1},{model:1,gun:3,engine:2},{model:2,gun:5,engine:3}];
+export function cleanFleet(input,rank=1,owned){
+ const slots=Array.isArray(input)?input:[];
+ return fleetDefaults.map((kit,i)=>garageKit(slots[i]&&typeof slots[i]==='object'?slots[i]:kit,rank,owned));
 }
 export function outfit(p,kit,bonus=0){
  p.kit=cleanKit(kit);
- const m=MODELS[p.kit.model];
- p.maxHp=(p.maxHp||170)+m.hp-170+bonus;
- p.speedMul=(p.speedMul||1)*m.speed;
+ const m=MODELS[p.kit.model],e=ENGINES[p.kit.engine||0],gun=GUNS[p.kit.gun||0];
+ p.maxHp=(p.maxHp||170)+m.hp-170+bonus+e.hp;
+ p.speedMul=(p.speedMul||1)*m.speed*e.speed;
+ if(p.kit.gun){p.gun=gun.id;p.loadoutRate=gun.rate;p.loadoutDamage=gun.damage;}
+ p.dashDuration=e.dash||1;
  p.dashAt=p.powerAt=p.burst=p.turbo=0;
  p.tier=1;
 }
 export function abilities(g,p,c,emit){
  if(!p.kit)return;
  if(c.dash&&p.dashAt<=g.time){
-  p.turbo=g.time+1.05;p.dashAt=g.time+6;
+  p.turbo=g.time+1.05*(p.dashDuration||1);p.dashAt=g.time+6;
   emit(g,'nitro',{seat:p.seat,x:p.x,y:p.y});
  }
  if(c.power&&p.powerAt<=g.time){

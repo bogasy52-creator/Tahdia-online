@@ -13,5 +13,14 @@ try{const bundle=join(temp,'worker.mjs');await build({entryPoints:[join(root,'sr
  const token=peers[1].welcome.token,resumed=await connect(room.data.code,['bs-tanks-v1','rt.'+token]);assert.equal(resumed.welcome.state.me,1);assert.equal(resumed.welcome.state.players.length,4);assert.equal(resumed.welcome.state.status,'playing');checks.push({check:'token-reconnect-keeps-seat-and-running-match',passed:true});
  const guestRoom=await api('/api/tanks/rooms',{capacity:2,mode:'ffa'}),expired=await connect(guestRoom.data.code,['bs-tanks-v1','hk.'+guestRoom.data.hostKey,'st.expired-session']);assert.equal(expired.welcome.state.players[0].username,null);checks.push({check:'expired-session-joins-as-guest-without-claiming-an-account',passed:true});
  const quick1=await api('/api/tanks/quick',{}),quick2=await api('/api/tanks/quick',{});assert.equal(quick1.data.code,quick2.data.code);const q1=await connect(quick1.data.code,['bs-tanks-v1']),q2=await connect(quick1.data.code,['bs-tanks-v1']);const quick=await q1.next('state',m=>m.state.status==='playing');assert.equal(quick.state.g.players.length,2);assert.ok(quick.state.g.players.every(p=>!p.bot));checks.push({check:'quick-match-pairs-two-real-connections-without-bots',passed:true});
+
+ const royalRoom=await api('/api/tanks/rooms',{capacity:2,mode:'royale'});assert.equal(royalRoom.status,200);
+ const royalA=await connect(royalRoom.data.code,['bs-tanks-v1','hk.'+royalRoom.data.hostKey]),royalB=await connect(royalRoom.data.code,['bs-tanks-v1']);
+ royalA.ws.send(JSON.stringify({type:'ready',ready:true,kit:{model:0,gun:3,engine:1,skin:5,hp:9999}}));
+ royalB.ws.send(JSON.stringify({type:'ready',ready:true,kit:{model:1,gun:1,engine:2,skin:9999}}));
+ await royalA.next('state',m=>m.state.players.length===2&&m.state.players.every(p=>p.ready));royalA.ws.send(JSON.stringify({type:'start'}));
+ const [ra,rb]=await Promise.all([royalA.next('state',m=>m.state.status==='playing'),royalB.next('state',m=>m.state.status==='playing')]);
+ for(const r of [ra,rb]){const [a,b]=r.state.g.players;assert.equal(r.state.g.players.length,10);assert.equal(a.weapon,'heavy');assert.equal(a.maxHp,127);assert.equal(a.kit.skin,5);assert.equal(b.weapon,'rapid');assert.equal(b.maxHp,229);assert.equal(b.kit.skin||0,0);assert.equal(a.kit.hp,undefined);}
+ checks.push({check:'royale-two-real-sockets-authoritative-custom-loadouts-and-whitelisted-cosmetics',passed:true});
  const result={kind:'real local workerd/SQLite/WebSocket integration',checks,passed:checks.length};const out=process.argv[2];if(out)await writeFile(out,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{for(const ws of sockets)try{ws.close(1000,'test-complete');}catch{}await mf?.dispose();await rm(temp,{recursive:true,force:true});}

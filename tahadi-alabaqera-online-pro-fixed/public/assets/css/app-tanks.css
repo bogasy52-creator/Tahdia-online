@@ -204,6 +204,359 @@ body.tanks-page .tk-sheet-card .tk-end-score b{overflow:hidden;text-overflow:ell
 body.tanks-page .tk-sheet-card .tk-emblem{color:#fff5c2;background:linear-gradient(145deg,#edbf65,#6d4217);border-color:#fff1b0;box-shadow:0 3px 0 #512e12}
 body.tanks-page #tkCampaignPanel .tk-stage.picked,body.tanks-page #tkCampaignPanel [aria-selected=true],body.tanks-page #tkCampaignPanel #tkStageStart:enabled{border-color:#f4cb77}
 
+/* 33.59.41 | Armory: original violet/gold, full-height mobile workshop. */
+html body.tanks-page dialog.tg{width:min(560px,100%);background:radial-gradient(ellipse at 50% 25%,#352653,#151326 63%);border-color:#b9996173;box-shadow:0 22px 90px #090716}
+.tg header{padding:10px 14px 7px;gap:10px;border-bottom:1px solid #b99b6630}
+.tg header h2{font-size:22px;letter-spacing:-.5px}.tg header small{font:800 9px/1.3 sans-serif;letter-spacing:2px;color:#cfb27b}.tg header b{font-size:12px;padding:6px 8px;border:1px solid #c2a66d70;border-radius:8px;color:#ffd99b;background:#9c702f25}
+.tg-preview{background:radial-gradient(ellipse at 50% 75%,#8571a03d 0,transparent 65%),repeating-linear-gradient(0deg,transparent 0 24px,#a58acb13 25px),repeating-linear-gradient(90deg,transparent 0 24px,#a58acb13 25px);overflow:hidden}
+.tg-preview canvas{height:clamp(138px,28dvh,260px)}
+.tg-name{position:absolute;right:12px;top:10px;text-align:right;pointer-events:none}.tg-name strong,.tg-name span{display:block}.tg-name strong{font-size:16px;color:#fff1d4}.tg-name span{color:#c4b5dd;font-size:11px}
+.tg-content{padding:8px 12px 10px;display:grid;gap:7px}
+.tg-models{gap:4px}.tg-models button{padding:5px 2px;background:#26213b;border-color:#69577f;font-size:13px}.tg-models small{font-size:10px}
+.tg-stats{margin:0;gap:4px;display:grid;grid-template-columns:repeat(3,1fr)}.tg-stats b{display:grid;gap:1px;border:1px solid #a58cc032;border-radius:8px;padding:3px;color:#b6a6cf;font-size:10px}.tg-stats strong{color:#fbe6b6;font-size:15px}.tg-stats small{grid-column:1/-1;font-size:11px;color:#d6cce5;line-height:1.2}
+.tg-xp{height:4px}.tg p.tg-hint{padding:0;margin:-2px 0 0;font-size:10px}
+.tg nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.tg nav button{font-size:11px;min-height:33px;padding:4px 1px;border-radius:7px}
+.tg-options{margin-top:0;gap:4px;min-height:54px;align-items:stretch}.tg-options button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:53px;padding:4px 1px;border-radius:8px;background:linear-gradient(#3a314c,#211e32);font-size:10px;line-height:1.2}.tg-options small{bottom:-2px;background:#20192b;font-size:9px}
+.tg-options i.tg-skin-icon,.tg-options i.tg-part{display:block;width:30px;height:23px;box-shadow:none;border-radius:4px;background:linear-gradient(145deg,#c7ced9,#53556d 36%,#252638 80%);border:1px solid #aca6c7;position:relative;overflow:hidden}
+.tg-options .tg-part:before{content:"";position:absolute;left:3px;right:3px;top:8px;height:6px;background:linear-gradient(90deg,#413b5b,#a2adc2,#f0d9a2);border-radius:2px}.tg-options .gun-1:before{height:3px;box-shadow:0 4px #cad3ed}.tg-options .gun-2:before{height:3px;box-shadow:0 -5px #d9b6ff,0 5px #d9b6ff}.tg-options .gun-3:before{height:10px;top:6px}.tg-options .gun-4:before{background:linear-gradient(90deg,#574c90,#dca7ff);border-radius:8px}.tg-options .engine-0:before,.tg-options .engine-1:before,.tg-options .engine-2:before,.tg-options .engine-3:before{inset:4px;background:repeating-linear-gradient(90deg,#9ddefc 0 2px,#344768 3px 5px)}.tg-options .engine-1:before{background:repeating-linear-gradient(90deg,#ffce77 0 3px,#653c2c 4px 6px)}.tg-options .engine-2:before{background:repeating-linear-gradient(0deg,#c5cdda 0 3px,#576477 4px 6px)}.tg-options .engine-3:before{background:repeating-linear-gradient(45deg,#78ffe0 0 2px,#174d5a 3px 5px)}
+.tg-options i.tg-skin-icon{background:linear-gradient(145deg,#415d76,#1b253b);border-color:var(--tone);box-shadow:inset 0 0 8px #fff1}
+.tg-options .skin-1{background:repeating-linear-gradient(135deg,#203348 0 6px,var(--tone) 7px 8px,#203348 9px 13px)!important}.tg-options .skin-2{background:repeating-linear-gradient(62deg,#482424 0 8px,var(--tone) 9px 10px,#2f2236 11px 15px)!important}.tg-options .skin-3{background:repeating-linear-gradient(45deg,#718da7 0 5px,#d3e5ea 6px 9px,#36506b 10px 15px)!important}.tg-options .skin-4{background:repeating-linear-gradient(120deg,#221838 0 7px,var(--tone) 8px 9px,#48304e 10px 15px)!important}.tg-options .skin-5{background:repeating-linear-gradient(135deg,#392d28 0 7px,#dfb55d 8px 10px,#392d28 11px 16px)!important}
+.tg .tg-info{padding:0;line-height:1.3;font-size:11px;min-height:15px;color:#dfd2f3}
+.tg footer{margin:0;gap:5px}.tg footer button{font-size:13px;padding:5px 2px;min-height:38px}.tg footer button small{font-size:10px;line-height:1.2}.tg footer button:last-child{min-height:31px;font-size:12px;padding:3px}.tg .tg-equip{font-size:13px;padding:7px}
+@media(max-height:650px) and (orientation:portrait){.tg-preview canvas{height:clamp(105px,23dvh,148px)}.tg-content{gap:5px;padding:6px 8px 7px}.tg header{padding:7px 10px 5px}.tg header h2{font-size:19px}.tg-stats strong{font-size:13px}.tg-options button{min-height:48px}.tg-options{min-height:48px}.tg footer button{min-height:34px}.tg footer button:last-child{min-height:29px}}
+@media(max-height:560px) and (orientation:landscape){html body.tanks-page dialog.tg{width:min(820px,100%);max-height:100dvh}.tg[open]{display:grid;grid-template-columns: minmax(190px,38%) 1fr;grid-template-rows:auto minmax(0,1fr)}.tg header{grid-column:1/-1;padding:5px 12px}.tg header h2{font-size:18px}.tg-preview{grid-row:2;align-content:center}.tg-preview canvas{height:100%;min-height:160px}.tg-content{grid-row:2;gap:4px;padding:5px 8px}.tg-models button{padding:3px}.tg-stats small{display:none}.tg-options{min-height:41px}.tg-options button{min-height:41px}.tg footer button{min-height:28px;font-size:11px;padding:3px}.tg footer button:last-child{min-height:23px;font-size:11px}.tg footer button small{font-size:9px}.tg .tg-info{min-height:13px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.tg *{animation:none!important;transition:none!important}}
+@media(min-height:720px) and (orientation:portrait){.tg-preview canvas{height:clamp(235px,37dvh,345px)}.tg-content{gap:9px;padding-top:13px}.tg-models button{padding:7px 3px}.tg-options button{min-height:62px}.tg nav button{min-height:37px}}
+.tg-options svg.tg-part-art{width:38px;height:26px;overflow:visible;box-shadow:none;border-radius:0;fill:none}
+@media(max-width:350px){.tg-options svg.tg-part-art{width:29px;height:22px}}
+@media(max-height:560px) and (orientation:landscape){
+ .tg footer{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:stretch;gap:3px}
+ .tg footer button:last-child{font-size:10px}
+ .tg footer button{min-height:34px;line-height:1.2}
+ .tg footer button small{line-height:1.2;font-size:9px}
+ .tg .tg-hint{line-height:1.1}
+}
+
+/* Garage 01 — dedicated motor-sport showroom, no shared lobby overrides. */
+body.tanks-page .ip-sheet[data-game=tanks]{background:radial-gradient(ellipse at 50% 6%,#283844,#101a29 52%,#0a101b 100%)!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-card{--space:clamp(5px,1dvh,10px);padding-inline:12px}
+body.tanks-page .ip-sheet[data-game=tanks] .tg-showroom-host::before,
+body.tanks-page .ip-sheet[data-game=tanks] .tg-showroom-host img,
+body.tanks-page .ip-sheet[data-game=tanks] .lb-cover-details{display:none!important}
+body.tanks-page .ip-sheet[data-game=tanks] .tg-showroom-host{width:100%;padding:0!important}
+.tg-showroom{width:100%;border:1px solid #526173;border-radius:12px;overflow:hidden;background:#111923;box-shadow:0 8px 24px #0007;text-align:right;color:#f2f4fa}
+.tg-bayhead{height:42px;display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-bottom:1px solid #5e748440;background:linear-gradient(100deg,#171e2b,#26303b)}
+.tg-bayhead div{display:flex;align-items:center;gap:9px}.tg-bayhead b{font-size:16px}.tg-bayhead small{font:700 8px/1.2 system-ui;color:#b1c0c9;letter-spacing:.8px}
+.tg-rank{border:1px solid #c9a55b80;border-radius:5px;color:#ffe4a1;font-size:11px;padding:3px 8px;background:#a5762430}
+.tg-bay{height:clamp(116px,24dvh,215px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#9aa5aa45,#1b2936 50%,#0b111a 100%);isolation:isolate}
+.tg-bay-architecture{position:absolute;inset:0;z-index:-1;overflow:hidden;background:repeating-linear-gradient(90deg,#a6afbe13 0 2px,transparent 2px 33px),linear-gradient(180deg,#20303c00 40%,#1b222b 41%,#0e1520 100%)}
+.tg-bay-architecture:before{content:"";position:absolute;inset:42% -50% -65%;background:repeating-linear-gradient(90deg,#9caec030 0 1px,transparent 1px 46px),repeating-linear-gradient(0deg,#9caec026 0 1px,transparent 1px 38px);transform:perspective(100px) rotateX(36deg);transform-origin:50% 0}
+.tg-bay-architecture:after{content:"";position:absolute;inset:7% 14% auto;height:3px;background:#e5f6ff;border-radius:9px;box-shadow:0 0 14px 2px #a3d7f9,0 24px 58px 12px #77b7d326}
+.tg-bay-architecture i{position:absolute;top:14%;bottom:22%;width:4px;background:linear-gradient(#b9e3ff99,#3c5368);box-shadow:0 0 12px #9dd7ff45}.tg-bay-architecture i:nth-child(1){left:9%}.tg-bay-architecture i:nth-child(2){left:21%}.tg-bay-architecture i:nth-child(3){right:21%}.tg-bay-architecture i:nth-child(4){right:9%}
+.tg-bay canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.tg-bay-model{position:absolute;bottom:7px;right:10px;pointer-events:none;text-shadow:0 2px 5px #000}.tg-bay-model strong{display:block;font-size:22px;font-weight:900;line-height:1.15;color:#f5f3ed}.tg-bay-model small{font-size:10px;color:#bfc9d4;display:block}
+.tg-bay-number{position:absolute;top:13px;left:10px;color:#c4d7e87c;font:900 30px/1 monospace;pointer-events:none}
+.tg-rotate-hint{position:absolute;bottom:7px;left:10px;padding:3px 7px;border:1px solid #c0d1df50;border-radius:4px;background:#131c26c9;color:#e5edf3;font-size:10px;pointer-events:none}
+.tg-bay-spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#354352;border-block:1px solid #354352}
+.tg-bay-spec>div{min-width:0;background:#18212d;padding:5px 8px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px}
+.tg-bay-spec small{font-size:10px;color:#aebac7}.tg-bay-spec b{font-size:13px;color:#f8e1ab;white-space:nowrap}.tg-bay-spec i,.tg-stats i{height:3px;background:#425060;border-radius:9px;grid-column:1/-1;overflow:hidden}.tg-bay-spec i s,.tg-stats i s{height:100%;display:block;background:linear-gradient(90deg,#63d9cf,#e2e6ce);border-radius:9px}
+.tg-bay-cta{display:grid;grid-template-columns:1.28fr 1fr;gap:5px;padding:6px}
+html body.tanks-page .tg-bay-cta button{display:flex;align-items:center;gap:6px;min-height:44px;text-align:right;color:#ecf1f8;background:linear-gradient(150deg,#344152,#1d2634);border:1px solid #6b788a;border-radius:6px;padding:4px 7px}
+html body.tanks-page .tg-bay-cta button:first-child{background:linear-gradient(150deg,#ffdc86,#c58a2e);border-color:#ffe1a1;color:#201c18;box-shadow:0 2px 0 #735018,inset 0 1px #fff8}
+.tg-bay-cta svg{width:23px;height:23px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;fill:none}.tg-bay-cta span{display:grid;flex:1;gap:1px;min-width:0}.tg-bay-cta strong{font:bold 13px/1.1 Tajawal,sans-serif;white-space:nowrap}.tg-bay-cta small{font:10px/1.1 Tajawal,sans-serif;opacity:.82;white-space:nowrap}.tg-bay-cta i{font:normal 25px/1 system-ui}
+body.tanks-page .ip-sheet[data-game=tanks]:has(.tg-showroom) .lb-main-options>.tg-open{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);pointer-events:none;margin:0!important;padding:0!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-main-options{background:linear-gradient(145deg,#263645,#17222c)!important;border-color:#526475!important;padding:6px!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-main-options .lb-main-label{display:none}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-cards .ip-options button{height:clamp(45px,7.3dvh,70px)!important;background:linear-gradient(145deg,#253340,#14212d)!important;border-color:#4e6473!important;border-radius:8px!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-cards .ip-options button.is-on{border-color:#f8ca65!important;background:#3d3b2d!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-cards .lb-art,body.tanks-page .ip-sheet[data-game=tanks] .lb-cards .lb-art svg{max-height:26px}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-cards .lb-name{padding:1px 4px!important}
+body.tanks-page .ip-sheet[data-game=tanks] :is(.lb-top,.lbx-tabs,.lb-bottom,.lb-adjust,.lb-more-row>*,.lb-way,.lb-join){border-color:#526475!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-adjust{background:linear-gradient(100deg,#35414d,#222e39)!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-go{border-radius:8px!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-pane:not([hidden]){justify-content:space-evenly!important;flex:1 1 auto!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-top{min-height:44px!important}
+body.tanks-page .ip-sheet[data-game=tanks] .lb-bottom{margin-top:auto!important}
+html body.tanks-page dialog.tg{background:linear-gradient(155deg,#253340,#101924 65%)!important;border-color:#738696!important;color:#e5edf6}
+.tg header{background:#192431!important;border-color:#8d9ba333}.tg-preview{background:radial-gradient(ellipse at 50% 15%,#bacbd54d,#233442 47%,#0b151e 100%)!important}
+.tg-preview:before{content:"";position:absolute;inset:42% -5% 0;background:repeating-linear-gradient(90deg,#86a2b122 0 1px,transparent 1px 30px),repeating-linear-gradient(0deg,#8ba5b522 0 1px,transparent 1px 20px);transform:perspective(85px) rotateX(24deg);transform-origin:50% 0;pointer-events:none}
+.tg-preview canvas{position:relative;z-index:1}.tg-preview .tg-name,.tg-preview>b,.tg-preview>small{z-index:2}
+.tg header b,.tg-models button,.tg nav button,.tg-options button,.tg-stats b{border-radius:6px!important;border-color:#74879770!important;background:#202d3b!important}
+.tg button[aria-pressed=true]{background:linear-gradient(145deg,#514733,#3a392f)!important;border-color:#ffcf73!important;color:#ffebc5!important}
+.tg .tg-info{color:#e4e9ee}.tg-stats b{grid-template-columns:1fr 1fr;text-align:right;align-items:center;padding:5px 7px}.tg-stats strong{text-align:left}.tg-stats i{margin-top:1px}
+.tg footer button{border-radius:7px;background:#263b4b;border-color:#718a9e}.tg footer button:first-child{color:#251e17;background:linear-gradient(#ffdf8e,#d59a38);border-color:#f9d38a}
+body.tanks-page #tkLobby .tk-lobby-card{background:linear-gradient(145deg,#2a3947,#121e2a)!important;border-color:#6e879880!important}
+body.tanks-page #tkLobby .tk-lobby-card .tg-open{background:linear-gradient(140deg,#fedb83,#cc9137)!important;color:#20180f;border-radius:7px}
+@media(max-height:740px){.tg-bayhead{height:34px}.tg-bay{height:clamp(104px,22dvh,168px)}.tg-bay-spec>div{padding:3px 5px}.tg-bay-cta{padding:4px}.tg-bay-cta button{min-height:41px!important}.tg-bay-model strong{font-size:19px}.tg-showroom .tg-bay-model small{font-size:9px}}
+@media(max-height:630px) and (orientation:portrait){body.tanks-page .ip-sheet[data-game=tanks] .lb-card{padding-block:5px;--space:4px}.tg-bay{height:clamp(96px,18dvh,115px)}.tg-bayhead{height:28px}.tg-bay-cta button{min-height:38px!important}.tg-bay-cta small{display:none}.tg-bay-cta strong{font-size:12px}.tg-bay-spec>div{padding:2px 5px}.tg-bay-spec b{font-size:11px}.tg-bay-spec small{font-size:9px}.tg-bayhead b{font-size:14px}.tg-bayhead small{font-size:7px}.tg-bay-number{font-size:20px}.tg-bay-head{padding-inline:5px}.tg-bay-model strong{font-size:17px}}
+@media(orientation:landscape) and (max-height:700px){.tg-bay{height:clamp(88px,32dvh,180px)}.tg-bayhead{height:29px}.tg-bay-cta button{min-height:38px!important}.tg-bay-cta small{display:none}.tg-bay-spec>div{padding:3px 4px}.tg-bayhead b{font-size:14px}.tg-bay-model strong{font-size:18px}body.tanks-page .ip-sheet[data-game=tanks] .tg-showroom-host{width:100%}}
+body.tanks-page .ip-sheet[data-game=tanks] .tg-play-actions{display:grid;grid-template-columns:1.18fr 1fr;gap:7px;align-items:stretch;min-height:44px}
+html body.tanks-page .ip-sheet[data-game=tanks] .tg-play-actions button{position:relative!important;inset:auto!important;margin:0!important;min-height:44px!important;width:100%!important;border-radius:7px!important;font-weight:900!important}
+html body.tanks-page .ip-sheet[data-game=tanks] .tg-play-actions .tg-royale-now{font:900 18px/1.15 Tajawal,Arial,sans-serif;background:linear-gradient(#ffeab3,#e7af4f);color:#291e0d;border:1px solid #f8d994;box-shadow:0 3px 0 #765024;padding:4px 8px}
+.tg-royale-now small{display:block;font-size:9px;color:#5b421a;margin-top:2px}
+html body.tanks-page .ip-sheet[data-game=tanks] .tg-play-actions .lb-go{height:100%!important;background:linear-gradient(145deg,#394d5f,#223344)!important;color:#fff!important;border:1px solid #7596a9!important;box-shadow:0 3px 0 #111b24!important;font-size:18px!important;padding:4px!important}
+/* Real small-scale models share the live arcade geometry; no decorative dummy skins. */
+.tg-models button{display:flex;align-items:center;justify-content:center;gap:2px;text-align:right}.tg-models canvas{width:clamp(32px,10vw,52px);height:auto;aspect-ratio:128/83;flex:none}.tg-models button>span{min-width:0;white-space:nowrap}.tg-models button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px}
+.tg-options canvas.tg-skin-mini{width:100%;max-width:95px;aspect-ratio:128/83;height:auto;display:block}
+.tg-options.tg-skins button{padding:2px 1px 5px}
+.tg-options.tg-skins small{color:#ffda91;border:1px solid #9d7b456b;background:#151d26;bottom:-1px;font-size:9px}
+@media(min-height:760px) and (orientation:portrait){.tg-options.tg-skins{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.tg-options.tg-skins button{min-height:68px}.tg-options.tg-skins canvas{max-width:72px;max-height:42px}.tg:has(.tg-skins) .tg-preview canvas{height:clamp(190px,29dvh,285px)}}
+@media(max-width:350px){.tg-models button canvas{width:26px}.tg-models button{font-size:11px}}
+@media(orientation:landscape) and (max-height:560px){.tg-models button canvas{width:28px}}
+
+/* Workshop Customs: one-screen catalog, dedicated progress currency, no checkout. */
+body.tanks-page .tg-bay-cta{grid-template-columns:1.18fr .91fr .97fr;gap:4px}
+html body.tanks-page .tg-bay-cta button{min-width:0;gap:3px;padding-inline:5px}
+.tg-bay-cta button svg{width:19px;height:19px}.tg-bay-cta button i{display:none}
+.tg-bay-cta button[data-tg-store]{background:linear-gradient(145deg,#384e59,#182832)!important;border-color:#9fb2bb!important}
+.tg-bay-cta button[data-tg-store] small{color:#f3d48c!important}
+@media(max-width:350px){.tg-bay-cta button svg{width:14px;height:14px}.tg-bay-cta button strong{font-size:10px!important}.tg-bay-cta small{font-size:9px!important}}
+.tg header button[data-store-short]{min-width:36px;border-color:#b4a06d;color:#ffe0a3}
+html body.tanks-page dialog.tg-store{color:#edf2f7;direction:rtl;width:min(560px,100%);max-height:100dvh;height:min(840px,100dvh);padding:0;inset:0;margin:auto;border:1px solid #76919d;border-radius:16px;background:linear-gradient(155deg,#253641 0,#111c27 62%,#0d151e 100%);box-shadow:0 28px 90px #02080dcc;overflow:hidden;font-family:Tajawal,Arial,sans-serif}
+html body.tanks-page dialog.tg-store[open]{display:grid;grid-template-rows:auto minmax(130px,1fr) auto}
+.tg-store::backdrop{background:#060d18d9;backdrop-filter:blur(4px)}
+.tgs-head{display:flex;align-items:center;gap:10px;padding:10px 13px;background:#192631;border-bottom:1px solid #59738055}
+.tgs-head>button,.tgs-stage>button{border:1px solid #6c8290;background:#253645;color:#fff3d6;border-radius:10px;width:40px;height:40px;font-size:19px}
+.tgs-head>div:nth-child(2){flex:1;text-align:right}
+.tgs-head h2{font-size:21px;line-height:1;margin:4px 0 0;color:#f4f6f6;font-weight:800}
+.tgs-head small{font-size:9px;letter-spacing:1.5px;color:#d9c390}
+.tgs-wallet{direction:ltr;display:grid;grid-template-columns:auto auto;align-items:center;gap:1px 5px;padding:6px 9px;background:#0c1924;border:1px solid #91794c;border-radius:9px}
+.tgs-wallet b{font-size:19px;line-height:1;color:#ffe0a0}.tgs-wallet span{color:#e0b65c}.tgs-wallet small{grid-column:1/-1;letter-spacing:0;font-size:10px;direction:rtl;color:#c3c9cc}
+.tgs-stage{min-height:0;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 27%,#556f7f88,#253943 47%,#101c28 75%);overflow:hidden}
+.tgs-stage-lines{position:absolute;inset:45% -2% 0;background:repeating-linear-gradient(90deg,#99c7d522 0 1px,transparent 1px 32px),repeating-linear-gradient(0deg,#99c7d522 0 1px,transparent 1px 26px);transform:perspective(180px) rotateX(36deg);opacity:.65}
+.tgs-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tgs-stage-caption{position:absolute;top:10px;right:12px;display:grid;gap:2px;pointer-events:none;text-shadow:0 2px 5px #09111a}
+.tgs-stage-caption small{color:#cbd6dc;font-size:10px}.tgs-stage-caption strong{font-size:23px;line-height:1.25;color:#fff}.tgs-stage-caption span{font-size:13px;font-weight:800}
+.tgs-stage>button{position:absolute;left:10px;bottom:10px;width:35px;height:35px;background:#162530c9}
+.tgs-main{display:grid;gap:7px;padding:8px 12px max(9px,env(safe-area-inset-bottom));background:#131e29;border-top:1px solid #7f909748}
+.tg-store nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tg-store nav button{border:1px solid #5b7280;border-radius:7px;background:#263744;color:#e7edf0;font-size:13px;font-weight:800;min-height:37px}
+.tg-store nav button[aria-pressed=true]{background:linear-gradient(145deg,#d8b46d,#9b7039);color:#1c1b18;border-color:#ffe5ab}
+.tgs-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tgs-cards button{display:grid;grid-template-rows:46px auto auto;min-width:0;align-items:center;justify-items:center;gap:3px;padding:5px 2px;border-radius:8px;border:1px solid #5a7380;background:radial-gradient(ellipse at 50% 5%,color-mix(in srgb,var(--offer) 24%,#263540),#1b2934);color:#f2f5f7;min-height:82px}
+.tgs-cards button[aria-pressed=true]{border:2px solid var(--offer);box-shadow:0 0 0 1px #ffffff30}
+.tgs-cards b{font-size:10px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.tgs-cards small{font-size:9px;line-height:1.1;color:#e9cb88;text-align:center}
+.tgs-art{width:100%;height:45px;display:grid;place-content:center;position:relative;overflow:hidden}
+.tgs-art canvas{display:block;width:100%;height:auto;aspect-ratio:128/83}
+.tgs-art i{position:absolute;background:linear-gradient(90deg,transparent,var(--offer),#fff);height:4px;width:65%;border-radius:10px;transform:rotate(-28deg);box-shadow:0 0 8px var(--offer);left:13%;top:44%}
+.tgs-art i:nth-child(2){width:45%;top:28%;left:23%;opacity:.65}.tgs-art i:nth-child(3){width:44%;top:60%;left:17%;opacity:.65}
+.tgs-line{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:27px;padding:3px 7px;border:1px solid #526b7a65;border-radius:7px}
+.tgs-line p{font-size:11px;color:#c7d5dc;margin:0;line-height:1.35}.tgs-line span{color:#ffe0a0;font-weight:800;font-size:11px;white-space:nowrap}
+.tgs-action{min-height:43px;font:800 16px Tajawal,Arial,sans-serif;color:#271d10;border:1px solid #ffe4a0;border-radius:8px;background:linear-gradient(#ffe9b2,#d7a14c);box-shadow:0 2px 0 #78562b}
+.tgs-action:disabled{background:#293744;color:#a7b5bd;border-color:#6b8290;box-shadow:none}
+.tgs-notice{margin:0;text-align:center;color:#c0ddc9;line-height:1.1;font-size:11px;min-height:12px}
+.tgs-main footer{text-align:center;color:#91a8b5;font-size:10px;line-height:1.2}
+@media(max-width:480px){html body.tanks-page dialog.tg-store{border:0;border-radius:0;height:100dvh;width:100%;max-width:none}}
+@media(max-height:650px) and (orientation:portrait){.tgs-head{padding:6px 9px}.tgs-head h2{font-size:18px}.tgs-main{gap:4px;padding:5px 8px 6px}.tgs-cards button{grid-template-rows:36px auto auto;min-height:70px}.tgs-art{height:36px}.tg-store nav button{min-height:32px}.tgs-action{min-height:37px;font-size:14px}.tgs-stage-caption strong{font-size:18px}}
+@media(orientation:landscape) and (max-height:650px){html body.tanks-page dialog.tg-store{width:min(840px,100%);height:100dvh;max-width:none}.tg-store[open]{grid-template-columns:44% 56%;grid-template-rows:auto 1fr!important}.tgs-head{grid-column:1/-1;padding:6px 9px}.tgs-stage{min-height:0}.tgs-main{gap:4px;padding:5px}.tgs-cards button{grid-template-rows:32px auto auto;min-height:62px}.tgs-art{height:32px}.tgs-action{min-height:32px}.tg-store nav button{min-height:28px}}
+.tg-store nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tgs-cards.tgs-skin-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tgs-cards.tgs-skin-grid button{grid-template-columns:46px 1fr;grid-template-rows:22px 14px;min-height:44px;gap:1px 4px;padding:3px 4px}
+.tgs-skin-grid .tgs-art{grid-row:1/3;width:46px;height:31px}
+.tgs-skin-grid b,.tgs-skin-grid small{justify-self:start}
+@media(orientation:landscape) and (max-height:650px){.tgs-cards.tgs-skin-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.tgs-cards.tgs-skin-grid button{grid-template-columns:1fr;grid-template-rows:27px auto auto;min-height:59px;padding:2px 1px}.tgs-skin-grid .tgs-art{grid-row:auto;width:100%;height:27px}.tgs-skin-grid b,.tgs-skin-grid small{justify-self:center}}
+/* Reserve a few CSS pixels for landscape safe-area and the third quick action. */
+@media(orientation:landscape) and (max-height:380px){
+ body.tanks-page .ip-sheet[data-game=tanks] .tg-bay{height:clamp(76px,28dvh,102px)!important}
+ body.tanks-page .ip-sheet[data-game=tanks] .tg-bayhead{height:26px}
+}
+
+/* Cinematic workshop: PBR-rendered vehicle in a dark automotive exhibition bay. */
+.tg-real3d{position:absolute!important;inset:0!important;display:none!important;pointer-events:none!important;z-index:2!important;width:100%;height:100%;touch-action:none}
+.tg-real3d.tg-real3d-ready{display:block!important}
+.tg-3d-under{opacity:0!important;pointer-events:auto!important}
+.tg-bay:has(.tg-real3d-ready),.tgs-stage:has(.tg-real3d-ready),.tg-preview:has(.tg-real3d-ready){
+ background:radial-gradient(ellipse at 51% 33%,#6e777d 0,#303d48 36%,#18232d 62%,#101820 100%)!important
+}
+.tg-bay:has(.tg-real3d-ready) .tg-bay-architecture{opacity:.4}
+.tg-preview:has(.tg-real3d-ready):before,.tgs-stage:has(.tg-real3d-ready) .tgs-stage-lines{opacity:.18}
+.tg-bay-model,.tg-bay-number,.tg-rotate-hint,.tg-preview .tg-name,.tg-preview>b,.tg-preview>small,.tgs-stage-caption,.tgs-stage>button{z-index:4!important}
+.tgs-stage-caption{background:linear-gradient(120deg,#151f2966,transparent);padding:3px 8px;border-radius:5px}
+.tgs-stage-caption strong{font-size:24px;letter-spacing:-.3px}
+html body.tanks-page dialog.tg-store{background:#101820!important;border-color:#6e7474;box-shadow:0 25px 90px #03070d}
+.tgs-head{background:#10171e;border-bottom:1px solid #817b654d}
+.tgs-head h2{letter-spacing:-.7px}.tgs-head small{letter-spacing:2.1px;color:#ccad72}
+.tgs-main{background:linear-gradient(180deg,#18212a,#101820);border-top:1px solid #66757a}
+.tg-store nav button{background:#1c2731;border-color:#58636b}.tg-store nav button[aria-pressed=true]{background:linear-gradient(135deg,#efe0b5,#a98a4e);color:#181713}
+.tgs-cards button{background:linear-gradient(160deg,color-mix(in srgb,var(--offer) 15%,#202d36),#141d26 75%)}
+.tgs-cards b{font-weight:800}.tgs-action{background:linear-gradient(110deg,#f6e5b6,#bca16a);color:#1a1812}
+/* Real cinematic background art, independent of the 3D renderer or device tier. */
+.tg-bay,.tg-preview,.tgs-stage{
+ background:linear-gradient(180deg,#0b111a22,#080f17a0),url('/assets/tanks/cinematic-garage.webp') center 58%/cover no-repeat!important
+}
+.tg-bay:has(.tg-real3d-ready),.tg-preview:has(.tg-real3d-ready),.tgs-stage:has(.tg-real3d-ready){
+ background:linear-gradient(180deg,#0a111a2f,#13131b26),url('/assets/tanks/cinematic-garage.webp') center 60%/cover no-repeat!important
+}
+.tg-preview:before,.tg-bay-architecture,.tgs-stage-lines{display:none!important}
+.tg-bay-model,.tg-bay-number,.tgs-stage-caption{filter:drop-shadow(0 2px 2px #000)}
+.tgs-stage-caption{background:linear-gradient(120deg,#0b111acb,#0b111a22);border:1px solid #8e806b55;border-radius:8px}
+.tg-store nav button{font-size:13px;min-height:39px}
+.tgs-cards:not(.tgs-skin-grid){grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tgs-cards:not(.tgs-skin-grid) button{grid-template-columns:42px 1fr;grid-template-rows:25px 14px;justify-items:start;min-height:50px;padding:4px 6px;gap:1px 4px;text-align:right}
+.tgs-cards:not(.tgs-skin-grid) .tgs-art{grid-row:1/3;width:42px;height:31px}.tgs-cards:not(.tgs-skin-grid) b,.tgs-cards:not(.tgs-skin-grid) small{justify-self:start;font-size:11px}
+@media(max-height:650px) and (orientation:portrait){.tgs-cards:not(.tgs-skin-grid) button{min-height:43px;grid-template-rows:21px 12px;padding:3px 4px}.tg-store nav button{min-height:32px}.tgs-stage-caption strong{font-size:18px}}
+@media(orientation:landscape) and (max-height:650px){.tgs-cards:not(.tgs-skin-grid){grid-template-columns:repeat(5,minmax(0,1fr))}.tgs-cards:not(.tgs-skin-grid) button{grid-template-columns:1fr;grid-template-rows:28px auto auto;justify-items:center;min-height:61px;padding:2px 1px}.tgs-cards:not(.tgs-skin-grid) .tgs-art{grid-row:auto;width:100%;height:28px}.tgs-cards:not(.tgs-skin-grid) b,.tgs-cards:not(.tgs-skin-grid) small{font-size:9px;justify-self:center}.tg-store nav button{min-height:27px}}
+
+/* Eclipse Garage / cold graphite and electric blue, intentionally distinct
+   from the previous champagne-gold store. Global Tahdia theme stays intact. */
+html body.tanks-page .tg-showroom{border-color:#3e5877!important}
+.tg-bayhead{background:linear-gradient(100deg,#162335,#0a111d)!important;border-bottom:1px solid #263b58!important}
+.tg-bayhead small{color:#8cbcff!important;letter-spacing:2px}
+.tg-bay-spec{background:#0a1320!important}.tg-bay-spec>div{border-color:#284362!important}.tg-bay-spec b{color:#e7f3ff!important}.tg-bay-spec small{color:#8ea7c0!important}.tg-bay-spec i s{background:linear-gradient(90deg,#1c65e3,#72dbff)!important}
+html body.tanks-page .tg-bay-cta button:first-child{background:linear-gradient(145deg,#2778fa,#1442ad)!important;color:white!important;border-color:#60aaff!important;box-shadow:0 2px 0 #103278!important}
+html body.tanks-page .tg-bay-cta button[data-tg-store]{background:#111d2e!important;border-color:#3d679b!important;color:#cde9ff!important}.tg-bay-cta button[data-tg-store] small{color:#6abbff!important}
+html body.tanks-page dialog.tg-store{background:#0a101a!important;border-color:#3c5e84}
+.tgs-head{background:#0b1421!important;border-color:#33537b!important}.tgs-head h2{color:#e5f1ff}.tgs-head small{color:#75baff}
+.tgs-head>button,.tgs-stage>button{background:#14263a;border-color:#3b6796;color:#e4f1ff}
+.tgs-wallet{background:#10213a;border-color:#3b6ba4}.tgs-wallet b,.tgs-wallet span{color:#77d0ff}
+.tgs-main{background:linear-gradient(180deg,#131e2e,#090f19)!important;border-color:#244565}
+.tg-store nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.tg-store nav button{font-size:11px;padding-inline:3px;background:#152337;border-color:#355374;color:#d7eaff}.tg-store nav button[aria-pressed=true]{background:linear-gradient(135deg,#286ef6,#1543b1);color:white;border-color:#75b8ff;box-shadow:0 0 10px #1366df3a}
+.tgs-cards button{background:linear-gradient(150deg,#1b2d43,#101b2a);border-color:#355775;color:#e8f2ff}.tgs-cards button[aria-pressed=true]{border-color:#6bbdff;background:linear-gradient(150deg,#274c76,#172b48);box-shadow:inset 0 0 14px #3992ec22}
+.tgs-cards small,.tgs-line span{color:#86cbff}
+.tgs-line{border-color:#355477;background:#101b2a}.tgs-line p{color:#c4d7ea}
+.tgs-action-row{display:flex;gap:6px;align-items:stretch}.tgs-action{flex:1;background:linear-gradient(110deg,#2c83ff,#1b49ce);color:white;border-color:#76b8ff;box-shadow:0 2px 0 #123d9c}
+.tgs-action:disabled{background:#1f2c3e;color:#8299b3;border-color:#455a76;box-shadow:none}
+.tgs-equip-part{min-width:30%;border:1px solid #4c83b7;border-radius:8px;background:#1a2c42;color:#e3eeff;font:800 14px Tajawal,Arial,sans-serif}.tgs-equip-part:disabled{color:#98bfd7;border-color:#354f69}
+.tgs-main [hidden]{display:none!important}
+.tgs-gear-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tgs-gear-stats>div{padding:3px 6px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 5px;background:#101c2c;border:1px solid #2d4e6c;border-radius:6px;font-size:11px;min-width:0}
+.tgs-gear-stats span{color:#c2d6ec}.tgs-gear-stats b{color:#d5e9ff}.tgs-gear-stats em{color:#62d5ff;font-weight:800;font-style:normal}.tgs-gear-stats i{grid-column:1/-1;height:3px;display:block;background:#203c5a;border-radius:4px}.tgs-gear-stats i s{display:block;height:100%;background:linear-gradient(90deg,#1379ff,#73d0ff);border-radius:4px}
+.tgs-gear-grid .tgs-art svg{width:36px;height:29px}
+@media(max-width:350px){.tg-store nav button{font-size:10px}.tgs-gear-stats>div{font-size:10px}.tgs-gear-grid .tgs-art svg{width:29px}}
+@media(max-height:650px) and (orientation:portrait){.tgs-gear-stats>div{padding:2px 4px}.tgs-main{gap:4px}}
+@media(orientation:landscape) and (max-height:650px){.tgs-gear-stats>div{font-size:9px;padding:2px 3px}.tg-store nav button{font-size:10px;min-height:26px}}
+
+/* Side-dock garage: separate navigation from the stage and the detail area.
+   Small touch displays retain the full-width controls beneath the stage. */
+.tg-showroom{display:grid;grid-template-columns:minmax(0,1fr) minmax(94px,29%);grid-template-areas:"head head" "bay dock" "spec spec";direction:ltr}
+.tg-bayhead{grid-area:head;direction:rtl}
+.tg-bay{grid-area:bay;height:100%!important;min-height:clamp(126px,25dvh,225px);direction:rtl}
+.tg-bay-spec{grid-area:spec;direction:rtl}
+body.tanks-page .tg-bay-cta{grid-area:dock;direction:rtl;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);align-content:stretch;background:#101923;padding:5px;gap:4px}
+.tg-showroom{grid-template-columns:minmax(0,1fr) minmax(96px,30%)}
+html body.tanks-page .tg-bay-cta button{min-height:36px!important;gap:4px;padding:5px;white-space:normal}
+.tg-bay-cta button strong{font-size:12px!important;white-space:normal}
+.tg-bay-cta button small{display:none}
+.tg-bay-model strong{font-size:18px}
+.tg-bay-number{font-size:22px}
+
+html body.tanks-page dialog.tg,html body.tanks-page dialog.tg-store{background:#111923!important;color:#edf4fb;border-color:#435566;overflow:hidden}
+html body.tanks-page dialog.tg[open],html body.tanks-page dialog.tg-store[open]{
+ display:grid;grid-template-columns:minmax(0,1fr) 84px;
+ grid-template-rows:auto minmax(120px,1fr) auto;
+ grid-template-areas:"head head" "stage rail" "details details";height:min(100dvh,900px);max-height:100dvh;direction:ltr
+}
+.tg>header,.tg-store>.tgs-head{grid-area:head;direction:rtl}
+.tg-preview,.tgs-stage{grid-area:stage;min-height:0;direction:rtl}
+.tg-preview canvas{height:100%;min-height:0}
+.tg>nav,.tg-store>nav{grid-area:rail;display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:1fr;align-content:stretch;gap:4px;padding:6px 5px;direction:rtl;background:#101923;border-left:1px solid #334354}
+.tg>nav button,.tg-store>nav button{font-size:12px!important;min-height:0!important;padding:3px 2px!important;border:1px solid #465867;border-radius:5px;background:#202d3a;color:#cedbe4}
+.tg>nav button[aria-pressed=true],.tg-store>nav button[aria-pressed=true]{background:#e0b36c!important;color:#17212b!important;border-color:#ffe2a8!important;box-shadow:none}
+.tg-content,.tgs-main{grid-area:details;direction:rtl;background:#131d28!important}
+.tg-content{gap:4px}
+.tg-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tg-options button{min-height:36px!important;flex-direction:row;gap:2px}
+.tg-options button svg{width:30px;height:22px}
+.tg-options button span{font-size:10px}
+.tg-options.tg-skins{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tgs-main{gap:5px}
+.tgs-cards:not(.tgs-skin-grid){grid-template-columns:repeat(4,minmax(0,1fr))}
+.tgs-cards:not(.tgs-skin-grid) button{min-height:51px;grid-template-columns:1fr;grid-template-rows:25px auto auto;justify-items:center;gap:1px;padding:3px 1px}
+.tgs-cards:not(.tgs-skin-grid) .tgs-art{grid-row:auto;width:100%;height:25px}
+.tgs-cards:not(.tgs-skin-grid) b,.tgs-cards:not(.tgs-skin-grid) small{font-size:10px;justify-self:center}
+.tgs-cards button[aria-pressed=true]{border-color:#efc77e;background:#293a43;box-shadow:inset 0 -2px #e0b36c}
+.tgs-action{background:linear-gradient(110deg,#f4ca7b,#d39a50);border-color:#f9dca4;color:#1e2528;box-shadow:0 2px #80552d}
+.tgs-action:disabled{background:#263442;color:#92a4b5;box-shadow:none}
+.tgs-stage .tgs-shot-demo{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none!important}
+.tgs-stage>button[data-tgs-test]{z-index:5!important;width:auto;min-width:76px;left:8px;bottom:49px;font-size:11px;padding:3px 7px;background:#172534e8;border:1px solid #778e9c;border-radius:6px;color:#fff}
+.tgs-stage>button[data-tgs-test][hidden]{display:none!important}
+@media(max-height:650px) and (orientation:portrait){
+ .tg-bay{min-height:115px}
+ html body.tanks-page dialog.tg[open],html body.tanks-page dialog.tg-store[open]{grid-template-columns:minmax(0,1fr) 70px;grid-template-rows:auto minmax(105px,1fr) auto}
+ .tg>nav,.tg-store>nav{padding:4px 3px;gap:3px}
+ .tg>nav button,.tg-store>nav button{font-size:10px!important}
+ .tg-content{padding:4px 7px;gap:3px}
+ .tg-options button{min-height:33px!important}
+ .tg-options svg.tg-part-art{height:18px;width:25px}
+ .tgs-main{gap:4px}
+ .tgs-cards:not(.tgs-skin-grid) button{min-height:47px;grid-template-rows:22px auto auto}
+ .tgs-stage-caption strong{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:700px){
+ .tg-bay{min-height:86px}
+ html body.tanks-page dialog.tg[open],html body.tanks-page dialog.tg-store[open]{width:min(100%,1050px);grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 76px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head head" "stage details rail";height:100dvh}
+ .tg>nav,.tg-store>nav{padding:3px;gap:3px}
+ .tg-preview,.tgs-stage{grid-row:2;min-height:0}
+ .tg-preview canvas{min-height:0;height:100%}
+ .tg-content,.tgs-main{min-height:0;align-content:start;padding:4px;gap:3px}
+ .tg-models button{padding:1px}
+ .tg-options button{min-height:30px!important}
+ .tg-options svg.tg-part-art{height:18px;width:24px}
+ .tgs-cards:not(.tgs-skin-grid) button{min-height:41px;grid-template-rows:19px auto auto}
+ .tgs-cards:not(.tgs-skin-grid) .tgs-art{height:19px}
+ .tgs-gear-grid .tgs-art svg{height:19px}
+ .tgs-line{min-height:21px;padding:2px 4px}
+ .tgs-line p,.tgs-line span{font-size:10px}
+ .tgs-main footer{font-size:9px}
+ .tgs-action,.tgs-equip-part{min-height:30px}
+ .tg .tg-info{min-height:11px}
+}
+
+/* Fleet Commander — clearer hierarchy, dedicated profiles, visible progression. */
+.tg-bayhead>div{gap:6px}
+.tg-bayhead [data-open-fleet]{border:1px solid #c7a66b80;background:#2c312f;color:#ffe0a1;font-weight:800;font-size:11px;padding:4px 9px;border-radius:5px;white-space:nowrap}
+.tg-bayhead .tg-rank{font-size:10px;white-space:nowrap}
+html body.tanks-page .tg-bay-cta button{position:relative;background:linear-gradient(140deg,#243746,#101923);border-color:#536879}
+html body.tanks-page .tg-bay-cta button:first-child{background:linear-gradient(140deg,#e5c080,#9f753d)!important;color:#16202b!important;border-color:#ffdf9d!important;box-shadow:0 2px #77552a!important}
+.tg-bay-cta button[data-tg-store] small{display:block;color:#f7d187!important;font-size:10px}
+.tg-bay-model{right:8px;bottom:8px;border-right:2px solid #dab16e;padding:4px 6px;background:linear-gradient(270deg,#101920d9,#10192055,transparent)}
+.tg-bay-model strong{font-size:21px;font-weight:900;letter-spacing:-.5px}
+.tg>header{gap:6px}
+.tg>header button{flex:0 0 34px!important;min-height:34px!important;padding:2px!important;border-radius:6px;background:#1e2b38;color:#d9e5ef;border-color:#53697d}
+.tg>header button[data-fleet]{font-size:22px;color:#f5cd82;border-color:#cfaa6a}
+.tg>header b{white-space:nowrap;padding:4px!important;font-size:10px}
+.tg>header h2{font-size:19px}
+.tg>header small{font-size:8px;letter-spacing:1px}
+.tg>nav button,.tg-store>nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(125deg,#24323e,#14212c);border-color:#435562;font-weight:800}
+.tg>nav button svg,.tg-store>nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tg>nav button[aria-pressed=true],.tg-store>nav button[aria-pressed=true]{background:linear-gradient(130deg,#f5cf8b,#c48e49)!important;color:#1b2732!important;box-shadow:inset -3px 0 #fff5ce!important}
+.tg-fleet{grid-area:details;direction:rtl;padding:8px 10px;display:grid;gap:7px;background:#111c27;min-width:0}
+.tg-fleet[hidden]{display:none!important}
+.tg-fleet-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tg-fleet-head h3{margin:0;font-size:18px;color:#edf4ff}
+.tg-fleet-head small{font:800 9px/1.2 sans-serif;letter-spacing:1px;color:#c9a774}
+.tg-fleet-head button{flex:0 0 auto;font-size:12px;padding:5px 8px}
+.tg-fleet-cards{display:grid;gap:5px}
+.tg-fleet-card{display:grid;grid-template-columns:76px minmax(0,1fr) 91px;align-items:center;gap:5px;background:linear-gradient(120deg,#1b2c3b,#151f28);border:1px solid #3e566b;border-radius:7px;padding:4px;min-height:68px}
+.tg-fleet-card[data-active=true]{border-color:#e5bd7c;background:linear-gradient(120deg,#263a43,#262b2d);box-shadow:inset -3px 0 #e9be77}
+.tg-fleet-card canvas{display:block;width:100%;height:auto;aspect-ratio:128/83;grid-column:1}
+.tg-fleet-card>div{min-width:0}
+.tg-fleet-card>div strong{display:block;font-size:17px;color:#fff}
+.tg-fleet-card>div small{font-size:10px;color:#b4cadc;line-height:1.2}
+.tg-fleet-card>div span{display:block;font-size:11px;color:#d5e3ed;line-height:1.3}
+.tg-fleet-card em{font-size:9px;color:#f5d593;font-style:normal}
+.tg-fleet-card>section{display:grid;gap:3px}
+.tg-fleet-card>section button{font-size:11px;line-height:1.1;border-radius:5px;padding:6px 2px;min-height:25px}
+.tg-fleet-card>section button:first-child{background:linear-gradient(120deg,#efd098,#bd904d);color:#16212a;border-color:#f5d49f}
+.tg-fleet-card>section button:disabled{background:#263847;color:#adc2d3;border-color:#536779}
+.tg-fleet [data-fleet-msg]{padding:2px 0 0;color:#d3e2eb;font-size:11px;line-height:1.2;text-align:center}
+.tgs-ladder{display:flex;align-items:center;gap:3px;direction:ltr;margin-top:5px}
+.tgs-ladder[hidden]{display:none!important}
+.tgs-ladder i{display:grid;place-items:center;width:21px;height:19px;border:1px solid #687888;border-radius:4px;background:#122330;color:#bbd1df;font:800 10px system-ui;font-style:normal}
+.tgs-ladder i.is-done{background:#e4b66c;border-color:#ffdf9d;color:#222d33}
+.tgs-stage-caption{padding:5px 9px;min-width:96px}
+.tgs-stage-caption strong{letter-spacing:-.4px}
+.tgs-cards button[aria-pressed=true]{position:relative;box-shadow:inset 0 -3px #edc27b,0 0 10px #d5ad6633}
+.tgs-cards button[aria-pressed=true]::before{content:"";position:absolute;top:4px;left:4px;background:#f4cc80;width:5px;height:5px;border-radius:50%}
+@media(max-width:350px){.tg-bayhead>div small{display:none}.tg-bayhead [data-open-fleet]{padding:3px 6px}.tg>header h2{font-size:16px}.tg>header small{font-size:7px}.tg>header button{flex-basis:30px!important}.tg-fleet-card{grid-template-columns:58px minmax(0,1fr) 80px}}
+@media(max-height:650px) and (orientation:portrait){.tg>nav button,.tg-store>nav button{flex-direction:row;gap:3px}.tg>nav button svg,.tg-store>nav button svg{width:15px;height:15px}.tg-fleet{padding:5px;gap:4px}.tg-fleet-card{min-height:50px;grid-template-columns:58px minmax(0,1fr) 82px;padding:3px}.tg-fleet-card>div strong{font-size:14px}.tg-fleet-card>section button{font-size:10px;padding:4px 1px;min-height:22px}.tgs-ladder i{width:16px;height:14px;font-size:9px}.tgs-ladder{margin-top:2px}.tgs-stage-caption{padding:3px 5px}}
+@media(orientation:landscape) and (max-height:700px){.tg>nav button,.tg-store>nav button{flex-direction:row;gap:2px}.tg>nav button svg,.tg-store>nav button svg{width:15px;height:15px}.tg-fleet{grid-row:2;min-height:0;padding:4px;align-content:start;gap:3px}.tg-fleet-card{min-height:56px;grid-template-columns:55px minmax(0,1fr) 75px;gap:3px}.tg-fleet-card>div strong{font-size:13px}.tg-fleet-card>section button{font-size:10px;padding:4px 1px;min-height:22px}.tg-fleet-head h3{font-size:15px}.tg-fleet-head button{padding:4px;font-size:10px}.tg-fleet-card>div small{font-size:9px}}
+.tgs-gear-stats>div{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 4px}
+.tgs-gear-stats>div b{font-variant-numeric:tabular-nums;color:#e9eef3;white-space:nowrap;font-size:11px}
+.tgs-gear-stats>div em{color:#9bf3d2;font-size:10px;white-space:nowrap}
+@media(max-width:350px),(orientation:landscape) and (max-height:400px){.tgs-gear-stats>div b,.tgs-gear-stats>div em{font-size:9px}}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}
