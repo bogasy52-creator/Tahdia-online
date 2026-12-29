@@ -1,13 +1,13 @@
 import { playBoardCue, crystalNotes, stopBoardCues } from '../board-instruments.js?v=33.53.0';
 /* Jewels Studio: independent, equal-opening score runs. The engine owns results;
    the local Canvas replay owns animation. Opponent progress never redraws this board. */
-import { JR, BOOSTERS, jewelsModeRules, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf, isJewelsShowdown, JEWELS_HEROES, normalizeJewelsHero, heroTargets, heroChargeColor, heroPlan } from '../engines/jewels-race-engine.js?v=33.59.38';
-import { createTable } from '../board-table-v33.js?v=33.59.38';
-import { createJewelsRenderer, drawStudioGem, drawStudioHero, drawBoosterIcon, GEM_COLORS, loadJewelsArt, jewelsArtReady, jewelsPowerArtReady } from './studio-renderer.js?v=33.59.38';
+import { JR, BOOSTERS, jewelsModeRules, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf, isJewelsShowdown, JEWELS_HEROES, normalizeJewelsHero, heroTargets, heroChargeColor, heroPlan } from '../engines/jewels-race-engine.js?v=33.59.40';
+import { createTable } from '../board-table-v33.js?v=33.59.40';
+import { createJewelsRenderer, drawStudioGem, drawStudioHero, drawBoosterIcon, GEM_COLORS, loadJewelsArt, jewelsArtReady, jewelsPowerArtReady } from './studio-renderer.js?v=33.59.40';
 
-import { tapDestination, gestureDestination } from './touch-input.js?v=33.59.38';
-import { createHeroMotion, heroSprite } from './hero-motion.js?v=33.59.38';
-import { suggestJewelsSwap, analyzeJewelsSwap } from './advisor.js?v=33.59.38';
+import { tapDestination, gestureDestination } from './touch-input.js?v=33.59.40';
+import { createHeroMotion, heroSprite } from './hero-motion.js?v=33.59.40';
+import { suggestJewelsSwap, analyzeJewelsSwap } from './advisor.js?v=33.59.40';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 
 const $=selector=>document.querySelector(selector);
@@ -397,7 +397,7 @@ function revealBot(){
    if(own.done&&ctl.botReady)ctl.state=finishJewelsRace(ctl.state);
   }
 }
-function workerURL(){return '/assets/js/jewels/bot-worker.js?v=33.59.38';}
+function workerURL(){return '/assets/js/jewels/bot-worker.js?v=33.59.40';}
 function prepareBot(){
   const epoch=ctl.epoch;let work=createJewelsRace(ctl.names,{seed:ctl.state.initialSeed,durationMs:0,moves:ctl.state.moves,variant:ctl.state.variant,extraRules:ctl.state.extraRules||0,loadouts:ctl.state.players[0].loadout?ctl.state.players.map(p=>p.loadout):null,heroes:ctl.state.players[0].hero?ctl.state.players.map(p=>p.hero):null});
   ctl.botHistory=[cloneValue(work.players[1])];ctl.botReady=false;stopBotWorker();

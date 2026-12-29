@@ -88,3 +88,152 @@ html body.party-app .party-game-library .party-card-art img{transform:none!impor
 .party-prize-admin .party-prize-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;justify-content:flex-start}
 .party-prize-admin .party-prize-toggle input{width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:0;accent-color:#f0c36c}
 .party-prize-note{display:block;margin-top:8px;color:#cfc6ef;font-size:12px;line-height:1.7;background:none}
+
+/* 33.59.39 — room entry on one phone screen. The complete game library
+   remains available via a compact native select and the existing playlist
+   editor; desktop retains the original visual cards. */
+.rm-compact-game,.rm-compact-playlist{display:none}
+@media(max-width:700px),(max-height:620px){
+ html body.party-app:has(#entry:not([hidden])) .party-header{min-height:48px!important;height:48px!important;padding:4px 0!important}
+ html body.party-app:has(#entry:not([hidden])) .party-brand{padding:0!important;gap:0!important}
+ html body.party-app:has(#entry:not([hidden])) .party-brand small{display:none}
+ html body.party-app:has(#entry:not([hidden])) .party-footer{display:none}
+ html body.party-app #entry .rm-hub{gap:6px;margin:4px 0}
+ html body.party-app #entry :is(.rm-title,.rm-lead,.rm-step,.party-hero,.party-setup .party-fine,.party-setup .party-section-title:not(.compact) p){display:none!important}
+ html body.party-app #entry .party-join-strip{padding:6px 8px!important;gap:3px;margin:0!important}
+ html body.party-app #entry .party-join-strip label{font-size:11px}
+ html body.party-app #entry .party-join-row{gap:5px}
+ html body.party-app #entry :is(#joinCode,#join){min-height:40px!important;height:40px!important;padding:4px 8px!important}
+ html body.party-app #entry .rm-modes{gap:6px}
+ html body.party-app #entry .rm-modes button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:5px 7px;border-radius:12px}
+ html body.party-app #entry .rm-modes button b{font-size:13px}
+ html body.party-app #entry .rm-modes button i{font-size:16px}
+ html body.party-app #entry .rm-modes button small{display:none}
+ html body.party-app #entry .rm-quick{gap:5px}
+ html body.party-app #entry .rm-compact-game{display:flex;align-items:center;gap:8px;min-width:0;color:#f5e6ff;font-size:13px;font-weight:800}
+ html body.party-app #entry #quickGameSelect{flex:1;min-width:0;min-height:40px;padding:4px 8px;background:#211143;color:#fff;border:1px solid #8a66b6;border-radius:10px;font:inherit}
+ html body.party-app #entry #quickGames{display:none!important}
+ html body.party-app #entry .rm-picked:not([hidden]){gap:6px;padding:8px!important;border-radius:14px}
+ html body.party-app #entry .rm-picked>img{width:52px;height:40px}
+ html body.party-app #entry .rm-quick-fields{gap:7px}
+ html body.party-app #entry .rm-quick-fields label{gap:3px;font-size:12px}
+ html body.party-app #entry .rm-quick-fields select{height:40px;min-height:40px;padding:4px 6px}
+ html body.party-app #entry .rm-quick-note{font-size:11px;line-height:1.2}
+ html body.party-app #entry .rm-picked>.party-primary{min-height:44px}
+ html body.party-app #entry .party-library{display:none!important}
+ html body.party-app #entry .party-entry-grid{display:block!important}
+ html body.party-app #entry .party-setup{display:grid;gap:5px;padding:8px!important}
+ html body.party-app #entry .party-setup .party-section-title{margin:0!important;gap:4px}
+ html body.party-app #entry .party-setup .party-section-title:not(.compact){display:none}
+ html body.party-app #entry .party-setup .party-fields{margin:0!important;gap:5px}
+ html body.party-app #entry .party-fields :is(input,select){min-height:38px!important;height:38px!important;padding:3px 6px}
+ html body.party-app #entry .party-cap-note{margin:0;font-size:11px}
+ html body.party-app #entry .party-compete-pick{margin:0!important;gap:4px}
+ html body.party-app #entry .party-compete-opt{padding:5px;gap:1px;min-height:39px}
+ html body.party-app #entry .party-compete-opt small{display:none}
+ html body.party-app #entry #entryPlaylist{display:none!important}
+ html body.party-app #entry .rm-compact-playlist{display:block;margin:0;font-size:12px;color:#ddcafc}
+ html body.party-app #entry #entryEdit{min-height:37px}
+ html body.party-app #entry #create{min-height:44px;margin:0!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ html body.party-app #entry .rm-hub{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:5px 8px}
+ html body.party-app #entry .rm-modes{grid-column:1;grid-row:2}
+ html body.party-app #entry .party-join-strip{grid-column:1;grid-row:1}
+ html body.party-app #entry #rmQuick:not([hidden]){grid-column:2;grid-row:1/3}
+ html body.party-app #entry:has(#rmTwenty:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:7px}
+ html body.party-app #entry:has(#rmTwenty:not([hidden])) .rm-hub{display:flex;flex-direction:column;gap:5px;margin:0}
+ html body.party-app #entry:has(#rmTwenty:not([hidden])) .rm-hub>*{width:100%}
+ html body.party-app #entry .rm-picked>img{width:40px;height:30px}
+ html body.party-app #entry .rm-quick-note,html body.party-app #entry .rm-quick-fields small{display:none}
+ html body.party-app #entry .rm-picked>.party-primary{min-height:40px}
+ html body.party-app #entry .party-setup{padding:5px!important;gap:3px}
+ html body.party-app #entry .party-cap-note{display:none}
+ html body.party-app #entry .party-compete-opt{min-height:34px;padding:3px}
+ html body.party-app #entry #entryEdit{min-height:32px}
+ html body.party-app #entry #create{min-height:38px}
+}
+@media(max-width:700px),(max-height:620px){
+ html body.party-app.v34-nav{box-sizing:border-box!important}
+ html body.party-app.v34-nav:has(#entry:not([hidden])){padding-bottom:0!important}
+ html body.party-app:has(#entry:not([hidden])) .party-shell{min-height:0!important}
+ html body.party-app #entry .party-join-strip{display:grid!important;grid-template-columns:1fr!important}
+ html body.party-app #entry .rm-compact-game{display:grid;grid-template-columns:auto minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-height:500px),(max-height:620px){
+ html body.party-app.v34-nav .v34-dock{display:none!important}
+ html body.party-app.v34-nav{padding-bottom:0!important}
+}
+html body.party-app.v34-nav:has(#room:not([hidden])){padding-bottom:0!important}
+html body.party-app.v34-nav:has(#room:not([hidden])) .v34-dock{display:none!important}
+@media(orientation:landscape) and (max-height:500px){
+ html body.party-app:has(#entry:not([hidden])) .party-shell{padding-bottom:0!important}
+}
+
+/* The room itself (not just its entry page) keeps controls within the viewport.
+   The roster can be inspected independently in a large gathering. */
+@media(max-width:700px),(max-height:620px){
+ html body.party-app:has(#room:not([hidden])) .party-header{min-height:48px!important;height:48px!important;padding:4px 0!important}
+ html body.party-app:has(#room:not([hidden])) .party-brand small{display:none}
+ html body.party-app:has(#room:not([hidden])) .party-footer{display:none}
+ html body.party-app:has(#room:not([hidden])) .party-shell{padding-bottom:0!important}
+ html body.party-app #room .party-room-heading{padding:4px 0!important;gap:6px;min-height:0}
+ html body.party-app #room .party-room-heading h1{font-size:20px;line-height:1.2}
+ html body.party-app #room .party-room-heading .party-eyebrow{margin:0!important;font-size:10px}
+ html body.party-app #room .party-room-code{padding:4px 9px!important;min-height:42px}
+ html body.party-app #room .party-room-code b{font-size:19px;margin:0;letter-spacing:2px}
+ html body.party-app #room .party-compete-box{margin:3px 0;padding:5px!important;border-radius:11px}
+ html body.party-app #room .party-compete-head{gap:4px;align-items:center}
+ html body.party-app #room .party-compete-head small{font-size:10px;line-height:1.2}
+ html body.party-app #room .party-compete-pick.in-room{margin:3px 0!important;gap:4px}
+ html body.party-app #room .party-compete-opt{padding:3px!important;min-height:32px;gap:2px}
+ html body.party-app #room .party-compete-opt small{display:none}
+ html body.party-app #room .party-session-bar{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 0;margin:0;min-height:0}
+ html body.party-app #room .party-playlist-rail{min-width:0;max-width:72%;overflow-x:auto;max-height:46px}
+ html body.party-app #room .party-session-bar #editPlaylist{min-height:36px;padding:3px 6px}
+ html body.party-app #room .party-main-layout{display:block;min-height:0;gap:0}
+ html body.party-app #room .party-stage{padding:6px!important;min-height:0!important;margin:0}
+ html body.party-app #room .party-stage-header{margin:0 0 3px;gap:5px}
+ html body.party-app #room .party-stage-header h2{font-size:14px}
+ html body.party-app #room[data-phase=lobby] .party-stage-header{display:none}
+ html body.party-app #room .party-lobby{gap:5px}
+ html body.party-app #room .party-seats-head{gap:5px}
+ html body.party-app #room .party-seats-head b{font-size:13px}
+ html body.party-app #room .party-seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:clamp(96px,27dvh,220px);overflow-y:auto;overscroll-behavior:contain}
+ html body.party-app #room .party-seat{gap:2px;padding:4px 1px;border-radius:9px}
+ html body.party-app #room .party-seat-avatar{width:27px;height:27px;font-size:12px}
+ html body.party-app #room .party-seat b{font-size:10px}
+ html body.party-app #room .party-seat small{font-size:9px}
+ html body.party-app #room .party-lobby-hint{display:none}
+ html body.party-app #room .party-room-actions{margin:5px 0 0;padding:4px!important;gap:5px;border-radius:10px}
+ html body.party-app #room .party-room-actions>button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;white-space:nowrap}
+ html body.party-app #room[data-phase=playing]:has(.party-game-frame) .party-roster{display:none!important}
+ html body.party-app #room[data-phase=playing]:has(.party-game-frame) :is(.party-session-bar,.party-stage-header,#competeBox,.party-room-heading){display:none!important}
+ html body.party-app #room[data-phase=playing]:has(.party-game-frame) .party-stage{padding:0!important;border:0!important;background:none!important}
+ html body.party-app #room[data-phase=playing]:has(.party-game-frame) .party-game-frame{height:calc(100dvh - 106px)!important;min-height:0!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ html body.party-app #room[data-phase=lobby]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto auto;gap:4px}
+ html body.party-app #room[data-phase=lobby] .party-room-heading{grid-column:1}
+ html body.party-app #room[data-phase=lobby] .party-compete-box{grid-column:1;grid-row:2}
+ html body.party-app #room[data-phase=lobby] .party-session-bar{grid-column:1;grid-row:3}
+ html body.party-app #room[data-phase=lobby] .party-main-layout{grid-column:2;grid-row:1/4;align-self:start}
+ html body.party-app #room[data-phase=lobby] .party-room-actions{grid-column:1/-1;grid-row:4}
+ html body.party-app #room .party-seats{grid-template-columns:repeat(4,minmax(0,1fr));max-height:140px}
+ html body.party-app #room .party-room-actions>button{min-height:34px!important}
+ html body.party-app #room .party-session-bar .party-playlist-rail{display:none}
+ html body.party-app #room[data-phase=playing]:has(.party-game-frame) .party-game-frame{height:calc(100dvh - 92px)!important}
+}
+/* A room with 20 seats must still fit before it starts. The seats list is
+   independently bounded; all room functions remain on screen. */
+@media(max-height:620px) and (orientation:portrait){
+ html body.party-app #room[data-phase=lobby] .party-seats{max-height:100px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ html body.party-app #room[data-phase=lobby] .party-room-heading{padding:2px 0!important}
+ html body.party-app #room[data-phase=lobby] .party-room-code{min-height:36px;padding:2px 7px!important}
+ html body.party-app #room[data-phase=lobby] .party-room-code small{display:none}
+ html body.party-app #room[data-phase=lobby] .party-room-heading h1{font-size:17px}
+ html body.party-app #room[data-phase=lobby] .party-seats{max-height:100px}
+ html body.party-app #room[data-phase=lobby] .party-room-actions{margin-top:2px!important}
+}

@@ -1,6 +1,6 @@
 /* Independent score runs: the same opening and random stream, a separate board
    per player, and an equal action budget. The server resolves every action. */
-import {BOOSTERS,adjacent,createJewelsDuel,playJewelsSwap,playJewelsBooster,chooseJewelsMove,legalSwaps,findGroups,chargesOf,JEWELS_HEROES,normalizeJewelsHero,heroTargets,heroChargeColor,heroPlan,playJewelsHero} from './jewels-duel-engine.js?v=33.59.38';
+import {BOOSTERS,adjacent,createJewelsDuel,playJewelsSwap,playJewelsBooster,chooseJewelsMove,legalSwaps,findGroups,chargesOf,JEWELS_HEROES,normalizeJewelsHero,heroTargets,heroChargeColor,heroPlan,playJewelsHero} from './jewels-duel-engine.js?v=33.59.40';
 export {BOOSTERS,adjacent,chargesOf,JEWELS_HEROES,normalizeJewelsHero,heroTargets,heroChargeColor,heroPlan};
 // 33.10.5: three stars on the way (a good run has 200), and the beak breaks a gem without a move
 export const JR=Object.freeze({W:8,H:8,MOVES:25,DURATION_MS:180000,STARS:Object.freeze([100,200,300])});

@@ -78,34 +78,74 @@ body.release-v26.jw-studio #gameMenu .gm33-join input{background:#0d1e2f!importa
 @media(max-height:520px) and (orientation:landscape){.bi-replay-card{padding:10px 17px}.bi-replay-card h2{font-size:17px}.bi-replay-card header small{display:none}.bi-replay-card>p{margin:0 0 5px;font-size:9px}.bi-replay-view{height:47vh;min-height:110px}.bi-replay-timeline{margin:6px 0}.bi-replay-controls button{min-height:30px;padding:5px 10px}}
 
 /* assets/css/jewels-original.css */
-/* The original Jewels menu inside the shared lobby. */
-html body.jewels-page .ip-sheet.lb-v34.jw-original{
- display:block!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;
- background:#42217c!important;background-attachment:local!important;
- background-image:radial-gradient(ellipse at 14% 19%,#aa72e640,transparent 44%),radial-gradient(ellipse at 93% 52%,#6429af80,transparent 45%),linear-gradient(145deg,#6134a5,#42217c 48%,#2d145c)!important;
+/* 33.59.39 — one shared purple/gold lobby; native room presentation only.
+   Keep the approved in-match Jewels arena untouched. */
+html body.jewels-page:not(.game-running) {color-scheme:dark;background:#160b36!important;color:#f6edff!important}
+html body.jewels-page #menu .jw-play-card{
+ background:linear-gradient(155deg,#30205a,#1b1337)!important;
+ border:1px solid #634a90!important;color:#f3eaff!important;
+ box-shadow:0 8px 26px #10072088!important
 }
-html body.jewels-page .ip-sheet.jw-original::before,html body.jewels-page .ip-sheet.jw-original::after{display:none!important}
-html body.jewels-page .ip-sheet.jw-original.lb-v34>.lb-card{display:block!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;overflow:visible!important;box-shadow:none!important;background:none!important;border:0!important;transform:none!important}
-html body.jewels-page .ip-sheet.jw-original.lb-v34 .jw-play-card.lb-pane{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;text-align:start}
-html body.jewels-page .ip-sheet.jw-original.lb-v34 .jw-hero.lb-wide{width:100%!important;max-width:none!important;aspect-ratio:1.6!important;height:auto!important;margin:13px 0 12px!important;background:transparent!important;box-shadow:none!important}
-html body.jewels-page .ip-sheet.jw-original .jw-hero::after,html body.jewels-page .jw-original .jw-hero::before{display:none!important}
-html body.jewels-page .ip-sheet.jw-original .jw-hero #jwCover{opacity:1!important;width:100%!important;height:auto!important;display:block!important;object-fit:contain!important;border-radius:17px}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>.jw-loadout-picker{width:100%;margin:16px 0 12px;background:linear-gradient(120deg,#253772,#24204f);border-radius:14px;color:white;padding:9px}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>:is(.lb-panel,.lb-go,.lb-tabs,.lb-more-row,.lb-top,.lb-bottom){margin-block:10px!important}
-html body.jewels-page .ip-sheet.jw-original .lb-panel,html body.jewels-page .ip-sheet.jw-original .lb-tabs{background:#412272!important}
-html body.jewels-page .ip-sheet.jw-original .lb-more-row>*{background:#492575!important;color:white!important}
-html body.jewels-page .ip-sheet.jw-original [hidden]{display:none!important}
-html body.jewels-page .ip-sheet.jw-original .lb-more-row:has([hidden]){grid-template-columns:1fr}
-html body.jewels-page .ip-sheet.jw-original .lb-main-options{display:flex;flex-direction:column}
-html body.jewels-page .ip-sheet.jw-original .lb-top,html body.jewels-page .ip-sheet.jw-original .lb-bottom{position:static!important;background:#382160;border-radius:16px;padding:6px 2px!important;flex-wrap:wrap}
-@media(max-width:680px){html body.jewels-page .jw-original .jw-menu{padding:10px 16px 24px}html body.jewels-page .jw-original .jw-top{margin:0 0 10px}html body.jewels-page .jw-original .jw-play-card{padding:19px}html body.jewels-page .jw-original #jwTitle{font-size:clamp(31px,8.3vw,38px);margin:9px 0 4px}}
-
-html body.jewels-page .ip-sheet.jw-original .lb-cover-details>p{color:#503b65!important}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>.lb-top{gap:4px!important}
-html body.jewels-page .ip-sheet.jw-original .lb-top :is(b,small,strong,span){min-width:0;overflow:hidden;text-overflow:ellipsis}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>.lb-modes{background:#301d56;border-radius:15px;padding:12px;color:white}
-html body.jewels-page .ip-sheet.jw-original .jw-hero.lb-wide{background:#542987!important}
-html body.jewels-page .ip-sheet.jw-original .jw-top{margin-bottom:6px}
+html body.jewels-page #menu :is(.jw-card-heading h2,.jw-card-heading p,.jw-overline,.jw-panel h3,.jw-panel-note,.jw-names label,.jw-rules,.jw-rules p,.jw-fair-note){color:#e5d8ff!important}
+html body.jewels-page #menu .jw-modes{background:#1e123f!important;border-color:#634a90!important}
+html body.jewels-page #menu :is(.jw-modes button,.jw-seg button,.jw-names input,.jw-rule-grid span){background:#2c1b52!important;border-color:#634a90!important;color:#efe4ff!important}
+html body.jewels-page #menu :is(.jw-modes button,.jw-seg button)[aria-checked="true"]{background:#49307c!important;border-color:#e9c36f!important;color:#ffe9a1!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])){
+ display:flex!important;flex-direction:column;justify-content:center;gap:8px;
+ width:min(520px,100%);height:100dvh;box-sizing:border-box;min-height:0!important;
+ padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))!important;margin:0 auto!important
+}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-menu-layout{display:flex!important;flex-direction:column;justify-content:center;gap:8px;min-height:0!important;width:100%}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) :is(.jw-card-heading,.jw-modes,#jwNativeLoadout,.jw-fair-note,.jw-rules,.jw-menu-foot,.jw-showcase>:not(.jw-hero),.jw-hero canvas,.jw-hero-label){display:none!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-top{margin:0!important;width:100%;flex:none}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-showcase{display:block!important;width:100%;padding:0!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-hero{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;margin:0!important;z-index:auto!important;aspect-ratio:588/240!important;max-height:20dvh}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) #jwCover{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;opacity:1!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-play-card{width:100%;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-panel{min-height:0!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) #gameMenu{margin:0!important}
+html body.jewels-page .lb-v34 .jw-loadout-picker,
+html body.jewels-page :is(.jw-tool-dialog,.jw-hero-gallery) {
+ color:#f6edff!important;background:linear-gradient(155deg,#30205a,#1b1337)!important;border-color:#8060be!important
+}
+html body.jewels-page .jw-tool-dialog::backdrop,html body.jewels-page .jw-hero-gallery::backdrop{background:#080419d9!important}
+html body.jewels-page .jw-tool-dialog .jw-loadout-picker{background:#20123e!important;border-color:#634a90!important}
+html body.jewels-page .jw-tool-dialog :is(.jw-tool-confirm,.jw-tool-cancel){color:#ffe7a6!important;background:#362067!important;border-color:#9874ca!important}
+html body.jewels-page .jw-tool-dialog .jw-tool-confirm{background:linear-gradient(#ffeeb6,#ecb24a)!important;color:#391e00!important;border-color:#ffebb6!important}
+@media (max-height:620px) {
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-showcase{display:none!important}
+}
+@media (orientation:landscape) and (max-height:500px) {
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])){width:min(680px,100%);padding-block:4px!important}
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-top{display:none!important}
+}
+/* Native room fields used to inherit the legacy pale card palette. */
+html body.jewels-page #menu .gm33-lobby :is(h2,h3,.gm33-player-name b,.gm33-online-friends>b,.gm33-friend b){
+ color:#f5eaff!important;-webkit-text-fill-color:#f5eaff!important
+}
+html body.jewels-page #menu .gm33-lobby :is(p,small,.gm33-muted,.gm33-wait){
+ color:#d9c9f3!important;-webkit-text-fill-color:#d9c9f3!important
+}
+html body.jewels-page #menu .gm33-lobby .gm33-code{
+ color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important;
+ background:#160b36!important;border:1px solid #b18c51!important;border-radius:10px!important;
+ padding:5px 9px!important;min-height:40px!important;font-size:27px!important;font-weight:900!important
+}
+html body.jewels-page #menu .gm33-lobby .gm33-all-friends{color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important}
+html body.jewels-page #menu .gm33-lobby .gm33-start{color:#391e00!important;-webkit-text-fill-color:#391e00!important}
+@media (orientation:landscape) and (max-height:500px){
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .gm33-lobby{gap:5px!important;padding:6px!important}
+ html body.jewels-page #menu .gm33-lobby :is(.gm33-start,.gm33-leave){min-height:42px!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends{padding:6px!important;gap:3px}
+}
+@media (max-height:620px) {
+ /* The same full friends picker remains available with one tap.
+    Do not let a long online-friends list push Start below the viewport. */
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:5px 8px!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends .gm33-friend-list{display:none!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends .gm33-muted{display:none!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends .gm33-all-friends{min-height:36px!important;padding:4px 6px}
+}
 
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
@@ -1050,6 +1090,284 @@ html.lb-returning body{visibility:hidden!important}
  html body .lb-connect-art{width:min(100%,420px,calc((100dvh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.45))!important}
  html body .lb-connect-spin{width:32px;height:32px}
 }
+
+/* 33.59.39 — one invite sheet in every game, including short landscape phones.
+   Fit the four real actions without needing to drag the sheet vertically. */
+@media (orientation:landscape) and (max-height:500px){
+ html body .lb-invite{place-items:center;padding:6px}
+ html body .lb-invite-card{width:min(640px,100%);gap:5px;padding:8px 12px;max-height:calc(100dvh - 12px);border-radius:18px}
+ html body .lb-invite-card h3{font-size:17px}
+ html body .lb-invite-game{margin:0;font-size:12px}
+ html body .lb-invite-code{display:flex;align-items:center;gap:12px;padding:5px 14px}
+ html body .lb-invite-code b{font-size:23px}
+ html body .lb-invite-note,html body .lb-invite-status{font-size:12px;line-height:1.25}
+ html body .lb-invite-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ html body .lb-invite-btn{min-height:44px;padding:4px;gap:4px;font-size:12px}
+ html body .lb-invite-btn span{font-size:16px}
+ html body .lb-invite-done{min-height:42px}
+}
+
+/* 33.59.40 — actual waiting rooms own the viewport. The legacy menu and help
+   panels behind a real room no longer push its live controls down the page.
+   The DOM is never cloned or moved, so room actions and reconnect stay intact. */
+html:has(body.lb-room-fit-active:not(.game-running)),html body.lb-room-fit-active:not(.game-running){
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+ overflow:hidden!important;overscroll-behavior:none!important
+}
+html body.lb-room-fit-active:not(.game-running){padding:0!important;margin:0!important;background:#100b25!important}
+html body.lb-room-fit-active:not(.game-running) .lb-room-fit-parent{
+ position:static!important;display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;filter:none!important;contain:none!important;background:none!important;border:0!important;box-shadow:none!important
+}
+html body.lb-room-fit-active:not(.game-running) .lb-room-fit-parent>:not(.lb-room-fit-parent,.lb-room-fit-stage,dialog,[role="dialog"],.lb-invite,.bs-modal,.lb-connect){display:none!important}
+html body.lb-room-fit-active:not(.game-running) .lb-room-fit-stage{
+ box-sizing:border-box!important;position:fixed!important;inset:50% auto auto 50%!important;
+ width:min(490px,calc(100vw - 14px))!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:12px!important;overflow:visible!important;
+ transform:translate(-50%,-50%) scale(var(--lb-room-fit-scale,1))!important;transform-origin:50% 50%!important;
+ background:linear-gradient(155deg,#30205a,#1b1337)!important;color:#f6edff!important;
+ border:1px solid #8060be!important;border-radius:18px!important;box-shadow:0 14px 45px #05020d8a!important;z-index:45!important
+}
+html body.lb-room-fit-active .lb-room-fit-stage :is(h1,h2,h3,.gm33-player-name b,.gm33-online-friends>b){color:#f6edff!important;-webkit-text-fill-color:#f6edff!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-code{background:#150c31!important;border:1px solid #8c6ab5!important;border-radius:10px!important;color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important;min-height:38px;padding:4px 9px!important;font-size:26px!important}
+html body.lb-room-fit-active .lb-room-fit-stage.gm33-lobby{display:grid!important;gap:8px!important;align-content:start}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-lobby-head{gap:6px!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-lobby-title h2{font-size:18px!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-lobby-title p{font-size:12px!important;line-height:1.3}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-players{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;max-height:190px;overflow-y:auto}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-player{min-height:40px!important;padding:5px!important;gap:6px}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-avatar{width:28px;height:28px}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-online-friends{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px!important;padding:6px 8px!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-online-friends .gm33-friend-list{display:none!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-online-friends .gm33-muted{display:none!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-lobby-actions{gap:6px!important}
+html body.lb-room-fit-active .lb-room-fit-stage :is(.gm33-start,.gm33-leave,.gm33-share){min-height:42px!important;padding:6px 9px!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-mode{min-height:35px!important;padding:4px!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-room-mode{gap:4px!important;margin:0!important;padding:4px!important}
+html body.lb-room-fit-active .lb-room-fit-stage .gm33-room-mode .gm33-modes{gap:4px!important}
+/* Challenge lobbies: preserve all digits, ready and start actions. */
+html body.lb-room-fit-active #chLobby.lb-room-fit-stage{display:grid!important;gap:7px}
+html body.lb-room-fit-active #chLobby .ch-panel-head{padding:2px 0!important;gap:6px}
+html body.lb-room-fit-active #chLobby .ch-panel-head h2{font-size:18px}
+html body.lb-room-fit-active #chLobby .ch-room-code{padding:3px 0!important;font-size:32px!important;line-height:1.1}
+html body.lb-room-fit-active #chLobby :is(.ch-share,.ch-lobby-controls,.ch-lobby-players){padding:0!important;gap:5px!important;margin:0!important}
+html body.lb-room-fit-active #chLobby .ch-lobby-players{grid-template-columns:repeat(2,minmax(0,1fr));max-height:105px;overflow-y:auto}
+html body.lb-room-fit-active #chLobby .ch-button{min-height:38px!important;padding:5px 8px!important;font-size:13px!important}
+html body.lb-room-fit-active #chLobby .ch-share input{min-height:36px;padding:4px 6px!important}
+html body.lb-room-fit-active #chLobbySecret:not(:empty){padding:0!important}
+html body.lb-room-fit-active #chLobbySecret .ch-secret{padding:6px!important;margin:0!important}
+html body.lb-room-fit-active #chLobbySecret .ch-secret p{margin:0 0 4px!important;font-size:11px}
+html body.lb-room-fit-active #chLobbySecret :is(.ch-code-pad,.ch-code-slots){gap:5px!important;margin:0 auto 4px!important}
+html body.lb-room-fit-active #chLobbySecret .ch-code-slot{width:38px!important;height:34px!important;font-size:18px!important}
+html body.lb-room-fit-active #chLobbySecret .ch-code-pad .ch-button{min-height:35px!important;font-size:16px!important}
+/* The legacy Sudoku and Path pages used a full menu plus a second room. */
+html body.lb-room-fit-active :is(#soRoom,#pathRoom).lb-room-fit-stage{display:grid!important;gap:6px}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(.sudoku-room-bar,.paths-room-head){margin:0!important;padding:4px!important;gap:5px!important}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(.sudoku-lobby-main,.paths-card){padding:8px!important;margin:0!important;min-height:0!important;gap:6px!important}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(.sudoku-online-lobby,.paths-lobby){gap:6px!important;margin:0!important}
+html body.lb-room-fit-active #soRoom .sudoku-countdown-disc{width:58px!important;height:58px!important;margin:4px auto!important}
+html body.lb-room-fit-active #soRoom .sudoku-countdown-disc strong{font-size:25px!important}
+html body.lb-room-fit-active #soRoom .sudoku-countdown-disc span{font-size:8px!important}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(#soLobbyTitle,#pathLobbyTitle){font-size:17px!important;margin:3px 0!important}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(#soLobbyCopy,#pathLobbyCopy){font-size:11px!important;line-height:1.3;margin:4px 0!important}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(.paths-fields,.sudoku-entry-settings){margin:4px 0!important;gap:5px!important}
+html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(button,select){min-height:38px!important;padding:4px 8px!important;font-size:13px!important}
+html body.lb-room-fit-active #tkLobby .tk-lobby-card{margin:0!important;padding:8px!important;gap:5px!important;min-height:0!important}
+html body.lb-room-fit-active #tkLobby .tk-top{margin:0!important;padding:0!important;height:38px!important}
+html body.lb-room-fit-active #tkLobby :is(h1,.tk-eyebrow,.tk-note,.tk-status,.tk-lobby-tip){margin:3px 0!important;font-size:12px!important;line-height:1.2}
+html body.lb-room-fit-active #tkLobby .tk-room-code{padding:4px 8px!important;min-height:40px!important}
+html body.lb-room-fit-active #tkLobby .tk-room-code strong{font-size:27px!important}
+html body.lb-room-fit-active #tkLobby .tk-lobby-players{gap:4px!important;margin:4px 0!important;max-height:120px;overflow-y:auto}
+html body.lb-room-fit-active #tkLobby :is(.tk-primary,.tk-secondary,.tk-text){min-height:39px!important;padding:4px 8px!important;margin:2px 0!important}
+html body.lb-room-fit-active #tsLobby.lb-room-fit-stage{gap:6px!important;display:grid!important}
+html body.lb-room-fit-active #tsLobby :is(h1,.ts-code,.ts-lobby-note,.ts-lobby-list,.ts-live-ways){margin:0!important;padding:4px!important}
+html body.lb-room-fit-active #tsLobby h1{font-size:20px!important}
+html body.lb-room-fit-active #tsLobby .ts-lobby-list{max-height:160px;overflow-y:auto}
+html body.lb-room-fit-active #tsLobby :is(button,.ng-ghost,.ng-play){min-height:40px!important;padding:5px 8px!important;margin:0!important}
+@media(orientation:landscape) and (max-height:620px){
+ html body.lb-room-fit-active:not(.game-running) .lb-room-fit-stage{width:min(820px,calc(100vw - 16px))!important;padding:8px!important}
+ html body.lb-room-fit-active .lb-room-fit-stage.gm33-lobby{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important
+ }
+ html body.lb-room-fit-active .lb-room-fit-stage.gm33-lobby .gm33-lobby-head{grid-column:1;grid-row:1/3}
+ html body.lb-room-fit-active .lb-room-fit-stage.gm33-lobby .gm33-players{grid-column:2;grid-row:1/3;max-height:100px}
+ html body.lb-room-fit-active .lb-room-fit-stage.gm33-lobby .gm33-room-mode{grid-column:1/-1}
+ html body.lb-room-fit-active .lb-room-fit-stage.gm33-lobby .gm33-lobby-actions{grid-column:1/-1}
+ html body.lb-room-fit-active #chLobby.lb-room-fit-stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important}
+ html body.lb-room-fit-active #chLobby .ch-panel-head{grid-column:1/-1}
+ html body.lb-room-fit-active #chLobby .ch-room-code{grid-column:1}
+ html body.lb-room-fit-active #chLobby .ch-share{grid-column:1;flex-wrap:wrap;align-self:start}
+ html body.lb-room-fit-active #chLobby .ch-share input{flex:1 0 100%;width:100%}
+ html body.lb-room-fit-active #chLobby .ch-lobby-players{grid-column:1}
+ html body.lb-room-fit-active #chLobbySecret:not(:empty){grid-column:2;grid-row:2/5}
+ html body.lb-room-fit-active #chLobby .ch-lobby-controls{grid-column:1/-1}
+ html body.lb-room-fit-active #chLobbySecret .ch-code-pad{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ html body.lb-room-fit-active :is(#soRoom,#pathRoom) :is(.sudoku-online-lobby,.paths-lobby){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body.lb-room-fit-active #tsLobby.lb-room-fit-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body.lb-room-fit-active #tsLobby h1{grid-column:1/-1}
+ html body.lb-room-fit-active #tsLobby .ts-lobby-list{grid-column:2;grid-row:2/5}
+ html body.lb-room-fit-active #tsLobby .ts-live-ways{grid-column:1}
+}
+/* Picture: the optional studio is a modal, not a long second lobby.
+   All original fields, generation and preview controls are preserved. */
+html body.picture-page.lb-room-fit-active #room.lb-room-fit-stage{display:grid!important;gap:5px}
+html body.picture-page.lb-room-fit-active #room .picture-room-head{padding:4px!important;margin:0!important;min-height:0!important;gap:5px}
+html body.picture-page.lb-room-fit-active #room .picture-room-head h1{font-size:18px!important;line-height:1.2;margin:0!important}
+html body.picture-page.lb-room-fit-active #room .picture-code{padding:5px!important}
+html body.picture-page.lb-room-fit-active #room .picture-players{gap:4px!important;margin:0!important;max-height:92px;overflow-y:auto}
+html body.picture-page.lb-room-fit-active #room .picture-lobby{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;margin:0!important}
+html body.picture-page.lb-room-fit-active #room .picture-panel{padding:7px!important;margin:0!important;min-height:0!important}
+html body.picture-page.lb-room-fit-active #room .picture-panel :is(h2,p,small,.step){margin:3px 0!important;line-height:1.3}
+html body.picture-page.lb-room-fit-active #room .picture-panel h2{font-size:16px!important}
+html body.picture-page.lb-room-fit-active #room .picture-panel p{font-size:11px!important}
+html body.picture-page.lb-room-fit-active #room .picture-panel>small{display:none}
+html body.picture-page.lb-room-fit-active #room .picture-settings{margin:4px 0!important;gap:5px!important}
+html body.picture-page.lb-room-fit-active #room :is(button,select){min-height:38px!important;padding:4px 8px!important;font-size:13px!important}
+html body.picture-page.lb-room-fit-active #room .picture-actions{margin:4px 0!important;gap:5px!important}
+html body.picture-page .picture-ai-open{border:1px solid #8060be;border-radius:12px;background:#32205e;color:#f4eaff;font-weight:800;min-height:42px;width:100%;padding:8px}
+html body.picture-page #pictureAiDialog{box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:9px;color:#f6edff;background:#1b1337;border:1px solid #8060be;border-radius:18px}
+html body.picture-page #pictureAiDialog::backdrop{background:#080419d9}
+html body.picture-page #pictureAiDialog .picture-ai-close{min-height:40px;width:100%;background:#382160;color:#fff;border:1px solid #8060be;border-radius:10px;margin-bottom:5px}
+html body.picture-page #pictureAiDialog .picture-panel{padding:8px!important}
+@media(orientation:landscape) and (max-height:500px){
+ html body.picture-page.lb-room-fit-active #room .picture-lobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ html body.picture-page.lb-room-fit-active #room .picture-ai-open{align-self:start}
+ html body.picture-page.lb-room-fit-active #room .picture-panel p{display:none}
+}
+html body.picture-page #pictureRoomLeave{display:none}
+html body.picture-page.lb-room-fit-active #pictureRoomLeave{display:inline-flex!important;align-items:center;justify-content:center}
+/* A native waiting room already owns its invite and exit controls. Do not
+   float a second global command bar on top of them. */
+html body.lb-room-fit-active #bsGameCommand{display:none!important}
+html body.quiz-online-mobile #quizRoomLeave{display:none}
+html body.quiz-online-mobile.lb-room-fit-active #quizRoomLeave{display:inline-flex!important}
+html body.quiz-online-mobile.lb-room-fit-active #room.lb-room-fit-stage{display:grid!important;gap:4px!important}
+html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]){max-height:none!important;height:auto!important;overflow:visible!important;margin:0!important;padding:5px!important}
+html body.quiz-online-mobile.lb-room-fit-active #room #lobby .quiz-room-options{overflow:visible!important;min-height:0!important}
+html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader{position:static!important;margin:0!important;padding:5px!important}
+html body.quiz-online-mobile.lb-room-fit-active #room #players{max-height:86px;overflow:auto}
+html body.quiz-online-mobile.lb-room-fit-active #room #lobby[data-phone-panel=cats] #cats{max-height:clamp(120px,44dvh,320px);overflow-y:auto}
+html body.quiz-online-mobile.lb-room-fit-active #room #lobby .quiz-room-tabs button{min-height:38px!important}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-room-bar{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-room-code{display:flex!important;gap:6px!important;align-items:center}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-room-code small{display:none}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-room-code b{font-size:20px!important;letter-spacing:2px}
+html body.sudoku-page.lb-room-fit-active #soRoom #soLeave{width:auto!important;inline-size:auto!important;white-space:nowrap}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-connection{font-size:10px;line-height:1.1}
+html body.sudoku-page.lb-room-fit-active #soRoom #soLobbyLabel{display:none}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-countdown-disc{display:flex;flex-direction:row;gap:5px;width:auto!important;inline-size:auto!important;height:34px!important;block-size:34px!important;border-radius:9px!important;margin:2px auto!important;padding:2px 8px}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-countdown-disc span{margin:0;font-size:11px!important}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-countdown-disc strong{letter-spacing:0;font-size:21px!important}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-online-lobby aside{padding:6px!important;gap:5px!important}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-roster-title h2{font-size:14px!important}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;max-height:105px;overflow-y:auto}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-player{padding:4px!important;gap:3px!important}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-player-mark{width:25px;height:25px;inline-size:25px;block-size:25px}
+html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-small{display:none}
+html body.sudoku-page.lb-room-fit-active #soRoom #soLobbyStatus{margin:0!important;min-height:0;font-size:10px!important;line-height:1.2}
+html body.picture-page.lb-room-fit-active #room:not(.mobile-quiz-room) .picture-room-head{min-height:0!important;margin:0!important;padding:3px!important}
+html body.picture-page.lb-room-fit-active #room:not(.mobile-quiz-room) .picture-players{max-height:66px;min-height:0!important;margin:0!important;padding:0!important}
+html body.picture-page.lb-room-fit-active #room .picture-panel .step{display:none}
+html body.picture-page.lb-room-fit-active #room .picture-panel h2{display:none}
+html body.picture-page.lb-room-fit-active #room .picture-lobby>.picture-panel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;align-items:center}
+html body.picture-page.lb-room-fit-active #room .picture-lobby>.picture-panel>p{display:none}
+html body.picture-page.lb-room-fit-active #room .picture-lobby .picture-settings{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important}
+html body.picture-page.lb-room-fit-active #room .picture-lobby #applySettings{grid-column:1/-1;margin:0!important}
+html body.picture-page.lb-room-fit-active #room .picture-lobby .picture-actions{grid-column:1/-1;display:flex!important;gap:5px}
+html body.picture-page.lb-room-fit-active #room .picture-lobby .picture-actions>*{flex:1}
+html body.picture-page.lb-room-fit-active #room .picture-ai-open{min-height:38px!important;padding:5px!important}
+@media(orientation:landscape) and (max-height:620px){
+ html body.quiz-online-mobile.lb-room-fit-active #room.lb-room-fit-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start}
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader{grid-column:1;grid-row:1}
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader .roomHead{flex-wrap:wrap!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader .roomHead>div:last-child{flex-wrap:wrap!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby{grid-column:2;grid-row:1}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby #quizRoomSettings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby .roundPicker{min-width:0;gap:3px!important;padding:3px!important;margin:0!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby .roundPicker>b{font-size:12px!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby :is(.styleOpt,.modeOpt,.roundOpt){min-height:34px!important;font-size:11px!important;padding:3px!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby #startBtn{min-height:38px!important}
+ html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-lobby-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important}
+ html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-lobby-main :is(#soLobbyTitle,#soLobbyCopy,.sudoku-entry-settings,#soLobbyStatus){grid-column:1/-1}
+ html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-lobby-main #soLobbyCopy{display:none}
+ html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-countdown-disc{grid-column:1/-1}
+ html body.sudoku-page.lb-room-fit-active #soRoom .sudoku-roster{grid-template-columns:minmax(0,1fr)}
+ html body.picture-page.lb-room-fit-active #room .picture-lobby{grid-template-columns:minmax(0,1fr)!important}
+ html body.picture-page.lb-room-fit-active #room .picture-lobby>.picture-panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;padding:4px!important}
+ html body.picture-page.lb-room-fit-active #room .picture-lobby #applySettings{grid-column:1/-1}
+ html body.picture-page.lb-room-fit-active #room .picture-lobby .picture-actions{grid-column:auto;margin:0!important}
+}
+/* Keep path/sudoku room sidebars light and put the controls beside the roster
+   on landscape instead of stacking a second tall column. */
+html body.lb-room-fit-active #pathRoom #pathLobby .paths-card{padding:6px!important;gap:4px!important}
+html body.lb-room-fit-active #pathRoom #pathLobby .paths-card :is(h2,p,.paths-kicker){margin:2px 0!important}
+html body.lb-room-fit-active #pathRoom #pathLobbyPlayers{max-height:110px;overflow-y:auto;margin:0!important;padding:0!important;gap:4px}
+html body.lb-room-fit-active #pathRoom #pathLobbyPlayers li{padding:4px!important}
+html body.lb-room-fit-active #pathRoom #pathRoomMessage:empty{display:none}
+html body.lb-room-fit-active #pathRoom .paths-room-head{min-height:0!important}
+html body.lb-room-fit-active #pathRoom .paths-room-head strong{font-size:25px!important}
+html body.lb-room-fit-active #tkLobby .tk-lobby-card{min-height:0!important;max-height:none!important}
+html body.lb-room-fit-active #tkLobby .tk-lobby-card .tk-lobby-players>*{padding:4px!important;margin:0!important;min-height:32px!important}
+@media(orientation:landscape) and (max-height:620px){
+ html body.lb-room-fit-active #pathRoom #pathLobby .paths-card:first-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important}
+ html body.lb-room-fit-active #pathRoom #pathLobby .paths-card:first-child :is(h2,.paths-fields,#pathLobbyCopy,#pathHostNote,.paths-countdown){grid-column:1/-1}
+ html body.lb-room-fit-active #pathRoom #pathLobbyCopy{display:none}
+ html body.lb-room-fit-active #pathRoom #pathStart{grid-column:1/-1}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-card{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:4px!important}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-card .tk-eyebrow{display:none}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-card h1{grid-column:1/-1}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-players{grid-column:2;grid-row:2/4;max-height:95px}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-status{grid-column:1}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-links{grid-column:1/-1;margin:0!important;padding:0!important}
+ html body.lb-room-fit-active #tkLobby .tk-lobby-tip{display:none}
+}
+@media(orientation:landscape) and (max-height:400px){
+ html body.picture-page.lb-room-fit-active #room .picture-code{display:flex!important;align-items:center;gap:5px!important;padding:2px!important}
+ html body.picture-page.lb-room-fit-active #room .picture-code small{display:none}
+ html body.picture-page.lb-room-fit-active #room .picture-code b{font-size:19px!important;letter-spacing:2px}
+ html body.picture-page.lb-room-fit-active #room .picture-code #connection{font-size:10px!important}
+ html body.picture-page.lb-room-fit-active #room .picture-room-head .overline{display:none}
+ html body.picture-page.lb-room-fit-active #room .picture-players>*{padding:4px!important;min-height:32px!important}
+ html body.picture-page.lb-room-fit-active #room .picture-lobby #applySettings{grid-column:auto}
+ html body.picture-page.lb-room-fit-active #room .picture-lobby .picture-actions:last-child{grid-column:1/-1}
+ html body.lb-room-fit-active #pathRoom #pathLobby .paths-card:first-child>.paths-kicker{display:none}
+ html body.lb-room-fit-active #pathRoom #pathLobby .paths-card:first-child #pathHostNote{margin:0!important;font-size:10px;line-height:1.2}
+ html body.lb-room-fit-active #pathRoom .paths-room-head{padding:2px 4px!important}
+}
+
+/* 33.59.40: quizzes have fixed, full-size touch targets. Only the list of
+   optional categories scrolls inside its panel; never scale the whole lobby. */
+@media (max-width:760px) and (orientation:portrait), (max-height:620px) and (orientation:landscape){
+ html body.quiz-online-mobile.lb-room-fit-active #room.lb-room-fit-stage:has(#lobby:not(.hidden):not([hidden])){
+  inset:6px auto auto 50%!important;transform:translateX(-50%)!important;
+  width:min(720px,calc(100vw - 12px))!important;height:calc(100dvh - 12px)!important;
+  max-height:calc(100dvh - 12px)!important;min-height:0!important;
+  padding:5px!important;grid-template-rows:auto minmax(0,1fr);overflow:hidden!important;
+  align-content:stretch!important;align-items:stretch!important;
+ }
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader{min-height:0!important;padding:5px!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader .roomHead{gap:3px!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader .btn{min-height:44px!important;padding:3px 4px!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #players{max-height:62px;min-height:0}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]){
+  display:flex!important;flex-direction:column!important;gap:4px!important;
+  min-height:0!important;height:100%!important;max-height:100%!important;
+  overflow:hidden!important;padding:5px!important;box-sizing:border-box!important;
+ }
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]) .quiz-room-options{flex:1 1 0;min-height:0!important;overflow:auto!important;overscroll-behavior:contain}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden])[data-phone-panel=cats] #cats{max-height:none!important;overflow:visible!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]) :is(.quiz-room-tabs,#hostActions,#startWrap,#lobbyWait){flex:0 0 auto!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]) :is(#saveCats,#randomCats,#startBtn,.quiz-room-tabs button){min-height:44px!important;line-height:1.2}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]) #startBtn{margin:0!important}
+}
+@media(max-height:620px) and (orientation:landscape){
+ html body.quiz-online-mobile.lb-room-fit-active #room.lb-room-fit-stage:has(#lobby:not(.hidden):not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);grid-template-rows:minmax(0,1fr)}
+ html body.quiz-online-mobile.lb-room-fit-active #room #roomHeader{align-self:start!important}
+ html body.quiz-online-mobile.lb-room-fit-active #room #lobby:not(.hidden):not([hidden]) :is(.styleOpt,.modeOpt,.roundOpt){min-height:44px!important}
+}
+/* The room header already includes invite and leave. The sticky command bar
+   belongs to the match and must never cover the waiting-room touch targets. */
+html body.quiz-online-mobile.lb-room-fit-active:has(#room.lb-room-fit-stage #lobby:not(.hidden):not([hidden])) #bsGameCommand{display:none!important}
 
 /* assets/css/design-system.css */
 /* V17 shared product system. Board coordinates remain owned by each game. */
@@ -2646,6 +2964,19 @@ html body.jewels-vault.jw-studio.mm5 #game .jw-hero-power{background:linear-grad
 html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner.spectacular{background:linear-gradient(110deg,#2b1957f5,#4e3bacf5,#203978f5)!important;border-color:#d7bbff!important;box-shadow:0 0 18px #b18aff66,0 5px 12px #0c072b88!important}
 html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-shadow:0 0 0 2px #84dfff,0 0 25px #719dff75,0 3px 0 #130b37!important}
 html body.jewels-vault.jw-studio.mm5 #game.jw-showdown.jw-away-turn .jw-wrap{box-shadow:0 0 0 1px #ff99c5,0 3px 0 #190f38,0 0 12px #d953b44b!important}
+
+/* Unified lobby: the original game banner and all controls fit together.
+   Preserve the help action in the footer; the repeated description is not
+   needed on phone displays that also contain the full loadout picker. */
+@media (orientation:portrait) and (max-width:620px){
+ html body.jewels-page .ip-sheet.lb-v34{--space:5px!important}
+ html body.jewels-page .ip-sheet.lb-v34 .lb-cover-details{display:none!important}
+ html body.jewels-page .ip-sheet.lb-v34 .lb-play>.lb-panel{padding-block:5px!important;gap:4px!important}
+ html body.jewels-page .ip-sheet.lb-v34 .jw-loadout-picker{margin:0!important}
+}
+html body.jewels-page .ip-sheet.lb-v34 .jw-loadout-picker{
+ background:linear-gradient(155deg,#30205a,#1b1337)!important;border-color:#8060be!important
+}
 
 /* assets/css/table-studio-v33-16.css */
 /* Material finishes and the same responsive picker across the game screens. */

@@ -1,28 +1,68 @@
-/* The original Jewels menu inside the shared lobby. */
-html body.jewels-page .ip-sheet.lb-v34.jw-original{
- display:block!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;
- background:#42217c!important;background-attachment:local!important;
- background-image:radial-gradient(ellipse at 14% 19%,#aa72e640,transparent 44%),radial-gradient(ellipse at 93% 52%,#6429af80,transparent 45%),linear-gradient(145deg,#6134a5,#42217c 48%,#2d145c)!important;
+/* 33.59.39 — one shared purple/gold lobby; native room presentation only.
+   Keep the approved in-match Jewels arena untouched. */
+html body.jewels-page:not(.game-running) {color-scheme:dark;background:#160b36!important;color:#f6edff!important}
+html body.jewels-page #menu .jw-play-card{
+ background:linear-gradient(155deg,#30205a,#1b1337)!important;
+ border:1px solid #634a90!important;color:#f3eaff!important;
+ box-shadow:0 8px 26px #10072088!important
 }
-html body.jewels-page .ip-sheet.jw-original::before,html body.jewels-page .ip-sheet.jw-original::after{display:none!important}
-html body.jewels-page .ip-sheet.jw-original.lb-v34>.lb-card{display:block!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;overflow:visible!important;box-shadow:none!important;background:none!important;border:0!important;transform:none!important}
-html body.jewels-page .ip-sheet.jw-original.lb-v34 .jw-play-card.lb-pane{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;text-align:start}
-html body.jewels-page .ip-sheet.jw-original.lb-v34 .jw-hero.lb-wide{width:100%!important;max-width:none!important;aspect-ratio:1.6!important;height:auto!important;margin:13px 0 12px!important;background:transparent!important;box-shadow:none!important}
-html body.jewels-page .ip-sheet.jw-original .jw-hero::after,html body.jewels-page .jw-original .jw-hero::before{display:none!important}
-html body.jewels-page .ip-sheet.jw-original .jw-hero #jwCover{opacity:1!important;width:100%!important;height:auto!important;display:block!important;object-fit:contain!important;border-radius:17px}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>.jw-loadout-picker{width:100%;margin:16px 0 12px;background:linear-gradient(120deg,#253772,#24204f);border-radius:14px;color:white;padding:9px}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>:is(.lb-panel,.lb-go,.lb-tabs,.lb-more-row,.lb-top,.lb-bottom){margin-block:10px!important}
-html body.jewels-page .ip-sheet.jw-original .lb-panel,html body.jewels-page .ip-sheet.jw-original .lb-tabs{background:#412272!important}
-html body.jewels-page .ip-sheet.jw-original .lb-more-row>*{background:#492575!important;color:white!important}
-html body.jewels-page .ip-sheet.jw-original [hidden]{display:none!important}
-html body.jewels-page .ip-sheet.jw-original .lb-more-row:has([hidden]){grid-template-columns:1fr}
-html body.jewels-page .ip-sheet.jw-original .lb-main-options{display:flex;flex-direction:column}
-html body.jewels-page .ip-sheet.jw-original .lb-top,html body.jewels-page .ip-sheet.jw-original .lb-bottom{position:static!important;background:#382160;border-radius:16px;padding:6px 2px!important;flex-wrap:wrap}
-@media(max-width:680px){html body.jewels-page .jw-original .jw-menu{padding:10px 16px 24px}html body.jewels-page .jw-original .jw-top{margin:0 0 10px}html body.jewels-page .jw-original .jw-play-card{padding:19px}html body.jewels-page .jw-original #jwTitle{font-size:clamp(31px,8.3vw,38px);margin:9px 0 4px}}
-
-html body.jewels-page .ip-sheet.jw-original .lb-cover-details>p{color:#503b65!important}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>.lb-top{gap:4px!important}
-html body.jewels-page .ip-sheet.jw-original .lb-top :is(b,small,strong,span){min-width:0;overflow:hidden;text-overflow:ellipsis}
-html body.jewels-page .ip-sheet.jw-original .jw-play-card>.lb-modes{background:#301d56;border-radius:15px;padding:12px;color:white}
-html body.jewels-page .ip-sheet.jw-original .jw-hero.lb-wide{background:#542987!important}
-html body.jewels-page .ip-sheet.jw-original .jw-top{margin-bottom:6px}
+html body.jewels-page #menu :is(.jw-card-heading h2,.jw-card-heading p,.jw-overline,.jw-panel h3,.jw-panel-note,.jw-names label,.jw-rules,.jw-rules p,.jw-fair-note){color:#e5d8ff!important}
+html body.jewels-page #menu .jw-modes{background:#1e123f!important;border-color:#634a90!important}
+html body.jewels-page #menu :is(.jw-modes button,.jw-seg button,.jw-names input,.jw-rule-grid span){background:#2c1b52!important;border-color:#634a90!important;color:#efe4ff!important}
+html body.jewels-page #menu :is(.jw-modes button,.jw-seg button)[aria-checked="true"]{background:#49307c!important;border-color:#e9c36f!important;color:#ffe9a1!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])){
+ display:flex!important;flex-direction:column;justify-content:center;gap:8px;
+ width:min(520px,100%);height:100dvh;box-sizing:border-box;min-height:0!important;
+ padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))!important;margin:0 auto!important
+}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-menu-layout{display:flex!important;flex-direction:column;justify-content:center;gap:8px;min-height:0!important;width:100%}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) :is(.jw-card-heading,.jw-modes,#jwNativeLoadout,.jw-fair-note,.jw-rules,.jw-menu-foot,.jw-showcase>:not(.jw-hero),.jw-hero canvas,.jw-hero-label){display:none!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-top{margin:0!important;width:100%;flex:none}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-showcase{display:block!important;width:100%;padding:0!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-hero{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;margin:0!important;z-index:auto!important;aspect-ratio:588/240!important;max-height:20dvh}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) #jwCover{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;opacity:1!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-play-card{width:100%;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-panel{min-height:0!important}
+html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) #gameMenu{margin:0!important}
+html body.jewels-page .lb-v34 .jw-loadout-picker,
+html body.jewels-page :is(.jw-tool-dialog,.jw-hero-gallery) {
+ color:#f6edff!important;background:linear-gradient(155deg,#30205a,#1b1337)!important;border-color:#8060be!important
+}
+html body.jewels-page .jw-tool-dialog::backdrop,html body.jewels-page .jw-hero-gallery::backdrop{background:#080419d9!important}
+html body.jewels-page .jw-tool-dialog .jw-loadout-picker{background:#20123e!important;border-color:#634a90!important}
+html body.jewels-page .jw-tool-dialog :is(.jw-tool-confirm,.jw-tool-cancel){color:#ffe7a6!important;background:#362067!important;border-color:#9874ca!important}
+html body.jewels-page .jw-tool-dialog .jw-tool-confirm{background:linear-gradient(#ffeeb6,#ecb24a)!important;color:#391e00!important;border-color:#ffebb6!important}
+@media (max-height:620px) {
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-showcase{display:none!important}
+}
+@media (orientation:landscape) and (max-height:500px) {
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])){width:min(680px,100%);padding-block:4px!important}
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .jw-top{display:none!important}
+}
+/* Native room fields used to inherit the legacy pale card palette. */
+html body.jewels-page #menu .gm33-lobby :is(h2,h3,.gm33-player-name b,.gm33-online-friends>b,.gm33-friend b){
+ color:#f5eaff!important;-webkit-text-fill-color:#f5eaff!important
+}
+html body.jewels-page #menu .gm33-lobby :is(p,small,.gm33-muted,.gm33-wait){
+ color:#d9c9f3!important;-webkit-text-fill-color:#d9c9f3!important
+}
+html body.jewels-page #menu .gm33-lobby .gm33-code{
+ color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important;
+ background:#160b36!important;border:1px solid #b18c51!important;border-radius:10px!important;
+ padding:5px 9px!important;min-height:40px!important;font-size:27px!important;font-weight:900!important
+}
+html body.jewels-page #menu .gm33-lobby .gm33-all-friends{color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important}
+html body.jewels-page #menu .gm33-lobby .gm33-start{color:#391e00!important;-webkit-text-fill-color:#391e00!important}
+@media (orientation:landscape) and (max-height:500px){
+ html body.jewels-page #menu:has(.gm33-lobby:not([hidden])) .gm33-lobby{gap:5px!important;padding:6px!important}
+ html body.jewels-page #menu .gm33-lobby :is(.gm33-start,.gm33-leave){min-height:42px!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends{padding:6px!important;gap:3px}
+}
+@media (max-height:620px) {
+ /* The same full friends picker remains available with one tap.
+    Do not let a long online-friends list push Start below the viewport. */
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:5px 8px!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends .gm33-friend-list{display:none!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends .gm33-muted{display:none!important}
+ html body.jewels-page #menu .gm33-lobby .gm33-online-friends .gm33-all-friends{min-height:36px!important;padding:4px 6px}
+}

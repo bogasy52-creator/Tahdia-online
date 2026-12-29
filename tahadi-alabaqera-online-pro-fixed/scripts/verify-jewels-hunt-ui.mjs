@@ -43,7 +43,7 @@ try{
  const first=await own(h),other=await own(g);assert.equal(first.color,other.color);assert.match(first.title,/صيد/);
  let earned=false;
  for(let n=0;n<8&&!earned;n++){
- const prev=await own(h),pair=await h.evaluate(async()=>{const w=window.BS_JEWELS,p=w.state.players[w.seat],{findGroups}=await import('/assets/js/engines/jewels-duel-engine.js?v=33.59.38');return w.legal().map(pair=>{const [a,b]=pair,q=p.board.slice();[q[a],q[b]]=[q[b],q[a]];return {pair,value:findGroups(q).filter(g=>g.c===p.huntColor).reduce((sum,g)=>sum+g.cells.length,0)}}).sort((a,b)=>b.value-a.value)[0]?.pair});
+ const prev=await own(h),pair=await h.evaluate(async()=>{const w=window.BS_JEWELS,p=w.state.players[w.seat],{findGroups}=await import('/assets/js/engines/jewels-duel-engine.js?v=33.59.40');return w.legal().map(pair=>{const [a,b]=pair,q=p.board.slice();[q[a],q[b]]=[q[b],q[a]];return {pair,value:findGroups(q).filter(g=>g.c===p.huntColor).reduce((sum,g)=>sum+g.cells.length,0)}}).sort((a,b)=>b.value-a.value)[0]?.pair});
  assert.ok(pair);await swipe(h,pair);await h.waitForFunction(seq=>!window.BS_JEWELS.busy&&window.BS_JEWELS.state.players[window.BS_JEWELS.seat].seq>seq,prev.seq);const next=await own(h);
  const last=next.last;assert.equal(next.score-prev.score,last.phases.reduce((sum,ph)=>sum+ph.pts,0));assert.equal(next.bonus-prev.bonus,last.huntBonus);
  assert.equal(next.color,(prev.color+(last.extra?0:1))%6);earned=last.huntBonus>0;

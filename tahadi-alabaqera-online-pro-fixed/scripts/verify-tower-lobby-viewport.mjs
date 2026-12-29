@@ -24,19 +24,19 @@ try {
   });
   console.log(width+'x'+height,geometry);
   {
+   assert(geometry.lobbyScroll<=2,'Lobby overflows '+width+'x'+height);
    assert(geometry.x>=0&&geometry.right<=width&&geometry.y>=0&&geometry.bottom<=height&&geometry.hit,'Continue must be reachable without scrolling at '+width+'x'+height);
   }
  }
  await page.setViewportSize({width:568,height:320});
  await page.waitForFunction(()=>innerHeight===320);await page.waitForTimeout(200);
- await page.locator('#twLobby').evaluate(lobby=>lobby.scrollTo(0,lobby.scrollHeight));
- // The longer menu stays reachable in a very short screen.
+ // Every feature is immediately accessible in the very short viewport.
  await page.waitForTimeout(200);
  const visible=await page.locator('#twBoardBtn').evaluate(button=>{
   const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
   return {top:r.top,bottom:r.bottom,hit:hit?.id,ok:r.top>=0&&r.bottom<=innerHeight&&(hit===button||button.contains(hit)),scroll:document.getElementById('twLobby').scrollTop};
  });
- console.log('bottom',visible);assert(visible.ok,'Bottom menu button is reachable after inner scrolling');
+ console.log('bottom',visible);assert(visible.ok,'Bottom menu button is reachable without scrolling');
  await page.locator('#twBoardBtn').tap();
  await page.locator('#twLobby').waitFor({state:'hidden'});
  await page.locator('#twLeaderboard [data-back],#twBoard [data-back]').first().tap();

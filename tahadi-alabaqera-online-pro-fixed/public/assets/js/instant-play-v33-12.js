@@ -210,6 +210,71 @@
       input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
+  // Present the actual native room, not the tall legacy menu surrounding it.
+  // Preserve the existing room DOM and handlers, and restore every ancestor
+  // on leaving or starting. A resize observer only runs while a room is open.
+  let fittedRoom=null,fitParents=[],fitObserver=null,fitFrame=0,fitMutation=null,fitStateObserver=null;
+  function roomFitTarget(){
+    if(playing())return null;
+    const shown=node=>node&&onScreen(node)&&!node.closest('[hidden],.hidden,[inert]');
+    const gm=[...doc.querySelectorAll('.gm33-lobby:not([hidden])')].find(shown);
+    if(gm)return gm;
+    const id={cipher:'chLobby',wordbomb:'chLobby',reaction:'chLobby',focus:'chLobby',uno:'chLobby',hockey:'hkRoom',tanks:'tkLobby',ten:'tsLobby',sudoku:'soRoom','paths-online':'pathRoom',picture:'room',online:'room'}[key];
+    if(!id)return null;
+    const n=doc.getElementById(id);
+    if(!shown(n))return null;
+    // Puzzle/quiz room wrappers persist into matches; fit only their lobby.
+    if(['sudoku','paths-online','picture','online'].includes(key)){
+      const inner=doc.getElementById({sudoku:'soLobby','paths-online':'pathLobby',picture:'lobby',online:'lobby'}[key]);
+      if(!shown(inner))return null;
+    }
+    return n;
+  }
+  function fitRoomSize(){
+    if(!fittedRoom)return;
+    if(fitFrame)return;
+    fitFrame=root.requestAnimationFrame(()=>{
+      fitFrame=0;
+      const n=fittedRoom;if(!n||!n.isConnected)return;
+      const h=root.innerHeight-12,w=root.innerWidth-12;
+      // Reflow first; adapt the entire visible room only for the very
+      // shortest screens, never the game board or the invite dialog.
+      const scale=Math.min(1,h/Math.max(n.offsetHeight,1),w/Math.max(n.offsetWidth,1));
+      const val=String(Math.max(.35,Math.floor(scale*1000)/1000));
+      if(n.style.getPropertyValue('--lb-room-fit-scale')!==val)n.style.setProperty('--lb-room-fit-scale',val);
+    });
+  }
+  function syncRoomFit(){
+    const next=roomFitTarget();
+    if(next&&key==='pegs'){const skip=doc.getElementById('pegsTourSkip');if(onScreen(skip))skip.click();}
+    if(next===fittedRoom){if(next)fitRoomSize();return}
+    if(fittedRoom){fittedRoom.classList.remove('lb-room-fit-stage');fittedRoom.style.removeProperty('--lb-room-fit-scale');}
+    for(const n of fitParents)n.classList.remove('lb-room-fit-parent');
+    fitParents=[];fitObserver?.disconnect();fitMutation?.disconnect();fitStateObserver?.disconnect();fittedRoom=next;
+    doc.body.classList.toggle('lb-room-fit-active',Boolean(next));
+    if(!next)return;
+    for(let n=next.parentElement;n&&n!==doc.body;n=n.parentElement){n.classList.add('lb-room-fit-parent');fitParents.push(n)}
+    next.classList.add('lb-room-fit-stage');
+    if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(fitRoomSize);fitObserver.observe(next)}
+    if(typeof MutationObserver==='function'){fitMutation=new MutationObserver(fitRoomSize);fitMutation.observe(next,{childList:true,subtree:true,characterData:true})}
+    // Some games transition by hiding their nested waiting panel without
+    // changing the body's running class. Release before the next paint.
+    if(typeof MutationObserver==='function'){
+      fitStateObserver=new MutationObserver(()=>{if(fittedRoom&&roomFitTarget()!==fittedRoom)syncRoomFit()});
+      fitStateObserver.observe(next,{attributes:true,attributeFilter:['class','hidden']});
+      const inner=doc.getElementById({sudoku:'soLobby','paths-online':'pathLobby',picture:'lobby',online:'lobby'}[key]);
+      if(inner&&next.contains(inner))fitStateObserver.observe(inner,{attributes:true,attributeFilter:['class','hidden']});
+    }
+    root.scrollTo?.(0,0);fitRoomSize();
+  }
+  // A match's first paint must never retain the fixed waiting-room wrapper.
+  // Watch only the body's state class (not the animated board subtree).
+  ready(()=>{
+    if(doc.body&&typeof MutationObserver==='function')new MutationObserver(()=>{
+      if(fittedRoom&&playing())syncRoomFit();
+    }).observe(doc.body,{attributes:true,attributeFilter:['class']});
+  });
+  root.addEventListener('resize',fitRoomSize,{passive:true});
   // Hide an obsolete setup immediately when leaving a round, including BFCache restores.
   function watchMenu() {
     if (root.top !== root.self || params.has('party') || params.get('embedded') === '1' || game.go) return;
@@ -220,6 +285,7 @@
       (key==='paths-online' && onScreen(doc.getElementById('pathMatch'))) ||
       (key==='online' && ['quizBoard','question'].some(id=>onScreen(doc.getElementById(id))));
     setInterval(() => {
+      syncRoomFit();
       if (!announced && !doc.hidden && !doc.querySelector('.ip-sheet,.lb-connect') && inMatch()) {
         announced=true;root.dispatchEvent(new CustomEvent('bs-game-playing'));
       }
@@ -247,6 +313,20 @@
     return '';
   };
   const INVITE_KEY = 'bs-lb-invite';
+  // Solo brain games have a real competitive room in Party; an invite must
+  // create that room, not just send a link to separate local games.
+  const PARTY_DIRECT_GAMES = new Set(['memory','logic','puzzle']);
+  function openPartyInvite(chosen) {
+    const config={game:key,at:Date.now(),seats:2,mode:'classic',difficulty:2};
+    if(key==='memory'){
+      config.mode=chosen[1]===2?'sequence':'pairs';
+      config.memoryTheme=['heritage','wildlife','space','vehicles','ocean','classic'][chosen[0]]||'wildlife';
+      config.difficulty=(chosen[2]??1)+1;
+    }else config.difficulty=(chosen[key==='puzzle'?1:0]??1)+1;
+    try{sessionStorage.setItem('bs-direct-party-invite',JSON.stringify(config));}
+    catch{root.BS_PLATFORM?.toast?.('ما قدرنا نجهّز الدعوة تلقائيًا، افتح الغرفة وادعُ صديقك.');}
+    loc.href=partyUrl;
+  }
   function inviteSheet(code = roomCodeNow()) {
     doc.querySelector('.lb-invite')?.remove();
     const opener = doc.activeElement;
@@ -790,6 +870,7 @@
       return loc.pathname+'?'+new URLSearchParams({play,rule:variant,seats:String(seatsNow()),entry:String(fee)});
     };
     const inviteNow = () => {
+      if (PARTY_DIRECT_GAMES.has(key)) return openPartyInvite(chosen);
       if (!ROOMS) return inviteSheet('');
       try { sessionStorage.setItem(INVITE_KEY, JSON.stringify({ path: loc.pathname, at: Date.now() })); } catch { /* private mode */ }
       loc.href = key==='domino'?dominoRoomUrl('room'):key==='ludo'?ludoRoomUrl('room'):key==='monopoly'?monopolyRoomUrl('room'):loc.pathname + '?play=room';
@@ -873,49 +954,10 @@
     bottom.append(exit, el('span', 'lb-gap'), chat, helpBtn);
     card.append(top, hero, heroDetails, tabs, playPane, modesPane, bottom);
     const close = el('a', 'ip-close'); close.href = '/'; close.setAttribute('aria-label', 'رجوع للرئيسية'); close.textContent = '✕';
-    let restoreJewels;
-    if(key==='jewels'&&doc.querySelector('.jw-showcase')){
-      // Reuse the original artwork, typography, header controls and picker. Keep
-      // the shared room, invites, loadout, settings and result handlers alive.
-      const menu=el('div','jw-menu'), layout=el('div','jw-menu-layout');
-      const panel=el('div','jw-play-card'), showcase=doc.querySelector('.jw-showcase'), header=doc.querySelector('.jw-top');
-      const native=showcase.parentNode, cover=showcase.querySelector('#jwCover');
-      const heading=doc.querySelector('.jw-card-heading').cloneNode(true), methods=doc.querySelector('.jw-modes').cloneNode(true);
-      const choices=[...methods.querySelectorAll('button')];
-      const picker=mainPanel.querySelector('.jw-loadout-picker');
-      const quick=friendsRow.querySelector('.lb-online-open');
-      let onlineSelected=true;
-      const markMode=i=>{
-        onlineSelected=i===0;
-        choices.forEach((b,j)=>b.setAttribute('aria-checked',String(i===j)));
-        if(quick)quick.hidden=!onlineSelected;
-
-      };
-      choices.forEach((button,i)=>{
-        button.removeAttribute('data-mode');
-        button.addEventListener('click',()=>{
-          if(i)preferences.querySelectorAll('[data-group="0"] button')[i-1]?.click();
-          markMode(i);
-        });
-      });
-      preferences.addEventListener('click',e=>{if(e.target.closest('[data-group="0"] button'))markMode(chosen[0]+1);});
-      box.classList.add('jw-original');
-      box.setAttribute('aria-labelledby','jwTitle');
-      cover.parentNode.classList.add('lb-wide');cover.classList.add('lb-wide-art');
-      menu.append(header,layout);layout.append(showcase,panel);
-      panel.append(heading,methods);
-      if(picker)panel.append(picker);
-      panel.classList.add('lb-pane');
-      panel.append(friendsRow,mainPanel,go,tabs,modesPane,heroDetails,top,bottom);
-      card.replaceChildren(menu);box.append(card);
-      playTab.addEventListener('click',()=>{mainPanel.hidden=go.hidden=false;});
-      modesTab.addEventListener('click',()=>{mainPanel.hidden=go.hidden=true;});
-      markMode(0);
-      restoreJewels=()=>{
-        cover.parentNode.classList.remove('lb-wide');cover.classList.remove('lb-wide-art');
-        native.prepend(showcase);native.before(header);
-      };
-    }else box.append(card, close);
+    // All games, including Jewels, use the same approved purple lobby.
+    // The original game cover and the loadout picker are already mounted in
+    // the standard card; never clone or move the native white menu into it.
+    box.append(card, close);
     const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); defs.setAttribute('class', 'lb-defs'); defs.setAttribute('aria-hidden', 'true');
     defs.innerHTML = '<defs><linearGradient id="lbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#ffc93a"/><stop offset="1" stop-color="#d48a12"/></linearGradient></defs>';
     box.append(defs);
@@ -1022,7 +1064,7 @@
         }
         box.remove();show();
       }, 12000);
-      restoreJewels?.();await start(chosen); box.remove();
+      await start(chosen); box.remove();
       if (card) { await waitArrival(card, 'online'); return; }
       if (!game.quick && menuOn() && !playing()) toLobby('ما قدرنا نبدأ اللعبة، جرّب مرة ثانية');
     }

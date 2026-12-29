@@ -77,3 +77,5 @@ if(matchId){$('entry')?.classList.add('hidden');$('room')?.classList.add('hidden
 window.addEventListener('pagehide',()=>{stopped=true;++pollEpoch;submission=null;submitting=false;shown='';clearTimeout(pollTimer);clearInterval(clock)});
 window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
 window.addEventListener('online',resume);
+
+document.getElementById('quizRoomLeave')?.addEventListener('click',()=>{const back=document.querySelector('#bsGameCommand .bs-command-back');if(back)back.click();else location.href='/online';});

@@ -1003,3 +1003,16 @@ html body.jewels-vault.jw-studio.mm5 #game .jw-hero-power{background:linear-grad
 html body.jewels-vault.jw-studio.mm5 #game #jwBanner.jw-banner.spectacular{background:linear-gradient(110deg,#2b1957f5,#4e3bacf5,#203978f5)!important;border-color:#d7bbff!important;box-shadow:0 0 18px #b18aff66,0 5px 12px #0c072b88!important}
 html body.jewels-vault.jw-studio.mm5 #game .jw-wrap[data-chain="special"]{box-shadow:0 0 0 2px #84dfff,0 0 25px #719dff75,0 3px 0 #130b37!important}
 html body.jewels-vault.jw-studio.mm5 #game.jw-showdown.jw-away-turn .jw-wrap{box-shadow:0 0 0 1px #ff99c5,0 3px 0 #190f38,0 0 12px #d953b44b!important}
+
+/* Unified lobby: the original game banner and all controls fit together.
+   Preserve the help action in the footer; the repeated description is not
+   needed on phone displays that also contain the full loadout picker. */
+@media (orientation:portrait) and (max-width:620px){
+ html body.jewels-page .ip-sheet.lb-v34{--space:5px!important}
+ html body.jewels-page .ip-sheet.lb-v34 .lb-cover-details{display:none!important}
+ html body.jewels-page .ip-sheet.lb-v34 .lb-play>.lb-panel{padding-block:5px!important;gap:4px!important}
+ html body.jewels-page .ip-sheet.lb-v34 .jw-loadout-picker{margin:0!important}
+}
+html body.jewels-page .ip-sheet.lb-v34 .jw-loadout-picker{
+ background:linear-gradient(155deg,#30205a,#1b1337)!important;border-color:#8060be!important
+}

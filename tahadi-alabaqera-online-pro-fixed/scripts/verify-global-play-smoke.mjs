@@ -51,7 +51,7 @@ async function geometry(p,target){return p.evaluate(target=>{
  const d=document.documentElement,issues=[];
  if(d.scrollWidth>innerWidth+2||Math.abs(scrollX)>1)issues.push('horizontal page overflow');
  const el=[...document.querySelectorAll(target)].find(e=>{const b=e.getBoundingClientRect();return b.width&&b.height&&!e.closest('[hidden],.hidden,[inert],dialog:not([open])')});
- if(!el)return{issues,present:false};if(el.closest('.jw-original'))el.scrollIntoView({block:'center',behavior:'instant'});const b=el.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+ if(!el)return{issues,present:false};const b=el.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
  if(b.x<-2||b.y<-2||b.right>innerWidth+2||b.bottom>innerHeight+2)issues.push('primary control outside '+(el.id||el.className));
  if(!el.disabled&&hit&&!el.contains(hit)&&!hit.contains(el))issues.push('primary control blocked by '+(hit.id||hit.className));
  return{issues,present:true,box:{x:b.x,y:b.y,w:b.width,h:b.height},scroll:scrollY,ancestor:[...(()=>{const a=[];for(let n=el;n&&a.length<7;n=n.parentElement)a.push(n);return a})()].map(n=>({id:n.id,cls:n.className,overflow:getComputedStyle(n).overflowY,scrollHeight:n.scrollHeight,clientHeight:n.clientHeight}))};

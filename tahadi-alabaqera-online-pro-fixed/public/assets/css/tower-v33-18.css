@@ -784,3 +784,45 @@ body.tower-page #twOnline.cup-room{background:radial-gradient(ellipse at top rig
  body.tower-page #twLobby .tw-tile small{display:none}
  body.tower-page #twLobby #ringSolo,body.tower-page #twLobby #ringOnline{min-height:44px}
 }
+
+/* Short landscape phones: level and friend actions share a row.
+   All six feature tiles remain directly accessible, not behind a swipe. */
+@media(orientation:landscape) and (max-height:360px){
+ body.tower-page #twLobby{grid-template-rows:auto minmax(0,1fr);gap:4px;padding-block:4px!important}
+ body.tower-page #twLobby .tw-bar{min-height:44px;padding:2px 4px}
+ body.tower-page #twLobby .tw-lobby-foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;align-self:center}
+ body.tower-page #twLobby :is(.ring-banner,.tw-tiles){grid-column:1/-1}
+ body.tower-page #twLobby .ring-banner{padding:3px 6px;min-height:0}
+ body.tower-page #twLobby #ringSolo,body.tower-page #twLobby #ringOnline{min-height:39px;padding-block:2px}
+ body.tower-page #twLobby #ringSolo small{display:none}
+ body.tower-page #twLobby :is(.tw-friends-banner,.tw-cta){min-height:44px;margin:0!important;min-width:0;padding:4px}
+ body.tower-page #twLobby .tw-friends-banner small{display:none}
+ body.tower-page #twLobby .tw-friends-banner b{font-size:12px}
+ body.tower-page #twLobby .tw-cta b{font-size:15px}
+ body.tower-page #twLobby .tw-tiles{gap:4px}
+ body.tower-page #twLobby .tw-tile{min-height:42px}
+}
+
+/* Live room, including its ready/start/share controls, fits in landscape. */
+@media(max-height:620px){
+ body.tower-page #twOnline:has(#twRoomBox:not([hidden])){padding:6px!important;gap:5px!important;overflow:hidden!important}
+ body.tower-page #twOnline:has(#twRoomBox:not([hidden])) .tw-bar{padding:3px 5px!important;min-height:40px}
+ body.tower-page #twRoomBox{gap:5px!important;margin:0!important}
+ body.tower-page #twRoomBox .tw-roomhead{padding:5px!important;border-radius:12px;min-height:0!important;gap:2px}
+ body.tower-page #twRoomBox .tw-roomhead b{font-size:25px!important;letter-spacing:3px}
+ body.tower-page #twRoomBox .tw-roomhead small,body.tower-page #twRoomBox .tw-roomhead span{font-size:11px}
+ body.tower-page #twRoomBox .tw-players{gap:4px;max-height:155px;overflow-y:auto}
+ body.tower-page #twRoomBox .tw-players li{padding:4px!important;gap:3px;min-height:30px}
+ body.tower-page #twRoomBox .tw-players li .tw-swatch{width:24px;height:24px}
+ body.tower-page #twRoomBox .tw-note{margin:0!important;font-size:11px;line-height:1.25}
+ body.tower-page #twRoomBox .tw-row{gap:4px!important;display:flex;flex-wrap:wrap;justify-content:stretch}
+ body.tower-page #twRoomBox .tw-row>button{flex:1 1 auto;min-height:40px!important;padding:4px 7px!important;font-size:12px!important;white-space:nowrap}
+}
+@media(orientation:landscape) and (max-height:500px){
+ body.tower-page #twRoomBox{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;width:100%;max-width:900px;margin-inline:auto!important}
+ body.tower-page #twRoomBox .tw-roomhead{grid-column:1;grid-row:1;align-self:start}
+ body.tower-page #twRoomBox .tw-players{grid-column:2;grid-row:1/3;max-height:118px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.tower-page #twRoomBox .tw-note{grid-column:1;grid-row:2}
+ body.tower-page #twRoomBox .tw-row{grid-column:1/-1}
+}
+body.tower-page #twRoomBox[hidden]{display:none!important}

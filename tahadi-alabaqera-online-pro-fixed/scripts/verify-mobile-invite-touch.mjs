@@ -6,7 +6,7 @@ const root=runtime.url;
 const engine=process.env.TAHDIA_TEST_WEBKIT?webkit:chromium;
 const b=await engine.launch({executablePath:process.env.BROWSER_BINARY,args:engine===chromium?['--no-sandbox']:[]});
 try{
- for(const game of ['ludo','dice','domino']){
+ for(const game of ['ludo','dice','domino','jewels']){
   for(const [width,height] of [[320,568],[667,375]]){
    const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true,serviceWorkers:'block'});
    const invites=[];

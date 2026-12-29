@@ -23,10 +23,9 @@ async function check(page,label,selector){
         if(el.clientHeight && el.scrollHeight > el.clientHeight+1) errors.push('clipped die caption');
       }
     }
+    const lobby=document.querySelector('.ip-sheet.lb-v34');
+    if(lobby && !lobby.querySelector('dialog[open]') && (lobby.scrollHeight>lobby.clientHeight+2 || Math.abs(lobby.scrollTop)>1)) errors.push('lobby scroll height '+lobby.scrollHeight+'/'+lobby.clientHeight);
     for(const el of document.querySelectorAll(selector)){
-      // The original Jewels lobby is one scrollable page. Check each control
-      // in the viewport after scrolling it into reach, including hit testing.
-      if(el.closest('.jw-original')&&el.getClientRects().length&&!el.closest('dialog'))el.scrollIntoView({block:'center',behavior:'instant'});
       const rect=el.getBoundingClientRect();
       if(!rect.width||!rect.height||el.closest('[hidden],[inert],.hidden,[aria-hidden=true],dialog:not([open]),details:not([open])'))continue;
       const css=getComputedStyle(el);
@@ -99,7 +98,8 @@ async function verify(game){
     await page.goto(new URL(game,runtime.url).href,{waitUntil:'domcontentloaded'});
     const play=page.locator('.ip-play');
     await play.waitFor({state:'visible'});
-    for(const [width,height] of [[320,568],[568,320]]){
+    const lobbySizes=process.env.TAHDIA_ALL_LOBBY_SIZES?viewports:[[320,568],[568,320]];
+    for(const [width,height] of lobbySizes){
       const label=game+' '+width;
       await rotate(page,width,height);await page.waitForTimeout(400);
       await check(page,label+' lobby','.lb-v34 :is(button,a,input)');
@@ -113,6 +113,7 @@ async function verify(game){
       await check(page,label+' modes','.lb-v34 :is(button,a,input)');
       await page.locator('.lbx-tab').first().tap();
     }
+    if(process.env.TAHDIA_LOBBY_ONLY){console.log(game,'lobby checked');return;}
     await page.setViewportSize({width:375,height:667});await page.waitForTimeout(500);
     await play.tap();await play.waitFor({state:'detached'});
     await page.locator('.lb-connect').waitFor({state:'hidden',timeout:25000});
