@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-30';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-0db5780bb236';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-ac2f200ca603';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.30",
@@ -397,6 +397,7 @@ const ON_DEMAND = [
   "/assets/css/jackaroo-v33-9.css",
   "/assets/css/jewels-mm-v33-10-5.css",
   "/assets/css/jewels-mm-v33-9-9.css",
+  "/assets/css/jewels-original.css",
   "/assets/css/jewels-studio-v33-10.css",
   "/assets/css/jewels-v33-9-5.css",
   "/assets/css/journey.css",
@@ -507,6 +508,7 @@ const ON_DEMAND = [
   "/assets/css/tables-v33.css",
   "/assets/css/tabletop-v30.css",
   "/assets/css/tahdia-premium-v25.css",
+  "/assets/css/tanks-royale.css",
   "/assets/css/tanks-v33-10-4.css",
   "/assets/css/tanks-v33-10.css",
   "/assets/css/tanks-v33-34.css",
@@ -853,9 +855,11 @@ const ON_DEMAND = [
   "/assets/js/tanks/boot.js",
   "/assets/js/tanks/campaign.js",
   "/assets/js/tanks/core.js",
+  "/assets/js/tanks/garage.js",
   "/assets/js/tanks/main.js",
   "/assets/js/tanks/online.js",
   "/assets/js/tanks/render.js",
+  "/assets/js/tanks/royale.js",
   "/assets/js/tanks/scene.js",
   "/assets/js/ten-v33-12.js",
   "/assets/js/tournament-return.js",

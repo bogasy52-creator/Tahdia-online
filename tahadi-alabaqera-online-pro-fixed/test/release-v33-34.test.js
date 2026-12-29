@@ -27,9 +27,9 @@ test('tanks: online and practice rules stay as they were (three arenas, 170 heal
   assert.equal(T.teamed({ mode: 'teams' }), true);
 });
 
-test('tanks campaign: 24 stages in 4 chapters, every stage a real fight that can finish', () => {
-  assert.equal(C.STAGES.length, 24);
-  assert.equal(C.CHAPTERS.length * C.PER_CHAPTER, 24);
+test('tanks campaign: 30 stages in 5 chapters, every stage a real fight that can finish', () => {
+  assert.equal(C.STAGES.length, 30);
+  assert.equal(C.CHAPTERS.length * C.PER_CHAPTER, 30);
   assert.equal(T.CAMPAIGN_MAPS.length, 7);
   C.STAGES.forEach((s, i) => {
     assert.ok(s.map >= 0 && s.map < 7, 'map ' + i);

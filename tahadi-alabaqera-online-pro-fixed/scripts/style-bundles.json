@@ -680,6 +680,7 @@
     "assets/css/jewels-studio-v33-10.css",
     "assets/css/trio-premium-v33-10.css",
     "assets/css/jewels-mm-v33-10-5.css",
+    "assets/css/jewels-original.css",
     "assets/css/table-studio-v33-16.css",
     "assets/css/game-craft-v33-16.css"
   ],
@@ -696,6 +697,7 @@
     "assets/css/trio-premium-v33-10.css",
     "assets/css/tournament.css",
     "assets/css/tanks-v33-34.css",
+    "assets/css/tanks-royale.css",
     "assets/css/tanks-v33-10-4.css"
   ],
   "tournament.html": [

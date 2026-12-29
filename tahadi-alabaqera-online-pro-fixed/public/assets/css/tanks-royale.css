@@ -1,0 +1,63 @@
+/* Arena garage. Scoped to tanks, including dialog in the browser top layer. */
+body.tanks-page button.tg-open{display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(115deg,#22163d,#483182 65%,#6741a2);border:1px solid #edc981;border-radius:14px;width:100%;color:#fff5d5;padding:14px;font-size:15px;cursor:pointer;margin:5px auto 12px;box-shadow:inset 0 1px #ffffff2b}
+body.tanks-page button.tg-open b{color:#ffe39e;font-size:19px}
+body.tanks-page button.tg-open span{font-size:13px}
+html body.tanks-page dialog.tg{visibility:visible;color:#fff8e6;border:1px solid #9381c771;padding:0;margin:auto;width:min(480px,100%);max-width:100%;max-height:100vh;max-height:100dvh;border-radius:21px;overflow:auto;background:radial-gradient(ellipse at 20% 20%,#442d77,transparent 52%),#13142e;overscroll-behavior:contain;touch-action:pan-y;box-shadow:0 35px 110px #070417d6}
+.tg::backdrop{background:#090519ed}
+.tg [hidden],.tg-actions[hidden],body.tanks-page .tg-open[hidden]{display:none!important}
+.tg header,.tg nav,.tg-stats,.tg-models,.tg-options,.tg footer,.tg-actions{display:flex;align-items:center;gap:7px}
+.tg header{padding:max(14px,env(safe-area-inset-top)) 18px 8px;gap:14px}
+.tg h2,.tg p{margin:0}.tg h2{font-size:23px;color:#fff}.tg header b{margin-inline-start:auto;color:#ffe2a3}
+.tg small{display:block;font-size:12px;line-height:1.45;color:#cabfe7}
+.tg button,.tg-actions button{flex:1;min-width:0;padding:9px 3px;background:#ffffff0b;color:#f0eafa;border:1px solid #bba6d43d;border-radius:11px;cursor:pointer;font:700 14px/1.4 Tajawal,sans-serif}
+.tg header button{flex:0 0 40px}
+.tg-preview{position:relative;background:linear-gradient(90deg,#bf8dff0c 1px,transparent 1px),linear-gradient(0deg,#bf8dff0c 1px,transparent 1px);background-size:28px 28px;border-block:1px solid #b690ff24}
+.tg-preview canvas{display:block;width:100%;height:clamp(157px,28dvh,275px);touch-action:none;cursor:grab}
+.tg-preview b,.tg-preview small{position:absolute;left:17px;top:10px;pointer-events:none}
+.tg-preview b{color:#e9cf99;letter-spacing:3px;font:700 12px monospace}.tg-preview small{inset:auto 14px 6px auto}
+.tg-content{padding:12px 15px max(15px,env(safe-area-inset-bottom));text-align:center}
+.tg button[aria-pressed=true]{color:#ffe6ac;border-color:#f6cc73;background:#543b777d;box-shadow:inset 0 0 0 1px #ffd99250}
+.tg-stats{flex-wrap:wrap;justify-content:space-evenly;margin:12px auto;color:#8ceadb;font-size:13px}
+.tg-stats small{width:100%;color:#fff;font-size:14px}
+.tg-xp{height:5px;border-radius:6px;background:#ffffff21;overflow:hidden}
+.tg-xp div{height:100%;background:linear-gradient(90deg,#ffc856,#fff3ab)}
+.tg p{font-size:12px;line-height:1.45;color:#e1d9f9;padding:6px 0 10px}
+.tg nav button{font-size:13px;padding:7px 0}
+.tg-options{margin-top:8px;gap:5px;min-height:49px}
+.tg-options button{position:relative;padding:7px 3px;min-height:47px;font-size:12px}
+.tg-options small{position:absolute;bottom:-4px;left:15%;width:70%;color:#f1e3c4;background:#35265d;border-radius:5px;font-size:10px}
+.tg-options svg,.tg-options i{fill:#f8ecce;display:block;width:27px;height:27px;border-radius:7px;margin:auto;box-shadow:inset 0 3px 2px #fff2,inset 0 -3px 2px #13173344}
+.tg footer{flex-wrap:wrap}.tg footer button,.tg-equip{font-size:16px;background:#443068}
+.tg footer button:first-child{background:linear-gradient(#fee6ab,#e9ae4f);color:#281c30}.tg footer button:first-child small{color:#463056}
+.tg footer button:last-child{flex-basis:100%;font-size:14px;background:#ffffff08}.tg .tg-equip{width:100%}
+.tanks-page .tg-count{display:block;font-weight:bold;text-align:center;color:#ffe4aa;font-size:14px;pointer-events:none}
+.tanks-page .tg-count.tg-danger{color:#fff;background:#90203b!important}
+.tg-actions{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:205px;z-index:4;direction:rtl;touch-action:none}
+.tg-actions button{background:linear-gradient(#215356f5,#152440f5);border-color:#76e8ceab;box-shadow:0 3px 12px #0005;color:#fff;padding:11px 1px;font-size:13px;touch-action:none}
+.tg-actions button+button{background:linear-gradient(#564385ed,#281f42fa);border-color:#efc181}.tg-actions button:disabled{opacity:.75;color:#ccc}
+.tanks-page .tk-arena:has(.tg-actions:not([hidden])) .tk-weapon{bottom:61px}
+@media(max-height:520px) and (orientation:landscape){.tanks-page .tg-count{width:auto;top:48px;right:50%;transform:translateX(50%);background:#110e22ce!important;padding:4px 8px;border-radius:7px;font-size:12px}.tg-actions{bottom:5px}.tg-actions button{padding:8px 2px}}
+@media(max-width:480px){html body.tanks-page dialog.tg{border-radius:0;border:0;min-height:100dvh}}
+@media(max-width:350px){.tg-content{padding-inline:9px}.tg nav button{font-size:12px}.tg footer button{font-size:14px}}
+body.tanks-page #tkLobby .tk-lobby-card{background:linear-gradient(145deg,#41286b,#1a1736);border:1px solid #a988d358;color:white;padding:18px}
+body.tanks-page #tkLobby .tk-lobby-card :is(.tk-note,.tk-status,.tk-eyebrow,small){color:#dfd4f7!important}
+body.tanks-page #tkLobby .tk-lobby-card .tk-room-code{background:#140e2e;border-color:#9a82ca;color:#ffe59f;padding-block:12px}
+body.tanks-page #tkLobby .tk-lobby-players>*{background:#ffffff0a;border-color:#c2b3ef3b;color:#fff;padding:8px}
+body.tanks-page #tkLobby .tk-lobby-players>* :is(b,span),body.tanks-page #tkLobby .tk-lobby-card :is(#tkInvite,#tkReconnect){color:#fff!important}
+body.tanks-page #tkLobby #tkStartRoom:disabled{background:#514567;color:#f2edff;opacity:.7}
+body.tanks-page #tkLobby .tk-lobby-card .tg-open{margin:6px auto;padding:9px 14px}
+body.tanks-page #tkChapters{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+@media(max-height:710px){body.tanks-page .ip-sheet button.tg-open{padding:5px 9px;margin:0 0 3px;font-size:12px}body.tanks-page .ip-sheet button.tg-open b{font-size:15px}body.tanks-page .ip-sheet button.tg-open span{font-size:11px}}
+
+body.tanks-page #tkLobby .tk-lobby-card :is(.tk-room-code span,.tk-lobby-player em){color:#d8c5f7}
+body.tanks-page .tk-sheet .tk-sheet-card{background:linear-gradient(145deg,#462d79,#1d153a);color:#fffaf0;border-color:#a483d266;box-shadow:0 20px 80px #10072788}
+body.tanks-page .tk-sheet-card .tk-eyebrow{color:#ffda80!important}
+body.tanks-page .tk-sheet-card>p,body.tanks-page .tk-sheet-card :is(.tk-link,.tk-secondary){color:#e6d9ff}
+body.tanks-page .tk-sheet-card .tk-secondary{background:#ffffff12;border-color:#d9baf452}
+body.tanks-page .tk-sheet-card .tk-end-score{background:#241944;border:1px solid #fff2}
+body.tanks-page .tk-sheet-card .tk-end-score.winner{background:#483065;border-color:#f4cb77}
+body.tanks-page .tk-sheet-card .tk-end-score em{color:#ffe5a4}
+body.tanks-page .tk-sheet-card .tk-end-score small{color:#e1dcff;font-size:11px}
+body.tanks-page .tk-sheet-card .tk-end-score b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.tanks-page .tk-sheet-card .tk-emblem{color:#fff5c2;background:linear-gradient(145deg,#edbf65,#6d4217);border-color:#fff1b0;box-shadow:0 3px 0 #512e12}
+body.tanks-page #tkCampaignPanel .tk-stage.picked,body.tanks-page #tkCampaignPanel [aria-selected=true],body.tanks-page #tkCampaignPanel #tkStageStart:enabled{border-color:#f4cb77}

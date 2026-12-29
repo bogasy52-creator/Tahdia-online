@@ -30,8 +30,8 @@ test('33.56.0 الأجهزة الضعيفة: tanks lighten by themselves, tread 
   assert.match(main, /if\(autoLight\.ema>26&&chosen===null\)\{light=true;/, 'only when slow, and never against the player\'s own choice');
   assert.ok(scene.includes("if(tracks.length){c.fillStyle='#bfd0bb12';c.beginPath();for(const t of tracks)treads(c,t);c.fill();}"));
   assert.ok(scene.includes('edges=!light;') && scene.includes("edges?'#ffffff15':null"));
-  assert.ok(/main\.js\?v=33\.5[67]\.0-light1/.test(read('public/assets/js/tanks/boot.js')));
-  assert.ok(main.includes("from './render.js?v=33.56.0'") && read('public/assets/js/tanks/render.js').includes("from './scene.js?v=33.56.0'"));
+  assert.ok(/main\.js\?v=33\.59\.30-royal/.test(read('public/assets/js/tanks/boot.js')));
+  assert.ok(main.includes("from './render.js?v=33.59.30-royal'") && read('public/assets/js/tanks/render.js').includes("from './scene.js?v=33.59.30-royal'"));
   const mono = read('public/assets/js/monopoly-v33-22.js');
   assert.ok(mono.includes('if (!boxMemo) { boxMemo = new Map(); queueMicrotask(() => { boxMemo = null; }); }'));
 });

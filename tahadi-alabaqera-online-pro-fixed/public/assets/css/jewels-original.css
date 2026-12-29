@@ -1,0 +1,28 @@
+/* The original Jewels menu inside the shared lobby. */
+html body.jewels-page .ip-sheet.lb-v34.jw-original{
+ display:block!important;padding:0!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;
+ background:#42217c!important;background-attachment:local!important;
+ background-image:radial-gradient(ellipse at 14% 19%,#aa72e640,transparent 44%),radial-gradient(ellipse at 93% 52%,#6429af80,transparent 45%),linear-gradient(145deg,#6134a5,#42217c 48%,#2d145c)!important;
+}
+html body.jewels-page .ip-sheet.jw-original::before,html body.jewels-page .ip-sheet.jw-original::after{display:none!important}
+html body.jewels-page .ip-sheet.jw-original.lb-v34>.lb-card{display:block!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;overflow:visible!important;box-shadow:none!important;background:none!important;border:0!important;transform:none!important}
+html body.jewels-page .ip-sheet.jw-original.lb-v34 .jw-play-card.lb-pane{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;text-align:start}
+html body.jewels-page .ip-sheet.jw-original.lb-v34 .jw-hero.lb-wide{width:100%!important;max-width:none!important;aspect-ratio:1.6!important;height:auto!important;margin:13px 0 12px!important;background:transparent!important;box-shadow:none!important}
+html body.jewels-page .ip-sheet.jw-original .jw-hero::after,html body.jewels-page .jw-original .jw-hero::before{display:none!important}
+html body.jewels-page .ip-sheet.jw-original .jw-hero #jwCover{opacity:1!important;width:100%!important;height:auto!important;display:block!important;object-fit:contain!important;border-radius:17px}
+html body.jewels-page .ip-sheet.jw-original .jw-play-card>.jw-loadout-picker{width:100%;margin:16px 0 12px;background:linear-gradient(120deg,#253772,#24204f);border-radius:14px;color:white;padding:9px}
+html body.jewels-page .ip-sheet.jw-original .jw-play-card>:is(.lb-panel,.lb-go,.lb-tabs,.lb-more-row,.lb-top,.lb-bottom){margin-block:10px!important}
+html body.jewels-page .ip-sheet.jw-original .lb-panel,html body.jewels-page .ip-sheet.jw-original .lb-tabs{background:#412272!important}
+html body.jewels-page .ip-sheet.jw-original .lb-more-row>*{background:#492575!important;color:white!important}
+html body.jewels-page .ip-sheet.jw-original [hidden]{display:none!important}
+html body.jewels-page .ip-sheet.jw-original .lb-more-row:has([hidden]){grid-template-columns:1fr}
+html body.jewels-page .ip-sheet.jw-original .lb-main-options{display:flex;flex-direction:column}
+html body.jewels-page .ip-sheet.jw-original .lb-top,html body.jewels-page .ip-sheet.jw-original .lb-bottom{position:static!important;background:#382160;border-radius:16px;padding:6px 2px!important;flex-wrap:wrap}
+@media(max-width:680px){html body.jewels-page .jw-original .jw-menu{padding:10px 16px 24px}html body.jewels-page .jw-original .jw-top{margin:0 0 10px}html body.jewels-page .jw-original .jw-play-card{padding:19px}html body.jewels-page .jw-original #jwTitle{font-size:clamp(31px,8.3vw,38px);margin:9px 0 4px}}
+
+html body.jewels-page .ip-sheet.jw-original .lb-cover-details>p{color:#503b65!important}
+html body.jewels-page .ip-sheet.jw-original .jw-play-card>.lb-top{gap:4px!important}
+html body.jewels-page .ip-sheet.jw-original .lb-top :is(b,small,strong,span){min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body.jewels-page .ip-sheet.jw-original .jw-play-card>.lb-modes{background:#301d56;border-radius:15px;padding:12px;color:white}
+html body.jewels-page .ip-sheet.jw-original .jw-hero.lb-wide{background:#542987!important}
+html body.jewels-page .ip-sheet.jw-original .jw-top{margin-bottom:6px}

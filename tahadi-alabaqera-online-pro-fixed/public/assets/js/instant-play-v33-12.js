@@ -72,7 +72,7 @@
     pegs: 'احفظ ألوان القطع، ارمِ النرد واقلب اللون الصح قبل خصمك.',
     uno: 'نزّل ورقة بنفس اللون أو الرقم، وخلّص أوراقك أول واحد.',
     blocks: 'حط القطع على اللوحة، كمّل الصفوف وكسّرها، واجمع أكبر كومبو.',
-    tanks: 'دبابات من لاعبين لين أربعة: صوّب ودمّر وخذ الجولة.',
+    tanks: 'باتل رويال · آخر دبابة تصمد تفوز.',
     hockey: 'سدّد على مرمى خصمك ودافع عن مرماك.',
     memory: 'طابق كل صورتين أو احفظ تسلسل الإضاءة.',
     logic: 'ألغاز منطق تتصعّب شوي شوي.',
@@ -226,6 +226,7 @@
       if (busyNow()) { if (playing() || roomView()) away = true; html.classList.remove('lb-returning'); since = 0; return; }
       if (!onScreen(hostOf())) { if (!instant || shown) away = true; html.classList.remove('lb-returning'); since = 0; return; }
       // the page's menu is up and nothing else is going on: after a match or a room, that is the lobby's job
+      if(key==='tanks'&&doc.querySelector('#tkCampaignPanel:not([hidden])'))return;
       if (!away) return;
       html.classList.add('lb-returning');
       since ||= Date.now();
@@ -801,6 +802,16 @@
     if (hasOnline && !game.quick) { const online = el('a', 'lb-online-open'); online.href = root.BS_INSTANT.onlineUrl; if(['domino','ludo','monopoly'].includes(key))online.addEventListener('click',e=>{e.preventDefault();loc.href=key==='monopoly'?monopolyRoomUrl('online'):key==='ludo'?ludoRoomUrl('online'):dominoRoomUrl('online');}); online.innerHTML = ICON_GLOBE + (key==='domino'?'<span>أونلاين · مجاني</span>':'<span>أونلاين</span>'); friendsRow.append(online); }
     friendsRow.append(invite);
     if(key==='ludo'){const league=el('a','lb-league-open','🏆 الدوري');league.href='/tournament?league=ludo';friendsRow.append(league);}
+    if(key==='tanks'){
+      const royal=el('button','tg-open');
+      royal.type='button';royal.innerHTML='<b>باتل رويال</b><span>مرآب الدبابات · ١٠ دبابات ‹</span>';
+      royal.addEventListener('click',async()=>{
+        await loaded;
+        if(!root.BS_TANK_GARAGE){root.BS_PLATFORM?.toast?.('جاري تجهيز المرآب');return;}
+        root.BS_TANK_GARAGE.open(()=>{clearTimeout(safety);box.remove();show();});
+      });
+      mainPanel.prepend(royal);
+    }
     playPane.append(mainPanel, go, friendsRow);
 
     /* 4b — «الأوضاع والأونلاين»: in the same lobby and the same look; the page's full menu only as the last small line */
@@ -862,7 +873,49 @@
     bottom.append(exit, el('span', 'lb-gap'), chat, helpBtn);
     card.append(top, hero, heroDetails, tabs, playPane, modesPane, bottom);
     const close = el('a', 'ip-close'); close.href = '/'; close.setAttribute('aria-label', 'رجوع للرئيسية'); close.textContent = '✕';
-    box.append(card, close);
+    let restoreJewels;
+    if(key==='jewels'&&doc.querySelector('.jw-showcase')){
+      // Reuse the original artwork, typography, header controls and picker. Keep
+      // the shared room, invites, loadout, settings and result handlers alive.
+      const menu=el('div','jw-menu'), layout=el('div','jw-menu-layout');
+      const panel=el('div','jw-play-card'), showcase=doc.querySelector('.jw-showcase'), header=doc.querySelector('.jw-top');
+      const native=showcase.parentNode, cover=showcase.querySelector('#jwCover');
+      const heading=doc.querySelector('.jw-card-heading').cloneNode(true), methods=doc.querySelector('.jw-modes').cloneNode(true);
+      const choices=[...methods.querySelectorAll('button')];
+      const picker=mainPanel.querySelector('.jw-loadout-picker');
+      const quick=friendsRow.querySelector('.lb-online-open');
+      let onlineSelected=true;
+      const markMode=i=>{
+        onlineSelected=i===0;
+        choices.forEach((b,j)=>b.setAttribute('aria-checked',String(i===j)));
+        if(quick)quick.hidden=!onlineSelected;
+
+      };
+      choices.forEach((button,i)=>{
+        button.removeAttribute('data-mode');
+        button.addEventListener('click',()=>{
+          if(i)preferences.querySelectorAll('[data-group="0"] button')[i-1]?.click();
+          markMode(i);
+        });
+      });
+      preferences.addEventListener('click',e=>{if(e.target.closest('[data-group="0"] button'))markMode(chosen[0]+1);});
+      box.classList.add('jw-original');
+      box.setAttribute('aria-labelledby','jwTitle');
+      cover.parentNode.classList.add('lb-wide');cover.classList.add('lb-wide-art');
+      menu.append(header,layout);layout.append(showcase,panel);
+      panel.append(heading,methods);
+      if(picker)panel.append(picker);
+      panel.classList.add('lb-pane');
+      panel.append(friendsRow,mainPanel,go,tabs,modesPane,heroDetails,top,bottom);
+      card.replaceChildren(menu);box.append(card);
+      playTab.addEventListener('click',()=>{mainPanel.hidden=go.hidden=false;});
+      modesTab.addEventListener('click',()=>{mainPanel.hidden=go.hidden=true;});
+      markMode(0);
+      restoreJewels=()=>{
+        cover.parentNode.classList.remove('lb-wide');cover.classList.remove('lb-wide-art');
+        native.prepend(showcase);native.before(header);
+      };
+    }else box.append(card, close);
     const defs = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); defs.setAttribute('class', 'lb-defs'); defs.setAttribute('aria-hidden', 'true');
     defs.innerHTML = '<defs><linearGradient id="lbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#ffc93a"/><stop offset="1" stop-color="#d48a12"/></linearGradient></defs>';
     box.append(defs);
@@ -939,9 +992,10 @@
       if(key==='ludo'&&!pass&&amount)labels.push('أونلاين · مبلغ لكل لاعب');
       if (!labels.length && collection) labels.push('مجموعة النرد');
       summary.textContent = labels.join(' · ');
-      if (!starting) go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (key==='ludo'&&amount?'ابحث عن طاولة':game.quick ? 'العب الحين' : 'العب') + '</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
+      if (!starting) go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="#3a1e04"/></svg><span>' + (key==='jewels'?(chosen[0]===1?'ابدأ السباق مع خويّك':'ابدأ التدريب'):key==='ludo'&&amount?'ابحث عن طاولة':game.quick ? 'العب الحين' : 'العب') + '</span>' + (amount ? '<small class="lb-go-prize"><i class="lb-dot" aria-hidden="true"></i>' + amount + '</small>' : '');
     }
     paintMe(); paintStake();
+
     root.addEventListener('bs-career-change', () => { paintMe(); paintStake(); });
 
     // «العب» starts the match straight away: no second lobby, no simulated gathering
@@ -968,7 +1022,7 @@
         }
         box.remove();show();
       }, 12000);
-      await start(chosen); box.remove();
+      restoreJewels?.();await start(chosen); box.remove();
       if (card) { await waitArrival(card, 'online'); return; }
       if (!game.quick && menuOn() && !playing()) toLobby('ما قدرنا نبدأ اللعبة، جرّب مرة ثانية');
     }

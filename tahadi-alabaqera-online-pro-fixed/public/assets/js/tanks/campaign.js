@@ -1,13 +1,14 @@
 // لعبة العباقرة 33.34.0 — «حملة الدبابات»: مراحل اللعب الفردي.
 // Each stage is one round on a fixed map: you against a team of enemy tanks (kinds and skill in core.js).
 // Stars come from the health you finish with. Progress stays on this phone.
-import { TANK_KINDS } from './core.js?v=33.34.0';
+import { TANK_KINDS } from './core.js?v=33.59.30-royal';
 
 export const CHAPTERS = Object.freeze([
   { id: 'camp', name: 'معسكر التدريب', about: 'أول خطوات القائد: حركة، تصويب، وغطاء' },
   { id: 'valley', name: 'الوادي الحار', about: 'ممرات وحصون، والأعداء صاروا اثنين' },
   { id: 'maze', name: 'المتاهة', about: 'صواريخ موجّهة وبراميل تنفجر' },
   { id: 'kings', name: 'معركة القادة', about: 'المدرّعات والقائد الأخير' },
+  { id: 'eclipse', name: 'عملية الكسوف', about: 'هجوم متزامن وكتائب صواريخ ومواجهة قائدين' },
 ]);
 
 const S = (map, enemies, name) => ({ map, enemies: enemies.map(([kind, skill]) => ({ kind, skill })), name });
@@ -40,6 +41,12 @@ export const STAGES = Object.freeze([
   S(6, [['rocket', 2], ['gunner', 1]], 'حقل النار'),
   S(5, [['heavy', 2], ['heavy', 1], ['scout', 1]], 'جدار الحديد'),
   S(4, [['boss', 2]], 'القائد الأخير'),
+  S(3, [['scout', 3], ['gunner', 2]], 'اختراق الخطوط'),
+  S(2, [['heavy', 1], ['rocket', 2], ['trooper', 1]], 'حماية القافلة'),
+  S(6, [['rocket', 1], ['rocket', 1], ['scout', 2]], 'سماء مشتعلة'),
+  S(5, [['gunner', 3], ['heavy', 2]], 'تحت الحصار'),
+  S(1, [['boss', 2], ['scout', 1], ['gunner', 1]], 'حرس القائد'),
+  S(4, [['boss', 1], ['boss', 1]], 'قائدا الكسوف'),
 ]);
 export const PER_CHAPTER = 6;
 export const chapterOf = (i) => Math.floor(i / PER_CHAPTER);

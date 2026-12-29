@@ -24,6 +24,9 @@ async function check(page,label,selector){
       }
     }
     for(const el of document.querySelectorAll(selector)){
+      // The original Jewels lobby is one scrollable page. Check each control
+      // in the viewport after scrolling it into reach, including hit testing.
+      if(el.closest('.jw-original')&&el.getClientRects().length&&!el.closest('dialog'))el.scrollIntoView({block:'center',behavior:'instant'});
       const rect=el.getBoundingClientRect();
       if(!rect.width||!rect.height||el.closest('[hidden],[inert],.hidden,[aria-hidden=true],dialog:not([open]),details:not([open])'))continue;
       const css=getComputedStyle(el);

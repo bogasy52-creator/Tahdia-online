@@ -2,7 +2,7 @@ import {getSocialStub} from '../social/social-api.js';
 import {LEADERBOARD_OBJECT} from '../leaderboard/leaderboard.js';
 export function tankResult(room,now=Date.now()){
  const id='tanks:'+room.code+':'+(room.matchId||room.startedAt+':'+room.match),winners=new Set(room.g?.winners||[]),draw=winners.size===0;
- const eligible=room.g?.phase==='finished'&&room.players.length>=2&&now-room.startedAt>=20000&&room.players.some(p=>!p.forfeit);
+ const eligible=room.mode!=='royale'&&room.g?.phase==='finished'&&room.players.length>=2&&now-room.startedAt>=20000&&room.players.some(p=>!p.forfeit);
  const players=room.players.map((p,seat)=>({username:p.username,name:p.name,team:room.mode==='teams'?seat%2:seat,score:draw ? .5 : winners.has(seat)&&!p.forfeit?1:0}));
  return {id,winnerUsername:winners.size===1?room.players[[...winners][0]]?.username||null:null,complete:!eligible,at:now,retryAt:0,attempts:0,skillDone:false,rewards:eligible?players.filter(p=>p.username).map(p=>({username:p.username,id:id+':'+p.username,game:'tanks',win:p.score===1,draw,done:false})):[],skill:eligible&&players.every(p=>p.username)?{id,game:'tanks',players}:null};
 }
