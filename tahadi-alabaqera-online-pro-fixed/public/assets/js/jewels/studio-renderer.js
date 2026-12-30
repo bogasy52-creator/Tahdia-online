@@ -292,7 +292,7 @@ function boltBranches(path,seed){
  return branches;
 }
 
-export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects=()=>false,onScore=()=>{},onCascade=()=>{},onSound=()=>{},onPhase=()=>{},onExtra=()=>{},onHeroWave=()=>{},onFrame=()=>{},raf=fn=>requestAnimationFrame(fn),caf=id=>globalThis.cancelAnimationFrame?.(id),now=()=>performance.now()}={}) {
+export function createJewelsRenderer({canvas,calm=()=>false,reduceMotion=()=>false,lightEffects=()=>false,onScore=()=>{},onCascade=()=>{},onSound=()=>{},onPhase=()=>{},onExtra=()=>{},onHeroWave=()=>{},onFrame=()=>{},raf=fn=>requestAnimationFrame(fn),caf=id=>globalThis.cancelAnimationFrame?.(id),now=()=>performance.now()}={}) {
   const ctx=canvas.getContext('2d');
   const scene={board:[],tiles:new Map(),grid:[],size:400,dpr:1,pad:15,cell:46,selection:-1,cursor:0,hint:null,aim:[],focus:false,fx:[],parts:[],floaters:[],frame:0,shake:0};
   let epoch=0,animations=0,slowFrames=0,lastPaint=-Infinity,lastFrame=0,fastFrames=0;const pending=new Set();
@@ -321,7 +321,7 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
   function tween(ms,update,token=epoch){
     if(!active(token))return Promise.resolve(false);
     if(reduceMotion()||globalThis.document?.hidden){update(1);invalidate();return Promise.resolve(true);}
-    animations++;invalidate();ms*=lightEffects()?.52:.72;
+    animations++;invalidate();ms*=calm()?1.18:1;
     return new Promise((resolve,reject)=>{const task={resolve,frame:0},start=now();pending.add(task);
       const finish=(ok,error)=>{if(!pending.delete(task))return;animations=Math.max(0,animations-1);if(error)reject(error);else resolve(ok);};
       const step=time=>{if(!active(token)){finish(false);return;}try{const progress=Math.max(0,Math.min(1,(time-start)/ms));update(progress);invalidate();if(progress<1)task.frame=raf(step);else finish(true);}catch(error){finish(false,error);}};
@@ -329,7 +329,27 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     });
   }
   const ease=t=>1-Math.pow(1-t,3);
-  async function swap(a,b,back=false,token=epoch){const first=scene.tiles.get(scene.grid[a]),second=scene.tiles.get(scene.grid[b]);if(!first||!second)return false;const ax=a%8,ay=Math.floor(a/8),bx=b%8,by=Math.floor(b/8);onSound('swap');if(!await tween(125,t=>{const e=ease(t);first.x=ax+(bx-ax)*e;first.y=ay+(by-ay)*e;second.x=bx+(ax-bx)*e;second.y=by+(ay-by)*e;},token))return false;if(back){await tween(130,t=>{const e=ease(t);first.x=bx+(ax-bx)*e;first.y=by+(ay-by)*e;second.x=ax+(bx-ax)*e;second.y=ay+(by-ay)*e;},token);return active(token);}scene.grid[a]=second.id;scene.grid[b]=first.id;return true;}
+  async function swap(a,b,back=false,token=epoch,pull=scene.pull){
+    const first=scene.tiles.get(scene.grid[a]),second=scene.tiles.get(scene.grid[b]);
+    if(!first||!second)return false;
+    const ax=a%8,ay=Math.floor(a/8),bx=b%8,by=Math.floor(b/8);
+    const start=pull?.from===a&&pull.to===b?pull.amount:0;
+    scene.pull=null;
+    const move=(e,lift)=>{
+      first.x=ax+(bx-ax)*e;first.y=ay+(by-ay)*e;
+      second.x=bx+(ax-bx)*e;second.y=by+(ay-by)*e;
+      first.scale=1+.09*lift;second.scale=1-.1*lift;
+    };
+    move(start,start?1:0);
+    onSound('swap');
+    if(!await tween(176-98*start,t=>{
+      // Continue at the finger's release position. A tap accelerates from rest.
+      const e=start?1-(1-t)**2:t*t*(3-2*t);
+      move(start+(1-start)*e,start?1-t:Math.sin(t*Math.PI)*.76);
+    },token))return false;
+    if(back)return tween(160,t=>move(1-t*t*(3-2*t),0),token);
+    scene.grid[a]=second.id;scene.grid[b]=first.id;return true;
+  }
   const center=index=>[scene.pad+(index%8+.5)*scene.cell,scene.pad+(Math.floor(index/8)+.5)*scene.cell];
   // Keep the preview outside scene.tiles. Cancelling a drag must not change
   // either grid, especially while waiting for a server to accept the swap.
@@ -541,10 +561,10 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     for(const floater of scene.floaters){const t=(time-floater.t0)/950;ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*2.2);ctx.translate(floater.x,floater.y-scene.cell*t*.8);ctx.scale(1+Math.sin(Math.min(1,t*3)*Math.PI)*.14,1+Math.sin(Math.min(1,t*3)*Math.PI)*.14);ctx.textAlign='center';ctx.direction='ltr';ctx.font=`800 ${Math.round(scene.cell*(floater.big?.71:.50))}px system-ui,sans-serif`;ctx.lineWidth=3.2;ctx.strokeStyle='#0c143d';ctx.strokeText(floater.text,0,0);ctx.fillStyle='#fff5d4';ctx.shadowColor='#f8bb5770';ctx.shadowBlur=5;ctx.fillText(floater.text,0,0);ctx.restore();}
   }
   async function animate(last,{skipSwap=false}={}){
-    const token=epoch;if(!last?.before)return false;let extraShown=false;const multi=Array.isArray(last.heroWaves),speed=multi?(last.phases.length>15?.48:last.phases.length>10?.65:.86):1;scene.fx=[];scene.parts=[];scene.floaters=[];scene.shake=0;scene.pull=null;scene.selection=-1;scene.hint=null;scene.aim=[];setBoard(last.before);
-    if(last.kind==='swap'){if(skipSwap){const a=scene.tiles.get(scene.grid[last.a]),b=scene.tiles.get(scene.grid[last.b]);if(a&&b){[a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];[scene.grid[last.a],scene.grid[last.b]]=[scene.grid[last.b],scene.grid[last.a]];}}else if(!await swap(last.a,last.b,false,token))return false;}
+    const token=epoch,pull=scene.pull;if(!last?.before)return false;let extraShown=false;const multi=Array.isArray(last.heroWaves),speed=multi?Math.min(.94,Math.max(.56,7/Math.max(1,last.phases.length))):1;scene.fx=[];scene.parts=[];scene.floaters=[];scene.shake=0;scene.pull=null;scene.selection=-1;scene.hint=null;scene.aim=[];setBoard(last.before);
+    if(last.kind==='swap'){if(skipSwap){const a=scene.tiles.get(scene.grid[last.a]),b=scene.tiles.get(scene.grid[last.b]);if(a&&b){[a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y];[scene.grid[last.a],scene.grid[last.b]]=[scene.grid[last.b],scene.grid[last.a]];}}else if(!await swap(last.a,last.b,false,token,pull))return false;}
     for(let k=0;k<(last.phases?.length||0);k++){
-      if(!active(token))return false;const phase=last.phases[k],pace=multi?speed:k===0?.90:k===1?.65:k===2?.46:.34,instant=!multi&&k>=4&&last.phases.length>5;if(phase.heroWaveStart){const wave=last.heroWaves?.[phase.heroWave-1];if(wave){if(wave.mechanic==='collect'){for(const i of wave.origins){const tile=scene.tiles.get(scene.grid[i]);if(tile)tile.alpha=0;}invalidate();}await onHeroWave({last,wave,board:scene.board});if(!active(token))return false;}}if(k===0&&last.kind==='booster'&&!multi)launchTool(last.booster,last.cell??27);if(phase.heroForge){
+      if(!active(token))return false;const phase=last.phases[k],pace=multi?speed:Math.max(.80,1-.065*k);if(phase.heroWaveStart){const wave=last.heroWaves?.[phase.heroWave-1];if(wave){if(wave.mechanic==='collect'){for(const i of wave.origins){const tile=scene.tiles.get(scene.grid[i]);if(tile)tile.alpha=0;}invalidate();}await onHeroWave({last,wave,board:scene.board});if(!active(token))return false;}}if(k===0&&last.kind==='booster'&&!multi)launchTool(last.booster,last.cell??27);if(phase.heroForge){
         const ids=[...(phase.made||[]).map(([i])=>i),...(phase.recolored||[])],tiles=ids.map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
         for(const tile of tiles){forge(tile.y*8+tile.x,tile.c);burst(tile,5);}
         onSound('made',0);if(!await tween(220*speed,t=>{for(const tile of tiles){tile.scale=1+.16*Math.sin(t*Math.PI);tile.alpha=1-t*.5;}},token))return false;
@@ -560,11 +580,6 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
       // first impact, prior to every clear/refill/cascade, once per replay.
       if(last.extra===true&&!extraShown&&gone.length){extraShown=true;onExtra(last);}
       const effect=phase.fx?.[0]?.[0] || '';
-      if(instant){
-        // Entire authoritative score/charge phases still apply; only long
-        // cosmetic tails beyond the first four cascades are compressed.
-        onPhase({depth:k,phase,effect,gone,seat:last.seat,instant:true});onScore(last.seat,phase.pts||0);setBoard(phase.board);continue;
-      }
       const cleared=new Set(phase.clear||[]);(phase.fx||[]).forEach(fx=>addFx(fx,cleared));
       if(!effect||gone.length<=10)impactLight(gone,k);
       if(k>=2&&!reduceMotion()&&!lightEffects()&&slowFrames<3&&scene.fx.length<10)scene.fx.push({kind:'rim',index:0,depth:k,t0:now(),ms:340});
@@ -577,14 +592,14 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
         if(effect&&!lightEffects()&&!reduceMotion()){const family=name=>['rh','rv','cross','bombline'].includes(name)?'arrow':name==='bolt'?'bolt':/bomb|hammer/.test(name)?'bomb':['crystal','all','storm','ball'].includes(name)?'crystal':name;const found=new Set([family(effect)]);for(const [secondary] of phase.fx||[]){const id=family(secondary);if(found.has(id)||found.size>=3)continue;found.add(id);onSound('special',k,secondary,1);}}
         if(phase.made?.length)onSound('made',k);
       }
-      onPhase({depth:phase.heroDepth??k,phase,effect,gone,seat:last.seat});
+      onPhase({depth:phase.heroDepth??k,phase,effect,gone,seat:last.seat,instant:reduceMotion()});
       if (phase.pts && !reduceMotion()) {
         const sum=(phase.clear||[]).reduce((v,i)=>[v[0]+i%8,v[1]+Math.floor(i/8)],[0,0]),count=Math.max(1,phase.clear.length);
         const x=scene.pad+(sum[0]/count+.5)*scene.cell, y=scene.pad+(sum[1]/count+.5)*scene.cell;
         scene.floaters.length=0;scene.floaters.push({text:'+'+phase.pts,x:Math.max(scene.cell,Math.min(x,scene.size-scene.cell)),y:Math.max(y,scene.cell*1.42),t0:now(),big:phase.pts>=15||k>=2});
       }
       const lineStrike=['rh','rv','cross','bombline'].includes(effect);
-      const clearTime=(lineStrike?230:effect?195:150)*pace;
+      const clearTime=(lineStrike?270:effect?230:180)*pace;
       if(!await tween(clearTime,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,dist=Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8)),delay=effect?Math.min(lineStrike?.68:.44,dist*(lineStrike?.093:.060)):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.12*Math.sin(local*Math.PI)-.24*local;tile.alpha=phase.heroMechanic==='collect'?0:1-local;}},token))return false;
       for (const [i] of phase.made||[]) { const color=scene.tiles.get(scene.grid[i])?.c;scene.tiles.delete(scene.grid[i]); forge(i,color); }
       gone.forEach(tile=>scene.tiles.delete(tile.id));onScore(last.seat,phase.pts||0);
@@ -594,13 +609,19 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
       // Keep a column together. Ease out at the cell centre without reversing
       // direction or intersecting the next stone on long falls.
       const falling=changes.filter(m=>m.made||m.y!==m.y0||m.x!==m.x0);
-      for(const m of falling)m.lag=lightEffects()?0:Math.abs(m.x-3.5)*.014;
-      if(!await tween(Math.min(410,152+83*Math.sqrt(distance))*pace,t=>{
+      // Lower stones land first. Each column keeps its ordering throughout.
+      for(const m of falling)m.lag=lightEffects()?0:(7-m.y)*.011+Math.abs(m.x-3.5)*.006;
+      let landed=false;
+      if(!await tween(Math.min(445,156+108*Math.sqrt(distance))*pace,t=>{
+        if(!landed&&t>=.86&&falling.length){
+          landed=true;if(k<3&&!lightEffects())onSound('land',k,'',0,falling.length);
+        }
         for(const m of falling){
-          const u=Math.max(0,(t-m.lag)/(1-m.lag)),q=Math.min(1,u/.91);
-          const e=q*q*(3-2*q);
+          const u=Math.max(0,(t-m.lag)/(1-m.lag)),q=Math.min(1,u/.935);
+          // Constant acceleration, then a short braking interval before contact.
+          const e=q<.72?q*q/.72:1-(1-q)**2/.28;
           m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;
-          m.tile.scale=m.made?Math.min(1,u*2)*(1+.1*Math.sin(u*Math.PI)):1-.026*Math.sin(Math.PI*Math.max(0,(u-.86)/.14));
+          m.tile.scale=m.made?Math.min(1,u*2)*(1+.1*Math.sin(u*Math.PI)):1-.017*Math.sin(Math.PI*Math.max(0,(u-.87)/.13));
         }
       },token))return false;
       changes.forEach(m=>{m.tile.x=m.x;m.tile.y=m.y;m.tile.scale=1;m.tile.alpha=1;});scene.grid=phase.board.map(t=>t.i);

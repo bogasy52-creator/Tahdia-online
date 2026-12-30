@@ -6,8 +6,8 @@ export const heroSprite=(id,pose='idle')=>ROOT+id+'-'+pose+'.webp';
 const heroes=['phantom','titan','shadow','volt'];
 // One choreography per ability, not a shared projectile recolored four ways.
 export const HERO_TIMINGS=Object.freeze({
- phantom:{wind:150,impact:440,end:870},titan:{wind:208,impact:510,end:920},
- shadow:{wind:195,impact:450,end:850},volt:{wind:115,impact:385,end:790}
+ phantom:{wind:226,impact:536,end:982},titan:{wind:283,impact:638,end:1120},
+ shadow:{wind:245,impact:565,end:996},volt:{wind:186,impact:477,end:909}
 });
 // Single-texture skeletal deformation. No switching photos, no interpolated
 // image atlas, no bounce/rewind between waves. The texture is the original
@@ -31,7 +31,14 @@ export const HERO_GESTURES=Object.freeze({
 export function heroTargetsForMotion(id,mechanic,stage,kind='strike'){
  const g=HERO_GESTURES[id]||HERO_GESTURES.phantom;
  if(kind==='charged')return g.ready.slice();
- if(kind==='intro'||kind==='victory'||kind==='celebrate')return g.win.slice();
+ if(kind==='victory'||kind==='celebrate')return g.win.slice();
+ if(kind==='intro'||kind==='combo'){
+   const point=kind==='combo'?g.win:g.ready;
+   const amount=kind==='combo'?.58:.77;
+   const aim=g.rest.map((angle,i)=>angle+(point[i]-angle)*amount);
+   aim[1]+=kind==='intro'?-.054:.055;
+   return aim;
+ }
  return (g[mechanic+(stage>1?'Next':'')]||g[mechanic]||g.collect||g.drop||g.convert||g.relay||g.ready).slice();
 }
 export function stepHeroPose(current,filtered,target,dt){
@@ -153,16 +160,37 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
     }else if(elapsed>=rec.action.duration){rec.target=rec.rest;rec.action=null;meta(el,'idle');}
    }
    const tgt=rec.target.slice(),seconds=(now-rec.start)/1000;
+   if(rec.action){
+     const elapsed=now-rec.action.start;
+     if(rec.action.kind==='strike'){
+       const {timing}=rec.action;
+       // Transfer weight from shoulder to wrist, then follow through.
+       const phase=clamp((elapsed-timing.wind)/(timing.impact-timing.wind));
+       const reach=Math.sin(phase*Math.PI),follow=Math.sin(clamp((elapsed-timing.impact)/(timing.end-timing.impact))*Math.PI);
+       const side=el.dataset.hero==='shadow'||el.dataset.hero==='volt'?1:-1;
+       tgt[0]+=side*(reach*.035-follow*.022);
+       tgt[1]+=reach*.045-follow*.03;
+       tgt[side>0?4:7]+=.145*reach-.068*follow;
+       tgt[side>0?3:6]-=.083*reach;
+     }else{
+       const u=clamp(elapsed/rec.action.duration),envelope=Math.sin(Math.PI*u);
+       tgt[1]+=(rec.action.kind==='combo'?.09:-.055)*envelope;
+       tgt[0]-=envelope*.028;
+       for(let i=0;i<tgt.length;i++)tgt[i]=lerp(rec.rest[i],tgt[i],Math.min(1,envelope*1.55));
+     }
+   }
    // Subtle breathing and gaze only: bounded motion, no repeated action,
    // no rhythmic rebound, no scale pulsing.
    tgt[0]+=Math.sin(seconds*1.42)*.006;tgt[1]+=Math.sin(seconds*.91+.7)*.009;
    tgt[2]+=Math.sin(seconds*1.3)*.006;tgt[5]-=Math.sin(seconds*1.3)*.006;
    const step=stepHeroPose(rec.current,rec.filtered,tgt,dt);rec.current=step.current;rec.filtered=step.filtered;
-   const active=rec.inAbility||rec.action||rec.current.some((x,i)=>Math.abs(x-rec.rest[i])>.026),interval=rig.kind==='gpu'?(active?27:92):(active?41:120);
-   if(now-rec.drawn>=interval){rec.drawn=now;rec.points=skinHeroMesh(mesh,el.dataset.hero,rec.current);const ok=rig.draw(rec.points);if(!ok){stopActor(el);return;}layer.dataset.frame=active?String(++rec.frame):'idle';}
-   if(active){rec.raf=requestAnimationFrame(tick);rec.timer=0;}else{rec.raf=0;rec.timer=setTimeout(()=>tick(performance.now()),92);}
+   const active=rec.inAbility||rec.action||rec.current.some((x,i)=>Math.abs(x-rec.rest[i])>.026),interval=rig.kind==='gpu'?(active?16:100):(active?33:148);
+   if(!active||now-rec.drawn>=interval){rec.drawn=now;rec.points=skinHeroMesh(mesh,el.dataset.hero,rec.current);const ok=rig.draw(rec.points);if(!ok){stopActor(el);return;}layer.dataset.frame=active?String(++rec.frame):'idle';}
+   // No redraw loop for an idle actor hidden behind the arena portrait.
+   rec.raf=active?requestAnimationFrame(tick):0;
   }
-  rec.raf=requestAnimationFrame(tick);return rec;
+  rec.wake=()=>{if(!rec.raf){rec.last=performance.now();rec.raf=requestAnimationFrame(tick);}};
+  return rec;
  }
  function idle(el){ensureActor(el);}
  function animateActor(el,kind,mechanic,stage){
@@ -170,14 +198,16 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
   if(lowMotion())return;
   if(!rec){fallbackActors.add(el);meta(el,kind==='strike'?'charge':'idle');return;}
   const timing=HERO_TIMINGS[el.dataset.hero]||HERO_TIMINGS.phantom,now=performance.now();
+  if(rec.inAbility&&kind!=='strike')return;
+  el.dataset.gesture=kind;rec.wake();
   if(kind==='strike'){
    const continuation=rec.inAbility&&stage>1;
    rec.inAbility=true;rec.target=continuation?heroTargetsForMotion(el.dataset.hero,mechanic,stage):g.prep.slice();
-   rec.action={kind,start:now,timing,releaseAt:continuation?0:timing.wind*.65,goal:heroTargetsForMotion(el.dataset.hero,mechanic,stage)};
+   rec.action={kind,start:now,timing,releaseAt:continuation?0:timing.wind*.82,goal:heroTargetsForMotion(el.dataset.hero,mechanic,stage)};
    // Do not restart wind-up or rewind a live actor between board waves.
    meta(el,continuation?'cast':'charge');el.classList.toggle('jw-hero-prep',!continuation);el.classList.toggle('jw-hero-cast',continuation);
    el.dataset.ability=(continuation?'continue':'begin');el.dataset.abilityStage=String(stage);
-  }else if(!rec.inAbility){rec.target=heroTargetsForMotion(el.dataset.hero,mechanic,stage,kind);rec.action={kind,start:now,duration:kind==='victory'?900:490};meta(el,kind==='charged'?'charge':'win');}
+  }else if(!rec.inAbility){rec.target=heroTargetsForMotion(el.dataset.hero,mechanic,stage,kind);rec.action={kind,start:now,duration:kind==='victory'?1160:kind==='charged'?980:kind==='combo'?700:840};meta(el,kind==='charged'?'charge':'win');}
  }
  function finish(el){const rec=actors.get(el);if(!rec){if(el){meta(el,'idle');fallbackActors.delete(el);}return;}rec.inAbility=false;rec.action=null;rec.target=rec.rest.slice();meta(el,'idle');el.classList.remove('jw-hero-prep','jw-hero-cast');el.dataset.ability='finish';}
  function handPoint(el,fallback,mechanic){

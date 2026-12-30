@@ -3,10 +3,10 @@ import { playBoardCue, crystalNotes, stopBoardCues } from '../board-instruments.
    the local Canvas replay owns animation. Opponent progress never redraws this board. */
 import { JR, BOOSTERS, jewelsModeRules, adjacent, createJewelsRace, playJewelsRaceSwap, playJewelsRaceBooster, finishJewelsRace, chooseJewelsRaceMove, legalRaceSwaps, advanceJewelsRace, starsOf, isJewelsShowdown, JEWELS_HEROES, normalizeJewelsHero, heroTargets, heroChargeColor, heroPlan } from '../engines/jewels-race-engine.js?v=33.59.40';
 import { createTable } from '../board-table-v33.js?v=33.59.40';
-import { createJewelsRenderer, drawStudioGem, drawStudioHero, drawBoosterIcon, GEM_COLORS, loadJewelsArt, jewelsArtReady, jewelsPowerArtReady } from './studio-renderer.js?v=33.59.41-opal1';
+import { createJewelsRenderer, drawStudioGem, drawStudioHero, drawBoosterIcon, GEM_COLORS, loadJewelsArt, jewelsArtReady, jewelsPowerArtReady } from './studio-renderer.js?v=33.59.41-flow2';
 
 import { tapDestination, gestureDestination } from './touch-input.js?v=33.59.40';
-import { createHeroMotion, heroSprite } from './hero-motion.js?v=33.59.40';
+import { createHeroMotion, heroSprite } from './hero-motion.js?v=33.59.41-flow2';
 import { suggestJewelsSwap, analyzeJewelsSwap } from './advisor.js?v=33.59.40';
 const RIVAL_NAME=(n=>n[Math.floor(Math.random()*n.length)])(['نورة','ماجد','ليان','فهد','سارة','خالد','ريم','سعود']);let rival=RIVAL_NAME;const newRival=(me)=>(rival=globalThis.BS_CAREER_CORE?.botPeople?.(1,[me])?.[0]||RIVAL_NAME) /* 33.35.0: a new person across the table each match, from the same list as every game */; // 33.15.0: the practice rival has a name
 
@@ -27,6 +27,17 @@ let legalCache={epoch:-1,seat:-1,seq:-1,pairs:[]};
 function ownLegal(){const p=player(),seat=mySeat();if(!p?.board||p.done||ctl.state?.finished||!myTurn())return[];if(legalCache.epoch!==ctl.epoch||legalCache.seat!==seat||legalCache.seq!==p.seq)legalCache={epoch:ctl.epoch,seat,seq:p.seq,pairs:legalRaceSwaps(ctl.state,seat)};return legalCache.pairs;}
 // The game state is committed before replay. A failed, suspended or overly
 // long animation must never keep input locked or roll back accepted points.
+let calmPace=false,voiceOn=true;
+try{
+  calmPace=localStorage.getItem('jw.calm')==='1';
+  voiceOn=localStorage.getItem('jw.callout')!=='0';
+}catch{}
+// Leave a margin for slower phones. A suspended animation still has a
+// deadline, independent of and shorter than the server's turn clock.
+function replayLimit(last){
+  const phases=last?.phases?.length||1;
+  return last?.hero?Math.min(9300,5200+phases*460):Math.min(4500,660+phases*(calmPace?790:690));
+}
 let stopReplay=null;
 async function replaySafely(task,limit=1700){
   let timer,stop;const interruption=new Promise(resolve=>{stop=()=>{renderer.cancel();heroMotion.cancel();clearHeroWave();resolve(false);};timer=setTimeout(stop,limit);});
@@ -61,27 +72,35 @@ function announceExtra(last){
  const key=ctl.epoch+':'+last.seat+':'+last.seq;
  if(extraSeen.has(key))return false;
  extraSeen.add(key);if(extraSeen.size>128)extraSeen.delete(extraSeen.values().next().value);
- // Prior announcer may be superseded, but do not cut the actual match hit.
+ if(!voiceOn)return true;
+ // An extra move still earns its badge if the previous voice is finishing.
+ if(extraAudio&&performance.now()<extraVoiceUntil-35)return true;
  extraAudio?.abort();extraAudio=new AbortController();extraVoiceUntil=performance.now()+1060;
- gameCue('extra-move',.94,extraAudio.signal);return true;
+ gameCue('extra-move',.81,extraAudio.signal);return true;
 }
 function gemSound(kind,cascade=0,effect='',layer=0,color){
  if(document.hidden)return;
  if(kind==='special'){
    const cue=effect==='bolt'?'lightning':effect==='crystal'||effect==='storm'||effect==='ball'||effect==='all'||effect==='shuffle'?'crystal':effect==='rh'||effect==='rv'||effect==='cross'||effect==='bombline'?'arrow':effect==='pick'?'forge':'bomb';
-   gameCue(cue,(lightEffects?.65:.83)*(layer?.63:1),fxAudio.signal,Math.min(1.12,1+cascade*.018));
-   if(effect==='bombline'||effect==='bomb2')gameCue('bomb',.44);
+   gameCue(cue,(lightEffects?.44:.62)*(layer?.38:1),fxAudio.signal,Math.min(1.12,1+cascade*.018));
+   if(effect==='bombline'||effect==='bomb2')gameCue('bomb',.28);
    return;
  }
  if(kind==='match'){
-   // A short, colour-specific glass transient over the predecoded impact.
-   if(Number.isInteger(color)&&!lightEffects&&!reduced()&&window.BS_AUDIO?.context){
-     try{playBoardCue([['glass',[0,9,4,12,7,2][color],12,performance.now()<extraVoiceUntil ? .05 : .105]]);}catch{}
+   // Interval and timbre identify a gem even in a cascade. Only one main hit
+   // plays per phase, leaving space for the voice and the soft landing sound.
+   const ratio=[.91,1.09,.97,1.04,1,.94][color]||1;
+   gameCue('match-'+Math.min(3,cascade+1),lightEffects?.39:.53,fxAudio.signal,ratio);return;
+ }
+ if(kind==='made'||kind==='ready'){gameCue('forge',kind==='made'?.31:.44);return;}
+ if(kind==='land'){
+   if(!lightEffects&&!reduced()&&performance.now()>=extraVoiceUntil){
+     const weight=Math.min(12,color||1);
+     try{playBoardCue([['wood',-3-weight*.25,0,.061],['key',-8,22,.047]]);}catch{}
    }
-   gameCue('match-'+Math.min(3,cascade+1),lightEffects?.48:.64,fxAudio.signal,Math.min(1.15,1+cascade*.02));return;}
- if(kind==='made'){gameCue('forge',.55);return;}
- if(kind==='ready'){gameCue('forge',.65);return;}
- let played=false;try{if(window.BS_AUDIO?.context&&typeof crystalNotes==='function'&&typeof playBoardCue==='function'){const notes=kind==='turn'?[['wood',-2,0,.18],['glass',5,30,.19],['glass',12,92,.16]]:crystalNotes(kind,cascade,effect);played=playBoardCue(notes);}}catch{}
+   return;
+ }
+ let played=false;try{if(window.BS_AUDIO?.context&&typeof crystalNotes==='function'&&typeof playBoardCue==='function'){const notes=kind==='turn'?[['wood',-4,0,.10],['glass',0,60,.095]]:kind==='swap'?[['air',-2,0,.057],['key',-6,12,.069]]:crystalNotes(kind,cascade,effect);played=playBoardCue(notes);}}catch{}
  if(!played){const sample={swap:'whoosh',back:'error',select:'select',turn:'go'}[kind];if(sample)sound(sample,kind==='select'?.12:.27);}
 }
 const effectName={rh:'صاروخ أفقي',rv:'صاروخ عمودي',bomb:'قنبلة',bomb2:'انفجار مزدوج',cross:'الصاروخان',storm:'العاصفة',hammer:'المطرقة',pick:'المنقار',ball:'جوهرة النور',crystal:'بلورة الطاقة',bolt:'ضربة البرق',bombline:'موجة صاروخية',all:'مسح كامل'};
@@ -108,7 +127,7 @@ function heroFx(id,seat,kind='strike',last=null){
  const hero=JEWELS_HEROES[id];if(!hero)return Promise.resolve();
  const actor=document.querySelector('.jw-plate[data-seat="'+seat+'"] .jw-hero-portrait');
  if(kind==='strike'){
-   const stage=Math.max(1,Math.min(3,last?.waveIndex||1));gameCue(id,lightEffects?.60:.79,fxAudio.signal,Math.min(1.12,1+(stage-1)*.045));window.BS_AUDIO?.vibrate?.(32);
+   const stage=Math.max(1,Math.min(3,last?.waveIndex||1));gameCue(id,lightEffects?.41:.55,fxAudio.signal,Math.min(1.12,1+(stage-1)*.045));window.BS_AUDIO?.vibrate?.(32);
    // A small name cue in the HUD only. It never covers the playable board.
    const who=actor?.closest('.jw-plate')?.querySelector('.jw-who small');if(who)who.textContent=hero.power;
  }
@@ -178,6 +197,10 @@ function phaseFeedback({seat,gone,phase,depth,effect,instant=false}) {
   // Announce only real, confirmed special/chain events; no simulated points.
   // A celebration never intercepts a tap or adds an animation wait.
   if(!instant&&!reduced()&&!lightEffects&&!document.hidden){
+    // One reaction for the first genuine combo, without replaying during a cast.
+    if(depth===1&&!phase.heroWave&&!charged){
+      const actor=heroOf(seat);if(actor)heroFx(actor.id,seat,'combo');
+    }
     const combo=depth>=3?'سلسلة أسطورية ×'+(depth+1):depth>=2?'سلسلة مذهلة ×'+(depth+1):
       effect==='all'?'عاصفة المنشور':effect==='bomb2'?'انفجار مزدوج':effect==='bombline'?'موجة صواريخ':effect==='cross'?'ضربة متقاطعة':
       effect==='bolt'?'صاعقة متسلسلة':effect==='crystal'?'انفجار البلورة':effect==='ball'||effect==='storm'?'طيف الجواهر':effect==='bomb'||effect==='hammer'?'انفجار طاقة':effect==='rh'||effect==='rv'?'ضربة صاروخية':made?'قوة جديدة':null;
@@ -267,7 +290,7 @@ function bumpScore(seat,points){ctl.scores[seat]=(ctl.scores[seat]||0)+points;co
 /* 33.10.5: three stars on the score bar (100, 200 and 300 points); a new one is cheered */
 const STAR_WORDS=['','⭐ أول نجمة!','⭐⭐ النجمة الثانية!','⭐⭐⭐ ثلاث نجوم!'];
 function paintStars(seat,score,live=false){const plate=document.querySelector(`.jw-plate[data-seat="${seat}"]`);if(!plate)return;const hidden=ctl.mode==='two'&&!showdown()&&seat!==mySeat()&&!ctl.state?.finished,top=JR.STARS[JR.STARS.length-1],stars=hidden?0:starsOf(score);const fill=plate.querySelector('.mm-starbar>i');if(fill)fill.style.width=(hidden?0:Math.min(100,score/top*100))+'%';plate.querySelectorAll('.mm-starbar em').forEach((star,k)=>{const on=k<stars;if(on&&!star.classList.contains('on')&&live){star.classList.add('pop');setTimeout(()=>star.classList.remove('pop'),900);}star.classList.toggle('on',on);});const shown=ctl.starsShown[seat]||0;if(live&&stars>shown&&seat===mySeat()){banner(STAR_WORDS[stars],false,2);sound('levelUp',.42);}if(stars>shown||!live)ctl.starsShown[seat]=stars;}
-const renderer=createJewelsRenderer({canvas,reduceMotion:reduced,lightEffects:()=>lightEffects,onScore:bumpScore,onCascade:banner,onSound:gemSound,onPhase:phaseFeedback,onExtra:onExtraMatch,onHeroWave});
+const renderer=createJewelsRenderer({canvas,calm:()=>calmPace,reduceMotion:reduced,lightEffects:()=>lightEffects,onScore:bumpScore,onCascade:banner,onSound:gemSound,onPhase:phaseFeedback,onExtra:onExtraMatch,onHeroWave});
 window.addEventListener('bs:table-change',()=>renderer.invalidate());
 function refreshJewelsArt(){renderer.invalidate();for(const b of document.querySelectorAll('#jwBoostBar .jw-boost'))drawBoosterIcon(b.querySelector('canvas'),Number(b.dataset.k));}
 loadJewelsArt().then(ok=>{if(ok)refreshJewelsArt();});
@@ -530,7 +553,7 @@ async function runLocal(resolve,seat=mySeat()){
   try{next=resolve(ctl.state);}catch{return false;}
   beginReplay(ctl.state.players[seat],next.players[seat].last);
   ctl.state=next;ctl.busy=true;ctl.replaySeat=seat;ctl.aim=-1;ctl.selected=-1;ctl.aimCell=-1;ctl.hint=null;clearTimeout(ctl.idleTimer);paintSelection();renderHud();renderStatus();
-  try{await replaySafely(()=>animateConfirmed(next.players[seat].last),next.players[seat].last?.hero?6800:Math.min(1850,Math.max(1000,470+(next.players[seat].last?.phases?.length||1)*245)));}finally{if(currentMatch(epoch))ctl.busy=false;}
+  try{await replaySafely(()=>animateConfirmed(next.players[seat].last),replayLimit(next.players[seat].last));}finally{if(currentMatch(epoch))ctl.busy=false;}
   if(!currentMatch(epoch))return false;
   if(seat===mySeat())finishReplay();else if(next.players[seat].last?.hero){heroWaveTimer=setTimeout(clearHeroWave,650);}
   replayHeroCharge=null;ctl.replaySeat=null;renderer.setBoard(player()?.board);ctl.shownSeq=player()?.seq||0;afterRun();return true;
@@ -544,7 +567,7 @@ function sendAction(type,payload){
   const epoch=ctl.epoch;ctl.pending.timer=setTimeout(()=>{if(currentMatch(epoch))revertPending('تأخر تأكيد الحركة، جرّب مرة ثانية');},9000);
 }
 async function trySwap(a,b){
-  if(!canAct()||!adjacent(a,b))return false;drag=null;renderer.showPull(-1,-1,0);const epoch=ctl.epoch,seat=mySeat();ctl.selected=-1;ctl.hint=null;paintSelection();
+  if(!canAct()||!adjacent(a,b))return false;drag=null;const epoch=ctl.epoch,seat=mySeat();ctl.selected=-1;ctl.hint=null;paintSelection();
   const pair=ownLegal().some(([x,y])=>x===a&&y===b||x===b&&y===a);
   if(!pair){ctl.busy=true;renderHud();renderStatus();await replaySafely(()=>renderer.swap(a,b,true),450);if(!currentMatch(epoch))return false;ctl.busy=false;renderer.setBoard(player()?.board);renderHud();renderStatus();gemSound('back');scheduleHint();return false;}
   if(ctl.mode==='online'){sendAction('jewels_swap',{a,b});return true;}
@@ -581,8 +604,9 @@ canvas.addEventListener('pointerup',event=>{
   const release=drag, index=cellAt(event);
   if (release.aim) { drag=null; if(index>=0)useBooster(index); else clearSelection(); return; }
   const {from,to,distance}=dragPair(event);
-  drag=null; renderer.showPull(-1,-1,0);
-  if (to>=0 && distance>=.22) { trySwap(from,to); return; }
+  drag=null;
+  if (to>=0 && distance>=.22 && canAct()) { trySwap(from,to); return; }
+  renderer.showPull(-1,-1,0);
   if (release.pulled || index<0 || distance>=.18) {clearSelection();return;}
   const candidates=ownLegal();
   // Tapping a normal jewel prefers a real four-plus match over activating an
@@ -650,7 +674,7 @@ async function apply(next,{animate=false,signal}={}){
   if(!showdown()&&(state.players[1-seat]?.heroUses||0)>(previous?.players?.[1-seat]?.heroUses||0)){const other=heroOf(1-seat);if(other)heroFx(other.id,1-seat,'celebrate');}
   if(own.seq===oldSeq){renderHud();renderStatus();renderClock();if(state.finished&&!ctl.busy)afterRun();return;}
   const epoch=ctl.epoch;ctl.selected=-1;ctl.hint=null;ctl.aim=-1;ctl.aimCell=-1;paintSelection();
-  if(animate&&!document.hidden&&own.last&&own.last.seq>ctl.shownSeq){const actor=showdown()?own.last.seat:seat;beginReplay(previous.players[actor],own.last);ctl.scores[actor]=Math.max(0,state.players[actor].score-(own.last.total||0));const score=document.querySelector(`.jw-plate[data-seat="${actor}"] .jw-score`);if(score)score.textContent=ctl.scores[actor];ctl.busy=true;ctl.replaySeat=actor;renderHud();renderStatus();const abortReplay=()=>{if(!currentMatch(epoch))return;stopReplay?.();clearFeedback();renderer.cancel();renderer.setBoard(player()?.board);ctl.busy=false;ctl.shownSeq=Math.max(ctl.shownSeq,own.seq);renderHud();renderStatus();};signal?.addEventListener?.('abort',abortReplay,{once:true});try{await replaySafely(()=>animateConfirmed(own.last),own.last?.hero?6800:Math.min(1850,Math.max(1000,470+(own.last?.phases?.length||1)*245)));}finally{signal?.removeEventListener?.('abort',abortReplay);if(currentMatch(epoch))ctl.busy=false;}if(currentMatch(epoch)&&!signal?.aborted){if(actor===mySeat())finishReplay();else if(own.last.hero){heroWaveTimer=setTimeout(clearHeroWave,650);}}replayHeroCharge=null;ctl.replaySeat=null;}
+  if(animate&&!document.hidden&&own.last&&own.last.seq>ctl.shownSeq){const actor=showdown()?own.last.seat:seat;beginReplay(previous.players[actor],own.last);ctl.scores[actor]=Math.max(0,state.players[actor].score-(own.last.total||0));const score=document.querySelector(`.jw-plate[data-seat="${actor}"] .jw-score`);if(score)score.textContent=ctl.scores[actor];ctl.busy=true;ctl.replaySeat=actor;renderHud();renderStatus();const abortReplay=()=>{if(!currentMatch(epoch))return;stopReplay?.();clearFeedback();renderer.cancel();renderer.setBoard(player()?.board);ctl.busy=false;ctl.shownSeq=Math.max(ctl.shownSeq,own.seq);renderHud();renderStatus();};signal?.addEventListener?.('abort',abortReplay,{once:true});try{await replaySafely(()=>animateConfirmed(own.last),replayLimit(own.last));}finally{signal?.removeEventListener?.('abort',abortReplay);if(currentMatch(epoch))ctl.busy=false;}if(currentMatch(epoch)&&!signal?.aborted){if(actor===mySeat())finishReplay();else if(own.last.hero){heroWaveTimer=setTimeout(clearHeroWave,650);}}replayHeroCharge=null;ctl.replaySeat=null;}
   if(!currentMatch(epoch)||signal?.aborted)return;ctl.shownSeq=Math.max(ctl.shownSeq,own.seq);renderer.setBoard(player().board);paintSelection();afterRun();
 }
 try{table=createTable({game:'jewels',roomOptions:()=>({variant:selectedVariant()}),quickNote:'نفس البداية والنتيجة الأعلى تفوز.',roomNote:'أنشئ غرفة وشارك رمزها. المواجهة بلوحة مشتركة؛ السباقات بلوحتين.',lobbyNote:(next,isPublic)=>jewelsModeRules(next.variant).name+' · '+jewelsModeRules(next.variant).moves+' حركة · '+(isPublic?'تبدأ عند اكتمال المقاعد.':'شارك الرمز مع صديقك.'),apply,onLobby:()=>{if(!$('#game').hidden)showMenu();setMode('online');},onMenu:()=>{if(!$('#game').hidden)showMenu();},onStatus:()=>{},onError:message=>{if(ctl.pending)revertPending(message);else window.BS_PLATFORM?.toast?.(message);}});}catch(error){console.error('jewels online unavailable',error);}
@@ -673,6 +697,19 @@ $('#jwCover')?.addEventListener('load',()=>{if(heroFrame)cancelAnimationFrame(he
 $('#jwCover')?.addEventListener('error',()=>{$('#jwCover').hidden=true;$('#jwHero').hidden=false;paintHero();});
 if(coverReady())$('#jwHero').hidden=true;else{paintHero();if(!reduced())heroFrame=requestAnimationFrame(heroLoop);}
 /* 33.10.5: the settings sheet (sound, light effects, the boosters, the way out) */
+function bindPreference(id,key,get,set){
+  const control=$(id);if(!control)return;
+  const paint=()=>control.setAttribute('aria-checked',String(get()));
+  paint();
+  control.addEventListener('click',()=>{
+    set(!get());paint();
+    try{localStorage.setItem(key,get()?'1':'0');}catch{}
+  });
+}
+bindPreference('#jwCalm','jw.calm',()=>calmPace,value=>{calmPace=value;});
+bindPreference('#jwCallout','jw.callout',()=>voiceOn,value=>{
+  voiceOn=value;if(!value){extraAudio?.abort();extraAudio=null;extraVoiceUntil=0;}
+});
 function openSettings(open){const sheet=$('#jwSettings');if(!sheet)return;sheet.hidden=!open;if(open){$('#jwSettingsClose').focus({preventScroll:true});sound('open',.2);}else $('#jwSettingsOpen')?.focus({preventScroll:true});}
 $('#jwSettingsOpen')?.addEventListener('click',()=>{unlock();openSettings(true);});
 $('#jwSettingsClose')?.addEventListener('click',()=>openSettings(false));

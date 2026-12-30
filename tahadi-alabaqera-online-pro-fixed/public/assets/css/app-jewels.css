@@ -151,6 +151,23 @@ html body.jewels-page #menu .gm33-lobby .gm33-start{color:#391e00!important;-web
 /* A named layer lets the live arena replace the historic !important skins
    without changing shared lobby or dialogs. */
 @layer jewelArena {
+#jwSettings .jw-toggle{
+ width:46px;height:28px;border:1px solid #ab99e6;background:#302551;
+ padding:3px;border-radius:20px;display:flex;justify-content:flex-end;align-items:center
+}
+#jwSettings .jw-toggle:after{content:"";width:20px;height:20px;border-radius:50%;background:#fff;display:block}
+#jwSettings .jw-toggle[aria-checked=true]{justify-content:flex-start;background:#147e84;border-color:#70f3eb}
+#jwSettings .jw-toggle:focus-visible{outline:2px solid #ffda86}
+#jwSettings .jw-sheet-card{max-height:92dvh!important;overflow-y:auto!important;overscroll-behavior:contain;padding:14px!important}
+#jwSettings summary{cursor:pointer;color:#ecdeff;line-height:2;font-weight:700}
+#jwSettings .jw-sheet-actions{display:flex!important;gap:6px!important}
+#jwSettings .jw-sheet-actions button{flex:1 1 45%!important;min-height:42px!important;padding:6px!important;font-size:13px!important}
+@media(orientation:landscape) and (max-height:500px){
+ #jwSettings .mm-set-list{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important}
+ #jwSettings .mm-set-row{font-size:12px!important;min-height:48px!important;gap:5px!important;padding:3px 6px!important}
+ #jwSettings .jw-sheet-card{width:min(94vw,510px)!important;gap:5px!important}
+}
+
 /* The room lobby can retain its players while the match runs. Its old
    display rule must never reserve a second viewport above the canvas. */
 body.jewels-page #menu[hidden],body.jewels-page.game-running #menu{display:none!important}
@@ -220,7 +237,37 @@ body.jewels-page #menu[hidden],body.jewels-page.game-running #menu{display:none!
 #game .jw-who{left:calc(var(--side-x) - 11.5%)!important;bottom:3%!important;width:23%!important;height:auto!important}
 #game .jw-who b{display:block!important;font-size:clamp(10px,2.8cqw,16px)!important;line-height:1.5!important;max-width:none!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;text-shadow:0 1px 4px #000!important;background:#1009219c!important;border-radius:20px!important}
 #game .jw-arena-mascot{left:calc(var(--side-x) - 11%)!important;bottom:0!important;width:22%!important;height:77%!important;opacity:0!important;pointer-events:none!important}
-#game .jw-arena-mascot[data-pose=cast]{opacity:1!important}
+/* Replace the matching portrait during an ability. Keep the name,
+   profile target and score outside the animated layer. */
+#game .jw-hero-portrait{
+ width:26%!important;left:calc(var(--side-x) - 13%)!important;height:96%!important;
+ bottom:1%!important;overflow:visible!important;isolation:isolate;z-index:0!important;
+ transition:opacity 270ms ease-out!important
+}
+#game .jw-hero-portrait:before{
+ content:""!important;position:absolute!important;display:block!important;z-index:-1!important;
+ inset:-3% -7% -2%!important;width:auto!important;height:auto!important;transform:none!important;
+ background:radial-gradient(ellipse at 50% 67%,var(--hero-color) -90%,#19153b 69%,#100e2c 100%)!important;
+ mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent)!important;
+ border:0!important;opacity:1!important;border-radius:0!important
+}
+#game .jw-hero-portrait:after{
+ content:""!important;display:block!important;position:absolute!important;inset:10% 4% auto!important;
+ aspect-ratio:1!important;width:92%!important;height:auto!important;z-index:-1!important;
+ border-radius:50%!important;box-sizing:border-box!important;
+ background:radial-gradient(circle,transparent 57%,#ffffff55 58%,transparent 60%),conic-gradient(from 25deg,transparent,var(--hero-color),transparent 36%,transparent 52%,var(--hero-color),transparent 86%)!important;
+ mask-image:radial-gradient(circle,transparent 54%,black 58% 68%,transparent 70%)!important;
+ opacity:.72!important;transform:rotate(-36deg)!important;transition:transform 950ms ease-out!important
+}
+#game .jw-hero-portrait[data-pose=cast]:after{transform:rotate(64deg)!important}
+#game .jw-hero-portrait:is([data-pose=cast],[data-pose=win],[data-pose=charge]){opacity:1!important;transition-duration:180ms!important}
+#game .jw-hero-portrait[data-gesture=intro][data-pose=win]{opacity:0!important}
+#game .jw-who{z-index:2!important}
+#game .jw-plate .jw-wave-badge{position:absolute!important;top:30%!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:26%!important;white-space:nowrap!important;z-index:3!important;pointer-events:none!important}
+#game .jw-wave-badge span{max-width:17cqw!important;text-overflow:ellipsis!important;overflow:hidden!important}
+#game .jw-plate.on-turn .jw-who b{box-shadow:inset 0 -1px var(--glint)!important}
+#game .jw-plate.hero-charged .jw-player-track{box-shadow:0 0 8px var(--glint),0 0 2px #fff!important}
+@media(prefers-reduced-motion:reduce){#game .jw-hero-portrait{transition:none!important}}
 #game .jw-clock,#game .opal-turn{left:43%!important;top:56%!important;display:grid!important;place-items:center!important;width:14%!important;height:16%!important;box-sizing:border-box!important;
  font:600 min(3.65cqw,12cqh) Georgia,serif!important;background:linear-gradient(#292045,#11102b)!important;border:1px solid #ab9bcc!important;border-radius:40px!important;box-shadow:inset 0 0 7px #7776c755!important}
 #game .opal-turn{width:23%!important;left:38.5%!important;top:80%!important;height:16%!important;font-weight:bold!important;font-family:inherit!important;font-size:min(3.28cqw,10cqh)!important;color:#75f6ed!important;border-color:currentColor!important;background:#0b2736!important}
