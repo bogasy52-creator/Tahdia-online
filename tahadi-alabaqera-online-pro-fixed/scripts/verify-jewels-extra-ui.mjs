@@ -12,6 +12,8 @@ try{
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   // Observe the real audio manager cue while respecting user mute.
   await page.goto(new URL('jewels',runtime.url).href);
+  // A solo run always has legal local moves. The default duel can open on the opponent.
+  await page.locator('.lb-pane [data-jw-variant="classic"]').first().tap();
   await page.locator('.lb-go').tap();
   await page.waitForFunction(()=>window.BS_JEWELS?.state?.extraRules===1&&window.BS_JEWELS.artReady&&!window.BS_JEWELS.busy);
   const cdp=await ctx.newCDPSession(page);

@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-41';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-c6bb5958fa46';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-1e9fe91cac7a';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.41",
@@ -397,6 +397,7 @@ const ON_DEMAND = [
   "/assets/css/jackaroo-v33-9.css",
   "/assets/css/jewels-mm-v33-10-5.css",
   "/assets/css/jewels-mm-v33-9-9.css",
+  "/assets/css/jewels-opal.css",
   "/assets/css/jewels-original.css",
   "/assets/css/jewels-studio-v33-10.css",
   "/assets/css/jewels-v33-9-5.css",
@@ -608,6 +609,15 @@ const ON_DEMAND = [
   "/assets/jewels/arena-tools-v33-59-13.webp",
   "/assets/jewels/arena-tools-v33-59-38.webp",
   "/assets/jewels/gems-v33-9-9.webp",
+  "/assets/jewels/opal-court.webp",
+  "/assets/jewels/opal-crown.webp",
+  "/assets/jewels/opal-eagle.webp",
+  "/assets/jewels/opal-frame.webp",
+  "/assets/jewels/opal-gems.webp",
+  "/assets/jewels/opal-hammer.webp",
+  "/assets/jewels/opal-powers.webp",
+  "/assets/jewels/opal-sky.webp",
+  "/assets/jewels/opal-vortex.webp",
   "/assets/js/account-recovery.js",
   "/assets/js/adaptive-board-layout.js",
   "/assets/js/admin-live-v32.js",

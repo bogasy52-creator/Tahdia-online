@@ -394,7 +394,7 @@ de049cc7bc5d46102ad303cb869ede6806eadfec80b860f2e4952de1e92b65bb  ./public/asset
 a8e04a8be50762b4284fd6c3e33a64106a177fde6e2cceabdf169a859d0b8bdf  ./public/assets/css/app-index-tail.css
 84b7793c1dd1d555be5ac87b68b4a3b5c61b7824a7d562acc75f27604fcf58ad  ./public/assets/css/app-index.css
 1157877340bc5d33ff9730f3cc46bf5bb40b67edff9c96aa76789bb411b19ed2  ./public/assets/css/app-jackaroo.css
-dd356017ce54577ac0bead294938519f887f69497387bed30a676c441ccf2944  ./public/assets/css/app-jewels.css
+f3f39e9843a8b8e30b7515d2290f0b06cc5b381028c6974f77ab968ab22da307  ./public/assets/css/app-jewels.css
 37de782ef5e7a97bbf24cad355ce02795049cfc74a7887966dcb5d9699be9ca8  ./public/assets/css/app-journey-tail.css
 4e6c34df3308a3ff406b1b85376fcc4c05c4aceb189e7cf1eaf2d39ee4f5e6e5  ./public/assets/css/app-journey.css
 a86c1b44754e49da63825d0c6bb02b2ffd23bbc05582d8c9966c8ceadf07a2d7  ./public/assets/css/app-labyrinth.css
@@ -508,6 +508,7 @@ bb7caa7549beccb389ac9d677814454a8d9bb783d56a56c89ba94b37abdb496b  ./public/asset
 35a75f05a094cb49c2c11f9b7ba4833ff64a314d511d0b926a464baed816e301  ./public/assets/css/jackaroo-v33-9.css
 20002654e82161ccd13fd1ec9c76635a910ced54353d97cdd50a9f58d4dbad33  ./public/assets/css/jewels-mm-v33-10-5.css
 312a46c1d2da67102dbc3d6545f0c8bf533ef981865662c41352728aad05cf35  ./public/assets/css/jewels-mm-v33-9-9.css
+c201010796095b98fe4be892652e3609055266d532b4940db33869baac45c889  ./public/assets/css/jewels-opal.css
 67c728428caf6f0ea8287873dd5f571f1d1479167e93c8ed7ac743a6bca468f4  ./public/assets/css/jewels-original.css
 54d59d75423ee88abd89c37eaa2fdbaaf5dd9c88215781397cd3a48d762f4189  ./public/assets/css/jewels-studio-v33-10.css
 d184284494efca663d3dd88db2065e406e50ab421614a770c1e6410c99bc59ca  ./public/assets/css/jewels-v33-9-5.css
@@ -721,6 +722,15 @@ f59a3cf2b355aebfdc76bd3c85613c480ed10e9a63d6627a1f06ad7bbd6a1d58  ./public/asset
 539d18fcb1e18ff5367fd6358d8d0fffc90c2bea7831a8871a163b9fc0cc6cc0  ./public/assets/jewels/arena-tools-v33-59-13.webp
 c45599447ae4457faea93d3775276c05e8ef4c48673dc31a2935184a4bbc7f94  ./public/assets/jewels/arena-tools-v33-59-38.webp
 424c4dc1a6a953f098c332761fd0da2a8414cb635a3ef1a0ae37a15929b369a3  ./public/assets/jewels/gems-v33-9-9.webp
+8766dfe6539462548e4bd5e5895c89e958419883ab56b47dfd1210248cd0e43d  ./public/assets/jewels/opal-court.webp
+e74468bee1ce795b665387c0574817f0a42caa632b6009518a85944dd4145ef5  ./public/assets/jewels/opal-crown.webp
+ed6c3455bc3d4456601ad19f53bc29afd112df02fa9910f0b80ce38e09af2fac  ./public/assets/jewels/opal-eagle.webp
+370f96b284f14d2b675afe6fa32678ce7e693a175f610b1eb9b2be84fa4a1e7d  ./public/assets/jewels/opal-frame.webp
+2d8abd5f589a84ef0761686ee21cb003763be7cbbb521c2c3d6ee9a16bb814cb  ./public/assets/jewels/opal-gems.webp
+0f76d44ca5bf3373b1510c1d43fe94bbf55b5a83dc094c3e36ee8f8176b0a6d0  ./public/assets/jewels/opal-hammer.webp
+3fa4718c2d983fe625f7c0e34d9621c145bf1a87477c3b621b2e1b1567bd26aa  ./public/assets/jewels/opal-powers.webp
+38761d8340aa7ef12c8b84862fd9461283305e43e0a823329b08ef4d1efcd65a  ./public/assets/jewels/opal-sky.webp
+2a4b999290a7176cc01c8bc7f83abf25c47a43a1af00715aa37523503a5b19d8  ./public/assets/jewels/opal-vortex.webp
 b2fbc655b6472f45a2b72c32dc095dde0af8251b9ad75cd67750d1e8cc2ce3e6  ./public/assets/js/account-recovery.js
 e1037f913688bb76ef9c095cc852e2960115914b726c0181c133b4c569398f08  ./public/assets/js/adaptive-board-layout.js
 4a36f622c48db4c374f6505ec295839b45949af42304ef97c3f4c5cb8bd9bb40  ./public/assets/js/admin-live-v32.js
@@ -875,8 +885,8 @@ f4ee3b2dd6a4dfe5bac82440b72c08640a6cc9491907257bb5bbed579a608a5f  ./public/asset
 de4fe300c5722889c8db36821fa5ca73b88a17b5105beb139d702c947bdedd49  ./public/assets/js/jewels/bot-worker.js
 4f6664456a57931734d7587315e40e0e83eea8ce47e4df26602653995bdecda6  ./public/assets/js/jewels/hero-motion.js
 31d632f6f74a93c13c927e2320b141d63d60baf39fc26ce4dcfcbe560fe34170  ./public/assets/js/jewels/loadout-picker.js
-97e37141507d57a9fccc3dd5f3cf97bdb783ae1e47a483d89c2767a4eae7b63d  ./public/assets/js/jewels/main.js
-324f07f75edcd11a2f03b10e85548b39fe364bf7b9a758059460b021ae1cdda6  ./public/assets/js/jewels/studio-renderer.js
+2950103b763df84d6e48f90e74e46e2701f7f74b12ab9acca6eb4d805d023e52  ./public/assets/js/jewels/main.js
+187845c28050856ce47d2118813645dd202670ff74ae786009eb0ff69217ea72  ./public/assets/js/jewels/studio-renderer.js
 95e799c9931fa2085314299a7a2e1f276ccd99fcf140c069d1bd1d14752f3f8d  ./public/assets/js/jewels/touch-input.js
 87410461a3a59f2864a1aa974f62ed5e78e75cf27e0837712fb586154af4a8c9  ./public/assets/js/journey-client.js
 ae79981f49748b847322503b0795ea78fe7db5c4b3751455857090550d6ce2a8  ./public/assets/js/journey-renderer.js
@@ -1972,7 +1982,7 @@ e7d4985ee0c1f94a7866bb3c95697cf03768283f7914d0e31000a13a37089009  ./public/icon-
 0f09398d082c69f54b4d898ded431ccd72d2a52f2489196b254bd7b638c7fb24  ./public/icon-maskable-512.png
 f72ecf48d15bec893028e4e882f6f9decf916c448d4c9685ea61051a63196092  ./public/index.html
 9557a57d5f2c098b06acd26c5fdc630312f4331a0f3734c15c3469d2688bca40  ./public/jackaroo.html
-7970b95d6276503379f50b80c2bf3c6c72a355342fa5a8fa00e145dc3f957676  ./public/jewels.html
+f02905ce34ba942ebb1724384b72ede3a8eb1bc992c7ad5709d9b5945349c855  ./public/jewels.html
 ee247d3807051d1b2b68b2001e6737a3315502575087711fcefec2f50224db42  ./public/journey.html
 a76ac40ded176105d46c062bcca1691a0122d8de4e496eee947c5c7417290456  ./public/labyrinth.html
 488b7df2fb49844cacc6a0985cc1fb20dc981023bebd1a86b69a50b5b0d15682  ./public/leaderboard.html
@@ -1996,7 +2006,7 @@ da9526b31faca305153a5ec769807a2cd415b47a4414d029f2bc7eb6f27d2aa3  ./public/race.
 32791a93e567458aa2bb63e4e5d7793efa8f460866054a59f6507285cccd4796  ./public/reaction-classic.html
 0bc694f7865036d8a218ea64163d5d0f2981a0ae1cace097345556803311d5e6  ./public/reaction.html
 be904ac301fb276f71c000d3e7966fd38f6aa3f4d9930e97ff92e65ead6d757b  ./public/serpent.html
-e42b64af297298d312fe9d953a96d6b2bd0e2a125c85618a666519a72dc2e7ca  ./public/service-worker.js
+2d991fa22762284bc672af0504df94a7daefa16ce78d648a898eacd251b134aa  ./public/service-worker.js
 c9b6dfa997da3f64d5fd9f0fa3a6dc19740819823df4201a674d98a02f2e0d61  ./public/shop.html
 c21fb3e9c5beeb08243c23b8213e80b573fd60bd313864d24b23bc1aeabdc168  ./public/snakes.html
 0b7fb04b9a3bb386d7b0f0c8985d250fc9f3e5b0c17acee65d28ed9f3fc91815  ./public/social.html
@@ -2220,7 +2230,7 @@ dd6e8db4ddecfc1eb1a0f69196d2887b3eec69b342afc85a5c0532d3658fe56b  ./scripts/rend
 c8a18e8df0eebf9814231b5fe834d73d47f246154188f00fcc565644a26de14b  ./scripts/render-tables-v33-11-6.mjs
 3617a8702c559fdc75b61c161aba2c45f1126ec97a35217c018d76dabb4351cb  ./scripts/render-zahra-v33-10.mjs
 27400c76555662079ac80f98b1d72d3e769a22d8ae71e7076231585ab6c5a4eb  ./scripts/service-worker-runtime.txt
-fa4d65202fb5327695cea390f6749f9f4cc406697438d715c05c7b7df7f5b983  ./scripts/style-bundles.json
+7b820b7b1760ebc8c32812574194641c41ee9228a2374e5f1c41940bb5ae3039  ./scripts/style-bundles.json
 b425444cea982b8042b5865f0bf5553f99ba3ff7297f6c235aada1cf6255bf08  ./scripts/sync-quiz-data.mjs
 99f7d7b07c29af80e16940acad7fbcac0ddf049ac5788f3f771fbdfdc83c482b  ./scripts/test-baloot-voice-browser.mjs
 bb6e45c07114279681f4720dcf1c5097a9ff70d617c01d640db85d1bdc5f5db6  ./scripts/test-browser-v26.mjs
@@ -2257,7 +2267,7 @@ f9b2ddbea5500e1c7dc8dd5ba9ba50c046671d2613eea2e6365c279b684d8568  ./scripts/veri
 e49a18ca199930ca8638b8ec287692c0539fe5fda15dd3079eb7b275fec69367  ./scripts/verify-jewels-booster-duel-ui.mjs
 bb948deb6d707e95602f5acf9d35e9db51289b51aff717c8bf9b77ebe0efa58b  ./scripts/verify-jewels-cinematic-preview.mjs
 ce061b5a55d961b57defac0cee4a89efe943541ae95fdbe5b3f75e9608c8d28b  ./scripts/verify-jewels-crystal-arrows.mjs
-f7b9381dfc58ba0ce5939f1422eacb1d6753a3c9acd458b56e6315228b7efd75  ./scripts/verify-jewels-extra-ui.mjs
+2da05e53c798f2924ed39771ce7b50637ff3e327a359ddd0a290705ad3e1abba  ./scripts/verify-jewels-extra-ui.mjs
 1c144b8cf0991de886148186a0d0b3939e35f7ac07a484e2730ea06b558cb8ab  ./scripts/verify-jewels-extra-worker.mjs
 092e860751a96f5cb12c2870c6b3442842767aab69c0b5b675d4511685536d7e  ./scripts/verify-jewels-heroes-ui.mjs
 d19e984b53f9f077932d5a055e18d61f8ba81b1c3f9a766ffe1cf50590ca81b5  ./scripts/verify-jewels-hunt-ui.mjs

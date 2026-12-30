@@ -124,9 +124,9 @@ function paintCrystal(ctx,x,y,size,color=0,special=''){
 }
 // Original 30-piece sprite atlas (six colors, 18 colored powers, prism,
 // and five tools). Loaded once, drawn directly from the same immutable image.
-export const JEWELS_ART_URL='/assets/jewels/arena-jewels-v33-59-38.webp';
+export const JEWELS_ART_URL='/assets/jewels/opal-gems.webp';
 const LEGACY_JEWELS_ART_URL='/assets/jewels/arena-jewels-v33-59-12.webp';
-export const JEWELS_POWER_ART_URL='/assets/jewels/arena-powers-v33-59-38.webp';
+export const JEWELS_POWER_ART_URL='/assets/jewels/opal-powers.webp';
 const LEGACY_POWER_ART_URL='/assets/jewels/arena-powers-v33-59-17.webp';
 let joyfulArt=null,joyfulLoading=null,toolBadges=null,powerArt=null;
 // Grade texture pixels once at load. This is not a tile redraw or a
@@ -174,7 +174,7 @@ function drawPowerGlow(ctx,x,y,size,color){
  let c=glowAtlas.get(color);if(!c){try{c=globalThis.document?.createElement?.('canvas');if(!c)return;c.width=c.height=96;const cg=c.getContext('2d'),pal=GEM_COLORS[color]||GEM_COLORS[1],glow=cg.createRadialGradient(48,48,4,48,48,48);glow.addColorStop(0,pal.glow+'66');glow.addColorStop(.7,pal.glow+'22');glow.addColorStop(1,'#ffffff00');cg.fillStyle=glow;cg.fillRect(0,0,96,96);glowAtlas.set(color,c);}catch{return;}}if(c)ctx.drawImage(c,x-size*.52,y-size*.52,size*1.04,size*1.04);
 }
 export function drawStudioGem(ctx,x,y,size,color=0,special='',time=0){
-  if(joyfulArt&&!['rh','rv'].includes(special)&&(!['crystal','bolt'].includes(special)||powerArt)){
+  if(joyfulArt&&(!['crystal','bolt'].includes(special)||powerArt)){
    if(special)drawPowerGlow(ctx,x,y,size,color);
    drawJoyfulSprite(ctx,spriteIndex(color,special),x,y,size*(special?1:.94));
    if(special&&time)studioSpark(ctx,x+size*.26,y-size*.25,size*.06,.6+Math.sin(time*.004)*.2);return;
@@ -199,8 +199,8 @@ export function drawBoosterIcon(canvas,index,size=112) {
   else {for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,(i-1)*10,26-i*5,9,0,Math.PI*.1,Math.PI*1.85);ctx.strokeStyle=['#e8ceff','#cb8cff','#a568fa'][i];ctx.lineWidth=8-i;ctx.stroke();}studioSpark(ctx,17,-25,8);studioSpark(ctx,-17,14,5);}
   ctx.restore();
 }
-export const jewelBoardPadding=size=>Math.max(4,Math.round(size*.021));
-const VAULT_DEFAULT=Object.freeze({edge:'#5658bd',light:'#9cbbff',surface:'#27265c',well:'#101329',tile:'#252957',alternate:'#171d40',pattern:'arcade'});
+export const jewelBoardPadding=size=>Math.max(4,Math.round(size*.013));
+const VAULT_DEFAULT=Object.freeze({edge:'#9351ca',light:'#f7e5c9',surface:'#53358b',well:'#311f55',tile:'#1e1535',alternate:'#120e27',pattern:'arcade'});
 const vaultBackdrops=new Map();
 function vaultPalette(p){return !p||p.id==='royal'?VAULT_DEFAULT:p;}
 function paintVaultBed(ctx,size,p){
@@ -209,11 +209,11 @@ function paintVaultBed(ctx,size,p){
  let g=ctx.createLinearGradient(0,0,size,size);g.addColorStop(0,p.light);g.addColorStop(.13,p.edge);g.addColorStop(.55,p.surface);g.addColorStop(.94,p.edge);g.addColorStop(1,p.light);
  studioRound(ctx,.8,.8,size-1.6,size-1.6,size*.026);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#b5a2e08a';ctx.lineWidth=1.2;ctx.stroke();
  studioRound(ctx,pad*.47,pad*.47,size-pad*.94,size-pad*.94,size*.021);ctx.fillStyle=p.well;ctx.fill();ctx.strokeStyle='#16132d';ctx.lineWidth=1.5;ctx.stroke();
- const inset=Math.max(.6,cell*.018);
+ const inset=Math.max(.6,cell*.011);
  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
    const x=pad+col*cell,y=pad+row*cell,odd=(row+col)%2;
-   studioRound(ctx,x+inset,y+inset,cell-2*inset,cell-2*inset,cell*.025);
-   g=ctx.createLinearGradient(0,y,0,y+cell);g.addColorStop(0,odd?p.alternate:p.tile);g.addColorStop(1,odd?p.tile:p.well);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#9e8bc82b';ctx.lineWidth=.6;ctx.stroke();
+   studioRound(ctx,x+inset,y+inset,cell-2*inset,cell-2*inset,cell*.097);
+   g=ctx.createLinearGradient(0,y,0,y+cell);g.addColorStop(0,odd?p.alternate:p.tile);g.addColorStop(1,p===VAULT_DEFAULT?p.alternate:odd?p.tile:p.well);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#9e8bc816';ctx.lineWidth=.6;ctx.stroke();
  }
 }
 function drawVaultBed(ctx,size,p){
@@ -346,7 +346,14 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
     const u=scene.cell,energy=impactEnvelope(t);
     for(const [i,color] of fx.cells){
       const [x,y]=center(i),pal=GEM_COLORS[color]||GEM_COLORS[1],v=energyFor(color);
-      // Small diagonal specular streak: no full-cell rings, no large stars.
+      // Facets refract a coloured pair of short rays before the next drop.
+      ctx.save();ctx.translate(x,y);ctx.rotate((i%5)*.6+t*.38);
+      ctx.fillStyle=v.core;ctx.globalAlpha=energy*.85;
+      for(const sign of [-1,1]){
+        ctx.beginPath();ctx.moveTo(sign*u*.14,0);ctx.lineTo(sign*u*(.25+t*.22),-u*.045);
+        ctx.lineTo(sign*u*(.33+t*.28),0);ctx.lineTo(sign*u*(.25+t*.22),u*.045);ctx.fill();
+      }
+      ctx.restore();
       ctx.save();ctx.translate(x,y);const halo=ctx.createRadialGradient(0,0,0,0,0,u*.47);halo.addColorStop(0,v.light+'be');halo.addColorStop(.42,v.core+'66');halo.addColorStop(1,'#ffffff00');ctx.globalAlpha=energy*.78;ctx.fillStyle=halo;ctx.fillRect(-u*.48,-u*.48,u*.96,u*.96);ctx.rotate(-.65);
       const g=ctx.createLinearGradient(-u*.40,0,u*.40,0);g.addColorStop(0,'#ffffff00');g.addColorStop(.43,pal.glow+'aa');g.addColorStop(.5,'#ffffe5');g.addColorStop(.57,pal.glow+'aa');g.addColorStop(1,'#ffffff00');
       ctx.globalAlpha=energy*.98;ctx.fillStyle=g;ctx.fillRect(-u*.45,-u*.063,u*.90,u*.126);ctx.restore();
@@ -559,13 +566,13 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
         onPhase({depth:k,phase,effect,gone,seat:last.seat,instant:true});onScore(last.seat,phase.pts||0);setBoard(phase.board);continue;
       }
       const cleared=new Set(phase.clear||[]);(phase.fx||[]).forEach(fx=>addFx(fx,cleared));
-      if(!effect)impactLight(gone,k);
+      if(!effect||gone.length<=10)impactLight(gone,k);
       if(k>=2&&!reduceMotion()&&!lightEffects()&&slowFrames<3&&scene.fx.length<10)scene.fx.push({kind:'rim',index:0,depth:k,t0:now(),ms:340});
       const step=Math.max(1,Math.ceil(gone.length/18));for(let j=0;j<gone.length;j+=step)burst(gone[j],effect?7:4);
       // Reduced-motion replays settle synchronously. Play only a single chord,
       // even if the engine resolved many phases on the very same frame.
       if (!reduceMotion() || k===0) {
-        onSound(effect?'special':'match',k,effect);
+        onSound(effect?'special':'match',k,effect,0,gone[0]?.c);
         // A chained rocket or lightning still has its own audible impact.
         if(effect&&!lightEffects()&&!reduceMotion()){const family=name=>['rh','rv','cross','bombline'].includes(name)?'arrow':name==='bolt'?'bolt':/bomb|hammer/.test(name)?'bomb':['crystal','all','storm','ball'].includes(name)?'crystal':name;const found=new Set([family(effect)]);for(const [secondary] of phase.fx||[]){const id=family(secondary);if(found.has(id)||found.size>=3)continue;found.add(id);onSound('special',k,secondary,1);}}
         if(phase.made?.length)onSound('made',k);
@@ -584,7 +591,18 @@ export function createJewelsRenderer({canvas,reduceMotion=()=>false,lightEffects
       const changes=[],made=new Set((phase.made||[]).map(([index])=>index)),fresh=Array(8).fill(0);phase.board.forEach((t,i)=>{if(!scene.tiles.has(t.i)&&!made.has(i))fresh[i%8]++;});
       phase.board.forEach((t,i)=>{const x=i%8,y=Math.floor(i/8);let tile=scene.tiles.get(t.i);if(!tile){tile={id:t.i,c:t.c,s:t.s,x,y:made.has(i)?y:y-fresh[x]-.4,scale:made.has(i)?0:1,alpha:1};scene.tiles.set(t.i,tile);}tile.c=t.c;tile.s=t.s;changes.push({tile,x0:tile.x,y0:tile.y,x,y,made:made.has(i)});});
       const distance=Math.max(1,...changes.map(m=>m.y-m.y0));scene.board=phase.board;
-      if(!await tween(Math.min(330,135+distance*25)*pace,t=>{for(const m of changes){const e=t<.83?(t/.83)**2:1-Math.sin((t-.83)/.17*Math.PI)*.045;m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;if(m.made)m.tile.scale=Math.min(1,t*2)*(1+Math.sin(t*Math.PI)*.13);}},token))return false;
+      // Keep a column together. Ease out at the cell centre without reversing
+      // direction or intersecting the next stone on long falls.
+      const falling=changes.filter(m=>m.made||m.y!==m.y0||m.x!==m.x0);
+      for(const m of falling)m.lag=lightEffects()?0:Math.abs(m.x-3.5)*.014;
+      if(!await tween(Math.min(410,152+83*Math.sqrt(distance))*pace,t=>{
+        for(const m of falling){
+          const u=Math.max(0,(t-m.lag)/(1-m.lag)),q=Math.min(1,u/.91);
+          const e=q*q*(3-2*q);
+          m.tile.x=m.x0+(m.x-m.x0)*e;m.tile.y=m.y0+(m.y-m.y0)*e;
+          m.tile.scale=m.made?Math.min(1,u*2)*(1+.1*Math.sin(u*Math.PI)):1-.026*Math.sin(Math.PI*Math.max(0,(u-.86)/.14));
+        }
+      },token))return false;
       changes.forEach(m=>{m.tile.x=m.x;m.tile.y=m.y;m.tile.scale=1;m.tile.alpha=1;});scene.grid=phase.board.map(t=>t.i);
     }
     invalidate();return active(token);
