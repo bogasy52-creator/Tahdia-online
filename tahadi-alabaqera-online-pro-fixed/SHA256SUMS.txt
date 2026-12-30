@@ -749,7 +749,7 @@ b66726bd83f5c73fab3914ea0daed3a623b933755ca73546231fd9b69facda10  ./public/asset
 307ca12dc41d86f68722f48b77022c72651919b5810285ab7b6fac06c5f60587  ./public/assets/js/arena-worlds-art-v27.js
 2393b280c3bca841ab8df3381c05c6dd6b16873aad36e40a0f18faf5aef64e70  ./public/assets/js/atelier-shop-v30.js
 8b8f295f636678c257a59d87cbc7e6f9eae6e533ea4e53c8b9175191ba5a8ff8  ./public/assets/js/audio-effects.js
-b555daf05e2a084e521d2016ae94de55d7c358f17466de73a7686be514f88bfd  ./public/assets/js/audio-manager.js
+c26387f285944022eeb9761e0a04c1d693fa121cb63391017760dcf12d7679e7  ./public/assets/js/audio-manager.js
 b4e9de9cbe0c8e3252841ec6359733170f52c7f5846b4e57b0e446f611848f67  ./public/assets/js/baloot-cards.js
 9cd4774277c7c6e5ee5872793c9652e45c186e92e0ed2a66c083b8612c155d82  ./public/assets/js/baloot-cup.js
 2cd4a47f56d62eedb71164879ddd30869f451018d6d63d563302d92024964213  ./public/assets/js/baloot-table.js
@@ -792,7 +792,7 @@ d608f52235bcac0e58208c03cd0c4ee2f653da30b857498bc4e67fb58fdadd3d  ./public/asset
 90726952c6a44d569f7e3a66d29631b91ad179107acd4552dbd193726d60f7f9  ./public/assets/js/cognitive-ui-v34.js
 05f79ecbd478b423f8c15241f4c008db0195e990d1c79a3aecb1457ea5bd49a4  ./public/assets/js/color-table-page-v33-14.js
 c0195d047dd24822351f60c970d54d2d118ac0e00668c85872583897c0d29f31  ./public/assets/js/commercial-upgrade-engine.js
-fe970741a9586660095ad2068db9e3ff4c805939dd6f4125680e0d919f27afcc  ./public/assets/js/compact/audio-manager.js
+636cb6f28448bdb9e0f478b1916b5c38abc93de1c1694cc29fe41a06250716af  ./public/assets/js/compact/audio-manager.js
 7783aacdb35e167b7912a6f451157515e7cf22fcd7ccc737c9882c8ad554f873  ./public/assets/js/compact/career-client.js
 43529e95f6156895754785d3da7c1ee7f8b49799d2722c244076fa344328a73c  ./public/assets/js/compact/platform.js
 e45b393fbc99ff2bb106e4983c9e1d67b0170bd3c17acbd7e2f96d62e5156154  ./public/assets/js/compact/profile-core.js
@@ -1982,7 +1982,7 @@ e7d4985ee0c1f94a7866bb3c95697cf03768283f7914d0e31000a13a37089009  ./public/icon-
 0f09398d082c69f54b4d898ded431ccd72d2a52f2489196b254bd7b638c7fb24  ./public/icon-maskable-512.png
 f72ecf48d15bec893028e4e882f6f9decf916c448d4c9685ea61051a63196092  ./public/index.html
 9557a57d5f2c098b06acd26c5fdc630312f4331a0f3734c15c3469d2688bca40  ./public/jackaroo.html
-af31ff14f7b00150b48c6a416037c50f9050faf15607163f82e0bd908ce0b1a8  ./public/jewels.html
+7684c045ae837bad4d5c325f27f9e7ffb6953a54d1e663b2a4dfcb304dee1cc3  ./public/jewels.html
 ee247d3807051d1b2b68b2001e6737a3315502575087711fcefec2f50224db42  ./public/journey.html
 a76ac40ded176105d46c062bcca1691a0122d8de4e496eee947c5c7417290456  ./public/labyrinth.html
 488b7df2fb49844cacc6a0985cc1fb20dc981023bebd1a86b69a50b5b0d15682  ./public/leaderboard.html
@@ -2006,7 +2006,7 @@ da9526b31faca305153a5ec769807a2cd415b47a4414d029f2bc7eb6f27d2aa3  ./public/race.
 32791a93e567458aa2bb63e4e5d7793efa8f460866054a59f6507285cccd4796  ./public/reaction-classic.html
 0bc694f7865036d8a218ea64163d5d0f2981a0ae1cace097345556803311d5e6  ./public/reaction.html
 be904ac301fb276f71c000d3e7966fd38f6aa3f4d9930e97ff92e65ead6d757b  ./public/serpent.html
-173546ed85177fdaea605bbc04cac46830800d38417adcbb956289220ff8f78c  ./public/service-worker.js
+46b100164aa20ca9c6c6aab5f6552f9b75f07cfc7ee9c81484516f6165d57373  ./public/service-worker.js
 c9b6dfa997da3f64d5fd9f0fa3a6dc19740819823df4201a674d98a02f2e0d61  ./public/shop.html
 c21fb3e9c5beeb08243c23b8213e80b573fd60bd313864d24b23bc1aeabdc168  ./public/snakes.html
 0b7fb04b9a3bb386d7b0f0c8985d250fc9f3e5b0c17acee65d28ed9f3fc91815  ./public/social.html
@@ -2219,7 +2219,8 @@ afc417a4317331fa817695f43a1ac7c0aa26ede1dc60349e2cbfd0f8d4abadad  ./scripts/quiz
 1cc9e1579a9df84a712f7a340ff096bda4e3d04967acc2204a22a97bda797626  ./scripts/render-character-preview.mjs
 4b710158d81566e5a0e4d1abc70b5eb8b310615cf81629132f18e9fb63a4508e  ./scripts/render-dice-audio-v133.py
 e95152cacb39415095662d1b1ecbdb84379589f29c5e3aa96a746056f1b7ff16  ./scripts/render-jackaroo-six-v33-11-6.mjs
-a35811da83b1bbe0a5d7c7404746e48515a0e6ab2e716d8e9479ce939f2b84b0  ./scripts/render-jewels-sfx.py
+b8b0c272a73f354bf373fe7c034519d9d8ad8443ad6ff7834da0a4f12f64e57b  ./scripts/render-jewels-flow.py
+1db49c72229aa5e3b910294f5f92ca5b0a8df68b1f41700ee583f55d1da1035f  ./scripts/render-jewels-sfx.py
 83acba4ea8b8035fa60feddd6948744f60c22c5a8a063cbebad6c32a2778982d  ./scripts/render-jewels-studio-v33-10.mjs
 2e7889052a835a6f3b5856c85c6eb33337a85645ef047f1840364c1cc4fff968  ./scripts/render-jewels-vault-cover.mjs
 880f8bd48c749afaf9f212e0d3f850a02a031a5f0fc702ef3fc35d4c09ce316f  ./scripts/render-ludo-classic-v33-11-7.mjs

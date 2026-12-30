@@ -3,6 +3,7 @@ The speech is a local Kokoro-82M English voice performance. Rebuild with
 --voice pointing to the pre-rendered 44.1 kHz mono speech WAV.
 """
 from pathlib import Path
+import runpy
 from argparse import ArgumentParser
 import numpy as np
 from scipy.io import wavfile
@@ -66,6 +67,8 @@ y=blank(.36);put(y,pop(.18,1.36),gain=.5);put(y,sparkle(.29,1.13),.046,gain=.93)
 for name,fx in [('phantom','arrow'),('titan','bomb'),('shadow','crystal'),('volt','lightning')]:
  sr,z=wavfile.read(OUT/(fx+'.wav'));y=blank(.69);put(y,rush(.23,1.15),gain=.47);start=round(.085*RATE);n=min(len(z),len(y)-start);y[start:start+n]+=z[:n]/32768*.88
  put(y,sparkle(.22,1.14),.38,gain=.35);save(name,y)
+# Hero cues use the original layers. Rebuild the quieter board sounds last.
+runpy.run_path(str(Path(__file__).with_name('render-jewels-flow.py')))
 sr,v=wavfile.read(opts.voice)
 assert sr==RATE and v.ndim==1
 v=v.astype(float);v*=.96/max(.001,np.max(abs(v)))
