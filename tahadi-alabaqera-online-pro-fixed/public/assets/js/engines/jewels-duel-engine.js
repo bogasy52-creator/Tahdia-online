@@ -39,6 +39,15 @@ const gem = (s, c, sp = '') => ({ i: ++s.serial, c, s: sp });
 const colorAt = (b, i) => (b[i] && b[i].s !== 'ball' ? b[i].c : -1);
 
 /* ---------- matches ---------- */
+// The top-left anchor must be inside a real two-by-two block (no row wrap).
+function isBox(b,i,c){
+  return c>=0&&xOf(i)<W-1&&i<N-W&&colorAt(b,i)===c&&colorAt(b,i+1)===c&&colorAt(b,i+W)===c&&colorAt(b,i+W+1)===c;
+}
+function boxAt(b,i,c){
+  const x=xOf(i),y=yOf(i);
+  return isBox(b,i,c)||(x>0&&isBox(b,i-1,c))||
+    (y>0&&(isBox(b,i-W,c)||(x>0&&isBox(b,i-W-1,c))));
+}
 function runsOf(b) {
   const runs = [];
   for (let axis = 0; axis < 2; axis++) {
@@ -54,6 +63,10 @@ function runsOf(b) {
       }
     }
   }
+  for(let i=0;i<N-W;i++){
+    const c=colorAt(b,i);
+    if(isBox(b,i,c))runs.push({axis:2,c,cells:[i,i+1,i+W,i+W+1]});
+  }
   return runs;
 }
 /** Groups of touching runs of one colour: each becomes one clear (and maybe one special gem). */
@@ -68,7 +81,8 @@ export function findGroups(b) {
   return groups.map((g) => ({ c: g.c, cells: [...g.set], runs: g.runs }));
 }
 export function specialFor(group, powerRules=1) {
-  const longest = Math.max(...group.runs.map((r) => r.cells.length));
+  // A box refunds a move, but has no line direction of its own.
+  const longest = Math.max(0,...group.runs.filter(r=>r.axis!==2).map(r=>r.cells.length));
   const axes = new Set(group.runs.map((r) => r.axis));
   if (powerRules===2) {
     // 4 → matching-color rocket; 5 or L/T → bomb; 6 → crystal; 7+ → lightning.
@@ -91,7 +105,7 @@ const hasMatchAt = (b, i) => {
   if (n >= 3) return true; n = 1;
   for (let k = y - 1; k >= 0 && colorAt(b, at(x, k)) === c; k--) n++;
   for (let k = y + 1; k < H && colorAt(b, at(x, k)) === c; k++) n++;
-  return n >= 3;
+  return n >= 3 || boxAt(b,i,c);
 };
 const isSpecial = (t) => Boolean(t && t.s);
 const directPower = t => ['ball','crystal','bolt'].includes(t?.s);
@@ -117,6 +131,7 @@ function freshBoard(s) {
       const x = xOf(i), y = yOf(i), bad = new Set();
       if (x > 1 && b[i - 1].c === b[i - 2].c) bad.add(b[i - 1].c);
       if (y > 1 && b[i - W].c === b[i - 2 * W].c) bad.add(b[i - W].c);
+      if (x && y && b[i-1].c===b[i-W].c && b[i-1].c===b[i-W-1].c) bad.add(b[i-1].c);
       const choices = [...Array(JD.COLORS).keys()].filter((c) => !bad.has(c));
       b.push(gem(s, choices[Math.floor(rnd(s) * choices.length)]));
     }
@@ -259,6 +274,9 @@ export function playJewelsSwap(state, seat, a, b) {
   const before = clone(B);
   let first, matchSize=0;
   B[a] = tb; B[b] = ta;
+  // A direct box still counts when a power activation takes priority.
+  const boxes = s.extraRules===1 && ta.c!==tb.c && (boxAt(B,a,tb.c)||boxAt(B,b,ta.c))
+    ? runsOf(B).filter(r=>r.axis===2&&(r.cells.includes(a)||r.cells.includes(b))) : [];
   // special swaps fire at once
   const A = B[b], Bt = B[a]; // A: the gem that moved to b (the one dragged), Bt: the gem now at a
   if (A.s==='bolt'||Bt.s==='bolt') {
@@ -315,8 +333,13 @@ export function playJewelsSwap(state, seat, a, b) {
     first = { clear, make };
     }
   }
+  if(boxes.length){
+    matchSize=Math.max(4,matchSize);
+    const kept=new Set((first.make||[]).map(([i])=>i));
+    first.clear=[...new Set([...first.clear,...boxes.flatMap(r=>r.cells).filter(i=>!kept.has(i))])];
+  }
   s.seq += 1;
-  s.last = { seq: s.seq, seat, kind: 'swap', a, b, before, round: s.round, extra: false, ...(s.extraRules===1?{matchSize}:{}) };
+  s.last = { seq: s.seq, seat, kind: 'swap', ...(boxes.length?{square:boxes[0].cells}:{}), a, b, before, round: s.round, extra: false, ...(s.extraRules===1?{matchSize}:{}) };
   const result = settle(s, seat, first, {});
   Object.assign(s.last, { phases: result.phases, total: result.total, made: result.made });
   finishMove(s, seat, result, { usedMove: true });
@@ -367,6 +390,11 @@ export function playJewelsBooster(state, seat, id, cell) {
 /** Hero strikes are separate from the two workshop tools. All targets and
     refills are resolved by the same seeded board engine on server and client. */
 export const JEWELS_HEROES=Object.freeze({
+ dragon:Object.freeze({id:'dragon',name:'التنين',power:'نَفَس النار',description:'يحرق صفّين غنيّين بالجواهر',color:'#ff633b',need:7,waves:1}),
+ wolf:Object.freeze({id:'wolf',name:'الذئب',power:'قمر الجليد',description:'يوحّد لون خمس جواهر متقاطعة لتكوين قنبلة أو أقوى',color:'#72dfff',need:7,waves:1}),
+ falcon:Object.freeze({id:'falcon',name:'الصقر',power:'عين الصقر',description:'يصطاد أقوى جوهرتين ويصنع سهماً إذا لم يجد هدفاً',color:'#ffd267',need:7,waves:1}),
+ tiger:Object.freeze({id:'tiger',name:'النمر',power:'المخالب',description:'ضربتان قطريتان على اللوحة',color:'#65f3ad',need:7,waves:2}),
+ phoenix:Object.freeze({id:'phoenix',name:'العنقاء',power:'البعث',description:'يجدّد منطقة من اللوحة ويترك قنبلة في قلبها',color:'#fa7bfa',need:7,waves:1}),
  phantom:Object.freeze({id:'phantom',name:'فانتوم',power:'صائد الكنوز',description:'يسحب الجواهر من اللوحة إلى حقيبته ثم يجمع دفعة جديدة',color:'#ff4266',need:7,waves:2}),
  titan:Object.freeze({id:'titan',name:'تيتان',power:'مطر القنابل',description:'يرمي ثلاث قنابل حقيقية بألوان الأحجار ثم يفجّرها معًا',color:'#45baff',need:7,waves:2}),
  shadow:Object.freeze({id:'shadow',name:'شادو',power:'خدع الألوان',description:'يحوّل صفّين إلى مجموعات متطابقة ويصنع قوى جديدة',color:'#b969ff',need:7,waves:2}),
@@ -376,6 +404,7 @@ export const normalizeJewelsHero=(id,fallback='phantom')=>Object.hasOwn(JEWELS_H
 export const heroChargeColor=seat=>seat===0?3:0;
 const regular=(b,i)=>b[i]&&!b[i].s&&b[i].c>=0;
 export const HERO_WAVE_NAMES=Object.freeze({
+ dragon:['نَفَس النار'],wolf:['قمر الجليد'],falcon:['عين الصقر'],tiger:['المخلب الأول','الانقضاض'],phoenix:['البعث'],
  phantom:Object.freeze(['سحب الكنوز','غنيمة ثانية']),
  titan:Object.freeze(['إسقاط القنابل','تفجير متزامن']),
  shadow:Object.freeze(['تحويل اللون','تشكيل تطابق جديد']),
@@ -390,6 +419,39 @@ export function heroWavePlan(board,id,chargeColor=3,wave=0,previous=[]){
  const distance=(a,b)=>Math.abs(xOf(a)-xOf(b))+Math.abs(yOf(a)-yOf(b));
  const away=i=>previous.length?Math.min(...previous.map(x=>distance(i,x))):0;
  const energy=i=>(board[i]?.c===chargeColor?3:0)+(board[i]?.s?2:0);
+ const ranked=cells=>cells.reduce((v,i)=>v+energy(i),0);
+ if(id==='dragon'){
+   const rows=Array.from({length:H},(_,y)=>row(y)).sort((a,b)=>ranked(b)-ranked(a)||a[0]-b[0]);
+   const clear=rows.slice(0,2).flat();
+   return {...empty,mechanic:'flame',origins:clear,clear};
+ }
+ if(id==='wolf'){
+   const crosses=all.filter(i=>xOf(i)>0&&xOf(i)<7&&yOf(i)>0&&yOf(i)<7).map(i=>[i,i-1,i+1,i-W,i+W]);
+   const clear=crosses.sort((a,b)=>ranked(b)-ranked(a)||a[0]-b[0])[0];
+   return {...empty,mechanic:'convert',origins:clear,clear,recolor:clear.map(i=>[i,chargeColor])};
+ }
+ if(id==='falcon'){
+   const power={bolt:6,crystal:5,ball:5,bomb:4,rh:3,rv:3};
+   const targets=all.filter(i=>board[i].s).sort((a,b)=>power[board[b].s]-power[board[a].s]||a-b).slice(0,2);
+   const forge=[];
+   if(targets.length<2){
+     const i=regulars.sort((a,b)=>energy(b)-energy(a)||a-b)[0];
+     targets.push(i);forge.push([i,'rh',board[i].c]);
+   }
+   return {...empty,mechanic:'dive',origins:targets,clear:targets,forge};
+ }
+ if(id==='tiger'){
+   const clear=Array.from({length:8},(_,x)=>at(x,wave?7-x:x));
+   return {...empty,mechanic:'claw',origins:clear,clear};
+ }
+ if(id==='phoenix'){
+   const candidates=regulars.filter(i=>xOf(i)>0&&xOf(i)<7&&yOf(i)>0&&yOf(i)<7);
+   const zone=i=>area(xOf(i),yOf(i),2);
+   const center=candidates.sort((a,b)=>ranked(zone(b))-ranked(zone(a))||a-b)[0];
+   if(center===undefined)return {...empty,mechanic:'rebirth',origins:[27],clear:area(3,3,1)};
+   const clear=zone(center).filter(i=>i!==center&&distance(i,center)<=2);
+   return {...empty,mechanic:'rebirth',origins:[center,...clear],clear,make:[[center,'bomb',board[center].c]]};
+ }
  if(id==='phantom'){
    const color=wave===0?chargeColor:mostColor(board,chargeColor);
    const candidates=all.filter(i=>board[i].c===color&&board[i].s!=='ball').sort((a,b)=>away(b)-away(a)||a-b);
@@ -448,7 +510,7 @@ export function playJewelsHero(state,seat,id,cell){
      phases.push({heroForge:true,heroMechanic:plan.mechanic,clear:[],made:plan.forge.map(([i,sp])=>[i,sp]),recolored:plan.recolor.map(([i])=>i),fx:[],pts:0,board:clone(B),heroWave:n+1,heroWaveStart:true,heroDepth:0});
      s.players[seat].specials+=plan.forge.length;prepared=true;
    }
-   let clear=plan.clear,make=[];
+   let clear=plan.clear,make=plan.make||[];
    if(plan.mechanic==='convert'){
      const groups=findGroups(B),keep=new Set();
      clear=[];

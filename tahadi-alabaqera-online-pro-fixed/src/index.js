@@ -36,7 +36,7 @@ import { createLudoGame, getLegalLudoMoves, applyLudoMove, passLudoTurn } from "
 import { createJackarooGame, getJackarooActions, playJackarooAction } from "../public/assets/js/engines/jackaroo-engine.js";
 import {rivals,duelResult,canRevenge} from './rooms/rivals.js';
 import { TABLE_GAMES, MAX_SEATS, chosenSeats, TABLE_LOBBY_MS, PARTY_TABLE_WAIT_MS, TURN_MS as TABLE_TURN_MS, botTurnMs, startTable, resetTable, playerMove, timeoutMove, actingSeat, canReroll, rerollZahra, rerollKey, isHeldRoll, HELD_ROLL_MS, tableOver, winnerSeats, seatProgress, stepsTime, cleanLook, seatIsBot, isJewelsRaceTable, isPegsRaceTable, DEFAULT_LOOK, FREE_LOOK_ITEMS, tableVariant, seatLimit, isLudoVariant } from "./games/board-tables.js";
-import { publicJewelsRace, finishJewelsRace, jewelsRaceDeadline } from '../public/assets/js/engines/jewels-race-engine.js';
+import { JEWELS_HEROES, publicJewelsRace, finishJewelsRace, jewelsRaceDeadline } from '../public/assets/js/engines/jewels-race-engine.js';
 import { BALOOT_LOBBY_MS, freeBalootSeat, startBalootRoom, applyBalootMove, balootAlarm, balootPlayers, balootRoomView, balootWinFor } from "./games/baloot-server.js";
 import { validTalk } from "../public/assets/js/engines/baloot-talk.js";
 import { handleSocialRequest, authenticate, getSocialStub } from "./social/social-api.js";
@@ -2477,7 +2477,7 @@ export class BoardRoom extends DurableObject {
         let owned=[];try{owned=JSON.parse(request.headers.get('x-bs-characters')||'[]')}catch{}
         player.allowedCharacters=['fox',...(Array.isArray(owned)?owned:[])].filter((id,index,list)=>BOARD_CHARACTERS.includes(id)&&list.indexOf(id)===index);
         const requested=url.searchParams.get('character'),equipped=request.headers.get('x-bs-character');
-        if(this.room.game==='jewels'&&this.room.status==='lobby'){const allowed=new Set(['hammer','cross','storm','pick','shuffle']);const tools=(url.searchParams.get('jewelsTools')||'').split(',').filter(id=>allowed.has(id));player.jewelsTools=[...new Set([...tools,'hammer','cross'])].slice(0,2);const hero=url.searchParams.get('jewelsHero');if(['phantom','titan','shadow','volt'].includes(hero))player.jewelsHero=hero;}
+        if(this.room.game==='jewels'&&this.room.status==='lobby'){const allowed=new Set(['hammer','cross','storm','pick','shuffle']);const tools=(url.searchParams.get('jewelsTools')||'').split(',').filter(id=>allowed.has(id));player.jewelsTools=[...new Set([...tools,'hammer','cross'])].slice(0,2);const hero=url.searchParams.get('jewelsHero');if(Object.hasOwn(JEWELS_HEROES,hero))player.jewelsHero=hero;}
         if(this.room.status==='lobby')player.character=player.allowedCharacters.includes(equipped)?equipped:player.allowedCharacters.includes(requested)?requested:'fox';
         // 33.0.0: the dice and stone a player equipped. An account's come from its career
         // (set by the Worker); a guest shows the free ones it picked.

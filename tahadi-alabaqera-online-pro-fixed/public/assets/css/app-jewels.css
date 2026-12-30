@@ -198,7 +198,7 @@ body.jewels-page #menu[hidden],body.jewels-page.game-running #menu{display:none!
  grid-column:1!important;position:relative!important;inset:auto!important;box-sizing:border-box!important;min-height:0!important;max-height:none!important;min-width:0!important;
  height:100%!important;width:100%!important;margin:0!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:none!important
 }
-#game .jw-hud{grid-row:1/3!important;align-self:end!important;display:block!important;isolation:isolate!important;height:var(--head)!important;max-width:min(100%,calc(var(--head)*3.58))!important;background:url(/assets/jewels/opal-sky.webp) center bottom/100% 100% no-repeat!important;overflow:visible!important}
+#game .jw-hud{grid-row:1/3!important;align-self:end!important;display:block!important;isolation:isolate!important;height:var(--head)!important;max-width:min(100%,calc(var(--head)*3.58))!important;background:url(/assets/jewels/opal-sky-heroes.webp) center bottom/100% 100% no-repeat!important;overflow:visible!important}
 #game .jw-bar button,#game #jwModeLabel{
  display:grid!important;grid-area:1/1/3/2!important;align-self:start!important;place-items:center!important;position:relative!important;inset:auto!important;
  z-index:5!important;width:var(--controls)!important;height:var(--controls)!important;min-height:0!important;min-width:0!important;
@@ -236,32 +236,27 @@ body.jewels-page #menu[hidden],body.jewels-page.game-running #menu{display:none!
 #game .jw-face>*{opacity:0!important}
 #game .jw-who{left:calc(var(--side-x) - 11.5%)!important;bottom:3%!important;width:23%!important;height:auto!important}
 #game .jw-who b{display:block!important;font-size:clamp(10px,2.8cqw,16px)!important;line-height:1.5!important;max-width:none!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;text-shadow:0 1px 4px #000!important;background:#1009219c!important;border-radius:20px!important}
-#game .jw-arena-mascot{left:calc(var(--side-x) - 11%)!important;bottom:0!important;width:22%!important;height:77%!important;opacity:0!important;pointer-events:none!important}
-/* Replace the matching portrait during an ability. Keep the name,
-   profile target and score outside the animated layer. */
+#game .jw-arena-mascot{left:calc(var(--side-x) - 11%)!important;bottom:0!important;width:22%!important;height:77%!important;opacity:1!important;pointer-events:none!important}
+/* Render live selected actors over a character-free arena at all times.
+   Names, profile targets and scores stay outside the animated layer. */
 #game .jw-hero-portrait{
  width:26%!important;left:calc(var(--side-x) - 13%)!important;height:96%!important;
  bottom:1%!important;overflow:visible!important;isolation:isolate;z-index:0!important;
  transition:opacity 270ms ease-out!important
 }
-#game .jw-hero-portrait:before{
- content:""!important;position:absolute!important;display:block!important;z-index:-1!important;
- inset:-3% -7% -2%!important;width:auto!important;height:auto!important;transform:none!important;
- background:radial-gradient(ellipse at 50% 67%,var(--hero-color) -90%,#19153b 69%,#100e2c 100%)!important;
- mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent)!important;
- border:0!important;opacity:1!important;border-radius:0!important
-}
+#game .jw-hero-portrait:before{display:none!important}
 #game .jw-hero-portrait:after{
  content:""!important;display:block!important;position:absolute!important;inset:10% 4% auto!important;
  aspect-ratio:1!important;width:92%!important;height:auto!important;z-index:-1!important;
  border-radius:50%!important;box-sizing:border-box!important;
  background:radial-gradient(circle,transparent 57%,#ffffff55 58%,transparent 60%),conic-gradient(from 25deg,transparent,var(--hero-color),transparent 36%,transparent 52%,var(--hero-color),transparent 86%)!important;
  mask-image:radial-gradient(circle,transparent 54%,black 58% 68%,transparent 70%)!important;
- opacity:.72!important;transform:rotate(-36deg)!important;transition:transform 950ms ease-out!important
+ opacity:0!important;transform:rotate(-36deg)!important;transition:transform 950ms ease-out,opacity 180ms ease-out!important
 }
+#game .jw-hero-portrait:is([data-pose=cast],[data-pose=charge]):after{opacity:.72!important}
 #game .jw-hero-portrait[data-pose=cast]:after{transform:rotate(64deg)!important}
 #game .jw-hero-portrait:is([data-pose=cast],[data-pose=win],[data-pose=charge]){opacity:1!important;transition-duration:180ms!important}
-#game .jw-hero-portrait[data-gesture=intro][data-pose=win]{opacity:0!important}
+#game .jw-hero-portrait[data-gesture=intro][data-pose=win]{opacity:1!important}
 #game .jw-who{z-index:2!important}
 #game .jw-plate .jw-wave-badge{position:absolute!important;top:30%!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:26%!important;white-space:nowrap!important;z-index:3!important;pointer-events:none!important}
 #game .jw-wave-badge span{max-width:17cqw!important;text-overflow:ellipsis!important;overflow:hidden!important}
@@ -338,6 +333,20 @@ body.jewels-page #menu[hidden],body.jewels-page.game-running #menu{display:none!
 }
 }
 }
+
+/* Royal guardians. Keep all responses outside the touch plane. */
+dialog.jw-hero-gallery[open]{overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y!important;padding:14px!important;background:linear-gradient(155deg,#362464,#171333 54%,#21113b)!important;border:1px solid #b3a5e38a!important}
+.jw-hero-gallery .jw-hero-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.jw-hero-gallery .jw-hero-roster button.jw-hero-choice{height:clamp(145px,23dvh,205px)!important;grid-template-rows:minmax(0,1fr) 21px 38px!important;position:relative;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--hero-color) 29%,#161331),#100e26 73%)!important;padding:3px!important}
+.jw-hero-gallery .jw-hero-choice img{object-fit:contain!important}
+.jw-hero-gallery .jw-hero-choice small{font-size:clamp(9px,2.52vw,11px)!important;line-height:1.24!important;align-self:start}
+.jw-hero-gallery .jw-hero-choice[aria-checked=true]:after{content:'✓';position:absolute;top:4px;right:4px;border-radius:50%;color:#161330;background:#ffe4a1;width:20px;line-height:20px;font-size:15px}
+@media(max-width:359px){.jw-hero-gallery .jw-hero-roster{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(orientation:landscape) and (min-width:675px){.jw-hero-gallery .jw-hero-roster{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+#game .jw-wrap.jw-neck{box-shadow:0 0 12px #bc74fe8c,0 0 0 1px #ffefa2ad!important}
+#game .jw-wrap.jw-clutch{box-shadow:0 0 18px #ff714f88,0 0 0 2px #ffbd71!important}
+#game:has(.jw-clutch) .jw-clock{color:#ffeab7!important;background:#601838!important;box-shadow:0 0 9px #ff763655!important}
+#game .jw-hero-portrait:is([data-hero=dragon],[data-hero=wolf],[data-hero=phoenix],[data-hero=falcon],[data-hero=tiger]) img{object-fit:contain!important;object-position:bottom center!important;transform-origin:center 80%;filter:drop-shadow(0 2px 4px #100524aa)}
 
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */

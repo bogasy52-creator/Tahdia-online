@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-41';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-337029028178';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-2f47905e2727';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.41",
@@ -577,18 +577,22 @@ const ON_DEMAND = [
   "/assets/heroes/robot.webp",
   "/assets/heroes/samurai.webp",
   "/assets/heroes/viking.webp",
+  "/assets/jewels-heroes/dragon.webp",
+  "/assets/jewels-heroes/falcon.webp",
   "/assets/jewels-heroes/phantom-cast.webp",
   "/assets/jewels-heroes/phantom-charge.webp",
   "/assets/jewels-heroes/phantom-face.webp",
   "/assets/jewels-heroes/phantom-idle.webp",
   "/assets/jewels-heroes/phantom-win.webp",
   "/assets/jewels-heroes/phantom.webp",
+  "/assets/jewels-heroes/phoenix.webp",
   "/assets/jewels-heroes/shadow-cast.webp",
   "/assets/jewels-heroes/shadow-charge.webp",
   "/assets/jewels-heroes/shadow-face.webp",
   "/assets/jewels-heroes/shadow-idle.webp",
   "/assets/jewels-heroes/shadow-win.webp",
   "/assets/jewels-heroes/shadow.webp",
+  "/assets/jewels-heroes/tiger.webp",
   "/assets/jewels-heroes/titan-cast.webp",
   "/assets/jewels-heroes/titan-charge.webp",
   "/assets/jewels-heroes/titan-face.webp",
@@ -601,6 +605,7 @@ const ON_DEMAND = [
   "/assets/jewels-heroes/volt-idle.webp",
   "/assets/jewels-heroes/volt-win.webp",
   "/assets/jewels-heroes/volt.webp",
+  "/assets/jewels-heroes/wolf.webp",
   "/assets/jewels/arena-jewels-v33-59-12.webp",
   "/assets/jewels/arena-jewels-v33-59-38.webp",
   "/assets/jewels/arena-powers-v33-59-17.webp",
@@ -616,8 +621,10 @@ const ON_DEMAND = [
   "/assets/jewels/opal-gems.webp",
   "/assets/jewels/opal-hammer.webp",
   "/assets/jewels/opal-powers.webp",
+  "/assets/jewels/opal-sky-heroes.webp",
   "/assets/jewels/opal-sky.webp",
   "/assets/jewels/opal-vortex.webp",
+  "/assets/jewels/royal-bomb.webp",
   "/assets/js/account-recovery.js",
   "/assets/js/adaptive-board-layout.js",
   "/assets/js/admin-live-v32.js",

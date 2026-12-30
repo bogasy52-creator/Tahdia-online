@@ -1,6 +1,6 @@
 /* The same authoritative practice engine, off the UI thread.
    No network, no scoring changes, and no opponent state exposed online. */
-import {chooseJewelsRaceMove,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace} from '../engines/jewels-race-engine.js?v=33.59.40';
+import {chooseJewelsRaceMove,playJewelsRaceSwap,playJewelsRaceBooster,finishJewelsRace} from '../engines/jewels-race-engine.js?v=33.59.41-nova1';
 let generation=0;
 function choose(state,seat,level){return chooseJewelsRaceMove(state,seat,level);}
 self.addEventListener('message',event=>{

@@ -9,6 +9,15 @@
   ];
   const key='bs-jewels-tools',modeKey='bs-jewels-variant',heroKey='bs-jewels-hero';
   const heroes=[['phantom','فانتوم','صائد الكنوز','يسحب الجواهر ويجمع دفعتين','#ff4266',''],['titan','تيتان','مطر القنابل','يسقط ٣ قنابل ثم يفجّرها','#45baff',''],['shadow','شادو','خدع الألوان','يحوّل الأحجار لتطابقات وقوى','#b969ff',''],['volt','فولت','مفاعل السلاسل','يلقط القوى ويشغّلها معًا','#50f0ad','']];
+  const guardians=[
+    ['dragon','التنين','نَفَس النار','يحرق صفّين من الجواهر','#ff633b'],
+    ['wolf','الذئب','قمر الجليد','يوحّد لون خمس جواهر متقاطعة','#72dfff'],
+    ['falcon','الصقر','عين الصقر','يصطاد القوى أو يصنع سهماً','#ffd267'],
+    ['tiger','النمر','المخالب','يضرب اللوحة قطريًا مرتين','#65f3ad'],
+    ['phoenix','العنقاء','البعث','يجدّد منطقة ويترك قنبلة','#fa7bfa']
+  ];
+  heroes.unshift(...guardians);
+  const guardian=id=>guardians.some(g=>g[0]===id);
   let hero='phantom';try{const saved=localStorage.getItem(heroKey);if(heroes.some(h=>h[0]===saved))hero=saved;}catch{}
   function selectHero(id){if(!heroes.some(h=>h[0]===id))return;hero=id;try{localStorage.setItem(heroKey,id);}catch{}paint();}
   function mountHeroes(el,onPick){
@@ -16,7 +25,7 @@
     const title=document.createElement('b');title.className='jw-hero-h';title.textContent='بطلك الأسطوري';
     const row=document.createElement('div');row.className='jw-hero-roster';row.setAttribute('role','radiogroup');row.setAttribute('aria-label','اختر بطلك');
     for(const [id,name,power,description,color,chargeName] of heroes){
-      const b=document.createElement('button');b.type='button';b.className='jw-hero-choice';b.dataset.jwHero=id;b.style.setProperty('--hero-color',color);b.setAttribute('role','radio');b.setAttribute('aria-label',name+'، '+power+'، '+description);
+      const b=document.createElement('button');b.type='button';b.className='jw-hero-choice';b.dataset.jwHero=id;if(guardian(id))b.classList.add('jw-guardian');b.style.setProperty('--hero-color',color);b.setAttribute('role','radio');b.setAttribute('aria-label',name+'، '+power+'، '+description);
       const art=document.createElement('img');art.src='/assets/jewels-heroes/'+id+'.webp';art.alt='';art.decoding='async';const label=document.createElement('span');label.textContent=name;const ability=document.createElement('small');ability.textContent=power+' · '+description;b.append(art,label,ability);b.addEventListener('click',()=>{selectHero(id);onPick?.();});row.append(b);
     }
     const note=document.createElement('p');note.className='jw-hero-note';note.textContent='اجمع ٧ نجوم زرقاء أو دوائر حمراء حسب جهتك. فعّل البوستر ثم أعد شحنه!';section.append(title,row,note);el.append(section);for(const b of row.querySelectorAll('[data-jw-hero]'))b.setAttribute('aria-checked',String(b.dataset.jwHero===hero));
@@ -37,7 +46,7 @@
   function paint(){
     for(const el of mounts){
       for(const b of el.querySelectorAll('[data-jw-hero]'))b.setAttribute('aria-checked',String(b.dataset.jwHero===hero));
-      const active=heroes.find(h=>h[0]===hero),chip=el.querySelector('.jw-hero-chip');if(chip){chip.querySelector('img').src='/assets/jewels-heroes/'+hero+'-face.webp';chip.querySelector('span').textContent=active[1]+' · البطل';chip.style.setProperty('--hero-color',active[4]);chip.setAttribute('aria-label','تغيير البطل: '+active[1]);}
+      const active=heroes.find(h=>h[0]===hero),chip=el.querySelector('.jw-hero-chip');if(chip){chip.querySelector('img').src='/assets/jewels-heroes/'+hero+(guardian(hero)?'.webp':'-face.webp');chip.querySelector('span').textContent=active[1]+' · البطل';chip.style.setProperty('--hero-color',active[4]);chip.setAttribute('aria-label','تغيير البطل: '+active[1]);}
       const names=selected.map(id=>tools.find(t=>t[0]===id)[1]);
       el.querySelector('.jw-loadout-note').textContent=names.join(' + ')+' · لكل أداة استخدام مجاني واحد';
       for(const b of el.querySelectorAll('[data-jw-variant]'))b.setAttribute('aria-checked',String(b.dataset.jwVariant===variant));const note=el.querySelector('.jw-variant-note');if(note)note.textContent=modes.find(m=>m[0]===variant)[2];

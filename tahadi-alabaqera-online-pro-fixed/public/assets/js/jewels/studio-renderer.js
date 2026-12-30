@@ -128,6 +128,37 @@ export const JEWELS_ART_URL='/assets/jewels/opal-gems.webp';
 const LEGACY_JEWELS_ART_URL='/assets/jewels/arena-jewels-v33-59-12.webp';
 export const JEWELS_POWER_ART_URL='/assets/jewels/opal-powers.webp';
 const LEGACY_POWER_ART_URL='/assets/jewels/arena-powers-v33-59-17.webp';
+// One master texture. Only the ruby facets take the matching hue.
+let bombArt=null;
+const bombSkins=new Map();
+function royalBomb(ctx,x,y,size,color,time){
+  if(!bombArt)return false;
+  let skin=bombSkins.get(color);
+  if(!skin){
+    try{
+      skin=document.createElement('canvas');skin.width=skin.height=256;
+      const g=skin.getContext('2d',{willReadFrequently:true});
+      g.drawImage(bombArt,0,0,256,256);
+      if(color!==0){
+        const frame=g.getImageData(0,0,256,256),data=frame.data;
+        const tint=[[1,0,.08],[1,.82,.025],[.01,1,.32],[.02,.64,1],[.76,.12,1],[1,.36,.014]][color];
+        for(let i=0;i<data.length;i+=4){
+          const r=data[i],a=data[i+1],b=data[i+2],lo=Math.min(a,b),chroma=r-lo;
+          if(data[i+3]<4||chroma<8||r<=a||i<256*80*4)continue;
+          const mask=Math.min(1,Math.max(0,((r-a)/chroma-.51)*4));
+          for(let k=0;k<3;k++)data[i+k]+=(lo+chroma*tint[k]-data[i+k])*mask;
+        }
+        g.putImageData(frame,0,0);
+      }
+      bombSkins.set(color,skin);
+    }catch{return false;}
+  }
+  drawPowerGlow(ctx,x,y,size,color);
+  const d=size*1.055;
+  ctx.drawImage(skin,x-d*.485,y-d*.545,d,d);
+  if(time)studioSpark(ctx,x+d*.294,y-d*.365,d*(.06+.016*Math.cos(time*.016+x)),.94);
+  return true;
+}
 let joyfulArt=null,joyfulLoading=null,toolBadges=null,powerArt=null;
 // Grade texture pixels once at load. This is not a tile redraw or a
 // per-frame CSS filter: all subsequent Canvas draws use a cached bitmap.
@@ -152,10 +183,11 @@ export function loadJewelsArt(){
      img.onerror=()=>{if(!retried){retried=true;img.src=fallback;}else resolve(false);};img.src=src;
    });
  }
+ const bomb=load('/assets/jewels/royal-bomb.webp',JEWELS_POWER_ART_URL,256,256,x=>bombArt=x);
  const tools=load('/assets/jewels/arena-tools-v33-59-38.webp','/assets/jewels/arena-tools-v33-59-13.webp',800,160,x=>toolBadges=x);
  const gems=load(JEWELS_ART_URL,LEGACY_JEWELS_ART_URL,960,800,x=>joyfulArt=x);
  const powers=load(JEWELS_POWER_ART_URL,LEGACY_POWER_ART_URL,960,960,x=>powerArt=x);
- joyfulLoading=Promise.all([gems,tools,powers]).then(([ok])=>ok);
+ joyfulLoading=Promise.all([gems,tools,powers,bomb]).then(([ok])=>ok);
  return joyfulLoading;
 }
 export function jewelsArtReady(){return Boolean(joyfulArt);}
@@ -174,6 +206,7 @@ function drawPowerGlow(ctx,x,y,size,color){
  let c=glowAtlas.get(color);if(!c){try{c=globalThis.document?.createElement?.('canvas');if(!c)return;c.width=c.height=96;const cg=c.getContext('2d'),pal=GEM_COLORS[color]||GEM_COLORS[1],glow=cg.createRadialGradient(48,48,4,48,48,48);glow.addColorStop(0,pal.glow+'66');glow.addColorStop(.7,pal.glow+'22');glow.addColorStop(1,'#ffffff00');cg.fillStyle=glow;cg.fillRect(0,0,96,96);glowAtlas.set(color,c);}catch{return;}}if(c)ctx.drawImage(c,x-size*.52,y-size*.52,size*1.04,size*1.04);
 }
 export function drawStudioGem(ctx,x,y,size,color=0,special='',time=0){
+  if(special==='bomb'&&royalBomb(ctx,x,y,size,color,time))return;
   if(joyfulArt&&(!['crystal','bolt'].includes(special)||powerArt)){
    if(special)drawPowerGlow(ctx,x,y,size,color);
    drawJoyfulSprite(ctx,spriteIndex(color,special),x,y,size*(special?1:.94));
@@ -422,8 +455,10 @@ export function createJewelsRenderer({canvas,calm=()=>false,reduceMotion=()=>fal
         if(index%8+d>=0&&index%8+d<8)lines.push({index:index+d,vertical:true,offset:Math.abs(d)*.10+.045});
       }
       push({kind:'volley',lines,ms:light?300:580,combo:kind==='bombline'});
+      if(kind==='bombline')push({kind:'nova',radius:1.68,ms:light?290:510,light});
     }else if(kind==='pick')push({kind:'blast',radius:.80,ms:300});
-    else if(/bomb|hammer/.test(kind))push({kind:'blast',radius:kind==='bomb2'?3.05:1.75,ms:light?300:580});
+    else if(kind==='bomb'||kind==='bomb2')push({kind:'nova',radius:kind==='bomb2'?2.94:1.76,ms:light?310:570,light});
+    else if(kind==='hammer')push({kind:'blast',radius:1.75,ms:light?300:580});
     else if(kind==='ball'||kind==='storm'||kind==='crystal'||kind==='bolt'){
       const counts=Array(6).fill(0);if(kind==='storm'&&tile?.s==='ball')for(const id of scene.grid){const q=scene.tiles.get(id);if(q&&q.s!=='ball'&&q.c>=0&&q.c<6)counts[q.c]++;}
       const col=kind==='storm'?(tile?.s==='ball'?counts.indexOf(Math.max(...counts)):tile?.c):color,from=unitCenter(index);
@@ -496,6 +531,47 @@ export function createJewelsRenderer({canvas,calm=()=>false,reduceMotion=()=>fal
       }
     }
   }
+  function drawNova(fx,t,x,y){
+    const u=scene.cell,alpha=impactEnvelope(t),p=1-(1-t)**3;
+    const r=u*(.18+(fx.radius-.18)*p),lite=fx.light||slowFrames>=3||scene.fx.length>5;
+    ctx.translate(x,y);
+    const bloom=ctx.createRadialGradient(0,0,0,0,0,r);
+    bloom.addColorStop(0,'#fffbe9');bloom.addColorStop(.18,fx.color);
+    bloom.addColorStop(.51,fx.core+'a8');bloom.addColorStop(.84,fx.core+'55');bloom.addColorStop(1,fx.core+'00');
+    ctx.globalAlpha=alpha*(1-t)*.92;ctx.fillStyle=bloom;ctx.fillRect(-r,-r,2*r,2*r);
+    // A broken pressure front, followed by tumbling, two-sided crystal shards.
+    for(let i=0;i<(lite?1:2);i++){
+      const rad=r*(i?.73:1);
+      ctx.lineWidth=Math.max(1,u*(i?.043:.082)*(1-t));ctx.strokeStyle=i?fx.color:fx.core;
+      ctx.globalAlpha=alpha*(1-.63*t);ctx.beginPath();ctx.arc(0,0,rad,0,studioTAU);ctx.stroke();
+      ctx.lineWidth=Math.max(.65,u*.024);ctx.strokeStyle=i?'#ffda7d':'#fff9ed';
+      for(let n=0;n<4;n++){const start=n*Math.PI/2+t*(i?-1:1);ctx.beginPath();ctx.arc(0,0,rad,start,start+1.1);ctx.stroke();}
+    }
+    if(lite)return;
+    for(let n=0;n<18;n++){
+      const seed=fx.index*41+n*13,ang=(n+.52*noise01(seed))*studioTAU/18;
+      const dist=r*(.51+.65*noise01(seed+9)),dx=Math.cos(ang),dy=Math.sin(ang);
+      const len=u*(.09+.16*noise01(seed+19))*(1-t*.65);
+      ctx.save();ctx.translate(dx*dist,dy*dist+u*.47*t*t);
+      ctx.globalAlpha=alpha*(.88-.45*t);ctx.rotate(ang);
+      ctx.fillStyle=fx.core;ctx.beginPath();ctx.moveTo(-len*2.8,-len*.045);ctx.lineTo(0,-len*.28);ctx.lineTo(0,len*.28);ctx.fill();
+      ctx.rotate(t*(n%2?5:-5));
+      for(const side of [-1,1]){
+        ctx.fillStyle=side<0?'#fffde9':n%4?fx.color:'#ffbe48';
+        ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(len*.1,side*len*.4);ctx.lineTo(len,0);ctx.fill();
+      }
+      ctx.restore();
+    }
+    studioSpark(ctx,0,0,u*.95*(1-t)**2,alpha);
+  }
+  function drawBox(fx,t,x,y){
+    const d=scene.cell*(.97+.16*t),a=impactEnvelope(t);
+    ctx.translate(x+scene.cell/2,y+scene.cell/2);ctx.strokeStyle=fx.color;
+    ctx.lineWidth=scene.cell*.08;ctx.globalAlpha=a*.64;ctx.strokeRect(-d,-d,2*d,2*d);
+    ctx.lineWidth=scene.cell*.029;ctx.strokeStyle='#fffbd4';ctx.globalAlpha=a;
+    ctx.strokeRect(-d,-d,2*d,2*d);
+    for(const k of [-1,1])for(const j of [-1,1])studioSpark(ctx,d*k,d*j,scene.cell*.22,a);
+  }
   function drawBlast(fx,t,x,y){
     const u=scene.cell,lite=lightEffects()||slowFrames>=3,r=u*fx.radius*(.12+.91*ease(t)),a=impactEnvelope(t);
     ctx.save();ctx.translate(x,y);
@@ -545,6 +621,8 @@ export function createJewelsRenderer({canvas,calm=()=>false,reduceMotion=()=>fal
       else if(fx.kind==='forge')lens(fx,x,y,t);
       else if(fx.kind==='rim')rim(t,fx.depth);
       else if(fx.kind==='volley')drawVolley(fx,t);
+      else if(fx.kind==='nova')drawNova(fx,t,x,y);
+      else if(fx.kind==='square')drawBox(fx,t,x,y);
       else if(fx.kind==='blast')drawBlast(fx,t,x,y);
       else if(fx.kind==='sweep')drawSweep(fx,t);
       else if(fx.kind==='toolLaunch')drawToolLaunch(fx,t,x,y);
@@ -578,7 +656,11 @@ export function createJewelsRenderer({canvas,calm=()=>false,reduceMotion=()=>fal
       const gone=(phase.clear||[]).map(i=>scene.tiles.get(scene.grid[i])).filter(Boolean);
       // The engine confirmed a qualifying direct match. Announce at the
       // first impact, prior to every clear/refill/cascade, once per replay.
-      if(last.extra===true&&!extraShown&&gone.length){extraShown=true;onExtra(last);}
+      if(last.extra===true&&!extraShown&&gone.length){extraShown=true;onExtra(last);
+        if(last.square&&!reduceMotion()&&!lightEffects()&&scene.fx.length<7){
+          const index=last.square[0],tile=scene.tiles.get(scene.grid[index]);
+          scene.fx.push({kind:'square',index,t0:now(),ms:370,color:energyFor(tile?.c).light});
+        }}
       const effect=phase.fx?.[0]?.[0] || '';
       const cleared=new Set(phase.clear||[]);(phase.fx||[]).forEach(fx=>addFx(fx,cleared));
       if(!effect||gone.length<=10)impactLight(gone,k);
@@ -599,8 +681,9 @@ export function createJewelsRenderer({canvas,calm=()=>false,reduceMotion=()=>fal
         scene.floaters.length=0;scene.floaters.push({text:'+'+phase.pts,x:Math.max(scene.cell,Math.min(x,scene.size-scene.cell)),y:Math.max(y,scene.cell*1.42),t0:now(),big:phase.pts>=15||k>=2});
       }
       const lineStrike=['rh','rv','cross','bombline'].includes(effect);
-      const clearTime=(lineStrike?270:effect?230:180)*pace;
-      if(!await tween(clearTime,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,dist=Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8)),delay=effect?Math.min(lineStrike?.68:.44,dist*(lineStrike?.093:.060)):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.12*Math.sin(local*Math.PI)-.24*local;tile.alpha=phase.heroMechanic==='collect'?0:1-local;}},token))return false;
+      const explosion=effect==='bomb'||effect==='bomb2';
+      const clearTime=(lineStrike?270:explosion?265:effect?230:180)*pace;
+      if(!await tween(clearTime,t=>{for(const tile of gone){const origin=phase.fx?.[0]?.[1]??27,dist=Math.hypot(tile.x-origin%8,tile.y-Math.floor(origin/8)),delay=effect?Math.min(lineStrike?.68:.44,dist*(lineStrike?.093:explosion?.14:.060)):0,local=Math.max(0,(t-delay)/(1-delay));tile.scale=1+.12*Math.sin(local*Math.PI)-.24*local;tile.alpha=phase.heroMechanic==='collect'?0:1-local;}},token))return false;
       for (const [i] of phase.made||[]) { const color=scene.tiles.get(scene.grid[i])?.c;scene.tiles.delete(scene.grid[i]); forge(i,color); }
       gone.forEach(tile=>scene.tiles.delete(tile.id));onScore(last.seat,phase.pts||0);
       const changes=[],made=new Set((phase.made||[]).map(([index])=>index)),fresh=Array(8).fill(0);phase.board.forEach((t,i)=>{if(!scene.tiles.has(t.i)&&!made.has(i))fresh[i%8]++;});

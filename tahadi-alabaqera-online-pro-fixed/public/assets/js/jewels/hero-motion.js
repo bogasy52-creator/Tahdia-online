@@ -2,7 +2,8 @@
    No photograph, full-screen cut-in, solid scrim, or input-blocking overlay. */
 const ROOT='/assets/jewels-heroes/';
 const poses=['idle','charge','cast','win'];
-export const heroSprite=(id,pose='idle')=>ROOT+id+'-'+pose+'.webp';
+const guardians=new Set(['dragon','wolf','falcon','tiger','phoenix']);
+export const heroSprite=(id,pose='idle')=>ROOT+id+(guardians.has(id)?'':'-'+pose)+'.webp';
 const heroes=['phantom','titan','shadow','volt'];
 // One choreography per ability, not a shared projectile recolored four ways.
 export const HERO_TIMINGS=Object.freeze({
@@ -129,7 +130,7 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
  const actors=new Map(),fallbackActors=new Set(),pending=new WeakSet();let fx=null,raf=0,leadTimer=0,releaseLead=null,layer=null;
  const canvas=()=>{if(!layer){layer=document.createElement('canvas');layer.id='jwHeroTrail';layer.setAttribute('aria-hidden','true');layer.style.pointerEvents='none';document.body.append(layer);}return layer;};
  function stopFx(){if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf);raf=0;fx=null;if(layer){layer.hidden=true;const ctx=layer.getContext('2d');ctx&&ctx.clearRect(0,0,layer.width,layer.height);}clearTimeout(leadTimer);leadTimer=0;if(releaseLead){releaseLead();releaseLead=null;}}
- function stopActor(el){fallbackActors.delete(el);const rec=actors.get(el);if(rec){if(rec.raf)globalThis.cancelAnimationFrame?.(rec.raf);clearTimeout(rec.timer);rec.rig?.dispose();actors.delete(el);}if(el?.isConnected){el.querySelector('.jw-rig-canvas')?.remove?.();el.classList.remove('jw-rigged','jw-rig-idle','jw-hero-prep','jw-hero-cast','jw-hero-victory','jw-hero-enter','jw-hero-awaken');el.dataset.pose='idle';const img=el.querySelector('.jw-hero-sprite');if(img){img.src=heroSprite(el.dataset.hero,'charge');img.dataset.pose='idle';}}}
+ function stopActor(el){if(el._flare)cancelAnimationFrame(el._flare);el._flare=0;el._reaction?.cancel();el._reaction=null;fallbackActors.delete(el);const rec=actors.get(el);if(rec){if(rec.raf)globalThis.cancelAnimationFrame?.(rec.raf);clearTimeout(rec.timer);rec.rig?.dispose();actors.delete(el);}if(el?.isConnected){el.querySelector('.jw-rig-canvas')?.remove?.();el.classList.remove('jw-rigged','jw-rig-idle','jw-hero-prep','jw-hero-cast','jw-hero-victory','jw-hero-enter','jw-hero-awaken');el.dataset.pose='idle';const img=el.querySelector('.jw-hero-sprite');if(img){img.src=heroSprite(el.dataset.hero,'charge');img.dataset.pose='idle';}}}
  function cancel(){stopFx();for(const el of [...actors.keys(),...fallbackActors])stopActor(el);fallbackActors.clear();}
  function meta(el,name){el.dataset.pose=name;const img=el.querySelector('.jw-hero-sprite');if(img)img.dataset.pose=name;}
  function ensureActor(el){
@@ -192,9 +193,67 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
   rec.wake=()=>{if(!rec.raf){rec.last=performance.now();rec.raf=requestAnimationFrame(tick);}};
   return rec;
  }
- function idle(el){ensureActor(el);}
+ // A short-lived pitched orbit and falling embers above the portrait.
+ // Idle portraits keep no RAF or WebGL context alive.
+ function guardianFlare(el,strong=false){
+   if(!el?.isConnected||lowMotion())return;
+   let layer=el.querySelector('.jw-rig-canvas');
+   if(!layer){
+     layer=document.createElement('canvas');layer.className='jw-rig-canvas';
+     layer.width=layer.height=192;layer.dataset.renderer='guardian';layer.setAttribute('aria-hidden','true');
+     el.appendChild(layer);fallbackActors.add(el);
+   }
+   if(el._flare)cancelAnimationFrame(el._flare);
+   const ctx=layer.getContext('2d'),born=performance.now(),color=el.style.getPropertyValue('--hero-color')||'#ffa627';
+   if(!ctx)return;
+   const frame=now=>{
+     el._flare=0;ctx.clearRect(0,0,192,192);
+     const t=(now-born)/(strong?910:740);
+     if(!el.isConnected||lowMotion()||t>=1)return;
+     const bright=Math.sin(Math.PI*t)*(strong?1:.57);
+     ctx.save();ctx.translate(96,109);
+     for(let k=0;k<14;k++){
+       const theta=k*2.4+t*2.5,r=57+((k*17)%29)+t*12;
+       const x=r*Math.cos(theta),y=52+Math.sin(theta)*19-160*t+92*t*t-((k*23)%91);
+       ctx.globalAlpha=bright;ctx.fillStyle=k%3?color:'#fff4c4';
+       ctx.beginPath();ctx.ellipse(x,y,1.4,3.4,theta*.3,0,2*Math.PI);ctx.fill();
+     }
+     ctx.rotate(-.27);ctx.scale(1,.34);ctx.lineCap='round';
+     for(let k=0;k<2;k++){
+       const angle=t*4.8+k*Math.PI;
+       ctx.globalAlpha=bright;ctx.lineWidth=k?3:5;ctx.strokeStyle=k?'#fff0aa':color;
+       ctx.beginPath();ctx.arc(0,0,89,angle,angle+1.38);ctx.stroke();
+     }
+     ctx.restore();el._flare=requestAnimationFrame(frame);
+   };
+   el._flare=requestAnimationFrame(frame);
+ }
+ function idle(el){
+   if(guardians.has(el?.dataset.hero)){guardianFlare(el);return;}
+   ensureActor(el);
+ }
  function animateActor(el,kind,mechanic,stage){
-  if(!el)return;const rec=ensureActor(el),g=HERO_GESTURES[el.dataset.hero]||HERO_GESTURES.phantom;
+  if(!el)return;
+  if(guardians.has(el.dataset.hero)){
+    if(lowMotion())return;
+    const cast=kind==='strike',img=el.querySelector('.jw-hero-sprite');
+    const facing=el.dataset.facing==='flip'?-1:1;
+    const pose=cast?'cast':kind==='charged'?'charge':'win';
+    guardianFlare(el,cast||kind==='victory');
+    meta(el,pose);el.dataset.gesture=kind;fallbackActors.add(el);
+    const prev=el._reaction;
+    if(prev){prev.onfinish=null;prev.cancel();}
+    const angle=kind==='setback'?7:cast?5:-5;
+    const frame=(x,y,scale,rot)=>({translate:x*facing+'% '+y+'%',scale:String(scale),rotate:rot*facing+'deg'});
+    const rest=frame(0,0,1,0);
+    el._reaction=img?.animate?.([rest,frame(-3,-2,1.025,-angle*.48),
+       frame(cast?6:kind==='setback'?-5:1,kind==='setback'?4:cast?2:-5,kind==='setback'?.955:1.067,angle),rest],
+       {duration:cast?815:675,easing:'cubic-bezier(.25,.65,.36,1)'});
+    if(el._reaction)el._reaction.onfinish=()=>{meta(el,'idle');el._reaction=null;};
+    else meta(el,'idle');
+    return;
+  }
+  const rec=ensureActor(el),g=HERO_GESTURES[el.dataset.hero]||HERO_GESTURES.phantom;
   if(lowMotion())return;
   if(!rec){fallbackActors.add(el);meta(el,kind==='strike'?'charge':'idle');return;}
   const timing=HERO_TIMINGS[el.dataset.hero]||HERO_TIMINGS.phantom,now=performance.now();
@@ -263,6 +322,46 @@ export function createHeroMotion({board,geometry,drawGem=()=>{},lowMotion=()=>fa
   const k=clamp(t/timing.wind),u=clamp((t-timing.wind)/(timing.impact-timing.wind)),v=clamp((t-timing.impact)/(timing.end-timing.impact)),b=targets[0],c=b.cell;
   // Collection is a real pickup: the same gem art leaves each actual cell,
   // arcs into the character and disappears into a golden catch-ring.
+  if(guardians.has(id)){
+    const fade=1-v, reach=ease(u);
+    const trace=(p,q,alpha,width)=>{
+      line(ctx,[p,q],color,width,alpha*.72,7);
+      line(ctx,[p,q],'#fff9da',Math.max(1,width*.21),alpha,0);
+    };
+    ring(ctx,a,c*(.18+.26*k),color,(1-u)*.85,2);
+    if(id==='dragon'||id==='tiger'){
+      const lanes=id==='dragon'?[targets.slice(0,8),targets.slice(8)]:[targets];
+      for(const lane of lanes){
+        if(!lane.length)continue;
+        const from=lane[0],to=lane[lane.length-1];
+        if(u>0)for(const d of [-1,0,1]){
+          const off=d*c*.17,at=t=>({x:lerp(from.x,to.x,t),y:lerp(from.y,to.y,t)+off});
+          trace(at(Math.max(0,reach-.58+v*.58)),at(reach),fade,d===0?8:3);
+        }
+        for(let i=0;i<lane.length;i++){
+          const f=reach*lane.length-i;
+          if(f>0&&f<3)ring(ctx,lane[i],c*(.1+f*.17),color,fade*(1-f/3),3);
+        }
+      }
+    }else if(id==='falcon'){
+      for(const q of targets){
+        const p=bezier(a,{x:q.x,y:a.y-c},q,reach);
+        ring(ctx,q,c*(.71-.34*reach+v*.6),color,fade,2);
+        if(u>0&&u<1){trace({x:p.x,y:p.y-c*.44},p,1,6);blade(ctx,p,Math.PI,c*.38,color,1);}
+        if(v>0)impact(ctx,q,v,id,color,c);
+      }
+    }else{
+      const origin=targets[0];
+      for(const q of targets.slice(1)){
+        const point={x:lerp(origin.x,q.x,reach),y:lerp(origin.y,q.y,reach)};
+        if(u>0)trace(origin,point,fade*.78,3);
+        ring(ctx,q,c*(.12+.34*reach),color,fade*.8,1.6);
+        if(id==='wolf')blade(ctx,point,reach*Math.PI,c*.22,color,fade);
+      }
+      if(id==='phoenix')drawGem(ctx,origin.x,origin.y,c*(.15+.87*reach),origin.gem?.c??4,'bomb',now);
+    }
+    raf=requestAnimationFrame(draw);return;
+  }
   if(mechanic==='collect'){
    const mouth={x:a.x,y:a.y+4};
    const tt=clamp((t-timing.wind*.3)/(timing.impact-timing.wind*.3));

@@ -33,12 +33,24 @@ test('opening lightning is identical and balanced across all modes, no starting 
   assert.ok(legalRaceSwaps(s,0).some(([a,z])=>a===i||z===i));assert.equal(publicJewelsRace(s,0).players[1].board,undefined);
  }
 });
+// An intentional square can be completed by the gem swapping with a power.
+// Independently compute those four positions, never from the resolver's output.
+function squareHits(board,pair){
+ const hits=[];
+ for(let y=0;y<7;y++)for(let x=0;x<7;x++){
+   const k=8*y+x,cells=[k,k+1,k+8,k+9];
+   if(cells.some(i=>pair.includes(i))&&cells.every(i=>board[i].c===board[k].c))hits.push(...cells);
+ }
+ return hits;
+}
 test('lightning clears eight distinct real targets plus itself, and both players get identical replay',()=>{
  for(let seed=1;seed<=8;seed++){
   const s=state(seed),b=s.players[0].board,i=b.findIndex(t=>t.s==='bolt'),pair=legalRaceSwaps(s,0).find(([a,z])=>a===i||z===i);
   const other=pair.find(x=>x!==i),swapped=b.slice();[swapped[i],swapped[other]]=[swapped[other],swapped[i]];
   const expected=boltTargets(swapped,other),a=playJewelsRaceSwap(s,0,...pair),both=playJewelsRaceSwap(a,1,...pair),p=a.players[0].last.phases[0];
-  const hit=p.fx.find(f=>f[0]==='bolt');assert.ok(hit);assert.deepEqual(hit[3],expected);assert.equal(new Set(expected).size,8);assert.equal(p.clear.length,9);assert.ok(expected.every(k=>p.clear.includes(k)));
+  const hit=p.fx.find(f=>f[0]==='bolt');assert.ok(hit);assert.deepEqual(hit[3],expected);assert.equal(new Set(expected).size,8);const power=new Set([other,...expected]);assert.equal(power.size,9);
+  const union=new Set([...power,...squareHits(swapped,pair)]);
+  assert.equal(p.clear.length,union.size);assert.deepEqual(new Set(p.clear),union);assert.ok(expected.every(k=>p.clear.includes(k)));
   assert.deepEqual(both.players[0].board,both.players[1].board);assert.equal(both.players[0].score,both.players[1].score);assert.throws(()=>playJewelsRaceSwap(a,0,...pair,{expectedSeq:0}),/stale_move/);
  }
 });
@@ -47,7 +59,8 @@ test('colored crystal clears its own color on swapping with a different color',(
   const s=state(231+c),b=s.players[0].board;b.forEach(t=>t.s='');b[27].s='crystal';b[27].c=c;b[28].c=(c+1)%6;
   const swapped=b.slice();[swapped[27],swapped[28]]=[swapped[28],swapped[27]];
   const expected=swapped.flatMap((t,k)=>t.c===c?[k]:[]),r=playJewelsRaceSwap(s,0,27,28),p=r.players[0].last.phases[0];
-  assert.deepEqual(p.fx[0],['crystal',28,c]);assert.deepEqual([...p.clear].sort((a,b)=>a-b),expected);
+  assert.deepEqual(p.fx[0],['crystal',28,c]);const union=new Set([...expected,...squareHits(swapped,[27,28])]);
+  assert.equal(p.clear.length,union.size);assert.deepEqual(new Set(p.clear),union);
  }
 });
 test('existing in-progress legacy round retains five-in-line wild jewel rule',()=>{
