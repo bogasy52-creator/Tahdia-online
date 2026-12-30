@@ -56,7 +56,7 @@ test('effects play from decoded buffers once loaded, through one compressor', as
     navigator: {}, CustomEvent: class {}, fetch: async (src) => { fetched.push(src); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; }, console };
   vm.runInNewContext(code, context);
   window.BS_AUDIO.play('yourTurn');
-  assert.deepEqual(fetched, ['assets/sounds/fx-v33-9-3/yourTurn-soft.wav']);
+  assert.deepEqual(fetched, ['assets/sounds/fx-v33-9-3/yourTurn-soft.wav?v=joy1']);
   await new Promise((r) => setTimeout(r, 10));
   window.BS_AUDIO.play('yourTurn');
   assert.equal(played.length, 1, 'the second call plays the decoded buffer');
@@ -81,4 +81,29 @@ test('the release is 33.9.3 or later with its notes', async () => {
   assert.doesNotMatch(notes, /بوت(?!ن)/);
   assert.doesNotMatch(notes, /السلم والثعبان/);
   assert.match(await read('README-AR.md'), /RELEASE_V33_9_3_AR\.md/);
+});
+
+test('shared effects refresh cached samples once and leave the eight board sounds intact',async()=>{
+  const fetched=[], mediaLoads=[];
+  class Audio { constructor(src){this.src=src;} load(){mediaLoads.push(this.src);} }
+  class AudioContext { decodeAudioData(bytes,ok){ok({});} }
+  const window={AudioContext,addEventListener(){}};
+  vm.runInNewContext(await read('public/assets/js/audio-manager.js'), {
+    window,Audio,localStorage:{getItem:()=>null},
+    fetch:async src=>{fetched.push(src);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)};}
+  });
+  const board=['match-1','match-2','match-3','arrow','bomb','crystal','lightning','forge'];
+  const voices=['extra-move','extra-move-2','extra-move-3','phantom','titan','shadow','volt'];
+  const shared=['tap','open','count','go','victory','defeat','coin','combo','whoosh','hit','send','levelUp','yourTurn','click','error','connect','reward'];
+  const names=[...shared,...voices.map(x=>'jewels-'+x),...board.map(x=>'jewels-'+x)];
+  assert.ok(names.every(window.BS_AUDIO.has));
+  window.BS_AUDIO.prime([...names,'select','win','join','finish']);
+  assert.deepEqual(mediaLoads,[],'no duplicate media preloads alongside Web Audio');
+  assert.equal(new Set(fetched).size,names.length);
+  assert.equal(fetched.length,names.length);
+  for (const src of fetched) {
+    const url=new URL(src,'https://localhost/');
+    assert.equal(url.searchParams.get('v'),board.some(x=>url.pathname.endsWith('/'+x+'.wav'))?'flow2':'joy1');
+    assert.ok(await size('public'+url.pathname)>5000);
+  }
 });

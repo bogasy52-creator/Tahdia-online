@@ -55,18 +55,26 @@ const timedOut=()=>Boolean(deadline()&&clockNow()>=deadline());
 const showdown=()=>isJewelsShowdown(ctl.state);
 const myTurn=()=>!showdown()||ctl.state.turn===mySeat();
 const canAct=()=>Boolean(myTurn()&&(!showdown()||clockNow()<ctl.state.turnEndsAt)&&ctl.state&&!ctl.state.finished&&!player()?.done&&Array.isArray(player()?.board)&&!ctl.busy&&!ctl.pending&&!ctl.handover&&!ctl.legacy&&!timedOut());
-function sound(name,volume=.5){try{window.BS_AUDIO?.play?.(name,{volume});}catch{}}
+function sound(name,volume=.5){
+ try{
+   const duringCall=performance.now()<extraVoiceUntil;
+   if(duringCall&&name==='levelUp')return;
+   window.BS_AUDIO?.play?.(name,{volume:duringCall?volume*.46:volume,signal:fxAudio.signal});
+ }catch{}
+}
 function unlock(){try{window.BS_AUDIO?.unlock?.();primeJewels();}catch{}}
 // Audio samples are local and predecoded through the shared audio manager.
-const JEWEL_CUES=['match-1','match-2','match-3','arrow','bomb','crystal','lightning','forge','extra-move','phantom','titan','shadow','volt'].map(x=>'jewels-'+x);
+const EXTRA_CALLS=['extra-move','extra-move-2','extra-move-3'];
+let nextCall=0;
+const JEWEL_CUES=['match-1','match-2','match-3','arrow','bomb','crystal','lightning','forge','phantom','titan','shadow','volt'].map(x=>'jewels-'+x);
 let primedJewels=false,fxAudio=new AbortController(),extraAudio=null,extraSeen=new Set(),extraVoiceUntil=0;
 function stopJewelsAudio(){fxAudio.abort();fxAudio=new AbortController();extraAudio?.abort();extraAudio=null;extraVoiceUntil=0;}
 window.addEventListener('bs-audio-change',()=>{const a=window.BS_AUDIO?.getSettings?.();if(a?.muted||a?.effects===false||a?.volume===0)stopJewelsAudio();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopJewelsAudio();});
 window.addEventListener('pagehide',stopJewelsAudio);
-function primeJewels(){if(primedJewels)return;primedJewels=true;window.BS_AUDIO?.prime?.(JEWEL_CUES);}
+function primeJewels(){if(primedJewels)return;primedJewels=true;window.BS_AUDIO?.prime?.([...JEWEL_CUES,'jewels-'+EXTRA_CALLS[nextCall]]);}
 window.addEventListener('pointerdown',primeJewels,{once:true,passive:true});
-function gameCue(name,volume,signal=fxAudio.signal,rate=1){try{const audio=window.BS_AUDIO;const duck=name!=='extra-move'&&performance.now()<extraVoiceUntil ? .60 : 1;if(audio?.has?.('jewels-'+name))audio.play('jewels-'+name,{volume:volume*duck,signal,rate});else if(name!=='extra-move')sound(name.startsWith('match')?'pop':'combo',.30*duck);}catch{}}
+function gameCue(name,volume,signal=fxAudio.signal,rate=1){try{const audio=window.BS_AUDIO;const duck=!EXTRA_CALLS.includes(name)&&performance.now()<extraVoiceUntil ? .60 : 1;if(audio?.has?.('jewels-'+name))audio.play('jewels-'+name,{volume:volume*duck,signal,rate});else if(!EXTRA_CALLS.includes(name))sound(name.startsWith('match')?'pop':'combo',.30*duck);}catch{}}
 function announceExtra(last){
  if(!last?.extra||document.hidden)return false;
  const key=ctl.epoch+':'+last.seat+':'+last.seq;
@@ -74,9 +82,12 @@ function announceExtra(last){
  extraSeen.add(key);if(extraSeen.size>128)extraSeen.delete(extraSeen.values().next().value);
  if(!voiceOn)return true;
  // An extra move still earns its badge if the previous voice is finishing.
- if(extraAudio&&performance.now()<extraVoiceUntil-35)return true;
+ if(extraAudio&&performance.now()<extraVoiceUntil)return true;
  extraAudio?.abort();extraAudio=new AbortController();extraVoiceUntil=performance.now()+1060;
- gameCue('extra-move',.81,extraAudio.signal);return true;
+ gameCue(EXTRA_CALLS[nextCall],.75,extraAudio.signal);
+ nextCall=(nextCall+1)%EXTRA_CALLS.length;
+ window.BS_AUDIO?.prime?.(['jewels-'+EXTRA_CALLS[nextCall]]);
+ return true;
 }
 function gemSound(kind,cascade=0,effect='',layer=0,color){
  if(document.hidden)return;
@@ -100,6 +111,7 @@ function gemSound(kind,cascade=0,effect='',layer=0,color){
    }
    return;
  }
+ if(kind==='turn'&&window.BS_AUDIO?.has?.('yourTurn')){sound('yourTurn',.24);return;}
  let played=false;try{if(window.BS_AUDIO?.context&&typeof crystalNotes==='function'&&typeof playBoardCue==='function'){const notes=kind==='turn'?[['wood',-4,0,.10],['glass',0,60,.095]]:kind==='swap'?[['air',-2,0,.057],['key',-6,12,.069]]:crystalNotes(kind,cascade,effect);played=playBoardCue(notes);}}catch{}
  if(!played){const sample={swap:'whoosh',back:'error',select:'select',turn:'go'}[kind];if(sample)sound(sample,kind==='select'?.12:.27);}
 }

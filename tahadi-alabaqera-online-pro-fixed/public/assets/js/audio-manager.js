@@ -15,17 +15,20 @@
   // 32.0.0: the Baloot table.
   for(const [name,file] of Object.entries({balootDeal:'deal',balootPlay:'play',balootTrick:'trick',balootShuffle:'shuffle',balootFlip:'flip',balootBid:'bid',balootBuy:'buy',balootDouble:'double',balootChime:'chime'}))samples[name]='assets/sounds/baloot-v32/'+file+'.wav';
   // 33.9.3: a richer effects kit for every game (turns, start, win, coins, taps).
-  for(const name of ['tap','open','yourTurn','count','go','victory','defeat','coin','combo','whoosh','hit','send','levelUp'])samples[name]='assets/sounds/fx-v33-9-3/'+name+'.wav';
+  for(const name of ['tap','open','count','go','victory','defeat','coin','combo','whoosh','hit','send','levelUp'])samples[name]='assets/sounds/fx-v33-9-3/'+name+'.wav?v=joy1';
+  for(const [name,file] of Object.entries(cues)){
+    if(['click','connect','error','reward'].includes(file)&&!quizFiles[name])samples[name]+='?v=joy1';
+  }
   // Distinct original Jewels impact and announcer assets, primed only by Jewels.
-  // Installed copies retain audio between releases. Version only the eight new effects.
+  // Keep cached board hits. The hero and voice samples have a separate revision.
   const jewelHits=['match-1','match-2','match-3','arrow','bomb','crystal','lightning','forge'];
-  for(const cue of [...jewelHits,'extra-move','phantom','titan','shadow','volt']){
-    samples['jewels-'+cue]='assets/sounds/jewels-v33-59-35/'+cue+'.wav'+(jewelHits.includes(cue)?'?v=flow2':'');
+  for(const cue of [...jewelHits,'extra-move','extra-move-2','extra-move-3','phantom','titan','shadow','volt']){
+    samples['jewels-'+cue]='assets/sounds/jewels-v33-59-35/'+cue+'.wav'+(jewelHits.includes(cue)?'?v=flow2':'?v=joy1');
   }
   samples.win=samples.victory;
   for(const id of ['regent','soar','diwan','steed','rose','iris','swan','lulu'])samples['entry-'+id]='assets/sounds/court-v2/entry-'+id+'.wav';
   // 33.9.7: a softer «your turn»
-  samples.yourTurn='assets/sounds/fx-v33-9-3/yourTurn-soft.wav';
+  samples.yourTurn='assets/sounds/fx-v33-9-3/yourTurn-soft.wav?v=joy1';
   // 33.9.8: a marble knocked off the board
   samples.knock='assets/sounds/fx-v33-9-3/knock.wav';
   // Create/decode only a sound the player uses, sharing aliases of the same file.
@@ -108,7 +111,7 @@
     // Fetch the sounds a game is about to need so the first one is not late.
   function prime(names=[]){for(const name of names){try{
     let players;if(name==='dice'||name==='diceImpact'){const ids=name==='diceImpact'?['land-soft','land-wood','land-crystal']:Object.values(diceSamples).flat();players=ids.map(id=>{if(!diceAudio[id])diceAudio[id]=new Audio('assets/sounds/dice-v33-17/'+id+'.wav');return diceAudio[id];});}else players=[sample(name)];
-    for(const a of players){load(a.src);if(a.preload!=='auto'){a.preload='auto';a.load?.();}}
+    for(const a of players){if(ensure()?.decodeAudioData&&typeof fetch==='function'){load(a.src);continue;}if(a.preload!=='auto'){a.preload='auto';a.load?.();}}
   }catch{}}}
   const has=name=>Boolean(samples[name]);const context=()=>{graph();return ctx};const musicBus=()=>graph()?.music||null;const recent=(ms=400)=>Date.now()-lastCue<ms;
   window.BS_AUDIO={play,timerTick,timerEnd,vibrate,setMuted,toggleMuted,update,getSettings,unlock,dispose,tone,registerContent,contentActive,prime,primeDie,has,context,musicBus,recent};

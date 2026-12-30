@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-41';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-b250e76ee3b3';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-337029028178';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.41",
@@ -1539,6 +1539,8 @@ const ON_DEMAND = [
   "/assets/sounds/jewels-v33-59-35/arrow.wav",
   "/assets/sounds/jewels-v33-59-35/bomb.wav",
   "/assets/sounds/jewels-v33-59-35/crystal.wav",
+  "/assets/sounds/jewels-v33-59-35/extra-move-2.wav",
+  "/assets/sounds/jewels-v33-59-35/extra-move-3.wav",
   "/assets/sounds/jewels-v33-59-35/extra-move.wav",
   "/assets/sounds/jewels-v33-59-35/forge.wav",
   "/assets/sounds/jewels-v33-59-35/lightning.wav",

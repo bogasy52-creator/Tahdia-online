@@ -1,91 +1,175 @@
-"""Original Jewels one-shot sound effects (no music).
-The speech is a local Kokoro-82M English voice performance. Rebuild with
---voice pointing to the pre-rendered 44.1 kHz mono speech WAV.
+"""Render the shared feedback, hero actions and three solo Extra Move calls.
+Use --voice with the original 6.5 s studio WAV. Board sounds have a separate
+renderer (render-jewels-flow.py) and are never overwritten by this script.
 """
+import argparse
 from pathlib import Path
-import runpy
-from argparse import ArgumentParser
+from math import gcd
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter,sosfilt
-args=ArgumentParser()
-args.add_argument('--voice',type=Path,required=True)
-args.add_argument('--crowd',type=Path,required=True,help='CC0 BerlinGameScene Crowd Cheer 3 decoded PCM float32 stereo 44.1 kHz')
-opts=args.parse_args()
-RATE=44100
-OUT=Path(__file__).resolve().parents[1]/'public/assets/sounds/jewels-v33-59-35'
-OUT.mkdir(exist_ok=True,parents=True)
-rng=np.random.default_rng(5932)
-def blank(d):return np.zeros((round(d*RATE),2))
-def ts(d):return np.arange(round(d*RATE))/RATE
-def phase(t,f):return np.sin(2*np.pi*np.cumsum(np.broadcast_to(f,t.shape))/RATE)
-def env(t,attack=.002,tau=.055):return np.minimum(1,t/attack)*np.exp(-t/tau)
-def noise(t,lo,hi):return sosfilt(butter(2,[lo,hi],fs=RATE,btype='bandpass',output='sos'),rng.normal(size=len(t)))
-def put(y,x,at=0,pan=0,gain=1):
- a=round(at*RATE);n=min(len(x),len(y)-a)
- if n>0:y[a:a+n]+=x[:n,None]*np.sqrt((1+np.array([-pan,pan]))*.5)*gain
-def pop(d=.20,bright=1.0):
- t=ts(d)
- return .54*phase(t,bright*(150+480*np.exp(-t*40)))*env(t,.001,.037)+.35*phase(t,bright*(330+840*np.exp(-t*45)))*env(t,.002,.025)+.63*noise(t,1250,8100)*env(t,.001,.019)
-def sparkle(d=.35,bright=1.0):
- t=ts(d);out=np.zeros_like(t)
- for f,at in [(1950,0),(2860,.018),(4130,.041),(5800,.072)]:
-  q=np.maximum(0,t-at);out+=.19*phase(q,f*bright)*env(q,.002,.045)*(t>=at)
- return out+.23*noise(t,2600,10000)*env(t,.002,.041)
-def rush(d=.35,bright=1.0):
- t=ts(d);u=t/d;sweep=bright*(460+2700*u*u)
- return (.49*noise(t,540,8700)+.15*phase(t,sweep))*np.sin(np.pi*u)**1.8
-def clap(d=.25):
- t=ts(d);q=np.maximum(0,t-.012)
- return .77*noise(t,870,8200)*(env(t,.001,.026)+.42*env(q,.001,.018)*(t>=.012))
-def save(name,y,peak=.93):
- # Quick reflections, bright but clean transient and no long gloomy tail.
- dry=y.copy()
- for dt,g in [(.025,.07),(.053,.04)]:
-  n=round(RATE*dt)
-  if len(y)>n:y[n:]+=dry[:-n,::-1]*g
- y=np.tanh(y*1.35);fade=min(len(y)//5,round(.022*RATE));y[-fade:]*=np.linspace(1,0,fade)[:,None]
- y*=peak/max(1e-9,np.max(abs(y)));wavfile.write(OUT/(name+'.wav'),RATE,(y*32767).astype(np.int16))
+from scipy.signal import butter, sosfilt, resample_poly
+
+args = argparse.ArgumentParser()
+args.add_argument('--voice', type=Path, help='Original three-take WAV (omit for FX only)')
+voice = args.parse_args().voice
+root = Path(__file__).resolve().parents[1] / 'public/assets/sounds'
+gems = root / 'jewels-v33-59-35'
+shared = root / 'fx-v33-9-3'
+arena = root / 'arena-v9'
+rate = 44100
+rng = np.random.default_rng(141)
+tau = np.pi * 2
+
+
+class Cue:
+    def __init__(self, duration):
+        self.t = np.arange(round(duration * rate)) / rate
+        self.mix = np.zeros((len(self.t), 2))
+
+    def pan(self, x, p=0):
+        self.mix[:, 0] += x * np.sqrt(1-p)
+        self.mix[:, 1] += x * np.sqrt(1+p)
+
+    def body(self, at, hz, release, gain, p=0, bend=.047, attack=.002):
+        # A mallet contact followed by rapidly damping, inharmonic shell modes.
+        u = np.maximum(0, self.t-at)
+        angle = tau * hz * (u + .018*bend*(1-np.exp(-u/.018)))
+        for r, level, decay in [(1, 1, 1), (2.48, .24, .52), (4.26, .09, .27)]:
+            env = (1-np.exp(-u/attack)) * np.exp(-u/(decay * release))
+            self.pan(level * gain * env * np.sin(angle*r), p)
+
+    def brush(self, at, span, lo, hi, gain, p=0):
+        u = np.clip((self.t-at)/span, 0, 1)
+        z = sosfilt(butter(2, [lo, hi], 'bandpass', fs=rate, output='sos'),
+                    rng.normal(size=len(u)))
+        self.pan(gain * z * np.sin(np.pi*u)**2, p)
+
+    def dust(self, at, span, gain, n=11):
+        # Fine shards with progressively less energy and wider stereo spread.
+        for j in range(n):
+            x = j/n
+            self.body(at+span*x**1.4, rng.uniform(1080, 2080)*(1+x*.25),
+                      .024+.049*x, gain*(1-.75*x), (-1)**j*(.18+.64*x), -.025)
+
+    def sweep(self, at, span, gain, direction=1):
+        for j in range(5):
+            x = j/4
+            self.brush(at+span*.53*x, span*.47, 140+410*x, 780+2700*x,
+                       gain*(1-.46*x), direction*(x-.5)*1.52)
+
+    def save(self, folder, name, peak):
+        t = self.t
+        # No hard cuts at either end, even on the very short interface taps.
+        y = np.tanh(self.mix) * np.minimum(1, (t[-1]-t)/.028)[:, None]
+        y *= peak / np.max(np.abs(y))
+        wavfile.write(folder/(name+'.wav'), rate, np.rint(y*32767).astype(np.int16))
+
+
+# Short tactile actions. Avoid a second beep for frequently repeated controls.
+for name, hz, tail, peak, folder in [
+    ('tap', 418, .012, .42, shared), ('click', 562, .010, .39, arena),
+    ('count', 348, .023, .47, shared), ('hit', 162, .026, .58, shared),
+    ('error', 195, .036, .46, arena)
+]:
+    c = Cue(.055+4*tail)
+    c.body(0, hz, tail, .7, bend=.17)
+    c.body(.008, hz*.54, tail*1.33, .46)
+    c.brush(0, .018, 780, 3300, .19)
+    c.save(folder, name, peak)
+
+for name, span, hz, peak in [('open', .165, 382, .48), ('send', .144, 616, .46),
+                             ('whoosh', .176, 251, .39)]:
+    c = Cue(span+.08)
+    if name == 'send':
+        c.brush(.006, span, 850, 4900, .092)
+        c.body(.036, 859, .029, .21, .25, -.04)
+    elif name == 'open':
+        c.brush(0, span, 430, 1560, .16)
+        c.body(.062, 483, .04, .32, .1, -.015)
+    else:
+        c.sweep(0, span, .16)
+    c.body(.008, hz, .035, .33 if name != 'whoosh' else .086, bend=-.1)
+    c.save(shared, name, peak)
+
+for name, hz, width, peak, folder in [
+    ('yourTurn-soft', 468, .08, .48, shared), ('connect', 360, .11, .46, arena),
+    ('go', 294, .135, .61, shared), ('coin', 992, .062, .50, shared),
+    ('combo', 641, .071, .54, shared)
+]:
+    c = Cue(width+.315)
+    c.body(0, hz*.69, .041, .54, -.13)
+    c.body(width, hz, .069, .46, .13, -.04)
+    if name in ('go', 'connect'):
+        c.brush(0, width*1.55, 500, 3200, .084)
+    if name != 'yourTurn-soft':
+        c.dust(width+.005, .105, .092, 6)
+    c.save(folder, name, peak)
+
+c = Cue(.52)
+c.brush(0, .28, 180, 1050, .14)
+c.body(.01, 324, .072, .49, -.1, .08, .008)
+c.body(.112, 207, .096, .47, .12, .12, .01)
+c.save(shared, 'defeat', .42)
+
+for name, hz, width, folder in [('victory', 235, .27, shared),
+                                ('levelUp', 344, .16, shared), ('reward', 452, .122, arena)]:
+    c = Cue(width+.54)
+    c.sweep(0, width*1.24, .105)
+    c.body(.004, hz, .055, .52, bend=.21)
+    c.body(width*.8, hz*1.94, .13, .41, -.2, -.011)
+    c.body(width*.81, hz*2.91, .11, .22, .2, -.009)
+    c.dust(width*.78, .32, .16, 16)
+    c.save(folder, name, .46 if folder == arena else .64)
+
+# Each hero has its own material and motion, independent of board impacts.
+c = Cue(.64)
+c.sweep(0, .28, .16)
+c.sweep(.14, .32, .14, -1)
+c.body(.124, 316, .081, .36, bend=-.24)
+c.dust(.21, .23, .062)
+c.save(gems, 'phantom', .71)
+
+c = Cue(.68)
+c.body(.008, 126, .124, .91, bend=1.65)
+c.body(.024, 272, .056, .48)
+for i in range(6):
+    c.brush(.038*i, .082, 160, 2100, .5/(1+i*.6), (-1)**i*.48)
+    c.body(.069+.04*i, 221-13*i, .038, .32/(1+i*.42), (-1)**i*.62)
+c.save(gems, 'titan', .77)
+
+c = Cue(.73)
+c.brush(0, .42, 130, 860, .41)
 for i in range(3):
- y=blank(.24+.045*i);put(y,pop(.18,1+i*.13),gain=.82)
- put(y,sparkle(.22,1+i*.05),.015,(-1)**i*.22,.65)
- if i:put(y,pop(.15,1.20+i*.1),.055,.39,.36)
- if i==2:put(y,sparkle(.18,1.08),.095,-.45,.43)
- save('match-'+str(i+1),y,.86+.02*i)
-y=blank(.47);put(y,pop(.17,1.14),gain=.63)
-for d in [-1,1]:
- put(y,rush(.25,1.14),.012,d*.80,.86);put(y,clap(.20),.15,d*.92,.60);put(y,sparkle(.26,1.1),.17,d*.93,.48)
-save('arrow',y)
-y=blank(.53);put(y,pop(.22,.78),gain=1);put(y,clap(.25),.016,gain=.88);put(y,sparkle(.34,.92),.047,-.60,.74);put(y,sparkle(.30,1.08),.102,.62,.65);put(y,pop(.16,1.28),.14,gain=.32);save('bomb',y)
-y=blank(.58);t=ts(.37);u=t/.37
-z=(noise(t,920,9300)*(.40+.60*np.sin(2*np.pi*(32*t+13*t*t))**2)+.19*phase(t,870+1700*u))*np.sin(np.pi*u)**.6
-put(y,pop(.20,1.22),gain=.69);put(y,z,.017,gain=.85)
-for i in range(4):put(y,sparkle(.20,1+.045*i),.052+i*.058,(-1)**i*.65,.45)
-save('lightning',y)
-y=blank(.53);put(y,rush(.26),gain=.58);put(y,clap(.19),.096,gain=.66);put(y,sparkle(.35,1.1),.102,-.42,.95);put(y,sparkle(.23),.18,.72,.38);save('crystal',y)
-y=blank(.36);put(y,pop(.18,1.36),gain=.5);put(y,sparkle(.29,1.13),.046,gain=.93);save('forge',y,.86)
-for name,fx in [('phantom','arrow'),('titan','bomb'),('shadow','crystal'),('volt','lightning')]:
- sr,z=wavfile.read(OUT/(fx+'.wav'));y=blank(.69);put(y,rush(.23,1.15),gain=.47);start=round(.085*RATE);n=min(len(z),len(y)-start);y[start:start+n]+=z[:n]/32768*.88
- put(y,sparkle(.22,1.14),.38,gain=.35);save(name,y)
-# Hero cues use the original layers. Rebuild the quieter board sounds last.
-runpy.run_path(str(Path(__file__).with_name('render-jewels-flow.py')))
-sr,v=wavfile.read(opts.voice)
-assert sr==RATE and v.ndim==1
-v=v.astype(float);v*=.96/max(.001,np.max(abs(v)))
-# Real audience reaction, not synthesized crowd/noise. The source is
-# BerlinGameScene.com Crowd Cheer 3 (CC0 1.0, Freesound sound 267247).
-# https://freesound.org/people/BerlinGameScene/sounds/267247/
-# Decode the official public preview to stereo 44.1kHz float WAV.
-duration=1.06;n=round(RATE*duration);t=np.arange(n)/RATE
-sr,speech=wavfile.read(opts.voice);assert sr==RATE and speech.ndim==1
-speech=speech.astype(float)/32768
-lead=np.zeros((n,2));offset=round(.012*RATE);lead[offset:offset+len(speech)]=speech[:,None]*.86
-rms=lambda x:np.sqrt(np.mean(x*x))
-sr,real=wavfile.read(opts.crowd);assert sr==RATE and real.shape[1]==2
-start=round(.58*RATE);crowd=real[start:start+n].astype(float)
-assert len(crowd)==n
-crowd=sosfilt(butter(2,[170,8500],fs=RATE,btype='bandpass',output='sos'),crowd,axis=0)
-crowd*=np.interp(t,[0,.035,.14,.60,.78,.92,1.06],[0,.70,.83,.86,1.15,1.05,0])[:,None]
-crowd*=rms(lead)*.93/max(1e-9,rms(crowd))
-out=np.tanh((lead+crowd)*1.06);out*=.92/max(1e-9,np.max(abs(out)))
-wavfile.write(OUT/'extra-move.wav',RATE,(out*32767).astype(np.int16))
+    c.body(.068+.09*i, 380-54*i, .092, .48/(1+i*.4), .55*(-1)**i, .41, .016)
+c.dust(.24, .21, .038, 8)
+c.save(gems, 'shadow', .69)
+
+c = Cue(.55)
+for i in range(6):
+    at = .009+.024*i**1.35
+    c.brush(at, .039, 560, 4400, .27, (-1)**i*.46)
+    c.body(at, 413+i*66, .024, .39, (-1)**i*.36, -.31)
+c.body(.15, 217, .082, .45, bend=.62)
+c.save(gems, 'volt', .68)
+
+if voice:
+    sr, data = wavfile.read(voice)
+    x = data.astype(float)
+    if x.ndim == 2:
+        x = x.mean(axis=1)
+    assert abs(len(x)/sr - 6.5) < .02
+    d = gcd(sr, rate)
+    x = resample_poly(x, rate//d, sr//d)
+    x = sosfilt(butter(2, [105, 11800], 'bandpass', fs=rate, output='sos'), x)
+    for i, start in enumerate([.323, 2.505, 4.723]):
+        c = Cue(1.06)
+        lead = x[round(start*rate):round(start*rate)+len(c.t)].copy()
+        lead *= np.interp(c.t, [0, .01, .81, .9], [0, 1, 1, 0])
+        lead *= .19 / np.sqrt(np.mean(lead**2))
+        c.pan(lead)
+        # Frame the words, leaving the middle clear for the consonants.
+        c.sweep(0, .17, .082)
+        c.body(.006, 314, .043, .111, bend=-.4)
+        c.body(.545, 753+i*44, .084, .10, .13, -.071)
+        c.dust(.595, .252, .079, 9+i*2)
+        c.save(gems, ['extra-move', 'extra-move-2', 'extra-move-3'][i], .84)

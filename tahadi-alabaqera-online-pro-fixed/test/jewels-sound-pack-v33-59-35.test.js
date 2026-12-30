@@ -4,7 +4,7 @@ import {readFileSync as read,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const assets='public/assets/sounds/jewels-v33-59-35/';
 test('Jewels ships distinct stereo effect samples and an offline spoken cue',()=>{
- const names=readdirSync(assets).filter(x=>x.endsWith('.wav'));assert.equal(names.length,13);
+ const names=readdirSync(assets).filter(x=>x.endsWith('.wav'));assert.equal(names.length,15);
  const hashes=new Set();
  for(const name of names){
   const b=read(assets+name);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WAVE');
@@ -14,7 +14,12 @@ test('Jewels ships distinct stereo effect samples and an offline spoken cue',()=
   hashes.add(createHash('sha256').update(b).digest('hex'));
  }
  assert.equal(hashes.size,names.length);
- const duration=(read(assets+'extra-move.wav').length-44)/(44100*4);assert.ok(duration>=.8&&duration<=1.08,'short celebratory callout');
+ for(const file of ['extra-move.wav','extra-move-2.wav','extra-move-3.wav']){
+  const data=read(assets+file);
+  assert.equal((data.length-44)/(44100*4),1.06,'call matches the overlap guard');
+  assert.ok(data.subarray(44,44+44100*.08*4).some(v=>v!==0),'no long silent lead');
+  assert.equal(data.readInt32LE(data.length-4),0,'tail fades to silence');
+ }
  const mixer=read('public/assets/js/audio-manager.js','utf8');
  assert.ok(mixer.includes('jewels-v33-59-35')&&mixer.includes('extra-move'));
 });
