@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-41';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-2f47905e2727';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-ae0955b2f63e';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.41",
@@ -155,6 +155,7 @@ const ON_DEMAND = [
   "/assets/brand/home-v34/hero-monopoly.webp",
   "/assets/brand/home-v34/hockey.webp",
   "/assets/brand/home-v34/jackaroo.webp",
+  "/assets/brand/home-v34/jelly.webp",
   "/assets/brand/home-v34/jewels.webp",
   "/assets/brand/home-v34/logic.webp",
   "/assets/brand/home-v34/ludo.webp",
@@ -283,6 +284,7 @@ const ON_DEMAND = [
   "/assets/css/app-index-tail.css",
   "/assets/css/app-index.css",
   "/assets/css/app-jackaroo.css",
+  "/assets/css/app-jelly.css",
   "/assets/css/app-jewels.css",
   "/assets/css/app-journey-tail.css",
   "/assets/css/app-journey.css",
@@ -395,6 +397,7 @@ const ON_DEMAND = [
   "/assets/css/jackaroo-v33-7.css",
   "/assets/css/jackaroo-v33-8.css",
   "/assets/css/jackaroo-v33-9.css",
+  "/assets/css/jelly.css",
   "/assets/css/jewels-mm-v33-10-5.css",
   "/assets/css/jewels-mm-v33-9-9.css",
   "/assets/css/jewels-opal.css",
@@ -775,6 +778,11 @@ const ON_DEMAND = [
   "/assets/js/jackaroo-cards.js",
   "/assets/js/jackaroo-play-v33-8.js",
   "/assets/js/jackaroo/six-board-v33-11-6.js",
+  "/assets/js/jelly/draw.js",
+  "/assets/js/jelly/duel-core.js",
+  "/assets/js/jelly/engine.js",
+  "/assets/js/jelly/jelly.js",
+  "/assets/js/jelly/levels.js",
   "/assets/js/jewels/advisor.js",
   "/assets/js/jewels/bot-worker.js",
   "/assets/js/jewels/hero-motion.js",
@@ -1791,6 +1799,7 @@ const ON_DEMAND = [
   "/icon-maskable-512.png",
   "/index.html",
   "/jackaroo.html",
+  "/jelly.html",
   "/jewels.html",
   "/journey.html",
   "/labyrinth.html",

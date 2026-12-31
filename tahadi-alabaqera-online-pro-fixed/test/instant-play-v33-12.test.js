@@ -163,7 +163,7 @@ test('home: the library in order, the newer games, the cards fit, and the games 
   // 33.15.0: «خدعة الألوان» and «خزنة الألوان» are retired, «رص البلوكات» replaced «جسر الألوان»
   // 33.18.0: «برج التحديات» joins, right after لودو
   // 33.46.0: «دومينو» joins right after the board games
-  assert.equal(order.length, 28);
+  assert.equal(order.length, 29);
   // 33.41.0: the approved design: two columns, احتكار and لودو first
   assert.deepEqual(order.slice(0, 10), ['/monopoly', '/ludo', '/baloot', '/jackaroo', '/pegs', '/uno', '/carrom', '/billiards', '/dice', '/snakes']);
   assert.doesNotMatch(home, /href="\/(?:bridge|colorbluff)/);

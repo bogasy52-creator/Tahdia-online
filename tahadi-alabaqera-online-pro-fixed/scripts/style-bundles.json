@@ -813,5 +813,10 @@
     "assets/css/reactions-premium-v33-7.css",
     "assets/css/reactions-live-v33-7.css",
     "assets/css/club-palette.css"
+  ],
+  "jelly.html": [
+    "/assets/css/jelly.css",
+    "assets/css/game-interaction-v34.css",
+    "/assets/css/tahdia-premium-v25.css"
   ]
 }

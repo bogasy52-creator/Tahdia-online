@@ -19,6 +19,7 @@ import {PartyRoom} from './party/party-room.js';
 import {normalizePlaylist} from '../public/assets/js/engines/party-catalog-v29.js';
 import {PathsRoom,pathsSettings} from './paths/paths-room.js';
 import {SudokuRoom,sudokuSettings} from './sudoku/sudoku-room.js';
+import {JellyRoom} from './jelly/jelly-room.js';
 import {ImageRoom} from './images/image-room.js';
 import {imageGenerationConfig} from './images/generate.js';
 import {checkRoom} from './diagnostics/room-recovery.js';
@@ -633,6 +634,17 @@ export default {
       return await env.ROOMS.get(env.ROOMS.idFromName('paths:'+m[1])).fetch(new Request('https://paths.internal/'+m[2]+url.search,{headers}));
     }
 
+    if(url.pathname.startsWith('/api/jelly/')){
+      if(!env.ROOMS)return json({ok:false,error:'خدمة المواجهة غير متاحة'},503);
+      const limited=await rateLimit(request,env,'jelly-api',120,60000);if(limited)return limited;
+      if(url.pathname==='/api/jelly/rooms'&&request.method==='POST'){
+        for(let i=0;i<8;i++){const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');const res=await env.ROOMS.get(env.ROOMS.idFromName('jelly:'+code)).fetch('https://jelly.internal/init',{method:'POST',body:JSON.stringify({code})});if(res.status===201)return json({ok:true,code});}
+        return json({ok:false,error:'تعذّر فتح الغرفة'},503);
+      }
+      const m=url.pathname.match(/^\/api\/jelly\/rooms\/(\d{6})\/ws$/);if(!m)return json({ok:false,error:'not_found'},404);
+      const origin=request.headers.get('Origin');if(origin&&origin!==url.origin)return json({ok:false,error:'forbidden'},403);
+      return await env.ROOMS.get(env.ROOMS.idFromName('jelly:'+m[1])).fetch(new Request('https://jelly.internal/ws'+url.search,request));
+    }
     if(url.pathname.startsWith('/api/sudoku/')){
       if(!env.ROOMS)return json({ok:false,error:'محرك الغرف غير مفعّل'},503);
       const limited=await rateLimit(request,env,'sudoku-api',120,60000);if(limited)return limited;
@@ -1069,6 +1081,7 @@ export class GameRoom extends DurableObject {
 
   async pathsDelegate(){if(!this.pathsRoom)this.pathsRoom=new PathsRoom(this.ctx,this.env);await this.pathsRoom.ready;return this.pathsRoom;}
 
+  async jellyDelegate(){if(!this.jellyRoom)this.jellyRoom=new JellyRoom(this.ctx,this.env);await this.jellyRoom.ready;return this.jellyRoom;}
   async sudokuDelegate(){if(!this.sudokuRoom)this.sudokuRoom=new SudokuRoom(this.ctx,this.env);await this.sudokuRoom.ready;return this.sudokuRoom;}
 
   async pictureDelegate(){if(!this.pictureRoom)this.pictureRoom=new ImageRoom(this.ctx,this.env);await this.pictureRoom.ready;return this.pictureRoom;}
@@ -1086,6 +1099,7 @@ export class GameRoom extends DurableObject {
     if(url.hostname==='challenge-queue.internal'){this.challengeQueue??=new ChallengeQueue(this.ctx,this.env);return this.challengeQueue.fetch(request);}
     if(url.hostname==='challenge.internal')return (await this.challengeDelegate()).fetch(request);
     if(url.hostname==='paths.internal')return (await this.pathsDelegate()).fetch(request);
+    if(url.hostname==='jelly.internal')return (await this.jellyDelegate()).fetch(request);
     if(url.hostname==='sudoku.internal')return (await this.sudokuDelegate()).fetch(request);
     if(url.hostname==='picture.internal')return (await this.pictureDelegate()).fetch(request);
     if(url.hostname==='serpent.internal')return (await this.serpentDelegate()).fetch(request);
@@ -1267,6 +1281,7 @@ export class GameRoom extends DurableObject {
     if(ws.deserializeAttachment()?.challenge)return (await this.challengeDelegate()).webSocketMessage(ws,raw);
     if(ws.deserializeAttachment()?.party)return (await this.partyDelegate()).webSocketMessage(ws,raw);
     if(ws.deserializeAttachment()?.paths)return (await this.pathsDelegate()).webSocketMessage(ws, raw);
+    if(ws.deserializeAttachment()?.jelly)return (await this.jellyDelegate()).webSocketMessage(ws, raw);
     if(ws.deserializeAttachment()?.sudoku)return (await this.sudokuDelegate()).webSocketMessage(ws, raw);
     if(ws.deserializeAttachment()?.picture)return (await this.pictureDelegate()).webSocketMessage(ws, raw);
     if(ws.deserializeAttachment()?.serpent)return (await this.serpentDelegate()).webSocketMessage(ws,raw);
@@ -1409,6 +1424,7 @@ export class GameRoom extends DurableObject {
     if(ws.deserializeAttachment()?.challenge)return (await this.challengeDelegate()).webSocketClose(ws);
     if(ws.deserializeAttachment()?.party)return (await this.partyDelegate()).webSocketClose(ws);
     if(ws.deserializeAttachment()?.paths)return (await this.pathsDelegate()).webSocketClose(ws);
+    if(ws.deserializeAttachment()?.jelly)return (await this.jellyDelegate()).webSocketClose(ws);
     if(ws.deserializeAttachment()?.sudoku)return (await this.sudokuDelegate()).webSocketClose(ws);
     if(ws.deserializeAttachment()?.picture)return (await this.pictureDelegate()).webSocketClose(ws);
     if(ws.deserializeAttachment()?.serpent)return (await this.serpentDelegate()).webSocketClose(ws);
@@ -1434,6 +1450,7 @@ export class GameRoom extends DurableObject {
     if(ws.deserializeAttachment()?.challenge)return (await this.challengeDelegate()).webSocketClose(ws);
     if(ws.deserializeAttachment()?.party)return (await this.partyDelegate()).webSocketError(ws);
     if(ws.deserializeAttachment()?.paths)return (await this.pathsDelegate()).webSocketError(ws);
+    if(ws.deserializeAttachment()?.jelly)return (await this.jellyDelegate()).webSocketError(ws);
     if(ws.deserializeAttachment()?.sudoku)return (await this.sudokuDelegate()).webSocketError(ws);
     if(ws.deserializeAttachment()?.picture)return (await this.pictureDelegate()).webSocketError(ws);
     if(ws.deserializeAttachment()?.serpent)return (await this.serpentDelegate()).webSocketError(ws);
@@ -1931,6 +1948,7 @@ export class GameRoom extends DurableObject {
     if(this.challengeRoom||await this.ctx.storage.get('challenge'))return (await this.challengeDelegate()).alarm();
     if(this.partyRoom||await this.ctx.storage.get('partyRoom'))return (await this.partyDelegate()).alarm();
     if(this.pathsRoom||await this.ctx.storage.get('pathsRoom'))return (await this.pathsDelegate()).alarm();
+    if(this.jellyRoom||await this.ctx.storage.get('jellyRoom'))return (await this.jellyDelegate()).alarm();
     if(this.sudokuRoom||await this.ctx.storage.get('sudokuRoom'))return (await this.sudokuDelegate()).alarm();
     if(this.pictureRoom||await this.ctx.storage.get('imageRoom')||await this.ctx.storage.get('imageQuota'))return (await this.pictureDelegate()).alarm();
     if(this.serpentRoom||await this.ctx.storage.get('serpent'))return (await this.serpentDelegate()).alarm();
