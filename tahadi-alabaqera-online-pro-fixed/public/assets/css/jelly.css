@@ -57,3 +57,6 @@ input{width:100%;min-height:46px;margin-bottom:8px;padding:8px;border-radius:14p
 .power{line-height:1.2;padding:4px}.power small{display:block;font-size:11px;color:#ffd84a}
 #board.aiming{filter:drop-shadow(0 0 12px #ffd84a);cursor:crosshair}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.word{animation:none}}
+
+/* on the platform the shared lobby offers friends, invites and the computer */
+html.jelly-platform #home .alone { display: none; }

@@ -46,6 +46,8 @@
     domino: { groups: [['الطور', [['سحب', '[data-dm-mode="draw"]'], ['بلوك', '[data-dm-mode="block"]']]], ['اللاعبين', [['2', '[data-dm-players="2"]'], ['3', '[data-dm-players="3"]'], ['4', '[data-dm-players="4"]']]], ['الهدف', [['51', '[data-dm-target="51"]'], ['101', '[data-dm-target="101"]']]], ['المستوى', [['سهل', '[data-dm-level="easy"]'], ['متوسط', '[data-dm-level="mid"]'], ['صعب', '[data-dm-level="hard"]']]]], start: '#dmPlay', running: 'body.dm-running', own: true, online: true },
     blocks: { groups: [['الطور', [['كلاسيك', '[data-bk-mode="classic"]'], ['دقيقتين ⏱', '[data-bk-mode="timed"]']]], ['المستوى', [['سهل', '[data-bk-level="casual"]'], ['متوسط', '[data-bk-level="standard"]'], ['صعب', '[data-bk-level="expert"]']]]], start: '#bkPlay', running: 'body.bk-running' },
     ten: { groups: [['المنافسين', [['سهل', '[data-ts-level="casual"]'], ['متوسط', '[data-ts-level="standard"]'], ['صعب', '[data-ts-level="expert"]']]]], start: '#tsPlay', running: 'body.ts-running', online: true },
+    // «زحمة الجيلي»: the level map or a duel with the computer; friends play in its own live room
+    jelly: { groups: [['الطور', [['المراحل', '=#jlMode=map'], ['ضد منافس', '=#jlMode=bot']]], ['المستوى', [['سهل', '=#jlLevel=0'], ['متوسط', '=#jlLevel=1'], ['صعب', '=#jlLevel=2']]]], start: '#jlPlay', running: 'body.jelly-running, body.jelly-map' },
     // games that are played online only: the quick table, completed by the computer
     snakes: { quick: true, groups: [['الطور', [['عادي', '.gm33-mode[data-mode="classic"]'], ['الصدام', '.gm33-mode[data-mode="clash"]'], ['الكنوز', '.gm33-mode[data-mode="adventure"]']]], ['اللاعبين', [['2', '.gm33-seat[data-seats="2"]'], ['3', '.gm33-seat[data-seats="3"]'], ['4', '.gm33-seat[data-seats="4"]']]]] },
     jackaroo: { quick: true, groups: [['الطور', [['الكلاسيك', '.gm33-mode[data-mode="classic"]'], ['سريع ⚡', '.gm33-mode[data-mode="quick"]']]], ['اللاعبين', [['4', '.gm33-seat[data-seats="4"]'], ['6', '.gm33-seat[data-seats="6"]']]]] },
@@ -58,9 +60,9 @@
   const EMBLEMS = ['monopoly', 'ludo', 'baloot', 'jackaroo', 'pegs', 'uno', 'carrom', 'billiards', 'snakes', 'dice', 'tanks', 'ten', 'hockey', 'memory', 'logic', 'puzzle', 'paths-online', 'picture', 'jewels', 'cipher', 'wordbomb', 'reaction', 'sudoku', 'quiz', 'tower', 'serpent', 'party'];
   const EMBLEM_OF = { chaos: 'uno', race: 'carrom', focus: 'reaction', online: 'quiz' };
   // Approved 33.44.0 mobile lobby: reuse the original, already titled 588×240 home art.
-  const WIDE_COVERS = Object.freeze(['domino','monopoly','ludo','baloot','jackaroo','pegs','uno','carrom','billiards','snakes','dice','tanks','ten','hockey','memory','logic','puzzle','paths-online','picture','jewels','cipher','wordbomb','reaction','sudoku','quiz','tower','serpent','party']);
+  const WIDE_COVERS = Object.freeze(['jelly','domino','monopoly','ludo','baloot','jackaroo','pegs','uno','carrom','billiards','snakes','dice','tanks','ten','hockey','memory','logic','puzzle','paths-online','picture','jewels','cipher','wordbomb','reaction','sudoku','quiz','tower','serpent','party']);
   const WIDE_TITLES = Object.freeze({online:'تحدي الأسئلة',reaction:'مواجهة التركيز',focus:'مواجهة التركيز',dice:'تحدي النرد',cipher:'ساحة الشفرات',wordbomb:'صيد الكلمات',sudoku:'سودوكو',serpent:'حلبة الثعابين'});
-  const ART = Object.freeze({ ludo: ['لودو', 'brand/home-v34/ludo.webp'], monopoly: ['احتكار', 'brand/home-v34/monopoly.webp'], domino: ['دومينو', 'brand/home-v34/domino.webp'], ten: ['عشر ثواني', 'brand/home-v34/ten.webp'], jackaroo: ['جاكارو', 'brand/home-v34/jackaroo.webp'], baloot: ['بلوت', 'brand/home-v34/baloot.webp'], uno: ['أونو', 'brand/home-v34/uno.webp'], pegs: ['سر الألوان', 'brand/home-v34/pegs.webp'], snakes: ['الثعابين والسلالم', 'brand/home-v34/snakes.webp'], billiards: ['بلياردو', 'brand/home-v34/billiards.webp'], carrom: ['كيرم', 'brand/home-v34/carrom.webp'], hockey: ['هوكي الهواء', 'brand/home-v34/hockey.webp'], memory: ['الذاكرة', 'brand/home-v34/memory.webp'], logic: ['المنطق', 'brand/home-v34/logic.webp'], puzzle: ['ترتيب الأرقام', 'brand/home-v34/puzzle.webp'], 'paths-online': ['توصيل الأرقام', 'brand/home-v34/paths-online.webp'], picture: ['سباق الصور', 'brand/home-v34/picture.webp'], jewels: ['ماستر الجواهر', 'brand/home-v34/jewels.webp'], tanks: ['معركة الدبابات', 'brand/home-v34/tanks.webp'] });
+  const ART = Object.freeze({ jelly: ['زحمة الجيلي', 'brand/home-v34/jelly.webp'], ludo: ['لودو', 'brand/home-v34/ludo.webp'], monopoly: ['احتكار', 'brand/home-v34/monopoly.webp'], domino: ['دومينو', 'brand/home-v34/domino.webp'], ten: ['عشر ثواني', 'brand/home-v34/ten.webp'], jackaroo: ['جاكارو', 'brand/home-v34/jackaroo.webp'], baloot: ['بلوت', 'brand/home-v34/baloot.webp'], uno: ['أونو', 'brand/home-v34/uno.webp'], pegs: ['سر الألوان', 'brand/home-v34/pegs.webp'], snakes: ['الثعابين والسلالم', 'brand/home-v34/snakes.webp'], billiards: ['بلياردو', 'brand/home-v34/billiards.webp'], carrom: ['كيرم', 'brand/home-v34/carrom.webp'], hockey: ['هوكي الهواء', 'brand/home-v34/hockey.webp'], memory: ['الذاكرة', 'brand/home-v34/memory.webp'], logic: ['المنطق', 'brand/home-v34/logic.webp'], puzzle: ['ترتيب الأرقام', 'brand/home-v34/puzzle.webp'], 'paths-online': ['توصيل الأرقام', 'brand/home-v34/paths-online.webp'], picture: ['سباق الصور', 'brand/home-v34/picture.webp'], jewels: ['ماستر الجواهر', 'brand/home-v34/jewels.webp'], tanks: ['معركة الدبابات', 'brand/home-v34/tanks.webp'] });
   // one line under each game's name, saying what it is
   const ABOUT = Object.freeze({
     ludo: 'لوحة ملكية من لاعبين لين ستة: ارمِ النرد ووصّل أحجارك الأربعة للوسط.',
@@ -73,6 +75,7 @@
     uno: 'نزّل ورقة بنفس اللون أو الرقم، وخلّص أوراقك أول واحد.',
     blocks: 'حط القطع على اللوحة، كمّل الصفوف وكسّرها، واجمع أكبر كومبو.',
     tanks: 'باتل رويال · آخر دبابة تصمد تفوز.',
+    jelly: 'طلّع كل جيلي من بابه، وعطّل خصمك بالثلج والضباب.',
     hockey: 'سدّد على مرمى خصمك ودافع عن مرماك.',
     memory: 'طابق كل صورتين أو احفظ تسلسل الإضاءة.',
     logic: 'ألغاز منطق تتصعّب شوي شوي.',
@@ -83,6 +86,7 @@
   });
   // 33.42.0: «شرح اللعبة» — a few lines on how to play, shown in a pop-up from the first screen
   const HOW = Object.freeze({
+    jelly: ['اسحب الجيلي لين يطلع من الباب اللي بلونه.', 'في المواجهة: كل جيلي يطلع يعطيك طاقة. ❄️ تجمّد خصمك، 🌫️ تخفي عنه الألوان، 🔨 تكسر قطعة عندك.', 'إذا وصلك هجوم، طلّع جيلي بسرعة عشان تصدّه.', 'اللعب مع صديقك: «ادعُ صديق» أو «غرفة مع أصحابك» من «الأوضاع والأونلاين».'],
     monopoly: ['ارمِ النردين وامشِ. توقف على مدينة ما لها مالك؟ اشترها أو تدخل المزاد.', 'كمّل مدن اللون كلها: إيجارها يتضاعف وتقدر تبني بيوت ثم فندق.', 'كروت «حظ» و«صندوق الخير»، المطارات والشركات، السجن، والرهن وقت الضيق.', 'اللي يفلس يطلع. يفوز آخر واحد يبقى، أو الأغنى إذا خلصت الجولات.'],
     ludo: ['ارمِ النرد وحرّك أحجارك على المسار.', 'الستة تطلّع الحجر من البيت وتعطيك رمية زيادة.', 'إذا وقفت على مربع خصمك تاكل حجره وترجّعه لبيته، والمربعات بالنجمة ومربعات البداية آمنة.', 'الكلاسيك: دخّل أحجارك الأربعة للوسط. السريع: أول حجر يوصل بعد أكل خصم.','الفوضى: كل دورتين تتغير الفعالية: حماية من الأكل، خطوة إضافية على المسار، أو خروج بالخمسة والستة.','الفرق: 4 لاعبين = فريقان، 6 لاعبين = ثلاثة فرق من شريكين متقابلين. لا أكل بين الشركاء، ويفوز الفريق بإكمال الشريكين هدف الطور.'],
     baloot: ['أربعة لاعبين فريقين، وكل لاعب تجيه خمس أوراق وفيه ورقة مكشوفة للشراء.', 'الشراء «حكم» على شكل الورقة المكشوفة، أو «صن» بلا حكم، والصن يغلب الحكم.', 'التزم بالشكل اللي نزل، وأعلى ورقة تاخذ الأكلة.', 'اجمع النقاط والمشاريع مع شريكك، والفريق الأعلى يفوز.'],
@@ -136,6 +140,7 @@
     'paths-online': ['#pathModeFriends', '#pathCreate'],
     sudoku: ['#sudokuOnlineLaunch', '#soCreate'],
     picture: [null, '#create'],
+    jelly: [null, '#create'],
     cipher: [null, '#chCreate'], wordbomb: [null, '#chCreate'], focus: [null, '#chCreate'], reaction: [null, '#chCreate'],
   }[key];
   const hasOnline = Boolean(game.quick || game.online || game.groups?.some(([, list]) => list.some(([, sel]) => /online/.test(sel))) || ['hockey', 'billiards', 'carrom', 'pegs', 'jewels', 'tanks', 'cipher', 'wordbomb', 'focus', 'reaction'].includes(key));
@@ -195,6 +200,7 @@
   const hostOf = () => doc.querySelector(nativeHosts[key] || '#setup, #menu, #arcadeMenu') || null;
   const roomView = () => onScreen(doc.querySelector('.gm33-lobby:not([hidden])')) ||
     (key === 'baloot' && onScreen(doc.querySelector('#lobby.bl-lobby:not([hidden])'))) ||
+    (key === 'jelly' && onScreen(doc.querySelector('#lobby:not([hidden])'))) ||
     ['chLobby','chPlay','tsLobby','hkRoom','arenaLobby','arenaPlay','tkLobby','pathMatch','pathRoom','soRoom','quickArena','room','roomEnded'].some((id) => onScreen(doc.getElementById(id)));
   const playing = () => Boolean(game.running && doc.querySelector(game.running)) ||
     (game.quick && onScreen(doc.getElementById('game')));

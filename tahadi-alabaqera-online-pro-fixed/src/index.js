@@ -638,7 +638,7 @@ export default {
       if(!env.ROOMS)return json({ok:false,error:'خدمة المواجهة غير متاحة'},503);
       const limited=await rateLimit(request,env,'jelly-api',120,60000);if(limited)return limited;
       if(url.pathname==='/api/jelly/rooms'&&request.method==='POST'){
-        for(let i=0;i<8;i++){const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');const res=await env.ROOMS.get(env.ROOMS.idFromName('jelly:'+code)).fetch('https://jelly.internal/init',{method:'POST',body:JSON.stringify({code})});if(res.status===201)return json({ok:true,code});}
+        for(let i=0;i<8;i++){const code=roomCodeFor('jelly');const res=await env.ROOMS.get(env.ROOMS.idFromName('jelly:'+code)).fetch('https://jelly.internal/init',{method:'POST',body:JSON.stringify({code})});if(res.status===201)return json({ok:true,code});}
         return json({ok:false,error:'تعذّر فتح الغرفة'},503);
       }
       const m=url.pathname.match(/^\/api\/jelly\/rooms\/(\d{6})\/ws$/);if(!m)return json({ok:false,error:'not_found'},404);

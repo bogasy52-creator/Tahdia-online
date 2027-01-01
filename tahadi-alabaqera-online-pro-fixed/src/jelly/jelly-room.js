@@ -25,13 +25,22 @@ export class JellyRoom {
       await this.save();
       return json({ ok: true, code }, 201);
     }
+    // the friends' invites and the «enter by code» box ask this before sending anyone in
+    if (url.pathname === '/status') {
+      if (!this.room) return json({ ok: false, error: 'الغرفة غير موجودة' }, 404);
+      const { code, seats, match } = this.room;
+      return json({ ok: true, game: 'jelly', code, status: !match ? 'lobby' : match.over ? 'finished' : 'playing', players: seats.length, capacity: 2 });
+    }
     if (url.pathname !== '/ws' || request.headers.get('Upgrade') !== 'websocket') return json({ ok: false, error: 'not_found' }, 404);
     if (!this.room) return json({ ok: false, error: 'الغرفة غير موجودة' }, 404);
     const key = url.searchParams.get('key') || '';
     let seat = this.room.seats.findIndex((s) => s.key === key);
     if (seat < 0) {
       if (this.room.seats.length >= 2) return json({ ok: false, error: 'الغرفة مكتملة' }, 409);
-      seat = this.room.seats.push({ key: token(), name: cleanName(url.searchParams.get('name')) }) - 1;
+      // two guests both come in as «لاعب»: the second one gets a number so they can be told apart
+      let name = cleanName(url.searchParams.get('name'));
+      if (this.room.seats.some((s) => s.name === name)) name = name.slice(0, 14) + ' 2';
+      seat = this.room.seats.push({ key: token(), name }) - 1;
     }
     const pair = new WebSocketPair(), [client, server] = [pair[0], pair[1]];
     for (const old of this.sockets(seat)) try { old.close(4000, 'replaced'); } catch {}
@@ -77,6 +86,15 @@ export class JellyRoom {
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
     const now = Date.now(), { match } = this.room;
+    if (msg.type === 'leave') {
+      if (who.seat !== 1 || (match && !match.over)) return;
+      this.room.seats.splice(1, 1);
+      this.room.match = null;
+      ws.serializeAttachment({ jelly: true, seat: -1 });
+      try { ws.close(1000, 'left'); } catch {}
+      await this.save();
+      return this.broadcast();
+    }
     let events = match ? tick(match, now) : [];
     if (msg.type === 'start') {
       if (who.seat !== 0 || this.room.seats.length < 2 || (match && !match.over)) return;

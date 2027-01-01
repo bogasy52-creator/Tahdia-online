@@ -1,23 +1,24 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#150b38"><meta name="description" content="زحمة الجيلي: طلّع كل جيلي من بابه. 100 مرحلة، ومواجهة مباشرة 1 ضد 1 بهجمات ثلج وقوس قزح وصواريخ."><title>زحمة الجيلي — لعبة العباقرة</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="stylesheet" href="assets/css/app-jelly.css?v=33.59.41-cbd2c84f72"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.59.41"></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script defer src="/assets/js/client-health.js?v=33.59.41-ops3"></script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#150b38"><meta name="description" content="زحمة الجيلي: طلّع كل جيلي من بابه. 100 مرحلة، ومواجهة مباشرة 1 ضد 1 بهجمات ثلج وقوس قزح وصواريخ."><title>زحمة الجيلي — لعبة العباقرة</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><script src="/assets/js/instant-play-v33-12.js?v=33.59.41-lobby4-current4-invite1"></script><link rel="stylesheet" href="assets/css/app-jelly.css?v=33.59.41-31a0cdf890"><link rel="stylesheet" href="/assets/css/tahdia-premium-v25.css?v=33.59.41"></head><body>
 <main id="home" class="screen scroll"><div class="column">
-  <header class="bar"><a class="sq" href="/" aria-label="الألعاب">→</a><span></span><button class="sq" id="sound" type="button" aria-label="الصوت">🔊</button></header>
-  <h1>زحمة الجيلي</h1><p class="sub">طلّع كل جيلي من بابه قبل خصمك</p>
-  <section class="box"><h2>⚔️ ضد صاحبك أونلاين</h2>
+  <header class="bar"><a class="sq" id="back" href="/" aria-label="الألعاب">→</a><span></span><button class="sq" id="sound" type="button" aria-label="الصوت">🔊</button></header>
+  <h1>زحمة الجيلي</h1><p class="sub alone">طلّع كل جيلي من بابه قبل خصمك</p>
+  <section class="box alone"><h2>⚔️ ضد صاحبك أونلاين</h2>
     <input id="name" maxlength="16" autocomplete="nickname" placeholder="اسمك">
     <button class="cta gold" id="create" type="button">افتح غرفة</button>
     <div class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="رمز الغرفة" dir="ltr"><button class="btn" id="join" type="button">ادخل</button></div>
     <p class="note" id="homeNote" role="status"></p></section>
-  <section class="box"><h2>⚡ سلاحك في المواجهة</h2><p class="sub">كل جيلي تطلّعه يعطيك طاقة: ❄️ تجمّد خصمك، 🌫️ تخفي عنه الألوان، 🔨 تكسر قطعة عندك</p></section>
-  <section class="box"><h2>🤖 ضد الكمبيوتر</h2><div class="row three"><button class="btn" data-bot="0" type="button">سهل</button><button class="btn" data-bot="1" type="button">وسط</button><button class="btn" data-bot="2" type="button">قوي</button></div></section>
+  <section class="box alone"><h2>⚡ سلاحك في المواجهة</h2><p class="sub">كل جيلي تطلّعه يعطيك طاقة: ❄️ تجمّد خصمك، 🌫️ تخفي عنه الألوان، 🔨 تكسر قطعة عندك</p></section>
+  <section class="box alone"><h2>🤖 ضد الكمبيوتر</h2><div class="row three"><button class="btn" data-bot="0" type="button">سهل</button><button class="btn" data-bot="1" type="button">وسط</button><button class="btn" data-bot="2" type="button">قوي</button></div></section>
   <section class="box"><h2>🧩 المراحل <small id="stars"></small></h2><div class="grid" id="levels"></div></section>
 </div></main>
 <main id="lobby" class="screen" hidden><div class="column center">
   <p class="sub">رمز الغرفة</p><b id="roomCode" class="code" dir="ltr"></b>
-  <button class="btn" id="share" type="button">أرسل الدعوة 📤</button>
+  <button class="btn invite" id="share" type="button">👥 ادعُ صديق</button>
   <ul id="roster"></ul><p class="note" id="lobbyNote" role="status"></p>
   <button class="cta" id="start" type="button" hidden>ابدأ المواجهة</button>
   <button class="btn" id="leave" type="button">خروج</button>
 </div></main>
+<div hidden><select id="jlMode"><option value="map">map</option><option value="bot">bot</option></select><select id="jlLevel"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select><button id="jlPlay" type="button"></button></div>
 <main id="game" class="screen" hidden>
   <header class="column bar"><button class="sq" id="quit" type="button" aria-label="خروج">✕</button><div class="pill"><span id="roundLabel">الجولة</span><b id="round">1</b></div><div class="pill" id="timePill">الوقت<b id="time">—</b></div><button class="sq" id="restart" type="button" aria-label="من جديد">↺</button></header>
   <div class="column versus" id="versus"><div class="side"><span id="myName"></span><i><u id="myBar"></u></i><b id="myScore">0</b></div><div class="side foe"><span id="foeName"></span><i><u id="foeBar"></u></i><b id="foeScore">0</b></div></div>
@@ -27,5 +28,5 @@
   <div class="column" id="powers" hidden><div class="meter"><span>⚡ الطاقة</span><i><u id="energy"></u></i><b id="energyText" dir="ltr">0 / 8</b></div><div class="row three"><button class="btn power" data-power="ice" type="button">❄️ ثلج<small>2 ⚡</small></button><button class="btn power" data-power="fog" type="button">🌫️ ضباب<small>3 ⚡</small></button><button class="btn power" data-power="hammer" type="button">🔨 مطرقة<small>5 ⚡</small></button></div></div>
 </main>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card"><h2 id="mTitle"></h2><div class="stars" id="mStars"></div><p id="mText"></p><button class="cta" id="mMain" type="button"></button><button class="btn" id="mAlt" type="button"></button></div></div>
-<script type="module" src="/assets/js/jelly/jelly.js"></script>
-<script src="/assets/js/tahdia-premium-v25.js?v=33.59.41"></script></body></html>
+<script src="/assets/js/compact/audio-manager.js?v=33.59.41"></script><script src="/assets/js/compact/platform.js?v=33.59.41"></script><script src="/assets/js/compact/social-client.js?v=33.59.41-invite1"></script><script src="/assets/js/compact/profile-core.js?v=33.59.41-studio1"></script><script src="/assets/js/compact/career-client.js?v=33.59.41"></script><script src="/assets/js/game-menu-v33.js?v=33.59.41-lobby4"></script><script type="module" src="/assets/js/jelly/jelly.js"></script><script src="/assets/js/stake-v34.js?v=33.59.41" defer></script>
+<script src="/assets/js/tahdia-premium-v25.js?v=33.59.41"></script><script src="/assets/js/legend-frame-art-v33-11-5.js?v=33.59.41"></script><script src="/assets/js/legend-frames-v33-11-5.js?v=33.59.41-invite1"></script></body></html>

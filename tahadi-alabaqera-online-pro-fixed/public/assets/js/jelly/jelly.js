@@ -27,7 +27,25 @@ const say = (text, alarm = false) => { $('tip').textContent = text; $('tip').cla
 
 let game = null, net = null;
 const now = () => Date.now() + (game?.offset || 0);
-const show = (id) => { for (const s of ['home', 'lobby', 'game']) $(s).hidden = s !== id; $('modal').hidden = true; };
+// On the platform the shared lobby owns friends, invites and the opponent; this page keeps the level map.
+const platform = !!window.BS_INSTANT;
+const toLobby = (note) => {
+  try { if (note) sessionStorage.setItem('bs-lb-note', note); } catch { /* private mode */ }
+  location.replace('/jelly');
+};
+const show = (id) => {
+  for (const s of ['home', 'lobby', 'game']) $(s).hidden = s !== id;
+  $('modal').hidden = true;
+  document.body.classList.toggle('jelly-running', id === 'game');
+  if (id !== 'home') document.body.classList.remove('jelly-map');
+};
+const myName = () => {
+  let name = '';
+  try { name = window.BS_SOCIAL?.profile?.()?.displayName || window.BS_STAKE?.me?.()?.name || window.BS_GAME_MENU?.playerName?.() || ''; } catch { /* guest */ }
+  return (name && name !== 'لاعب العباقرة' ? name : save.name) || 'لاعب';
+};
+// the invite sheet and «enter by code» only offer a room that still has a free seat
+const roomState = (code, joinable) => window.BS_LB_SET_ROOM?.(code ? { game: 'jelly', code, joinable } : null);
 function dialog(title, text, main, onMain, alt = 'القائمة', onAlt = home, stars = '') {
   $('mTitle').textContent = title; $('mText').textContent = text; $('mStars').textContent = stars;
   $('mMain').textContent = main; $('mAlt').textContent = alt;
@@ -36,7 +54,8 @@ function dialog(title, text, main, onMain, alt = 'القائمة', onAlt = home,
 
 /* ---------- home ---------- */
 function home() {
-  game = null; if (net) { net.closed = true; net.ws.close(); net = null; }
+  game = null;
+  if (net) { if (net.seat === 1) net.send({ type: 'leave' }); net.closed = true; net.ws.close(); net = null; roomState(); }
   show('home'); $('homeNote').textContent = '';
   const box = $('levels'); box.textContent = '';
   let total = 0;
@@ -69,7 +88,7 @@ function solo(n) {
 }
 const BOTS = [{ name: 'الروبوت الهادي', wait: 4200 }, { name: 'الروبوت الذكي', wait: 2700 }, { name: 'الروبوت الوحش', wait: 1600 }];
 function versusBot(level) {
-  const names = [save.name || 'أنت', BOTS[level].name];
+  const names = [myName() === 'لاعب' ? 'أنت' : myName(), BOTS[level].name];
   const match = createMatch(String(Math.random()), names, Date.now() + 2800);
   begin({ mode: 'bot', bot: level, match, botAt: match.startAt + BOTS[level].wait });
 }
@@ -133,8 +152,8 @@ function finish() {
     const title = winner === -1 ? 'تعادل 🤝' : won ? 'فزت! 🏆' : 'فاز ' + players[winner].name;
     const text = players.map((p) => p.name + ': ' + p.score).join(' — ');
     tone(won ? 880 : 220, .5, .15, 'triangle');
-    if (game.mode === 'bot') return dialog(title, text, 'مباراة ثانية', () => versusBot(mine.bot));
-    dialog(title, text, game.seat === 0 ? 'مباراة ثانية' : 'بانتظار صاحبك', () => { if (mine.seat === 0) net.send({ type: 'start' }); });
+    if (game.mode === 'bot') return dialog(title, text, 'مباراة ثانية', () => versusBot(mine.bot), 'القائمة', leave);
+    dialog(title, text, game.seat === 0 ? 'مباراة ثانية' : 'بانتظار صاحبك', () => { if (mine.seat === 0) net.send({ type: 'start' }); }, 'القائمة', leave);
   }, 700);
 }
 
@@ -167,14 +186,17 @@ async function createRoom() {
     const data = await (await fetch('/api/jelly/rooms', { method: 'POST' })).json();
     if (!data.ok) throw new Error(data.error);
     connect(data.code);
-  } catch { $('homeNote').textContent = 'تعذّر فتح الغرفة. جرّب مرة ثانية'; }
+  } catch {
+    if (platform) return toLobby('تعذّر فتح الغرفة. جرّب مرة ثانية');
+    $('homeNote').textContent = 'تعذّر فتح الغرفة. جرّب مرة ثانية';
+  }
 }
 function connect(code, retry = 0) {
   const keyName = 'jelly-seat-' + code;
   let key = ''; try { key = sessionStorage.getItem(keyName) || ''; } catch { /* no storage */ }
   const url = new URL('/api/jelly/rooms/' + code + '/ws', location.href);
   url.protocol = url.protocol.replace('http', 'ws');
-  url.searchParams.set('name', save.name || 'لاعب'); url.searchParams.set('key', net?.key || key);
+  url.searchParams.set('name', myName()); url.searchParams.set('key', net?.key || key);
   const ws = new WebSocket(url);
   const link = { ws, code, key: net?.key || key, seat: 0, closed: false, joined: false, send: (m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); } };
   net = link;
@@ -189,7 +211,9 @@ function connect(code, retry = 0) {
   ws.onclose = () => {
     if (net !== link || link.closed) return;
     if (retry < 5 && (link.joined || retry > 0)) { say('انقطع الاتصال… نرجّعك', true); setTimeout(() => { if (net === link) connect(code, retry + 1); }, 1000 * (retry + 1)); return; }
-    home(); $('homeNote').textContent = 'ما قدرنا ندخل الغرفة. تأكد من الرمز، ويمكن إنها مكتملة';
+    const note = 'ما قدرنا ندخل الغرفة. تأكد من الرمز، ويمكن إنها مكتملة';
+    if (platform) return toLobby(note);
+    home(); $('homeNote').textContent = note;
   };
 }
 function onState(data) {
@@ -197,12 +221,15 @@ function onState(data) {
   if (!match) {
     if (game?.mode === 'online') game = null;
     show('lobby'); $('roomCode').textContent = data.code;
+    $('share').hidden = data.players.length >= 2;
+    roomState(data.code, data.players.length < 2);
     $('roster').replaceChildren(...data.players.map((p) => { const li = document.createElement('li'); li.textContent = (p.online ? '🟢 ' : '⚪ ') + p.name; return li; }));
     const ready = data.players.length === 2 && data.players.every((p) => p.online);
     $('start').hidden = !(ready && net.seat === 0);
     $('lobbyNote').textContent = ready ? (net.seat === 0 ? '' : 'بانتظار صاحبك يبدأ') : 'أرسل الدعوة وانتظر صاحبك';
     return;
   }
+  roomState(data.code, false);
   match.rounds = buildRounds(match.seed);
   if (!game || game.mode !== 'online' || game.match.seed !== match.seed) {
     begin({ mode: 'online', seat: net.seat, match, offset, seq: match.players[net.seat].ack || 0 });
@@ -401,8 +428,15 @@ $('create').onclick = createRoom;
 $('join').onclick = () => { const code = $('code').value.replace(/\D/g, ''); if (code.length === 6) connect(code); else $('homeNote').textContent = 'اكتب رمز من 6 أرقام'; };
 document.querySelectorAll('[data-bot]').forEach((b) => { b.onclick = () => versusBot(Number(b.dataset.bot)); });
 $('start').onclick = () => net?.send({ type: 'start' });
-$('leave').onclick = home; $('quit').onclick = home;
+// leaving a room or a duel goes back to the shared lobby; a level goes back to the map
+const leave = () => {
+  const duel = !!net || (game && game.mode !== 'solo');
+  home();
+  if (platform && duel) toLobby(); else if (platform) document.body.classList.add('jelly-map');
+};
+$('leave').onclick = leave; $('quit').onclick = leave;
 $('share').onclick = async () => {
+  if (window.BS_LB_INVITE) return window.BS_LB_INVITE(net.code);
   const url = location.origin + '/jelly?room=' + net.code;
   try { if (navigator.share) await navigator.share({ title: 'زحمة الجيلي', text: 'تحداني في زحمة الجيلي', url }); else { await navigator.clipboard.writeText(url); $('lobbyNote').textContent = 'انتسخ الرابط'; } } catch { $('lobbyNote').textContent = url; }
 };
@@ -422,6 +456,11 @@ $('hint').onclick = () => {
 const soundIcon = () => { $('sound').textContent = save.sound ? '🔊' : '🔇'; };
 $('sound').onclick = () => { save.sound = !save.sound; store(); soundIcon(); };
 addEventListener('resize', fit);
+$('jlPlay').onclick = () => {
+  if ($('jlMode').value === 'bot') return versusBot(Number($('jlLevel').value));
+  home(); document.body.classList.add('jelly-map');
+};
+if (platform) { document.documentElement.classList.add('jelly-platform'); $('back').href = '/jelly'; }
 soundIcon(); home(); requestAnimationFrame(frameLoop);
 const invited = new URLSearchParams(location.search).get('room');
 if (/^\d{6}$/.test(invited || '')) connect(invited);
