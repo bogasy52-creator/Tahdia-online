@@ -22,5 +22,24 @@ try{const bundle=join(temp,'worker.mjs');await build({entryPoints:[join(root,'sr
  const [ra,rb]=await Promise.all([royalA.next('state',m=>m.state.status==='playing'),royalB.next('state',m=>m.state.status==='playing')]);
  for(const r of [ra,rb]){const [a,b]=r.state.g.players;assert.equal(r.state.g.players.length,10);assert.equal(a.weapon,'heavy');assert.equal(a.maxHp,127);assert.equal(a.kit.skin,5);assert.equal(b.weapon,'rapid');assert.equal(b.maxHp,229);assert.equal(b.kit.skin||0,0);assert.equal(a.kit.hp,undefined);}
  checks.push({check:'royale-two-real-sockets-authoritative-custom-loadouts-and-whitelisted-cosmetics',passed:true});
+ for(const mode of ['control','blitz']){
+  const room=await api('/api/tanks/rooms',{capacity:2,mode});
+  assert.equal(room.status,200);
+  const host=await connect(room.data.code,['bs-tanks-v1','hk.'+room.data.hostKey]);
+  const guest=await connect(room.data.code,['bs-tanks-v1']);
+  host.ws.send(JSON.stringify({type:'ready',ready:true,kit:{model:3,skin:6,engine:1,tuning:3}}));
+  guest.ws.send(JSON.stringify({type:'ready',ready:true,kit:{model:4,skin:9}}));
+  await host.next('state',m=>m.state.players.length===2&&m.state.players.every(p=>p.ready));
+  host.ws.send(JSON.stringify({type:'start'}));
+  const pair=await Promise.all([host,guest].map(client=>client.next('state',m=>m.state.status==='playing')));
+  for(const {state:{g}} of pair){
+   assert.equal(g.mode,mode);assert.equal(g.operation.goal,mode==='control'?18:5);
+   assert.equal(g.players[0].kit.model,3);assert.equal(g.players[0].maxHp,137);
+   assert.equal(g.players[0].trainingUpgrade,undefined);
+   assert.equal(g.players[1].kit.skin,9);assert.equal(g.players[1].maxHp,182);
+  }
+  assert.deepEqual(pair[0].state.g.point,pair[1].state.g.point);
+  checks.push({check:mode+'-two-sockets-shared-objective-and-kits',passed:true});
+ }
  const result={kind:'real local workerd/SQLite/WebSocket integration',checks,passed:checks.length};const out=process.argv[2];if(out)await writeFile(out,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{for(const ws of sockets)try{ws.close(1000,'test-complete');}catch{}await mf?.dispose();await rm(temp,{recursive:true,force:true});}

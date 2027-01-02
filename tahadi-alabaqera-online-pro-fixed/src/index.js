@@ -722,7 +722,7 @@ export default {
       if(url.pathname==='/api/tanks/quick'&&request.method==='POST')return await env.ROOMS.get(env.ROOMS.idFromName('tanks:queue')).fetch('https://tanks.internal/queue',{method:'POST',body:JSON.stringify({ticketed:url.searchParams.get('seat')==='1'})});
       if(url.pathname==='/api/tanks/rooms'&&request.method==='POST'){
         const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let b;try{b=JSON.parse(raw);}catch{return json({ok:false},400);}
-        if(![2,3,4].includes(b?.capacity)||!['ffa','teams','royale'].includes(b?.mode)||b.mode==='teams'&&b.capacity!==4)return json({ok:false,error:'اختر 2–4 لاعبين، وأربعة للفريقين'},400);
+        if(![2,3,4].includes(b?.capacity)||!['ffa','teams','royale','control','blitz'].includes(b?.mode)||b.mode==='teams'&&b.capacity!==4)return json({ok:false,error:'اختر 2–4 لاعبين، وأربعة للفريقين'},400);
         for(let i=0;i<8;i++){const code=roomCodeFor('tanks'),hostKey=token(),res=await env.ROOMS.get(env.ROOMS.idFromName('tanks:'+code)).fetch('https://tanks.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,capacity:b.capacity,mode:b.mode})});if(res.status===201)return json({ok:true,code,hostKey});}return json({ok:false,error:'تعذّر فتح غرفة'},503);
       }
       const m=url.pathname.match(/^\/api\/tanks\/rooms\/(07\d{4})\/(ws|status)$/);if(!m||request.method!=='GET')return json({ok:false},404);

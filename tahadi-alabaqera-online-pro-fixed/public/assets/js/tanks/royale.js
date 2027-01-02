@@ -1,9 +1,11 @@
-import {SHOP_ITEMS,cleanOwned} from './cosmetics.js?v=41';
+import {SHOP_ITEMS,cleanOwned} from './cosmetics.js?v=33.59.41-armada1';
 // Specs are shared by the showroom and the authoritative simulation.
 export const MODELS = [
   {name:'شاهين',skill:'اعتراض',desc:'موجة تمحو قذائف الخصم ضمن ٢١٠ وحدات',hp:145,speed:1.16,cd:10},
   {name:'حصن',skill:'حاجز',desc:'يضيف ٥٥ نقطة درع لحظة التفعيل',hp:205,speed:.85,cd:16},
-  {name:'شرارة',skill:'اندفاع ناري',desc:'إعادة تلقيم أسرع لمدة ٣ ثوانٍ',hp:165,speed:1,cd:14}
+  {name:'شرارة',skill:'اندفاع ناري',desc:'إعادة تلقيم أسرع لمدة ٣ ثوانٍ',hp:165,speed:1,cd:14},
+  {name:'سراب',skill:'نبضة تشويش',desc:'تعطّل إطلاق الخصوم القريبين لثانية ونصف',hp:155,speed:1.09,cd:14},
+  {name:'واحة',skill:'ترميم',desc:'يستعيد ٤٠ صحة ويصلح الحلفاء القريبين',hp:182,speed:.94,cd:17}
 ];
 export const PAINTS=['#36d5c1','#e99d48','#af94fc','#e35c68','#b4cdeb','#e2c16a'];
 export const MARKS=[
@@ -28,7 +30,9 @@ export const ENGINES=Object.freeze([
  {name:'قياسي',desc:'توازن السرعة والصحة',speed:1,hp:0},
  {name:'تيربو',desc:'سرعة +14٪ · صحة −18',speed:1.14,hp:-18},
  {name:'تايتن',desc:'صحة +24 · سرعة −12٪',speed:.88,hp:24},
- {name:'فلاش',desc:'سرعة +7٪ · اندفاع أطول · صحة −12',speed:1.07,hp:-12,dash:1.24}
+ {name:'فلاش',desc:'سرعة +7٪ · اندفاع أطول · صحة −12',speed:1.07,hp:-12,dash:1.24},
+ {name:'دوّامة',desc:'نيترو كل ٤ ثوانٍ · صحة −١٤',speed:1,hp:-14,recharge:4},
+ {name:'درع الدفع',desc:'درع +١٢ عند الاندفاع · سرعة −٦٪ · شحن ٨ ث',speed:.94,hp:0,recharge:8,guard:12}
 ]);
 export const SKINS=Object.freeze([
  {name:'كلاسيك',rank:1,accent:'#d9fffc',desc:'هيكل نظيف'},
@@ -36,7 +40,11 @@ export const SKINS=Object.freeze([
  {name:'لافا',rank:3,accent:'#ffa33a',desc:'شقوق بركانية'},
  {name:'أركتيك',rank:4,accent:'#e3f4ff',desc:'تمويه جليدي'},
  {name:'فانتوم',rank:6,accent:'#d19aff',desc:'هندسة طيفية'},
- {name:'رويال',rank:9,accent:'#ffd472',desc:'زخرفة ذهبية'}
+ {name:'رويال',rank:9,accent:'#ffd472',desc:'زخرفة ذهبية'},
+ {name:'شفق',rank:1,accent:'#27ffe3',desc:'أجنحة بلون الفيروز وهيكل بحري'},
+ {name:'صاعقة',rank:3,accent:'#ff5c63',desc:'درع قرمزي بخطوط سباق عاجية'},
+ {name:'سديم',rank:5,accent:'#d993ff',desc:'طلاء بنفسجي ومنشورات مضيئة'},
+ {name:'كسوف',rank:8,accent:'#ffc461',desc:'سبائك ذهبية على درع أسود'}
 ]);
 export function cleanKit(k){
  const pick=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length?n:0;
@@ -71,7 +79,9 @@ export function outfit(p,kit,bonus=0){
 export function abilities(g,p,c,emit){
  if(!p.kit)return;
  if(c.dash&&p.dashAt<=g.time){
-  p.turbo=g.time+1.05*(p.dashDuration||1);p.dashAt=g.time+6;
+  p.turbo=g.time+1.05*(p.dashDuration||1);const engine=ENGINES[p.kit.engine||0];
+  p.dashAt=g.time+(engine.recharge||6);
+  if(engine.guard)p.shield=Math.min(90,(p.shield||0)+engine.guard);
   emit(g,'nitro',{seat:p.seat,x:p.x,y:p.y});
  }
  if(c.power&&p.powerAt<=g.time){
@@ -80,6 +90,14 @@ export function abilities(g,p,c,emit){
   if(id===0)g.bullets=g.bullets.filter(b=>b.owner===p.seat||Math.hypot(p.x-b.x,p.y-b.y)>210);
   if(id===1)p.shield=Math.min(90,p.shield+55);
   if(id===2)p.burst=g.time+3;
+  if(id===3||id===4){
+   for(const t of g.players){
+    if(!t.alive||Math.hypot(t.x-p.x,t.y-p.y)>255)continue;
+    const ally=t===p||((g.mode==='teams'||g.mode==='solo')&&t.team===p.team);
+    if(id===3&&!ally)t.cooldown=Math.max(t.cooldown,1.5);
+    if(id===4&&ally)t.hp=Math.min(t.maxHp,t.hp+(t===p?40:20));
+   }
+  }
   emit(g,'power',{seat:p.seat,x:p.x,y:p.y,model:id});
  }
  c.dash=c.power=false;

@@ -1,9 +1,10 @@
 /* Visual-only fictional vehicle studio. The match retains its independent light renderer. */
 import * as T from '../../vendor/three-r187-pegs.js';
-import {SHOP_ITEMS} from './cosmetics.js?v=41';
+import {SHOP_ITEMS} from './cosmetics.js?v=33.59.41-armada1';
 const styles=[
  ['#262d37','#596777','#419dff'],['#313c45','#566c78','#45c9ef'],['#342c30','#8d5145','#ee763d'],
- ['#a6b4bc','#d7e0e4','#88d8f2'],['#40394a','#817591','#c89dff'],['#5b4f38','#a68953','#f1c979']
+ ['#a6b4bc','#d7e0e4','#88d8f2'],['#40394a','#817591','#c89dff'],['#5b4f38','#a68953','#f1c979'],
+ ['#083748','#13837f','#57ffe8'],['#941731','#fc454d','#fff0e0'],['#372059','#8050c8','#f597ff'],['#131821','#705733','#ffd78a']
 ];
 const colors=['#242b34','#766451','#4a426c','#783e51','#9ca9b1','#ae9060'];
 const TAU=Math.PI*2;
@@ -92,12 +93,21 @@ function makeStudio(host,under){
    const cyl=(x,r1,r2,len,mat)=>{const c=add(turret,new T.CylinderGeometry(r1,r2,len,20),mat,x,.34,z);c.rotation.z=-Math.PI/2;};
    cyl(.72,br*1.65,br*1.9,.41,black);cyl(1.18,br*.95,br, .62,steel);cyl(1.54,br*1.18,br*1.12,.17,accent);cyl(1.67,br*1.48,br*1.48,.12,black);cyl(1.74,br*.84,br*.84,.015,emitter);if(gunId===1||gunId===4){for(let i=0;i<3;i++)cyl(.95+i*.18,br*1.21,br*1.21,.035,emitter);}if(gunId===3)cyl(1.40,br*1.48,br*1.48,.12,emitter);if(gunId===2)cyl(1.47,br*1.19,br*1.19,.045,emitter);
   }
-  if(k.engine){const tone=['#65adff','#f1b25e','#b3cbdd','#61e7ff'][k.engine],engineGlow=new T.MeshStandardMaterial({color:tone,emissive:tone,emissiveIntensity:.38,metalness:.58,roughness:.36});for(const side of [-1,1]){box(model,-1.24,.97,side*.63,.45,.22,.32,black,.06);box(model,-1.38,1.08,side*.63,.18,.05,.24,engineGlow,.02);}}
+  if(k.engine){const tone=['#65adff','#f1b25e','#b3cbdd','#61e7ff','#ea93ff','#85efcc'][k.engine],engineGlow=new T.MeshStandardMaterial({color:tone,emissive:tone,emissiveIntensity:.38,metalness:.58,roughness:.36});for(const side of [-1,1]){box(model,-1.24,.97,side*.63,.45,.22,.32,black,.06);box(model,-1.38,1.08,side*.63,.18,.05,.24,engineGlow,.02);}}
   for(const side of [-1,1]){box(turret,-.85,.42,side*.38,.22,.30,.25,black,.045);box(turret,-.87,.57,side*.38,.16,.06,.18,trim,.025);}
   const antenna=add(turret,new T.CylinderGeometry(.014,.025,.64,8),black,-.64,.95,-.46);antenna.rotation.z=.10;
   if(k.trim){const item=SHOP_ITEMS.trim[k.trim],m=material(item?.tone||'#a9b9c1',.78,.35,true);for(const side of [-1,1]){box(model,.83,.94,side*.70,.62,.14,.18,m,.06);box(turret,-.30,.59,side*.46,.59,.045,.12,m,.018);}}
   // Distinct fictional class ornamentation: sleek light signature, broad layered armor, or luminous angular panels.
   for(const side of [-1,1]){
+   if(k.model===3){
+    for(let i=0;i<3;i++)box(model,-.94+i*.34,.95,side*.85,.24,.28,.16,trim,.02).rotation.z=-.45;
+    box(turret,-.42,.74,side*.4,.07,.52,.07,steel,.015);
+    box(turret,-.42,1.02,side*.4,.1,.10,.1,lamp,.02);
+   }
+   if(k.model===4){
+    box(model,-.62,.94,side*.92,1.16,.36,.46,accent,.06);
+    box(model,-.62,1.13,side*.92,.34,.04,.34,lamp,.03).rotation.y=Math.PI/4;
+   }
    if(k.model===0){const r=box(model,.25,.86,side*.82,1.25,.055,.10,lamp,.02);r.rotation.y=side*.10;}
    if(k.model===1){for(let j=0;j<3;j++){const x=-.65+j*.60;box(model,x,.79,side*1.21,.52,.24,.12,accent,.035);box(model,x,.91,side*1.18,.42,.035,.07,trim,.01);}}
    if(k.model===2){for(let j=0;j<3;j++){const r=box(model,-.75+j*.36,.92,side*.72,.24,.055,.25,lamp,.025);r.rotation.y=side*.35;}}
@@ -105,13 +115,19 @@ function makeStudio(host,under){
   // Small vehicle insignia is a physical raised plate, not a large toy sticker.
   const sig=material(k.mark===5?'#e7c67d':style[2],.68,.37);const sign=box(turret,-.01,.72,0,.30,.025,.19,sig,.045);sign.rotation.y=.3;
   if(k.skin===3){for(const side of [-1,1])box(model,-.2,.81,side*1.0,.8,.07,.28,trim,.018);}
+  for(const side of [-1,1]){
+   if(k.skin===6)for(let i=0;i<3;i++)box(model,-.92+i*.47,.86,side*1.04,.28,.06,.15,lamp,.018);
+   if(k.skin===7)box(turret,.02,.69,side*.29,1.35,.04,.12,bolts,.01);
+   if(k.skin===8)for(let i=0;i<3;i++)box(turret,-.48+i*.3,.58,side*.53,.18,.14,.13,lamp,.02).rotation.z=.5;
+   if(k.skin===9)for(let i=0;i<5;i++)box(model,-1.15+i*.55,.87,side*.97,.4,.08,.2,trim,.025);
+  }
   if(k.skin===5){for(const side of [-1,1])box(turret,-.3,.6,side*.48,.65,.07,.12,trim,.022);}
   glow=new T.Group();model.add(glow);const trailTone=SHOP_ITEMS.trail[k.trail||0]?.tone||'#71defa';for(const side of [-1,1]){const lightMat=new T.MeshBasicMaterial({color:trailTone,transparent:true,opacity:.39});let f=add(glow,new T.CylinderGeometry(.012,.08,.72,12),lightMat,-2.05,.48,side*.56);f.rotation.z=-Math.PI/2;}
  }
  function draw(k,angle,jet=false,stamp=0){
   if(!host.isConnected)return false;const r=host.getBoundingClientRect();if(r.width<35||r.height<35)return false;
   const mark=JSON.stringify(k);if(mark!==prev){build(k);prev=mark;}
-  const width=under.getBoundingClientRect().width,height=under.getBoundingClientRect().height;
+  const width=under.clientWidth,height=under.clientHeight;
   if(!width||!height)return false;
   if(canvas.clientWidth!==Math.round(width)||canvas.clientHeight!==Math.round(height)){canvas.style.width=width+'px';canvas.style.height=height+'px';}
   if(width!==lastW||height!==lastH){renderer.setSize(width,height,false);lastW=width;lastH=height;}camera.aspect=width/height;

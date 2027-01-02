@@ -20,7 +20,7 @@ test('33.57.0 البطولات: every cup game can be made, a no-show loses afte
   assert.ok(tanks.includes('Number(env?.CUP_NO_SHOW_MS)||300000') && tanks.includes('cupNoShowWinner(this.r,') && tanks.includes('this.r.noShowWinner=winner'), 'tanks cups have the same five-minute rule');
   assert.ok(tanks.includes("r.noShowWinner||r.result?.winnerUsername"));
   assert.ok(read('public/assets/js/tanks/main.js').includes('if(n.noShow&&n.tournament&&!cupLeft)'));
-  assert.ok(read('public/assets/js/tanks/boot.js').includes('main.js?v=33.59.41-showroom'));
+  assert.ok(read('public/assets/js/tanks/boot.js').includes('main.js?v=33.59.41-armada1'));
 });
 
 test('33.57.0 الفوز: every table game wins with a shower once per match, monopoly keeps its own', () => {

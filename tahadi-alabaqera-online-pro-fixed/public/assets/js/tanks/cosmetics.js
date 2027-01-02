@@ -5,14 +5,18 @@ export const SHOP_ITEMS=Object.freeze({
   {name:'Titan Alloy',cost:90,rank:1,tone:'#a9b9c1',rarity:'نادر',desc:'ألواح تيتانيوم خارجية بخامة معدنية'},
   {name:'Obsidian',cost:140,rank:2,tone:'#808098',rarity:'ملحمي',desc:'ألواح فحمية بتفاصيل داكنة'},
   {name:'Sunforge',cost:220,rank:4,tone:'#dbb579',rarity:'أسطوري',desc:'صفائح ذهبية مصقولة وشارة لامعة'},
-  {name:'Glacier',cost:180,rank:3,tone:'#8ed9ed',rarity:'ملحمي',desc:'زينة جليدية وإضاءة سماوية'}
+  {name:'Glacier',cost:180,rank:3,tone:'#8ed9ed',rarity:'ملحمي',desc:'زينة جليدية وإضاءة سماوية'},
+  {name:'كربون',cost:110,rank:1,tone:'#39d5b8',rarity:'نادر',desc:'شرائح فيروزية للهيكل والبرج'},
+  {name:'ياقوت',cost:195,rank:4,tone:'#ec4769',rarity:'ملحمي',desc:'صفائح حمراء لامعة'}
  ]),
  trail:Object.freeze([
   {name:'العادم الأصلي',cost:0,rank:1,tone:'#71defa',rarity:'أساسي',desc:'أثر الدفع المعتاد'},
   {name:'Ion Blue',cost:70,rank:1,tone:'#30b9ff',rarity:'نادر',desc:'أثر ضوء أزرق عند تشغيل النيترو'},
   {name:'Ember',cost:120,rank:2,tone:'#ff7c3c',rarity:'ملحمي',desc:'أثر ناري برتقالي عند الاندفاع'},
   {name:'Spectral',cost:160,rank:3,tone:'#b886fd',rarity:'ملحمي',desc:'أثر طيفي بنفسجي عند الاندفاع'},
-  {name:'Royal Gold',cost:220,rank:5,tone:'#ffcd65',rarity:'أسطوري',desc:'أثر ذهبي خاص عند الاندفاع'}
+  {name:'Royal Gold',cost:220,rank:5,tone:'#ffcd65',rarity:'أسطوري',desc:'أثر ذهبي خاص عند الاندفاع'},
+  {name:'الشفق القطبي',cost:90,rank:1,tone:'#45ffd2',rarity:'نادر',desc:'مسار نيترو أخضر متوهج'},
+  {name:'كسوف',cost:190,rank:4,tone:'#ff518f',rarity:'ملحمي',desc:'توهج وردي عند الاندفاع'}
  ])
 });
 export const SHOP_FIELDS=Object.keys(SHOP_ITEMS);
@@ -45,7 +49,7 @@ export function equipOffer(data,field,id){
 // transmitted as a room kit or accepted from an online player.
 export const TUNING_COSTS=Object.freeze([50,85,130]);
 export const TUNING_RANKS=Object.freeze([1,3,5]);
-const TUNING_COUNTS={gun:7,engine:4};
+const TUNING_COUNTS={gun:7,engine:6};
 export function cleanTuning(input){
  const out={};for(const field of Object.keys(TUNING_COUNTS)){const src=Array.isArray(input?.[field])?input[field]:[];out[field]=Array.from({length:TUNING_COUNTS[field]},(_,i)=>Number.isInteger(src[i])?Math.max(0,Math.min(3,src[i])):0);}return out;
 }

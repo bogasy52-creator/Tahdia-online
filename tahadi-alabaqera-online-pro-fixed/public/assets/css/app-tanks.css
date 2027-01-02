@@ -556,6 +556,151 @@ html body.tanks-page .tg-bay-cta button:first-child{background:linear-gradient(1
 .tgs-gear-stats>div b{font-variant-numeric:tabular-nums;color:#e9eef3;white-space:nowrap;font-size:11px}
 .tgs-gear-stats>div em{color:#9bf3d2;font-size:10px;white-space:nowrap}
 @media(max-width:350px),(orientation:landscape) and (max-height:400px){.tgs-gear-stats>div b,.tgs-gear-stats>div em{font-size:9px}}
+/* A single wide coordinate system for the tank lobby, arena and top-layer dialogs. */
+@layer tankWide {
+:root{--tw:100dvw;--th:100dvh;--ts:clamp(5px,1.7vmin,14px);--tl:env(safe-area-inset-left,0px);--tr:env(safe-area-inset-right,0px);--tb:env(safe-area-inset-bottom,0px)}
+body.tanks-page,body.tanks-page #app,.ip-sheet[data-game=tanks],#game,#menu,#tkLobby{
+ width:var(--tw)!important;height:var(--th)!important;max-height:var(--th)!important;max-width:none!important;min-height:0!important;box-sizing:border-box!important}
+body.tanks-page{position:fixed!important;inset:0 auto auto 0!important;padding:0!important;margin:0!important;overflow:hidden!important}
+#menu,#tkLobby{overflow:auto!important}
+@media (orientation:portrait) and (aspect-ratio < 1/1){
+ :root{--tw:100dvh;--th:100dvw;--tl:env(safe-area-inset-top,0px);--tr:env(safe-area-inset-bottom,0px);--tb:env(safe-area-inset-left,0px)}
+ body.tanks-page,body.tanks-page dialog[open]:modal{transform-origin:0 0!important;transform:translateX(100dvw) rotate(90deg)!important}
+}
+.ip-sheet[data-game=tanks]{padding:0!important;background:radial-gradient(ellipse at 68% 0%,#27334f,#10172b 72%,#100f20)!important}
+.lb-card:has(.tg-showroom){display:grid!important;direction:ltr!important;grid-template:"tabs me" clamp(40px,12vmin,66px) "play garage" minmax(0,1fr) "foot garage" clamp(44px,12vmin,59px)/minmax(0,46fr) minmax(0,54fr)!important;
+ height:100%!important;max-height:none!important;min-height:0!important;max-width:1540px!important;width:100%!important;margin:auto!important;gap:var(--ts)!important;align-items:stretch!important;padding:var(--ts) max(var(--ts),var(--tr)) max(var(--ts),var(--tb)) max(var(--ts),var(--tl))!important;overflow:auto!important}
+.lb-card:has(.tg-showroom)>:is(.lb-top,.lbx-tabs,.lb-hero,.lb-pane,.lb-bottom){direction:rtl!important;position:relative!important;inset:auto!important;margin:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;align-self:stretch!important;min-width:0!important;transform:none!important}
+.lb-top{grid-area:me!important;justify-content:space-between!important;padding:0!important}
+.lbx-tabs{grid-area:tabs!important}
+.lb-bottom{grid-area:foot!important;padding:0!important}
+.lb-pane{grid-area:play!important;overflow:auto!important;padding:0!important}
+.lb-hero.tg-showroom-host{grid-area:garage!important;aspect-ratio:auto!important}
+.tg-showroom{height:100%!important;grid-template:"head" clamp(31px,9vmin,55px) "bay" minmax(0,1fr) "spec" clamp(32px,10vmin,52px) "dock" clamp(44px,13vmin,72px)/100%!important}
+.tg-bayhead,.tg-bay,.tg-bay-spec{height:100%!important;min-height:0!important}
+.tg-bay-cta{display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:1fr!important;gap:5px!important;direction:rtl!important;padding:4px!important}
+.tg-bay-cta button{min-height:0!important;flex-direction:row!important;font-size:clamp(11px,3vmin,15px)!important;padding:2px!important}
+.tg-bay,.tg-preview,.tgs-stage{background:#0c1626 url('../tanks/hangar.webp') center center/cover no-repeat!important}
+.tg-bay-architecture,.tg-bay:before,.tg-preview:before,.tgs-stage:before,.tg-bay-number{display:none!important}
+.tg-bay-model{bottom:5px!important}
+.lb-play:not([hidden]){display:flex!important;flex-direction:column!important;gap:var(--ts)!important;justify-content:center!important}
+.tg-ops:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 0 76px;gap:5px;min-height:0}
+.tg-ops button{min-width:0!important;position:relative!important;display:flex!important;flex-direction:column!important;align-items:start!important;justify-content:end!important;gap:1px!important;border:1px solid #647990!important;border-radius:11px!important;padding:clamp(4px,1.8vmin,15px)!important;text-shadow:0 2px 5px #080d18!important;background:linear-gradient(0deg,#040c1d 0%,#051022a3 30%,transparent 71%),var(--cover) center/cover!important;color:white!important;line-height:1.25!important;cursor:pointer}
+.tg-ops button[aria-pressed=true]{border-color:#ffdb83!important;box-shadow:inset 0 0 0 1px #ffdb83!important}
+.tg-ops button[aria-pressed=true]:after{content:'✓';position:absolute;top:5px;right:5px;color:#1e190f;background:#ffdb83;border-radius:50%;font:900 14px/20px sans-serif;width:20px;text-align:center}
+.tg-ops b{font-size:clamp(12px,3.7vmin,22px)}
+.tg-ops small{font-size:clamp(10px,2.8vmin,15px);color:#c6def9}
+.tg-objective{display:flex;align-items:center;justify-content:space-between;gap:4px;line-height:1.2;font-size:clamp(10px,2.8vmin,15px);color:#d9eafa}
+.tg-objective button{background:#243554!important;border:1px solid #47627e!important;white-space:nowrap!important;padding:4px 7px!important;font-size:inherit!important;border-radius:7px!important;min-height:27px!important;color:#fff!important}
+.tg-play-actions,.lb-more-row{display:flex!important;gap:6px!important;margin:0!important;flex:0 0 clamp(36px,11vmin,58px)!important}
+.tg-play-actions button,.lb-more-row button{margin:0!important;min-height:0!important;height:100%!important;padding:2px!important;min-width:0!important;flex:1!important}
+.tg-play-actions .tg-royale-now{flex:1.65!important;color:#221708!important;font-size:clamp(14px,4vmin,20px)!important;background:linear-gradient(#ffe2a0,#e4a248)!important;border-radius:9px!important;border:1px solid #ffe4ad!important}
+.tg-private{background:#223553!important;color:white!important;border:1px solid #617b98!important;border-radius:9px!important;font-weight:bold!important}
+.tg-play-actions [hidden],.lb-main-options[hidden],.tg-ops[hidden],.lb-pane[hidden]{display:none!important}
+dialog:is(.tg,.tg-store)[open]{position:fixed!important;inset:0 auto auto 0!important;margin:0!important;display:grid!important;width:var(--tw)!important;height:var(--th)!important;max-width:none!important;max-height:none!important;min-height:0!important;padding:0 var(--tr) var(--tb) var(--tl)!important;grid-template:"head head head" clamp(44px,13vmin,70px) "stage details rail" minmax(0,1fr)/minmax(0,40fr) minmax(0,60fr) clamp(70px,10vmax,119px)!important;border:0!important;border-radius:0!important}
+.tg>header,.tgs-head{padding:3px 8px!important;min-height:0!important}
+.tg-preview,.tgs-stage,.tg-content,.tg-fleet,.tgs-main{min-height:0!important;max-height:none!important;height:100%!important}
+.tg-content,.tg-fleet,.tgs-main{overflow:auto!important;padding:5px!important;gap:4px!important;align-content:start!important;grid-area:details!important}
+.tg-models{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+.tg-models button{padding:2px!important;min-height:42px!important;display:flex!important;flex-direction:column!important;gap:1px!important;line-height:1.1!important}
+.tg-models button canvas{width:45px!important;height:29px!important}
+.tg-models button span{font-size:11px!important}
+.tg-presets{display:flex;gap:4px;align-items:center;font-size:11px;color:#b3cde0}
+.tg-presets button{font-size:11px!important;padding:4px!important;min-height:28px!important}
+.tg-presets button[aria-pressed=true]{color:#ffe4a2!important;border-color:#e4bc69!important}
+.tg nav,.tg-store nav{padding:3px!important;gap:3px!important}
+.tg nav button,.tg-store nav button{font-size:11px!important}
+#game{padding:0!important;position:fixed!important;inset:0 auto auto 0!important}
+.tk-game-top{min-height:41px!important;padding:3px max(10px,var(--tr)) 3px max(10px,var(--tl))!important;gap:7px!important}
+.tk-arena{margin:0!important;width:100%!important;max-width:none!important}
+.tk-roster{position:absolute!important;top:50px!important;right:max(8px,var(--tr))!important;z-index:2!important;grid-template-columns:1fr!important;width:100px!important;gap:3px!important;padding:0!important;background:none!important;pointer-events:none!important}
+.tk-roster.tg-count{right:50%!important;transform:translateX(50%)!important;background:#090f24c7!important;width:auto!important;padding:4px 10px!important;white-space:nowrap!important}
+.tk-player{padding:2px 5px!important}
+.tk-dock{position:absolute!important;inset:82px 0 0!important;height:auto!important;padding:0 max(16px,var(--tr)) max(8px,var(--tb)) max(16px,var(--tl))!important;align-items:end!important;pointer-events:none!important;background:none!important}
+.tk-stick-wrap{pointer-events:auto!important}
+.tk-stick{width:clamp(80px,24vmin,122px)!important;height:clamp(80px,24vmin,122px)!important}
+.tk-dock-copy{display:none!important}
+.tg-actions{bottom:max(7px,var(--tb))!important}
+}
+
+
+@layer tankWide {
+.tk-game-top small{display:block!important;line-height:1.1!important;font-size:10px!important}
+.tk-game-top b,.tk-game-top small{overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+.tk-roster:not(.tg-count){right:50%!important;transform:translateX(50%)!important;width:min(52vmax,calc(98px * var(--tk-seats)))!important;grid-template-columns:repeat(var(--tk-seats),minmax(0,1fr))!important;top:49px!important}
+.tk-player{background:#091622d9!important;gap:3px!important;grid-template-columns:minmax(0,1fr) auto!important}
+.tk-player small{display:none!important}
+.tk-weapon{bottom:max(52px,calc(44px + var(--tb)))!important}
+.tk-player em{font-size:10px!important}
+.tk-stick-wrap>small{font-size:10px!important;text-shadow:0 1px 3px black}
+.tk-sheet{padding:8px max(12px,var(--tr)) max(8px,var(--tb)) max(12px,var(--tl))!important}
+.tk-sheet-card{max-height:calc(var(--th) - 24px - var(--tb))!important;overflow:auto!important}
+.tk-game-top .tk-icon{height:34px!important;width:34px!important}
+@media (max-height:355px),(max-width:355px){
+ .lb-card .lbx-tab{font-size:11px!important;padding:0 4px!important}
+ .tg-models button small{font-size:9px!important}
+ .tg-bay-cta button svg{width:15px!important}
+ .tg-bay-model small,.tg-bayhead small{display:none!important}
+ .tk-stick-wrap>small{display:none!important}
+}
+}
+@layer tankWide {
+#tkLobby:not([hidden]){position:fixed!important;inset:0 auto auto 0!important;transform:none!important;display:grid!important;grid-template-rows:40px minmax(0,1fr)!important;grid-template-columns:100%!important;gap:5px!important;align-content:stretch!important;justify-items:stretch!important;margin:0!important;background:linear-gradient(100deg,#0a0d1bd6,#1013328c),url('../tanks/hangar.webp') center/cover!important;padding:5px max(12px,var(--tr)) max(8px,var(--tb)) max(12px,var(--tl))!important;border:none!important;border-radius:0!important}
+#tkLobby .tk-top{width:100%!important;height:40px!important;margin:0!important;padding:0!important}
+#tkLobby .tk-brand{font-size:17px!important}
+#tkLobby .tk-lobby-card{display:grid!important;grid-template:"title players" auto "code players" minmax(46px,1fr) "mode players" auto "status status" auto "equip ready" auto "links links" auto /minmax(0,42fr) minmax(0,58fr)!important;align-content:stretch!important;align-items:center!important;border-radius:14px!important;gap:5px 12px!important;max-width:1000px!important;margin:0 auto!important;width:100%!important;min-height:0!important;overflow:auto!important;padding:9px 13px!important;background:linear-gradient(145deg,#213149ed,#0b1221ed)!important;color:white!important}
+#tkLobby .tk-eyebrow,#tkLobby .tk-lobby-tip{display:none!important}
+#tkLobbyTitle{grid-area:title!important;font-size:17px!important;color:#fff!important;margin:0!important}
+#tkLobbyMode{grid-area:mode!important;font-size:13px!important;margin:0!important;color:#bde9ff!important}
+#tkCopy{grid-area:code!important;margin:0!important;min-height:44px!important;line-height:1!important;height:100%!important;border-radius:10px!important;background:#090f20!important}
+#tkCopy strong{font-size:clamp(24px,8vmin,46px)!important}
+#tkLobbyPlayers{grid-area:players!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(44px,1fr)!important;height:100%!important;max-height:none!important;min-height:0!important;gap:6px!important;margin:0!important;overflow:auto!important}
+.tk-lobby-player{margin:0!important;min-height:0!important;display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;gap:0 5px!important;align-content:center!important;align-items:center!important;background:#152132!important;padding:4px!important}
+.tk-lobby-player i{grid-row:1/3!important;width:23px!important;height:23px!important;font-size:12px!important}
+.tk-lobby-player span,.tk-lobby-player b{font-size:12px!important;min-width:0!important;color:white!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+.tk-lobby-player em{grid-column:2!important;font-size:10px!important;line-height:1.1!important}
+.tk-lobby-player small{display:none!important}
+#tkLobbyStatus{grid-area:status!important;line-height:1.2!important;font-size:12px!important;margin:0!important;min-height:15px!important;color:#e5f3ff!important}
+#tkLobby .tg-open,#tkStartRoom{grid-area:equip!important}
+#tkLobby .tk-lobby-card:has(.tg-open:not([hidden])) #tkStartRoom:disabled{display:none!important}
+#tkReady{grid-area:ready!important}
+#tkLobby .tk-lobby-links{grid-area:links!important;display:flex!important;margin:0!important;justify-content:space-around!important;padding:0!important}
+#tkLobby :is(.tg-open,#tkReady,#tkStartRoom,.tk-text){height:clamp(33px,10vmin,47px)!important;min-height:32px!important;width:100%!important;padding:3px!important;font-size:14px!important;margin:0!important}
+#tkLobby .tk-text{color:#cee4ff!important}
+#tkLobby .tg-open[hidden],#tkStartRoom[hidden],#tkReady[hidden]{display:none!important}
+#tkPauseTitle,#tkEndTitle{color:#ffefcd!important;-webkit-text-fill-color:#ffefcd!important}
+}
+
+@layer tankWide {
+ #tkCopy{display:grid!important;justify-items:center!important;align-content:center!important;gap:5px!important}
+ body.tanks-page.game-running .bs-toast{bottom:24vmin!important;pointer-events:none!important}
+ .tg-name{background:linear-gradient(270deg,#080f21ea,#0b10249c)!important;border-radius:8px!important;max-width:95%!important;padding:5px 8px!important}
+ .tg-skill{position:static!important;display:block!important;white-space:normal!important;max-width:100%!important;font-size:clamp(10px,2.9vmin,14px);color:#c8eaff;line-height:1.4}
+}
+
+/* Keep every real lobby action inside the rotated or native landscape bounds. */
+@layer tankWide {
+ html body.tanks-page .ip-sheet[data-game=tanks] .lb-card:has(.tg-showroom) .lb-bottom{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:4px!important;min-height:0!important;overflow:visible!important;
+ }
+ html body.tanks-page .ip-sheet[data-game=tanks] .lb-bottom > :is(.lb-round,.lb-exit){
+  width:auto!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  min-width:0!important;flex:0 1 auto!important;padding:0 7px!important;margin:0!important;
+ }
+ html body.tanks-page .ip-sheet[data-game=tanks] .lb-bottom > .lb-round:not(.lb-lounge-labelled){
+  width:clamp(34px,11vmin,46px)!important;flex:none!important;padding:0!important;
+ }
+ html body.tanks-page .ip-sheet[data-game=tanks] .lb-bottom > .lb-lounge-labelled{
+  min-width:0!important;flex:1 1 0!important;gap:3px!important;font-size:12px!important;
+ }
+ html body.tanks-page .ip-sheet[data-game=tanks] .lb-bottom > .lb-gap{display:none!important}
+ html body.tanks-page .ip-sheet[data-game=tanks] .lb-bottom svg{width:20px!important;height:20px!important;flex:none!important}
+ html body.tanks-page .ip-sheet[data-game=tanks] .tg-play-actions .ip-play{
+  position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  min-height:0!important;line-height:1.15!important;white-space:normal!important;
+ }
+}
 
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */

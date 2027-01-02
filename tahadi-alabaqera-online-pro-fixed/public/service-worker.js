@@ -1,6 +1,6 @@
 // Small offline core. Other games and media are cached after the first visit.
 const CACHE_NAME = 'busraj-games-v66-release-33-59-41';
-const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-81b37f30aecf';
+const RUNTIME_CACHE = CACHE_NAME + '-visited-voice-d49f3c10466b';
 const MEDIA_CACHE = 'busraj-quiz-media-v4';
 const APP_SHELL = [
   "/assets/js/tahdia-premium-v25.js?v=33.59.41",
@@ -886,7 +886,9 @@ const ON_DEMAND = [
   "/assets/js/tanks/core.js",
   "/assets/js/tanks/cosmetics.js",
   "/assets/js/tanks/garage.js",
+  "/assets/js/tanks/landscape.js",
   "/assets/js/tanks/main.js",
+  "/assets/js/tanks/objectives.js",
   "/assets/js/tanks/online.js",
   "/assets/js/tanks/render.js",
   "/assets/js/tanks/royale.js",
@@ -1776,7 +1778,11 @@ const ON_DEMAND = [
   "/assets/studio/ten.webp",
   "/assets/studio/uno.webp",
   "/assets/studio/wordbomb.webp",
+  "/assets/tanks/blitz.webp",
   "/assets/tanks/cinematic-garage.webp",
+  "/assets/tanks/control.webp",
+  "/assets/tanks/hangar.webp",
+  "/assets/tanks/royale.webp",
   "/assets/vendor/three-r187-pegs.js",
   "/baloot.html",
   "/billiards.html",
