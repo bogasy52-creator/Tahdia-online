@@ -18,7 +18,7 @@ test('Royale spawns ten separated seats and a reachable final circle on all maps
    for(const other of spots)if(p!==other)assert.ok(Math.hypot(p.x-other.x,p.y-other.y)>=150);
   }
  }
- assert.equal(seen.size,7);
+ assert.equal(seen.size,10);
 });
 test('Only whitelisted equipment crosses into the online simulation',()=>{
  const g=make({kits:[{model:1,paint:700,mark:[],hp:99999},{model:2}],rank:10000,mod:2});
@@ -34,7 +34,8 @@ test('Only whitelisted equipment crosses into the online simulation',()=>{
  assert.equal(setTankInput(g,2,move),false);
 });
 test('Air drops, salvage, ring damage, placement and single round finish',()=>{
- const g=make();g.phase='battle';g.roundTime=3;
+ // Pin the original layout so a bot does not collect the drop before the observation.
+ const g=make({map:2});g.phase='battle';g.roundTime=3;
  const p=g.players[0];g.pickups.push({kind:'salvage',x:p.x,y:p.y,born:0});step(g);
  assert.equal(p.tier,2);assert.ok(g.drop);
  const zone=g.zone.r;g.roundTime=50;

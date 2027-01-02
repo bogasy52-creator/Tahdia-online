@@ -1,7 +1,7 @@
 // لعبة العباقرة 33.34.0 — «حملة الدبابات»: مراحل اللعب الفردي.
 // Each stage is one round on a fixed map: you against a team of enemy tanks (kinds and skill in core.js).
 // Stars come from the health you finish with. Progress stays on this phone.
-import { TANK_KINDS } from './core.js?v=33.59.41-armada1';
+import { TANK_KINDS } from './core.js?v=33.59.41-iron1';
 
 export const CHAPTERS = Object.freeze([
   { id: 'camp', name: 'معسكر التدريب', about: 'أول خطوات القائد: حركة، تصويب، وغطاء' },

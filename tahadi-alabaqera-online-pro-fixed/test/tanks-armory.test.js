@@ -13,7 +13,7 @@ test('every arcade build uses bounded catalog stats, and arbitrary client stats 
   assert.equal(publicTankState(g).players[0].kit.skin,5);
  }
  assert.deepEqual(cleanKit({model:-1,gun:'heavy',engine:99,skin:-1,mark:Infinity,paint:[]} ),{model:0,paint:0,mark:0});
- assert.equal(SKINS.length,10);
+ assert.equal(SKINS.length,16);
 });
 test('custom weapon actually fires the selected arcade projectile and power/boost uses server catalog',()=>{
  for(let i=1;i<GUNS.length;i++){

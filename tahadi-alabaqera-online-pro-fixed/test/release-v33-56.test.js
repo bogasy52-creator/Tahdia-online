@@ -28,10 +28,10 @@ test('33.56.0 الأجهزة الضعيفة: tanks lighten by themselves, tread 
   const main = read('public/assets/js/tanks/main.js'), scene = read('public/assets/js/tanks/scene.js');
   assert.ok(main.includes('autoLighten(dt);'));
   assert.match(main, /if\(autoLight\.ema>26&&chosen===null\)\{light=true;/, 'only when slow, and never against the player\'s own choice');
-  assert.ok(scene.includes("if(tracks.length){c.fillStyle='#bfd0bb12';c.beginPath();for(const t of tracks)treads(c,t);c.fill();}"));
+  assert.ok(scene.includes("if(tracks.length){c.fillStyle='#231c1749';c.beginPath();for(const t of tracks)treads(c,t);c.fill();}"));
   assert.ok(scene.includes('edges=!light;') && scene.includes("edges?'#ffffff15':null"));
-  assert.ok(/main\.js\?v=33\.59\.41-armada1/.test(read('public/assets/js/tanks/boot.js')));
-  assert.ok(main.includes("from './render.js?v=33.59.41-armada1'") && read('public/assets/js/tanks/render.js').includes("from './scene.js?v=33.59.41-armada1'"));
+  assert.ok(/main\.js\?v=33\.59\.41-iron1/.test(read('public/assets/js/tanks/boot.js')));
+  assert.ok(main.includes("from './render.js?v=33.59.41-iron1'") && read('public/assets/js/tanks/render.js').includes("from './scene.js?v=33.59.41-iron1'"));
   const mono = read('public/assets/js/monopoly-v33-22.js');
   assert.ok(mono.includes('if (!boxMemo) { boxMemo = new Map(); queueMicrotask(() => { boxMemo = null; }); }'));
 });

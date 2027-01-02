@@ -1,10 +1,11 @@
 /* Visual-only fictional vehicle studio. The match retains its independent light renderer. */
 import * as T from '../../vendor/three-r187-pegs.js';
-import {SHOP_ITEMS} from './cosmetics.js?v=33.59.41-armada1';
+import {SHOP_ITEMS} from './cosmetics.js?v=33.59.41-iron1';
+import {liveries,stencil} from './finishes.js?v=33.59.41-iron1';
 const styles=[
  ['#262d37','#596777','#419dff'],['#313c45','#566c78','#45c9ef'],['#342c30','#8d5145','#ee763d'],
  ['#a6b4bc','#d7e0e4','#88d8f2'],['#40394a','#817591','#c89dff'],['#5b4f38','#a68953','#f1c979'],
- ['#083748','#13837f','#57ffe8'],['#941731','#fc454d','#fff0e0'],['#372059','#8050c8','#f597ff'],['#131821','#705733','#ffd78a']
+ ['#083748','#13837f','#57ffe8'],['#941731','#fc454d','#fff0e0'],['#372059','#8050c8','#f597ff'],['#131821','#705733','#ffd78a'],...liveries.slice(10)
 ];
 const colors=['#242b34','#766451','#4a426c','#783e51','#9ca9b1','#ae9060'];
 const TAU=Math.PI*2;
@@ -48,6 +49,12 @@ function makeStudio(host,under){
   if(model){root.remove(model);const geos=new Set(),mats=new Set();model.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});for(const g of geos)g.dispose();for(const m of mats){if(m.map&&m.map!==tex)m.map.dispose();m.dispose();}}
   model=new T.Group();root.add(model);let style=styles[k.skin||0]||styles[0],bodyColor=new T.Color(style[0]);bodyColor.lerp(new T.Color(colors[k.paint||0]),k.skin?.2:.47);
   const hull=material(bodyColor,.33,.64,true),accent=material(style[1],.48,.49,true),black=material('#1c242b',.32,.61,true),rubber=material('#191d20',.05,.86),steel=material('#79848a',.78,.31,true),bolts=material('#c0c8c8',.8,.32),trim=material(style[2],.58,.36),lamp=new T.MeshStandardMaterial({color:style[2],emissive:style[2],emissiveIntensity:.55,metalness:.22,roughness:.28});
+  if(k.skin>=10){
+   const sheet=document.createElement('canvas');sheet.width=512;sheet.height=320;
+   stencil(sheet.getContext('2d'),k.skin);
+   const wrap=new T.CanvasTexture(sheet);wrap.colorSpace=T.SRGBColorSpace;
+   hull.color.set('#f0f0ef');hull.map=wrap;accent.map=wrap;accent.color.set('#bbbbbe');
+  }
   const wide=k.model===1?1.07:1.0,length=k.model===1?1.90: k.model===2?1.68:1.78;
   const wheelGeo=new T.CylinderGeometry(.225,.225,.16,26),hubGeo=new T.CylinderGeometry(.136,.136,.04,18),capGeo=new T.CylinderGeometry(.052,.052,.044,12);
   // Detailed continuous tread loop: separate outer links, road wheels, hubs and rivets.

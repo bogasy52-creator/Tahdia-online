@@ -1,4 +1,4 @@
-import {SHOP_ITEMS,cleanOwned} from './cosmetics.js?v=33.59.41-armada1';
+import {SHOP_ITEMS,cleanOwned} from './cosmetics.js?v=33.59.41-iron1';
 // Specs are shared by the showroom and the authoritative simulation.
 export const MODELS = [
   {name:'شاهين',skill:'اعتراض',desc:'موجة تمحو قذائف الخصم ضمن ٢١٠ وحدات',hp:145,speed:1.16,cd:10},
@@ -44,7 +44,13 @@ export const SKINS=Object.freeze([
  {name:'شفق',rank:1,accent:'#27ffe3',desc:'أجنحة بلون الفيروز وهيكل بحري'},
  {name:'صاعقة',rank:3,accent:'#ff5c63',desc:'درع قرمزي بخطوط سباق عاجية'},
  {name:'سديم',rank:5,accent:'#d993ff',desc:'طلاء بنفسجي ومنشورات مضيئة'},
- {name:'كسوف',rank:8,accent:'#ffc461',desc:'سبائك ذهبية على درع أسود'}
+ {name:'كسوف',rank:8,accent:'#ffc461',desc:'سبائك ذهبية على درع أسود'},
+ {name:'نفود',rank:1,accent:'#e1bd86',desc:'تمويه رملي بثلاث طبقات من الطين والمغرة'},
+ {name:'حرّاس',rank:1,accent:'#acb778',desc:'رقع زيتونية متكسرة فوق فولاذ داكن'},
+ {name:'صقيع',rank:2,accent:'#c3dbea',desc:'تمويه رقمي من الجليد والرصاص'},
+ {name:'عقيق',rank:3,accent:'#eb7561',desc:'قرمزي مطفي وأشرطة نحاسية مزدوجة'},
+ {name:'يمّ',rank:5,accent:'#80b5d3',desc:'خطوط تضاريس بحرية مطعّمة بالذهب'},
+ {name:'كربون',rank:7,accent:'#eec16e',desc:'نسيج فحمي وحواف من التيتانيوم الذهبي'}
 ]);
 export function cleanKit(k){
  const pick=(n,list)=>Number.isInteger(n)&&n>=0&&n<list.length?n:0;

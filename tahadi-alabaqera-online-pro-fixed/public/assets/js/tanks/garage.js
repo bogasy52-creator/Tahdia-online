@@ -1,19 +1,26 @@
+import {mapButton} from './map-picker.js?v=33.59.41-iron1';
+import {plate,waiting} from './field-art.js?v=33.59.41-iron1';
 import {bounds,touchX} from './landscape.js?v=turret1';
 import {operations,isOperation} from './objectives.js?v=turret1';
-import {SHOP_ITEMS,cleanOwned,workshopFunds,buyOffer,equipOffer,cleanTuning,upgradeTuning,TUNING_COSTS,TUNING_RANKS} from './cosmetics.js?v=33.59.41-armada1';
-import {MODELS,PAINTS,MARKS,GUNS,ENGINES,SKINS,cleanKit,garageKit,cleanFleet} from './royale.js?v=33.59.41-armada1';
-import {WEAPONS} from './core.js?v=33.59.41-armada1';
-import {paintArmoredTank} from './scene.js?v=33.59.41-armada1';
+import {SHOP_ITEMS,cleanOwned,workshopFunds,buyOffer,equipOffer,cleanTuning,upgradeTuning,TUNING_COSTS,TUNING_RANKS} from './cosmetics.js?v=33.59.41-iron1';
+import {MODELS,PAINTS,MARKS,GUNS,ENGINES,SKINS,cleanKit,garageKit,cleanFleet} from './royale.js?v=33.59.41-iron1';
+import {WEAPONS} from './core.js?v=33.59.41-iron1';
+import {paintArmoredTank} from './scene.js?v=33.59.41-iron1';
 
 // Only the showroom loads the existing shared 3D engine. The battle renderer stays light.
 let studioModule=null,studioLoading=null,studioUnavailable=false;
-function cinematic(under,kit,angle,jet,t,redraw){
+function cinematic(under,kit,angle,jet,t,redraw,inspect=false){
+ if(!inspect){
+  under.classList.remove('tg-3d-under');
+  under.parentElement?.querySelector('.tg-real3d')?.classList.remove('tg-real3d-ready');
+  return plate(under,kit,redraw,false,jet,t)||waiting('portrait'+(kit.model||0))
+ }
  if(studioModule)return studioModule.drawShowroom3d(under,kit,angle,jet,t);
  if(!studioLoading&&!studioUnavailable){studioLoading=new Promise(resolve=>setTimeout(resolve,100)).then(()=>{
   const probe=document.createElement('canvas');probe.width=probe.height=1;const gl=probe.getContext('webgl2',{powerPreference:'low-power'});if(!gl){studioUnavailable=true;return null;}
   const ext=gl.getExtension('WEBGL_debug_renderer_info'),vendor=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';gl.getExtension('WEBGL_lose_context')?.loseContext();
   if(/swiftshader|llvmpipe|software renderer/i.test(vendor)&&!new URLSearchParams(location.search).has('studio3d')){studioUnavailable=true;return null;}
-  return import('./showroom3d.js?v=33.59.41-armada1');
+  return import('./showroom3d.js?v=33.59.41-iron1');
  }).then(m=>{if(m){studioModule=m;redraw?.();}}).catch(()=>{studioUnavailable=true;});}
  return false;
 }
@@ -41,9 +48,19 @@ const engineArt=[
 ];
 // Cache small, static thumbnails only. Do not retain the dialog DOM or WebGL surfaces.
 const thumbnails=new Map();
+const collections='<div class="tg-collections"><button data-line="field">المجموعة الميدانية</button><button data-line="vault">الأرشيف</button></div>';
+function chooseLine(host,visible,field){
+ const line=host.querySelector('.tg-collections');
+ line.hidden=!visible;host.classList.toggle('tg-dressing',visible);host.classList.toggle('tg-vault',!field);
+ for(const b of line.children)b.setAttribute('aria-pressed',String((b.dataset.line==='field')===field))
+}
 function miniature(canvas,kit){
- const c=canvas.getContext('2d');if(!c)return;const w=128,h=83;canvas.width=w*2;canvas.height=h*2;c.setTransform(2,0,0,2,0,0);
+ const c=canvas.getContext('2d');if(!c)return;
  const key=JSON.stringify(cleanKit(kit)),cached=thumbnails.get(key);
+ canvas.dataset.renderKey=key;
+ if(plate(canvas,kit,()=>{if(canvas.isConnected&&canvas.dataset.renderKey===key)miniature(canvas,kit)},true))return;
+ if(waiting('portrait'+(kit.model||0)))return;
+ const w=128,h=83;canvas.width=w*2;canvas.height=h*2;c.setTransform(2,0,0,2,0,0);
  if(cached){c.drawImage(cached,0,0,w,h);return;}
  const cx=w*.52,cy=h*.77,scale=Math.min(w/126,h/90);
  const halo=c.createRadialGradient(cx,cy,0,cx,cy,55);halo.addColorStop(0,PAINTS[kit.paint]+'42');halo.addColorStop(1,'#0b111900');c.fillStyle=halo;c.fillRect(0,0,w,h);
@@ -103,7 +120,7 @@ function mountShowroom(host,openWorkshop,openStore,openFleet){
   });
   const {width:w,height:h}=bounds(cv),d=Math.min(devicePixelRatio,2);
   if(!w||!h)return;
-  if(cinematic(cv,kit,angle,false,0,refresh))return;
+  if(cinematic(cv,kit,angle,false,0,refresh,drag!==null))return;
   cv.width=Math.round(w*d);cv.height=Math.round(h*d);
   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
   const s=Math.min(w/139,h/94),cx=w*.52,cy=h*.69;
@@ -115,7 +132,7 @@ function mountShowroom(host,openWorkshop,openStore,openFleet){
  }
  cv.addEventListener('pointerdown',e=>{drag=touchX(e);cv.setPointerCapture(e.pointerId);});
  cv.addEventListener('pointermove',e=>{if(drag===null)return;angle+=(touchX(e)-drag)*.019;drag=touchX(e);refresh();});
- cv.addEventListener('lostpointercapture',()=>drag=null);
+ cv.addEventListener('lostpointercapture',()=>{drag=null;refresh()});
  for(const button of panel.querySelectorAll('[data-workshop]'))button.onclick=()=>openWorkshop(+button.dataset.workshop);panel.querySelector('[data-tg-store]').onclick=openStore;panel.querySelector('[data-open-fleet]').onclick=openFleet;
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;ro?.observe(cv);
  const detach=new MutationObserver(()=>{if(!panel.isConnected){ro?.disconnect();closeCinematic(cv);detach.disconnect();window.removeEventListener('tg-kit-updated',refresh);}});
@@ -133,7 +150,7 @@ export function installGarage(launch,count){
  <div class="tg-presets"><span>تزويد سريع</span><button data-preset="0">مطاردة</button><button data-preset="1">حصار</button><button data-preset="2">مناورة</button></div><section class="tg-stats"></section>
  <div class="tg-xp"><div></div></div><p class="tg-hint"></p>
  <nav><button data-tab="0">السلاح</button><button data-tab="1">المحرك</button><button data-tab="2">السكن</button><button data-tab="3">الطلاء</button><button data-tab="4">الشعار</button><button data-tab="5">الحملة</button></nav>
- <section class="tg-options"></section><p class="tg-info" role="status"></p>
+ ${collections}<section class="tg-options"></section><p class="tg-info" role="status"></p>
  <footer><button data-run="royale">باتل رويال <small>١٠ دبابات · تدريب</small></button><button data-run="room">غرفة خاصة <small>٢–٤ لاعبين + آلي</small></button>
  <button data-run="campaign">حملة القائد · ${count} مرحلة ‹</button></footer>
  <button class="tg-equip" data-close>حفظ التجهيز والعودة</button></div><section class="tg-fleet" hidden aria-label="التجهيزات المحفوظة"><div class="tg-fleet-head"><div><small>LOADOUTS / 01–03</small><h3>تجهيزاتي</h3></div><button type="button" data-fleet-back>رجوع للتعديل</button></div><div class="tg-fleet-cards"></div><p role="status" data-fleet-msg>اختر تجهيزًا جاهزًا أو احفظ دبابتك الحالية.</p></section>`;
@@ -141,11 +158,12 @@ export function installGarage(launch,count){
  document.body.append(dialog);
  const presets=[{engine:1,gun:1},{engine:2,gun:3},{engine:3,gun:5}];
  const q=s=>dialog.querySelector(s),cv=q('canvas'),ctx=cv.getContext('2d');
+ let fieldLine=true,shopLine=true;
  let data,tab=0,run,angle=2.62,drag=null,raf=0,last=0,preview=null,fleetOpen=false;
  function paint(t){
   const r=bounds(cv),w=r.width,h=r.height,d=Math.min(devicePixelRatio,2);
   if(!w||!h)return;
-  if(cinematic(cv,preview||data.kit,angle,tab===1,t,()=>paint(performance.now())))return;
+  if(cinematic(cv,preview||data.kit,angle,tab===1&&!!(preview||data.kit).engine,t,()=>paint(performance.now()),drag!==null))return;
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
   const k=preview||data.kit,s=Math.min(w/150,h/118),cx=w/2,cy=h*.64;
@@ -169,7 +187,7 @@ export function installGarage(launch,count){
  }
  cv.onpointerdown=e=>{drag=touchX(e);cv.setPointerCapture(e.pointerId);};
  cv.onpointermove=e=>{if(drag!==null){angle+=(touchX(e)-drag)*.018;drag=touchX(e);paint(performance.now());}};
- cv.onlostpointercapture=()=>drag=null;
+ cv.onlostpointercapture=()=>{drag=null;paint(performance.now())};
  dialog.onclose=()=>{cancelAnimationFrame(raf);closeCinematic(cv);window.dispatchEvent(new Event('tg-kit-updated'));};
  function draw(){
   const {rank,xp,kit,mod}=data,m=MODELS[kit.model],e=ENGINES[kit.engine||0],gun=GUNS[kit.gun||0];
@@ -184,15 +202,17 @@ export function installGarage(launch,count){
   q('.tg-name strong').textContent=m.name+' / '+SKINS[(preview||kit).skin||0].name;
   q('.tg-name span').textContent=gun.name+' · '+e.name;
   q('.tg-models').innerHTML=MODELS.map((v,i)=>`<button data-model="${i}" aria-pressed="${i===kit.model}"><canvas aria-hidden="true"></canvas><span>${v.name}<small>${v.skill}</small></span></button>`).join('');
-  for(const b of q('.tg-models').querySelectorAll('button'))miniature(b.querySelector('canvas'),{...kit,model:+b.dataset.model});
+  for(const b of q('.tg-models').querySelectorAll('button'))miniature(b.querySelector('canvas'),{...(preview||kit),model:+b.dataset.model});
   q('.tg-stats').innerHTML=`<b>صحة <strong>${m.hp+e.hp}</strong><i><s style="width:${Math.min(100,(m.hp+e.hp)/2.45)}%"></s></i></b><b>سرعة <strong>${Math.round(192*m.speed*e.speed)}</strong><i><s style="width:${Math.min(100,192*m.speed*e.speed/2.6)}%"></s></i></b><b>شحن <strong>${m.cd}ث</strong><i><s style="width:${100-m.cd*3}%"></s></i></b><small>${m.desc}</small>`;
   q('.tg-xp div').style.width=(rank===10?100:xp%100)+'%';
   q('.tg-hint').textContent=rank===10?'أقصى رتبة · '+xp+' XP':(100-xp%100)+' XP للرتبة '+(rank+1)+' · تقدم محلي';
   for(const b of dialog.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',Number(b.dataset.tab)===tab);
   const list=[GUNS,ENGINES,SKINS,PAINTS,MARKS,upgrades][tab],field=['gun','engine','skin','paint','mark'][tab];
   q('.tg-options').classList.toggle('tg-swatch',tab===3||tab===4);q('.tg-options').classList.toggle('tg-skins',tab===2);
+  chooseLine(dialog,tab===2,fieldLine);
   q('.tg-options').innerHTML=list.map((v,i)=>{
-   const active=(tab===5?mod:kit[field]||0)===i,unlock=tab===2?v.rank:tab===3||tab===4?needs[i]:1;
+   if(tab===2&&fieldLine!==(i>=10))return '';
+   const active=(tab===5?mod:(preview||kit)[field]||0)===i,unlock=tab===2?v.rank:tab===3||tab===4?needs[i]:1;
    const label=tab===3?['فيروز','نحاس','بنفسج','قرمزي','فضي','ذهب'][i]:tab===4?insignia[i]:tab===5?v:v.name;
    const pic=tab===3?`<i style="background:${v}"></i>`:tab===4?`<svg viewBox="-12 -12 24 24"><path d="${v}" fill-rule="evenodd"/></svg>`:tab===2?`<canvas class="tg-skin-mini" aria-hidden="true"></canvas><span>${label}</span>`:tab===0?`${partArt(0,i)}<span>${label}</span>`:tab===1?`${partArt(1,i)}<span>${label}</span>`:label;
    return `<button data-choice="${i}" aria-pressed="${active}" aria-label="${label}">${pic}${rank<unlock?'<small>ر '+unlock+'</small>':''}</button>`;
@@ -222,6 +242,7 @@ export function installGarage(launch,count){
  dialog.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const v=b.dataset;preview=null;
+  if('line'in v){fieldLine=v.line==='field';draw();return}
   if('fleet'in v){setFleet(!fleetOpen);return;}
   if('fleetBack'in v){setFleet(false);return;}
   if('fleetApply'in v||'fleetSave'in v){
@@ -251,20 +272,20 @@ export function installGarage(launch,count){
  store.innerHTML=`<header class="tgs-head"><button type="button" data-tgs-close aria-label="إغلاق المتجر">✕</button><div><small>TAHDIA / CUSTOMS</small><h2>متجر الدبابات</h2></div><div class="tgs-wallet"><span>⚙</span><b data-tgs-balance></b><small>رصيد الورشة</small></div></header>
  <section class="tgs-stage"><div class="tgs-stage-lines"></div><canvas aria-label="معاينة الإضافة على دبابتك"></canvas><div class="tgs-stage-caption"><small>معاينة مباشرة</small><strong data-tgs-name></strong><span data-tgs-rarity></span><div class="tgs-ladder" data-tgs-ladder hidden></div></div><canvas class="tgs-shot-demo" aria-hidden="true"></canvas><button data-tgs-test type="button" aria-label="معاينة تأثير الطلقة">جرّب الطلقة</button><button data-tgs-rotate type="button" aria-label="دوّر الدبابة">↻</button></section>
  <div class="tgs-main"><nav aria-label="أقسام متجر الدبابات"><button data-tgs-tab="gun">الأسلحة</button><button data-tgs-tab="engine">المحركات</button><button data-tgs-tab="trim">الهيكل</button><button data-tgs-tab="trail">النيترو</button><button data-tgs-tab="skin">السكنات</button></nav>
- <section class="tgs-cards" aria-label="الإضافات"></section><div class="tgs-line"><p data-tgs-desc></p><span data-tgs-state></span></div>
+ ${collections}<section class="tgs-cards" aria-label="الإضافات"></section><div class="tgs-line"><p data-tgs-desc></p><span data-tgs-state></span></div>
  <div class="tgs-gear-stats" hidden></div><div class="tgs-action-row"><button type="button" class="tgs-equip-part" data-tgs-equip hidden>تجهيز</button><button class="tgs-action" type="button" data-tgs-action></button></div><p class="tgs-notice" data-tgs-msg role="status"></p><footer>رصيد تكسبه من اللعب · ترقيات القوة للتدريب والحملة فقط</footer></div>`;
  store.insertBefore(store.querySelector("nav"),store.querySelector(".tgs-main"));decorateRail(store.querySelector("nav"),["gun","engine","trim","trail","skin"]);
  document.body.append(store);
  const sq=s=>store.querySelector(s),storeCanvas=sq('canvas'),sc=storeCanvas.getContext('2d'),demo=sq('.tgs-shot-demo');
  let demoFrame=0;
- let shopField='gun',shopId=0,shopAngle=2.55,shopDrag=null,shopFrame=0,shopLast=0,shopPreview=null;
+ let shopField='gun',shopId=0,shopAngle=2.55,shopDrag=null,shopSpin=false,shopFrame=0,shopLast=0,shopPreview=null;
  const isGear=()=>shopField==='gun'||shopField==='engine';
  const gearTones=['#ffe2a0','#8ce7ff','#e29eff','#ffad72','#76d3f5','#b9acff','#42f5c1'];
- const shopList=()=>isGear()?(shopField==='gun'?GUNS:ENGINES).map((v,i)=>({...v,tone:gearTones[i],rank:1,cost:0,rarity:'قابل للتطوير'})):shopField==='skin'?SKINS.map((v,i)=>({...v,tone:v.accent,cost:0,rarity:['أساسي','نادر','ملحمي','ملحمي','أسطوري','أسطوري','نادر','ملحمي','ملحمي','أسطوري'][i]})):SHOP_ITEMS[shopField];
+ const shopList=()=>isGear()?(shopField==='gun'?GUNS:ENGINES).map((v,i)=>({...v,tone:gearTones[i],rank:1,cost:0,rarity:'قابل للتطوير'})):shopField==='skin'?SKINS.map((v,i)=>({...v,tone:v.accent,cost:0,rarity:['أساسي','نادر','ملحمي','ملحمي','أسطوري','أسطوري','نادر','ملحمي','ملحمي','أسطوري','ميداني','ميداني','نادر','ملحمي','أسطوري','أسطوري'][i]})):SHOP_ITEMS[shopField];
  function shopKit(){const d=load();return {...d.kit,[shopField]:shopId};}
  function shopPaint(t){
   if(!store.open)return;const {width:w,height:h}=bounds(storeCanvas),d=Math.min(devicePixelRatio,2);if(!w||!h)return;
-  if(cinematic(storeCanvas,shopKit(),shopAngle,(shopField==='trail'||shopField==='engine'),t,()=>shopPaint(performance.now())))return;
+  if(cinematic(storeCanvas,shopKit(),shopAngle,(shopField==='trail'||shopField==='engine'),t,()=>shopPaint(performance.now()),shopDrag!==null||shopSpin))return;
   if(storeCanvas.width!==Math.round(w*d)||storeCanvas.height!==Math.round(h*d)){storeCanvas.width=Math.round(w*d);storeCanvas.height=Math.round(h*d);}
   sc.setTransform(d,0,0,d,0,0);sc.clearRect(0,0,w,h);
   const k=shopKit(),item=shopList()[shopId],s=Math.min(w/121,h/108),cx=w*.51,cy=h*.65;
@@ -282,6 +303,7 @@ export function installGarage(launch,count){
   demoFrame=requestAnimationFrame(frame);
  }
  function shopDraw(message=''){
+  shopSpin=false;
   sq('[data-tgs-test]').hidden=shopField!=='gun';cancelAnimationFrame(demoFrame);demo.getContext('2d').clearRect(0,0,demo.width,demo.height);
   const d=load(),list=shopList(),item=list[shopId],gear=isGear(),lv=gear?d.tuning[shopField][shopId]:0,
    owned=gear?true:shopField==='skin'?d.rank>=item.rank:d.owned[shopField].includes(shopId),equipped=(d.kit[shopField]||0)===shopId,wallet=workshopFunds(d);
@@ -293,7 +315,9 @@ export function installGarage(launch,count){
   for(const b of store.querySelectorAll('[data-tgs-tab]'))b.setAttribute('aria-pressed',b.dataset.tgsTab===shopField?'true':'false');
   sq('.tgs-cards').classList.toggle('tgs-skin-grid',shopField==='skin');
   sq('.tgs-cards').classList.toggle('tgs-gear-grid',gear);
+  chooseLine(store,shopField==='skin',shopLine);
   sq('.tgs-cards').innerHTML=list.map((v,i)=>{
+   if(shopField==='skin'&&shopLine!==(i>=10))return '';
    const state=gear?'LV '+(d.tuning[shopField][i]+1)+(i===(d.kit[shopField]||0)?' ✓':''):(shopField==='skin'?d.rank>=v.rank:d.owned[shopField].includes(i))?((d.kit[shopField]||0)===i?'مركّبة':'مملوكة'):shopField==='skin'?'رتبة '+v.rank:'⚙ '+v.cost;
    const art=gear?partArt(shopField==='gun'?0:1,i):shopField!=='trail'?'<canvas aria-hidden="true"></canvas>':'<i></i><i></i><i></i>';
    return `<button type="button" data-tgs-id="${i}" aria-pressed="${i===shopId}" style="--offer:${v.tone}"><span class="tgs-art">${art}</span><b>${v.name}</b><small>${state}</small></button>`;
@@ -320,8 +344,9 @@ export function installGarage(launch,count){
   const b=e.target.closest('button');if(!b)return;const v=b.dataset;
   if('tgsClose'in v){store.close();return;}
   if('tgsTest'in v){demoShot();return;}
-  if('tgsRotate'in v){shopAngle+=Math.PI/4;shopPaint(performance.now());return;}
-  if('tgsTab'in v){shopField=v.tgsTab;shopId=isGear()?(load().kit[shopField]||0):1;shopDraw();return;}
+  if('tgsRotate'in v){shopSpin=true;shopAngle+=Math.PI/4;shopPaint(performance.now());return;}
+  if('line'in v){shopLine=v.line==='field';shopId=shopLine?10:0;shopDraw();return}
+  if('tgsTab'in v){shopField=v.tgsTab;shopId=isGear()?(load().kit[shopField]||0):shopField==='skin'?(shopLine?10:0):1;shopDraw();return;}
   if('tgsId'in v){shopId=Number(v.tgsId);shopDraw();return;}
   if('tgsEquip'in v&&isGear()&&!b.disabled){const d=load();if(shopId)d.kit[shopField]=shopId;else delete d.kit[shopField];save(d);shopDraw('تم التجهيز');return;}
   if('tgsAction'in v&&!b.disabled){let d=load();if(isGear()){const upgraded=upgradeTuning(d,shopField,shopId);if(!upgraded.ok){shopDraw('تعذر التطوير');return;}if(shopId)upgraded.data.kit[shopField]=shopId;else delete upgraded.data.kit[shopField];save(upgraded.data);shopDraw('تم التطوير والتجهيز');return;}if(shopField==='skin'){if(d.rank<SKINS[shopId].rank)return;d.kit.skin=shopId;const saved=save(d);shopDraw(saved?'تم تجهيز السكن':'تم التجهيز مؤقتًا');return;}if(!d.owned[shopField].includes(shopId)){const bought=buyOffer(d,shopField,shopId);if(!bought.ok){shopDraw('تعذر الشراء');return;}d=bought.data;}
@@ -330,7 +355,7 @@ export function installGarage(launch,count){
  };
  storeCanvas.onpointerdown=e=>{shopDrag=touchX(e);storeCanvas.setPointerCapture(e.pointerId);};
  storeCanvas.onpointermove=e=>{if(shopDrag!==null){shopAngle+=(touchX(e)-shopDrag)*.018;shopDrag=touchX(e);shopPaint(performance.now());}};
- storeCanvas.onlostpointercapture=()=>shopDrag=null;
+ storeCanvas.onlostpointercapture=()=>{shopSpin=false;shopDrag=null;shopPaint(performance.now())};
  store.onclose=()=>{cancelAnimationFrame(demoFrame);cancelAnimationFrame(shopFrame);closeCinematic(storeCanvas);window.dispatchEvent(new Event('tg-kit-updated'));};
  const dock=document.createElement('div');dock.className='tg-actions';dock.hidden=true;
  dock.innerHTML='<button data-act="dash"></button><button data-act="power"></button>';
@@ -399,6 +424,7 @@ export function installGarage(launch,count){
     `<button type="button" data-op="${id}" style="--cover:url('/assets/tanks/${id}.webp')"><b>${m.title}</b><small>${id==='control'?'١٨ ثانية سيطرة':id==='blitz'?'٥ تدميرات':'١٠ دبابات'}</small></button>`).join('');
    const bar=document.createElement('div');bar.className='tg-objective';
    bar.innerHTML='<span aria-live="polite"></span><button type="button">تدريب كلاسيكي</button>';
+   const fields=mapButton();bar.lastChild.before(fields);
    let activeMode='royale',classicMode=false;
    const paintGo=()=>{
     const caption=go.querySelector('span');
@@ -432,7 +458,7 @@ export function installGarage(launch,count){
     classicMode=classic;
     choices.hidden=actions.children[1].hidden=classic;
     prefs.hidden=!classic;go.hidden=false;
-    bar.firstChild.hidden=classic;bar.lastChild.textContent=classic?'العودة للأطوار':'تدريب كلاسيكي';
+    fields.hidden=bar.firstChild.hidden=classic;bar.lastChild.textContent=classic?'العودة للأطوار':'تدريب كلاسيكي';
     paintGo();
    };
    bar.lastChild.onclick=()=>toggle(!choices.hidden);

@@ -1,3 +1,4 @@
+import {validMap as validTankMap,fieldMode as tankFieldMode} from '../public/assets/js/tanks/theaters.js';
 import {activeBoardHolds,holdBoardSeat,boardSeatAdmission} from './rooms/board-reservations.js';
 import {enqueueRoomRewards,nextRoomReward,retryRoomRewards} from './rooms/reward-backlog.js';
 import {publicDomino} from './games/domino-server.js';
@@ -723,7 +724,8 @@ export default {
       if(url.pathname==='/api/tanks/rooms'&&request.method==='POST'){
         const raw=await request.text();if(raw.length>2048)return json({ok:false},413);let b;try{b=JSON.parse(raw);}catch{return json({ok:false},400);}
         if(![2,3,4].includes(b?.capacity)||!['ffa','teams','royale','control','blitz'].includes(b?.mode)||b.mode==='teams'&&b.capacity!==4)return json({ok:false,error:'اختر 2–4 لاعبين، وأربعة للفريقين'},400);
-        for(let i=0;i<8;i++){const code=roomCodeFor('tanks'),hostKey=token(),res=await env.ROOMS.get(env.ROOMS.idFromName('tanks:'+code)).fetch('https://tanks.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,capacity:b.capacity,mode:b.mode})});if(res.status===201)return json({ok:true,code,hostKey});}return json({ok:false,error:'تعذّر فتح غرفة'},503);
+        if(b.map!==undefined&&(!validTankMap(b.map)||!tankFieldMode(b.mode)))return json({ok:false,error:'خريطة غير صالحة'},400);
+        for(let i=0;i<8;i++){const code=roomCodeFor('tanks'),hostKey=token(),res=await env.ROOMS.get(env.ROOMS.idFromName('tanks:'+code)).fetch('https://tanks.internal/init',{method:'POST',body:JSON.stringify({code,hostKey,capacity:b.capacity,mode:b.mode,map:b.map})});if(res.status===201)return json({ok:true,code,hostKey});}return json({ok:false,error:'تعذّر فتح غرفة'},503);
       }
       const m=url.pathname.match(/^\/api\/tanks\/rooms\/(07\d{4})\/(ws|status)$/);if(!m||request.method!=='GET')return json({ok:false},404);
       const h=new Headers(request.headers);for(const key of ['x-bs-account','x-bs-name'])h.delete(key);

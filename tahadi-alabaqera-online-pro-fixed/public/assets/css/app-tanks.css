@@ -702,6 +702,49 @@ dialog:is(.tg,.tg-store)[open]{position:fixed!important;inset:0 auto auto 0!impo
  }
 }
 
+@layer tankWide {
+.tg-objective .tg-field-open{color:#f8d390!important;border-color:#ad8b54!important;background:#302d28!important}
+.tg-objective [hidden]{display:none!important}
+.tg-fields[open]{margin:auto!important;padding:2vmin!important;width:min(98dvw,1050px)!important;height:min(96dvh,700px)!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;border-radius:15px;border:1px solid #67717c;color:#f6eddc;background:linear-gradient(115deg,#0e1822,#172834);display:grid!important;grid-template-columns:41fr 59fr;gap:2vmin;font-size:clamp(12px,3.45vmin,20px);font-weight:700}
+.tg-fields::backdrop{background:#060f19ee}
+.tg-fields section,.tg-fields aside{display:flex;flex-direction:column;gap:1.4vmin;min-width:0;min-height:0}
+.tg-fields aside{background:#0b1620;border-radius:12px;text-align:center;padding:2vmin}
+.tg-fields canvas{flex:auto;object-fit:contain;min-height:0;height:0;width:100%}
+.tg-fields b{color:#f6ce82;font-size:1.25em}.tg-fields small{color:#c4d2dd}
+.tg-fields header{display:flex;justify-content:space-between;align-items:center;font-size:1.26em}
+.tg-fields section>div{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);gap:1vmin;flex:auto;min-height:0;overflow:auto}
+.tg-fields button{color:white;font:inherit;border:1px solid #485460;border-radius:8px;min-height:32px;background:#24323d center/cover;text-shadow:0 1px 5px black;padding:0 10px}
+.tg-fields [data-id]{text-align:right}
+.tg-fields button[aria-pressed=true]{border-color:#f0c270;box-shadow:inset 0 0 0 1px #f0c270;color:#ffda96}
+.tg-fields [data-use]{background:linear-gradient(#f5d897,#d4a450);color:#221b18;text-shadow:none;height:11vmin}
+@media(orientation:portrait){body.tanks-page dialog.tg-fields[open]:modal{position:fixed!important;inset:0 auto auto 0!important;width:100dvh!important;height:100dvw!important;margin:0!important;border-radius:0!important}}
+}
+
+@layer tankWide{
+.tg-collections[hidden],.tg-dressing :is(.tg-hint,.tg-xp,.tg-presets,.tg-stats){display:none!important}
+.tg-dressing .tg-collections{display:flex!important;gap:4px}
+.tg-dressing .tg-collections button{font-size:12px!important;font-weight:700!important;flex:1;color:#d7e3ed!important;border:1px solid #425569!important;background:#243342!important;min-height:30px!important;border-radius:7px!important}
+.tg-dressing .tg-collections button[aria-pressed=true]{color:#efca86!important;border-color:#cfac71!important;background:#352f26!important}
+.tg-dressing :is(.tg-options.tg-skins,.tgs-cards.tgs-skin-grid){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;min-height:max-content!important;overflow:visible!important;flex:none!important}
+.tg-dressing.tg-vault :is(.tg-options.tg-skins,.tgs-cards.tgs-skin-grid){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.tg-dressing :is(.tg-skins,.tgs-skin-grid) button{height:clamp(58px,17vmin,109px)!important;min-height:56px!important;position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:0!important;padding:2px!important;overflow:hidden!important;line-height:1.15!important;background:radial-gradient(ellipse at 50% 45%,#3f5263,#17222e)!important}
+.tg-dressing .tg-skins button[aria-pressed=true],.tg-dressing .tgs-skin-grid button[aria-pressed=true]{border-color:#edbf70!important;background:linear-gradient(140deg,#756044,#302c25)!important}
+.tg-dressing .tg-skins button canvas,.tg-dressing .tgs-skin-grid .tgs-art{height:70%!important;width:100%!important;object-fit:contain!important}
+.tg-dressing .tgs-skin-grid .tgs-art{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}.tg-dressing .tgs-skin-grid canvas{object-fit:contain!important;width:auto!important;height:100%!important;max-width:100%!important}
+.tg-dressing .tg-skins button small,.tg-dressing .tgs-skin-grid small{font-size:9px!important;position:absolute!important;top:1px!important;right:1px!important;bottom:auto!important;left:auto!important;width:auto!important;color:#edd59e!important;background:#0b141dee!important;border-radius:4px!important;padding:1px 3px!important;height:auto!important}
+.tg-dressing .tg-skins span,.tg-dressing .tgs-skin-grid b{font-size:11px!important;color:#f9f5e7!important}
+}
+
+@layer tankWide{
+.tg-dressing .tg-content:not([hidden]),.tg-dressing .tgs-main:not([hidden]){display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+.tg-dressing .tg-content>*,.tg-dressing .tgs-main>*{flex-shrink:0!important}
+.tg-dressing .tg-info{margin:0!important;min-height:14px!important}
+@media(max-height:350px),(max-width:350px) and (orientation:portrait){
+ .tg-dressing :is(.tg-skins,.tgs-skin-grid) button{min-height:46px!important;height:15vmin!important}
+ .tg-dressing .tg-models button canvas{height:23px!important;object-fit:contain!important}
+}
+}
+
 /* assets/css/profile-pro-v33-9-4.css */
 /* 33.9.4 — pictures, levels and trophies */
 .bs-avatar{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2b3d5c,#141e30);border:2px solid #ffffff1f;color:#e9f0ff;font-weight:800;font-size:18px;line-height:1}
